@@ -17,6 +17,8 @@ var _title: Label
 var _log_label: Label
 var _timeline: Label
 var _range_overlay: Node3D
+var _pending_node_id := ""
+var _resolved := false
 var _world: Node3D
 var _bodies: Dictionary = {}
 
@@ -91,6 +93,7 @@ func _build_ui() -> void:
 	_button(layer, "Lab", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Map", Vector2(200, 24), func() -> void:
+		_resolve_pending()
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 
 
@@ -106,6 +109,17 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 
 
 func _restart() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and not gs.pending_battle.is_empty() and _pending_node_id == "":
+		_pending_node_id = String(gs.pending_battle["node_id"])
+		battle = Battle.new()
+		battle.set_seed(1000 + gs.expedition.day * 131 + gs.roster().size() * 17)
+		battle.nets = int(gs.inventory["net"])
+		battle.setup(gs.pending_battle["units"], 8, 6, gs.pending_battle["levels"])
+		paused = false
+		_resolved = false
+		_rebuild_world()
+		return
 	# Every round reseeds: wild rolls and crits vary, so Restart is
 	# a new fight, not a replay of the same loss.
 	_round += 1
@@ -129,8 +143,36 @@ func _toggle_keep() -> void:
 	_refresh()
 
 
+func _resolve_pending() -> void:
+	if _pending_node_id == "" or _resolved or battle.winner() == "":
+		return
+	_resolved = true
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null:
+		return
+	gs.inventory["net"] = battle.nets
+	var captured: Array = []
+	var dead_wild := 0
+	for unit in battle.units:
+		if bool(unit["captured"]):
+			captured.append(unit)
+		elif bool(unit["wild"]) and bool(unit["dead"]):
+			dead_wild += 1
+		elif not bool(unit["wild"]) and bool(unit["ko"]):
+			for creature in gs.roster():
+				if creature["id"] == unit["id"]:
+					creature["ko_days"] = 1
+	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
+	gs.expedition.resolve_battle(node, battle.winner() == "player", captured, dead_wild)
+	gs.pending_battle = {}
+	gs.save_game()
+
+
 func _process(delta: float) -> void:
-	if paused or battle.winner() != "":
+	if battle.winner() != "":
+		_resolve_pending()
+		return
+	if paused:
 		return
 	_timer += delta
 	if _timer >= 0.9:

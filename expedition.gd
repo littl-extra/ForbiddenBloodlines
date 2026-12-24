@@ -144,41 +144,20 @@ func _fight() -> void:
 		_message = gate["reason"] + "."
 		_rebuild()
 		return
-	var battle = Battle.new()
-	battle.set_seed(1000 + world.day * 131 + world.roster.size() * 17)
-	battle.nets = int(world.inventory["net"])
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition != world:
+		_message = "No empire state to fight from."
+		_rebuild()
+		return
 	var levels := {}
 	if node["kind"] == "stronghold" and node["id"] == "stronghold_wall":
 		levels = {Vector2i(6, 1): 2, Vector2i(6, 5): 2, Vector2i(7, 3): 3}
-	battle.setup(world.battle_roster(node), 8, 6, levels)
-	var guard := 0
-	while battle.winner() == "" and guard < 300:
-		var actor := battle.next_actor()
-		if actor == "":
-			break
-		battle.act(actor)
-		guard += 1
-	world.inventory["net"] = battle.nets
-	var captured: Array = []
-	var dead_wild := 0
-	for unit in battle.units:
-		if bool(unit["captured"]):
-			captured.append(unit)
-		elif bool(unit["wild"]) and bool(unit["dead"]):
-			dead_wild += 1
-		elif not bool(unit["wild"]) and bool(unit["ko"]):
-			for creature in world.roster:
-				if creature["id"] == unit["id"]:
-					creature["ko_days"] = 1
-	var won := battle.winner() == "player"
-	var result: Dictionary = world.resolve_battle(node, won, captured, dead_wild)
-	var gs = get_node_or_null("/root/GameState")
-	if gs != null and gs.expedition == world:
-		gs.save_game()
-	_message = "%s at %s. Captured %d, meat %d.%s" % [
-		"Won" if won else "Lost", node["name"], captured.size(), dead_wild,
-		" Claimed." if bool(result["claimed"]) else ""]
-	_rebuild()
+	gs.pending_battle = {
+		"node_id": node["id"],
+		"units": world.battle_roster(node),
+		"levels": levels,
+	}
+	get_tree().change_scene_to_file("res://main.tscn")
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:

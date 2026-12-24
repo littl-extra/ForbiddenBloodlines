@@ -15,6 +15,7 @@ const SAVE_PATH := "user://forbidden_bloodlines_save.json"
 var expedition = null
 var homestead = null
 var codex: Array = []
+var pending_battle: Dictionary = {} # node_id, units, levels
 var inventory: Dictionary = {}
 
 
