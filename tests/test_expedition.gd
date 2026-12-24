@@ -150,6 +150,8 @@ func _init() -> void:
 	await process_frame
 	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 10)
 	check("expedition scene is 3D", scene is Node3D)
+	check("expedition camera pitches down",
+		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()
 	await process_frame
 

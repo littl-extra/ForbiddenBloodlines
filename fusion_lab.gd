@@ -30,7 +30,7 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.22, 0.20, 0.32)
+	environment.background_color = Color(0.16, 0.14, 0.34)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.75, 0.75, 0.85)
 	environment.ambient_light_energy = 0.75
@@ -38,8 +38,8 @@ func _build_stage() -> void:
 	add_child(env)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 4.6, 8.6)
-	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	add_child(camera)
+	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -173,9 +173,21 @@ func _rebuild() -> void:
 	floor_mesh.mesh = slab
 	floor_mesh.position = Vector3(0, -0.2, 0)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.28, 0.26, 0.36)
+	mat.albedo_color = Color(0.24, 0.22, 0.42)
 	floor_mesh.material_override = mat
 	_world.add_child(floor_mesh)
+	# Etched ring under the result, Jade Cocoon center stage.
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.95
+	torus.outer_radius = 1.1
+	ring.mesh = torus
+	ring.position = Vector3(0, 0.06, 0.9)
+	ring.rotation.x = PI / 2.0
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = Color(0.55, 0.85, 0.90)
+	ring.material_override = ring_mat
+	_world.add_child(ring)
 	_result = _preview()
 	var spots := [Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0)]
 	for i in range(2):
@@ -189,7 +201,8 @@ func _rebuild() -> void:
 		child_body.scale = Vector3.ONE * 1.25
 		_world.add_child(child_body)
 		var child: Dictionary = _result["child"]
-		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, %s immunity.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait %s." % [
+		_status.text = "%s << %s << Result\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, %s immunity.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait %s." % [
+			_parents[0]["name"], _parents[1]["name"],
 			_meal, _result["dominant_id"], child["name"], child["tier"],
 			child["signature"], child["immunity"],
 			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],

@@ -40,9 +40,9 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(3.5, 9.5, 9.0)
-	camera.look_at(Vector3(3.5, 0, 2.2), Vector3.UP)
+	camera.position = Vector3(10.5, 9.5, 10.5)
 	add_child(camera)
+	camera.look_at(Vector3(3.5, 0, 2.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -136,8 +136,16 @@ func _step() -> void:
 func _tile_color(level: int, fire: bool) -> Color:
 	if fire:
 		return Color(0.75, 0.32, 0.10)
-	var base := Color(0.32, 0.52, 0.28)
-	return base.lightened(0.12 * float(level))
+	# FFT tiers: grass low, stone high, height reads at a glance.
+	match level:
+		0:
+			return Color(0.34, 0.54, 0.28)
+		1:
+			return Color(0.42, 0.58, 0.30)
+		2:
+			return Color(0.55, 0.52, 0.45)
+		_:
+			return Color(0.65, 0.62, 0.55)
 
 
 func _rebuild_world() -> void:
@@ -168,6 +176,30 @@ func _rebuild_world() -> void:
 			tile.material_override = mat
 			tile.name = "Tile_%d_%d" % [x, y]
 			_world.add_child(tile)
+	# Trees and rocks frame the field like an FFT map edge.
+	for spot in [Vector3(-1.2, 0, -0.8), Vector3(8.2, 0, -0.6), Vector3(-1.0, 0, 6.2), Vector3(8.4, 0, 5.8), Vector3(3.5, 0, -1.4)]:
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.09
+		trunk_mesh.bottom_radius = 0.12
+		trunk_mesh.height = 0.7
+		trunk.mesh = trunk_mesh
+		trunk.position = spot + Vector3(0, 0.35, 0)
+		var trunk_mat := StandardMaterial3D.new()
+		trunk_mat.albedo_color = Color(0.40, 0.28, 0.18)
+		trunk.material_override = trunk_mat
+		_world.add_child(trunk)
+		var canopy := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.55
+		cone.height = 1.3
+		canopy.mesh = cone
+		canopy.position = spot + Vector3(0, 1.3, 0)
+		var canopy_mat := StandardMaterial3D.new()
+		canopy_mat.albedo_color = Color(0.20, 0.42, 0.22)
+		canopy.material_override = canopy_mat
+		_world.add_child(canopy)
 	for u in battle.units:
 		var body := CreatureBody.build(u)
 		_world.add_child(body)
@@ -205,7 +237,7 @@ func _refresh() -> void:
 				flags += " STUNNED"
 			if u["ko"]:
 				flags += " KO"
-			plate.text = "%s %d/%d%s" % [u["name"], u["hp"], u["max_hp"], flags]
+			plate.text = "%s %d/%d CT%d%s" % [u["name"], u["hp"], u["max_hp"], int(u["ct"]), flags]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [

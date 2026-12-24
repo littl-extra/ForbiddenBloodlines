@@ -41,9 +41,9 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(1.5, 10.5, 10.5)
-	_camera.look_at(Vector3(1.5, 0, 1.2), Vector3.UP)
+	_camera.position = Vector3(9.0, 10.0, 9.0)
 	add_child(_camera)
+	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -212,6 +212,12 @@ func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(11.0, 0.4, 9.0), Color(0.30, 0.45, 0.22))
+	for fx in range(-1, 8):
+		_box(_world, Vector3(fx, 0.25, -1.2), Vector3(0.12, 0.5, 0.12), Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(3.0, 0.38, -1.2), Vector3(9.0, 0.08, 0.08), Color(0.50, 0.38, 0.25))
+	for spot in [Vector3(-1.6, 0, 2.0), Vector3(7.2, 0, 0.5), Vector3(7.0, 0, 4.6)]:
+		_sphere(_world, spot + Vector3(0, 1.15, 0), 0.62, Color(0.24, 0.48, 0.24))
+		_box(_world, spot + Vector3(0, 0.35, 0), Vector3(0.18, 0.7, 0.18), Color(0.40, 0.28, 0.18))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]

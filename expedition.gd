@@ -40,9 +40,9 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(4.5, 11.5, 11.0)
-	_camera.look_at(Vector3(4.5, 0, 3.0), Vector3.UP)
+	_camera.position = Vector3(12.0, 12.0, 12.0)
 	add_child(_camera)
+	_camera.look_at(Vector3(4.5, 0, 3.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -203,6 +203,17 @@ func _rebuild() -> void:
 			if (x + y) % 2 == 0:
 				color = color.lightened(0.05)
 			_box(_world, Vector3(x, -0.08, y), Vector3(0.96, 0.16, 0.96), color)
+	# HoMM dressing: dirt road west to east, river south, forest
+	# clumps and mountains north. Terrain variety carries the map.
+	for x in range(Expedition.MAP_W):
+		_box(_world, Vector3(x, 0.01, 4), Vector3(0.98, 0.05, 0.55), Color(0.62, 0.50, 0.34))
+	for x in range(Expedition.MAP_W):
+		_box(_world, Vector3(x, 0.01, 7), Vector3(0.98, 0.05, 0.8), Color(0.20, 0.42, 0.72))
+	for spot in [Vector2(0, 0), Vector2(2, 0), Vector2(5, 0), Vector2(7, 0), Vector2(0, 2), Vector2(9, 2), Vector2(5, 6), Vector2(9, 6)]:
+		_cone(_world, Vector3(spot.x, 0.55, spot.y), 0.42, 1.1, Color(0.20, 0.42, 0.22))
+		_box(_world, Vector3(spot.x, 0.12, spot.y), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
+	for spot in [Vector2(1, 0), Vector2(6, 0), Vector2(8, 0)]:
+		_cone(_world, Vector3(spot.x, 0.7, spot.y - 0.3), 0.6, 1.4, Color(0.55, 0.52, 0.48))
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
 		var base := Vector3(pos.x, 0, pos.y)

@@ -310,6 +310,12 @@ func _init() -> void:
 	check("main scene builds a battle", main_scene.battle != null and main_scene.battle.units.size() == 6)
 	check("main scene is 3D", main_scene is Node3D)
 	check("creature bodies built in 3D", main_scene._bodies.size() == 6)
+	var battle_cam: Camera3D = null
+	for child in main_scene.get_children():
+		if child is Camera3D:
+			battle_cam = child
+	check("battle camera pitches down at the field",
+		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()
 	await process_frame
 

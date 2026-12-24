@@ -146,6 +146,12 @@ func _init() -> void:
 	await process_frame
 	check("fusion lab builds", scene._result.get("ok", false))
 	check("fusion lab is 3D", scene is Node3D)
+	var lab_cam: Camera3D = null
+	for child in scene.get_children():
+		if child is Camera3D:
+			lab_cam = child
+	check("lab camera pitches down at the stage",
+		lab_cam != null and -lab_cam.global_transform.basis.z.y < -0.3)
 	scene.queue_free()
 	await process_frame
 

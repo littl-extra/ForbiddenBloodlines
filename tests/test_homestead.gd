@@ -195,6 +195,8 @@ func _init() -> void:
 	await process_frame
 	check("homestead scene builds", scene.farm != null and scene.farm.plots.size() == 16)
 	check("homestead scene is 3D", scene is Node3D)
+	check("homestead camera pitches down",
+		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()
 	await process_frame
 
