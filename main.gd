@@ -76,6 +76,8 @@ func _build_ui() -> void:
 	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
 	_button(layer, "Farm", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
+	_button(layer, "Lab", Vector2(370, 24), func() -> void:
+		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:

@@ -52,6 +52,14 @@ plus one; each rank covers 4 plots or 2 stations, and a hungry
 worker does half work. The Workers button on the farm screen
 assigns a demo crew. Vision: [docs/VISION.md](docs/VISION.md).
 
+Fusion stands in the lab, in 3D: two bonded parents, the meal
+decides who leads, the child preview stands between them wearing
+its chosen parts. Exact preview, no dice. Grafts keep the higher
+tier, Forbidden pairs cost an Heirloom Core, two tier 3s cost a
+Pristine Catalyst, parents stay in the lineage codex, and fusion
+locks when you own only two creatures. Lab button on the battle
+screen.
+
 ## Run
 
 Godot 4.8-stable. Open the project and run, or headless:
@@ -60,6 +68,7 @@ Godot 4.8-stable. Open the project and run, or headless:
 godot --headless --import
 godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
 godot --headless --fixed-fps 60 -s tests/test_homestead.gd
+godot --headless --fixed-fps 60 -s tests/test_fusion.gd
 ```
 
 Tests print PASS/FAIL per check and exit non-zero on any FAIL.

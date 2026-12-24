@@ -1,0 +1,153 @@
+extends SceneTree
+## Fusion gates: meal dominance, grafts, parts, stats, costs,
+## lineage. Exact preview, no dice. Rules from docs/DESIGN.md.
+## Run: godot --headless --fixed-fps 60 -s tests/test_fusion.gd
+
+const Fusion = preload("res://src/fusion.gd")
+const Creatures = preload("res://src/creatures.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func bonded(bloodline: String, id: String, tier: int = 1, second: String = "") -> Dictionary:
+	var creature = Creatures.starter(bloodline, Vector2i.ZERO, id)
+	creature["tier"] = tier
+	creature["second"] = second
+	creature["bond"] = 3
+	return creature
+
+
+func _init() -> void:
+	# Meal decides who leads at same tier.
+	var kiln = bonded("kiln", "k1")
+	var shell = bonded("shell", "s1")
+	var shell_leads := Fusion.preview(kiln, shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
+	check("bread makes shell lead", bool(shell_leads["ok"]) and shell_leads["dominant_id"] == "s1")
+	check("child tier up to 2", int(shell_leads["child"]["tier"]) == 2)
+	check("child dominant shell, second kiln",
+		shell_leads["child"]["dominant"] == "shell" and shell_leads["child"]["second"] == "kiln")
+	check("kiln+shell signature Heat Sink", shell_leads["child"]["signature"] == "Heat Sink")
+	check("kiln second grants burn immunity", shell_leads["child"]["immunity"] == "burn")
+	var kiln_leads := Fusion.preview(kiln, shell, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"inventory": {"ember_pepper_skewer": 1}})
+	check("skewer makes kiln lead", bool(kiln_leads["ok"]) and kiln_leads["dominant_id"] == "k1")
+	var wrong_meal := Fusion.preview(kiln, shell, {
+		"meal": "omelet", "roster_size": 4, "inventory": {"omelet": 1}})
+	check("wrong meal refused", not bool(wrong_meal["ok"]))
+
+	# Stats: +20% all but speed on tier up, one stat from other.
+	var strong_shell = bonded("shell", "s2")
+	var fast_kiln = bonded("kiln", "k2")
+	fast_kiln["stats"]["speed"] = 14
+	var stat_child := Fusion.preview(fast_kiln, strong_shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
+	check("tier up HP 67 to 80", int(stat_child["child"]["stats"]["hp"]) == 80)
+	check("tier up power 24 to 28", int(stat_child["child"]["stats"]["power"]) == 28)
+	check("speed taken from faster parent", int(stat_child["child"]["stats"]["speed"]) == 14)
+
+	# Bond gate and roster lock.
+	var unbonded = bonded("kiln", "k3")
+	unbonded["bond"] = 1
+	var bond_result := Fusion.preview(unbonded, shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
+	check("full bond required", not bool(bond_result["ok"]))
+	var locked := Fusion.preview(kiln, shell, {
+		"meal": "bread", "roster_size": 2, "inventory": {"bread": 1}})
+	check("fusion locks at two creatures", not bool(locked["ok"]))
+
+	# Graft: higher tier leads and keeps its tier, respec path.
+	var tier3 = bonded("fang", "f3", 3, "mire")
+	var tier1 = bonded("gale", "g1", 1)
+	tier1["parts"]["limbs"] = "wings"
+	var graft := Fusion.preview(tier1, tier3, {
+		"meal": "roast_meat", "roster_size": 4, "inventory": {"roast_meat": 1},
+		"second": "gale",
+		"parts": {"head": "rend", "limbs": "wings", "hide": "blood_scent", "tail": "mark"}})
+	check("graft higher tier leads", bool(graft["ok"]) and graft["dominant_id"] == "f3")
+	check("graft keeps tier 3", int(graft["child"]["tier"]) == 3)
+	check("graft child fang/gale Raptor", graft["child"]["signature"] == "Raptor")
+	var graft_wrong_meal := Fusion.preview(tier1, tier3, {
+		"meal": "omelet", "roster_size": 4, "inventory": {"omelet": 1}})
+	check("graft meal must be leader favorite", not bool(graft_wrong_meal["ok"]))
+
+	# Forbidden pair costs a Core. Kiln opposite Fang.
+	var fang = bonded("fang", "f1")
+	var forbidden := Fusion.preview(kiln, fang, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
+	check("forbidden needs leader meal first", not bool(forbidden["ok"]))
+	forbidden = Fusion.preview(kiln, fang, {
+		"meal": "roast_meat", "roster_size": 4,
+		"inventory": {"roast_meat": 1, "heirloom_core": 1}})
+	check("forbidden pair Blood Furnace", bool(forbidden["ok"]) and forbidden["child"]["signature"] == "Blood Furnace")
+	check("forbidden costs one core", int(forbidden["costs"].get("heirloom_core", 0)) == 1)
+	var no_core := Fusion.preview(kiln, fang, {
+		"meal": "roast_meat", "roster_size": 4, "inventory": {"roast_meat": 1}})
+	check("missing core refused", not bool(no_core["ok"]))
+
+	# Two tier 3s need a Catalyst. Two tier 4s cannot fuse.
+	var t3a = bonded("kiln", "k_t3", 3, "shell")
+	var t3b = bonded("gale", "g_t3", 3, "mire")
+	var catalyst := Fusion.preview(t3a, t3b, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"inventory": {"ember_pepper_skewer": 1, "pristine_catalyst": 1}})
+	check("two tier 3s fuse to tier 4 with catalyst",
+		bool(catalyst["ok"]) and int(catalyst["child"]["tier"]) == 4)
+	check("catalyst in costs", int(catalyst["costs"].get("pristine_catalyst", 0)) == 1)
+	var t4a = bonded("kiln", "k_t4", 4, "shell")
+	var t4b = bonded("gale", "g_t4", 4, "mire")
+	var capped := Fusion.preview(t4a, t4b, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"inventory": {"ember_pepper_skewer": 1, "pristine_catalyst": 1}})
+	check("two tier 4s cannot fuse", not bool(capped["ok"]))
+
+	# Parts rules.
+	var bad_parts := Fusion.preview(kiln, shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1},
+		"parts": {"head": "ember_lob", "limbs": "blast_hop", "hide": "char_skin", "tail": "smoke_veil"}})
+	check("parts need two from dominant parent", not bool(bad_parts["ok"]))
+	var foreign_part := Fusion.preview(kiln, shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1},
+		"parts": {"head": "ram", "limbs": "wings", "hide": "plating", "tail": "upheave"}})
+	check("parts must come from parents", not bool(foreign_part["ok"]))
+
+	# Trait keep, station warning, confirm and lineage.
+	kiln["trait"] = "quickblood"
+	shell["trait"] = "stonebelly"
+	shell["assignment"] = "working"
+	shell["assigned_job"] = "haul_mine"
+	var warned := Fusion.preview(kiln, shell, {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1},
+		"trait": "stonebelly", "staffed_jobs": []})
+	check("trait kept from parent", bool(warned["ok"]) and warned["child"]["trait"] == "stonebelly")
+	check("unstaffed station warned", warned["warnings"].size() == 1)
+	var roster: Array = [kiln, shell, {"id": "spare_one"}, {"id": "spare_two"}]
+	var inventory := {"bread": 1}
+	var done := Fusion.confirm(roster, inventory, warned)
+	check("confirm fuses", bool(done["ok"]))
+	check("parents in codex, child on roster",
+		done["codex"].size() == 2 and done["roster"].size() == 3)
+	check("child lineage names parents", done["child"]["lineage"] == ["k1", "s1"])
+	check("meal spent on confirm", int(inventory["bread"]) == 0)
+
+	# Fusion lab scene loads in 3D.
+	var scene = load("res://fusion_lab.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	check("fusion lab builds", scene._result.get("ok", false))
+	check("fusion lab is 3D", scene is Node3D)
+	scene.queue_free()
+	await process_frame
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

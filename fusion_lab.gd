@@ -1,0 +1,155 @@
+extends Node3D
+## Fusion lab in 3D. Two bonded parents, the meal decides who
+## leads, the child preview stands between them wearing its parts.
+## Exact preview, no dice: what you see is what fusion makes.
+
+const Fusion = preload("res://src/fusion.gd")
+const Creatures = preload("res://src/creatures.gd")
+const CreatureBody = preload("res://src/creature_body.gd")
+
+var _meal := "bread" # Shell favorite: Shell leads
+var _world: Node3D
+var _status: Label
+var _parents: Array = []
+var _result: Dictionary = {}
+
+
+func _ready() -> void:
+	_build_stage()
+	_build_ui()
+	_reset_parents()
+	_rebuild()
+
+
+func _build_stage() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_energy = 1.15
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.22, 0.20, 0.32)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.75, 0.75, 0.85)
+	environment.ambient_light_energy = 0.75
+	env.environment = environment
+	add_child(env)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 4.6, 8.6)
+	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
+	add_child(camera)
+	_world = Node3D.new()
+	add_child(_world)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var title := Label.new()
+	title.text = "Fusion Lab"
+	title.position = Vector2(30, 24)
+	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	layer.add_child(title)
+	_status = Label.new()
+	_status.position = Vector2(30, 830)
+	_status.size = Vector2(660, 260)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 27)
+	_status.add_theme_color_override("font_color", Color.WHITE)
+	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_status.add_theme_constant_override("shadow_offset_x", 2)
+	_status.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_status)
+	_button(layer, "Meal", Vector2(30, 1140), func() -> void:
+		_meal = "ember_pepper_skewer" if _meal == "bread" else "bread"
+		_rebuild())
+	_button(layer, "Fuse", Vector2(200, 1140), func() -> void: _fuse())
+	_button(layer, "Farm", Vector2(370, 1140), func() -> void:
+		get_tree().change_scene_to_file("res://homestead.tscn"))
+	_button(layer, "Battle", Vector2(540, 1140), func() -> void:
+		get_tree().change_scene_to_file("res://main.tscn"))
+
+
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.position = pos
+	button.size = Vector2(150, 72)
+	button.add_theme_font_size_override("font_size", 30)
+	button.pressed.connect(on_press)
+	layer.add_child(button)
+	return button
+
+
+func _reset_parents() -> void:
+	var kiln = Creatures.starter("kiln", Vector2i.ZERO, "lab_kiln")
+	kiln["name"] = "Ember Pup"
+	kiln["bond"] = 3
+	kiln["trait"] = "quickblood"
+	var shell = Creatures.starter("shell", Vector2i.ZERO, "lab_shell")
+	shell["name"] = "Crag Turtle"
+	shell["bond"] = 3
+	shell["trait"] = "stonebelly"
+	_parents = [kiln, shell]
+
+
+func _preview() -> Dictionary:
+	return Fusion.preview(_parents[0], _parents[1], {
+		"meal": _meal,
+		"trait": "stonebelly" if _meal == "bread" else "quickblood",
+		"roster_size": 4,
+		"inventory": {"bread": 1, "ember_pepper_skewer": 1},
+		"child_id": "lab_child",
+	})
+
+
+func _fuse() -> void:
+	if not bool(_result.get("ok", false)):
+		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
+		return
+	var roster: Array = _parents.duplicate()
+	roster.append({"id": "spare_one"})
+	roster.append({"id": "spare_two"})
+	var inventory := {"bread": 1, "ember_pepper_skewer": 1}
+	var done := Fusion.confirm(roster, inventory, _result)
+	if bool(done["ok"]):
+		_status.text = "Fused. %s joins the squad. Parents stay in the lineage codex." % done["child"]["name"]
+		_reset_parents()
+		_rebuild()
+		_status.text += "\nFresh bonded pair ready."
+
+
+func _rebuild() -> void:
+	for child in _world.get_children():
+		child.queue_free()
+	var floor_mesh := MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(9.0, 0.35, 5.0)
+	floor_mesh.mesh = slab
+	floor_mesh.position = Vector3(0, -0.2, 0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.28, 0.26, 0.36)
+	floor_mesh.material_override = mat
+	_world.add_child(floor_mesh)
+	_result = _preview()
+	var spots := [Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0)]
+	for i in range(2):
+		var body := CreatureBody.build(_parents[i])
+		body.position = spots[i]
+		body.rotation.y = -0.5 if i == 0 else PI + 0.5
+		_world.add_child(body)
+	if bool(_result.get("ok", false)):
+		var child_body := CreatureBody.build(_result["child"])
+		child_body.position = Vector3(0, 0.15, 0.9)
+		child_body.scale = Vector3.ONE * 1.25
+		_world.add_child(child_body)
+		var child: Dictionary = _result["child"]
+		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, %s immunity.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait %s." % [
+			_meal, _result["dominant_id"], child["name"], child["tier"],
+			child["signature"], child["immunity"],
+			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],
+			child["stats"]["speed"], child["stats"]["poise"], child["trait"]]
+	else:
+		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))

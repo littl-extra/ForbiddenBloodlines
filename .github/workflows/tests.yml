@@ -31,10 +31,11 @@ jobs:
       - name: Run suites
         run: |
           red=0
-          for t in test_battle_slice test_homestead; do
+          for t in test_battle_slice test_homestead test_fusion; do
             case $t in
               test_battle_slice) floor=63 ;;
               test_homestead) floor=51 ;;
+              test_fusion) floor=33 ;;
             esac
             XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/$t.gd > /tmp/$t.log 2>&1 || true
             cat /tmp/$t.log
