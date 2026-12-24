@@ -71,6 +71,12 @@ first pays your first Heirloom Core, Spire wins pay a Pristine
 Catalyst and a Core. Warlord beasts cannot be netted. Map button
 on the battle and farm screens.
 
+One empire state joins it all: a single roster and pantry across
+map, farm and lab, saved between sessions. A capture on the map
+can work the farm that evening; End Day pays node yields, runs
+the farm clock, feeds everyone and grows bond on favorite meals;
+the lab fuses roster parents and keeps the lineage codex.
+
 ## Run
 
 Godot 4.8-stable. Open the project and run, or headless:
@@ -81,6 +87,7 @@ godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
 godot --headless --fixed-fps 60 -s tests/test_homestead.gd
 godot --headless --fixed-fps 60 -s tests/test_fusion.gd
 godot --headless --fixed-fps 60 -s tests/test_expedition.gd
+godot --headless --fixed-fps 60 -s tests/test_empire.gd
 ```
 
 Tests print PASS/FAIL per check and exit non-zero on any FAIL.

@@ -1,0 +1,79 @@
+extends SceneTree
+## Empire state gates: one roster and pantry across map, farm and
+## lab; capture to worker to fusion; save and load round trip.
+## Run: godot --headless --fixed-fps 60 -s tests/test_empire.gd
+
+const GameState = preload("res://src/game_state.gd")
+const Creatures = preload("res://src/creatures.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _init() -> void:
+	var gs = GameState.new()
+	gs.new_game(42)
+	check("one shared pantry object",
+		gs.homestead.inventory == gs.inventory and gs.expedition.inventory == gs.inventory)
+	check("pantry holds nets and seeds",
+		int(gs.inventory["net"]) == 3 and int(gs.inventory["wheat_seed"]) > 0)
+	check("roster starts at three", gs.roster().size() == 3)
+
+	# Capture on the map, put it to work on the farm.
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 7
+	var den: Dictionary = gs.expedition.node_by_id("den_briar")
+	var captured: Dictionary = Creatures.wild("briar", Vector2i(6, 2), rng, "cap_briar")
+	gs.expedition.resolve_battle(den, true, [captured], 0)
+	check("capture joins empire roster", gs.roster().size() == 4)
+	check("capture assigned to farm work", gs.assign_to_work("cap_briar"))
+	check("worker stands on homestead roster", gs.homestead.workers.size() == 1)
+	check("worker job is farm", String(gs.roster()[3]["assigned_job"]) == "farm")
+	check("back to squad", gs.assign_to_squad("cap_briar") and gs.homestead.workers.is_empty())
+
+	# End day feeds everyone and grows bond on favorites.
+	gs.inventory["bread"] = 10
+	gs.inventory["ember_pepper_skewer"] = 10
+	gs.inventory["omelet"] = 10
+	gs.inventory["turnip_stew"] = 10
+	var result: Dictionary = gs.end_day()
+	check("end day feeds the roster", result["feeding"]["fed"].size() == 4)
+	check("favorite meals grow bond", int(gs.roster()[0]["bond"]) >= 1)
+
+	# Fuse from the roster once bond is full.
+	for creature in gs.roster():
+		creature["bond"] = 3
+	var fuse_result: Dictionary = gs.fuse("p_kiln", "p_shell", {"meal": "bread"})
+	check("fusion from roster works", bool(fuse_result["ok"]))
+	check("child on roster, parents in codex",
+		gs.roster().size() == 3 and gs.codex.size() == 2)
+	check("bread spent from shared pantry", int(gs.inventory["bread"]) < 10)
+	var child: Dictionary = fuse_result["child"]
+	check("child is shell kiln tier 2",
+		child["dominant"] == "shell" and child["second"] == "kiln" and int(child["tier"]) == 2)
+
+	# Save and load round trip.
+	gs.expedition.warband_pos = Vector2i(4, 4)
+	gs.inventory["heirloom_core"] = 2
+	var saved := gs.save_game("user://test_empire_save.json")
+	check("save writes", saved)
+	var gs2 = GameState.new()
+	check("load reads", gs2.load_game("user://test_empire_save.json"))
+	check("loaded roster matches", gs2.roster().size() == gs.roster().size())
+	check("loaded codex matches", gs2.codex.size() == 2)
+	check("loaded warband position", gs2.expedition.warband_pos == Vector2i(4, 4))
+	check("loaded inventory", int(gs2.inventory["heirloom_core"]) == 2)
+	check("loaded child keeps parts",
+		String(gs2.roster()[2]["parts"].get("head", "")) != "")
+	DirAccess.remove_absolute("user://test_empire_save.json")
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

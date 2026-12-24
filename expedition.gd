@@ -17,6 +17,9 @@ var _message := "Tap a tile to march. Stand on a den and Fight."
 
 
 func _ready() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition != null:
+		world = gs.expedition
 	_build_stage()
 	_build_ui()
 	_rebuild()
@@ -67,7 +70,8 @@ func _build_ui() -> void:
 	layer.add_child(_status)
 	_button(layer, "Fight", Vector2(30, 1140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, 1140), func() -> void:
-		var result := world.end_day()
+		var gs = get_node_or_null("/root/GameState")
+		var result: Dictionary = gs.end_day()["expedition"] if gs != null and gs.expedition == world else world.end_day()
 		_message = "Day %d. Yields %s.%s" % [result["day"], str(result["yields"]),
 			" Raided: %s." % ", ".join(result["raided"]) if not result["raided"].is_empty() else ""]
 		_rebuild())
@@ -109,9 +113,9 @@ func _input(event: InputEvent) -> void:
 		return
 	var hit := origin + direction * t
 	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
-	var result := world.move_to(cell)
+	var result: Dictionary = world.move_to(cell)
 	if bool(result["ok"]):
-		var node := world.node_at(cell)
+		var node: Dictionary = world.node_at(cell)
 		_message = "Marched. %s" % (node["name"] if not node.is_empty() else "Open ground.")
 	else:
 		_message = "Cannot march: %s." % result["reason"]
@@ -119,8 +123,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _fight() -> void:
-	var node := world.node_at(world.warband_pos)
-	var gate := world.can_fight(node)
+	var node: Dictionary = world.node_at(world.warband_pos)
+	var gate: Dictionary = world.can_fight(node)
 	if not bool(gate["ok"]):
 		_message = gate["reason"] + "."
 		_rebuild()
@@ -152,7 +156,10 @@ func _fight() -> void:
 				if creature["id"] == unit["id"]:
 					creature["ko_days"] = 1
 	var won := battle.winner() == "player"
-	var result := world.resolve_battle(node, won, captured, dead_wild)
+	var result: Dictionary = world.resolve_battle(node, won, captured, dead_wild)
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition == world:
+		gs.save_game()
 	_message = "%s at %s. Captured %d, meat %d.%s" % [
 		"Won" if won else "Lost", node["name"], captured.size(), dead_wild,
 		" Claimed." if bool(result["claimed"]) else ""]
@@ -191,7 +198,7 @@ func _rebuild() -> void:
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
 			var pos := Vector2i(x, y)
-			var cost := world.terrain_cost(pos)
+			var cost: int = world.terrain_cost(pos)
 			var color := Color(0.34, 0.52, 0.27) if cost == 1 else Color(0.30, 0.42, 0.30)
 			if (x + y) % 2 == 0:
 				color = color.lightened(0.05)

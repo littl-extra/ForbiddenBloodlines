@@ -1,0 +1,204 @@
+extends Node
+## The empire in one place: one roster, one inventory, one day.
+## Expedition, homestead and fusion lab all read and write this
+## state, so a capture on the map can work the farm that evening
+## and fuse when its bond is full. Saved as JSON; Vector2i values
+## travel as [x, y] pairs.
+
+const Expedition = preload("res://src/expedition.gd")
+const Homestead = preload("res://src/homestead.gd")
+const Fusion = preload("res://src/fusion.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
+
+const SAVE_PATH := "user://forbidden_bloodlines_save.json"
+
+var expedition = null
+var homestead = null
+var codex: Array = []
+var inventory: Dictionary = {}
+
+
+func _ready() -> void:
+	if not load_game():
+		new_game()
+
+
+func new_game(seed_value: int = 20261224) -> void:
+	expedition = Expedition.new(seed_value)
+	homestead = Homestead.new(seed_value)
+	codex = []
+	# One shared inventory object: farm meals, node yields, nets,
+	# cores and catalysts all live in the same pantry.
+	inventory = {}
+	for source in [homestead.inventory, expedition.inventory]:
+		for item in source:
+			inventory[item] = int(inventory.get(item, 0)) + int(source[item])
+	homestead.inventory = inventory
+	expedition.inventory = inventory
+
+
+func roster() -> Array:
+	return expedition.roster
+
+
+## Assign a roster creature to work. A creature is either
+## marching or working.
+func assign_to_work(creature_id: String, job: String = "") -> bool:
+	for creature in roster():
+		if creature["id"] == creature_id:
+			return homestead.assign_worker(creature, job)
+	return false
+
+
+func assign_to_squad(creature_id: String) -> bool:
+	homestead.unassign_worker(creature_id)
+	for creature in roster():
+		if creature["id"] == creature_id:
+			creature["assignment"] = "squad"
+			return true
+	return false
+
+
+## End of day across the empire: nodes pay, dens respawn, the
+## farm runs its clock, everyone eats, bond grows on favorites.
+func end_day() -> Dictionary:
+	var expedition_result: Dictionary = expedition.end_day()
+	var left: float = 720.0 - homestead.clock.seconds_into_day
+	homestead.advance(left)
+	var feeding: Dictionary = homestead.feed_day(roster())
+	save_game()
+	return {"expedition": expedition_result, "feeding": feeding, "day": expedition.day}
+
+
+## Fuse two roster creatures. Costs come out of the shared
+## pantry; parents stay in the codex; the child joins the roster.
+func fuse(a_id: String, b_id: String, opts: Dictionary = {}) -> Dictionary:
+	var a: Dictionary = {}
+	var b: Dictionary = {}
+	for creature in roster():
+		if creature["id"] == a_id:
+			a = creature
+		if creature["id"] == b_id:
+			b = creature
+	if a.is_empty() or b.is_empty():
+		return {"ok": false, "errors": ["both parents must be on the roster"]}
+	var staffed: Array = []
+	for worker in homestead.workers:
+		if worker["id"] != a_id and worker["id"] != b_id:
+			staffed.append(String(worker.get("assigned_job", "")))
+	var preview_opts := opts.duplicate()
+	preview_opts["roster_size"] = roster().size()
+	preview_opts["inventory"] = inventory
+	preview_opts["staffed_jobs"] = staffed
+	var preview := Fusion.preview(a, b, preview_opts)
+	if not bool(preview["ok"]):
+		return preview
+	# Working parents leave their posts before confirming.
+	homestead.unassign_worker(a_id)
+	homestead.unassign_worker(b_id)
+	var done := Fusion.confirm(roster(), inventory, preview)
+	if bool(done["ok"]):
+		expedition.roster = done["roster"]
+		codex.append_array(done["codex"])
+		save_game()
+	return done
+
+
+# --- save and load -------------------------------------------------
+
+func _encode(value: Variant) -> Variant:
+	if value is Vector2i:
+		return {"__v2i": [value.x, value.y]}
+	if value is Dictionary:
+		var out := {}
+		for key in value:
+			out[key] = _encode(value[key])
+		return out
+	if value is Array:
+		var out: Array = []
+		for item in value:
+			out.append(_encode(item))
+		return out
+	return value
+
+
+func _decode(value: Variant) -> Variant:
+	if value is Dictionary:
+		if value.has("__v2i"):
+			var pair: Array = value["__v2i"]
+			return Vector2i(int(pair[0]), int(pair[1]))
+		var out := {}
+		for key in value:
+			out[key] = _decode(value[key])
+		return out
+	if value is Array:
+		var out: Array = []
+		for item in value:
+			out.append(_decode(item))
+		return out
+	return value
+
+
+func save_game(path: String = SAVE_PATH) -> bool:
+	var data := {
+		"version": 1,
+		"inventory": inventory,
+		"codex": _encode(codex),
+		"expedition": {
+			"day": expedition.day,
+			"warband_pos": _encode(expedition.warband_pos),
+			"move_left": expedition.move_left,
+			"roster": _encode(expedition.roster),
+			"nodes": _encode(expedition.nodes),
+			"ascension_wins": expedition.ascension_wins,
+		},
+		"homestead": {
+			"plots": _encode(homestead.plots),
+			"hens": _encode(homestead.hens),
+			"stations": _encode(homestead.stations),
+			"day": homestead.clock.day,
+			"seconds_into_day": homestead.clock.seconds_into_day,
+		},
+	}
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(data))
+	file.close()
+	return true
+
+
+func load_game(path: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != 1:
+		return false
+	new_game()
+	inventory = parsed["inventory"]
+	homestead.inventory = inventory
+	expedition.inventory = inventory
+	codex = _decode(parsed["codex"])
+	var saved_exp: Dictionary = parsed["expedition"]
+	expedition.day = int(saved_exp["day"])
+	expedition.warband_pos = _decode(saved_exp["warband_pos"])
+	expedition.move_left = int(saved_exp["move_left"])
+	expedition.roster = _decode(saved_exp["roster"])
+	expedition.nodes = _decode(saved_exp["nodes"])
+	expedition.ascension_wins = int(saved_exp["ascension_wins"])
+	var saved_farm: Dictionary = parsed["homestead"]
+	homestead.plots = _decode(saved_farm["plots"])
+	homestead.hens = _decode(saved_farm["hens"])
+	homestead.stations = _decode(saved_farm["stations"])
+	homestead.clock.day = int(saved_farm["day"])
+	homestead.clock.seconds_into_day = float(saved_farm["seconds_into_day"])
+	# Workers rejoin their posts from roster assignments.
+	homestead.workers = []
+	for creature in roster():
+		if String(creature.get("assignment", "")) == "working":
+			homestead.assign_worker(creature, String(creature.get("assigned_job", "")))
+	return true

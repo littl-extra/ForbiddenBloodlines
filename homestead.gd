@@ -18,6 +18,9 @@ var _status: Label
 
 
 func _ready() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.homestead != null:
+		farm = gs.homestead
 	_build_stage()
 	_build_ui()
 	_rebuild_world()
@@ -83,9 +86,15 @@ func _build_ui() -> void:
 		_message = "An hour passes."
 		_rebuild_world())
 	_button(layer, "End day", Vector2(200, 1070), func() -> void:
-		var left: float = 720.0 - farm.clock.seconds_into_day
-		farm.advance(left)
-		_message = "Day %d. Crops and stations ran." % farm.clock.day
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null and gs.homestead == farm:
+			var result: Dictionary = gs.end_day()
+			_message = "Day %d. Fed %d, hungry %d." % [result["day"],
+				result["feeding"]["fed"].size(), result["feeding"]["hungry"].size()]
+		else:
+			var left: float = 720.0 - farm.clock.seconds_into_day
+			farm.advance(left)
+			_message = "Day %d. Crops and stations ran." % farm.clock.day
 		_rebuild_world())
 	_button(layer, "Workers", Vector2(370, 1070), func() -> void:
 		_assign_demo_workers())
@@ -107,6 +116,17 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 
 
 func _assign_demo_workers() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.homestead == farm:
+		var assigned := 0
+		for creature in gs.roster():
+			if String(creature.get("assignment", "squad")) == "squad" and assigned < 5:
+				if gs.assign_to_work(creature["id"]):
+					assigned += 1
+		_message = "Assigned %d roster creatures to work." % assigned if assigned > 0 else "Nobody free to work."
+		gs.save_game()
+		_rebuild_world()
+		return
 	if not farm.workers.is_empty():
 		_message = "Workers already assigned."
 		_refresh()
@@ -154,7 +174,7 @@ func _input(event: InputEvent) -> void:
 	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		var index := cell.y * 4 + cell.x
-		var did := farm.tend(index)
+		var did: String = farm.tend(index)
 		_message = "Plot %d: %s." % [index + 1, did] if did != "" else "Plot %d needs time or seed." % (index + 1)
 		_rebuild_world()
 

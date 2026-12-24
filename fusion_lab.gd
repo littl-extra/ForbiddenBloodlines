@@ -6,6 +6,7 @@ extends Node3D
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -63,13 +64,13 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
 	_button(layer, "Meal", Vector2(30, 1140), func() -> void:
-		_meal = "ember_pepper_skewer" if _meal == "bread" else "bread"
+		var favorites := _favorite_meals()
+		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
 		_rebuild())
-	_button(layer, "Fuse", Vector2(200, 1140), func() -> void: _fuse())
-	_button(layer, "Farm", Vector2(370, 1140), func() -> void:
+	_button(layer, "Feed", Vector2(200, 1140), func() -> void: _feed())
+	_button(layer, "Fuse", Vector2(370, 1140), func() -> void: _fuse())
+	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Battle", Vector2(540, 1140), func() -> void:
-		get_tree().change_scene_to_file("res://main.tscn"))
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
@@ -83,7 +84,41 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	return button
 
 
+func _favorite_meals() -> Array:
+	if _parents.size() < 2:
+		return ["bread", "ember_pepper_skewer"]
+	return [
+		String(Bloodlines.FAVORITE_MEAL.get(_parents[0].get("dominant", ""), "bread")),
+		String(Bloodlines.FAVORITE_MEAL.get(_parents[1].get("dominant", ""), "bread")),
+	]
+
+
+func _feed() -> void:
+	# Daily favorite gift: bond toward the full-bond fusion gate.
+	var gs = get_node_or_null("/root/GameState")
+	var fed := 0
+	for parent in _parents:
+		var favorite := String(Bloodlines.FAVORITE_MEAL.get(parent.get("dominant", ""), ""))
+		if gs != null and gs.expedition != null and int(gs.inventory.get(favorite, 0)) > 0:
+			gs.inventory[favorite] = int(gs.inventory[favorite]) - 1
+			parent["bond"] = int(parent.get("bond", 0)) + 1
+			fed += 1
+		elif gs == null or gs.expedition == null:
+			parent["bond"] = int(parent.get("bond", 0)) + 1
+			fed += 1
+	if gs != null:
+		gs.save_game()
+	_rebuild()
+	_status.text += "\nFed %d parents. Bond %d and %d of 3." % [
+		fed, int(_parents[0].get("bond", 0)), int(_parents[1].get("bond", 0))]
+
+
 func _reset_parents() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition != null and gs.roster().size() >= 2:
+		_parents = [gs.roster()[0], gs.roster()[1]]
+		_meal = _favorite_meals()[1]
+		return
 	var kiln = Creatures.starter("kiln", Vector2i.ZERO, "lab_kiln")
 	kiln["name"] = "Ember Pup"
 	kiln["bond"] = 3
@@ -96,12 +131,14 @@ func _reset_parents() -> void:
 
 
 func _preview() -> Dictionary:
+	var gs = get_node_or_null("/root/GameState")
+	var trait_id := String(_parents[1].get("trait", "")) if _meal == _favorite_meals()[1] else String(_parents[0].get("trait", ""))
 	return Fusion.preview(_parents[0], _parents[1], {
 		"meal": _meal,
-		"trait": "stonebelly" if _meal == "bread" else "quickblood",
-		"roster_size": 4,
-		"inventory": {"bread": 1, "ember_pepper_skewer": 1},
-		"child_id": "lab_child",
+		"trait": trait_id,
+		"roster_size": gs.roster().size() if gs != null and gs.expedition != null else 4,
+		"inventory": gs.inventory if gs != null and gs.expedition != null else {"bread": 1, "ember_pepper_skewer": 1},
+		"child_id": "chimera_%d" % (gs.codex.size() + gs.roster().size() if gs != null and gs.expedition != null else 1),
 	})
 
 
@@ -109,11 +146,17 @@ func _fuse() -> void:
 	if not bool(_result.get("ok", false)):
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
 		return
-	var roster: Array = _parents.duplicate()
-	roster.append({"id": "spare_one"})
-	roster.append({"id": "spare_two"})
-	var inventory := {"bread": 1, "ember_pepper_skewer": 1}
-	var done := Fusion.confirm(roster, inventory, _result)
+	var gs = get_node_or_null("/root/GameState")
+	var done: Dictionary
+	if gs != null and gs.expedition != null:
+		done = gs.fuse(_parents[0]["id"], _parents[1]["id"],
+			{"meal": _meal, "trait": String(_result["child"].get("trait", ""))})
+	else:
+		var roster: Array = _parents.duplicate()
+		roster.append({"id": "spare_one"})
+		roster.append({"id": "spare_two"})
+		var inventory := {"bread": 1, "ember_pepper_skewer": 1}
+		done = Fusion.confirm(roster, inventory, _result)
 	if bool(done["ok"]):
 		_status.text = "Fused. %s joins the squad. Parents stay in the lineage codex." % done["child"]["name"]
 		_reset_parents()
