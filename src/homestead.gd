@@ -48,6 +48,7 @@ var stations: Dictionary = {
 	"oven": {"queue": [], "progress": 0.0},
 }
 var log_lines: Array = []
+var workers: Array = [] # creature dictionaries, assignment "working"
 var _rng := RandomNumberGenerator.new()
 
 
@@ -195,6 +196,7 @@ func advance(seconds: float) -> int:
 		var step: float = minf(left, Clock.STEP_SECONDS)
 		left -= step
 		crossed += clock.advance(step)
+		_step_workers(step)
 		_step_plots(step)
 		_step_hens(step)
 		_step_stations(step)
@@ -236,6 +238,114 @@ func _step_stations(step: float) -> void:
 				_log("%s ready." % recipe_id)
 
 
+# --- worker jobs ---------------------------------------------------
+## A creature is either marching or working. The dominant job's
+## rank equals the tier, the second bloodline's job is one lower,
+## an Apex works its one job at tier + 1. Each rank covers 4 plots
+## (hens count) or 2 stations. A hungry worker does half the work.
+## This is the industrial snowball's first turn: chores leave your
+## hands one assigned creature at a time.
+
+func job_rank(creature: Dictionary, job: String) -> int:
+	var tier := int(creature.get("tier", 1))
+	var dominant := String(creature.get("dominant", ""))
+	var second := String(creature.get("second", ""))
+	if Bloodlines.JOBS.get(dominant, "") == job:
+		return tier + 1 if second == dominant else tier
+	if second != "" and Bloodlines.JOBS.get(second, "") == job:
+		return maxi(0, tier - 1)
+	return 0
+
+
+func assign_worker(creature: Dictionary, job: String = "") -> bool:
+	var chosen := job if job != "" else String(Bloodlines.JOBS.get(creature.get("dominant", ""), ""))
+	if chosen == "" or job_rank(creature, chosen) <= 0:
+		return false
+	creature["assignment"] = "working"
+	creature["assigned_job"] = chosen
+	creature["hungry"] = bool(creature.get("hungry", false))
+	creature["work_toggle"] = false
+	creature["hunt_timer"] = 0.0
+	for existing in workers:
+		if existing["id"] == creature["id"]:
+			return true
+	workers.append(creature)
+	_log("%s assigned to %s." % [creature.get("name", creature["id"]), chosen])
+	return true
+
+
+func unassign_worker(creature_id: String) -> bool:
+	for i in range(workers.size()):
+		if workers[i]["id"] == creature_id:
+			workers[i]["assignment"] = "squad"
+			workers.remove_at(i)
+			return true
+	return false
+
+
+func _plot_coverage(creature: Dictionary, rank: int) -> int:
+	var coverage := rank * 4
+	if String(creature.get("trait", "")) == "green_thumb":
+		coverage += 2
+	return mini(coverage, plots.size())
+
+
+func _step_workers(step: float) -> void:
+	for worker in workers:
+		if bool(worker.get("hungry", false)):
+			worker["work_toggle"] = not bool(worker.get("work_toggle", false))
+			if bool(worker["work_toggle"]):
+				continue # half work while hungry, never death
+		var job := String(worker.get("assigned_job", ""))
+		var rank := job_rank(worker, job)
+		if rank <= 0:
+			continue
+		match job:
+			"farm":
+				# Briar tills, sows, harvests. Watering is Mire's
+				# chore, so a lone Briar field grows at half rate
+				# until a Mire joins. That gap is the design.
+				for i in range(_plot_coverage(worker, rank)):
+					match String(plots[i]["state"]):
+						"ready":
+							harvest(i)
+						"bare":
+							till(i)
+						"tilled":
+							sow(i, "wheat")
+			"water_brew":
+				for i in range(_plot_coverage(worker, rank)):
+					if plots[i]["state"] == "growing" and not bool(plots[i]["watered"]):
+						water(i)
+				collect_eggs()
+			"haul_mine":
+				for i in range(plots.size()):
+					if plots[i]["state"] == "ready":
+						harvest(i)
+				collect_eggs()
+			"mill":
+				# Gale runs the mill and sawmill. One queue action
+				# per covered station each step.
+				for s in range(rank * 2):
+					if not queue_recipe("flour"):
+						break
+			"cook":
+				for s in range(rank * 2):
+					if queue_recipe("bread"):
+						continue
+					if queue_recipe("omelet"):
+						continue
+					if queue_recipe("roast_meat"):
+						continue
+					break
+			"guard_hunt":
+				worker["hunt_timer"] = float(worker.get("hunt_timer", 0.0)) + step
+				if float(worker["hunt_timer"]) >= 720.0:
+					worker["hunt_timer"] = 0.0
+					_add("raw_meat", 1)
+					_log("%s brings back meat." % worker.get("name", worker["id"]))
+
+
 # --- meals and upkeep ----------------------------------------------
 
 const MEALS: Array = [
@@ -264,6 +374,7 @@ func feed_day(roster: Array) -> Dictionary:
 		if favorite != "" and count(favorite) > 0:
 			_add(favorite, -1)
 			creature["bond"] = int(creature.get("bond", 0)) + 1
+			creature["hungry"] = false
 			fed.append(creature["id"])
 			bonded.append(creature["id"])
 			continue
@@ -271,9 +382,11 @@ func feed_day(roster: Array) -> Dictionary:
 		for meal in MEALS:
 			if count(meal) > 0:
 				_add(meal, -1)
+				creature["hungry"] = false
 				fed.append(creature["id"])
 				ate = true
 				break
 		if not ate:
+			creature["hungry"] = true
 			hungry.append(creature["id"])
 	return {"fed": fed, "hungry": hungry, "bonded": bonded}

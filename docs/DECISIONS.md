@@ -19,6 +19,10 @@ Calls locked 2026-12-24:
   probably enough.") Your creatures are knocked out for a day,
   never lost. Fusion permanence and the lineage codex carry the
   weight instead.
+- **Everything is 3D.** (Micheal, 2026-12-24.) Battles, homestead,
+  expedition, fusion lab: 3D scenes and 3D creature bodies wearing
+  their parts. The grid, clock, jobs and fusion cores are pure
+  data underneath; presentation is never flat.
 
 Build order follows the design doc: battle slice first (grid,
 turns, poise, Net capture; Kiln, Shell, Gale), then homestead by

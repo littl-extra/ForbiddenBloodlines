@@ -4,10 +4,11 @@ Six bloodlines, four body slots, 21 fusion signatures. Break a
 beast's poise and net it, put workers on the farm chores, fuse
 parents through cooked meals, and take counter-squads up the Spire.
 
-Design: [docs/DESIGN.md](docs/DESIGN.md). Locked calls:
+Vision: [docs/VISION.md](docs/VISION.md). Design:
+[docs/DESIGN.md](docs/DESIGN.md). Locked calls:
 [docs/DECISIONS.md](docs/DECISIONS.md). In short: fights run on
-gambits, seasons are off for v1, and knockout for a day is the
-sting. No permadeath.
+gambits, seasons are off for v1, knockout for a day is the sting,
+no permadeath, and everything is 3D.
 
 ## State
 
@@ -41,7 +42,15 @@ seasons off. Tap a plot to till, sow, water, harvest. Wheat yields
 field stalls. A bake takes 60 game seconds, so one oven tops out
 at 12 bread a day, and the starter setup (8 wheat plots, 4 hens)
 lands 8 to 12 bread a day, averaging 10. Favorite meals build
-bond; a hungry creature never dies. Worker jobs are next.
+bond; a hungry creature never dies.
+
+Worker jobs stand now too: assign a creature and its bloodline
+chore leaves your hands. Briar farms, Mire waters and collects,
+Gale mills, Kiln cooks, Shell hauls and harvests, Fang hunts meat.
+Dominant job rank equals tier, second job one lower, Apex tier
+plus one; each rank covers 4 plots or 2 stations, and a hungry
+worker does half work. The Workers button on the farm screen
+assigns a demo crew. Vision: [docs/VISION.md](docs/VISION.md).
 
 ## Run
 

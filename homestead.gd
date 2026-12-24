@@ -1,53 +1,132 @@
-extends Node2D
-## Homestead screen, by hand. Tap a plot to do its next chore:
-## till, sow wheat, water, harvest. Queue the mill and oven,
-## collect eggs, advance the clock. Workers take these chores
-## over in the jobs slice; seasons stay off for v1.
+extends Node3D
+## Homestead in 3D. Everything is 3D: plots, crops, hens, mill,
+## oven, and worker bodies standing at their chores. Tap a plot
+## to do its next chore by hand: till, sow wheat, water, harvest.
+## Assign the demo crew and watch chores leave your hands.
+## Seasons stay off for v1.
 
 const Homestead = preload("res://src/homestead.gd")
-
-const TILE := 150.0
-const ORIGIN := Vector2(60, 300)
+const CreatureBody = preload("res://src/creature_body.gd")
+const Creatures = preload("res://src/creatures.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
+var _camera: Camera3D
+var _world: Node3D
+var _title: Label
+var _status: Label
 
 
 func _ready() -> void:
-	_button("Mill wheat", Vector2(40, 980), func() -> void:
+	_build_stage()
+	_build_ui()
+	_rebuild_world()
+
+
+func _build_stage() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_energy = 1.15
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.40, 0.62, 0.82)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
+	environment.ambient_light_energy = 0.7
+	env.environment = environment
+	add_child(env)
+	_camera = Camera3D.new()
+	_camera.position = Vector3(1.5, 10.5, 10.5)
+	_camera.look_at(Vector3(1.5, 0, 1.2), Vector3.UP)
+	add_child(_camera)
+	_world = Node3D.new()
+	add_child(_world)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_title = Label.new()
+	_title.position = Vector2(30, 24)
+	_title.add_theme_font_size_override("font_size", 36)
+	_title.add_theme_color_override("font_color", Color.WHITE)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_constant_override("shadow_offset_x", 2)
+	_title.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_title)
+	_status = Label.new()
+	_status.position = Vector2(30, 120)
+	_status.size = Vector2(660, 170)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 27)
+	_status.add_theme_color_override("font_color", Color.WHITE)
+	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_status.add_theme_constant_override("shadow_offset_x", 2)
+	_status.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_status)
+	_button(layer, "Mill", Vector2(30, 980), func() -> void:
 		_message = "Milling." if farm.queue_recipe("flour") else "No wheat to mill."
-		queue_redraw())
-	_button("Bake bread", Vector2(270, 980), func() -> void:
+		_refresh())
+	_button(layer, "Bake", Vector2(200, 980), func() -> void:
 		_message = "Baking." if farm.queue_recipe("bread") else "No flour to bake."
-		queue_redraw())
-	_button("Omelet", Vector2(500, 980), func() -> void:
+		_refresh())
+	_button(layer, "Omelet", Vector2(370, 980), func() -> void:
 		_message = "Cooking." if farm.queue_recipe("omelet") else "Needs 2 eggs."
-		queue_redraw())
-	_button("Eggs", Vector2(40, 1070), func() -> void:
+		_refresh())
+	_button(layer, "Eggs", Vector2(540, 980), func() -> void:
 		_message = "Collected %d eggs." % farm.collect_eggs()
-		queue_redraw())
-	_button("+1 hour", Vector2(270, 1070), func() -> void:
+		_refresh())
+	_button(layer, "+1 hour", Vector2(30, 1070), func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
-		queue_redraw())
-	_button("End day", Vector2(500, 1070), func() -> void:
+		_rebuild_world())
+	_button(layer, "End day", Vector2(200, 1070), func() -> void:
 		var left: float = 720.0 - farm.clock.seconds_into_day
 		farm.advance(left)
 		_message = "Day %d. Crops and stations ran." % farm.clock.day
-		queue_redraw())
-	_button("Battle", Vector2(500, 1160), func() -> void:
+		_rebuild_world())
+	_button(layer, "Workers", Vector2(370, 1070), func() -> void:
+		_assign_demo_workers())
+	_button(layer, "Battle", Vector2(540, 1070), func() -> void:
 		get_tree().change_scene_to_file("res://main.tscn"))
 
 
-func _button(text: String, pos: Vector2, on_press: Callable) -> Button:
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.position = pos
-	button.size = Vector2(180, 72)
-	button.add_theme_font_size_override("font_size", 28)
+	button.size = Vector2(150, 72)
+	button.add_theme_font_size_override("font_size", 29)
 	button.pressed.connect(on_press)
-	add_child(button)
+	layer.add_child(button)
 	return button
+
+
+func _assign_demo_workers() -> void:
+	if not farm.workers.is_empty():
+		_message = "Workers already assigned."
+		_refresh()
+		return
+	var demo: Array = [
+		Creatures.wild("briar", Vector2i.ZERO, _rng(), "w_briar"),
+		Creatures.wild("mire", Vector2i.ZERO, _rng(), "w_mire"),
+		Creatures.wild("gale", Vector2i.ZERO, _rng(), "w_gale"),
+		Creatures.wild("kiln", Vector2i.ZERO, _rng(), "w_kiln"),
+		Creatures.wild("shell", Vector2i.ZERO, _rng(), "w_shell"),
+	]
+	for creature in demo:
+		creature["wild"] = false
+		farm.assign_worker(creature)
+	_message = "Five workers assigned. Advance time and watch."
+	_rebuild_world()
+
+
+func _rng() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	return rng
 
 
 func _input(event: InputEvent) -> void:
@@ -59,54 +138,129 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch and event.pressed:
 		pressed = true
 		at = event.position
-	if not pressed:
+	if not pressed or at.y > 950.0:
 		return
-	var cell := ((at - ORIGIN) / TILE).floor()
+	# Ray onto the ground plane, then to a plot cell.
+	var origin := _camera.project_ray_origin(at)
+	var direction := _camera.project_ray_normal(at)
+	if absf(direction.y) < 0.0001:
+		return
+	var t := -origin.y / direction.y
+	if t < 0.0:
+		return
+	var hit := origin + direction * t
+	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
-		var index := int(cell.y) * 4 + int(cell.x)
+		var index := cell.y * 4 + cell.x
 		var did := farm.tend(index)
 		_message = "Plot %d: %s." % [index + 1, did] if did != "" else "Plot %d needs time or seed." % (index + 1)
-		queue_redraw()
+		_rebuild_world()
 
 
-func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(0, 0, 720, 1280), Color(0.09, 0.11, 0.08))
-	draw_string(font, Vector2(40, 70), "Homestead", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color.WHITE)
-	draw_string(font, Vector2(40, 120),
-		"Day %d, %d%% through. Seasons off." % [farm.clock.day, int(farm.clock.fraction() * 100.0)],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.78, 0.82, 0.75))
-	draw_string(font, Vector2(40, 165),
-		"Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d" % [
-			farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),
-			farm.count("bread"), farm.count("egg")],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
-	draw_string(font, Vector2(40, 210),
-		"Mill queue %d   Oven queue %d   Meals %d" % [
-			farm.station_queue("mill"), farm.station_queue("oven"), farm.meals_available()],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.78, 0.82, 0.75))
-	draw_string(font, Vector2(40, 260), _message, HORIZONTAL_ALIGNMENT_LEFT, 640, 26, Color(1.0, 0.88, 0.55))
+func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+
+func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color,
+		scale_v: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	instance.mesh = mesh
+	instance.position = pos
+	instance.scale = scale_v
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+
+func _rebuild_world() -> void:
+	for child in _world.get_children():
+		child.queue_free()
+	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(11.0, 0.4, 9.0), Color(0.30, 0.45, 0.22))
+	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
-		var pos := ORIGIN + Vector2(i % 4, i / 4) * TILE
-		var rect := Rect2(pos, Vector2(TILE - 8, TILE - 8))
-		var color := Color(0.30, 0.22, 0.14)
+		var pos := Vector3(i % 4, 0, i / 4)
+		var soil := Color(0.42, 0.32, 0.20)
 		match String(plot["state"]):
 			"tilled":
-				color = Color(0.38, 0.27, 0.16)
+				soil = Color(0.35, 0.24, 0.14)
 			"growing":
-				color = Color(0.25, 0.45, 0.22) if bool(plot["watered"]) else Color(0.35, 0.42, 0.20)
+				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
 			"ready":
-				color = Color(0.85, 0.70, 0.25)
-		draw_rect(rect, color)
-		var label := String(plot["state"])
-		if plot["state"] == "growing":
-			label = "%s %d%%" % [plot["crop"], int(100.0 * float(plot["growth"]) / 720.0)]
-		elif plot["state"] == "ready":
-			label = "%s ready" % plot["crop"]
-		draw_string(font, pos + Vector2(10, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color.WHITE)
-	var eggs_waiting := 0
-	for hen in farm.hens:
-		eggs_waiting += int(hen["eggs_waiting"])
-	draw_string(font, Vector2(40, 950), "Hens: %d, eggs waiting: %d" % [farm.hens.size(), eggs_waiting],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.85, 0.87, 0.80))
+				soil = Color(0.38, 0.28, 0.15)
+		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(0.92, 0.16, 0.92), soil)
+		if plot["state"] in ["growing", "ready"]:
+			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / 720.0, 0.08, 1.0)
+			var crop_color := Color(0.85, 0.70, 0.25) if plot["state"] == "ready" else Color(0.35, 0.65, 0.28)
+			for offset in [Vector3(-0.22, 0, -0.22), Vector3(0.22, 0, -0.2), Vector3(0, 0, 0.22), Vector3(-0.2, 0, 0.2)]:
+				var stalk := MeshInstance3D.new()
+				var cone := CylinderMesh.new()
+				cone.top_radius = 0.0
+				cone.bottom_radius = 0.09
+				cone.height = 0.65 * frac
+				stalk.mesh = cone
+				stalk.position = pos + offset + Vector3(0, 0.1 + 0.32 * frac, 0)
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = crop_color
+				stalk.material_override = mat
+				_world.add_child(stalk)
+	# Hens beside the plots, eggs waiting shown as white spheres.
+	for h in range(farm.hens.size()):
+		var hen_pos := Vector3(4.6, 0, 0.4 + 0.8 * h)
+		_sphere(_world, hen_pos + Vector3(0, 0.28, 0), 0.26, Color(0.95, 0.93, 0.88), Vector3(1.15, 0.9, 0.85))
+		_sphere(_world, hen_pos + Vector3(0.28, 0.48, 0), 0.14, Color(0.95, 0.93, 0.88))
+		_sphere(_world, hen_pos + Vector3(0.28, 0.64, 0), 0.07, Color(0.85, 0.2, 0.2))
+		for e in range(mini(int(farm.hens[h]["eggs_waiting"]), 3)):
+			_sphere(_world, hen_pos + Vector3(-0.35, 0.1, -0.18 + 0.18 * e), 0.09, Color.WHITE, Vector3(0.85, 1.1, 0.85))
+	# Mill and oven structures.
+	_box(_world, Vector3(5.6, 0.55, 3.4), Vector3(1.1, 1.1, 1.1), Color(0.55, 0.42, 0.30))
+	var wheel := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.32
+	torus.outer_radius = 0.48
+	wheel.mesh = torus
+	wheel.position = Vector3(5.6, 1.45, 3.4)
+	wheel.rotation.y = PI / 2.0
+	var wheel_mat := StandardMaterial3D.new()
+	wheel_mat.albedo_color = Color(0.45, 0.33, 0.22)
+	wheel.material_override = wheel_mat
+	_world.add_child(wheel)
+	_box(_world, Vector3(5.6, 0.5, 1.9), Vector3(1.1, 1.0, 1.1), Color(0.45, 0.38, 0.34))
+	_box(_world, Vector3(5.6, 1.25, 1.9), Vector3(0.34, 0.55, 0.34), Color(0.35, 0.30, 0.28))
+	if farm.station_queue("oven") > 0:
+		_sphere(_world, Vector3(5.6, 1.75, 1.9), 0.18, Color(0.8, 0.8, 0.82, 0.8))
+	# Worker bodies at their chores.
+	var spots := {
+		"farm": Vector3(0.5, 0, 4.3), "water_brew": Vector3(2.5, 0, 4.3),
+		"mill": Vector3(4.7, 0, 3.4), "cook": Vector3(4.7, 0, 1.9),
+		"haul_mine": Vector3(4.6, 0, 4.3), "guard_hunt": Vector3(-0.9, 0, 1.5),
+	}
+	for worker in farm.workers:
+		var body := CreatureBody.build(worker)
+		body.position = spots.get(String(worker.get("assigned_job", "")), Vector3(1.5, 0, 4.6))
+		body.rotation.y = -PI / 2.0
+		_world.add_child(body)
+	_refresh()
+
+
+func _refresh() -> void:
+	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
+	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [
+		farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),
+		farm.count("bread"), farm.count("egg"), farm.meals_available(),
+		farm.station_queue("mill"), farm.station_queue("oven"),
+		farm.workers.size(), _message]

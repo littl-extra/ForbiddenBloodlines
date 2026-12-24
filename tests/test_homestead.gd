@@ -142,11 +142,59 @@ func _init() -> void:
 	check("five days crossed in one jump", crossed == 5 and skipped.clock.day == 6)
 	check("queued bread done, nothing auto-queued", skipped.count("bread") == 2 and skipped.count("flour") == 1)
 
+	# Worker jobs: rank from tier, second job one lower, Apex +1.
+	var jobs_farm = Homestead.new(42)
+	var briar_worker := {"id": "w_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 1}
+	check("tier 1 dominant job rank 1", jobs_farm.job_rank(briar_worker, "farm") == 1)
+	var hybrid := {"id": "w_hybrid", "name": "Hybrid", "dominant": "briar", "second": "mire", "tier": 3}
+	check("tier 3 dominant rank 3", jobs_farm.job_rank(hybrid, "farm") == 3)
+	check("second job rank one lower", jobs_farm.job_rank(hybrid, "water_brew") == 2)
+	var apex := {"id": "w_apex", "name": "Apex", "dominant": "briar", "second": "briar", "tier": 2}
+	check("apex job rank tier + 1", jobs_farm.job_rank(apex, "farm") == 3)
+	check("wrong job rank 0", jobs_farm.job_rank(briar_worker, "cook") == 0)
+	check("assign refuses wrong job", not jobs_farm.assign_worker(briar_worker.duplicate(), "cook"))
+
+	# Automation: Briar farms, Mire waters, Gale mills, Kiln cooks,
+	# Shell hauls. No hand actions after assignment.
+	var auto = Homestead.new(42)
+	auto.assign_worker({"id": "a_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 3})
+	auto.assign_worker({"id": "a_mire", "name": "Bog Toad", "dominant": "mire", "second": "", "tier": 3})
+	auto.assign_worker({"id": "a_gale", "name": "Squall Jay", "dominant": "gale", "second": "", "tier": 1})
+	auto.assign_worker({"id": "a_kiln", "name": "Ember Pup", "dominant": "kiln", "second": "", "tier": 1})
+	auto.assign_worker({"id": "a_shell", "name": "Crag Turtle", "dominant": "shell", "second": "", "tier": 1})
+	auto.advance(720.0 * 3.0)
+	check("workers produce bread with no hand chores", auto.count("bread") + auto.station_queue("oven") > 0)
+	check("workers keep the field cycling", auto.count("wheat_seed") >= 0 and auto.plots[0]["state"] != "bare")
+	check("hauler collects eggs", auto.count("egg") + auto.count("omelet") > 0)
+
+	# A lone Briar field grows at half rate without Mire watering.
+	var lone = Homestead.new(42)
+	lone.assign_worker({"id": "l_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 1})
+	lone.advance(720.0)
+	check("lone briar plots growing unwatered", lone.plots[0]["state"] == "growing" and not bool(lone.plots[0]["watered"]))
+
+	# Hungry workers do half work.
+	var hungry_farm = Homestead.new(42)
+	hungry_farm.inventory["wheat"] = 10
+	var hungry_gale := {"id": "h_gale", "name": "Squall Jay", "dominant": "gale", "second": "", "tier": 1, "hungry": true}
+	hungry_farm.assign_worker(hungry_gale)
+	hungry_farm.advance(30.0)
+	var queued_after_one_step := hungry_farm.station_queue("mill")
+	hungry_farm.advance(30.0)
+	check("hungry worker skips alternate steps", queued_after_one_step == 0 and hungry_farm.station_queue("mill") > 0)
+
+	# Fang hunts meat once a day.
+	var hunt = Homestead.new(42)
+	hunt.assign_worker({"id": "h_fang", "name": "Dusk Cat", "dominant": "fang", "second": "", "tier": 1})
+	hunt.advance(720.0)
+	check("fang brings back meat daily", hunt.count("raw_meat") == 1)
+
 	# Homestead scene loads.
 	var scene = load("res://homestead.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	check("homestead scene builds", scene.farm != null and scene.farm.plots.size() == 16)
+	check("homestead scene is 3D", scene is Node3D)
 	scene.queue_free()
 	await process_frame
 

@@ -1,49 +1,91 @@
-extends Node2D
-## Slice 1 auto-battle demo. Gambits drive every creature; this
-## scene only draws src/battle.gd and offers pause, step, restart
-## and a Keep toggle. Direct orders land with the expedition slice.
+extends Node3D
+## Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with
+## real height, creature bodies wearing their parts, gambits
+## driving. This scene only draws src/battle.gd; the core is pure
+## data underneath. Pause, step, restart, Keep, Farm.
 
 const Battle = preload("res://src/battle.gd")
 const Creatures = preload("res://src/creatures.gd")
-
-const TILE := 80.0
-const ORIGIN := Vector2(40, 190)
-const COLORS := {
-	"kiln": Color(0.85, 0.35, 0.15),
-	"briar": Color(0.30, 0.65, 0.30),
-	"shell": Color(0.55, 0.50, 0.42),
-	"fang": Color(0.45, 0.25, 0.55),
-	"gale": Color(0.35, 0.65, 0.85),
-	"mire": Color(0.35, 0.55, 0.35),
-}
+const CreatureBody = preload("res://src/creature_body.gd")
 
 var battle = Battle.new()
 var paused := false
 var _round := 0
 var _timer := 0.0
 var _pause_button: Button
+var _title: Label
+var _log_label: Label
+var _world: Node3D
+var _bodies: Dictionary = {}
 
 
 func _ready() -> void:
+	_build_stage()
+	_build_ui()
 	_restart()
-	_pause_button = _button("Pause", Vector2(40, 1140), func() -> void:
+
+
+func _build_stage() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_energy = 1.15
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.35, 0.55, 0.75)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.75, 0.8, 0.85)
+	environment.ambient_light_energy = 0.7
+	env.environment = environment
+	add_child(env)
+	var camera := Camera3D.new()
+	camera.position = Vector3(3.5, 9.5, 9.0)
+	camera.look_at(Vector3(3.5, 0, 2.2), Vector3.UP)
+	add_child(camera)
+	_world = Node3D.new()
+	add_child(_world)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_title = Label.new()
+	_title.position = Vector2(30, 24)
+	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_color_override("font_color", Color.WHITE)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_constant_override("shadow_offset_x", 2)
+	_title.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_title)
+	_log_label = Label.new()
+	_log_label.position = Vector2(30, 880)
+	_log_label.size = Vector2(660, 230)
+	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_label.add_theme_font_size_override("font_size", 24)
+	_log_label.add_theme_color_override("font_color", Color.WHITE)
+	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_log_label.add_theme_constant_override("shadow_offset_x", 2)
+	_log_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_log_label)
+	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
-	_button("Step", Vector2(210, 1140), func() -> void: _step())
-	_button("Restart", Vector2(380, 1140), func() -> void: _restart())
-	_button("Keep", Vector2(550, 1140), func() -> void: _toggle_keep())
-	_button("Farm", Vector2(550, 40), func() -> void:
+	_button(layer, "Step", Vector2(200, 1140), func() -> void: _step())
+	_button(layer, "Restart", Vector2(370, 1140), func() -> void: _restart())
+	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
+	_button(layer, "Farm", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 
 
-func _button(text: String, pos: Vector2, on_press: Callable) -> Button:
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.position = pos
 	button.size = Vector2(150, 72)
 	button.add_theme_font_size_override("font_size", 30)
 	button.pressed.connect(on_press)
-	add_child(button)
+	layer.add_child(button)
 	return button
 
 
@@ -60,7 +102,7 @@ func _restart() -> void:
 	paused = false
 	if _pause_button:
 		_pause_button.text = "Pause"
-	queue_redraw()
+	_rebuild_world()
 
 
 func _toggle_keep() -> void:
@@ -68,7 +110,7 @@ func _toggle_keep() -> void:
 		if bool(u["wild"]) and battle.alive(u):
 			u["keep"] = not bool(u["keep"])
 			break
-	queue_redraw()
+	_refresh()
 
 
 func _process(delta: float) -> void:
@@ -84,60 +126,86 @@ func _step() -> void:
 	var actor := battle.next_actor()
 	if actor != "":
 		battle.act(actor)
-	queue_redraw()
+	_refresh()
 
 
-func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(0, 0, 720, 1280), Color(0.08, 0.09, 0.11))
-	draw_string(font, Vector2(40, 70), "Forbidden Bloodlines", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color.WHITE)
-	draw_string(font, Vector2(40, 120), "Gambits drive. Break poise, throw the Net.", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.75, 0.78, 0.82))
-	draw_string(font, Vector2(40, 160), "Nets: %d   Turns: %d" % [battle.nets, battle.turn_count], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.75, 0.78, 0.82))
+func _tile_color(level: int, fire: bool) -> Color:
+	if fire:
+		return Color(0.75, 0.32, 0.10)
+	var base := Color(0.32, 0.52, 0.28)
+	return base.lightened(0.12 * float(level))
+
+
+func _rebuild_world() -> void:
+	for child in _world.get_children():
+		child.queue_free()
+	_bodies.clear()
+	# Ground slab under the grid.
+	var slab := MeshInstance3D.new()
+	var slab_mesh := BoxMesh.new()
+	slab_mesh.size = Vector3(9.4, 0.4, 7.4)
+	slab.mesh = slab_mesh
+	slab.position = Vector3(3.5, -0.42, 2.5)
+	var slab_mat := StandardMaterial3D.new()
+	slab_mat.albedo_color = Color(0.25, 0.35, 0.20)
+	slab.material_override = slab_mat
+	_world.add_child(slab)
 	for y in range(battle.grid_h):
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)
 			var level := battle.level_at(pos)
-			var shade := 0.16 + 0.07 * float(level)
-			var rect := Rect2(ORIGIN + Vector2(x, y) * TILE, Vector2(TILE - 3, TILE - 3))
-			draw_rect(rect, Color(shade, shade + 0.03, shade + 0.01))
-			if level > 0:
-				draw_string(font, rect.position + Vector2(6, 24), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.8, 0.8, 0.7))
-	for pos in battle.fire_tiles():
-		var rect := Rect2(ORIGIN + Vector2(pos) * TILE, Vector2(TILE - 3, TILE - 3))
-		draw_rect(rect, Color(0.85, 0.35, 0.10, 0.45))
+			var tile := MeshInstance3D.new()
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.94, 0.22 + 0.34 * float(level), 0.94)
+			tile.mesh = mesh
+			tile.position = Vector3(x, -0.11 + 0.17 * float(level), y)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos))
+			tile.material_override = mat
+			tile.name = "Tile_%d_%d" % [x, y]
+			_world.add_child(tile)
 	for u in battle.units:
-		if u["captured"]:
+		var body := CreatureBody.build(u)
+		_world.add_child(body)
+		_bodies[u["id"]] = body
+	_refresh()
+
+
+func _refresh() -> void:
+	# Fire tiles recolor in place; bodies move to their grid cells.
+	for pos in battle.fire_tiles():
+		var tile := _world.get_node_or_null("Tile_%d_%d" % [pos.x, pos.y])
+		if tile:
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = _tile_color(battle.level_at(pos), true)
+			tile.material_override = mat
+	for u in battle.units:
+		var body: Node3D = _bodies.get(u["id"])
+		if body == null:
 			continue
-		var center := ORIGIN + (Vector2(u["pos"]) + Vector2(0.5, 0.5)) * TILE
-		var color: Color = COLORS.get(u["dominant"], Color.WHITE)
+		body.visible = not bool(u["captured"])
+		var level := battle.level_at(u["pos"])
+		body.position = Vector3(u["pos"].x, 0.34 * float(level), u["pos"].y)
+		var facing: Vector2i = u["facing"]
+		body.rotation.y = -atan2(float(facing.y), float(facing.x))
 		if u["ko"] or u["dead"]:
-			color = color.darkened(0.65)
-		draw_circle(center, 30.0, color)
-		draw_arc(center, 30.0, 0.0, TAU, 40, Color.WHITE if u["team"] == "player" else Color(0.2, 0.2, 0.2), 3.0)
-		var label := String(u["name"]).split(" ")[0]
-		draw_string(font, center + Vector2(-34, -38), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
-		# HP bar, then poise bar under it.
-		var hp_frac := clampf(float(u["hp"]) / float(u["max_hp"]), 0.0, 1.0)
-		draw_rect(Rect2(center + Vector2(-32, 34), Vector2(64, 7)), Color(0.25, 0.25, 0.25))
-		draw_rect(Rect2(center + Vector2(-32, 34), Vector2(64.0 * hp_frac, 7)), Color(0.35, 0.85, 0.40))
-		var poise_frac := clampf(float(u["poise"]) / float(u["poise_max"]), 0.0, 1.0)
-		draw_rect(Rect2(center + Vector2(-32, 43), Vector2(64, 5)), Color(0.25, 0.25, 0.25))
-		draw_rect(Rect2(center + Vector2(-32, 43), Vector2(64.0 * poise_frac, 5)), Color(0.95, 0.80, 0.30))
-		var flags := ""
-		if bool(u["keep"]):
-			flags += "KEEP "
-		if int(u["stun_turns"]) > 0:
-			flags += "STUNNED "
-		if u["ko"]:
-			flags += "KO "
-		if flags != "":
-			draw_string(font, center + Vector2(-34, 66), flags, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.85, 0.35))
-	var log_y := 720.0
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 11))
-	for line in lines:
-		draw_string(font, Vector2(40, log_y), String(line), HORIZONTAL_ALIGNMENT_LEFT, 640, 23, Color(0.85, 0.87, 0.90))
-		log_y += 32.0
+			body.rotation.z = PI / 2.2
+		else:
+			body.rotation.z = 0.0
+		var plate := body.get_node_or_null("Nameplate") as Label3D
+		if plate:
+			var flags := ""
+			if bool(u["keep"]):
+				flags += " KEEP"
+			if int(u["stun_turns"]) > 0:
+				flags += " STUNNED"
+			if u["ko"]:
+				flags += " KO"
+			plate.text = "%s %d/%d%s" % [u["name"], u["hp"], u["max_hp"], flags]
+			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	var winner := battle.winner()
-	if winner != "":
-		var text := "Squad wins." if winner == "player" else "Wild wins. Knockout, not death. Restart."
-		draw_string(font, Vector2(40, 1105), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.85, 0.35))
+	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
+		battle.nets, battle.turn_count,
+		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 7))
+	_log_label.text = "\n".join(lines)

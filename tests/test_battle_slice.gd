@@ -308,6 +308,8 @@ func _init() -> void:
 	root.add_child(main_scene)
 	await process_frame
 	check("main scene builds a battle", main_scene.battle != null and main_scene.battle.units.size() == 6)
+	check("main scene is 3D", main_scene is Node3D)
+	check("creature bodies built in 3D", main_scene._bodies.size() == 6)
 	main_scene.queue_free()
 	await process_frame
 
