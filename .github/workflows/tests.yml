@@ -1,8 +1,8 @@
-# Headless battle-slice suite. The gate fails on any FAIL, any
-# script error, and any executed-count drop below the exact floor:
-# a script error that aborts a section must go red, not silently
-# shrink the suite. Floor measured 2026-12-24; raise it as checks
-# land, never lower it to make red pass. No artifacts are uploaded.
+# Headless suites. Gates fail on any FAIL, any script error, and
+# any executed-count drop below the exact floor: a script error
+# that aborts a section must go red, not silently shrink a suite.
+# Floors measured 2026-12-24; raise them as checks land, never
+# lower them to make red pass. No artifacts are uploaded.
 name: Tests
 on:
   push:
@@ -28,17 +28,24 @@ jobs:
       - name: Import project
         run: ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --import
 
-      - name: Run battle slice suite
+      - name: Run suites
         run: |
-          floor=61
-          XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/test_battle_slice.gd > /tmp/test_battle_slice.log 2>&1 || true
-          cat /tmp/test_battle_slice.log
-          passes=$(grep -cE '^PASS' /tmp/test_battle_slice.log || true)
-          failures=$(grep -cE '^FAIL' /tmp/test_battle_slice.log || true)
-          errors=$(grep -c 'SCRIPT ERROR' /tmp/test_battle_slice.log || true)
-          echo "test_battle_slice: ${passes} PASS (floor ${floor}), ${failures} FAIL, ${errors} script errors"
-          if [ "$errors" -ne 0 ] || [ "$failures" -gt 0 ] || [ "$passes" -lt "$floor" ]; then
-            echo "CI RED: exact gate failed. Fix the checks, not the floor."
-            exit 1
-          fi
-          echo "CI GREEN: battle slice suite passed its exact gate."
+          red=0
+          for t in test_battle_slice test_homestead; do
+            case $t in
+              test_battle_slice) floor=61 ;;
+              test_homestead) floor=38 ;;
+            esac
+            XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/$t.gd > /tmp/$t.log 2>&1 || true
+            cat /tmp/$t.log
+            passes=$(grep -cE '^PASS' /tmp/$t.log || true)
+            failures=$(grep -cE '^FAIL' /tmp/$t.log || true)
+            errors=$(grep -c 'SCRIPT ERROR' /tmp/$t.log || true)
+            echo "$t: ${passes} PASS (floor ${floor}), ${failures} FAIL, ${errors} script errors"
+            if [ "$errors" -ne 0 ] || [ "$failures" -gt 0 ] || [ "$passes" -lt "$floor" ]; then
+              echo "CI RED: $t exact gate failed. Fix the checks, not the floor."
+              red=1
+            fi
+          done
+          if [ "$red" -ne 0 ]; then exit 1; fi
+          echo "CI GREEN: every suite passed its exact gate."

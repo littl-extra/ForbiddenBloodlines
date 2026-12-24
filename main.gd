@@ -32,6 +32,8 @@ func _ready() -> void:
 	_button("Step", Vector2(210, 1140), func() -> void: _step())
 	_button("Restart", Vector2(380, 1140), func() -> void: _restart())
 	_button("Keep", Vector2(550, 1140), func() -> void: _toggle_keep())
+	_button("Farm", Vector2(550, 40), func() -> void:
+		get_tree().change_scene_to_file("res://homestead.tscn"))
 
 
 func _button(text: String, pos: Vector2, on_press: Callable) -> Button:

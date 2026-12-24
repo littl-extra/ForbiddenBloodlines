@@ -1,0 +1,279 @@
+extends RefCounted
+## Homestead slice: wheat, hens, mill and oven by hand, on the
+## 720-second day clock. Seasons off for v1 (docs/DECISIONS.md),
+## so no crop dies to a calendar while the food math proves out.
+## Jobs for workers are the next slice; every chore here is a hand
+## action, exactly as the design doc's build order says.
+##
+## Starter math from the doc: 8 wheat plots and 4 hens, one mill
+## and one oven, give 8 to 12 bread a day (10 average). Wheat
+## yields 1 to 2 grain (average 1.25) plus its seed back, so the
+## field sustains itself. One oven tops out at 12 bread a day:
+## a bake takes 60 game seconds and a day holds twelve of them.
+
+const Clock = preload("res://src/clock.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
+
+const PLOT_COUNT := 16
+const HEN_COUNT := 4
+const BAKE_SECONDS := 60.0
+const MILL_SECONDS := 30.0
+const EGG_SECONDS := 240.0 # a grown hen lays three eggs a day
+
+const CROPS := {
+	"wheat": {"grow_seconds": 720.0, "seed": "wheat_seed"},
+	"turnip": {"grow_seconds": 720.0, "seed": "turnip_seed"},
+	"ember_pepper": {"grow_seconds": 1440.0, "seed": "ember_pepper_seed"},
+}
+
+# Station recipes. Cooked meat is a station recipe here, not an
+# instant hand craft, so a Kiln can cook it when jobs land (the
+# design doc's data fix). Turnips return seed on harvest, so an
+# automated turnip field cannot stall (the doc's other fix).
+const RECIPES := {
+	"flour": {"station": "mill", "inputs": {"wheat": 1}, "seconds": MILL_SECONDS},
+	"bread": {"station": "oven", "inputs": {"flour": 1}, "seconds": BAKE_SECONDS},
+	"omelet": {"station": "oven", "inputs": {"egg": 2}, "seconds": BAKE_SECONDS},
+	"roast_meat": {"station": "oven", "inputs": {"raw_meat": 1}, "seconds": BAKE_SECONDS},
+	"turnip_stew": {"station": "oven", "inputs": {"turnip": 2}, "seconds": BAKE_SECONDS},
+	"ember_pepper_skewer": {"station": "oven", "inputs": {"ember_pepper": 1, "raw_meat": 1}, "seconds": BAKE_SECONDS},
+}
+
+var clock = Clock.new()
+var inventory: Dictionary = {}
+var plots: Array = [] # {state, crop, growth, watered}
+var hens: Array = [] # {egg_timer, eggs_waiting}
+var stations: Dictionary = {
+	"mill": {"queue": [], "progress": 0.0},
+	"oven": {"queue": [], "progress": 0.0},
+}
+var log_lines: Array = []
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(seed_value: int = 20261224) -> void:
+	_rng.seed = seed_value
+	inventory = {
+		"wheat_seed": 8, "turnip_seed": 4, "ember_pepper_seed": 0,
+		"wheat": 0, "flour": 0, "bread": 0, "egg": 0,
+		"turnip": 0, "ember_pepper": 0, "raw_meat": 0,
+		"omelet": 0, "roast_meat": 0, "turnip_stew": 0,
+		"ember_pepper_skewer": 0, "elixir": 0,
+	}
+	for i in range(PLOT_COUNT):
+		plots.append({"state": "bare", "crop": "", "growth": 0.0, "watered": false})
+	for i in range(HEN_COUNT):
+		hens.append({"egg_timer": 0.0, "eggs_waiting": 0})
+
+
+func count(item: String) -> int:
+	return int(inventory.get(item, 0))
+
+
+func _add(item: String, amount: int) -> void:
+	inventory[item] = count(item) + amount
+
+
+func _log(text: String) -> void:
+	log_lines.append(text)
+
+
+# --- plots, by hand ------------------------------------------------
+
+func till(index: int) -> bool:
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "bare":
+		return false
+	plots[index]["state"] = "tilled"
+	return true
+
+
+func sow(index: int, crop: String) -> bool:
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "tilled":
+		return false
+	if not CROPS.has(crop):
+		return false
+	var seed_item := String(CROPS[crop]["seed"])
+	if count(seed_item) <= 0:
+		return false
+	_add(seed_item, -1)
+	plots[index]["state"] = "growing"
+	plots[index]["crop"] = crop
+	plots[index]["growth"] = 0.0
+	plots[index]["watered"] = false
+	return true
+
+
+func water(index: int) -> bool:
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "growing":
+		return false
+	plots[index]["watered"] = true
+	return true
+
+
+## One tap does the next chore on a plot: till, sow wheat, water,
+## harvest. The homestead screen drives chores through this.
+func tend(index: int, crop: String = "wheat") -> String:
+	if index < 0 or index >= plots.size():
+		return ""
+	match String(plots[index]["state"]):
+		"bare":
+			return "tilled" if till(index) else ""
+		"tilled":
+			return "sown" if sow(index, crop) else ""
+		"growing":
+			if not bool(plots[index]["watered"]):
+				return "watered" if water(index) else ""
+			return ""
+		"ready":
+			return "harvested" if harvest(index) else ""
+	return ""
+
+
+func harvest(index: int) -> bool:
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "ready":
+		return false
+	var crop := String(plots[index]["crop"])
+	match crop:
+		"wheat":
+			_add("wheat", 2 if _rng.randf() < 0.25 else 1)
+			_add("wheat_seed", 1)
+		"turnip":
+			_add("turnip", 2)
+			_add("turnip_seed", 1) # seed drop: the field sustains itself
+		"ember_pepper":
+			_add("ember_pepper", 2)
+			_add("ember_pepper_seed", 1)
+	plots[index] = {"state": "bare", "crop": "", "growth": 0.0, "watered": false}
+	_log("Harvested %s." % crop)
+	return true
+
+
+# --- stations ------------------------------------------------------
+
+func queue_recipe(recipe_id: String) -> bool:
+	if not RECIPES.has(recipe_id):
+		return false
+	var recipe: Dictionary = RECIPES[recipe_id]
+	for item in recipe["inputs"]:
+		if count(item) < int(recipe["inputs"][item]):
+			return false
+	for item in recipe["inputs"]:
+		_add(item, -int(recipe["inputs"][item]))
+	stations[recipe["station"]]["queue"].append(recipe_id)
+	return true
+
+
+func station_queue(station: String) -> int:
+	return stations.get(station, {}).get("queue", []).size()
+
+
+# --- hens ----------------------------------------------------------
+
+func collect_eggs() -> int:
+	var total := 0
+	for hen in hens:
+		total += int(hen["eggs_waiting"])
+		hen["eggs_waiting"] = 0
+	_add("egg", total)
+	if total > 0:
+		_log("Collected %d eggs." % total)
+	return total
+
+
+# --- time ----------------------------------------------------------
+
+## Advance the homestead. Steps of 30 game seconds, matching the
+## clock's skipped-day rule: one big jump is a single batch,
+## because nobody replants or empties the stations mid-jump.
+## Unwatered crops grow at half rate. Returns days crossed.
+func advance(seconds: float) -> int:
+	if not is_finite(seconds) or seconds <= 0.0:
+		return 0
+	var crossed := 0
+	var left := seconds
+	while left > 0.0:
+		var step: float = minf(left, Clock.STEP_SECONDS)
+		left -= step
+		crossed += clock.advance(step)
+		_step_plots(step)
+		_step_hens(step)
+		_step_stations(step)
+	return crossed
+
+
+func _step_plots(step: float) -> void:
+	for plot in plots:
+		if plot["state"] != "growing":
+			continue
+		var rate := 1.0 if bool(plot["watered"]) else 0.5
+		plot["growth"] = float(plot["growth"]) + step * rate
+		if float(plot["growth"]) >= float(CROPS[plot["crop"]]["grow_seconds"]):
+			plot["state"] = "ready"
+
+
+func _step_hens(step: float) -> void:
+	for hen in hens:
+		hen["egg_timer"] = float(hen["egg_timer"]) + step
+		while float(hen["egg_timer"]) >= EGG_SECONDS:
+			hen["egg_timer"] = float(hen["egg_timer"]) - EGG_SECONDS
+			hen["eggs_waiting"] = int(hen["eggs_waiting"]) + 1
+
+
+func _step_stations(step: float) -> void:
+	for station_id in stations:
+		var station: Dictionary = stations[station_id]
+		var budget := step
+		while budget > 0.0 and not station["queue"].is_empty():
+			var recipe_id := String(station["queue"][0])
+			var needed := float(RECIPES[recipe_id]["seconds"]) - float(station["progress"])
+			var used: float = minf(budget, needed)
+			station["progress"] = float(station["progress"]) + used
+			budget -= used
+			if float(station["progress"]) >= float(RECIPES[recipe_id]["seconds"]):
+				station["queue"].pop_front()
+				station["progress"] = 0.0
+				_add(recipe_id, 1)
+				_log("%s ready." % recipe_id)
+
+
+# --- meals and upkeep ----------------------------------------------
+
+const MEALS: Array = [
+	"bread", "omelet", "roast_meat", "turnip_stew",
+	"ember_pepper_skewer", "elixir",
+]
+
+
+func meals_available() -> int:
+	var total := 0
+	for meal in MEALS:
+		total += count(meal)
+	return total
+
+
+## Feed a roster for a day. Every creature eats 1 meal. Favorite
+## meals are eaten first and build bond. A hungry creature never
+## dies; it works at half rate or fights at -2 Speed, which the
+## caller applies from the returned hungry list.
+func feed_day(roster: Array) -> Dictionary:
+	var fed: Array = []
+	var hungry: Array = []
+	var bonded: Array = []
+	for creature in roster:
+		var favorite := String(Bloodlines.FAVORITE_MEAL.get(creature.get("dominant", ""), ""))
+		if favorite != "" and count(favorite) > 0:
+			_add(favorite, -1)
+			creature["bond"] = int(creature.get("bond", 0)) + 1
+			fed.append(creature["id"])
+			bonded.append(creature["id"])
+			continue
+		var ate := false
+		for meal in MEALS:
+			if count(meal) > 0:
+				_add(meal, -1)
+				fed.append(creature["id"])
+				ate = true
+				break
+		if not ate:
+			hungry.append(creature["id"])
+	return {"fed": fed, "hungry": hungry, "bonded": bonded}

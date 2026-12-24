@@ -30,7 +30,18 @@ Slice 1, the battle core, is what stands here now:
 
 The main scene is a watchable auto-battle on that core: three of
 yours against three wild, one wild flagged Keep so the Net comes
-out. Pause, step, restart, and toggle Keep from the buttons.
+out. Pause, step, restart, and toggle Keep from the buttons. Every
+restart reseeds, so each round is a new fight. Across 100 varied
+seeds the squad wins about 72 and nets the Keep foe about 92.
+
+Slice 2 stands beside it: the homestead by hand. Sixteen plots,
+four hens, one mill, one oven, on the 720-second day clock with
+seasons off. Tap a plot to till, sow, water, harvest. Wheat yields
+1 to 2 grain plus its seed back; turnips return seed too, so no
+field stalls. A bake takes 60 game seconds, so one oven tops out
+at 12 bread a day, and the starter setup (8 wheat plots, 4 hens)
+lands 8 to 12 bread a day, averaging 10. Favorite meals build
+bond; a hungry creature never dies. Worker jobs are next.
 
 ## Run
 
@@ -39,6 +50,7 @@ Godot 4.8-stable. Open the project and run, or headless:
 ```bash
 godot --headless --import
 godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
+godot --headless --fixed-fps 60 -s tests/test_homestead.gd
 ```
 
 Tests print PASS/FAIL per check and exit non-zero on any FAIL.

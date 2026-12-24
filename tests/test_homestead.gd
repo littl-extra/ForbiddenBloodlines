@@ -1,0 +1,154 @@
+extends SceneTree
+## Homestead gates: starter math, seed sustainability, station
+## throughput, hens, meals and bond. Numbers from docs/DESIGN.md.
+## Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd
+
+const Homestead = preload("res://src/homestead.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _init() -> void:
+	# Chores by hand: till, sow, water, grow a day, harvest.
+	var farm = Homestead.new(42)
+	check("starts with 8 wheat seed", farm.count("wheat_seed") == 8)
+	check("tend tills bare plot", farm.tend(0) == "tilled")
+	check("tend sows tilled plot", farm.tend(0) == "sown")
+	check("seed spent", farm.count("wheat_seed") == 7)
+	check("tend waters growing plot", farm.tend(0) == "watered")
+	farm.advance(720.0)
+	check("wheat ready after one watered day", farm.plots[0]["state"] == "ready")
+	check("tend harvests ready plot", farm.tend(0) == "harvested")
+	check("harvest returns seed", farm.count("wheat_seed") == 8)
+	check("harvest yields wheat", farm.count("wheat") >= 1)
+
+	# Unwatered grows at half rate.
+	var dry = Homestead.new(42)
+	dry.tend(0)
+	dry.tend(0)
+	dry.advance(720.0)
+	check("unwatered wheat not ready in a day", dry.plots[0]["state"] == "growing")
+	dry.advance(720.0)
+	check("unwatered wheat ready in two days", dry.plots[0]["state"] == "ready")
+
+	# Turnip seed drop: the field sustains itself.
+	var turnips = Homestead.new(42)
+	turnips.till(0)
+	turnips.sow(0, "turnip")
+	turnips.water(0)
+	turnips.advance(720.0)
+	var turnip_seed_before := turnips.count("turnip_seed")
+	turnips.harvest(0)
+	check("turnip harvest returns seed", turnips.count("turnip_seed") == turnip_seed_before + 1)
+	check("turnip harvest yields 2", turnips.count("turnip") == 2)
+
+	# Hens: three eggs a day each.
+	var hens = Homestead.new(42)
+	hens.advance(720.0)
+	check("4 hens lay 12 eggs a day", hens.collect_eggs() == 12)
+	check("eggs in inventory", hens.count("egg") == 12)
+	check("second collect is empty", hens.collect_eggs() == 0)
+
+	# Stations: mill then oven, oven caps at 12 bread a day.
+	var bakery = Homestead.new(42)
+	bakery.inventory["wheat"] = 20
+	var milled := 0
+	while bakery.queue_recipe("flour"):
+		milled += 1
+	check("mill queue takes all wheat", milled == 20)
+	bakery.advance(720.0)
+	check("mill finishes within the day", bakery.count("flour") == 20)
+	var queued := 0
+	while bakery.queue_recipe("bread"):
+		queued += 1
+	check("oven queue takes all flour", queued == 20)
+	bakery.advance(720.0)
+	check("one oven tops out at 12 bread a day", bakery.count("bread") == 12)
+	check("oven queue holds the rest", bakery.station_queue("oven") == 8)
+	bakery.advance(720.0)
+	check("queued bread finishes next day", bakery.count("bread") == 20)
+
+	# Recipes refuse without inputs, spend inputs when queued.
+	var poor = Homestead.new(42)
+	check("bread refused without flour", not poor.queue_recipe("bread"))
+	poor.inventory["egg"] = 2
+	check("omelet queues with 2 eggs", poor.queue_recipe("omelet"))
+	check("omelet spent the eggs", poor.count("egg") == 0)
+	poor.advance(60.0)
+	check("omelet cooked in 60 seconds", poor.count("omelet") == 1)
+	poor.inventory["raw_meat"] = 1
+	check("roast meat is a station recipe", poor.queue_recipe("roast_meat"))
+	poor.advance(60.0)
+	check("roast meat cooked", poor.count("roast_meat") == 1)
+
+	# Starter math: 8 wheat plots, watered, one day, mill and oven.
+	# Bread lands 8 to 12, averaging 10 across seeds.
+	var total_bread := 0
+	var runs := 20
+	var in_range := 0
+	for s in range(runs):
+		var starter = Homestead.new(1000 + s * 131)
+		for i in range(8):
+			starter.till(i)
+			starter.sow(i, "wheat")
+			starter.water(i)
+		starter.advance(720.0)
+		for i in range(8):
+			starter.harvest(i)
+		while starter.queue_recipe("flour"):
+			pass
+		starter.advance(360.0)
+		while starter.queue_recipe("bread"):
+			pass
+		starter.advance(720.0)
+		total_bread += starter.count("bread")
+		if starter.count("bread") >= 8 and starter.count("bread") <= 12:
+			in_range += 1
+	check("starter bread in 8..12 range (%d/%d runs)" % [in_range, runs], in_range == runs)
+	var average := float(total_bread) / float(runs)
+	check("starter bread averages near 10 (%.2f)" % average, average >= 9.0 and average <= 11.0)
+
+	# Meals: favorite first with bond, hungry never dies.
+	var kitchen = Homestead.new(42)
+	kitchen.inventory["bread"] = 1
+	kitchen.inventory["omelet"] = 1
+	var roster: Array = [
+		{"id": "shell_one", "dominant": "shell", "bond": 0},
+		{"id": "gale_one", "dominant": "gale", "bond": 0},
+		{"id": "kiln_one", "dominant": "kiln", "bond": 0},
+	]
+	var result: Dictionary = kitchen.feed_day(roster)
+	check("shell eats favorite bread", result["bonded"].has("shell_one"))
+	check("gale eats favorite omelet", result["bonded"].has("gale_one"))
+	check("bond grew from favorite meals", int(roster[0]["bond"]) == 1 and int(roster[1]["bond"]) == 1)
+	check("third creature hungry, not dead", result["hungry"] == ["kiln_one"])
+	check("meals spent", kitchen.meals_available() == 0)
+
+	# Skipped days: one big jump, stations finish their queue only.
+	var skipped = Homestead.new(42)
+	skipped.inventory["flour"] = 3
+	skipped.queue_recipe("bread")
+	skipped.queue_recipe("bread")
+	var crossed := skipped.advance(720.0 * 5.0)
+	check("five days crossed in one jump", crossed == 5 and skipped.clock.day == 6)
+	check("queued bread done, nothing auto-queued", skipped.count("bread") == 2 and skipped.count("flour") == 1)
+
+	# Homestead scene loads.
+	var scene = load("res://homestead.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	check("homestead scene builds", scene.farm != null and scene.farm.plots.size() == 16)
+	scene.queue_free()
+	await process_frame
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

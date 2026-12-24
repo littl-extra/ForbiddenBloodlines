@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://forbiddenbloodlinesfarm"]
+
+[ext_resource type="Script" path="res://homestead.gd" id="1"]
+
+[node name="Homestead" type="Node2D"]
+script = ExtResource("1")
