@@ -276,6 +276,33 @@ func _init() -> void:
 			captured_any = true
 	check("demo nets the Keep foe", captured_any)
 
+	# Balance pin: across varied seeds (wild rolls and crits both
+	# move) the squad must win clearly more than it loses, and the
+	# Keep capture must usually land. Micheal's phone verdict on
+	# the first build was wild won every round; that was a fixed
+	# seed replay plus damage spread across three healthy foes.
+	var player_wins := 0
+	var captures := 0
+	for s in range(1, 41):
+		var seed_value := 20261224 + s * 7919
+		var sim = Battle.new()
+		sim.set_seed(seed_value)
+		sim.setup(Creatures.demo_squad(seed_value), 8, 6, {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1})
+		var sim_steps := 0
+		while sim.winner() == "" and sim_steps < 400:
+			var sim_next := sim.next_actor()
+			if sim_next == "":
+				break
+			sim.act(sim_next)
+			sim_steps += 1
+		if sim.winner() == "player":
+			player_wins += 1
+		for u in sim.units:
+			if u["captured"]:
+				captures += 1
+	check("squad wins most demo seeds (%d/40)" % player_wins, player_wins >= 24)
+	check("Keep capture usually lands (%d/40)" % captures, captures >= 30)
+
 	# Main scene loads and builds.
 	var main_scene = load("res://main.tscn").instantiate()
 	root.add_child(main_scene)

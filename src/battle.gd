@@ -658,7 +658,9 @@ func throw_net(actor_id: String, target_id: String) -> Dictionary:
 func _preferred_foe(u: Dictionary, candidates: Array) -> Dictionary:
 	if candidates.is_empty():
 		return {}
-	# Keep first (capture intent), then marked, then nearest.
+	# Keep first (capture intent), then marked, then focus fire on
+	# the weakest, then nearest. A squad that spreads damage across
+	# three healthy foes loses to one that finishes a target.
 	var pool := candidates.duplicate()
 	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_keep := 1 if bool(a["keep"]) else 0
@@ -669,6 +671,10 @@ func _preferred_foe(u: Dictionary, candidates: Array) -> Dictionary:
 		var b_mark := 1 if b["statuses"].has("mark") else 0
 		if a_mark != b_mark:
 			return a_mark > b_mark
+		var a_frac := float(a["hp"]) / float(a["max_hp"])
+		var b_frac := float(b["hp"]) / float(b["max_hp"])
+		if absf(a_frac - b_frac) > 0.01:
+			return a_frac < b_frac
 		return dist(u["pos"], a["pos"]) < dist(u["pos"], b["pos"]))
 	return pool[0]
 

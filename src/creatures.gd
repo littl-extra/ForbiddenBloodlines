@@ -58,9 +58,9 @@ static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictio
 
 ## Slice 1 demo: Kiln, Shell and Gale against their own wheel,
 ## one wild flagged Keep so the Net comes out.
-static func demo_squad() -> Array:
+static func demo_squad(seed_value: int = 20261224) -> Array:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261224
+	rng.seed = seed_value
 	var keep_wild := wild("shell", Vector2i(6, 2), rng, "wild_shell")
 	keep_wild["keep"] = true
 	# Base stats on the Keep target so the demo capture reads clean.
@@ -72,5 +72,5 @@ static func demo_squad() -> Array:
 		starter("gale", Vector2i(1, 5), "p_gale"),
 		keep_wild,
 		wild("gale", Vector2i(6, 0), rng, "wild_gale"),
-		wild("kiln", Vector2i(6, 4), rng, "wild_kiln"),
+		wild("briar", Vector2i(6, 4), rng, "wild_briar"),
 	]

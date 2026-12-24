@@ -30,7 +30,7 @@ jobs:
 
       - name: Run battle slice suite
         run: |
-          floor=59
+          floor=61
           XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/test_battle_slice.gd > /tmp/test_battle_slice.log 2>&1 || true
           cat /tmp/test_battle_slice.log
           passes=$(grep -cE '^PASS' /tmp/test_battle_slice.log || true)

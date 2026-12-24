@@ -19,6 +19,7 @@ const COLORS := {
 
 var battle = Battle.new()
 var paused := false
+var _round := 0
 var _timer := 0.0
 var _pause_button: Button
 
@@ -45,11 +46,15 @@ func _button(text: String, pos: Vector2, on_press: Callable) -> Button:
 
 
 func _restart() -> void:
+	# Every round reseeds: wild rolls and crits vary, so Restart is
+	# a new fight, not a replay of the same loss.
+	_round += 1
+	var seed_value := 20261224 + _round * 7919 + int(Time.get_ticks_msec() % 100000)
 	battle = Battle.new()
-	battle.set_seed(20261224)
+	battle.set_seed(seed_value)
 	battle.nets = 3
 	var levels := {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1}
-	battle.setup(Creatures.demo_squad(), 8, 6, levels)
+	battle.setup(Creatures.demo_squad(seed_value), 8, 6, levels)
 	paused = false
 	if _pause_button:
 		_pause_button.text = "Pause"
