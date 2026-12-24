@@ -1,0 +1,157 @@
+extends SceneTree
+## Expedition gates: marching, claiming, yields, raids, respawn,
+## stronghold rewards, Spire gate, Warlord squads that cannot be
+## netted. Rules from docs/DESIGN.md.
+## Run: godot --headless --fixed-fps 60 -s tests/test_expedition.gd
+
+const Expedition = preload("res://src/expedition.gd")
+const Battle = preload("res://src/battle.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _init() -> void:
+	var world = Expedition.new(42)
+	check("starts at homestead", world.warband_pos == Vector2i(1, 4))
+	check("roster of three starters", world.roster.size() == 3)
+	check("spire locked at start", not world.spire_unlocked())
+
+	# Marching spends movement, bog costs double.
+	var march := world.move_to(Vector2i(3, 4))
+	check("march two tiles costs two", bool(march["ok"]) and world.move_left == 4)
+	var bog_cost := world.path_cost(Vector2i(3, 6))
+	check("bog route costs extra", bog_cost == 3)
+	var too_far := world.move_to(Vector2i(9, 4))
+	check("march beyond movement refused", not bool(too_far["ok"]))
+
+	# Den battle roster flags a Keep target.
+	world.move_left = 6
+	world.move_to(Vector2i(3, 2))
+	var den := world.node_by_id("den_briar")
+	check("can fight standing on den", bool(world.can_fight(den)["ok"]))
+	var units: Array = world.battle_roster(den)
+	check("den roster squad plus three wild", units.size() == 6)
+	var keep_count := 0
+	for unit in units:
+		if bool(unit.get("keep", false)):
+			keep_count += 1
+	check("one wild flagged keep", keep_count == 1)
+
+	# Capture joins roster, den respawns in two days.
+	var captured := [units[3]]
+	var before: int = world.roster.size()
+	world.resolve_battle(den, true, captured, 1)
+	check("capture joins roster", world.roster.size() == before + 1)
+	check("dead wild pays meat", int(world.inventory["raw_meat"]) == 1)
+	check("den empty while respawning", not bool(world.can_fight(den)["ok"]))
+	world.end_day()
+	world.end_day()
+	check("den respawned after two days", bool(world.can_fight(den)["ok"]))
+
+	# Claiming a node pays daily yields. Guarded never raids.
+	var farmstead := world.node_by_id("farmstead")
+	world.warband_pos = farmstead["pos"]
+	var claim := world.resolve_battle(farmstead, true, [], 0)
+	check("win claims farmstead", bool(claim["claimed"]) and bool(farmstead["claimed"]))
+	world.set_guard(farmstead, true)
+	var fiber_before: int = int(world.inventory.get("fiber", 0))
+	for i in range(5):
+		world.end_day()
+	check("guarded farmstead pays fiber daily",
+		int(world.inventory["fiber"]) == fiber_before + 10)
+	check("guarded node never raided", not bool(farmstead["raided"]))
+
+	# Nets craft from node produce.
+	world.inventory["wood"] = 1
+	var nets_before: int = int(world.inventory["net"])
+	check("craft net from wood and fiber", world.craft_net() and int(world.inventory["net"]) == nets_before + 1)
+
+	# Unguarded node can be raided and stops producing.
+	var sawmill := world.node_by_id("sawmill")
+	world.resolve_battle(sawmill, true, [], 0)
+	var raided_seen := false
+	for i in range(40):
+		var result := world.end_day()
+		if result["raided"].has("sawmill"):
+			raided_seen = true
+			break
+	check("unguarded sawmill eventually raided", raided_seen)
+	var wood_before: int = int(world.inventory["wood"])
+	world.end_day()
+	check("raided node stops producing", int(world.inventory["wood"]) == wood_before)
+	world.warband_pos = sawmill["pos"]
+	check("raided node can be fought again", bool(world.can_fight(sawmill)["ok"]))
+	world.resolve_battle(sawmill, true, [], 0)
+	check("winning back clears raid", not bool(sawmill["raided"]))
+
+	# Warlord squads: hybrids, rigged tags, cannot be netted.
+	var swarm: Array = world.warlord_squad("swarm")
+	check("swarm is three hybrids", swarm.size() == 3 and swarm[0]["second"] == "mire")
+	check("swarm all warlord flagged", swarm.all(func(u): return bool(u["warlord"])))
+	var battle = Battle.new()
+	battle.nets = 3
+	var roster_units: Array = []
+	for creature in world.roster.slice(0, 3):
+		var unit: Dictionary = creature.duplicate(true)
+		unit["team"] = "player"
+		unit["wild"] = false
+		unit["pos"] = Vector2i(5, 3)
+		roster_units.append(unit)
+	swarm[0]["pos"] = Vector2i(6, 3)
+	roster_units.append_array(swarm)
+	battle.setup(roster_units, 8, 6)
+	var target = battle.unit(swarm[0]["id"])
+	target["stun_turns"] = 1
+	var net_result := battle.throw_net(world.roster[0]["id"], swarm[0]["id"])
+	check("warlord beast cannot be netted",
+		not bool(net_result["ok"]) and String(net_result.get("reason", "")).contains("warlord"))
+
+	# Strongholds pay first core, gate the Spire.
+	var swarm_hold := world.node_by_id("stronghold_swarm")
+	var wall_hold := world.node_by_id("stronghold_wall")
+	var cores_before: int = int(world.inventory["heirloom_core"])
+	world.resolve_battle(swarm_hold, true, [], 0)
+	check("first stronghold pays heirloom core",
+		int(world.inventory["heirloom_core"]) == cores_before + 1)
+	check("spire still locked with one stronghold", not world.spire_unlocked())
+	world.resolve_battle(wall_hold, true, [], 0)
+	check("spire unlocks after both strongholds", world.spire_unlocked())
+	check("second stronghold pays no second core",
+		int(world.inventory["heirloom_core"]) == cores_before + 1)
+
+	# Spire win pays catalyst and core, ascension counts.
+	var spire := world.node_by_id("spire")
+	world.warband_pos = spire["pos"]
+	check("can fight spire when unlocked", bool(world.can_fight(spire)["ok"]))
+	var catalysts_before: int = int(world.inventory["pristine_catalyst"])
+	world.resolve_battle(spire, true, [], 0)
+	check("spire pays catalyst and core",
+		int(world.inventory["pristine_catalyst"]) == catalysts_before + 1
+		and int(world.inventory["heirloom_core"]) == cores_before + 2)
+	check("ascension win counted", world.ascension_wins == 1)
+
+	# Knockout recovery over End Day.
+	world.roster[0]["ko_days"] = 1
+	world.end_day()
+	check("knocked out creature wakes next day", int(world.roster[0]["ko_days"]) == 0)
+
+	# Expedition scene loads in 3D.
+	var scene = load("res://expedition.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 10)
+	check("expedition scene is 3D", scene is Node3D)
+	scene.queue_free()
+	await process_frame
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

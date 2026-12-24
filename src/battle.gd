@@ -85,6 +85,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"ct": float(u.get("ct", 0.0)),
 		"statuses": {},
 		"keep": bool(u.get("keep", false)),
+		"warlord": bool(u.get("warlord", false)),
 		"captured": false,
 		"ko": false,
 		"ko_days": 0,
@@ -638,6 +639,9 @@ func throw_net(actor_id: String, target_id: String) -> Dictionary:
 		return result
 	if nets <= 0:
 		result["reason"] = "no nets"
+		return result
+	if bool(target.get("warlord", false)):
+		result["reason"] = "warlord creatures cannot be netted"
 		return result
 	if not bool(target["wild"]) or int(target["stun_turns"]) <= 0:
 		result["reason"] = "not a stunned wild foe"

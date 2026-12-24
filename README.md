@@ -60,6 +60,17 @@ Pristine Catalyst, parents stay in the lineage codex, and fusion
 locks when you own only two creatures. Lab button on the battle
 screen.
 
+The expedition map joins the stages, in 3D: march the warband,
+stand on a den or node and Fight, gambits run the battle,
+captures join the roster, wins claim farmsteads, sawmills and
+mines that pay daily yields. Nets craft from wood and fiber.
+Unguarded nodes risk raids and stop producing until won back;
+dens respawn. Two Warlord strongholds, the aerial poison swarm
+and the high-ground artillery wall, gate the Astral Spire; the
+first pays your first Heirloom Core, Spire wins pay a Pristine
+Catalyst and a Core. Warlord beasts cannot be netted. Map button
+on the battle and farm screens.
+
 ## Run
 
 Godot 4.8-stable. Open the project and run, or headless:
@@ -69,6 +80,7 @@ godot --headless --import
 godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
 godot --headless --fixed-fps 60 -s tests/test_homestead.gd
 godot --headless --fixed-fps 60 -s tests/test_fusion.gd
+godot --headless --fixed-fps 60 -s tests/test_expedition.gd
 ```
 
 Tests print PASS/FAIL per check and exit non-zero on any FAIL.

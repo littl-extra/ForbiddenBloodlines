@@ -91,6 +91,8 @@ func _build_ui() -> void:
 		_assign_demo_workers())
 	_button(layer, "Battle", Vector2(540, 1070), func() -> void:
 		get_tree().change_scene_to_file("res://main.tscn"))
+	_button(layer, "Map", Vector2(540, 24), func() -> void:
+		get_tree().change_scene_to_file("res://expedition.tscn"))
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:

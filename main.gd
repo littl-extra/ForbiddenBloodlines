@@ -78,6 +78,8 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
+	_button(layer, "Map", Vector2(200, 24), func() -> void:
+		get_tree().change_scene_to_file("res://expedition.tscn"))
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:

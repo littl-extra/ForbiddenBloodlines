@@ -1,0 +1,320 @@
+extends RefCounted
+## Expedition map, HoMM style: move a warband, claim nodes, press
+## End Day. Fights drop in where you met and take no world time.
+## Claimed nodes stay yours and pay out daily; an unguarded node
+## can be raided and stops producing until you win it back. Dens
+## respawn wild species. Strongholds gate the Astral Spire, and
+## Warlords pay the items that break fusion limits.
+
+const Bloodlines = preload("res://src/bloodlines.gd")
+const Creatures = preload("res://src/creatures.gd")
+
+const MAP_W := 10
+const MAP_H := 8
+const MOVE_PER_DAY := 6
+
+var day := 1
+var warband_pos := Vector2i(1, 4)
+var move_left := MOVE_PER_DAY
+var roster: Array = []
+var inventory: Dictionary = {"net": 3, "wood": 0, "stone": 0, "fiber": 0,
+	"heirloom_core": 0, "pristine_catalyst": 0, "raw_meat": 0}
+var nodes: Array = []
+var log_lines: Array = []
+var ascension_wins := 0
+var _rng := RandomNumberGenerator.new()
+var _capture_serial := 0
+
+
+func _init(seed_value: int = 20261224) -> void:
+	_rng.seed = seed_value
+	roster = [
+		Creatures.starter("kiln", Vector2i(1, 1), "p_kiln"),
+		Creatures.starter("shell", Vector2i(1, 3), "p_shell"),
+		Creatures.starter("gale", Vector2i(1, 5), "p_gale"),
+	]
+	for creature in roster:
+		creature["bond"] = 0
+	_build_map()
+
+
+func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
+		yield_items: Dictionary = {}, name_text: String = "") -> Dictionary:
+	return {
+		"id": id, "kind": kind, "pos": pos, "bloodlines": bloodlines,
+		"yield": yield_items, "name": name_text if name_text != "" else id,
+		"claimed": kind == "homestead", "guarded": false, "raided": false,
+		"respawn_days": 0, "cleared": false,
+	}
+
+
+func _build_map() -> void:
+	nodes = [
+		_node("homestead", "homestead", Vector2i(1, 4), [], {}, "Homestead"),
+		_node("den_briar", "den", Vector2i(3, 2), ["briar", "briar", "gale"], {}, "Thorn Den"),
+		_node("den_mire", "den", Vector2i(3, 6), ["mire", "mire", "briar"], {}, "Bog Den"),
+		_node("den_fang", "den", Vector2i(6, 1), ["fang", "gale", "fang"], {}, "Dusk Den"),
+		_node("farmstead", "farmstead", Vector2i(4, 4), ["briar", "shell", "briar"],
+			{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"),
+		_node("sawmill", "sawmill", Vector2i(6, 5), ["gale", "briar", "gale"],
+			{"wood": 3}, "Sawmill"),
+		_node("mine", "mine", Vector2i(7, 3), ["shell", "kiln", "shell"],
+			{"stone": 3}, "Crag Mine"),
+		_node("stronghold_swarm", "stronghold", Vector2i(8, 6), ["gale", "mire"],
+			{}, "Swarm Stronghold"),
+		_node("stronghold_wall", "stronghold", Vector2i(8, 1), ["shell", "kiln"],
+			{}, "Artillery Stronghold"),
+		_node("spire", "spire", Vector2i(9, 4), [], {}, "Astral Spire"),
+	]
+
+
+func node_at(pos: Vector2i) -> Dictionary:
+	for node in nodes:
+		if node["pos"] == pos:
+			return node
+	return {}
+
+
+func node_by_id(id: String) -> Dictionary:
+	for node in nodes:
+		if node["id"] == id:
+			return node
+	return {}
+
+
+func terrain_cost(pos: Vector2i) -> int:
+	# Bog and thicket cost double; the map reads at a glance.
+	if pos in [Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 2), Vector2i(5, 3)]:
+		return 2
+	return 1
+
+
+func in_bounds(pos: Vector2i) -> bool:
+	return pos.x >= 0 and pos.x < MAP_W and pos.y >= 0 and pos.y < MAP_H
+
+
+## Cheapest path cost, breadth first over terrain costs.
+func path_cost(target: Vector2i) -> int:
+	if not in_bounds(target):
+		return -1
+	var dist := {warband_pos: 0}
+	var frontier: Array = [warband_pos]
+	while not frontier.is_empty():
+		var current: Vector2i = frontier.pop_front()
+		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next: Vector2i = current + step
+			if not in_bounds(next):
+				continue
+			var cost := int(dist[current]) + terrain_cost(next)
+			if not dist.has(next) or cost < int(dist[next]):
+				dist[next] = cost
+				frontier.append(next)
+	return int(dist.get(target, -1))
+
+
+func move_to(target: Vector2i) -> Dictionary:
+	var cost := path_cost(target)
+	if cost < 0:
+		return {"ok": false, "reason": "off the map"}
+	if cost > move_left:
+		return {"ok": false, "reason": "not enough movement today", "cost": cost}
+	move_left -= cost
+	warband_pos = target
+	return {"ok": true, "cost": cost, "move_left": move_left}
+
+
+func spire_unlocked() -> bool:
+	for node in nodes:
+		if node["kind"] == "stronghold" and not bool(node["claimed"]):
+			return false
+	return true
+
+
+func can_fight(node: Dictionary) -> Dictionary:
+	if node.is_empty():
+		return {"ok": false, "reason": "no node here"}
+	if warband_pos != node["pos"]:
+		return {"ok": false, "reason": "march onto the node first"}
+	match String(node["kind"]):
+		"homestead":
+			return {"ok": false, "reason": "home ground"}
+		"den":
+			if int(node["respawn_days"]) > 0:
+				return {"ok": false, "reason": "den empty, species respawning"}
+		"spire":
+			if not spire_unlocked():
+				return {"ok": false, "reason": "strongholds gate the Spire"}
+		_:
+			if bool(node["claimed"]) and not bool(node["raided"]):
+				return {"ok": false, "reason": "already claimed"}
+	return {"ok": true}
+
+
+## Hybrid for Warlord squads: dominant plus second, mixed parts,
+## tier stats. Rigged synergies, not just big HP.
+func _hybrid(dominant: String, second: String, pos: Vector2i, id: String,
+		parts: Dictionary, tier: int = 2) -> Dictionary:
+	var stats: Dictionary = Bloodlines.BASE_STATS.duplicate()
+	for key in ["hp", "power", "guard", "poise"]:
+		stats[key] = int(floorf(float(stats[key]) * pow(1.2, tier - 1)))
+	return {
+		"id": id, "name": "%s-%s warlord beast" % [
+			Bloodlines.NAMES[dominant], Bloodlines.NAMES[second]],
+		"team": "wild", "wild": true, "warlord": true, "tier": tier,
+		"dominant": dominant, "second": second, "parts": parts,
+		"trait": "", "pos": pos, "stats": stats, "lineage": [],
+		"assignment": "wild",
+	}
+
+
+func warlord_squad(kind: String) -> Array:
+	if kind == "swarm":
+		# Aerial poison swarm: wings, venom tags, tempo. Fang hits
+		# it hard; a Mire second shrugs off the poison.
+		return [
+			_hybrid("gale", "mire", Vector2i(6, 1), "wl_swarm_1",
+				{"head": "bile_spit", "limbs": "wings", "hide": "slipstream", "tail": "siphon"}),
+			_hybrid("mire", "gale", Vector2i(6, 3), "wl_swarm_2",
+				{"head": "bile_spit", "limbs": "wings", "hide": "ooze", "tail": "tailwind"}),
+			_hybrid("gale", "mire", Vector2i(6, 5), "wl_swarm_3",
+				{"head": "arc_beak", "limbs": "wings", "hide": "slipstream", "tail": "siphon"}),
+		]
+	# High-ground artillery wall: plating, rams, ember fire. Kiln
+	# cracks it; get behind the Plating.
+	return [
+		_hybrid("shell", "kiln", Vector2i(6, 1), "wl_wall_1",
+			{"head": "ram", "limbs": "burrow", "hide": "plating", "tail": "upheave"}),
+		_hybrid("kiln", "shell", Vector2i(7, 3), "wl_wall_2",
+			{"head": "ember_lob", "limbs": "blast_hop", "hide": "plating", "tail": "smoke_veil"}),
+		_hybrid("shell", "kiln", Vector2i(6, 5), "wl_wall_3",
+			{"head": "ram", "limbs": "burrow", "hide": "char_skin", "tail": "upheave"}),
+	]
+
+
+## Battle roster for a node: your marching squad against its
+## defenders, first defender flagged Keep where capture is legal.
+func battle_roster(node: Dictionary) -> Array:
+	var units: Array = []
+	var spots := [Vector2i(1, 1), Vector2i(1, 3), Vector2i(1, 5),
+		Vector2i(0, 2), Vector2i(0, 4), Vector2i(2, 3)]
+	var marching: Array = []
+	for creature in roster:
+		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
+			marching.append(creature)
+	for i in range(mini(marching.size(), 6)):
+		var unit: Dictionary = marching[i].duplicate(true)
+		unit["team"] = "player"
+		unit["wild"] = false
+		unit["pos"] = spots[i]
+		units.append(unit)
+	if node["kind"] == "stronghold" or node["kind"] == "spire":
+		var kind := "swarm" if node["id"] == "stronghold_swarm" else "wall"
+		if node["kind"] == "spire":
+			kind = "swarm" if ascension_wins % 2 == 0 else "wall"
+		units.append_array(warlord_squad(kind))
+		return units
+	var wild_spots := [Vector2i(6, 2), Vector2i(6, 0), Vector2i(6, 4)]
+	var bloodlines: Array = node["bloodlines"]
+	for i in range(bloodlines.size()):
+		_capture_serial += 1
+		var wild = Creatures.wild(String(bloodlines[i]), wild_spots[i % wild_spots.size()],
+			_rng, "wild_%s_%d" % [node["id"], _capture_serial])
+		if i == 0:
+			wild["keep"] = true
+		units.append(wild)
+	return units
+
+
+## Resolve a finished battle against a node. Captures join the
+## roster, dead wild pay meat, a win claims the node and pays
+## stronghold and Spire rewards. Fights take no world time.
+func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
+	var result := {"claimed": false, "rewards": {}}
+	if dead_wild > 0:
+		inventory["raw_meat"] = int(inventory["raw_meat"]) + dead_wild
+		result["rewards"]["raw_meat"] = dead_wild
+	for creature in captured:
+		var joined: Dictionary = creature.duplicate(true)
+		joined["team"] = "player"
+		joined["wild"] = false
+		joined["assignment"] = "squad"
+		joined["bond"] = 0
+		roster.append(joined)
+	if not won:
+		_log("Driven off %s." % node["name"])
+		return result
+	match String(node["kind"]):
+		"den":
+			node["respawn_days"] = 2
+			node["cleared"] = true
+		"stronghold":
+			if not bool(node["claimed"]):
+				node["claimed"] = true
+				result["claimed"] = true
+				# First stronghold boss pays the first Heirloom Core.
+				var cores := 0
+				for other in nodes:
+					if other["kind"] == "stronghold" and bool(other["claimed"]):
+						cores += 1
+				if cores == 1:
+					inventory["heirloom_core"] = int(inventory["heirloom_core"]) + 1
+					result["rewards"]["heirloom_core"] = 1
+		"spire":
+			ascension_wins += 1
+			inventory["pristine_catalyst"] = int(inventory["pristine_catalyst"]) + 1
+			inventory["heirloom_core"] = int(inventory["heirloom_core"]) + 1
+			result["rewards"]["pristine_catalyst"] = 1
+			result["rewards"]["heirloom_core"] = 1
+		_:
+			node["claimed"] = true
+			node["raided"] = false
+			result["claimed"] = true
+	_log("Won at %s." % node["name"])
+	return result
+
+
+func craft_net() -> bool:
+	# Nets are crafted from what your nodes produce.
+	if int(inventory.get("wood", 0)) >= 1 and int(inventory.get("fiber", 0)) >= 1:
+		inventory["wood"] = int(inventory["wood"]) - 1
+		inventory["fiber"] = int(inventory["fiber"]) - 1
+		inventory["net"] = int(inventory["net"]) + 1
+		return true
+	return false
+
+
+func set_guard(node: Dictionary, guarded: bool) -> void:
+	node["guarded"] = guarded
+
+
+## End Day: movement refreshes, claimed nodes pay out, dens
+## respawn, knocked-out creatures wake, unguarded nodes risk a
+## raid that stops production until won back.
+func end_day() -> Dictionary:
+	day += 1
+	move_left = MOVE_PER_DAY
+	var yields: Dictionary = {}
+	var raided: Array = []
+	for node in nodes:
+		if int(node["respawn_days"]) > 0:
+			node["respawn_days"] = int(node["respawn_days"]) - 1
+		if not bool(node["claimed"]) or bool(node["raided"]):
+			continue
+		if node["kind"] in ["farmstead", "sawmill", "mine"] and not bool(node["guarded"]):
+			if _rng.randf() < 0.20:
+				node["raided"] = true
+				raided.append(node["id"])
+				_log("%s was raided. Win it back." % node["name"])
+				continue
+		for item in node["yield"]:
+			var amount := int(node["yield"][item])
+			inventory[item] = int(inventory.get(item, 0)) + amount
+			yields[item] = int(yields.get(item, 0)) + amount
+	for creature in roster:
+		if int(creature.get("ko_days", 0)) > 0:
+			creature["ko_days"] = int(creature["ko_days"]) - 1
+	return {"day": day, "yields": yields, "raided": raided}
+
+
+func _log(line: String) -> void:
+	log_lines.append(line)

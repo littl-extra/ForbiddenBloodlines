@@ -1,0 +1,252 @@
+extends Node3D
+## Expedition map in 3D. Tap a tile to march the warband, stand on
+## a node and Fight: the battle core runs the gambits, captures
+## join the roster, wins claim nodes. End Day pays node yields,
+## respawns dens, and risks raids on unguarded nodes.
+
+const Expedition = preload("res://src/expedition.gd")
+const Battle = preload("res://src/battle.gd")
+const CreatureBody = preload("res://src/creature_body.gd")
+
+var world = Expedition.new()
+var _camera: Camera3D
+var _world: Node3D
+var _title: Label
+var _status: Label
+var _message := "Tap a tile to march. Stand on a den and Fight."
+
+
+func _ready() -> void:
+	_build_stage()
+	_build_ui()
+	_rebuild()
+
+
+func _build_stage() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_energy = 1.15
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.38, 0.58, 0.80)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
+	environment.ambient_light_energy = 0.7
+	env.environment = environment
+	add_child(env)
+	_camera = Camera3D.new()
+	_camera.position = Vector3(4.5, 11.5, 11.0)
+	_camera.look_at(Vector3(4.5, 0, 3.0), Vector3.UP)
+	add_child(_camera)
+	_world = Node3D.new()
+	add_child(_world)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_title = Label.new()
+	_title.position = Vector2(30, 24)
+	_title.add_theme_font_size_override("font_size", 36)
+	_title.add_theme_color_override("font_color", Color.WHITE)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_constant_override("shadow_offset_x", 2)
+	_title.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_title)
+	_status = Label.new()
+	_status.position = Vector2(30, 850)
+	_status.size = Vector2(660, 230)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 27)
+	_status.add_theme_color_override("font_color", Color.WHITE)
+	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_status.add_theme_constant_override("shadow_offset_x", 2)
+	_status.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_status)
+	_button(layer, "Fight", Vector2(30, 1140), func() -> void: _fight())
+	_button(layer, "End day", Vector2(200, 1140), func() -> void:
+		var result := world.end_day()
+		_message = "Day %d. Yields %s.%s" % [result["day"], str(result["yields"]),
+			" Raided: %s." % ", ".join(result["raided"]) if not result["raided"].is_empty() else ""]
+		_rebuild())
+	_button(layer, "Net", Vector2(370, 1140), func() -> void:
+		_message = "Crafted a net." if world.craft_net() else "Net needs 1 wood and 1 fiber from nodes."
+		_rebuild())
+	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
+		get_tree().change_scene_to_file("res://homestead.tscn"))
+
+
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.position = pos
+	button.size = Vector2(150, 72)
+	button.add_theme_font_size_override("font_size", 29)
+	button.pressed.connect(on_press)
+	layer.add_child(button)
+	return button
+
+
+func _input(event: InputEvent) -> void:
+	var pressed := false
+	var at := Vector2.ZERO
+	if event is InputEventMouseButton and event.pressed:
+		pressed = true
+		at = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		pressed = true
+		at = event.position
+	if not pressed or at.y > 820.0:
+		return
+	var origin := _camera.project_ray_origin(at)
+	var direction := _camera.project_ray_normal(at)
+	if absf(direction.y) < 0.0001:
+		return
+	var t := -origin.y / direction.y
+	if t < 0.0:
+		return
+	var hit := origin + direction * t
+	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
+	var result := world.move_to(cell)
+	if bool(result["ok"]):
+		var node := world.node_at(cell)
+		_message = "Marched. %s" % (node["name"] if not node.is_empty() else "Open ground.")
+	else:
+		_message = "Cannot march: %s." % result["reason"]
+	_rebuild()
+
+
+func _fight() -> void:
+	var node := world.node_at(world.warband_pos)
+	var gate := world.can_fight(node)
+	if not bool(gate["ok"]):
+		_message = gate["reason"] + "."
+		_rebuild()
+		return
+	var battle = Battle.new()
+	battle.set_seed(1000 + world.day * 131 + world.roster.size() * 17)
+	battle.nets = int(world.inventory["net"])
+	var levels := {}
+	if node["kind"] == "stronghold" and node["id"] == "stronghold_wall":
+		levels = {Vector2i(6, 1): 2, Vector2i(6, 5): 2, Vector2i(7, 3): 3}
+	battle.setup(world.battle_roster(node), 8, 6, levels)
+	var guard := 0
+	while battle.winner() == "" and guard < 300:
+		var actor := battle.next_actor()
+		if actor == "":
+			break
+		battle.act(actor)
+		guard += 1
+	world.inventory["net"] = battle.nets
+	var captured: Array = []
+	var dead_wild := 0
+	for unit in battle.units:
+		if bool(unit["captured"]):
+			captured.append(unit)
+		elif bool(unit["wild"]) and bool(unit["dead"]):
+			dead_wild += 1
+		elif not bool(unit["wild"]) and bool(unit["ko"]):
+			for creature in world.roster:
+				if creature["id"] == unit["id"]:
+					creature["ko_days"] = 1
+	var won := battle.winner() == "player"
+	var result := world.resolve_battle(node, won, captured, dead_wild)
+	_message = "%s at %s. Captured %d, meat %d.%s" % [
+		"Won" if won else "Lost", node["name"], captured.size(), dead_wild,
+		" Claimed." if bool(result["claimed"]) else ""]
+	_rebuild()
+
+
+func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	instance.material_override = mat
+	parent.add_child(instance)
+
+
+func _cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
+	var instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = radius
+	mesh.height = height
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	instance.material_override = mat
+	parent.add_child(instance)
+
+
+func _rebuild() -> void:
+	for child in _world.get_children():
+		child.queue_free()
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			var pos := Vector2i(x, y)
+			var cost := world.terrain_cost(pos)
+			var color := Color(0.34, 0.52, 0.27) if cost == 1 else Color(0.30, 0.42, 0.30)
+			if (x + y) % 2 == 0:
+				color = color.lightened(0.05)
+			_box(_world, Vector3(x, -0.08, y), Vector3(0.96, 0.16, 0.96), color)
+	for node in world.nodes:
+		var pos: Vector2i = node["pos"]
+		var base := Vector3(pos.x, 0, pos.y)
+		var claimed := bool(node["claimed"])
+		var raided := bool(node["raided"])
+		var tint := Color(0.85, 0.65, 0.25) if claimed else Color(0.55, 0.45, 0.40)
+		if raided:
+			tint = Color(0.75, 0.25, 0.20)
+		match String(node["kind"]):
+			"homestead":
+				_box(_world, base + Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), Color(0.65, 0.5, 0.35))
+				_cone(_world, base + Vector3(0, 0.95, 0), 0.55, 0.5, Color(0.55, 0.3, 0.2))
+			"den":
+				_cone(_world, base + Vector3(0, 0.3, 0), 0.42, 0.6, tint.darkened(0.2))
+				if int(node["respawn_days"]) <= 0 and not node["bloodlines"].is_empty():
+					var preview = {"id": "preview_%s" % node["id"], "name": node["name"],
+						"dominant": node["bloodlines"][0], "second": "", "parts": {}}
+					var body := CreatureBody.build(preview)
+					body.scale = Vector3.ONE * 0.55
+					body.position = base + Vector3(0.18, 0.05, 0.18)
+					_world.add_child(body)
+			"farmstead":
+				_box(_world, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
+				_cone(_world, base + Vector3(0, 0.7, 0), 0.5, 0.4, Color(0.85, 0.7, 0.25))
+			"sawmill":
+				_box(_world, base + Vector3(0, 0.3, 0), Vector3(0.7, 0.6, 0.7), tint)
+				_cone(_world, base + Vector3(0, 0.85, 0), 0.4, 0.5, Color(0.3, 0.55, 0.3))
+			"mine":
+				_cone(_world, base + Vector3(0, 0.45, 0), 0.55, 0.9, tint.darkened(0.1))
+			"stronghold":
+				_box(_world, base + Vector3(0, 0.55, 0), Vector3(0.8, 1.1, 0.8), tint)
+				_cone(_world, base + Vector3(0, 1.35, 0), 0.45, 0.5, Color(0.3, 0.28, 0.35))
+			"spire":
+				var spire_color := Color(0.75, 0.7, 0.95) if world.spire_unlocked() else Color(0.4, 0.4, 0.5)
+				_cone(_world, base + Vector3(0, 1.1, 0), 0.5, 2.2, spire_color)
+		var label := Label3D.new()
+		label.text = node["name"]
+		label.position = base + Vector3(0, 1.55, 0)
+		label.font_size = 48
+		label.pixel_size = 0.005
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate = Color.WHITE
+		label.outline_size = 10
+		_world.add_child(label)
+	# Warband marker: your lead creature, standing on its tile.
+	if not world.roster.is_empty():
+		var lead := CreatureBody.build(world.roster[0])
+		lead.position = Vector3(world.warband_pos.x, 0.05, world.warband_pos.y)
+		_world.add_child(lead)
+	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
+	_status.text = "Roster %d  Nets %d  Wood %d  Fiber %d  Stone %d  Cores %d  Catalysts %d\n%s" % [
+		world.roster.size(), world.inventory["net"], world.inventory["wood"],
+		world.inventory["fiber"], world.inventory["stone"],
+		world.inventory["heirloom_core"], world.inventory["pristine_catalyst"], _message]
