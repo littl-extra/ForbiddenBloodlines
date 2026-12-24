@@ -96,6 +96,10 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"tarred_since_turn": false,
 		"moved_last_turn": false,
 		"bond": int(u.get("bond", 0)),
+		"heat_stacks": 0,
+		"shield": 0,
+		"counter_used": false,
+		"poison_source": "",
 		"assignment": String(u.get("assignment", "squad")),
 		"lineage": u.get("lineage", []),
 		"gambits": u.get("gambits", []),
@@ -187,6 +191,22 @@ func synergy_count(team: String, tag: String) -> int:
 func synergy_active(team: String, tag: String) -> bool:
 	var need := int(Bloodlines.SYNERGIES.get(tag, {}).get("need", 999))
 	return synergy_count(team, tag) >= need
+
+
+## The pair of bloodlines sets the signature. Looked up, never
+## stored, so a balance change updates every creature.
+func signature_name(u: Dictionary) -> String:
+	if String(u.get("second", "")) == "":
+		return ""
+	return String(Bloodlines.signature_for(String(u["dominant"]), String(u["second"])).get("name", ""))
+
+
+func _adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return dist(a, b) == 1
+
+
+func _neighbor(a: Vector2i, b: Vector2i) -> bool:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y)) == 1
 
 
 func _apply_opening_synergies() -> void:
@@ -338,6 +358,14 @@ func move_unit(id: String, to: Vector2i) -> bool:
 				_bog[from] = {"turns": 2, "maker": id}
 	u["pos"] = to
 	u["moved_last_turn"] = to != from
+	if signature_name(u) == "Seedstorm" and to != from:
+		# Every tile it crosses sprouts briar.
+		var steps := maxi(absi(to.x - from.x), absi(to.y - from.y))
+		for i in range(steps + 1):
+			var pos := Vector2i(
+				from.x + int(roundf(float(to.x - from.x) * float(i) / float(maxi(steps, 1)))),
+				from.y + int(roundf(float(to.y - from.y) * float(i) / float(maxi(steps, 1)))))
+			_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
 	return true
 
 
@@ -347,7 +375,7 @@ static func signi(v: int) -> int:
 
 # --- statuses ------------------------------------------------------
 
-func apply_status(target: Dictionary, status: String, turns: int) -> bool:
+func apply_status(target: Dictionary, status: String, turns: int, source_id: String = "") -> bool:
 	if Bloodlines.immunity_for(String(target["second"])) == status:
 		return false
 	if target["parts"].get("hide", "") == "ooze":
@@ -358,6 +386,8 @@ func apply_status(target: Dictionary, status: String, turns: int) -> bool:
 		current["stacks"] = mini(int(current["stacks"]) + 1, 3)
 		current["turns"] = maxi(int(current["turns"]), turns)
 		statuses["poison"] = current
+		if source_id != "":
+			target["poison_source"] = source_id
 	else:
 		statuses[status] = maxi(int(statuses.get(status, 0)), turns)
 	return true
@@ -402,6 +432,13 @@ func _check_down(u: Dictionary) -> void:
 	if int(u["hp"]) > 0 or u["ko"] or u["dead"] or u["captured"]:
 		return
 	u["hp"] = 0
+	if u["statuses"].has("poison") and String(u.get("poison_source", "")) != "":
+		var source := unit(String(u["poison_source"]))
+		if not source.is_empty() and signature_name(source) == "Plaguebearer":
+			for foe in foes_of(source):
+				if _adjacent(u["pos"], foe["pos"]) and alive(foe):
+					apply_status(foe, "poison", 3, String(source["id"]))
+					_log("Plague spreads to %s." % foe["name"])
 	if bool(u["wild"]):
 		u["dead"] = true
 		_log("%s is down. Meat and loot." % u["name"])
@@ -438,7 +475,10 @@ func damage_preview(attacker: Dictionary, target: Dictionary, crit: bool = false
 	var attack_type := String(Bloodlines.part(head).get("bloodline", attacker["dominant"]))
 	var mult := Bloodlines.damage_mult(attack_type, String(target["dominant"]))
 	var height := clampi(level_at(attacker["pos"]) - level_at(target["pos"]), 0, 2)
-	mult *= 1.0 + 0.10 * float(height)
+	var height_rate := 0.20 if signature_name(attacker) == "Meteor" else 0.10
+	mult *= 1.0 + height_rate * float(height)
+	if signature_name(attacker) == "Heat Sink":
+		mult *= 1.0 + 0.20 * float(int(attacker.get("heat_stacks", 0)))
 	if String(attacker["parts"].get("hide", "")) == "blood_scent" and int(target["hp"]) * 2 < int(target["max_hp"]):
 		mult *= 1.25
 	if target["statuses"].has("mark") and attacker["team"] != target["team"]:
@@ -463,6 +503,10 @@ func poise_preview(attacker: Dictionary, target: Dictionary) -> float:
 	var height := clampi(level_at(attacker["pos"]) - level_at(target["pos"]), 0, 2)
 	var amount := base * Bloodlines.poise_mult(attack_type, String(target["dominant"]))
 	amount *= 1.0 + 0.10 * float(height)
+	if signature_name(attacker) == "Snare Hunter" and target["statuses"].has("root"):
+		amount *= 1.5
+	if signature_name(target) == "Immovable" and bool(_facing_bonus(attacker, target)["front"]):
+		amount = 0.0
 	if synergy_active(String(target["team"]), "heavy"):
 		amount *= 0.75
 	return amount
@@ -496,7 +540,17 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	if will_break:
 		# The hit that fills the bar cannot kill.
 		dmg = mini(dmg, maxi(0, int(target["hp"]) - 1))
+	var was_alive := alive(target)
+	if int(target.get("shield", 0)) > 0 and dmg > 0:
+		var absorbed := mini(int(target["shield"]), dmg)
+		target["shield"] = int(target["shield"]) - absorbed
+		dmg -= absorbed
+		_log("%s's shield absorbs %d." % [target["name"], absorbed])
 	target["hp"] = int(target["hp"]) - dmg
+	if signature_name(target) == "Heat Sink" and dmg > 0:
+		target["heat_stacks"] = mini(3, int(target.get("heat_stacks", 0)) + 1)
+	if signature_name(attacker) == "Heat Sink":
+		attacker["heat_stacks"] = 0
 	result["ok"] = true
 	result["damage"] = dmg
 	result["crit"] = crit
@@ -520,8 +574,10 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 		"arc_beak":
 			_shock(attacker, target)
 		"bile_spit":
-			apply_status(target, "poison", 3)
-	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker):
+			apply_status(target, "poison", 3, attacker_id)
+	_signature_riders(attacker, target, crit)
+	var raptor_above := signature_name(attacker) == "Raptor" and level_at(attacker["pos"]) > level_at(target["pos"])
+	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker) and not raptor_above:
 		if apply_status(attacker, "burn", 2):
 			_log("%s's char skin burns %s." % [target["name"], attacker["name"]])
 	# Poise.
@@ -539,8 +595,84 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 			target["stun_turns"] = window
 			result["broke"] = true
 			_log("%s's poise breaks. Capture window open." % target["name"] if bool(target["wild"]) else "%s's poise breaks." % target["name"])
+			if signature_name(attacker) == "Raptor":
+				shift_ct(attacker_id, 50.0)
+				_log("%s moves again after the break." % attacker["name"])
 	_check_down(target)
+	if was_alive and not alive(target):
+		if signature_name(attacker) == "Blood Furnace":
+			shift_ct(attacker_id, 40.0)
+			_log("Blood Furnace refunds 40 CT.")
+		if signature_name(attacker) == "Alpha":
+			for ally in allies_of(attacker):
+				if _adjacent(attacker["pos"], ally["pos"]) and alive(ally):
+					shift_ct(String(ally["id"]), 20.0)
+	# Counterbite: a neighbor strikes back, once between its turns.
+	if alive(attacker) and not raptor_above:
+		for ally in allies_of(target):
+			if ally["id"] != target["id"] and alive(ally) and _neighbor(target["pos"], ally["pos"]) \
+					and signature_name(ally) == "Counterbite" and not bool(ally.get("counter_used", false)) \
+					and _neighbor(ally["pos"], attacker["pos"]):
+				ally["counter_used"] = true
+				var counter_dmg := maxi(1, int(roundf(float(ally["power"]) * 0.5)) - int(attacker["guard"]))
+				attacker["hp"] = int(attacker["hp"]) - counter_dmg
+				_log("%s counterbites %s for %d." % [ally["name"], attacker["name"], counter_dmg])
+				_check_down(attacker)
+				break
 	return result
+
+
+## Signature riders on a head hit. Each signature supplies its
+## own effect; none needs a specific part to work.
+func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool) -> void:
+	match signature_name(attacker):
+		"Everburn":
+			var permanent := 0
+			for pos in _fire:
+				if bool(_fire[pos].get("permanent", false)) and String(_fire[pos]["maker"]) == String(attacker["id"]):
+					permanent += 1
+			if permanent < 4:
+				_fire[target["pos"]] = {"turns": 999, "maker": attacker["id"], "permanent": true}
+		"Wildfire":
+			_briar[target["pos"]] = {"turns": 2, "maker": attacker["id"], "team": attacker["team"]}
+			_fire[target["pos"]] = {"turns": 2, "maker": attacker["id"]}
+		"Firestorm":
+			apply_status(target, "burn", 2)
+			_push(attacker, target)
+		"Marsh Gas":
+			if target["statuses"].has("poison"):
+				var stacks := int(target["statuses"]["poison"]["stacks"])
+				target["statuses"].erase("poison")
+				var blast := int(roundf(0.10 * float(stacks) * float(target["max_hp"])))
+				for victim in [target] + foes_of(attacker):
+					if victim["id"] == target["id"] or _adjacent(target["pos"], victim["pos"]):
+						if alive(victim):
+							victim["hp"] = int(victim["hp"]) - blast
+							_log("Marsh gas detonates on %s for %d." % [victim["name"], blast])
+							_check_down(victim)
+		"Overgrowth":
+			_briar[target["pos"]] = {"turns": 2, "maker": attacker["id"], "team": attacker["team"]}
+			apply_status(target, "poison", 3, String(attacker["id"]))
+		"Thunderhead":
+			_shock(attacker, target)
+			for foe in foes_of(attacker):
+				if foe["id"] != target["id"] and _adjacent(target["pos"], foe["pos"]):
+					_shock(attacker, foe)
+		"Septic Bite":
+			if crit and target["statuses"].has("poison"):
+				var stacks := int(target["statuses"]["poison"]["stacks"])
+				target["statuses"].erase("poison")
+				var pop := int(roundf(0.08 * float(stacks) * float(target["max_hp"])))
+				target["hp"] = int(target["hp"]) - pop
+				_log("Septic bite pops poison on %s for %d." % [target["name"], pop])
+		"Miasma":
+			if target["statuses"].has("poison"):
+				for foe in foes_of(attacker):
+					if foe["id"] != target["id"] and _adjacent(target["pos"], foe["pos"]):
+						apply_status(foe, "poison", 3, String(attacker["id"]))
+		"Blood Furnace":
+			if target["statuses"].has("bleed"):
+				apply_status(target, "burn", 2)
 
 
 func _shock(attacker: Dictionary, target: Dictionary) -> void:
@@ -556,6 +688,8 @@ func _shock(attacker: Dictionary, target: Dictionary) -> void:
 func _push(attacker: Dictionary, target: Dictionary) -> void:
 	if Bloodlines.immunity_for(String(target["second"])) == "push_pull":
 		return
+	if signature_name(target) == "Immovable":
+		return
 	var dir: Vector2i = target["pos"] - attacker["pos"]
 	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
 	var to: Vector2i = target["pos"] + dir
@@ -565,6 +699,8 @@ func _push(attacker: Dictionary, target: Dictionary) -> void:
 
 func _pull(attacker: Dictionary, target: Dictionary) -> void:
 	if Bloodlines.immunity_for(String(target["second"])) == "push_pull":
+		return
+	if signature_name(target) == "Immovable":
 		return
 	var dir: Vector2i = attacker["pos"] - target["pos"]
 	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
@@ -709,6 +845,7 @@ func act(actor_id: String) -> Dictionary:
 	turn_count += 1
 	u["shocked_since_turn"] = false
 	u["tarred_since_turn"] = false
+	u["counter_used"] = false
 	_tick_statuses(u)
 	if not alive(u):
 		u["ct"] = float(u["ct"]) - COST_HEAD
@@ -807,10 +944,34 @@ func _end_turn_tiles(u: Dictionary) -> void:
 	# Fire burns whoever ends a turn on it.
 	if _fire.has(u["pos"]) and alive(u):
 		apply_status(u, "burn", 2)
+	# World-Root ends its turn ringed in briar; allies on it heal.
+	if signature_name(u) == "World-Root" and alive(u):
+		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var pos: Vector2i = u["pos"] + step
+			if in_bounds(pos):
+				_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
+		for ally in allies_of(u):
+			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
+				ally["hp"] = mini(int(ally["max_hp"]), int(ally["hp"]) + int(roundf(0.05 * float(ally["max_hp"]))))
+	# Ironroot holding still: regen and shield neighbors.
+	if signature_name(u) == "Ironroot" and alive(u) and not bool(u["moved_last_turn"]):
+		u["hp"] = mini(int(u["max_hp"]), int(u["hp"]) + int(roundf(0.05 * float(u["max_hp"]))))
+		for ally in allies_of(u):
+			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
+				ally["shield"] = maxi(int(ally.get("shield", 0)), 10)
+	# Tar Pit: foes ending a turn beside it lose 25 CT, once
+	# between their turns.
+	if alive(u) and not bool(u.get("tarred_since_turn", false)):
+		for foe in foes_of(u):
+			if signature_name(foe) == "Tar Pit" and _adjacent(u["pos"], foe["pos"]):
+				u["tarred_since_turn"] = true
+				shift_ct(String(u["id"]), -25.0)
+				_log("Tar Pit drags 25 CT off %s." % u["name"])
+				break
 	# Tiles last two of their maker's turns.
 	for tiles in [_fire, _briar, _bog]:
 		for pos in tiles.keys():
-			if String(tiles[pos]["maker"]) == String(u["id"]):
+			if String(tiles[pos]["maker"]) == String(u["id"]) and not bool(tiles[pos].get("permanent", false)):
 				tiles[pos]["turns"] = int(tiles[pos]["turns"]) - 1
 				if int(tiles[pos]["turns"]) <= 0:
 					tiles.erase(pos)
