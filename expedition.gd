@@ -14,6 +14,7 @@ var _world: Node3D
 var _title: Label
 var _status: Label
 var _message := "Tap a tile to march. Stand on a den and Fight."
+var _resource_bar: Label
 
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(12.0, 12.0, 12.0)
+	_camera.position = Vector3(9.6, 9.2, 9.6)
 	add_child(_camera)
 	_camera.look_at(Vector3(4.5, 0, 3.5), Vector3.UP)
 	_world = Node3D.new()
@@ -68,6 +69,20 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
+	var bar := Panel.new()
+	bar.position = Vector2(0, 1062)
+	bar.size = Vector2(720, 64)
+	var bar_style := StyleBoxFlat.new()
+	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
+	bar_style.border_color = Color(0.72, 0.58, 0.28)
+	bar_style.set_border_width_all(3)
+	bar.add_theme_stylebox_override("panel", bar_style)
+	layer.add_child(bar)
+	_resource_bar = Label.new()
+	_resource_bar.position = Vector2(24, 1076)
+	_resource_bar.add_theme_font_size_override("font_size", 30)
+	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
+	layer.add_child(_resource_bar)
 	_button(layer, "Fight", Vector2(30, 1140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, 1140), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
@@ -232,7 +247,7 @@ func _rebuild() -> void:
 					var preview = {"id": "preview_%s" % node["id"], "name": node["name"],
 						"dominant": node["bloodlines"][0], "second": "", "parts": {}}
 					var body := CreatureBody.build(preview)
-					body.scale = Vector3.ONE * 0.55
+					body.scale = Vector3.ONE * 0.85
 					body.position = base + Vector3(0.18, 0.05, 0.18)
 					_world.add_child(body)
 			"farmstead":
@@ -252,7 +267,7 @@ func _rebuild() -> void:
 		var label := Label3D.new()
 		label.text = node["name"]
 		label.position = base + Vector3(0, 1.55, 0)
-		label.font_size = 48
+		label.font_size = 64
 		label.pixel_size = 0.005
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = Color.WHITE
@@ -261,10 +276,12 @@ func _rebuild() -> void:
 	# Warband marker: your lead creature, standing on its tile.
 	if not world.roster.is_empty():
 		var lead := CreatureBody.build(world.roster[0])
+		lead.scale = Vector3.ONE * 1.35
 		lead.position = Vector3(world.warband_pos.x, 0.05, world.warband_pos.y)
 		_world.add_child(lead)
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
-	_status.text = "Roster %d  Nets %d  Wood %d  Fiber %d  Stone %d  Cores %d  Catalysts %d\n%s" % [
-		world.roster.size(), world.inventory["net"], world.inventory["wood"],
-		world.inventory["fiber"], world.inventory["stone"],
-		world.inventory["heirloom_core"], world.inventory["pristine_catalyst"], _message]
+	_status.text = "Roster %d creatures marching and working.\n%s" % [world.roster.size(), _message]
+	_resource_bar.text = "Wood %d   Fiber %d   Stone %d   Nets %d   Cores %d   Catalysts %d   Day %d" % [
+		world.inventory["wood"], world.inventory["fiber"], world.inventory["stone"],
+		world.inventory["net"], world.inventory["heirloom_core"],
+		world.inventory["pristine_catalyst"], world.day]

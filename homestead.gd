@@ -41,7 +41,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(9.0, 10.0, 9.0)
+	_camera.position = Vector3(7.2, 7.6, 7.2)
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
@@ -279,6 +279,7 @@ func _rebuild_world() -> void:
 	}
 	for worker in farm.workers:
 		var body := CreatureBody.build(worker)
+		body.scale = Vector3.ONE * 1.3
 		body.position = spots.get(String(worker.get("assigned_job", "")), Vector3(1.5, 0, 4.6))
 		body.rotation.y = -PI / 2.0
 		_world.add_child(body)

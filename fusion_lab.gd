@@ -13,6 +13,7 @@ var _world: Node3D
 var _status: Label
 var _parents: Array = []
 var _result: Dictionary = {}
+var _roster_label: Label
 
 
 func _ready() -> void:
@@ -37,7 +38,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 4.6, 8.6)
+	camera.position = Vector3(0, 3.4, 6.6)
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
@@ -53,6 +54,15 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(title)
+	_roster_label = Label.new()
+	_roster_label.position = Vector2(30, 90)
+	_roster_label.size = Vector2(300, 300)
+	_roster_label.add_theme_font_size_override("font_size", 26)
+	_roster_label.add_theme_color_override("font_color", Color(0.80, 0.90, 1.0))
+	_roster_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_roster_label.add_theme_constant_override("shadow_offset_x", 2)
+	_roster_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_roster_label)
 	_status = Label.new()
 	_status.position = Vector2(30, 830)
 	_status.size = Vector2(660, 260)
@@ -189,23 +199,41 @@ func _rebuild() -> void:
 	ring.material_override = ring_mat
 	_world.add_child(ring)
 	_result = _preview()
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition != null:
+		var lines: Array = ["Stored"]
+		for creature in gs.roster():
+			lines.append("%s  T%d bond %d" % [creature["name"], int(creature.get("tier", 1)), int(creature.get("bond", 0))])
+		_roster_label.text = "\n".join(lines)
+	else:
+		_roster_label.text = "Stored\n%s\n%s" % [_parents[0]["name"], _parents[1]["name"]]
 	var spots := [Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0)]
 	for i in range(2):
 		var body := CreatureBody.build(_parents[i])
+		body.scale = Vector3.ONE * 1.35
 		body.position = spots[i]
 		body.rotation.y = -0.5 if i == 0 else PI + 0.5
 		_world.add_child(body)
 	if bool(_result.get("ok", false)):
 		var child_body := CreatureBody.build(_result["child"])
 		child_body.position = Vector3(0, 0.15, 0.9)
-		child_body.scale = Vector3.ONE * 1.25
+		child_body.scale = Vector3.ONE * 1.65
 		_world.add_child(child_body)
 		var child: Dictionary = _result["child"]
+		var dominant_parent: Dictionary = _parents[0] if _result["dominant_id"] == _parents[0]["id"] else _parents[1]
+		var deltas: Array = []
+		for key in ["hp", "power", "guard", "speed", "poise"]:
+			var before := int(dominant_parent.get("stats", {}).get(key, 0))
+			var after := int(child["stats"][key])
+			if after != before:
+				deltas.append("%s %d^%d" % [key, after, after - before])
+		var delta_text := "  ".join(deltas) if not deltas.is_empty() else "stats held"
 		_status.text = "%s << %s << Result\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, %s immunity.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait %s." % [
 			_parents[0]["name"], _parents[1]["name"],
 			_meal, _result["dominant_id"], child["name"], child["tier"],
 			child["signature"], child["immunity"],
 			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],
 			child["stats"]["speed"], child["stats"]["poise"], child["trait"]]
+		_status.text += "\n" + delta_text
 	else:
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))

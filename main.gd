@@ -15,6 +15,8 @@ var _timer := 0.0
 var _pause_button: Button
 var _title: Label
 var _log_label: Label
+var _timeline: Label
+var _range_overlay: Node3D
 var _world: Node3D
 var _bodies: Dictionary = {}
 
@@ -40,7 +42,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(10.5, 9.5, 10.5)
+	camera.position = Vector3(8.4, 7.4, 8.4)
 	add_child(camera)
 	camera.look_at(Vector3(3.5, 0, 2.5), Vector3.UP)
 	_world = Node3D.new()
@@ -58,6 +60,16 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
+	_timeline = Label.new()
+	_timeline.position = Vector2(30, 150)
+	_timeline.size = Vector2(660, 60)
+	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_timeline.add_theme_font_size_override("font_size", 26)
+	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
+	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_timeline.add_theme_constant_override("shadow_offset_x", 2)
+	_timeline.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_timeline)
 	_log_label = Label.new()
 	_log_label.position = Vector2(30, 880)
 	_log_label.size = Vector2(660, 230)
@@ -202,12 +214,38 @@ func _rebuild_world() -> void:
 		_world.add_child(canopy)
 	for u in battle.units:
 		var body := CreatureBody.build(u)
+		body.scale = Vector3.ONE * 1.35
 		_world.add_child(body)
 		_bodies[u["id"]] = body
 	_refresh()
 
 
 func _refresh() -> void:
+	# FFT readouts: CT timeline strip and blue move-range tiles
+	# for whoever acts next.
+	var order: Array = battle.units.filter(func(u): return battle.alive(u))
+	order.sort_custom(func(a, b): return float(a["ct"]) > float(b["ct"]))
+	var names: Array = []
+	for u in order:
+		names.append("%s %d" % [u["name"], int(u["ct"])])
+	_timeline.text = "CT  " + "  >  ".join(names)
+	if _range_overlay != null:
+		_range_overlay.queue_free()
+	_range_overlay = Node3D.new()
+	_world.add_child(_range_overlay)
+	if not order.is_empty() and battle.winner() == "":
+		var actor: Dictionary = order[0]
+		for pos in battle.reachable(actor):
+			var tile := MeshInstance3D.new()
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.9, 0.06, 0.9)
+			tile.mesh = mesh
+			tile.position = Vector3(pos.x, 0.36 * float(battle.level_at(pos)) + 0.06, pos.y)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.25, 0.55, 1.0, 0.55)
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			tile.material_override = mat
+			_range_overlay.add_child(tile)
 	# Fire tiles recolor in place; bodies move to their grid cells.
 	for pos in battle.fire_tiles():
 		var tile := _world.get_node_or_null("Tile_%d_%d" % [pos.x, pos.y])
