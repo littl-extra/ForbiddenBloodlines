@@ -1,0 +1,25 @@
+# Forbidden Bloodlines: locked calls
+
+Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion
+Schema v2, 2026-12-24, from Micheal's phone folder).
+
+Calls locked 2026-12-24:
+
+- **Fights run on gambits.** Auto-battle is the default driver.
+  Pausing to give a direct order stays available on any turn, but
+  the game is built gambits-first, not FFT-orders-first. (Micheal)
+- **Seasons off for v1.** (Rook's call, delegated by Micheal.)
+  The day clock runs (720 game seconds a day, End Day on the world
+  map), but no season layer: wheat does not die in winter, turnips
+  do not die in summer, and the starter food math stays true while
+  workers and fusion come online. Seasons return as their own
+  slice once automation is proven, with crop rules designed for
+  them instead of inherited by accident.
+- **Knockout is the sting. No permadeath.** (Micheal: "knockout is
+  probably enough.") Your creatures are knocked out for a day,
+  never lost. Fusion permanence and the lineage codex carry the
+  weight instead.
+
+Build order follows the design doc: battle slice first (grid,
+turns, poise, Net capture; Kiln, Shell, Gale), then homestead by
+hand, jobs, fusion, the remaining bloodlines, Warlords and Spire.

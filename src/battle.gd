@@ -1,0 +1,810 @@
+extends RefCounted
+## Battle slice core: grid, charge-time turns, poise, Net capture,
+## gambits. Pure data, no nodes; the main scene only draws this.
+## Rules from docs/DESIGN.md, calls from docs/DECISIONS.md:
+## gambits drive, knockout for a day is the sting, no permadeath.
+##
+## CT notes the design doc asked to check: shift_ct() moves the
+## counter directly and it may go negative (floored at -50), so a
+## Shock or Tar Pit penalty right after a full turn still lands in
+## full instead of vanishing into a zero floor. No action gives any
+## one creature as much CT as the action cost (Tailwind +25 on a
+## 50-cost tail is the shape of it).
+
+const Bloodlines = preload("res://src/bloodlines.gd")
+
+const CT_READY := 100.0
+const CT_FLOOR := -50.0
+const COST_HEAD := 100.0
+const COST_QUICK := 50.0
+const NET_REACH := 3
+
+var grid_w := 8
+var grid_h := 6
+var levels: Dictionary = {} # Vector2i -> int 0..3
+var units: Array = [] # creature dictionaries, insertion order
+var log_lines: Array = []
+var nets := 3
+var turn_count := 0
+
+var _rng := RandomNumberGenerator.new()
+var _fire: Dictionary = {} # Vector2i -> {turns, maker}
+var _briar: Dictionary = {} # Vector2i -> {turns, maker, team}
+var _bog: Dictionary = {} # Vector2i -> {turns, maker}
+
+
+func _init() -> void:
+	_rng.seed = 1
+
+
+func set_seed(s: int) -> void:
+	_rng.seed = s
+
+
+func setup(p_units: Array, w: int = 8, h: int = 6, p_levels: Dictionary = {}) -> void:
+	grid_w = maxi(w, 1)
+	grid_h = maxi(h, 1)
+	levels = p_levels.duplicate()
+	units.clear()
+	log_lines.clear()
+	_fire.clear()
+	_briar.clear()
+	_bog.clear()
+	turn_count = 0
+	for u in p_units:
+		add_unit(u)
+	_apply_opening_synergies()
+
+
+## Fill defaults from the design doc's data shape. Wild creatures
+## have second = "" and empty lineage.
+func add_unit(u: Dictionary) -> Dictionary:
+	var dominant := String(u.get("dominant", "kiln"))
+	var parts: Dictionary = u.get("parts", Bloodlines.OWN_PARTS.get(dominant, {}))
+	var stats: Dictionary = Bloodlines.BASE_STATS.duplicate()
+	stats.merge(u.get("stats", {}), true)
+	var unit := {
+		"id": String(u.get("id", "unit_%d" % units.size())),
+		"name": String(u.get("name", Bloodlines.NAMES.get(dominant, dominant))),
+		"team": String(u.get("team", "player")),
+		"wild": bool(u.get("wild", false)),
+		"tier": int(u.get("tier", 1)),
+		"dominant": dominant,
+		"second": String(u.get("second", "")),
+		"parts": parts.duplicate(),
+		"trait": String(u.get("trait", "")),
+		"pos": u.get("pos", Vector2i.ZERO),
+		"facing": u.get("facing", Vector2i(1, 0) if String(u.get("team", "player")) == "player" else Vector2i(-1, 0)),
+		"max_hp": int(stats["hp"]),
+		"hp": int(u.get("hp", stats["hp"])),
+		"power": int(stats["power"]),
+		"guard": int(stats["guard"]),
+		"speed": int(stats["speed"]) + (1 if String(u.get("trait", "")) == "quickblood" else 0),
+		"poise_max": float(stats["poise"]) * (1.25 if String(u.get("trait", "")) == "stonebelly" else 1.0),
+		"poise": 0.0,
+		"ct": float(u.get("ct", 0.0)),
+		"statuses": {},
+		"keep": bool(u.get("keep", false)),
+		"captured": false,
+		"ko": false,
+		"ko_days": 0,
+		"dead": false,
+		"stun_turns": 0,
+		"stun_gate": false,
+		"shocked_since_turn": false,
+		"tarred_since_turn": false,
+		"moved_last_turn": false,
+		"bond": int(u.get("bond", 0)),
+		"assignment": String(u.get("assignment", "squad")),
+		"lineage": u.get("lineage", []),
+		"gambits": u.get("gambits", []),
+	}
+	if unit["gambits"].is_empty():
+		unit["gambits"] = default_gambits(unit)
+	units.append(unit)
+	return unit
+
+
+## Tier + 1 gambit lines, read top down. Fusion makes smarter
+## fighters because higher tiers read more lines. The plain
+## head-nearest fallback always sits under the lines.
+func default_gambits(unit: Dictionary) -> Array:
+	var lines: Array = [
+		{"if": "stunned_keep_foe", "do": "net"},
+		{"if": "foe_weak_to_head", "do": "head"},
+		{"if": "ally_under_half", "do": "tail"},
+		{"if": "foe_poisoned", "do": "head"},
+		{"if": "high_ground_in_reach", "do": "take_ground"},
+	]
+	return lines.slice(0, int(unit["tier"]) + 1)
+
+
+func unit(id: String) -> Dictionary:
+	for u in units:
+		if u["id"] == id:
+			return u
+	return {}
+
+
+func alive(u: Dictionary) -> bool:
+	return not u.is_empty() and not u["captured"] and not u["ko"] and not u["dead"] and int(u["hp"]) > 0
+
+
+func foes_of(u: Dictionary) -> Array:
+	var out: Array = []
+	for other in units:
+		if other["team"] != u["team"] and alive(other):
+			out.append(other)
+	return out
+
+
+func allies_of(u: Dictionary) -> Array:
+	var out: Array = []
+	for other in units:
+		if other["team"] == u["team"] and alive(other):
+			out.append(other)
+	return out
+
+
+func level_at(pos: Vector2i) -> int:
+	return clampi(int(levels.get(pos, 0)), 0, 3)
+
+
+func in_bounds(pos: Vector2i) -> bool:
+	return pos.x >= 0 and pos.y >= 0 and pos.x < grid_w and pos.y < grid_h
+
+
+func occupant(pos: Vector2i) -> Dictionary:
+	for u in units:
+		if alive(u) and u["pos"] == pos:
+			return u
+	return {}
+
+
+static func dist(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+func _log(text: String) -> void:
+	log_lines.append(text)
+
+
+# --- synergies -----------------------------------------------------
+
+func synergy_count(team: String, tag: String) -> int:
+	var count := 0
+	for u in units:
+		if u["team"] != team or not alive(u):
+			continue
+		for slot in u["parts"]:
+			if Bloodlines.PART_TAGS.get(u["parts"][slot], "") == tag:
+				count += 1
+				break
+	return count
+
+
+func synergy_active(team: String, tag: String) -> bool:
+	var need := int(Bloodlines.SYNERGIES.get(tag, {}).get("need", 999))
+	return synergy_count(team, tag) >= need
+
+
+func _apply_opening_synergies() -> void:
+	for team in ["player", "wild"]:
+		if synergy_active(team, "aerial"):
+			for u in units:
+				if u["team"] == team and alive(u):
+					shift_ct(u["id"], 25.0)
+
+
+# --- charge time ---------------------------------------------------
+
+func shift_ct(id: String, amount: float) -> float:
+	var u := unit(id)
+	if u.is_empty() or not is_finite(amount):
+		return 0.0
+	u["ct"] = maxf(float(u["ct"]) + amount, CT_FLOOR)
+	return float(u["ct"])
+
+
+func _ready_unit() -> Dictionary:
+	var best: Dictionary = {}
+	for u in units:
+		if alive(u) and float(u["ct"]) >= CT_READY:
+			if best.is_empty() or float(u["ct"]) > float(best["ct"]):
+				best = u
+	return best
+
+
+## Advance counters to the next actor. A stunned creature loses
+## that turn here, which is the capture window closing; after the
+## stun it gets one normal turn before its poise can fill again.
+func next_actor() -> String:
+	if winner() != "":
+		return ""
+	for guard in range(10000):
+		var ready := _ready_unit()
+		if ready.is_empty():
+			var ticks := INF
+			for u in units:
+				if alive(u) and int(u["speed"]) > 0:
+					ticks = minf(ticks, ceilf((CT_READY - float(u["ct"])) / float(u["speed"])))
+			if ticks == INF:
+				return ""
+			for u in units:
+				if alive(u) and int(u["speed"]) > 0:
+					var cap := CT_READY + float(u["speed"])
+					u["ct"] = minf(float(u["ct"]) + float(u["speed"]) * ticks, cap)
+			continue
+		if int(ready["stun_turns"]) > 0:
+			ready["ct"] = float(ready["ct"]) - COST_HEAD
+			ready["stun_turns"] = int(ready["stun_turns"]) - 1
+			ready["shocked_since_turn"] = false
+			ready["tarred_since_turn"] = false
+			if int(ready["stun_turns"]) == 0:
+				ready["stun_gate"] = true
+			_log("%s loses a turn, stunned." % ready["name"])
+			if winner() != "":
+				return ""
+			continue
+		return String(ready["id"])
+	return ""
+
+
+func winner() -> String:
+	var teams := {}
+	for u in units:
+		if alive(u):
+			teams[u["team"]] = true
+	if teams.size() == 1:
+		return String(teams.keys()[0])
+	if teams.is_empty() and not units.is_empty():
+		return "none"
+	return ""
+
+
+# --- movement ------------------------------------------------------
+
+func move_points(u: Dictionary) -> int:
+	var points := 4 if u["parts"].get("limbs", "") == "wings" else 3
+	if u["trait"] == "longstride":
+		points += 1
+	return points
+
+
+func _passable(u: Dictionary, pos: Vector2i, landing: bool) -> bool:
+	if not in_bounds(pos):
+		return false
+	if _briar.has(pos) and String(_briar[pos]["team"]) != String(u["team"]):
+		return false # briar stops enemies
+	var occ := occupant(pos)
+	if not occ.is_empty() and occ["id"] != u["id"]:
+		if landing:
+			return false
+		# Wings fly over, Burrow passes under. Others are blocked.
+		return u["parts"].get("limbs", "") in ["wings", "burrow"]
+	return true
+
+
+## Dijkstra over the grid. Bog doubles entry cost.
+func reachable(u: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if u["statuses"].has("root"):
+		out[u["pos"]] = 0
+		return out
+	var budget := move_points(u)
+	var frontier: Array = [[u["pos"], 0]]
+	out[u["pos"]] = 0
+	while not frontier.is_empty():
+		var cell: Array = frontier.pop_front()
+		var pos: Vector2i = cell[0]
+		var cost: int = cell[1]
+		for dir in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next: Vector2i = pos + dir
+			var step := 2 if _bog.has(next) else 1
+			var total := cost + step
+			if total > budget:
+				continue
+			if out.has(next) and int(out[next]) <= total:
+				continue
+			if not _passable(u, next, false):
+				continue
+			out[next] = total
+			frontier.append([next, total])
+	# Passing through a body is fine for Wings/Burrow; landing is not.
+	var landable: Dictionary = {}
+	for pos in out:
+		if _passable(u, pos, true):
+			landable[pos] = out[pos]
+	return landable
+
+
+func move_unit(id: String, to: Vector2i) -> bool:
+	var u := unit(id)
+	if u.is_empty() or not alive(u):
+		return false
+	if not reachable(u).has(to):
+		return false
+	var from: Vector2i = u["pos"]
+	if to != from:
+		var delta := to - from
+		u["facing"] = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+		match String(u["parts"].get("limbs", "")):
+			"blast_hop":
+				_fire[from] = {"turns": 2, "maker": id}
+			"rootstride":
+				_briar[from] = {"turns": 2, "maker": id, "team": u["team"]}
+			"slither":
+				_bog[from] = {"turns": 2, "maker": id}
+	u["pos"] = to
+	u["moved_last_turn"] = to != from
+	return true
+
+
+static func signi(v: int) -> int:
+	return 1 if v > 0 else (-1 if v < 0 else 0)
+
+
+# --- statuses ------------------------------------------------------
+
+func apply_status(target: Dictionary, status: String, turns: int) -> bool:
+	if Bloodlines.immunity_for(String(target["second"])) == status:
+		return false
+	if target["parts"].get("hide", "") == "ooze":
+		turns = int(ceilf(float(turns) / 2.0))
+	var statuses: Dictionary = target["statuses"]
+	if status == "poison":
+		var current: Dictionary = statuses.get("poison", {"stacks": 0, "turns": 0})
+		current["stacks"] = mini(int(current["stacks"]) + 1, 3)
+		current["turns"] = maxi(int(current["turns"]), turns)
+		statuses["poison"] = current
+	else:
+		statuses[status] = maxi(int(statuses.get(status, 0)), turns)
+	return true
+
+
+func _tick_statuses(u: Dictionary) -> void:
+	var statuses: Dictionary = u["statuses"]
+	if u["parts"].get("hide", "") == "sap_skin" and alive(u):
+		u["hp"] = mini(int(u["max_hp"]), int(u["hp"]) + int(roundf(0.05 * float(u["max_hp"]))))
+	if statuses.has("burn"):
+		_status_damage(u, 0.08 * float(u["max_hp"]), "burns")
+	if statuses.has("poison"):
+		var poison: Dictionary = statuses["poison"]
+		# Venom synergy (poison ticks twice) belongs to the
+		# attacker's squad; wiring it needs poison source tracking,
+		# which lands with Mire. The table carries the rule meanwhile.
+		for i in range(1):
+			_status_damage(u, 0.03 * float(poison["stacks"]) * float(u["max_hp"]), "suffers poison")
+	for status in statuses.keys():
+		if status == "poison":
+			var poison: Dictionary = statuses["poison"]
+			poison["turns"] = int(poison["turns"]) - 1
+			if int(poison["turns"]) <= 0:
+				statuses.erase(status)
+		else:
+			statuses[status] = int(statuses[status]) - 1
+			if int(statuses[status]) <= 0:
+				statuses.erase(status)
+
+
+func _status_damage(u: Dictionary, amount: float, verb: String) -> void:
+	var dmg := maxi(1, int(roundf(amount)))
+	if bool(u["wild"]):
+		dmg = mini(dmg, maxi(0, int(u["hp"]) - 1)) # status stops at 1 HP on wild
+	if dmg > 0:
+		u["hp"] = int(u["hp"]) - dmg
+		_log("%s %s for %d." % [u["name"], verb, dmg])
+		_check_down(u)
+
+
+func _check_down(u: Dictionary) -> void:
+	if int(u["hp"]) > 0 or u["ko"] or u["dead"] or u["captured"]:
+		return
+	u["hp"] = 0
+	if bool(u["wild"]):
+		u["dead"] = true
+		_log("%s is down. Meat and loot." % u["name"])
+	else:
+		# Knockout is the sting. Never lost.
+		u["ko"] = true
+		u["ko_days"] = 1
+		_log("%s is knocked out for a day." % u["name"])
+
+
+## Next day: knocked-out creatures wake at half HP.
+func recover_next_day() -> void:
+	for u in units:
+		if u["ko"]:
+			u["ko_days"] = maxi(0, int(u["ko_days"]) - 1)
+			if int(u["ko_days"]) == 0:
+				u["ko"] = false
+				u["hp"] = maxi(1, int(u["max_hp"]) / 2)
+				u["poise"] = 0.0
+				u["ct"] = 0.0
+
+
+# --- attacks -------------------------------------------------------
+
+func _facing_bonus(attacker: Dictionary, target: Dictionary) -> Dictionary:
+	var rel: Vector2i = attacker["pos"] - target["pos"]
+	var facing: Vector2i = target["facing"]
+	var dot := rel.x * facing.x + rel.y * facing.y
+	return {"behind": dot < 0, "front": dot > 0}
+
+
+func damage_preview(attacker: Dictionary, target: Dictionary, crit: bool = false) -> int:
+	var head := String(attacker["parts"].get("head", ""))
+	var attack_type := String(Bloodlines.part(head).get("bloodline", attacker["dominant"]))
+	var mult := Bloodlines.damage_mult(attack_type, String(target["dominant"]))
+	var height := clampi(level_at(attacker["pos"]) - level_at(target["pos"]), 0, 2)
+	mult *= 1.0 + 0.10 * float(height)
+	if String(attacker["parts"].get("hide", "")) == "blood_scent" and int(target["hp"]) * 2 < int(target["max_hp"]):
+		mult *= 1.25
+	if target["statuses"].has("mark") and attacker["team"] != target["team"]:
+		mult *= 1.15
+	var facing := _facing_bonus(attacker, target)
+	if facing["behind"]:
+		mult *= 1.25
+	if facing["front"] and target["parts"].get("hide", "") == "plating":
+		mult *= 0.75
+	if target["parts"].get("hide", "") == "slipstream" and bool(target["moved_last_turn"]):
+		mult *= 0.75
+	var raw := float(attacker["power"]) * mult
+	if crit:
+		raw *= 2.0
+	return maxi(1, int(roundf(raw)) - int(target["guard"]))
+
+
+func poise_preview(attacker: Dictionary, target: Dictionary) -> float:
+	var head := String(attacker["parts"].get("head", ""))
+	var attack_type := String(Bloodlines.part(head).get("bloodline", attacker["dominant"]))
+	var base := 30.0 if head == "ram" else 20.0
+	var height := clampi(level_at(attacker["pos"]) - level_at(target["pos"]), 0, 2)
+	var amount := base * Bloodlines.poise_mult(attack_type, String(target["dominant"]))
+	amount *= 1.0 + 0.10 * float(height)
+	if synergy_active(String(target["team"]), "heavy"):
+		amount *= 0.75
+	return amount
+
+
+## Head attack. Does not spend CT; act() owns turn costs so tests
+## and direct orders can call this plainly.
+func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) -> Dictionary:
+	var attacker := unit(attacker_id)
+	var target := unit(target_id)
+	var result := {"ok": false, "damage": 0, "poise": 0.0, "broke": false, "crit": false}
+	if attacker.is_empty() or target.is_empty() or not alive(attacker) or not alive(target):
+		return result
+	var head := String(attacker["parts"].get("head", ""))
+	var reach := Bloodlines.head_reach(head)
+	if dist(attacker["pos"], target["pos"]) > reach:
+		result["reason"] = "out of reach"
+		return result
+	_face_toward(attacker, target["pos"])
+	if reach > 1 and target["statuses"].has("smoke_veil"):
+		_log("%s shoots into %s's smoke veil and misses." % [attacker["name"], target["name"]])
+		result["ok"] = true
+		result["missed"] = true
+		return result
+	var crit_chance := 0.25 if head == "rend" else 0.10
+	var crit := bool(opts.get("force_crit", false)) or (not bool(opts.get("no_crit", false)) and _rng.randf() < crit_chance)
+	var dmg := damage_preview(attacker, target, crit)
+	var poise_hit := poise_preview(attacker, target)
+	var will_break := not bool(target["stun_gate"]) and int(target["stun_turns"]) == 0 \
+		and float(target["poise"]) + poise_hit >= float(target["poise_max"])
+	if will_break:
+		# The hit that fills the bar cannot kill.
+		dmg = mini(dmg, maxi(0, int(target["hp"]) - 1))
+	target["hp"] = int(target["hp"]) - dmg
+	result["ok"] = true
+	result["damage"] = dmg
+	result["crit"] = crit
+	_log("%s hits %s with %s for %d%s." % [
+		attacker["name"], target["name"],
+		Bloodlines.part(head).get("name", head), dmg,
+		" (crit)" if crit else ""])
+	# Part riders.
+	match head:
+		"ember_lob":
+			var burn_turns := 3 if synergy_active(String(attacker["team"]), "blaze") else 2
+			apply_status(target, "burn", burn_turns)
+			_fire[target["pos"]] = {"turns": 2, "maker": attacker_id}
+		"vine_lash":
+			apply_status(target, "root", 1)
+			_pull(attacker, target)
+		"ram":
+			_push(attacker, target)
+		"rend":
+			apply_status(target, "bleed", 2)
+		"arc_beak":
+			_shock(attacker, target)
+		"bile_spit":
+			apply_status(target, "poison", 3)
+	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker):
+		if apply_status(attacker, "burn", 2):
+			_log("%s's char skin burns %s." % [target["name"], attacker["name"]])
+	# Poise.
+	if int(target["stun_turns"]) == 0 and alive(target):
+		var new_poise := float(target["poise"]) + poise_hit
+		if bool(target["stun_gate"]):
+			new_poise = minf(new_poise, float(target["poise_max"]) - 1.0)
+		target["poise"] = new_poise
+		result["poise"] = poise_hit
+		if new_poise >= float(target["poise_max"]):
+			target["poise"] = 0.0
+			var window := 1
+			if bool(target["wild"]) and synergy_active(String(attacker["team"]), "hunter"):
+				window = 2
+			target["stun_turns"] = window
+			result["broke"] = true
+			_log("%s's poise breaks. Capture window open." % target["name"] if bool(target["wild"]) else "%s's poise breaks." % target["name"])
+	_check_down(target)
+	return result
+
+
+func _shock(attacker: Dictionary, target: Dictionary) -> void:
+	if Bloodlines.immunity_for(String(target["second"])) == "shock":
+		return
+	if bool(target["shocked_since_turn"]):
+		return # lock limit: once between the victim's turns
+	target["shocked_since_turn"] = true
+	shift_ct(String(target["id"]), -20.0)
+	_log("Shock knocks 20 CT off %s." % target["name"])
+
+
+func _push(attacker: Dictionary, target: Dictionary) -> void:
+	if Bloodlines.immunity_for(String(target["second"])) == "push_pull":
+		return
+	var dir: Vector2i = target["pos"] - attacker["pos"]
+	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
+	var to: Vector2i = target["pos"] + dir
+	if in_bounds(to) and occupant(to).is_empty():
+		target["pos"] = to
+
+
+func _pull(attacker: Dictionary, target: Dictionary) -> void:
+	if Bloodlines.immunity_for(String(target["second"])) == "push_pull":
+		return
+	var dir: Vector2i = attacker["pos"] - target["pos"]
+	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
+	var to: Vector2i = target["pos"] + dir
+	if in_bounds(to) and occupant(to).is_empty():
+		target["pos"] = to
+
+
+func _face_toward(u: Dictionary, pos: Vector2i) -> void:
+	var delta: Vector2i = pos - u["pos"]
+	if delta != Vector2i.ZERO:
+		u["facing"] = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+
+
+## Tail skill, quick action. Target may be ally, foe, or self
+## depending on the part. Does not spend CT; act() does.
+func tail_skill(actor_id: String, target_id: String) -> Dictionary:
+	var actor := unit(actor_id)
+	var target := unit(target_id)
+	var result := {"ok": false}
+	if actor.is_empty() or target.is_empty() or not alive(actor) or not alive(target):
+		return result
+	var tail := String(actor["parts"].get("tail", ""))
+	if dist(actor["pos"], target["pos"]) > Bloodlines.tail_reach(tail, String(actor["trait"])):
+		result["reason"] = "out of reach"
+		return result
+	match tail:
+		"smoke_veil":
+			target["statuses"]["smoke_veil"] = 2
+			_log("%s veils %s in smoke." % [actor["name"], target["name"]])
+		"pollen_puff":
+			var heal := int(roundf(0.20 * float(target["max_hp"])))
+			if synergy_active(String(actor["team"]), "grove"):
+				heal = int(roundf(float(heal) * 1.25))
+			target["hp"] = mini(int(target["max_hp"]), int(target["hp"]) + heal)
+			_log("%s heals %s for %d." % [actor["name"], target["name"], heal])
+			result["healed"] = heal
+		"upheave":
+			var pos: Vector2i = target["pos"]
+			levels[pos] = mini(3, level_at(pos) + 1)
+			_log("%s upheaves the ground under %s to level %d." % [actor["name"], target["name"], level_at(pos)])
+		"mark":
+			apply_status(target, "mark", 2)
+			_log("%s marks %s. Squad, focus." % [actor["name"], target["name"]])
+		"tailwind":
+			shift_ct(target_id, 25.0)
+			_log("%s gives %s +25 CT." % [actor["name"], target["name"]])
+		"siphon":
+			if not target["statuses"].has("poison"):
+				result["reason"] = "target not poisoned"
+				return result
+			var dmg := maxi(1, int(roundf(float(actor["power"]) * 0.75)) - int(target["guard"]))
+			target["hp"] = int(target["hp"]) - dmg
+			actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + dmg)
+			_log("%s siphons %d from %s." % [actor["name"], dmg, target["name"]])
+			_check_down(target)
+		_:
+			result["reason"] = "unknown tail"
+			return result
+	result["ok"] = true
+	return result
+
+
+## Net: quick turn, range 3, sure capture on a stunned wild foe.
+## Warlords' creatures cannot be netted; that flag arrives with
+## the Spire slice.
+func throw_net(actor_id: String, target_id: String) -> Dictionary:
+	var actor := unit(actor_id)
+	var target := unit(target_id)
+	var result := {"ok": false}
+	if actor.is_empty() or target.is_empty() or not alive(actor) or not alive(target):
+		return result
+	if nets <= 0:
+		result["reason"] = "no nets"
+		return result
+	if not bool(target["wild"]) or int(target["stun_turns"]) <= 0:
+		result["reason"] = "not a stunned wild foe"
+		return result
+	if dist(actor["pos"], target["pos"]) > NET_REACH:
+		result["reason"] = "out of reach"
+		return result
+	nets -= 1
+	target["captured"] = true
+	target["assignment"] = "squad"
+	_log("%s nets %s. Captured." % [actor["name"], target["name"]])
+	result["ok"] = true
+	return result
+
+
+# --- gambits -------------------------------------------------------
+
+func _preferred_foe(u: Dictionary, candidates: Array) -> Dictionary:
+	if candidates.is_empty():
+		return {}
+	# Keep first (capture intent), then marked, then nearest.
+	var pool := candidates.duplicate()
+	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_keep := 1 if bool(a["keep"]) else 0
+		var b_keep := 1 if bool(b["keep"]) else 0
+		if a_keep != b_keep:
+			return a_keep > b_keep
+		var a_mark := 1 if a["statuses"].has("mark") else 0
+		var b_mark := 1 if b["statuses"].has("mark") else 0
+		if a_mark != b_mark:
+			return a_mark > b_mark
+		return dist(u["pos"], a["pos"]) < dist(u["pos"], b["pos"]))
+	return pool[0]
+
+
+func _move_toward(u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false) -> void:
+	var reach_map := reachable(u)
+	var best: Vector2i = u["pos"]
+	var best_score := INF
+	for pos in reach_map:
+		var d := dist(pos, target_pos)
+		var score := float(maxi(0, d - want_reach)) * 10.0 + float(d)
+		if prefer_high:
+			score -= float(level_at(pos)) * 3.0
+		if score < best_score:
+			best_score = score
+			best = pos
+	if best != u["pos"]:
+		move_unit(String(u["id"]), best)
+
+
+## One full gambit turn: read lines top down, move, act, spend CT.
+## Direct orders bypass this and call the pieces plainly.
+func act(actor_id: String) -> Dictionary:
+	var u := unit(actor_id)
+	var result := {"ok": false, "kind": "wait"}
+	if u.is_empty() or not alive(u):
+		return result
+	turn_count += 1
+	u["shocked_since_turn"] = false
+	u["tarred_since_turn"] = false
+	_tick_statuses(u)
+	if not alive(u):
+		u["ct"] = float(u["ct"]) - COST_HEAD
+		return result
+	var foes := foes_of(u)
+	if foes.is_empty():
+		u["ct"] = float(u["ct"]) - COST_QUICK
+		return result
+	var head := String(u["parts"].get("head", ""))
+	var head_type := String(Bloodlines.part(head).get("bloodline", u["dominant"]))
+	var action := ""
+	var target: Dictionary = {}
+	for line in u["gambits"]:
+		match String(line.get("if", "")):
+			"stunned_keep_foe":
+				for foe in foes:
+					if bool(foe["keep"]) and int(foe["stun_turns"]) > 0 and nets > 0 and u["team"] == "player":
+						action = "net"
+						target = foe
+						break
+			"foe_weak_to_head":
+				var weak: Array = []
+				for foe in foes:
+					if Bloodlines.matchup(head_type, String(foe["dominant"])) == 1:
+						weak.append(foe)
+				if not weak.is_empty():
+					action = "head"
+					target = _preferred_foe(u, weak)
+			"ally_under_half":
+				var tail := String(u["parts"].get("tail", ""))
+				if tail in ["pollen_puff", "tailwind", "smoke_veil"]:
+					for ally in allies_of(u):
+						if int(ally["hp"]) * 2 < int(ally["max_hp"]):
+							action = "tail"
+							target = ally
+							break
+			"foe_poisoned":
+				for foe in foes:
+					if foe["statuses"].has("poison"):
+						action = "tail" if String(u["parts"].get("tail", "")) == "siphon" else "head"
+						target = foe
+						break
+			"high_ground_in_reach":
+				var foe := _preferred_foe(u, foes)
+				_move_toward(u, foe["pos"], Bloodlines.head_reach(head), true)
+				action = "head"
+				target = foe
+		if action != "":
+			break
+	if action == "":
+		action = "head"
+		target = _preferred_foe(u, foes)
+	# Keep rule: once the Keep foe is stunned, the squad stops
+	# hurting it. Net it or hit something else.
+	if action == "head" and bool(target.get("keep", false)) and int(target.get("stun_turns", 0)) > 0:
+		var others: Array = []
+		for foe in foes:
+			if foe["id"] != target["id"]:
+				others.append(foe)
+		if others.is_empty():
+			action = "wait"
+		else:
+			target = _preferred_foe(u, others)
+	var cost := COST_HEAD
+	match action:
+		"net":
+			_move_toward(u, target["pos"], NET_REACH)
+			var net_result := throw_net(actor_id, String(target["id"]))
+			cost = COST_QUICK
+			result = {"ok": bool(net_result["ok"]), "kind": "net", "target": target["id"]}
+		"tail":
+			_move_toward(u, target["pos"], Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
+			var tail_result := tail_skill(actor_id, String(target["id"]))
+			cost = COST_QUICK
+			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"]}
+		"head":
+			_move_toward(u, target["pos"], Bloodlines.head_reach(head))
+			if dist(u["pos"], target["pos"]) <= Bloodlines.head_reach(head):
+				var hit := head_attack(actor_id, String(target["id"]))
+				result = {"ok": bool(hit["ok"]), "kind": "head", "target": target["id"], "damage": hit["damage"]}
+			else:
+				_log("%s advances on %s." % [u["name"], target["name"]])
+				result = {"ok": true, "kind": "advance", "target": target["id"]}
+				cost = COST_QUICK
+		_:
+			_log("%s waits." % u["name"])
+			cost = COST_QUICK
+			result = {"ok": true, "kind": "wait"}
+	u["ct"] = float(u["ct"]) - cost
+	u["stun_gate"] = false # one normal turn served
+	_end_turn_tiles(u)
+	return result
+
+
+func _end_turn_tiles(u: Dictionary) -> void:
+	# Fire burns whoever ends a turn on it.
+	if _fire.has(u["pos"]) and alive(u):
+		apply_status(u, "burn", 2)
+	# Tiles last two of their maker's turns.
+	for tiles in [_fire, _briar, _bog]:
+		for pos in tiles.keys():
+			if String(tiles[pos]["maker"]) == String(u["id"]):
+				tiles[pos]["turns"] = int(tiles[pos]["turns"]) - 1
+				if int(tiles[pos]["turns"]) <= 0:
+					tiles.erase(pos)
+
+
+func fire_tiles() -> Dictionary:
+	return _fire

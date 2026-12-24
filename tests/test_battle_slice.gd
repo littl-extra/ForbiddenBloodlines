@@ -1,0 +1,288 @@
+extends SceneTree
+## Slice 1 gates: matchup wheel, poise math, capture window,
+## gambits, lock limits, knockout, clock. Numbers are the design
+## doc's starting values, pinned so a balance change is a decision,
+## not an accident. Run:
+## godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
+
+const Bloodlines = preload("res://src/bloodlines.gd")
+const Battle = preload("res://src/battle.gd")
+const Creatures = preload("res://src/creatures.gd")
+const Clock = preload("res://src/clock.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func duel(attacker: String, defender: String) -> Dictionary:
+	var battle = Battle.new()
+	battle.setup([
+		Creatures.starter(attacker, Vector2i(3, 2), "att"),
+		Creatures.wild(defender, Vector2i(4, 2), _fixed_rng(), "def"),
+	], 8, 6)
+	battle.unit("def")["stats"] = Bloodlines.BASE_STATS.duplicate()
+	var def := battle.unit("def")
+	def["max_hp"] = 67
+	def["hp"] = 67
+	def["guard"] = 10
+	def["poise_max"] = 42.0
+	return {"battle": battle, "att": battle.unit("att"), "def": def}
+
+
+func _fixed_rng() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	return rng
+
+
+func _init() -> void:
+	# Matchup wheel: beats next two, loses to previous two, even opposite.
+	check("kiln beats briar", Bloodlines.matchup("kiln", "briar") == 1)
+	check("kiln beats shell", Bloodlines.matchup("kiln", "shell") == 1)
+	check("kiln even fang (opposite)", Bloodlines.matchup("kiln", "fang") == 0)
+	check("kiln loses gale", Bloodlines.matchup("kiln", "gale") == -1)
+	check("kiln loses mire", Bloodlines.matchup("kiln", "mire") == -1)
+	check("mire beats kiln (wheel wraps)", Bloodlines.matchup("mire", "kiln") == 1)
+	check("strong damage x1.25", Bloodlines.damage_mult("kiln", "briar") == 1.25)
+	check("weak poise x0.5", Bloodlines.poise_mult("kiln", "mire") == 0.5)
+
+	# Signatures: 21 pairs, forbidden are the opposites.
+	check("21 signatures", Bloodlines.SIGNATURES.size() == 21)
+	check("kiln+fang is Blood Furnace, forbidden",
+		Bloodlines.signature_for("kiln", "fang")["name"] == "Blood Furnace"
+		and Bloodlines.signature_for("fang", "kiln")["forbidden"])
+	check("briar+gale forbidden", Bloodlines.signature_for("briar", "gale")["forbidden"])
+	check("shell+mire forbidden", Bloodlines.signature_for("shell", "mire")["forbidden"])
+	check("kiln apex Everburn", Bloodlines.signature_for("kiln", "kiln")["name"] == "Everburn")
+	check("wild has no signature", Bloodlines.signature_for("kiln", "").is_empty())
+	check("mire second grants poison immunity", Bloodlines.immunity_for("mire") == "poison")
+
+	# Poise math at base stats: 2 strong, 3 neutral, 5 weak hits.
+	var strong := duel("kiln", "shell")
+	strong["battle"].head_attack("att", "def", {"no_crit": true})
+	var broke2: Dictionary = strong["battle"].head_attack("att", "def", {"no_crit": true})
+	check("strong head breaks poise in 2", bool(broke2["broke"]))
+	check("filling hit cannot kill", int(strong["def"]["hp"]) >= 1)
+	check("broken wild is stunned", int(strong["def"]["stun_turns"]) == 1)
+
+	var neutral := duel("shell", "fang") # shell even with fang... ram is shell type
+	# Ram reach 1, adjacent already. Shell vs fang is strong on the
+	# wheel, so use gale vs shell (weak) and kiln vs fang (even).
+	neutral = duel("kiln", "fang")
+	neutral["battle"].head_attack("att", "def", {"no_crit": true})
+	neutral["battle"].head_attack("att", "def", {"no_crit": true})
+	var broke3: Dictionary = neutral["battle"].head_attack("att", "def", {"no_crit": true})
+	check("neutral head breaks poise in 3", bool(broke3["broke"]))
+
+	var weak := duel("gale", "shell")
+	var broke_at := 0
+	for i in range(1, 8):
+		var hit: Dictionary = weak["battle"].head_attack("att", "def", {"no_crit": true})
+		if bool(hit["broke"]):
+			broke_at = i
+			break
+	check("weak head breaks poise in 5", broke_at == 5)
+	check("weak attacker did not kill first", int(weak["def"]["hp"]) >= 1)
+
+	# Damage: power 24, guard 10. Neutral 14, strong 20, weak 8.
+	var dmg_neutral := duel("kiln", "fang")
+	check("neutral damage 14", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 14)
+	var dmg_strong := duel("kiln", "briar")
+	check("strong damage 20", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 20)
+	var dmg_weak := duel("gale", "fang")
+	check("weak damage 8", dmg_weak["battle"].damage_preview(dmg_weak["att"], dmg_weak["def"]) == 8)
+	var dmg_plating := duel("gale", "shell")
+	check("weak into frontal plating damage 4", dmg_plating["battle"].damage_preview(dmg_plating["att"], dmg_plating["def"]) == 4)
+
+	# Capture: net only into the stun window, sure thing, spends a net.
+	var cap := duel("kiln", "shell")
+	var early: Dictionary = cap["battle"].throw_net("att", "def")
+	check("net refused before poise break", not bool(early["ok"]))
+	cap["battle"].head_attack("att", "def", {"no_crit": true})
+	cap["battle"].head_attack("att", "def", {"no_crit": true})
+	var nets_before: int = cap["battle"].nets
+	var netted: Dictionary = cap["battle"].throw_net("att", "def")
+	check("net captures stunned wild", bool(netted["ok"]) and bool(cap["def"]["captured"]))
+	check("net spent", cap["battle"].nets == nets_before - 1)
+
+	# CT: shift_ct goes negative, floored at -50. Shock lands once
+	# between the victim's turns.
+	var ct_battle = Battle.new()
+	ct_battle.setup([
+		Creatures.starter("gale", Vector2i(3, 2), "g1"),
+		Creatures.starter("gale", Vector2i(3, 3), "g2"),
+		Creatures.wild("shell", Vector2i(4, 2), _fixed_rng(), "def"),
+	], 8, 6)
+	ct_battle.unit("def")["ct"] = 0.0
+	ct_battle.head_attack("g1", "def", {"no_crit": true})
+	check("shock knocks CT to -20", float(ct_battle.unit("def")["ct"]) == -20.0)
+	ct_battle.head_attack("g2", "def", {"no_crit": true})
+	check("second shock locked out", float(ct_battle.unit("def")["ct"]) == -20.0)
+	ct_battle.shift_ct("def", -100.0)
+	check("CT floors at -50", float(ct_battle.unit("def")["ct"]) == -50.0)
+	ct_battle.shift_ct("g1", 25.0)
+	check("tailwind-size shift lands", float(ct_battle.unit("g1")["ct"]) == 25.0)
+
+	# Turn order: speed decides, ties go to insertion order.
+	var order = Battle.new()
+	order.setup([
+		Creatures.starter("shell", Vector2i(1, 1), "slow"),
+		Creatures.starter("gale", Vector2i(1, 3), "fast"),
+		Creatures.wild("kiln", Vector2i(6, 2), _fixed_rng(), "foe"),
+	], 8, 6)
+	order.unit("slow")["speed"] = 8
+	order.unit("fast")["speed"] = 12
+	order.unit("foe")["speed"] = 10
+	check("fastest acts first", order.next_actor() == "fast")
+
+	# Stun gate: after losing a turn to stun, one normal turn must
+	# pass before poise can fill again.
+	var gate := duel("kiln", "shell")
+	gate["battle"].head_attack("att", "def", {"no_crit": true})
+	gate["battle"].head_attack("att", "def", {"no_crit": true})
+	gate["def"]["ct"] = 100.0
+	gate["att"]["ct"] = 0.0
+	gate["def"]["speed"] = 10
+	gate["att"]["speed"] = 10
+	var actor: String = gate["battle"].next_actor()
+	check("stunned wild loses its turn", actor == "att" and int(gate["def"]["stun_turns"]) == 0)
+	check("stun gate armed after stun", bool(gate["def"]["stun_gate"]))
+	gate["def"]["hp"] = 67
+	gate["battle"].head_attack("att", "def", {"no_crit": true})
+	gate["battle"].head_attack("att", "def", {"no_crit": true})
+	check("poise cannot refill during gate turn", int(gate["def"]["stun_turns"]) == 0)
+
+	# Gambits: tier + 1 lines. Keep foe stunned means net, not hit.
+	var tier1 = Creatures.starter("kiln", Vector2i(1, 1), "t1")
+	var gambit_battle = Battle.new()
+	gambit_battle.setup([tier1], 8, 6)
+	check("tier 1 reads 2 gambit lines", gambit_battle.unit("t1")["gambits"].size() == 2)
+	var tier3 = Creatures.starter("kiln", Vector2i(1, 1), "t3")
+	tier3["tier"] = 3
+	var gambit_battle3 = Battle.new()
+	gambit_battle3.setup([tier3], 8, 6)
+	check("tier 3 reads 4 gambit lines", gambit_battle3.unit("t3")["gambits"].size() == 4)
+
+	var keep_battle = Battle.new()
+	var keep_wild = Creatures.wild("shell", Vector2i(4, 2), _fixed_rng(), "keep_foe")
+	keep_wild["keep"] = true
+	keep_wild["stats"] = Bloodlines.BASE_STATS.duplicate()
+	keep_battle.setup([
+		Creatures.starter("kiln", Vector2i(3, 2), "hunter"),
+		keep_wild,
+	], 8, 6)
+	keep_battle.head_attack("hunter", "keep_foe", {"no_crit": true})
+	keep_battle.head_attack("hunter", "keep_foe", {"no_crit": true})
+	var hp_before_net := int(keep_battle.unit("keep_foe")["hp"])
+	keep_battle.unit("hunter")["ct"] = 100.0
+	var keep_action: Dictionary = keep_battle.act("hunter")
+	check("gambit nets stunned Keep foe", keep_action["kind"] == "net" and bool(keep_battle.unit("keep_foe")["captured"]))
+	check("Keep foe took no extra damage", int(keep_battle.unit("keep_foe")["hp"]) == hp_before_net)
+
+	# Knockout, never death, for your creatures. Wake next day.
+	var ko_battle = Battle.new()
+	ko_battle.setup([
+		Creatures.starter("shell", Vector2i(3, 2), "mine"),
+		Creatures.wild("briar", Vector2i(4, 2), _fixed_rng(), "foe"),
+	], 8, 6)
+	ko_battle.unit("mine")["hp"] = 3
+	ko_battle.unit("foe")["power"] = 60
+	ko_battle.head_attack("foe", "mine", {"no_crit": true})
+	check("your creature is KO, not dead", bool(ko_battle.unit("mine")["ko"]) and not bool(ko_battle.unit("mine")["dead"]))
+	ko_battle.recover_next_day()
+	check("KO wakes next day at half HP", not bool(ko_battle.unit("mine")["ko"]) and int(ko_battle.unit("mine")["hp"]) == 33)
+
+	# Height and facing.
+	var height_battle = Battle.new()
+	height_battle.setup([
+		Creatures.starter("kiln", Vector2i(3, 2), "att"),
+		Creatures.wild("fang", Vector2i(4, 2), _fixed_rng(), "def"),
+	], 8, 6, {Vector2i(3, 2): 2})
+	var flat := duel("kiln", "fang")
+	check("height adds damage", height_battle.damage_preview(height_battle.unit("att"), height_battle.unit("def"))
+		> flat["battle"].damage_preview(flat["att"], flat["def"]))
+	var behind = duel("kiln", "fang")
+	behind["def"]["facing"] = Vector2i(1, 0) # facing away from attacker at x=3
+	check("behind hits harder", behind["battle"].damage_preview(behind["att"], behind["def"])
+		> flat["battle"].damage_preview(flat["att"], flat["def"]))
+
+	# Synergies: 3 aerial opens at +25 CT, 2 heavy cuts poise taken.
+	var aerial = Battle.new()
+	aerial.setup([
+		Creatures.starter("gale", Vector2i(1, 0), "a1"),
+		Creatures.starter("gale", Vector2i(1, 2), "a2"),
+		Creatures.starter("gale", Vector2i(1, 4), "a3"),
+		Creatures.wild("kiln", Vector2i(6, 2), _fixed_rng(), "foe"),
+	], 8, 6)
+	check("3 aerial synergy active", aerial.synergy_active("player", "aerial"))
+	check("aerial opens at +25 CT", float(aerial.unit("a1")["ct"]) == 25.0)
+	var heavy = Battle.new()
+	heavy.setup([
+		Creatures.starter("kiln", Vector2i(3, 2), "att"),
+		Creatures.wild("shell", Vector2i(4, 2), _fixed_rng(), "d1"),
+		Creatures.wild("shell", Vector2i(5, 2), _fixed_rng(), "d2"),
+	], 8, 6)
+	var solo = duel("kiln", "shell")
+	check("2 heavy cuts poise taken", heavy.poise_preview(heavy.unit("att"), heavy.unit("d1"))
+		< solo["battle"].poise_preview(solo["att"], solo["def"]))
+
+	# Movement: wings move 4, others 3, occupancy blocks landing.
+	var move_battle = Battle.new()
+	move_battle.setup([
+		Creatures.starter("gale", Vector2i(0, 0), "flyer"),
+		Creatures.starter("shell", Vector2i(0, 2), "walker"),
+		Creatures.wild("kiln", Vector2i(7, 5), _fixed_rng(), "foe"),
+	], 8, 6)
+	check("wings reach 4 tiles", move_battle.reachable(move_battle.unit("flyer")).has(Vector2i(4, 0)))
+	check("walker reaches 3 tiles", move_battle.reachable(move_battle.unit("walker")).has(Vector2i(3, 2)))
+	check("walker cannot reach 4", not move_battle.reachable(move_battle.unit("walker")).has(Vector2i(4, 2)))
+
+	# Clock: 720-second days, seasons off for v1.
+	var clock = Clock.new()
+	check("seasons off v1", clock.season() == "off" and not clock.seasons_enabled)
+	check("one day is 720 seconds", clock.advance(720.0) == 1 and clock.day == 2)
+	clock.end_day()
+	check("end day advances", clock.day == 3 and clock.seconds_into_day == 0.0)
+
+	# Wild factory shape.
+	var wild_one = Creatures.wild("mire", Vector2i(2, 2), _fixed_rng(), "w1")
+	check("wild has no second bloodline", wild_one["second"] == "" and wild_one["tier"] == 1)
+	check("wild wears its own parts", wild_one["parts"]["head"] == "bile_spit")
+
+	# Full demo battle runs to a winner on gambits alone.
+	var demo = Battle.new()
+	demo.set_seed(20261224)
+	demo.setup(Creatures.demo_squad(), 8, 6, {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1})
+	var steps := 0
+	while demo.winner() == "" and steps < 400:
+		var next := demo.next_actor()
+		if next == "":
+			break
+		demo.act(next)
+		steps += 1
+	check("demo battle reaches a winner", demo.winner() != "")
+	check("demo battle terminates in bounds", steps < 400)
+	var captured_any := false
+	for u in demo.units:
+		if u["captured"]:
+			captured_any = true
+	check("demo nets the Keep foe", captured_any)
+
+	# Main scene loads and builds.
+	var main_scene = load("res://main.tscn").instantiate()
+	root.add_child(main_scene)
+	await process_frame
+	check("main scene builds a battle", main_scene.battle != null and main_scene.battle.units.size() == 6)
+	main_scene.queue_free()
+	await process_frame
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

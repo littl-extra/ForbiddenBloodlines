@@ -1,0 +1,44 @@
+# Headless battle-slice suite. The gate fails on any FAIL, any
+# script error, and any executed-count drop below the exact floor:
+# a script error that aborts a section must go red, not silently
+# shrink the suite. Floor measured 2026-12-24; raise it as checks
+# land, never lower it to make red pass. No artifacts are uploaded.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    env:
+      GODOT_VERSION: 4.8-stable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot editor
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          chmod +x "Godot_v${GODOT_VERSION}_linux.x86_64"
+          ./Godot_v${GODOT_VERSION}_linux.x86_64 --version
+
+      - name: Import project
+        run: ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --import
+
+      - name: Run battle slice suite
+        run: |
+          floor=59
+          XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/test_battle_slice.gd > /tmp/test_battle_slice.log 2>&1 || true
+          cat /tmp/test_battle_slice.log
+          passes=$(grep -cE '^PASS' /tmp/test_battle_slice.log || true)
+          failures=$(grep -cE '^FAIL' /tmp/test_battle_slice.log || true)
+          errors=$(grep -c 'SCRIPT ERROR' /tmp/test_battle_slice.log || true)
+          echo "test_battle_slice: ${passes} PASS (floor ${floor}), ${failures} FAIL, ${errors} script errors"
+          if [ "$errors" -ne 0 ] || [ "$failures" -gt 0 ] || [ "$passes" -lt "$floor" ]; then
+            echo "CI RED: exact gate failed. Fix the checks, not the floor."
+            exit 1
+          fi
+          echo "CI GREEN: battle slice suite passed its exact gate."

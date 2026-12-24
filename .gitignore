@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+**/.godot/
+*.tmp
+
+# Build output
+build/
+**/build/
+*.apk
+*.aab
+
+# Editor / OS noise
+.nomedia
+.DS_Store
+
+# Signing: a new game gets a new keystore, kept out of git.
+*.keystore
+*.jks

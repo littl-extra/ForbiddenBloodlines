@@ -1,0 +1,44 @@
+# Forbidden Bloodlines
+
+Six bloodlines, four body slots, 21 fusion signatures. Break a
+beast's poise and net it, put workers on the farm chores, fuse
+parents through cooked meals, and take counter-squads up the Spire.
+
+Design: [docs/DESIGN.md](docs/DESIGN.md). Locked calls:
+[docs/DECISIONS.md](docs/DECISIONS.md). In short: fights run on
+gambits, seasons are off for v1, and knockout for a day is the
+sting. No permadeath.
+
+## State
+
+Slice 1, the battle core, is what stands here now:
+
+- Tile grid with levels 0 to 3, height and facing bonuses.
+- Charge-time turns with `shift_ct()` (Shock, Tailwind and kin
+  move the counter directly, negative included, floored at -50).
+- The matchup wheel: each bloodline beats the next two, loses to
+  the previous two, even with its opposite. Strong hits break
+  poise faster than they kill, so type advantage is how you capture.
+- Poise breaks stun, the filling hit cannot kill, and a Net thrown
+  into the window captures for sure. Flag a wild foe Keep and the
+  squad stops hurting it and nets it instead.
+- Gambits drive every creature: tier + 1 lines, read top down.
+- Kiln, Shell and Gale fielded with their 12 parts and 6
+  signatures. The other three bloodlines, homestead, jobs, fusion
+  screen and Warlords follow the design doc's build order.
+- Your creatures are knocked out for a day, never lost.
+
+The main scene is a watchable auto-battle on that core: three of
+yours against three wild, one wild flagged Keep so the Net comes
+out. Pause, step, restart, and toggle Keep from the buttons.
+
+## Run
+
+Godot 4.8-stable. Open the project and run, or headless:
+
+```bash
+godot --headless --import
+godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd
+```
+
+Tests print PASS/FAIL per check and exit non-zero on any FAIL.
