@@ -26,23 +26,27 @@ hashes reported. Still working at wake is the sign.
   refilled, who woke. Core: expedition end_day now reports
   respawned/woke; game_state.night_report builds the text, no
   raw ids or dictionaries. Suites 273 exact (empire 28).
+- Roster truth (audit 12): map status line now counts real
+  states via game_state.roster_summary (marching / working /
+  knocked out / hungry, only states that exist); cards name
+  species and honest state via game_state.state_word (KO
+  outranks assignment, job named, hungry flagged). Suites
+  278 exact (empire 33).
 
 ## Queue
 
-1. Roster panel from the map: HP, bond, assignment, species;
-   honest map status line (audit 12).
-2. Map button clarity: "Craft Net (1 wood, 1 fiber)", Fight
+1. Map button clarity: "Craft Net (1 wood, 1 fiber)", Fight
    disabled off-node with reason, late resources hidden until
    owned (audit 13). Objective node marker (audit 11).
-3. Battle audit remainder: divergences in BATTLE_AUDIT.md.
-4. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
+2. Battle audit remainder: divergences in BATTLE_AUDIT.md.
+3. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-5. Animation depth: capture net arc, KO/stun transitions,
+4. Animation depth: capture net arc, KO/stun transitions,
    signature tells, per-tail animation, map warband march.
-6. Sound depth: per-part one-shots, UI clicks, map ambience.
-7. Responsive battle/title layout (audit 18); farm teaching
+5. Sound depth: per-part one-shots, UI clicks, map ambience.
+6. Responsive battle/title layout (audit 18); farm teaching
    (audit 19); lab display names (audit 21 remainder).
-8. Auto-farm patrol ceiling, then progression rationing.
+7. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules
 

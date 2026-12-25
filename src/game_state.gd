@@ -82,6 +82,52 @@ func roster() -> Array:
 	return expedition.roster
 
 
+## One creature's honest state, in words a new player reads at
+## a glance. Knocked out outranks assignment: a KO creature is
+## not marching or working, whatever its assignment says.
+static func state_word(creature: Dictionary) -> String:
+	if int(creature.get("ko_days", 0)) > 0:
+		return "knocked out, wakes tomorrow"
+	var word := "marching"
+	if String(creature.get("assignment", "squad")) == "working":
+		var job := String(creature.get("assigned_job", ""))
+		word = "working the " + job if job != "" else "working"
+	if bool(creature.get("hungry", false)):
+		word += ", hungry"
+	return word
+
+
+## The map status line: real counts, only the states that
+## exist right now. Never "marching and working" over a roster
+## that is knocked out or idle.
+func roster_summary() -> String:
+	var marching := 0
+	var working := 0
+	var knocked_out := 0
+	var hungry := 0
+	for creature in roster():
+		if int(creature.get("ko_days", 0)) > 0:
+			knocked_out += 1
+		elif String(creature.get("assignment", "squad")) == "working":
+			working += 1
+		else:
+			marching += 1
+		if bool(creature.get("hungry", false)):
+			hungry += 1
+	var parts: Array = []
+	if marching > 0:
+		parts.append("%d marching" % marching)
+	if working > 0:
+		parts.append("%d working" % working)
+	if knocked_out > 0:
+		parts.append("%d knocked out" % knocked_out)
+	if hungry > 0:
+		parts.append("%d hungry" % hungry)
+	if parts.is_empty():
+		return "No creatures yet. Capture one."
+	return "Roster: " + ", ".join(parts) + "."
+
+
 ## Assign a roster creature to work. A creature is either
 ## marching or working.
 func assign_to_work(creature_id: String, job: String = "") -> bool:

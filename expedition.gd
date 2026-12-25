@@ -554,9 +554,11 @@ func _rebuild() -> void:
 		_world.add_child(lead)
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
 	var gs = get_node_or_null("/root/GameState")
+	var summary := ""
 	if gs != null and gs.expedition == world:
 		_objective.text = gs.objective()
-	_status.text = "Roster %d creatures marching and working.\n%s" % [world.roster.size(), _message]
+		summary = gs.roster_summary()
+	_status.text = "%s\n%s" % [summary, _message]
 	_resource_bar.text = "Wood %d   Fiber %d   Stone %d   Nets %d   Cores %d   Catalysts %d   Day %d" % [
 		world.inventory["wood"], world.inventory["fiber"], world.inventory["stone"],
 		world.inventory["net"], world.inventory["heirloom_core"],

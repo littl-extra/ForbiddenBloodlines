@@ -102,5 +102,22 @@ func _init() -> void:
 		String(gs2.roster()[2]["parts"].get("head", "")) != "")
 	DirAccess.remove_absolute("user://test_empire_save.json")
 
+	# Roster summary counts real states, never a blanket claim.
+	var gs3 = GameState.new()
+	gs3.new_game(9)
+	check("summary all marching at start",
+		gs3.roster_summary() == "Roster: 3 marching.")
+	gs3.assign_to_work(String(gs3.roster()[0]["id"]))
+	gs3.roster()[1]["ko_days"] = 1
+	gs3.roster()[2]["hungry"] = true
+	check("summary splits working, KO, hungry",
+		gs3.roster_summary() == "Roster: 1 marching, 1 working, 1 knocked out, 1 hungry.")
+	check("state word KO outranks assignment",
+		GameState.state_word(gs3.roster()[1]) == "knocked out, wakes tomorrow")
+	check("state word names the job",
+		GameState.state_word(gs3.roster()[0]).begins_with("working"))
+	check("state word flags hungry",
+		GameState.state_word(gs3.roster()[2]) == "marching, hungry")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

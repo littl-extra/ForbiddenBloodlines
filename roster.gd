@@ -5,6 +5,7 @@ extends Node3D
 ## fills the card; arrows walk the roster.
 
 const Bloodlines = preload("res://src/bloodlines.gd")
+const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
@@ -187,9 +188,12 @@ func _refresh() -> void:
 	var blood: String = String(Bloodlines.NAMES.get(dominant, dominant))
 	if second != "":
 		blood += " / " + String(Bloodlines.NAMES.get(second, second))
+	var species := String(c.get("species", ""))
+	if species != "" and species != String(c["name"]):
+		blood = species + "   " + blood
 	var sig: Dictionary = Bloodlines.signature_for(dominant, second)
 	var sub := "%s   bond %d/3   %s" % [blood, int(c.get("bond", 0)),
-		"marching" if String(c.get("assignment", "squad")) == "squad" else "working"]
+		GameState.state_word(c)]
 	if not sig.is_empty():
 		sub += "   " + String(sig["name"]) + (" FORBIDDEN" if bool(sig.get("forbidden", false)) else "")
 	_label(layer, sub, Vector2(64, 634), 29, accent.lightened(0.45))
