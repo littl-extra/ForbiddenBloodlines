@@ -490,7 +490,10 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			_tone(880.0, 0.30, 500.0)
 	var body: Node3D = _bodies.get(actor)
 	if body and body.has_method("play_attack") and String(result.get("kind", "")) in ["head", "tail", "net"]:
-		body.play_attack()
+		var style := ""
+		if String(result.get("kind", "")) == "head":
+			style = String(actor_unit["parts"].get("head", ""))
+		body.play_attack(style)
 	var target_id := String(result.get("target", ""))
 	var target_body: Node3D = _bodies.get(target_id)
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:

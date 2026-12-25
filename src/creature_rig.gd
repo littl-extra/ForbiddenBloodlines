@@ -11,6 +11,7 @@ var _attack_t := 0.0
 var _hit_t := 0.0
 var _prev_pos := Vector3.ZERO
 var _speed := 0.0
+var _attack_style := ""
 
 
 func _ready() -> void:
@@ -21,7 +22,8 @@ func set_state(next: String) -> void:
 	state = next
 
 
-func play_attack() -> void:
+func play_attack(style: String = "") -> void:
+	_attack_style = style
 	_attack_t = 0.38
 
 
@@ -102,8 +104,26 @@ func _process(delta: float) -> void:
 	if _attack_t > 0.0:
 		_attack_t -= delta
 		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
-		rig.position.x = 0.34 * k
-		rig.rotation.z -= 0.22 * k
+		match _attack_style:
+			"ram": # full charge, head down
+				rig.position.x = 0.55 * k
+				rig.rotation.z -= 0.35 * k
+			"ember_lob", "bile_spit": # ranged lob, hop and recoil
+				rig.position.x = -0.12 * k
+				rig.position.y += 0.30 * k
+				rig.rotation.z += 0.25 * k
+			"vine_lash": # stretch long
+				rig.scale.x *= 1.0 + 0.35 * k
+				rig.position.x = 0.20 * k
+			"rend": # slash twist
+				rig.position.x = 0.40 * k
+				rig.rotation.y += 0.7 * k
+			"arc_beak": # double peck
+				rig.position.x = 0.30 * absf(sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI * 2.0))
+				rig.rotation.z -= 0.30 * k
+			_: # tail and net: rear up
+				rig.position.x = 0.34 * k
+				rig.rotation.z -= 0.22 * k
 	else:
 		rig.position.x = lerpf(rig.position.x, 0.0, delta * 10.0)
 	if _hit_t > 0.0:
