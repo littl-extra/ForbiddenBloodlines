@@ -9,7 +9,7 @@ extends SceneTree
 ## gate that only ever hides proves nothing.
 
 const Terrain = preload("res://src/map_terrain.gd")
-const Expedition = preload("res://expedition.gd")
+const Expedition = preload("res://src/expedition.gd")
 const Structures = preload("res://src/map_structures.gd")
 
 var passes := 0
@@ -277,7 +277,7 @@ func _run() -> void:
 	# Juice motion, pure: beacon bobs and spins, path
 	# preview dots space evenly to destination, compass
 	# arrow angles read screen directions.
-	var Scene = load("res://expedition.gd")
+	var Scene = load("res://src/expedition.gd")
 	var pose_a: Dictionary = Scene.beacon_pose(0.0)
 	var pose_b: Dictionary = Scene.beacon_pose(0.5)
 	check("objective beacon bobs",
