@@ -301,6 +301,27 @@ func synergy_active(team: String, tag: String) -> bool:
 	return synergy_count(team, tag) >= need
 
 
+## Every heal in battle goes through here, so Grove's
+## "healing +25%" means all of it: Pollen Puff, Sap Skin,
+## Siphon drain, World-Root ring, Ironroot regen. The source
+## team is whose synergy counts. Returns the amount healed
+## before the max-HP cap, for logs.
+func _heal(target: Dictionary, amount: int, source_team: String) -> int:
+	if synergy_active(source_team, "grove"):
+		amount = int(roundf(float(amount) * 1.25))
+	target["hp"] = mini(int(target["max_hp"]), int(target["hp"]) + amount)
+	return amount
+
+
+## Every burn in battle goes through here, so Blaze's
+## "burn lasts 1 turn longer" means all of it: Ember Lob,
+## Char Skin, Firestorm, Blood Furnace, and standing in a
+## fire tile a Blaze squad laid. Returns whether it stuck.
+func _apply_burn(target: Dictionary, source_team: String) -> bool:
+	var turns := 3 if synergy_active(source_team, "blaze") else 2
+	return apply_status(target, "burn", turns)
+
+
 ## The pair of bloodlines sets the signature. Looked up, never
 ## stored, so a balance change updates every creature.
 func signature_name(u: Dictionary) -> String:
@@ -419,8 +440,11 @@ func _passable(u: Dictionary, pos: Vector2i, landing: bool) -> bool:
 
 
 ## Dijkstra over the grid. Bog doubles entry cost, except
-## Wings fly over it and Burrow passes under it.
-func reachable(u: Dictionary) -> Dictionary:
+## Wings fly over it and Burrow passes under it. This raw
+## map includes pass-through tiles; reachable() below keeps
+## only tiles a creature may end its move on, and move_unit
+## walks the raw map to paint the trail it actually crossed.
+func _reachable_all(u: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	if u["statuses"].has("root"):
 		out[u["pos"]] = 0
@@ -444,12 +468,45 @@ func reachable(u: Dictionary) -> Dictionary:
 				continue
 			out[next] = total
 			frontier.append([next, total])
-	# Passing through a body is fine for Wings/Burrow; landing is not.
+	return out
+
+
+## Tiles a creature may end its move on. Passing through a
+## body is fine for Wings/Burrow; landing on one is not, and
+## nobody lands in enemy thorns.
+func reachable(u: Dictionary) -> Dictionary:
+	var all := _reachable_all(u)
 	var landable: Dictionary = {}
-	for pos in out:
+	for pos in all:
 		if _passable(u, pos, true):
-			landable[pos] = out[pos]
+			landable[pos] = all[pos]
 	return landable
+
+
+## The hexes a move crosses, start to landing, rebuilt from
+## the Dijkstra costs: each step back goes to a neighbor
+## whose cost plus the entry step equals this tile's cost.
+func _path(u: Dictionary, to: Vector2i) -> Array:
+	var costs := _reachable_all(u)
+	if not costs.has(to):
+		return []
+	var path: Array = [to]
+	var here: Vector2i = to
+	while here != u["pos"]:
+		var stepped := false
+		for next in neighbors(here):
+			if not costs.has(next):
+				continue
+			var step := 2 if _bog.has(here) and not (
+				u["parts"].get("limbs", "") in ["wings", "burrow"]) else 1
+			if int(costs[next]) + step == int(costs[here]):
+				path.push_front(next)
+				here = next
+				stepped = true
+				break
+		if not stepped:
+			return []
+	return path
 
 
 func move_unit(id: String, to: Vector2i) -> bool:
@@ -459,16 +516,25 @@ func move_unit(id: String, to: Vector2i) -> bool:
 	if not reachable(u).has(to):
 		return false
 	var from: Vector2i = u["pos"]
+	var walked := _path(u, to) if to != from else []
 	if to != from:
 		var delta := to - from
 		u["facing"] = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+		# Trail limbs paint every hex crossed, not just the
+		# one left behind. The landing hex stays clean: the
+		# creature is standing there, not trailing through it.
+		var trail := walked.duplicate()
+		trail.pop_back()
 		match String(u["parts"].get("limbs", "")):
 			"blast_hop":
-				_fire[from] = {"turns": 2, "maker": id}
+				for pos in trail:
+					_fire[pos] = {"turns": 2, "maker": id}
 			"rootstride":
-				_briar[from] = {"turns": 2, "maker": id, "team": u["team"]}
+				for pos in trail:
+					_briar[pos] = {"turns": 2, "maker": id, "team": u["team"]}
 			"slither":
-				_bog[from] = {"turns": 2, "maker": id}
+				for pos in trail:
+					_bog[pos] = {"turns": 2, "maker": id}
 	u["pos"] = to
 	u["moved_last_turn"] = to != from
 	if to != from:
@@ -476,12 +542,9 @@ func move_unit(id: String, to: Vector2i) -> bool:
 		if u["statuses"].has("bleed"):
 			_status_damage(u, 0.10 * float(u["max_hp"]), "bleeds moving")
 	if signature_name(u) == "Seedstorm" and to != from:
-		# Every tile it crosses sprouts briar.
-		var steps := maxi(absi(to.x - from.x), absi(to.y - from.y))
-		for i in range(steps + 1):
-			var pos := Vector2i(
-				from.x + int(roundf(float(to.x - from.x) * float(i) / float(maxi(steps, 1)))),
-				from.y + int(roundf(float(to.y - from.y) * float(i) / float(maxi(steps, 1)))))
+		# Every hex it crosses sprouts briar, landing
+		# included, along the path actually walked.
+		for pos in walked:
 			_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
 	return true
 
@@ -513,7 +576,7 @@ func apply_status(target: Dictionary, status: String, turns: int, source_id: Str
 func _tick_statuses(u: Dictionary) -> void:
 	var statuses: Dictionary = u["statuses"]
 	if u["parts"].get("hide", "") == "sap_skin" and alive(u):
-		u["hp"] = mini(int(u["max_hp"]), int(u["hp"]) + int(roundf(0.05 * float(u["max_hp"]))))
+		_heal(u, int(roundf(0.05 * float(u["max_hp"]))), String(u["team"]))
 	if statuses.has("burn"):
 		_status_damage(u, 0.08 * float(u["max_hp"]), "burns")
 	if statuses.has("poison"):
@@ -681,8 +744,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	# Part riders.
 	match head:
 		"ember_lob":
-			var burn_turns := 3 if synergy_active(String(attacker["team"]), "blaze") else 2
-			apply_status(target, "burn", burn_turns)
+			_apply_burn(target, String(attacker["team"]))
 			_fire[target["pos"]] = {"turns": 2, "maker": attacker_id}
 		"vine_lash":
 			apply_status(target, "root", 1)
@@ -698,7 +760,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	_signature_riders(attacker, target, crit)
 	var raptor_above := signature_name(attacker) == "Raptor" and level_at(attacker["pos"]) > level_at(target["pos"])
 	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker) and not raptor_above:
-		if apply_status(attacker, "burn", 2):
+		if _apply_burn(attacker, String(target["team"])):
 			_log("%s's char skin burns %s." % [target["name"], attacker["name"]])
 	# Poise.
 	if int(target["stun_turns"]) == 0 and alive(target):
@@ -757,7 +819,7 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool) -> 
 			_briar[target["pos"]] = {"turns": 2, "maker": attacker["id"], "team": attacker["team"]}
 			_fire[target["pos"]] = {"turns": 2, "maker": attacker["id"]}
 		"Firestorm":
-			apply_status(target, "burn", 2)
+			_apply_burn(target, String(attacker["team"]))
 			_push(attacker, target)
 		"Marsh Gas":
 			if target["statuses"].has("poison"):
@@ -792,7 +854,7 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool) -> 
 						apply_status(foe, "poison", 3, String(attacker["id"]))
 		"Blood Furnace":
 			if target["statuses"].has("bleed"):
-				apply_status(target, "burn", 2)
+				_apply_burn(target, String(attacker["team"]))
 
 
 func _shock(attacker: Dictionary, target: Dictionary) -> void:
@@ -849,10 +911,9 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 			target["statuses"]["smoke_veil"] = 2
 			_log("%s veils %s in smoke." % [actor["name"], target["name"]])
 		"pollen_puff":
-			var heal := int(roundf(0.20 * float(target["max_hp"])))
-			if synergy_active(String(actor["team"]), "grove"):
-				heal = int(roundf(float(heal) * 1.25))
-			target["hp"] = mini(int(target["max_hp"]), int(target["hp"]) + heal)
+			var heal := _heal(target,
+				int(roundf(0.20 * float(target["max_hp"]))),
+				String(actor["team"]))
 			_log("%s heals %s for %d." % [actor["name"], target["name"], heal])
 			result["healed"] = heal
 		"upheave":
@@ -871,7 +932,7 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 				return result
 			var dmg := maxi(1, int(roundf(float(actor["power"]) * 0.75)) - int(target["guard"]))
 			target["hp"] = int(target["hp"]) - dmg
-			actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + dmg)
+			_heal(actor, dmg, String(actor["team"]))
 			_log("%s siphons %d from %s." % [actor["name"], dmg, target["name"]])
 			target["poise"] = float(target["poise"]) + 10.0
 			if float(target["poise"]) >= float(target["poise_max"]) and not bool(target["stun_gate"]) and int(target["stun_turns"]) <= 0:
@@ -1220,9 +1281,11 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 
 
 func _end_turn_tiles(u: Dictionary) -> void:
-	# Fire burns whoever ends a turn on it.
+	# Fire burns whoever ends a turn on it. Blaze counts
+	# from the squad that laid the tile, not the victim's.
 	if _fire.has(u["pos"]) and alive(u):
-		apply_status(u, "burn", 2)
+		var maker := unit(String(_fire[u["pos"]].get("maker", "")))
+		_apply_burn(u, String(maker.get("team", "")))
 	# World-Root ends its turn ringed in briar; allies on it heal.
 	if signature_name(u) == "World-Root" and alive(u):
 		for pos in neighbors(u["pos"]):
@@ -1230,10 +1293,10 @@ func _end_turn_tiles(u: Dictionary) -> void:
 				_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
 		for ally in allies_of(u):
 			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
-				ally["hp"] = mini(int(ally["max_hp"]), int(ally["hp"]) + int(roundf(0.05 * float(ally["max_hp"]))))
+				_heal(ally, int(roundf(0.05 * float(ally["max_hp"]))), String(u["team"]))
 	# Ironroot holding still: regen and shield neighbors.
 	if signature_name(u) == "Ironroot" and alive(u) and not bool(u["moved_last_turn"]):
-		u["hp"] = mini(int(u["max_hp"]), int(u["hp"]) + int(roundf(0.05 * float(u["max_hp"]))))
+		_heal(u, int(roundf(0.05 * float(u["max_hp"]))), String(u["team"]))
 		for ally in allies_of(u):
 			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
 				ally["shield"] = maxi(int(ally.get("shield", 0)), 10)

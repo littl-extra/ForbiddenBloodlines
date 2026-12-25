@@ -496,5 +496,95 @@ func _init() -> void:
 	check("take ground climbs and heads",
 		raised.unit("att")["pos"] == Vector2i(4, 2) and took["kind"] == "head")
 
+	# Trail truth: limbs paint every hex crossed, landing clean.
+	var trail = Battle.new()
+	trail.setup([
+		Creatures.starter("kiln", Vector2i(1, 2), "hopper"),
+		Creatures.starter("briar", Vector2i(1, 4), "rooter"),
+		Creatures.starter("mire", Vector2i(1, 6), "slider"),
+		Creatures.wild("shell", Vector2i(7, 4), _fixed_rng(), "prey"),
+	], 9, 8)
+	trail.move_unit("hopper", Vector2i(4, 2))
+	check("blast hop trails fire across crossed hexes",
+		trail.fire_tiles().has(Vector2i(1, 2))
+		and trail.fire_tiles().has(Vector2i(2, 2))
+		and trail.fire_tiles().has(Vector2i(3, 2))
+		and not trail.fire_tiles().has(Vector2i(4, 2)))
+	trail.move_unit("rooter", Vector2i(4, 4))
+	check("rootstride trails briar across crossed hexes",
+		trail.briar_tiles().size() == 3
+		and not trail.briar_tiles().has(Vector2i(4, 4)))
+	trail.move_unit("slider", Vector2i(4, 6))
+	check("slither trails bog across crossed hexes",
+		trail.bog_tiles().size() == 3
+		and not trail.bog_tiles().has(Vector2i(4, 6)))
+	# Seedstorm sprouts along the hex path actually walked:
+	# a connected chain, start to landing, no interpolated gaps.
+	var storm = Battle.new()
+	var stormer := Creatures.starter("gale", Vector2i(1, 1), "stormer")
+	stormer["second"] = "briar"
+	storm.setup([stormer,
+		Creatures.wild("shell", Vector2i(8, 6), _fixed_rng(), "prey")], 9, 8)
+	storm.move_unit("stormer", Vector2i(4, 4))
+	var chain_ok := storm.briar_tiles().has(Vector2i(1, 1)) \
+		and storm.briar_tiles().has(Vector2i(4, 4)) \
+		and storm.briar_tiles().size() == Battle.dist(Vector2i(1, 1), Vector2i(4, 4)) + 1
+	for pos in storm.briar_tiles():
+		var linked := false
+		for next in Battle.neighbors(pos):
+			if storm.briar_tiles().has(next):
+				linked = true
+		chain_ok = chain_ok and linked
+	check("seedstorm briar is the walked hex path", chain_ok)
+
+	# Grove truth: healing +25% is every heal, not just pollen.
+	var grove = Battle.new()
+	grove.setup([
+		Creatures.starter("briar", Vector2i(1, 2), "sapling"),
+		Creatures.starter("briar", Vector2i(1, 4), "grovekin"),
+		Creatures.wild("shell", Vector2i(7, 4), _fixed_rng(), "prey"),
+	], 9, 8)
+	grove.unit("sapling")["max_hp"] = 100
+	grove.unit("sapling")["hp"] = 10
+	grove._tick_statuses(grove.unit("sapling"))
+	check("grove boosts sap skin regen", int(grove.unit("sapling")["hp"]) == 16)
+	var iron = Battle.new()
+	var ironroot := Creatures.starter("briar", Vector2i(2, 2), "ironroot")
+	ironroot["second"] = "shell"
+	iron.setup([ironroot,
+		Creatures.starter("briar", Vector2i(2, 4), "grovekin"),
+		Creatures.wild("shell", Vector2i(7, 4), _fixed_rng(), "prey")], 9, 8)
+	iron.unit("ironroot")["max_hp"] = 100
+	iron.unit("ironroot")["hp"] = 10
+	iron.unit("ironroot")["moved_last_turn"] = false
+	iron._end_turn_tiles(iron.unit("ironroot"))
+	check("grove boosts ironroot regen", int(iron.unit("ironroot")["hp"]) == 16)
+
+	# Blaze truth: burn +1 turn is every burn the squad lays.
+	var blaze = Battle.new()
+	blaze.setup([
+		Creatures.starter("kiln", Vector2i(3, 2), "ember_a"),
+		Creatures.starter("kiln", Vector2i(1, 4), "ember_b"),
+		Creatures.wild("fang", Vector2i(4, 2), _fixed_rng(), "biter"),
+	], 9, 8)
+	blaze.head_attack("biter", "ember_a", {"no_crit": true})
+	check("blaze lengthens char skin burn",
+		int(blaze.unit("biter")["statuses"].get("burn", 0)) == 3)
+	blaze._fire[Vector2i(4, 2)] = {"turns": 2, "maker": "ember_a"}
+	blaze.unit("biter")["statuses"].erase("burn")
+	blaze._end_turn_tiles(blaze.unit("biter"))
+	check("blaze lengthens fire tile burn",
+		int(blaze.unit("biter")["statuses"].get("burn", 0)) == 3)
+	var firestorm = Battle.new()
+	var storm_head := Creatures.starter("gale", Vector2i(3, 2), "firestorm")
+	storm_head["second"] = "kiln"
+	firestorm.setup([storm_head,
+		Creatures.starter("kiln", Vector2i(1, 4), "ember_a"),
+		Creatures.starter("kiln", Vector2i(1, 6), "ember_b"),
+		Creatures.wild("shell", Vector2i(4, 2), _fixed_rng(), "prey")], 9, 8)
+	firestorm.head_attack("firestorm", "prey", {"no_crit": true})
+	check("blaze lengthens firestorm burn",
+		int(firestorm.unit("prey")["statuses"].get("burn", 0)) == 3)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

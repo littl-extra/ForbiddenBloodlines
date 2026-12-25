@@ -81,6 +81,17 @@ hashes reported. Still working at wake is the sign.
   picks the highest tile that still reaches. Suites 302
   exact (battle 103), CI floor raised to match.
 
+- Trail + synergy truth (battle audit diverges): Blast Hop,
+  Rootstride, and Slither paint every hex crossed, landing
+  clean, along the Dijkstra path actually walked; Seedstorm
+  sprouts that same walked hex path instead of a straight
+  offset line. Grove healing +25% and Blaze burn +1 now run
+  through single _heal/_apply_burn gates, so Sap Skin,
+  Siphon, World-Root, Ironroot, Char Skin, Firestorm, Blood
+  Furnace, and fire tiles (maker's squad) all count, not
+  just Pollen Puff and Ember Lob. Suites 311 exact
+  (battle 112), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
