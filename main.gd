@@ -2851,8 +2851,7 @@ func _refresh() -> void:
 			# never has to guess at it. The pips themselves
 			# are 3D, not glyphs: block characters render as
 			# tofu under the default font.
-			plate.text = "%s %d/%d%s\npoise%s" % [u["name"], u["hp"], u["max_hp"], flags,
-				("\n" + sig) if sig != "" else ""]
+			plate.text = "%s %d/%d" % [u["name"], u["hp"], u["max_hp"]]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 		CreatureBody.apply_poise_tell(body, float(u["poise"]),
 			float(u["poise_max"]), int(u["stun_turns"]) > 0)
