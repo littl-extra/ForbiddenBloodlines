@@ -22,6 +22,10 @@ const STATUS_TELLS := {
 	"root": "RootTell",
 	"mark": "MarkTell",
 	"smoke_veil": "SmokeShell",
+	# Presentation ready if the core ever lays them; the rig
+	# never invents the mechanic, it only shows real state.
+	"slow": "SlowTell",
+	"hold": "HoldTell",
 }
 
 
@@ -95,6 +99,14 @@ static func shield_scale(shield: int) -> float:
 	return 0.82 + 0.33 * clampf(float(shield) / 20.0, 0.0, 1.0)
 
 
+## Keep is a promise shape, not a word: a heart pulses over
+## the flagged foe for exactly as long as the flag holds.
+static func apply_keep_tell(root: Node3D, keep: bool) -> void:
+	var heart := root.get_node_or_null("KeepTell")
+	if heart != null:
+		heart.visible = keep
+
+
 static func apply_state_tells(root: Node3D, heat_stacks: int,
 		shield: int, poison_stacks: int) -> void:
 	var heat := root.get_node_or_null("HeatTell")
@@ -110,6 +122,7 @@ static func apply_state_tells(root: Node3D, heat_stacks: int,
 		dome.scale = Vector3.ONE * shield_scale(shield)
 	var poison := root.get_node_or_null("PoisonTell")
 	if poison != null:
+		poison.set_meta("stacks", clampi(poison_stacks, 0, 3))
 		var bubbles := clampi(poison_stacks, 0, 3)
 		for i in range(poison.get_child_count()):
 			poison.get_child(i).visible = i < bubbles
@@ -1814,8 +1827,21 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	# Smoke Veil shell: hidden until the status is on, then the
 	# veiled creature visibly sits inside translucent smoke.
 	var shell := _sphere(root, Vector3(0, 0.78, 0), 0.80,
-		Color(0.62, 0.62, 0.66, 0.34), Vector3(1.0, 1.08, 1.0))
+		Color(0.62, 0.62, 0.66, 0.20), Vector3(1.0, 1.08, 1.0))
 	shell.name = "SmokeShell"
+	# Cloud puffs orbit the shell so the veil reads as smoke
+	# with weather in it, not a glass dome. The rig turns
+	# this ring slowly while the status persists.
+	var puffs := Node3D.new()
+	puffs.name = "SmokePuffs"
+	shell.add_child(puffs)
+	for i in range(7):
+		var puff_angle := TAU * float(i) / 7.0
+		_sphere(puffs, Vector3(0.72 * cos(puff_angle),
+			-0.23 + 0.42 * float(i % 3) / 2.0,
+			0.72 * sin(puff_angle)), 0.36,
+			Color(0.78, 0.78, 0.84, 0.58),
+			Vector3(1.25, 0.72, 1.0))
 	shell.visible = false
 
 	# Status tells, hidden until apply_status_tells earns them.
@@ -1864,6 +1890,10 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		Color(0.95, 0.20, 0.25))
 	_box(mark_tell, Vector3.ZERO, Vector3(0.05, 0.05, 0.72),
 		Color(0.95, 0.20, 0.25))
+	# The point: a cone under the reticle aims at the foe, so
+	# mark reads as chosen, not merely decorated.
+	_cone(mark_tell, Vector3(0, -0.28, 0), 0.13, 0.34,
+		Color(0.95, 0.20, 0.25), Vector3(PI, 0, 0))
 	var stun_tell := Node3D.new()
 	stun_tell.name = "StunTell"
 	stun_tell.position = Vector3(0, 1.35, 0)
@@ -1902,6 +1932,118 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	shield_ring.position = Vector3(0, 0.42, 0)
 	shield_ring.material_override = _mat(Color(1.0, 0.84, 0.35, 0.75))
 	shield_tell.add_child(shield_ring)
+	# Reaction and ceremony tells, hidden until earned.
+	# Hit flash is an overlay shell: it never mutates a body
+	# material, so overlapping hits cannot capture a lightened
+	# albedo and leave a creature washed out.
+	var flash_tell := Node3D.new()
+	flash_tell.name = "HitFlashTell"
+	root.add_child(flash_tell)
+	var flash_shell := _sphere(flash_tell, Vector3(0, 0.72, 0),
+		0.66, Color(1.0, 0.96, 0.88, 0.0), Vector3(1.0, 1.05, 1.0))
+	flash_shell.name = "FlashShell"
+	(flash_shell.material_override as StandardMaterial3D) \
+		.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash_tell.visible = false
+	# Poise crack: a shard ring that bursts outward on break.
+	var crack_tell := Node3D.new()
+	crack_tell.name = "PoiseCrackTell"
+	crack_tell.position = Vector3(0, 0.95, 0)
+	root.add_child(crack_tell)
+	for i in range(8):
+		var crack_angle := TAU * float(i) / 8.0
+		_cone(crack_tell, Vector3(0.55 * cos(crack_angle), 0,
+			0.55 * sin(crack_angle)), 0.09, 0.42,
+			Color(0.65, 0.90, 1.0, 0.95),
+			Vector3(sin(crack_angle) * 1.2, 0,
+				-cos(crack_angle) * 1.2))
+	crack_tell.visible = false
+	# Keep heart: two lobes and a point, pink against any coat.
+	var keep_tell := Node3D.new()
+	keep_tell.name = "KeepTell"
+	keep_tell.position = Vector3(0, 1.78, 0)
+	root.add_child(keep_tell)
+	_sphere(keep_tell, Vector3(0, 0.08, 0.11), 0.13,
+		Color(1.0, 0.38, 0.55))
+	_sphere(keep_tell, Vector3(0, 0.08, -0.11), 0.13,
+		Color(1.0, 0.38, 0.55))
+	_cone(keep_tell, Vector3(0, -0.10, 0), 0.20, 0.34,
+		Color(1.0, 0.38, 0.55), Vector3(PI, 0, 0))
+	keep_tell.visible = false
+	# KO sleep drift: three Z shapes built from bars, rising
+	# and fading in the rig. Down for a day, never death.
+	var ko_tell := Node3D.new()
+	ko_tell.name = "KoTell"
+	root.add_child(ko_tell)
+	for z_i in range(3):
+		var zed := Node3D.new()
+		zed.name = "Zed%d" % z_i
+		ko_tell.add_child(zed)
+		var zc := Color(0.82, 0.88, 1.0, 0.9)
+		_box(zed, Vector3(0, 0.11, 0), Vector3(0.05, 0.05, 0.26), zc)
+		_box(zed, Vector3(0, -0.11, 0), Vector3(0.05, 0.05, 0.26), zc)
+		_box(zed, Vector3.ZERO, Vector3(0.05, 0.05, 0.30), zc,
+			Vector3(0.72, 0, 0))
+	ko_tell.visible = false
+	# Slow drag bands and hold ground chevrons: shape first,
+	# so a slowed or braced body reads with color ignored.
+	var slow_tell := Node3D.new()
+	slow_tell.name = "SlowTell"
+	root.add_child(slow_tell)
+	for i in range(3):
+		var band := MeshInstance3D.new()
+		var band_mesh := TorusMesh.new()
+		band_mesh.inner_radius = 0.52 - 0.07 * float(i)
+		band_mesh.outer_radius = 0.60 - 0.07 * float(i)
+		band.mesh = band_mesh
+		band.position = Vector3(0, 0.24 + 0.30 * float(i), 0)
+		band.material_override = _mat(Color(0.45, 0.70, 1.0, 0.75))
+		slow_tell.add_child(band)
+	slow_tell.visible = false
+	var hold_tell := Node3D.new()
+	hold_tell.name = "HoldTell"
+	root.add_child(hold_tell)
+	for i in range(4):
+		var hold_angle := TAU * float(i) / 4.0 + PI / 4.0
+		_cone(hold_tell, Vector3(0.72 * cos(hold_angle), 0.10,
+			0.72 * sin(hold_angle)), 0.14, 0.34,
+			Color(1.0, 0.84, 0.35, 0.95),
+			Vector3(sin(hold_angle) * 0.9, 0,
+				-cos(hold_angle) * 0.9))
+	var hold_ring := MeshInstance3D.new()
+	var hold_mesh := TorusMesh.new()
+	hold_mesh.inner_radius = 0.62
+	hold_mesh.outer_radius = 0.70
+	hold_ring.mesh = hold_mesh
+	hold_ring.position = Vector3(0, 0.06, 0)
+	hold_ring.material_override = _mat(Color(1.0, 0.84, 0.35, 0.85))
+	hold_tell.add_child(hold_ring)
+	hold_tell.visible = false
+	# Capture cinch ring and victory motes ride the ceremony
+	# beats the rig already times.
+	var capture_tell := Node3D.new()
+	capture_tell.name = "CaptureTell"
+	root.add_child(capture_tell)
+	for ring_y in [0.35, 0.75, 1.10]:
+		var cinch := MeshInstance3D.new()
+		var cinch_mesh := TorusMesh.new()
+		cinch_mesh.inner_radius = 0.58
+		cinch_mesh.outer_radius = 0.65
+		cinch.mesh = cinch_mesh
+		cinch.position = Vector3(0, ring_y, 0)
+		cinch.material_override = _mat(Color(0.95, 0.85, 0.40, 0.95))
+		capture_tell.add_child(cinch)
+	capture_tell.visible = false
+	var victory_tell := Node3D.new()
+	victory_tell.name = "VictoryTell"
+	root.add_child(victory_tell)
+	for i in range(8):
+		var mote_angle := TAU * float(i) / 8.0
+		_sphere(victory_tell, Vector3(0.68 * cos(mote_angle),
+			0.75 + 0.35 * float(i % 3) / 2.0,
+			0.68 * sin(mote_angle)), 0.07,
+			Color(1.0, 0.88, 0.35, 0.95))
+	victory_tell.visible = false
 	# Hide tells, hidden until apply_hide_tell earns them.
 	# Shape and place differ per passive, so color is never the
 	# only signal: char embers along the spine, sap motes

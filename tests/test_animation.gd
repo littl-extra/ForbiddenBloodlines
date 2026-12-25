@@ -395,5 +395,218 @@ func _run() -> void:
 	check("mark tail beat swings the whip", tail_swing > 0.5)
 	root.remove_child(whipper)
 	whipper.free()
+
+	# Slice 4: reactions, status and trait tells.
+	# Hit reactions: six distinct answers, peaks past floor.
+	var reaction_sigs := {}
+	for bloodline in Bloodlines.WHEEL:
+		var peak_recoil := 0.0
+		var peak_roll := 0.0
+		var peak_lift := 0.0
+		var peak_yaw := 0.0
+		for i in range(60):
+			var rp := Rig.hit_reaction_pose(bloodline,
+				float(i) / 60.0 * Rig.HIT_TIME)
+			peak_recoil = maxf(peak_recoil,
+				absf(float(rp["recoil"])))
+			peak_roll = maxf(peak_roll, absf(float(rp["roll"])))
+			peak_lift = maxf(peak_lift, absf(float(rp["lift"])))
+			peak_yaw = maxf(peak_yaw, absf(float(rp["yaw"])))
+		check(bloodline + " hit reaction clears stills floor",
+			peak_recoil > 0.06 and peak_roll > 0.09)
+		var mid := Rig.hit_reaction_pose(bloodline,
+			Rig.HIT_TIME * 0.5)
+		var sig := "%.2f/%.2f/%.2f/%.2f" % [
+			float(mid["recoil"]), float(mid["lift"]),
+			float(mid["roll"]), float(mid["yaw"])]
+		reaction_sigs[sig] = true
+		check(bloodline + " hit reaction ends neutral",
+			float(Rig.hit_reaction_pose(bloodline,
+				Rig.HIT_TIME)["recoil"]) == 0.0)
+	check("six hit reactions all differ",
+		reaction_sigs.size() == 6)
+	check("shell rocks least, kiln recoils hardest",
+		absf(float(Rig.hit_reaction_pose("shell",
+			Rig.HIT_TIME * 0.5)["recoil"]))
+		< absf(float(Rig.hit_reaction_pose("kiln",
+			Rig.HIT_TIME * 0.5)["recoil"])))
+	check("gale lifts highest off a hit",
+		float(Rig.hit_reaction_pose("gale",
+			Rig.HIT_TIME * 0.5)["lift"]) > 0.2)
+	check("crit is the same answer bigger",
+		absf(float(Rig.hit_reaction_pose("fang",
+			Rig.HIT_TIME * 0.5, true)["yaw"]))
+		> absf(float(Rig.hit_reaction_pose("fang",
+			Rig.HIT_TIME * 0.5)["yaw"])))
+	check("junk bloodline hit reads generic",
+		float(Rig.hit_reaction_pose("nonsense",
+			Rig.HIT_TIME * 0.5)["recoil"]) < 0.0)
+	check("hit flash decays from full",
+		float(Rig.hit_reaction_pose("kiln", 0.0)["flash"]) > 0.9
+		and float(Rig.hit_reaction_pose("kiln",
+			Rig.HIT_TIME * 0.9)["flash"]) < 0.05)
+	# Poise stress: silent under 70, grows to the crack.
+	check("poise calm under seventy percent",
+		float(Rig.poise_stress_pose(0.69, 1.0, 0.5)["stress"]) == 0.0
+		and float(Rig.poise_stress_pose(0.0, 1.0, 0.5)["shake"]) == 0.0)
+	var stress80 := 0.0
+	var stress98 := 0.0
+	for i in range(120):
+		stress80 = maxf(stress80, absf(float(
+			Rig.poise_stress_pose(0.80, float(i) * 0.05, 0.5)["shake"])))
+		stress98 = maxf(stress98, absf(float(
+			Rig.poise_stress_pose(0.98, float(i) * 0.05, 0.5)["shake"])))
+	check("poise shake grows toward the crack",
+		stress98 > stress80 * 3.0 and stress80 > 0.0)
+	check("poise junk fraction reads calm",
+		float(Rig.poise_stress_pose(NAN, 1.0, 0.0)["stress"]) == 0.0)
+	check("crack recoil and burst peak mid beat",
+		float(Rig.crack_pose(Rig.CRACK_TIME * 0.4)["recoil"]) < -0.2
+		and float(Rig.crack_pose(Rig.CRACK_TIME * 0.9)["burst"])
+		> float(Rig.crack_pose(0.0)["burst"]))
+	check("crack ends neutral",
+		float(Rig.crack_pose(Rig.CRACK_TIME)["burst"]) == 0.0)
+	check("hold braces down and releases",
+		float(Rig.hold_pose(Rig.HOLD_TIME * 0.5)["squash"]) < 0.9
+		and float(Rig.hold_pose(Rig.HOLD_TIME)["squash"]) == 1.0)
+	# Status tell motion: each status moves like itself.
+	for status in ["burn", "poison", "bleed", "root", "mark",
+			"smoke_veil", "slow", "hold"]:
+		var tell_moved := false
+		for i in range(120):
+			var sp := Rig.status_tell_pose(status,
+				float(i) * 0.05, 0.7, 2)
+			if absf(float(sp["scale"]) - 1.0) > 0.04 \
+					or absf(float(sp["lift"])) > 0.04 \
+					or absf(float(sp["spin"])) > 0.04:
+				tell_moved = true
+		check(status + " tell moves while it persists", tell_moved)
+	check("poison bubbles faster per stack",
+		absf(float(Rig.status_tell_pose("poison", 0.31, 0.0, 3)["lift"])
+			- float(Rig.status_tell_pose("poison", 0.31, 0.0, 1)["lift"]))
+		> 0.001)
+	check("junk status tell rests",
+		float(Rig.status_tell_pose("nonsense", 1.0, 0.0)["scale"]) == 1.0)
+	# Trait beats: every trait flares, then rests.
+	for trait_name in ["quickblood", "stonebelly", "longstride",
+			"far_voice", "green_thumb", "tireless"]:
+		var peak := 1.0
+		var rests := false
+		for i in range(400):
+			var tp := Rig.trait_beat_pose(trait_name,
+				float(i) * 0.05, 0.7)
+			peak = maxf(peak, float(tp["tell_scale"]))
+			if float(tp["beat"]) == 0.0:
+				rests = true
+		check(trait_name + " trait beat flares and rests",
+			peak > 1.18 and rests)
+	check("no trait, no beat",
+		float(Rig.trait_beat_pose("", 1.0, 0.0)["beat"]) == 0.0
+		and float(Rig.trait_beat_pose("nonsense", 1.0, 0.0)["beat"]) == 0.0)
+	# Built bodies: every slice 4 tell exists, clean shows none.
+	var clean := Body.build(Creatures.starter("briar", Vector2i.ZERO))
+	for tell_name in ["HitFlashTell", "PoiseCrackTell", "KeepTell",
+			"KoTell", "SlowTell", "HoldTell", "CaptureTell",
+			"VictoryTell", "SmokePuffs"]:
+		check("body builds " + tell_name,
+			_find(clean, tell_name) != null)
+	for tell_name in ["BurnTell", "PoisonTell", "BleedTell",
+			"RootTell", "MarkTell", "SmokeShell", "SlowTell",
+			"HoldTell", "KeepTell", "KoTell", "ShieldTell"]:
+		var tell := _find(clean, tell_name) as Node3D
+		check("clean creature shows no " + tell_name,
+			tell != null and not tell.visible)
+	# Persistence: exactly the earned tells show, then clear.
+	Body.apply_status_tells(clean, {"mark": 2, "smoke_veil": 2,
+		"burn": 1, "slow": 1, "hold": 1}, false)
+	for tell_name in ["MarkTell", "SmokeShell", "BurnTell",
+			"SlowTell", "HoldTell"]:
+		check(tell_name + " persists while status holds",
+			(_find(clean, tell_name) as Node3D).visible)
+	check("unearned poison stays hidden",
+		not (_find(clean, "PoisonTell") as Node3D).visible)
+	Body.apply_status_tells(clean, {}, true)
+	check("status tells clear with the status",
+		not (_find(clean, "MarkTell") as Node3D).visible
+		and (_find(clean, "StunTell") as Node3D).visible)
+	Body.apply_keep_tell(clean, true)
+	check("keep heart shows while flagged",
+		(_find(clean, "KeepTell") as Node3D).visible)
+	Body.apply_keep_tell(clean, false)
+	check("keep heart clears with the flag",
+		not (_find(clean, "KeepTell") as Node3D).visible)
+	Body.apply_state_tells(clean, 0, 12, 2)
+	check("shield dome persists while pool holds",
+		(_find(clean, "ShieldTell") as Node3D).visible)
+	Body.apply_state_tells(clean, 0, 0, 0)
+	check("shield dome clears at zero pool",
+		not (_find(clean, "ShieldTell") as Node3D).visible)
+	clean.free()
+	# Overlay flash never mutates a body material.
+	var victim := Body.build(Creatures.starter("kiln", Vector2i.ZERO))
+	root.add_child(victim)
+	var torso_mesh := _find(victim, "TorsoMesh") as MeshInstance3D
+	if torso_mesh == null:
+		# Fall back to any mesh with a material.
+		var stack: Array = [victim]
+		while not stack.is_empty() and torso_mesh == null:
+			var node: Node = stack.pop_back()
+			if node is MeshInstance3D and \
+					(node as MeshInstance3D).material_override != null:
+				torso_mesh = node
+			for child in node.get_children():
+				stack.append(child)
+	var albedo_before: Color = (torso_mesh.material_override \
+		as StandardMaterial3D).albedo_color
+	victim.call("play_hit", true)
+	victim.call("play_hit", true)
+	var flash_seen := false
+	for i in range(30):
+		victim.call("_process", 1.0 / 60.0)
+		if (_find(victim, "HitFlashTell") as Node3D).visible:
+			flash_seen = true
+	check("hit flash overlay shows", flash_seen)
+	check("overlapping hits never wash the coat",
+		(torso_mesh.material_override as StandardMaterial3D).albedo_color
+		== albedo_before)
+	check("hit flash hides after the beat",
+		not (_find(victim, "HitFlashTell") as Node3D).visible)
+	root.remove_child(victim)
+	victim.free()
+	# Ceremony beats drive their tells.
+	var prey := Body.build(Creatures.starter("mire", Vector2i.ZERO))
+	root.add_child(prey)
+	prey.call("play_capture_struggle")
+	var cinch_seen := false
+	for i in range(90):
+		prey.call("_process", 1.0 / 60.0)
+		if (_find(prey, "CaptureTell") as Node3D).visible:
+			cinch_seen = true
+	check("capture cinch rings ride the struggle", cinch_seen)
+	prey.call("play_victory_hop", 0.0)
+	var motes_seen := false
+	for i in range(60):
+		prey.call("_process", 1.0 / 60.0)
+		if (_find(prey, "VictoryTell") as Node3D).visible:
+			motes_seen = true
+	check("victory motes ride the hop", motes_seen)
+	prey.call("set_state", "ko")
+	for i in range(90):
+		prey.call("_process", 1.0 / 60.0)
+	check("ko Z drift shows while down",
+		(_find(prey, "KoTell") as Node3D).visible)
+	prey.call("set_state", "idle")
+	prey.call("_process", 1.0 / 60.0)
+	check("ko Z drift clears on waking",
+		not (_find(prey, "KoTell") as Node3D).visible)
+	root.remove_child(prey)
+	prey.free()
+	# Word floaters off the field in main.
+	var main_source := FileAccess.get_file_as_string(
+		"res://main.gd")
+	check("no crit word floater", not main_source.contains("\"CRIT\""))
+	check("no poise broken word floater",
+		not main_source.contains("\"POISE BROKEN\""))
+	check("no down word floater", not main_source.contains("\"DOWN\""))
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

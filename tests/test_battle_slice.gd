@@ -1055,7 +1055,7 @@ func _init() -> void:
 			CreatureBody.STATUS_TELLS[status])
 		tells_built = tells_built and tell != null and not tell.visible
 	check("every status has a hidden body tell", tells_built
-		and CreatureBody.STATUS_TELLS.size() == 6)
+		and CreatureBody.STATUS_TELLS.size() == 8)
 	CreatureBody.apply_status_tells(tell_body,
 		{"burn": 2, "root": 1}, false)
 	check("active statuses show, inactive stay hidden",
@@ -1070,7 +1070,7 @@ func _init() -> void:
 		and not tell_body.get_node("BurnTell").visible)
 	check("stun tell carries three orbiting stars",
 		tell_body.get_node("StunTell").get_child_count() == 3
-		and tell_body.get_node("MarkTell").get_child_count() == 3)
+		and tell_body.get_node("MarkTell").get_child_count() == 4)
 	# Persistent state tells: heat stacks, shield pool and
 	# poison stacks read as counts on the body, clamped to
 	# what the core can hold, hidden at zero.

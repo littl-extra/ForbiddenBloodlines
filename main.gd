@@ -1755,6 +1755,8 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			steps.tween_interval(0.14)
 	var body: Node3D = _bodies.get(actor)
 	var act_kind := String(result.get("kind", ""))
+	if body and act_kind == "hold" and body.has_method("play_hold"):
+		body.play_hold()
 	if body and act_kind == "tail" and body.has_method("play_tail"):
 		var tail_style := String(actor_unit["parts"].get("tail", ""))
 		var tail_target_body: Node3D = _bodies.get(
@@ -1777,7 +1779,7 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			body.position + Vector3(0, 0.85, 0),
 			target_body.position + Vector3(0, 0.65, 0))
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
-		target_body.play_hit()
+		target_body.play_hit(bool(result.get("crit", false)))
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
 	if String(result.get("kind", "")) == "net" and target_body and body:
 		var caught := bool(result.get("captured", false))
@@ -1812,16 +1814,18 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			target_body.position))
 	# Buzz order climbs crit, break, down, so when one hit does
 	# all three the longest pulse is the one the hand keeps.
+	# No floating words for crit, break or down: the body
+	# beat, the damage number and the burst carry it. Words
+	# live in the think label and the log.
 	if target_body and bool(result.get("crit", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
 		_big_beat("crit", target_body.position)
 	if target_body and bool(result.get("broke", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
+		if target_body.has_method("play_poise_break"):
+			target_body.play_poise_break()
 		_tone(300.0, 0.35, 900.0)
 		_big_beat("poise_broken", target_body.position)
 	if target_body and bool(result.get("target_down", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
 		_tone(140.0, 0.45, -200.0)
 		_big_beat("down", target_body.position)
 	if target_body and int(result.get("healed", 0)) > 0:
@@ -2337,6 +2341,12 @@ func _refresh() -> void:
 		CreatureBody.apply_state_tells(body,
 			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
 			poison_stacks)
+		CreatureBody.apply_keep_tell(body, bool(u["keep"]))
+		if body.has_method("set_poise_stress"):
+			var poise_max := float(u["poise_max"])
+			body.set_poise_stress(
+				float(u["poise"]) / poise_max
+				if poise_max > 0.0 else 0.0)
 		CreatureBody.apply_hide_tell(body,
 			String(u["parts"].get("hide", "")),
 			battle.hide_passive_active(u))
@@ -2373,8 +2383,6 @@ func _refresh() -> void:
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
 			var flags := ""
-			if bool(u["keep"]):
-				flags += " KEEP"
 			if int(u["stun_turns"]) > 0:
 				flags += " STUNNED"
 			if u["ko"]:
@@ -2484,5 +2492,5 @@ func _refresh() -> void:
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 1))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
 	_log_label.text = "\n".join(lines)

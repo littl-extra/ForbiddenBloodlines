@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 134,
+ "file_count": 135,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6318,
-   "bytes": 194641
+   "lines": 6422,
+   "bytes": 197284
   },
   {
    "path": "README.md",
@@ -428,7 +428,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 895,
-   "bytes": 34968,
+   "bytes": 34904,
    "functions": [
     {
      "name": "_ready",
@@ -599,8 +599,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2488,
-   "bytes": 94464,
+   "lines": 2496,
+   "bytes": 94741,
    "functions": [
     {
      "name": "_ready",
@@ -853,45 +853,45 @@
     },
     {
      "name": "_step",
-     "line": 1836,
+     "line": 1840,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1844,
+     "line": 1848,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1860,
+     "line": 1864,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1870,
+     "line": 1874,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2059,
+     "line": 2063,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2068,
+     "line": 2072,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2110,
+     "line": 2114,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2176,
+     "line": 2180,
      "args": ""
     }
    ],
@@ -1223,8 +1223,8 @@
   {
    "path": "docs/DECISIONS.md",
    "kind": "md",
-   "lines": 116,
-   "bytes": 5566,
+   "lines": 126,
+   "bytes": 5955,
    "headings": [
     "Forbidden Bloodlines: locked calls",
     "Portrait, hexes, and scale (2026-12-24, Micheal)",
@@ -1234,7 +1234,8 @@
     "Random stays random, no save scumming (2026-12-25, Micheal)",
     "Portrait and landscape both (2026-12-25)",
     "Not meant to win them all; gambits earned (2026-12-25, Micheal)",
-    "Progression before continuing (2026-12-25, Micheal)"
+    "Progression before continuing (2026-12-25, Micheal)",
+    "Homogenous UI (2026-12-25, Micheal)"
    ],
    "doc": "Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion Schema v2, 2026-12-24, from Micheal's phone folder)."
   },
@@ -2176,92 +2177,98 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2354,
-   "bytes": 87579,
+   "lines": 2496,
+   "bytes": 93055,
    "functions": [
     {
      "name": "apply_trait_tell",
-     "line": 49,
+     "line": 53,
      "args": "root: Node3D, trait_id: String",
      "doc": "Show this creature's trait tell and no other trait's. No trait, or an unknown one, shows nothing."
     },
     {
      "name": "shield_scale",
-     "line": 94,
+     "line": 98,
      "args": "shield: int",
      "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
     },
     {
+     "name": "apply_keep_tell",
+     "line": 104,
+     "args": "root: Node3D, keep: bool",
+     "doc": "Keep is a promise shape, not a word: a heart pulses over the flagged foe for exactly as long as the flag holds."
+    },
+    {
      "name": "poise_filled",
-     "line": 132,
+     "line": 145,
      "args": "poise: float, poise_max: float",
      "doc": "How many pips a poise value earns. Junk reads empty: no max, a negative, or a NaN never invents progress."
     },
     {
      "name": "ensure_quality",
-     "line": 232,
+     "line": 245,
      "args": ""
     },
     {
      "name": "warm_skins",
-     "line": 241,
+     "line": 254,
      "args": "",
      "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
     },
     {
      "name": "poll_skins",
-     "line": 246,
+     "line": 259,
      "args": ""
     },
     {
      "name": "_pivot",
-     "line": 287,
+     "line": 300,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 294,
+     "line": 307,
      "args": "color: Color"
     },
     {
      "name": "pupil_scale",
-     "line": 511,
+     "line": 524,
      "args": "head_part: String",
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
      "name": "head_eye_offset",
-     "line": 529,
+     "line": 542,
      "args": "head_part: String",
      "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
     },
     {
      "name": "head_crown_lift",
-     "line": 549,
+     "line": 562,
      "args": "head_part: String",
      "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
     },
     {
      "name": "pattern_mark_count",
-     "line": 756,
+     "line": 769,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 763,
+     "line": 776,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2272,
+     "line": 2414,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2348,
+     "line": 2490,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -2304,163 +2311,182 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 1182,
-   "bytes": 42687,
+   "lines": 1518,
+   "bytes": 54549,
    "functions": [
     {
      "name": "_ready",
-     "line": 61,
+     "line": 68,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 71,
+     "line": 78,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 79,
+     "line": 86,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 83,
+     "line": 90,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 151,
+     "line": 158,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 171,
+     "line": 178,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
+     "name": "crack_pose",
+     "line": 279,
+     "args": "elapsed: float",
+     "doc": "Poise crack recoil. Pure, pinned: a sharp backward snap that overshoots forward as it recovers, ring burst scale riding the same clock."
+    },
+    {
+     "name": "hold_pose",
+     "line": 295,
+     "args": "elapsed: float",
+     "doc": "Holding ground is a brace, not a freeze. Pure, pinned: crouch, lean into the front, settle, release."
+    },
+    {
      "name": "moving_amount",
-     "line": 195,
+     "line": 402,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
      "name": "stride_length",
-     "line": 202,
+     "line": 409,
      "args": "limbs: String",
      "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
     },
     {
      "name": "move_speed",
-     "line": 223,
+     "line": 430,
      "args": "limbs: String",
      "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
     },
     {
      "name": "move_duration",
-     "line": 245,
+     "line": 452,
      "args": "limbs: String, distance: float",
      "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
     },
     {
      "name": "move_ease",
-     "line": 253,
+     "line": 460,
      "args": "t: float",
      "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
     },
     {
      "name": "cadence_hz",
-     "line": 260,
+     "line": 467,
      "args": "limbs: String, speed: float",
      "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
     },
     {
      "name": "hop_pose",
-     "line": 267,
+     "line": 474,
      "args": "cycle: float",
      "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
     },
     {
      "name": "configure",
-     "line": 324,
+     "line": 531,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "play_capture_struggle",
-     "line": 633,
+     "line": 840,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 637,
+     "line": 844,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 641,
+     "line": 848,
      "args": "style: String = \"\""
     },
     {
      "name": "tail_duration",
-     "line": 648,
+     "line": 855,
      "args": "style: String",
      "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
     },
     {
      "name": "tail_beat_pose",
-     "line": 716,
+     "line": 923,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 762,
+     "line": 969,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 770,
+     "line": 977,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 791,
+     "line": 998,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 799,
+     "line": 1010,
+     "args": "crit: bool = false",
+     "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
+    },
+    {
+     "name": "play_poise_break",
+     "line": 1015,
      "args": ""
     },
     {
-     "name": "_flash",
-     "line": 804,
-     "args": "dur: float"
+     "name": "play_hold",
+     "line": 1019,
+     "args": ""
     },
     {
-     "name": "_collect_meshes",
-     "line": 820,
-     "args": "node: Node, out: Array"
+     "name": "set_poise_stress",
+     "line": 1025,
+     "args": "frac: float",
+     "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 827,
+     "line": 1029,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 837,
+     "line": 1039,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 859,
+     "line": 1061,
      "args": "delta: float"
     }
    ],
@@ -2468,7 +2494,10 @@
    "consts": [
     "CAPTURE_TIME",
     "HEAD_TIME",
-    "VICTORY_TIME"
+    "VICTORY_TIME",
+    "HIT_TIME",
+    "CRACK_TIME",
+    "HOLD_TIME"
    ],
    "exports": [],
    "refs": [],
@@ -3499,8 +3528,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 399,
-   "bytes": 15670,
+   "lines": 612,
+   "bytes": 24503,
    "functions": [
     {
      "name": "check",
@@ -6066,6 +6095,49 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation slice 3 renders: six starters firing their head part at a dummy with projectile, trail and impact from the real part_effect table, then six tail beats. Frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim3_render.gd"
+  },
+  {
+   "path": "tools/anim4_render.gd",
+   "kind": "gd",
+   "lines": 198,
+   "bytes": 6937,
+   "functions": [
+    {
+     "name": "_creatures",
+     "line": 85,
+     "args": "traits: Array = []"
+    },
+    {
+     "name": "_setup",
+     "line": 96,
+     "args": "beat: String, actors: Array"
+    },
+    {
+     "name": "_init",
+     "line": 147,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 151,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on animation slice 4 renders: hit reactions per bloodline, persistent status tells, trait beats, and the ceremony beats (poise stress and crack, capture struggle, victory, KO, Keep heart). Frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim4_render.gd"
   },
   {
    "path": "tools/anim_render.gd",

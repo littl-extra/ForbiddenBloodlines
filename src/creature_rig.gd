@@ -45,6 +45,10 @@ var _tail_target := Vector3.ZERO
 var _tell_base := {}
 var _capture_t := 99.0
 var _victory_t := 99.0
+var _hit_crit := false
+var _crack_t := 99.0
+var _hold_t := 99.0
+var _poise_frac := 0.0
 ## Distance-driven gait clock, radians. One full turn is one
 ## stride, hop, wing beat, or slither wave for this limbs
 ## part, so feet plant where the ground says, at any speed.
@@ -56,6 +60,9 @@ var _gait_phase := 0.0
 const CAPTURE_TIME := 1.70
 const HEAD_TIME := 0.38
 const VICTORY_TIME := 1.25
+const HIT_TIME := 0.42
+const CRACK_TIME := 0.55
+const HOLD_TIME := 0.70
 
 
 func _ready() -> void:
@@ -181,6 +188,206 @@ static func victory_pose(elapsed: float) -> Dictionary:
 	pose["lift"] = 0.42 * arc * (1.0 - 0.35 * hop)
 	pose["squash"] = 1.0 + 0.14 * arc - 0.12 * (1.0 - arc) * sin(hop * PI)
 	pose["roll"] = 0.10 * sin(hop * PI * 4.0) * (1.0 - hop)
+	return pose
+
+
+## Hit reaction per bloodline. Pure math, pinned. One hit,
+## six answers: Kiln flares back and up, Briar sways through
+## it, Shell barely rocks and settles heavy, Fang snaps
+## sideways, Gale lifts and flutters, Mire wobbles low.
+## Every peak clears the stills floor; crit scales the whole
+## answer up without changing its shape. recoil is rig x,
+## lift rig y, roll rotation.z, yaw rotation.y.
+static func hit_reaction_pose(bloodline: String,
+		elapsed: float, crit: bool = false) -> Dictionary:
+	var pose := {"recoil": 0.0, "lift": 0.0, "roll": 0.0,
+		"yaw": 0.0, "squash": 1.0, "flash": 0.0}
+	if elapsed < 0.0 or elapsed >= HIT_TIME:
+		return pose
+	var k := elapsed / HIT_TIME
+	var e := sin(k * PI)
+	var decay := 1.0 - k
+	pose["flash"] = decay * decay
+	match bloodline:
+		"kiln":
+			pose["recoil"] = -0.30 * e
+			pose["lift"] = 0.16 * e
+			pose["roll"] = 0.34 * e
+			pose["squash"] = 1.0 + 0.14 * e
+		"briar":
+			pose["recoil"] = -0.14 * e
+			pose["roll"] = 0.30 * sin(k * PI * 2.0) * decay
+			pose["yaw"] = 0.22 * sin(k * PI * 2.0 + 0.8) * decay
+			pose["squash"] = 1.0 - 0.06 * e
+		"shell":
+			pose["recoil"] = -0.07 * e
+			pose["lift"] = -0.05 * e
+			pose["roll"] = 0.10 * e
+			pose["squash"] = 1.0 - 0.16 * e
+		"fang":
+			pose["recoil"] = -0.20 * e
+			pose["yaw"] = 0.55 * sin(k * PI * 1.5) * decay
+			pose["roll"] = -0.22 * e
+			pose["squash"] = 1.0 - 0.08 * e
+		"gale":
+			pose["recoil"] = -0.18 * e
+			pose["lift"] = 0.28 * e
+			pose["roll"] = 0.26 * sin(k * PI * 3.0) * decay
+			pose["squash"] = 1.0 + 0.10 * e
+		"mire":
+			pose["recoil"] = -0.12 * e
+			pose["lift"] = -0.04 * e
+			pose["roll"] = 0.24 * sin(k * PI * 3.0) * decay
+			pose["squash"] = 1.0 - 0.18 * e \
+				+ 0.08 * sin(k * PI * 4.0) * decay
+		_:
+			pose["recoil"] = -0.16 * e
+			pose["roll"] = 0.18 * e
+			pose["squash"] = 1.0 - 0.10 * e
+	if crit:
+		for key in ["recoil", "lift", "roll", "yaw"]:
+			pose[key] = float(pose[key]) * 1.45
+		pose["squash"] = 1.0 + (float(pose["squash"]) - 1.0) * 1.45
+	return pose
+
+
+## Poise stress before the break. Pure, pinned: silent under
+## 70 percent, then shake and squash grow with the square of
+## the remaining climb, so 80 percent trembles and 98 percent
+## is visibly about to crack. Junk fractions read calm.
+static func poise_stress_pose(frac: float, time: float,
+		phase: float) -> Dictionary:
+	var pose := {"shake": 0.0, "roll": 0.0, "squash": 1.0,
+		"stress": 0.0}
+	if is_nan(frac):
+		return pose
+	var f := clampf(frac, 0.0, 1.0)
+	if f <= 0.70:
+		return pose
+	var stress := pow((f - 0.70) / 0.30, 2.0)
+	pose["stress"] = stress
+	pose["shake"] = 0.16 * stress * sin(time * 26.0 + phase)
+	pose["roll"] = 0.09 * stress * sin(time * 19.0 + phase * 2.0)
+	pose["squash"] = 1.0 - 0.07 * stress \
+		* (0.5 + 0.5 * sin(time * 13.0 + phase))
+	return pose
+
+
+## Poise crack recoil. Pure, pinned: a sharp backward snap
+## that overshoots forward as it recovers, ring burst scale
+## riding the same clock.
+static func crack_pose(elapsed: float) -> Dictionary:
+	var pose := {"recoil": 0.0, "roll": 0.0, "squash": 1.0,
+		"burst": 0.0}
+	if elapsed < 0.0 or elapsed >= CRACK_TIME:
+		return pose
+	var k := elapsed / CRACK_TIME
+	pose["recoil"] = -0.34 * sin(minf(k * 1.6, 1.0) * PI) \
+		+ 0.08 * sin(k * PI * 2.0) * (1.0 - k)
+	pose["roll"] = 0.38 * sin(k * PI)
+	pose["squash"] = 1.0 - 0.20 * sin(k * PI)
+	pose["burst"] = 0.6 + 1.5 * k
+	return pose
+
+
+## Holding ground is a brace, not a freeze. Pure, pinned:
+## crouch, lean into the front, settle, release.
+static func hold_pose(elapsed: float) -> Dictionary:
+	var pose := {"lift": 0.0, "lean": 0.0, "squash": 1.0,
+		"ring": 0.0}
+	if elapsed < 0.0 or elapsed >= HOLD_TIME:
+		return pose
+	var k := elapsed / HOLD_TIME
+	var e := sin(k * PI)
+	pose["lift"] = -0.10 * e
+	pose["lean"] = -0.20 * e
+	pose["squash"] = 1.0 - 0.14 * e
+	pose["ring"] = e
+	return pose
+
+
+## Trait beat: rare reads rare on a slow clock. Pure,
+## pinned. Each trait flares its tell once per cycle at its
+## own phase; between beats the tell rests at scale 1.
+## tell_scale, tell_lift and tell_spin drive the tell node;
+## squash and lean let the body join its own tell.
+static func trait_beat_pose(trait_name: String, time: float,
+		phase: float) -> Dictionary:
+	var pose := {"tell_scale": 1.0, "tell_lift": 0.0,
+		"tell_spin": 0.0, "squash": 1.0, "lean": 0.0,
+		"beat": 0.0}
+	if trait_name == "":
+		return pose
+	var cycle := fposmod(time * 0.31 + phase * 0.37, 1.0)
+	if cycle > 0.22:
+		return pose
+	var e := sin(cycle / 0.22 * PI)
+	pose["beat"] = e
+	match trait_name:
+		"quickblood":
+			pose["tell_scale"] = 1.0 + 0.55 * e
+			pose["lean"] = -0.14 * e
+		"stonebelly":
+			pose["tell_scale"] = 1.0 + 0.22 * e
+			pose["squash"] = 1.0 - 0.12 * e
+		"longstride":
+			pose["tell_scale"] = 1.0 + 0.45 * e
+			pose["tell_lift"] = 0.08 * e
+		"far_voice":
+			pose["tell_scale"] = 1.0 + 0.70 * e
+			pose["tell_lift"] = 0.06 * e
+		"green_thumb":
+			pose["tell_scale"] = 1.0 + 0.40 * e
+			pose["tell_spin"] = 0.35 * sin(cycle / 0.22 * PI * 2.0)
+		"tireless":
+			pose["tell_scale"] = 1.0 + 0.25 * e
+			pose["tell_lift"] = 0.10 * e
+			pose["squash"] = 1.0 + 0.04 * e
+		_:
+			pose["beat"] = 0.0
+	return pose
+
+
+## Status tell motion while the status persists. Pure,
+## pinned: every status moves like itself, shape and motion
+## together, never color alone. scale, lift, spin and sway
+## drive the tell node from its rest transform.
+static func status_tell_pose(status: String, time: float,
+		phase: float, stacks: int = 1) -> Dictionary:
+	var pose := {"scale": 1.0, "lift": 0.0, "spin": 0.0,
+		"sway": 0.0}
+	var t := time + phase
+	match status:
+		"burn":
+			pose["scale"] = 1.0 + 0.20 * sin(t * 11.0)
+			pose["spin"] = 0.6 * sin(t * 3.0)
+			pose["lift"] = 0.05 * sin(t * 7.0)
+		"poison":
+			var rate := 2.4 + 1.1 * float(clampi(stacks, 1, 3))
+			pose["lift"] = 0.10 * sin(t * rate)
+			pose["scale"] = 1.0 + 0.12 * sin(t * rate * 1.7)
+		"bleed":
+			var drip := fposmod(t * 0.55, 1.0)
+			pose["lift"] = -0.16 * drip
+			pose["scale"] = 1.0 - 0.25 * drip
+		"root":
+			pose["scale"] = 1.0 + 0.10 * sin(t * 2.2)
+			pose["sway"] = 0.08 * sin(t * 2.2 + 1.0)
+		"mark":
+			pose["spin"] = -t * 1.6
+			pose["lift"] = 0.07 * sin(t * 3.0)
+			pose["scale"] = 1.0 + 0.12 * sin(t * 4.0)
+		"smoke_veil":
+			pose["spin"] = t * 0.45
+			pose["scale"] = 1.0 + 0.06 * sin(t * 1.6)
+			pose["lift"] = 0.04 * sin(t * 1.1)
+		"slow":
+			pose["spin"] = t * 0.7
+			pose["lift"] = -0.05 * (0.5 + 0.5 * sin(t * 1.4))
+			pose["scale"] = 1.0 + 0.05 * sin(t * 1.4)
+		"hold":
+			pose["scale"] = 1.0 + 0.08 * sin(t * 2.6)
+			pose["lift"] = 0.03 * sin(t * 2.6)
 	return pose
 
 
@@ -796,32 +1003,27 @@ func _tell_rest(node: Node3D) -> Dictionary:
 	return _tell_base[key]
 
 
-func play_hit() -> void:
-	_hit_t = 0.32
-	_flash(0.18)
+## A hit lands as this bloodline answers it. Crit is the
+## same answer bigger. The flash is an overlay shell the
+## body built; no body material is ever mutated, so hits
+## can overlap without capturing a lightened albedo.
+func play_hit(crit: bool = false) -> void:
+	_hit_t = HIT_TIME
+	_hit_crit = crit
 
 
-func _flash(dur: float) -> void:
-	var meshes: Array = []
-	_collect_meshes(self, meshes)
-	for mesh in meshes:
-		var mat := mesh.material_override as StandardMaterial3D
-		if mat == null:
-			continue
-		var original := mat.albedo_color
-		mat.albedo_color = original.lightened(0.75)
-		var tween := create_tween()
-		tween.tween_interval(dur)
-		tween.tween_callback(func() -> void:
-			if is_instance_valid(mat):
-				mat.albedo_color = original)
+func play_poise_break() -> void:
+	_crack_t = 0.0
 
 
-func _collect_meshes(node: Node, out: Array) -> void:
-	if node is MeshInstance3D:
-		out.append(node)
-	for child in node.get_children():
-		_collect_meshes(child, out)
+func play_hold() -> void:
+	_hold_t = 0.0
+
+
+## Scene refresh hands over real poise; stress reads from
+## 70 percent to the crack. Junk reads calm.
+func set_poise_stress(frac: float) -> void:
+	_poise_frac = 0.0 if is_nan(frac) else clampf(frac, 0.0, 1.0)
 
 
 func _socket(socket_name: String) -> Node3D:
@@ -861,6 +1063,8 @@ func _process(delta: float) -> void:
 	_state_t += delta
 	_capture_t += delta
 	_victory_t += delta
+	_crack_t += delta
+	_hold_t += delta
 	var here := global_position if is_inside_tree() else position
 	if delta > 0.0:
 		_speed = lerpf(_speed, here.distance_to(_prev_pos) / delta, delta * 8.0)
@@ -890,16 +1094,119 @@ func _process(delta: float) -> void:
 	if stars and stars.visible:
 		stars.rotation.y = _time * 3.2 + _phase
 		stars.position.y = 1.35 + 0.06 * sin(_time * 5.0 + _phase)
-	var mark := get_node_or_null("MarkTell") as Node3D
-	if mark and mark.visible:
-		mark.rotation.y = -_time * 1.6
-		mark.position.y = 1.45 + 0.05 * sin(_time * 3.0 + _phase)
-	var burn := get_node_or_null("BurnTell") as Node3D
-	if burn and burn.visible:
-		burn.scale = Vector3.ONE * (1.0 + 0.16 * sin(_time * 11.0 + _phase))
-	var poison := get_node_or_null("PoisonTell") as Node3D
-	if poison and poison.visible:
-		poison.position.y = 0.08 * sin(_time * 2.4 + _phase)
+	# Every persistent status moves like itself for exactly
+	# as long as it persists: mark spins and points, smoke
+	# cloud turns, burn licks, poison bubbles faster per
+	# stack, bleed drips, roots tighten, slow bands drag,
+	# hold chevrons breathe. Rest transforms are cached, so
+	# motion never drifts.
+	var status_nodes := {
+		"mark": "MarkTell", "burn": "BurnTell",
+		"poison": "PoisonTell", "bleed": "BleedTell",
+		"root": "RootTell", "slow": "SlowTell",
+		"hold": "HoldTell"}
+	for status in status_nodes:
+		var tell := get_node_or_null(
+			String(status_nodes[status])) as Node3D
+		if tell == null or not tell.visible:
+			continue
+		# Hold chevrons also serve the hold beat; while the
+		# beat runs it owns the node, persistence resumes after.
+		if status == "hold" and _hold_t < HOLD_TIME:
+			continue
+		var stacks := int(tell.get_meta("stacks", 1))
+		var sp := status_tell_pose(String(status), _time,
+			_phase, stacks)
+		var rest := _tell_rest(tell)
+		tell.scale = (rest["scale"] as Vector3) \
+			* float(sp["scale"])
+		tell.position = (rest["position"] as Vector3) \
+			+ Vector3(float(sp["sway"]), float(sp["lift"]), 0)
+		if status == "mark" or status == "slow":
+			tell.rotation.y = float(sp["spin"])
+		else:
+			tell.rotation = (rest["rotation"] as Vector3) \
+				+ Vector3(0, float(sp["spin"]), 0)
+	var smoke := get_node_or_null("SmokeShell") as Node3D
+	if smoke and smoke.visible:
+		var smoke_pose := status_tell_pose("smoke_veil",
+			_time, _phase)
+		var puffs := smoke.get_node_or_null("SmokePuffs") as Node3D
+		if puffs:
+			puffs.rotation.y = float(smoke_pose["spin"])
+			puffs.position.y = float(smoke_pose["lift"])
+		smoke.scale = Vector3(1.0, 1.08, 1.0) * float(smoke_pose["scale"])
+	# Keep heart pulses double-time, a heartbeat promise.
+	var keep_heart := get_node_or_null("KeepTell") as Node3D
+	if keep_heart and keep_heart.visible:
+		var beat := pow(absf(sin(_time * 3.4 + _phase)), 3.0)
+		keep_heart.scale = Vector3.ONE * (1.0 + 0.28 * beat)
+		keep_heart.position.y = 1.78 + 0.06 * beat
+	# KO Z drift: shapes rise, shrink and fade in turn.
+	var ko_tell := get_node_or_null("KoTell") as Node3D
+	if ko_tell:
+		ko_tell.visible = state == "ko"
+		if ko_tell.visible:
+			for i in range(ko_tell.get_child_count()):
+				var zed := ko_tell.get_child(i) as Node3D
+				var zk := fposmod(_time * 0.28 \
+					+ float(i) / 3.0 + _phase * 0.1, 1.0)
+				zed.position = Vector3(0.35 + 0.25 * zk,
+					1.05 + 0.85 * zk, 0.15 * sin(zk * PI))
+				zed.scale = Vector3.ONE \
+					* (0.7 + 0.6 * zk) * sin(zk * PI)
+	# Capture cinch rings close as the struggle settles;
+	# victory motes orbit the hop. Both hide with their beat.
+	var capture_tell := get_node_or_null("CaptureTell") as Node3D
+	if capture_tell:
+		capture_tell.visible = _capture_t < CAPTURE_TIME + 0.3
+		if capture_tell.visible:
+			var cinch_k := clampf(
+				(_capture_t - 0.55) / (CAPTURE_TIME - 0.55),
+				0.0, 1.0)
+			var cinch_s := lerpf(1.45, 0.92, cinch_k)
+			capture_tell.scale = Vector3(cinch_s, 1.0, cinch_s)
+			capture_tell.rotation.y = _time * 1.2
+	var victory_tell := get_node_or_null("VictoryTell") as Node3D
+	if victory_tell:
+		victory_tell.visible = _victory_t >= 0.0 \
+			and _victory_t < VICTORY_TIME
+		if victory_tell.visible:
+			victory_tell.rotation.y = _time * 4.0
+			victory_tell.position.y = 0.18 \
+				* sin(_victory_t / VICTORY_TIME * PI)
+	# Hit flash overlay and poise crack burst ride their
+	# reaction clocks, then hide clean.
+	var flash_tell := get_node_or_null("HitFlashTell") as Node3D
+	if flash_tell:
+		var flash_k := 0.0
+		if _hit_t > 0.0:
+			flash_k = float(hit_reaction_pose(dominant,
+				HIT_TIME - _hit_t, _hit_crit)["flash"])
+		flash_tell.visible = flash_k > 0.01
+		if flash_tell.visible:
+			var shell := flash_tell.get_node_or_null(
+				"FlashShell") as MeshInstance3D
+			if shell:
+				var fmat := shell.material_override \
+					as StandardMaterial3D
+				if fmat:
+					fmat.albedo_color.a = 0.20 * flash_k
+			flash_tell.scale = Vector3.ONE \
+				* (1.0 + 0.10 * (1.0 - flash_k))
+	var crack_tell := get_node_or_null("PoiseCrackTell") as Node3D
+	if crack_tell:
+		crack_tell.visible = _crack_t < CRACK_TIME
+		if crack_tell.visible:
+			var burst := float(crack_pose(_crack_t)["burst"])
+			crack_tell.scale = Vector3.ONE * burst
+			crack_tell.rotation.y = _crack_t * 5.0
+	# Hold beat chevrons flare even without a hold status.
+	var hold_tell := get_node_or_null("HoldTell") as Node3D
+	if hold_tell and _hold_t < HOLD_TIME:
+		hold_tell.visible = true
+		var hold_k := float(hold_pose(_hold_t)["ring"])
+		hold_tell.scale = Vector3.ONE * (0.85 + 0.35 * hold_k)
 	# Heat pips orbit the shoulders, faster as the stack grows
 	# hotter in feel; the shield dome breathes around the size
 	# apply_state_tells set from the real pool.
@@ -912,6 +1219,7 @@ func _process(delta: float) -> void:
 		var base := float(shield_dome.get_meta("base_scale", 1.0))
 		shield_dome.scale = Vector3.ONE * base \
 			* (1.0 + 0.03 * sin(_time * 2.0 + _phase))
+		shield_dome.rotation.y = _time * 0.8 + _phase
 	# Hide tells move like their passive: char flickers fast,
 	# sap motes rise and settle, plating glints in a slow
 	# breath, scent wisps reach and pull back, the slipstream
@@ -942,23 +1250,28 @@ func _process(delta: float) -> void:
 		ooze_tell.position.y = -0.08 * (0.5 + 0.5 * sin(_time * 1.4 + _phase))
 		ooze_tell.scale = Vector3(1.0,
 			1.0 + 0.25 * sin(_time * 1.4 + _phase), 1.0)
-	# Trait tells that hang in the air drift gently; the ones
-	# worn on the body (belly plates, stride bands) stay put.
-	var voice_tell := get_node_or_null("FarVoiceTell") as Node3D
-	if voice_tell and voice_tell.visible:
-		voice_tell.position.x = 0.06 * sin(_time * 3.0 + _phase)
-		voice_tell.scale = Vector3.ONE \
-			* (1.0 + 0.08 * sin(_time * 3.0 + _phase))
-	var thumb_tell := get_node_or_null("GreenThumbTell") as Node3D
-	if thumb_tell and thumb_tell.visible:
-		thumb_tell.rotation.z = 0.10 * sin(_time * 1.6 + _phase)
-	var tireless_tell := get_node_or_null("TirelessTell") as Node3D
-	if tireless_tell and tireless_tell.visible:
-		tireless_tell.position.y = 0.05 * sin(_time * 1.2 + _phase)
-	var quick_tell := get_node_or_null("QuickbloodTell") as Node3D
-	if quick_tell and quick_tell.visible:
-		quick_tell.scale = Vector3(
-			1.0 + 0.10 * sin(_time * 7.0 + _phase), 1.0, 1.0)
+	# Trait tells beat on a slow clock: the tell flares and
+	# the body joins it below. Rest transforms cached, so a
+	# beat always lands back exactly where it started.
+	var trait_nodes := {
+		"quickblood": "QuickbloodTell",
+		"stonebelly": "StonebellyTell",
+		"longstride": "LongstrideTell",
+		"far_voice": "FarVoiceTell",
+		"green_thumb": "GreenThumbTell",
+		"tireless": "TirelessTell"}
+	var trait_beat := trait_beat_pose(trait_id, _time, _phase)
+	if trait_nodes.has(trait_id):
+		var trait_tell := get_node_or_null(
+			String(trait_nodes[trait_id])) as Node3D
+		if trait_tell and trait_tell.visible:
+			var trest := _tell_rest(trait_tell)
+			trait_tell.scale = (trest["scale"] as Vector3) \
+				* float(trait_beat["tell_scale"])
+			trait_tell.position = (trest["position"] as Vector3) \
+				+ Vector3(0, float(trait_beat["tell_lift"]), 0)
+			trait_tell.rotation = (trest["rotation"] as Vector3) \
+				+ Vector3(0, 0, float(trait_beat["tell_spin"]))
 	var pose := transition_pose(_from_state, state, _state_t)
 	if state == "ko":
 		# Down, not dead: the fall arc, then slow shallow
@@ -1004,8 +1317,22 @@ func _process(delta: float) -> void:
 		+ float(idle["lean"]) * idle_weight
 	rig.scale = base_scale * Vector3(1.0 - 0.02 * breathe,
 		(1.0 + 0.03 * breathe) * float(pose["squash"]) * float(gait["squash"]) \
-			* lerpf(1.0, float(idle["squash"]), idle_weight),
+			* lerpf(1.0, float(idle["squash"]), idle_weight)
+			* float(trait_beat["squash"]),
 		1.0 - 0.02 * breathe)
+	rig.rotation.z += float(trait_beat["lean"]) * idle_weight
+	# Poise stress trembles under everything short of the
+	# crack; the crack and hold beats land on top.
+	var stress := poise_stress_pose(_poise_frac, _time, _phase)
+	if state == "idle":
+		rig.rotation.y += float(stress["shake"])
+		rig.rotation.z += float(stress["roll"])
+		rig.scale.y *= float(stress["squash"])
+	if _hold_t < HOLD_TIME:
+		var brace := hold_pose(_hold_t)
+		rig.position.y += float(brace["lift"])
+		rig.rotation.z += float(brace["lean"])
+		rig.scale.y *= float(brace["squash"])
 	var head := _socket("Head")
 	if head:
 		head.rotation.z = 0.07 * sin(t * 1.4) \
@@ -1152,11 +1479,20 @@ func _process(delta: float) -> void:
 				var tip_rest := _tell_rest(tip)
 				tip.scale = (tip_rest["scale"] as Vector3) \
 					* float(beat["tip_scale"])
+	if _crack_t < CRACK_TIME:
+		var crack := crack_pose(_crack_t)
+		rig.position.x += float(crack["recoil"])
+		rig.rotation.z += float(crack["roll"])
+		rig.scale.y *= float(crack["squash"])
 	if _hit_t > 0.0:
 		_hit_t -= delta
-		var k := _hit_t / 0.32
-		rig.position.x -= 0.16 * k
-		rig.rotation.y = 0.25 * sin(_time * 40.0) * k
+		var reaction := hit_reaction_pose(dominant,
+			HIT_TIME - _hit_t, _hit_crit)
+		rig.position.x += float(reaction["recoil"])
+		rig.position.y += float(reaction["lift"])
+		rig.rotation.z += float(reaction["roll"])
+		rig.rotation.y += float(reaction["yaw"])
+		rig.scale.y *= float(reaction["squash"])
 	else:
 		# Shaking a stun off lives here when nothing hit it.
 		rig.rotation.y = float(pose["shake"]) + float(gait["sway"]) \
