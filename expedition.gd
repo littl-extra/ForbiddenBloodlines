@@ -413,7 +413,7 @@ func _build_ui() -> void:
 	popup_style.set_corner_radius_all(14)
 	_popup.add_theme_stylebox_override("panel", popup_style)
 	_popup.visible = false
-	Screen.wide(_popup, .5, .5, .5, .5, -250, -135, 250, 135)
+	Screen.wide(_popup, .5, 1, .5, 1, -250, -370, 250, -100)
 	layer.add_child(_popup)
 	_popup_label = Label.new()
 	_popup_label.position = Vector2(24, 16)
