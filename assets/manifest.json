@@ -136,6 +136,24 @@
       "height": 793,
       "bytes": 602124,
       "sha256": "738cee471fb89a4f6fa4b9c2593f279b0406a59cbc19c7002f634f76312366f6"
+    },
+    {
+      "name": "bg_map_portrait",
+      "source_master": "generated/map_horizon_plate.webp",
+      "path": "assets/backgrounds/bg_map_portrait.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 122870,
+      "sha256": "767f994303efe99b6d668dd0230cdd68217e445d89c38abd5c6775b89f6f8db3"
+    },
+    {
+      "name": "bg_map_wide",
+      "source_master": "generated/map_horizon_plate_wide.webp",
+      "path": "assets/backgrounds/bg_map_wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 125176,
+      "sha256": "0037e54385196643acbf2f417f3c82f2c2c81485d544eb9138584162d39fc9ee"
     }
   ]
 }

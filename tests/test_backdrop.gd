@@ -36,12 +36,13 @@ func _run() -> void:
 	check("wide tablet picks wide",
 		Backdrop.orientation_for(Vector2(1600, 1000)) == "wide")
 
-	# Scene law: four plates, map and roster none.
-	for scene_name in ["title", "battle", "lab", "farm"]:
+	# Scene law: five plates, roster none. Map plate
+	# landed on Micheal's word 2026-12-25.
+	for scene_name in ["title", "battle", "lab", "farm", "map"]:
 		check("%s is a backdrop scene" % scene_name,
 			Backdrop.is_known(scene_name))
-	check("expedition map has no plate",
-		not Backdrop.is_known("expedition"))
+	check("map plate is known by its scene name",
+		Backdrop.is_known("map"))
 	check("roster has no plate", not Backdrop.is_known("roster"))
 	check("bogus scene path is empty fallback",
 		Backdrop.path_for("bogus", Vector2(720, 1280)) == "")
@@ -61,7 +62,7 @@ func _run() -> void:
 	var entries: Array = []
 	if manifest is Dictionary:
 		entries = manifest.get("assets", [])
-	check("manifest lists seventeen assets", entries.size() == 17)
+	check("manifest lists nineteen assets", entries.size() == 19)
 	for entry in entries:
 		var path := "res://" + String(entry.get("path", ""))
 		var ok := FileAccess.file_exists(path)

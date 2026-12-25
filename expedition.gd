@@ -13,6 +13,7 @@ const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
+const Backdrop = preload("res://src/backdrop.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -115,7 +116,8 @@ func _build_stage() -> void:
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	Backdrop.install(self, "map")
+	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.24, 0.28, 0.48)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
@@ -878,15 +880,15 @@ func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
 func _build_static() -> void:
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(38, 30)
+	plane.size = Vector2(31, 24)
 	ground.mesh = plane
 	ground.position = Vector3(0, -0.18, 0)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.40, 0.48, 0.70)
 	ground.material_override = ground_mat
 	_world.add_child(ground)
-	for ay in range(-8, Expedition.MAP_H + 8):
-		for ax in range(-8, Expedition.MAP_W + 8):
+	for ay in range(-5, Expedition.MAP_H + 5):
+		for ax in range(-5, Expedition.MAP_W + 5):
 			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
 				continue
 			_hex_tile(Vector2i(ax, ay), 0,

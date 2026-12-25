@@ -5,10 +5,12 @@ extends CanvasLayer
 ## plate is unlit 2D behind the 3D; the scene BG_COLOR
 ## stays as the fallback if a texture cannot load, so a
 ## missing asset degrades to the old flat sky, never a
-## crash or a void. Map and roster get no plate by law:
-## fog of war is information, and the card is the picture.
+## crash or a void. Roster gets no plate by law: the
+## card is the picture. Map plate landed 2026-12-25 on
+## Micheal's word, reversing the fog-law exception: the
+## horizon sits behind the fogged terrain field.
 
-const SCENES := ["title", "battle", "lab", "farm"]
+const SCENES := ["title", "battle", "lab", "farm", "map"]
 const OVERSCAN := 0.08
 ## Old flat sky per scene, shown if a plate cannot load.
 ## Scenes set Environment BG_CANVAS so this layer renders
@@ -19,6 +21,7 @@ const FALLBACK := {
 	"battle": Color(0.45, 0.65, 0.85),
 	"lab": Color(0.16, 0.14, 0.34),
 	"farm": Color(0.40, 0.62, 0.82),
+	"map": Color(0.24, 0.28, 0.48),
 }
 
 var _scene_name := ""

@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5277,
-   "bytes": 160567
+   "lines": 5294,
+   "bytes": 161373
   },
   {
    "path": "README.md",
@@ -23,218 +23,218 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1259,
-   "bytes": 45209,
+   "lines": 1261,
+   "bytes": 45291,
    "functions": [
     {
      "name": "_ready",
-     "line": 83,
+     "line": 84,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 95,
+     "line": 96,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 111,
+     "line": 112,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 138,
+     "line": 140,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 341,
+     "line": 343,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 350,
+     "line": 352,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 359,
+     "line": 361,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 379,
+     "line": 381,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 387,
+     "line": 389,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 400,
+     "line": 402,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 460,
+     "line": 462,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 467,
+     "line": 469,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 488,
+     "line": 490,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 505,
+     "line": 507,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 545,
+     "line": 547,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 556,
+     "line": 558,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 588,
+     "line": 590,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 609,
+     "line": 611,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 621,
+     "line": 623,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 673,
+     "line": 675,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 680,
+     "line": 682,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 688,
+     "line": 690,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 711,
+     "line": 713,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 734,
+     "line": 736,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 738,
+     "line": 740,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 745,
+     "line": 747,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 773,
+     "line": 775,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 809,
+     "line": 811,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 821,
+     "line": 823,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 836,
+     "line": 838,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 843,
+     "line": 845,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_build_static",
-     "line": 878,
+     "line": 880,
      "args": "",
      "doc": "Ground, apron, forest, mountains: built once. Fog repaints tile materials in place; nothing here is freed or recreated on a tap, march, or End Day."
     },
     {
      "name": "terrain_kind",
-     "line": 972,
+     "line": 974,
      "args": "pos: Vector2i",
      "doc": "The actual map under the fog: deterministic terrain per hex, same every visit. River south with an east bend, road east with a sawmill branch, bog where the core charges double, forest and hill country between."
     },
     {
      "name": "terrain_color",
-     "line": 986,
+     "line": 988,
      "args": "pos: Vector2i, cost: int"
     },
     {
      "name": "_build_decor",
-     "line": 1009,
+     "line": 1011,
      "args": "",
      "doc": "Trees, rocks, bushes, reeds on every hex that earns them, so the fog lies over a built place and explored ground reads as country, not checkerboard. Node, road, and river hexes stay clear for structures and marching. Apron gets fog-dark tree silhouettes so the world continues past the map edge."
     },
     {
      "name": "_paint_tiles",
-     "line": 1078,
+     "line": 1080,
      "args": "",
      "doc": "Fog and terrain paint, in place on stored materials."
     },
     {
      "name": "_rebuild",
-     "line": 1096,
+     "line": 1098,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_sync_marker",
-     "line": 1217,
+     "line": 1219,
      "args": ""
     },
     {
      "name": "_refresh_ui",
-     "line": 1226,
+     "line": 1228,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -250,6 +250,7 @@
     "DawnBanner",
     "TalkBubble",
     "Chatter",
+    "Backdrop",
     "UiKit"
    ],
    "exports": [],
@@ -258,6 +259,7 @@
     "res://addons/hud_kit/hud_kit.gd",
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://src/backdrop.gd",
     "res://src/battle.gd",
     "res://src/chatter.gd",
     "res://src/creature_body.gd",
@@ -1416,40 +1418,40 @@
   {
    "path": "src/backdrop.gd",
    "kind": "gd",
-   "lines": 105,
-   "bytes": 3478,
+   "lines": 108,
+   "bytes": 3616,
    "functions": [
     {
      "name": "orientation_for",
-     "line": 31,
+     "line": 34,
      "args": "size: Vector2",
      "doc": "Pure: which plate orientation a viewport size wants. Square reads portrait; the reference frame is tall."
     },
     {
      "name": "path_for",
-     "line": 37,
+     "line": 40,
      "args": "scene_name: String, size: Vector2",
      "doc": "Pure: shipped texture path for a scene at a size. Unknown scenes return empty, the fallback signal."
     },
     {
      "name": "is_known",
-     "line": 44,
+     "line": 47,
      "args": "scene_name: String"
     },
     {
      "name": "install",
-     "line": 51,
+     "line": 54,
      "args": "parent: Node, scene_name: String",
      "doc": "Install a backdrop under a scene root. Returns the layer, or null for an unknown scene name, leaving the scene exactly as it was."
     },
     {
      "name": "_ready",
-     "line": 60,
+     "line": 63,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 93,
+     "line": 96,
      "args": ""
     }
    ],
@@ -1464,7 +1466,7 @@
     "res://src/backdrop.gd"
    ],
    "extends": "CanvasLayer",
-   "doc": "Painted static backdrop plates, portrait and wide. One plate per stage scene, picked by viewport aspect, swapped live when the player flips orientation. The plate is unlit 2D behind the 3D; the scene BG_COLOR stays as the fallback if a texture cannot load, so a missing asset degrades to the old flat sky, never a crash or a void. Map and roster get no plate by law: fog of war is information, and the card is the picture. Old flat sky per scene, shown if a plate cannot load. Scenes set Environment BG_CANVAS so this layer renders behind the 3D; without it the plate would cover the world, verified eyes-on in the render walk. Pure: which plate orientation a viewport size wants. Square reads portrait; the reference frame is tall."
+   "doc": "Painted static backdrop plates, portrait and wide. One plate per stage scene, picked by viewport aspect, swapped live when the player flips orientation. The plate is unlit 2D behind the 3D; the scene BG_COLOR stays as the fallback if a texture cannot load, so a missing asset degrades to the old flat sky, never a crash or a void. Roster gets no plate by law: the card is the picture. Map plate landed 2026-12-25 on Micheal's word, reversing the fog-law exception: the horizon sits behind the fogged terrain field. Old flat sky per scene, shown if a plate cannot load. Scenes set Environment BG_CANVAS so this layer renders behind the 3D; without it the plate would cover the world, verified eyes-on in the render walk. Pure: which plate orientation a viewport size wants. Square reads portrait; the reference frame is tall."
   },
   {
    "path": "src/battle.gd",
@@ -3175,8 +3177,8 @@
   {
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
-   "lines": 119,
-   "bytes": 4117,
+   "lines": 120,
+   "bytes": 4163,
    "functions": [
     {
      "name": "check",
@@ -5287,8 +5289,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 141,
-   "bytes": 4585
+   "lines": 159,
+   "bytes": 5203
   }
  ]
 }

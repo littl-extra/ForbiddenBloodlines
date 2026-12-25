@@ -40,7 +40,7 @@ jobs:
               test_empire) floor=111 ;;
               test_signatures) floor=43 ;;
               test_layout) floor=39 ;;
-              test_backdrop) floor=48 ;;
+              test_backdrop) floor=53 ;;
             esac
             XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/$t.gd > /tmp/$t.log 2>&1 || true
             cat /tmp/$t.log
