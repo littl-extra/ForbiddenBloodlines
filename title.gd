@@ -1,0 +1,182 @@
+extends Node3D
+## The front door. A new player walks in here: title, three
+## creatures waiting, New Game or Continue. Buttons come from
+## the Hero3D ui_kit addon, same toolbox as everything else.
+
+const CreatureBody = preload("res://src/creature_body.gd")
+const Creatures = preload("res://src/creatures.gd")
+const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+
+var _how_panel: PanelContainer
+var _confirm_panel: PanelContainer
+
+
+func _ready() -> void:
+	_build_stage()
+	_build_ui()
+
+
+func _build_stage() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -30, 0)
+	sun.light_energy = 1.2
+	add_child(sun)
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.10, 0.09, 0.24)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.55, 0.55, 0.75)
+	environment.ambient_light_energy = 0.8
+	env.environment = environment
+	add_child(env)
+	var camera := Camera3D.new()
+	camera.fov = 50.0
+	add_child(camera)
+	camera.position = Vector3(0, 3.4, 8.5)
+	camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	# Etched indigo floor, Jade Cocoon merge-stage mood.
+	var floor_mesh := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 5.2
+	disc.bottom_radius = 5.6
+	disc.height = 0.3
+	disc.radial_segments = 48
+	floor_mesh.mesh = disc
+	floor_mesh.position = Vector3(0, -0.15, 0)
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.16, 0.14, 0.36)
+	floor_mesh.material_override = floor_mat
+	add_child(floor_mesh)
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 3.4
+	torus.outer_radius = 3.55
+	ring.mesh = torus
+	ring.position = Vector3(0, 0.03, 0)
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = Color(0.95, 0.78, 0.35)
+	ring.material_override = ring_mat
+	add_child(ring)
+	# The Astral Spire looms behind.
+	var spire := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.15
+	cone.bottom_radius = 1.5
+	cone.height = 7.0
+	cone.radial_segments = 6
+	spire.mesh = cone
+	spire.position = Vector3(0, 3.5, -4.6)
+	var spire_mat := StandardMaterial3D.new()
+	spire_mat.albedo_color = Color(0.30, 0.26, 0.55)
+	spire.material_override = spire_mat
+	add_child(spire)
+	# Six bloodlines stand in an arc, alive and breathing.
+	var bloodlines := ["kiln", "briar", "shell", "fang", "gale", "mire"]
+	for i in range(bloodlines.size()):
+		var angle := deg_to_rad(-62.5 + 25.0 * float(i))
+		var creature := Creatures.starter(bloodlines[i], Vector2i.ZERO, "title_%s" % bloodlines[i])
+		creature["species"] = String(Creatures.SPECIES[bloodlines[i]][0]["name"])
+		var body := CreatureBody.build(creature)
+		body.position = Vector3(sin(angle) * 3.1, 0.05, cos(angle) * 1.1 - 0.4)
+		body.rotation.y = -angle * 0.6
+		body.scale = Vector3.ONE * 1.05
+		add_child(body)
+
+
+func _build_ui() -> void:
+	var kit := UiKit.new({"preset": "dark"})
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var title := kit.label("FORBIDDEN\nBLOODLINES", {"size": "title"})
+	title.position = Vector2(40, 70)
+	title.size = Vector2(640, 190)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 74)
+	title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.55))
+	layer.add_child(title)
+	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
+	subtitle.position = Vector2(40, 280)
+	subtitle.size = Vector2(640, 50)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 30)
+	layer.add_child(subtitle)
+	var gs = get_node_or_null("/root/GameState")
+	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
+	var y := 820.0
+	if has_save:
+		var cont := kit.button("Continue", {"variant": "primary"})
+		cont.position = Vector2(160, y)
+		cont.size = Vector2(400, 84)
+		cont.add_theme_font_size_override("font_size", 38)
+		cont.pressed.connect(func() -> void:
+			get_tree().change_scene_to_file("res://expedition.tscn"))
+		layer.add_child(cont)
+		y += 104.0
+	var new_game := kit.button("New Game", {"variant": "primary" if not has_save else "default"})
+	new_game.position = Vector2(160, y)
+	new_game.size = Vector2(400, 84)
+	new_game.add_theme_font_size_override("font_size", 38)
+	new_game.pressed.connect(func() -> void:
+		if has_save:
+			_confirm_panel.visible = true
+		else:
+			_start_new())
+	layer.add_child(new_game)
+	y += 104.0
+	var how := kit.button("How to Play", {})
+	how.position = Vector2(160, y)
+	how.size = Vector2(400, 72)
+	how.add_theme_font_size_override("font_size", 32)
+	how.pressed.connect(func() -> void: _how_panel.visible = true)
+	layer.add_child(how)
+	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
+	gift.position = Vector2(40, 1210)
+	gift.size = Vector2(640, 44)
+	gift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gift.add_theme_font_size_override("font_size", 27)
+	gift.add_theme_color_override("font_color", Color(0.85, 0.80, 0.95))
+	layer.add_child(gift)
+	_how_panel = _panel(kit, layer, Vector2(60, 300), Vector2(600, 640))
+	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a den, tap Fight.\n2. In battle, your turn waits for you. Tap a foe, give Head or Tail orders.\n3. Fill a wild creature's poise bar (the blocks over its head) to stun it, then throw a Net. Captured creatures join you.\n4. Claim the farmstead, sawmill and mine. They pay every day.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
+	how_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how_text.add_theme_font_size_override("font_size", 29)
+	_how_panel.add_child(how_text)
+	var how_close := kit.button("Got it", {"variant": "primary"})
+	how_close.position = Vector2(210, 980)
+	how_close.size = Vector2(300, 72)
+	how_close.add_theme_font_size_override("font_size", 32)
+	how_close.pressed.connect(func() -> void: _how_panel.visible = false)
+	layer.add_child(how_close)
+	how_close.visible = false
+	_how_panel.visibility_changed.connect(func() -> void: how_close.visible = _how_panel.visible)
+	_confirm_panel = _panel(kit, layer, Vector2(80, 520), Vector2(560, 300))
+	var confirm_text := kit.label("Start over? Your current empire will be replaced.", {})
+	confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	confirm_text.add_theme_font_size_override("font_size", 32)
+	_confirm_panel.add_child(confirm_text)
+	var yes := kit.button("Yes, new empire", {"variant": "primary"})
+	yes.position = Vector2(120, 850)
+	yes.size = Vector2(480, 76)
+	yes.add_theme_font_size_override("font_size", 34)
+	yes.pressed.connect(_start_new)
+	layer.add_child(yes)
+	yes.visible = false
+	_confirm_panel.visibility_changed.connect(func() -> void: yes.visible = _confirm_panel.visible)
+
+
+func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:
+	var panel := kit.panel({})
+	panel.position = pos
+	panel.size = size
+	panel.visible = false
+	layer.add_child(panel)
+	return panel
+
+
+func _start_new() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.new_game()
+		gs.save_game()
+	get_tree().change_scene_to_file("res://expedition.tscn")

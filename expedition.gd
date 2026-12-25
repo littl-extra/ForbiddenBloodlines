@@ -25,6 +25,7 @@ var _pending_cell := Vector2i(-1, -1)
 var _popup: Panel
 var _popup_label: Label
 var _march_button: Button
+var _objective: Label
 
 
 func _ready() -> void:
@@ -69,6 +70,16 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
+	_objective = Label.new()
+	_objective.position = Vector2(30, 72)
+	_objective.size = Vector2(660, 90)
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective.add_theme_font_size_override("font_size", 29)
+	_objective.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
+	_objective.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_objective.add_theme_constant_override("shadow_offset_x", 2)
+	_objective.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_objective)
 	_status = Label.new()
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
@@ -159,9 +170,14 @@ func _build_ui() -> void:
 	_popup.add_child(cancel)
 
 
+const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+var _kit = null
+
+
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
+	if _kit == null:
+		_kit = UiKit.new({"preset": "dark"})
+	var button: Button = _kit.button(text, {"variant": "primary"})
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
 	button.offset_left = pos.x
@@ -482,6 +498,9 @@ func _rebuild() -> void:
 		lead.get_node("Nameplate").pixel_size = 0.0026
 		_world.add_child(lead)
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition == world:
+		_objective.text = gs.objective()
 	_status.text = "Roster %d creatures marching and working.\n%s" % [world.roster.size(), _message]
 	_resource_bar.text = "Wood %d   Fiber %d   Stone %d   Nets %d   Cores %d   Catalysts %d   Day %d" % [
 		world.inventory["wood"], world.inventory["fiber"], world.inventory["stone"],

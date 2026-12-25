@@ -304,9 +304,14 @@ func _endgame() -> void:
 	_refresh()
 
 
+const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+var _kit = null
+
+
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
+	if _kit == null:
+		_kit = UiKit.new({"preset": "dark"})
+	var button: Button = _kit.button(text, {"variant": "primary"})
 	button.position = pos
 	button.size = Vector2(150, 72)
 	button.add_theme_font_size_override("font_size", 30)
@@ -810,6 +815,10 @@ func _refresh() -> void:
 				_world.add_child(_target_ring)
 			_target_ring.visible = true
 			_target_ring.position = hex_to_world(sel["pos"], battle.level_at(sel["pos"])) + Vector3(0, 0.12, 0)
+	if not auto_mode and _selected_target == "":
+		var actor_id := battle.next_actor()
+		if actor_id != "" and battle.unit(actor_id)["team"] == "player" and _think_label:
+			_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Net to capture." % battle.unit(actor_id)["name"]
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
 		battle.nets, battle.turn_count,

@@ -38,6 +38,36 @@ func new_game(seed_value: int = 20261224) -> void:
 	expedition.inventory = inventory
 
 
+## The guided path for a new player: one objective at a time,
+## read off real state, never a script that can desync.
+func objective() -> String:
+	if expedition == null:
+		return ""
+	var roster_size: int = expedition.roster.size()
+	var claimed := 0
+	var strongholds := 0
+	for node in expedition.nodes:
+		if node["kind"] in ["farmstead", "sawmill", "mine"] and bool(node["claimed"]):
+			claimed += 1
+		if node["kind"] == "stronghold" and bool(node["claimed"]):
+			strongholds += 1
+	if roster_size <= 3 and expedition.day == 1:
+		return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
+	if roster_size <= 3:
+		return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
+	if claimed == 0:
+		return "Objective: claim the Old Farmstead. It pays fiber and seed every day."
+	if claimed < 3:
+		return "Objective: claim the Sawmill and Crag Mine. Production feeds fusion."
+	if strongholds == 0:
+		return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
+	if strongholds == 1:
+		return "Objective: one stronghold left. Take it and the Spire opens."
+	if expedition.ascension_wins == 0:
+		return "Objective: the Astral Spire. Overthrow the Warlord."
+	return "Objective: Ascension %d. The Spire adapts. Fuse stranger." % (expedition.ascension_wins + 1)
+
+
 func roster() -> Array:
 	return expedition.roster
 
