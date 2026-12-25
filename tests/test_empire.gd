@@ -536,6 +536,19 @@ func _init() -> void:
 			* SettingsLive.pinch_factor_for(1.0 / 1.2, 2.0)
 			- 1.0) < 0.001
 		and SettingsLive.pinch_factor_for(0.0, 2.0) == 1.0)
+	# Wheel zoom pays sensitivity on map and fight like
+	# farm: authored 0.9/1.1 step exact at sensitivity 1,
+	# bigger step at 2, symmetric up then down.
+	check("wheel sensitivity authored step, symmetric",
+		absf(2.0 / SettingsLive.wheel_factor_for(true, 1.0)
+			- 1.8) < 0.001
+		and absf(2.0 / SettingsLive.wheel_factor_for(false, 1.0)
+			- 2.2) < 0.001
+		and 2.0 / SettingsLive.wheel_factor_for(true, 2.0) < 1.8
+		and 2.0 / SettingsLive.wheel_factor_for(false, 2.0) > 2.2
+		and absf(SettingsLive.wheel_factor_for(true, 2.0)
+			* SettingsLive.wheel_factor_for(false, 2.0)
+			- pow(1.0 / 0.99, 2.0)) < 0.001)
 	check("reduce motion caps full air only",
 		SettingsLive.air_mode_for("full", true) == "reduced"
 		and SettingsLive.air_mode_for("full", false) == "full"
@@ -551,6 +564,17 @@ func _init() -> void:
 		and SettingsLive.zoom_for(1.55, 4.5) < 1.55
 		and absf(SettingsLive.zoom_for(1.55, NAN) - 1.55)
 			< 0.001)
+	# No dead travel: every step of the 6..30 slider moves
+	# the camera, including past the old 18 saturation.
+	check("camera distance slider has no dead travel",
+		SettingsLive.zoom_for(1.55, 30.0)
+			> SettingsLive.zoom_for(1.55, 24.0)
+		and SettingsLive.zoom_for(1.55, 24.0)
+			> SettingsLive.zoom_for(1.55, 18.0)
+		and SettingsLive.zoom_for(1.55, 6.0)
+			< SettingsLive.zoom_for(1.55, 9.0)
+		and SettingsLive.zoom_for(1.55, 1000.0)
+			== SettingsLive.zoom_for(1.55, 30.0))
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

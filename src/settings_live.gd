@@ -30,7 +30,11 @@ static func sensitivity() -> float:
 static func camera_factor_for(distance: float) -> float:
 	if not is_finite(distance):
 		return 1.0
-	return clampf(distance / 9.0, 0.5, 2.0)
+	# Clamp to the slider's own endpoints (6..30, default
+	# 9 identity): the old 2.0 ceiling saturated at 18, so
+	# the top half of the Camera distance row was dead
+	# travel that moved nothing on any camera.
+	return clampf(distance / 9.0, 6.0 / 9.0, 30.0 / 9.0)
 
 
 static func camera_factor() -> float:

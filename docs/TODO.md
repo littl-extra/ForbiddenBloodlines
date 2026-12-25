@@ -210,6 +210,17 @@ does not ship. Introduce the consumers.
   all four hosts both orientations, every row plus
   Close visible. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- Camera distance dead travel 2026-12-25 (watchdog):
+  the slider runs 6..30 but the zoom factor clamped
+  at 2.0, saturating at 18, so the top half of the
+  row moved no camera on farm, map, or fight. Factor
+  now clamps to the slider's own endpoints, default
+  9 still identity, junk still clamps. Pin in
+  test_empire. All 21 suites green, zero script
+  errors; eyes Settings title portrait and battle
+  landscape, every row plus Close visible (renders
+  all four hosts both orientations). LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 
