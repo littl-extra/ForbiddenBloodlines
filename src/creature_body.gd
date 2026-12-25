@@ -197,7 +197,7 @@ static func build(creature: Dictionary) -> Node3D:
 	label.text = String(creature.get("name", ""))
 	label.position = Vector3(0, 1.62, 0)
 	label.font_size = 48
-	label.pixel_size = 0.0030
+	label.pixel_size = 0.0042
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color.WHITE
 	label.outline_size = 12

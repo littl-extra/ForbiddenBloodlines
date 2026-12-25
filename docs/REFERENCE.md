@@ -16,18 +16,22 @@ teaches the presentation, in our own build:
 
 ## Final Fantasy Tactics
 
-- Isometric diamond grid, tiered terrain, height readable at a
-  glance: grass low, stone high, water cutting the field.
-- Blue move-range tiles, numbered HP bars over units, CT
-  timeline, selected-unit card with HP and CT.
-- Our battle: isometric camera, tier-colored tiles, trees at
-  the field edge, nameplates with HP and CT. Move-range tiles
-  and a CT timeline strip are the next battle pass.
+- Square diamond tiles, chunky cliff height, terrain filling
+  the whole frame, units about one tile tall.
+- Glowing blue/orange move tiles, HP bars over units, CT
+  timeline portraits down the left, selected-unit card with
+  HP, CT, and a Height readout.
+- Our battle: hex grid from HoMM (below), FFT presentation:
+  plateau tiers with earth cliff sides and grass caps, camera
+  close enough that terrain fills the frame, CT timeline,
+  unit card with height.
 
 ## Heroes of Might and Magic
 
 - Painterly adventure map: forests, mountains, rivers, dirt
   roads, every structure distinct and readable from far out.
+- Battle grid is hexes; creatures span one to two hexes,
+  walls and structures share the field.
 - Resource bar along the bottom, hero panel, date readout.
 - Our expedition: road, river, forest clumps, mountains,
   distinct node structures, resource line in the status. A

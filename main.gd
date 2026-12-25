@@ -16,6 +16,7 @@ var _pause_button: Button
 var _title: Label
 var _log_label: Label
 var _timeline: Label
+var _card: Label
 var _range_overlay: Node3D
 var _pending_node_id := ""
 var _resolved := false
@@ -44,8 +45,8 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(7.6, 9.2, 7.6)
-	camera.fov = 55.0
+	camera.position = Vector3(6.1, 7.3, 6.1)
+	camera.fov = 50.0
 	add_child(camera)
 	camera.look_at(Vector3(0, 0, -0.3), Vector3.UP)
 	_world = Node3D.new()
@@ -73,9 +74,24 @@ func _build_ui() -> void:
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_timeline)
+	var card_panel := Panel.new()
+	card_panel.position = Vector2(356, 716)
+	card_panel.size = Vector2(334, 150)
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
+	card_style.border_color = Color(0.72, 0.58, 0.28)
+	card_style.set_border_width_all(3)
+	card_panel.add_theme_stylebox_override("panel", card_style)
+	layer.add_child(card_panel)
+	_card = Label.new()
+	_card.position = Vector2(376, 730)
+	_card.size = Vector2(300, 126)
+	_card.add_theme_font_size_override("font_size", 27)
+	_card.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	layer.add_child(_card)
 	_log_label = Label.new()
-	_log_label.position = Vector2(30, 880)
-	_log_label.size = Vector2(660, 230)
+	_log_label.position = Vector2(30, 900)
+	_log_label.size = Vector2(660, 220)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
 	_log_label.add_theme_color_override("font_color", Color.WHITE)
@@ -128,15 +144,18 @@ func _restart() -> void:
 	battle = Battle.new()
 	battle.set_seed(seed_value)
 	battle.nets = 3
-	# A real ridge down the middle: height you can see and use.
+	# FFT plateau: broad tiers, chunky cliffs, height you can use.
 	var levels := {}
-	for row in range(1, 11):
-		levels[Vector2i(4, row)] = 1 + (1 if row % 3 != 0 else 2)
-		levels[Vector2i(3, row)] = 1 if row % 2 == 0 else 0
-		levels[Vector2i(5, row)] = 1 if row % 2 == 1 else 0
-	levels[Vector2i(4, 5)] = 3
+	for row in range(2, 10):
+		levels[Vector2i(3, row)] = 1
+		levels[Vector2i(4, row)] = 2
+		levels[Vector2i(5, row)] = 1
+	for row in range(4, 8):
+		levels[Vector2i(4, row)] = 3
 	levels[Vector2i(2, 9)] = 1
 	levels[Vector2i(6, 2)] = 1
+	levels[Vector2i(1, 10)] = 1
+	levels[Vector2i(7, 10)] = 1
 	battle.setup(Creatures.demo_squad(seed_value), 9, 12, levels)
 	paused = false
 	if _pause_button:
@@ -202,20 +221,20 @@ func _tile_color(level: int, fire: bool) -> Color:
 	# FFT tiers: grass low, stone high, height reads at a glance.
 	match level:
 		0:
-			return Color(0.34, 0.54, 0.28)
+			return Color(0.36, 0.56, 0.29)
 		1:
-			return Color(0.42, 0.58, 0.30)
+			return Color(0.42, 0.60, 0.31)
 		2:
-			return Color(0.55, 0.52, 0.45)
+			return Color(0.48, 0.60, 0.34)
 		_:
-			return Color(0.65, 0.62, 0.55)
+			return Color(0.62, 0.60, 0.52)
 
 
 ## Odd-r hex to world: odd rows shift half a hex east.
 static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 	return Vector3(
 		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.95 - 4.0,
-		0.5 * float(level),
+		0.34 * float(level),
 		float(pos.y) * 0.82 - 4.5)
 
 
@@ -237,16 +256,29 @@ func _rebuild_world() -> void:
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)
 			var level := battle.level_at(pos)
+			var top := hex_to_world(pos, level)
+			var cliff := MeshInstance3D.new()
+			var cliff_mesh := CylinderMesh.new()
+			cliff_mesh.top_radius = 0.56
+			cliff_mesh.bottom_radius = 0.58
+			cliff_mesh.height = 0.30 + 0.34 * float(level)
+			cliff_mesh.radial_segments = 6
+			cliff.mesh = cliff_mesh
+			cliff.rotation.y = PI / 6.0
+			cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
+			var cliff_mat := StandardMaterial3D.new()
+			cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
+			cliff.material_override = cliff_mat
+			_world.add_child(cliff)
 			var tile := MeshInstance3D.new()
 			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.53
-			mesh.bottom_radius = 0.53
-			mesh.height = 0.35 + 0.5 * float(level)
+			mesh.top_radius = 0.56
+			mesh.bottom_radius = 0.56
+			mesh.height = 0.09
 			mesh.radial_segments = 6
 			tile.mesh = mesh
 			tile.rotation.y = PI / 6.0
-			var top := hex_to_world(pos, level)
-			tile.position = Vector3(top.x, top.y - mesh.height / 2.0 + 0.02, top.z)
+			tile.position = Vector3(top.x, top.y - 0.02, top.z)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos))
 			tile.material_override = mat
@@ -278,7 +310,7 @@ func _rebuild_world() -> void:
 		_world.add_child(canopy)
 	for u in battle.units:
 		var body := CreatureBody.build(u)
-		body.scale = Vector3.ONE * 0.72
+		body.scale = Vector3.ONE * 0.85
 		_world.add_child(body)
 		_bodies[u["id"]] = body
 	_refresh()
@@ -293,6 +325,13 @@ func _refresh() -> void:
 	for u in order:
 		names.append("%s %d" % [u["name"], int(u["ct"])])
 	_timeline.text = "CT  " + "  >  ".join(names)
+	if not order.is_empty():
+		var actor_card: Dictionary = order[0]
+		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
+			actor_card["name"], String(actor_card["dominant"]).capitalize(),
+			("/" + String(actor_card["second"]).capitalize()) if String(actor_card.get("second", "")) != "" else "",
+			battle.level_at(actor_card["pos"]),
+			actor_card["hp"], actor_card["max_hp"], int(actor_card["ct"])]
 	if _range_overlay != null:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
@@ -302,15 +341,15 @@ func _refresh() -> void:
 		for pos in battle.reachable(actor):
 			var tile := MeshInstance3D.new()
 			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.48
-			mesh.bottom_radius = 0.48
+			mesh.top_radius = 0.50
+			mesh.bottom_radius = 0.50
 			mesh.height = 0.07
 			mesh.radial_segments = 6
 			tile.mesh = mesh
 			tile.rotation.y = PI / 6.0
 			tile.position = hex_to_world(pos, battle.level_at(pos)) + Vector3(0, 0.05, 0)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(0.25, 0.55, 1.0, 0.55)
+			mat.albedo_color = Color(0.30, 0.65, 1.0, 0.38)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
