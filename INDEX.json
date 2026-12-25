@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 144,
+ "file_count": 146,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6763,
-   "bytes": 206727
+   "lines": 6917,
+   "bytes": 212676
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1268,
-   "bytes": 44603,
+   "lines": 1271,
+   "bytes": 44846,
    "functions": [
     {
      "name": "_ready",
@@ -49,179 +49,179 @@
     },
     {
      "name": "_fire_dawn",
-     "line": 376,
+     "line": 370,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 385,
+     "line": 379,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 394,
+     "line": 388,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_end_day_pressed",
-     "line": 426,
+     "line": 420,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 446,
+     "line": 440,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 454,
+     "line": 448,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 467,
+     "line": 461,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 527,
+     "line": 521,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 534,
+     "line": 528,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 555,
+     "line": 549,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 572,
+     "line": 566,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 612,
+     "line": 606,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 623,
+     "line": 617,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 655,
+     "line": 649,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 676,
+     "line": 670,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 688,
+     "line": 682,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 743,
+     "line": 738,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 750,
+     "line": 745,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 758,
+     "line": 753,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 781,
+     "line": 776,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 804,
+     "line": 799,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 808,
+     "line": 803,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 815,
+     "line": 810,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 843,
+     "line": 838,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 879,
+     "line": 874,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 891,
+     "line": 886,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 906,
+     "line": 901,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 935,
+     "line": 930,
      "args": "pos: Vector2i"
     },
     {
      "name": "_build_static",
-     "line": 956,
+     "line": 951,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1079,
+     "line": 1074,
      "args": "",
      "doc": "Fog paint over instance colors. Explored hexes show true terrain and no cap; the rest dim under mist."
     },
     {
      "name": "_rebuild",
-     "line": 1105,
+     "line": 1100,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_sync_marker",
-     "line": 1226,
+     "line": 1229,
      "args": ""
     },
     {
      "name": "_refresh_ui",
-     "line": 1235,
+     "line": 1238,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -279,107 +279,118 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 633,
-   "bytes": 23573,
+   "lines": 768,
+   "bytes": 28462,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 56,
+     "line": 63,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 106,
+     "line": 113,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 114,
+     "line": 121,
      "args": "what: int",
      "doc": "Android Back goes up a screen: to the map."
     },
     {
      "name": "_build_stage",
-     "line": 119,
+     "line": 126,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 138,
+     "line": 145,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 201,
+     "line": 221,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 219,
+     "line": 239,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 228,
+     "line": 248,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 245,
+     "line": 265,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 271,
+     "line": 296,
      "args": ""
     },
     {
      "name": "_inventory",
-     "line": 291,
+     "line": 316,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
      "name": "_preview",
-     "line": 298,
+     "line": 323,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 310,
+     "line": 335,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 354,
+     "line": 379,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 447,
+     "line": 476,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 502,
+     "line": 545,
+     "args": "delta: float"
+    },
+    {
+     "name": "_start_feed_beat",
+     "line": 657,
+     "args": "slots: Array",
+     "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
+    },
+    {
+     "name": "_process_feed",
+     "line": 690,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 590,
+     "line": 725,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 598,
+     "line": 733,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 613,
+     "line": 748,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -396,6 +407,7 @@
     "Bloodlines",
     "UiKit",
     "Ambience",
+    "UiMotion",
     "REVEAL_TIME",
     "RING_POS",
     "CHILD_POS",
@@ -414,7 +426,8 @@
     "res://src/creatures.gd",
     "res://src/fusion.gd",
     "res://src/palette.gd",
-    "res://src/screen_scale.gd"
+    "res://src/screen_scale.gd",
+    "res://src/ui_motion.gd"
    ],
    "extends": "Node3D",
    "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes. The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage until the next order."
@@ -431,131 +444,131 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1221,
-   "bytes": 46899,
+   "lines": 1235,
+   "bytes": 47293,
    "functions": [
     {
      "name": "_ready",
-     "line": 99,
+     "line": 103,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 110,
+     "line": 114,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the map."
     },
     {
      "name": "hen_pose",
-     "line": 127,
+     "line": 131,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 162,
+     "line": 166,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_animate_prop",
-     "line": 374,
+     "line": 377,
      "args": "entry: Dictionary, pose: Dictionary",
      "doc": "Chore props ride the pose channels: the hoe swings with the bite, spray arcs while pouring, the spoon circles, the crate sways, feed dots scatter. Props hide when the effective job is idle or rest: no tool in hand, no work claimed."
     },
     {
      "name": "_build_avatar",
-     "line": 404,
+     "line": 407,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 426,
+     "line": 429,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 458,
+     "line": 461,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 623,
+     "line": 620,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 632,
+     "line": 629,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 637,
+     "line": 634,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 645,
+     "line": 642,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 659,
+     "line": 656,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 667,
+     "line": 664,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 679,
+     "line": 676,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 691,
+     "line": 688,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 744,
+     "line": 741,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 752,
+     "line": 749,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 778,
+     "line": 792,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 807,
+     "line": 821,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1106,
+     "line": 1120,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1171,
+     "line": 1185,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1201,
+     "line": 1215,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -980,70 +993,82 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 443,
-   "bytes": 16483,
+   "lines": 535,
+   "bytes": 19484,
    "functions": [
     {
      "name": "_ready",
-     "line": 57,
+     "line": 100,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 64,
+     "line": 107,
      "args": "what: int",
      "doc": "Android Back goes up a screen: to the map."
     },
     {
      "name": "_process",
-     "line": 69,
+     "line": 112,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 79,
+     "line": 138,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 86,
+     "line": 145,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 136,
+     "line": 198,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_fs",
-     "line": 159,
+     "line": 221,
      "args": "base: int",
      "doc": "Font size at card scale: the landscape card is smaller, so its words step down instead of clipping their zones."
     },
     {
      "name": "_build_ui",
-     "line": 205,
+     "line": 267,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 281,
+     "line": 334,
      "args": "",
      "doc": "The body slides into the card window in both orientations."
     },
     {
+     "name": "_apply_frame",
+     "line": 351,
+     "args": "pose: Dictionary",
+     "doc": "Apply one framing pose to body root and plinth together."
+    },
+    {
+     "name": "_start_card_motion",
+     "line": 370,
+     "args": "dir: int",
+     "doc": "Card flip and slide on prev/next. Input never waits: arrows stay live mid slide and a new tap restarts the beat on the card it lands on. Rest state restores exact."
+    },
+    {
      "name": "_toggle_assignment",
-     "line": 295,
+     "line": 379,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 309,
+     "line": 393,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 436,
+     "line": 528,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1057,6 +1082,7 @@
     "GameState",
     "CreatureBody",
     "UiKit",
+    "UiMotion",
     "FRAME_PATH",
     "SOCKET_X",
     "SOCKET_Y",
@@ -1073,10 +1099,11 @@
     "res://src/creature_body.gd",
     "res://src/game_state.gd",
     "res://src/palette.gd",
-    "res://src/screen_scale.gd"
+    "res://src/screen_scale.gd",
+    "res://src/ui_motion.gd"
    ],
    "extends": "Node3D",
-   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Painted card frame zones, fractions of the frame image measured on the master: banner parchment y .06 to .15, portrait window x .12 to .88 and y .17 to .62, four part sockets centered y .672, stat panel y .73 to .96. Every card child anchors by these fractions, so portrait and landscape cards share one layout at two sizes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Painted card frame zones, fractions of the frame image measured on the master: banner parchment y .06 to .15, portrait window x .12 to .88 and y .17 to .62, four part sockets centered y .672, stat panel y .73 to .96. Every card child anchors by these fractions, so portrait and landscape cards share one layout at two sizes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18). Card window framing, pure and pinned. Window fractions x .12 to .88, y .17 to .62 of the painted frame. Body plan earns its shrink: wing span widest, slither long, pounce and mark tail long, burrow broad. Plinth always inside the window with margin, both orientations, at any turntable angle. Camera offsets center the window, not the screen: landscape card owns the right side."
   },
   {
    "path": "roster.tscn",
@@ -1259,8 +1286,8 @@
   {
    "path": "docs/DECISIONS.md",
    "kind": "md",
-   "lines": 126,
-   "bytes": 5955,
+   "lines": 138,
+   "bytes": 6432,
    "headings": [
     "Forbidden Bloodlines: locked calls",
     "Portrait, hexes, and scale (2026-12-24, Micheal)",
@@ -1271,7 +1298,8 @@
     "Portrait and landscape both (2026-12-25)",
     "Not meant to win them all; gambits earned (2026-12-25, Micheal)",
     "Progression before continuing (2026-12-25, Micheal)",
-    "Homogenous UI (2026-12-25, Micheal)"
+    "Homogenous UI (2026-12-25, Micheal)",
+    "Proper stat identity (2026-12-25, Micheal)"
    ],
    "doc": "Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion Schema v2, 2026-12-24, from Micheal's phone folder)."
   },
@@ -2149,22 +2177,24 @@
   {
    "path": "src/button_style.gd",
    "kind": "gd",
-   "lines": 46,
-   "bytes": 1893,
+   "lines": 48,
+   "bytes": 1975,
    "functions": [
     {
      "name": "apply",
-     "line": 10,
+     "line": 11,
      "args": "button: Button"
     }
    ],
    "signals": [],
    "consts": [
-    "Palette"
+    "Palette",
+    "UiMotion"
    ],
    "exports": [],
    "refs": [
-    "res://src/palette.gd"
+    "res://src/palette.gd",
+    "res://src/ui_motion.gd"
    ],
    "extends": "RefCounted",
    "doc": "Buttons match the artwork (Micheal, 2026-12-25): indigo stone, gold border, cream text, pressed gold, disabled dim stone. One scheme every scene, same indigo/gold as plates, logo, and card frame."
@@ -2592,23 +2622,28 @@
   {
    "path": "src/creatures.gd",
    "kind": "gd",
-   "lines": 125,
-   "bytes": 4950,
+   "lines": 158,
+   "bytes": 6521,
    "functions": [
     {
+     "name": "species_base",
+     "line": 68,
+     "args": "bloodline: String, species_index: int = 0"
+    },
+    {
      "name": "wild",
-     "line": 52,
+     "line": 81,
      "args": "bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, id: String = \"\""
     },
     {
      "name": "starter",
-     "line": 88,
+     "line": 120,
      "args": "bloodline: String, pos: Vector2i, id: String = \"\"",
      "doc": "A starter is a real creature of its bloodline's first species, named like a wild one, body plan included. Stats stay at the even base: the species lean is a wild-spawn roll, and the opening squad is the fair baseline."
     },
     {
      "name": "demo_squad",
-     "line": 110,
+     "line": 143,
      "args": "seed_value: int = 20261224",
      "doc": "Slice 1 demo: Kiln, Shell and Gale against their own wheel, one wild flagged Keep so the Net comes out."
     }
@@ -2617,14 +2652,15 @@
    "consts": [
     "Bloodlines",
     "WILD_NAMES",
-    "SPECIES"
+    "SPECIES",
+    "BLOODLINE_BASE"
    ],
    "exports": [],
    "refs": [
     "res://src/bloodlines.gd"
    ],
    "extends": "RefCounted",
-   "doc": "Creature factory. A wild creature is tier 1: one bloodline, that bloodline's four parts, no second, no signature, one job at rank 1. Stats roll \u00b115% on wild spawns. About 1 in 20 shows a rare trait. Speed rolls too, and never scales with tier, so a fast wild is worth hunting. Three species per bloodline: a stat lean and a body plan. Hunting a fast Squall Jay species is a real decision because Speed never scales with tier."
+   "doc": "Creature factory. A wild creature is tier 1: one bloodline, that bloodline's four parts, no second, no signature, one job at rank 1. Stats roll \u00b115% on wild spawns. About 1 in 20 shows a rare trait. Speed rolls too, and never scales with tier, so a fast wild is worth hunting. Three species per bloodline: a stat lean and a body plan. Hunting a fast Squall Jay species is a real decision because Speed never scales with tier. Proper stat identity (Micheal, 2026-12-25): every bloodline has a base shape, every species leans one stat on top of it. Starters sit at their species base. Wilds roll +-15% around their own species base, never around one flat block. Fusion inherits the dominant parent's identity (fusion.gd), so identity compounds."
   },
   {
    "path": "src/dawn_banner.gd",
@@ -3650,6 +3686,72 @@
    "doc": "Species skin table: coat pattern, coat color shift and the signature feature each of the 18 species wears, per docs/ART.md. Keyed by species name so creatures.gd (main front data) is never edited for art. creature_body.gd owns the geometry builders named by \"feature\" and \"ear\"; this file is data only.  coat: pattern kind worn over the dominant body material (freckle, dapple, stripe, gradient, plain). coat_color: the coat and feature tint. coat_blend: how far the torso tint shifts toward coat_color (Ash Fox and Cloud Bat wear their coat as the body color; everyone else takes a light shift so bloodline still reads). feature: signature feature builder id in creature_body.gd. ear: ear shape id, worn where the feature is not the ears."
   },
   {
+   "path": "src/ui_motion.gd",
+   "kind": "gd",
+   "lines": 126,
+   "bytes": 4594,
+   "functions": [
+    {
+     "name": "press_pose",
+     "line": 18,
+     "args": "t: float",
+     "doc": "Button press settle: sink and dip, small overshoot, rest. t is seconds since release (or press); scale never strays past a whisper, the button reads pressed, not bouncing."
+    },
+    {
+     "name": "stamp_pose",
+     "line": 29,
+     "args": "t: float",
+     "doc": "Panel stamp: arrives oversized, lands a hair under, rests. Alpha only fades in, never out, so words stay readable."
+    },
+    {
+     "name": "card_pose",
+     "line": 46,
+     "args": "t: float, dir: int",
+     "doc": "Card prev/next: slide in from the travel side while the face flips open. dir +1 next, -1 prev, 0 is a plain settle. scale_x bottoms at 0.72, never edge-on, so the painted frame and words never vanish mid gesture."
+    },
+    {
+     "name": "feed_pose",
+     "line": 58,
+     "args": "t: float",
+     "doc": "Bond feed beat: a pleased hop, hearts rise and fade. Pure; the lab dresses it with heart shapes over parents."
+    },
+    {
+     "name": "merge_accent",
+     "line": 72,
+     "args": "forbidden: bool, apex: bool",
+     "doc": "Merge ceremony accent: how hard the ring and crown answer at reveal, by what the child is. Forbidden golds hardest, apex double flares, plain signature still speaks. Pure."
+    },
+    {
+     "name": "attach_press",
+     "line": 86,
+     "args": "button: Button",
+     "doc": "Attach the press settle to a button. Pivot centers on the live size at press time, so anchored buttons of any size settle in place. Idempotent via meta flag."
+    },
+    {
+     "name": "_settle",
+     "line": 96,
+     "args": "button: Button, down: bool"
+    },
+    {
+     "name": "stamp",
+     "line": 111,
+     "args": "control: Control",
+     "doc": "Stamp a control in: oversized to rest, alpha in, tiny tilt straightens. Non-blocking, mouse filter untouched."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "PRESS_TIME",
+    "STAMP_TIME",
+    "CARD_TIME",
+    "FEED_TIME"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Homogenous UI motion, one easing language every scene. Pure pose math pinned by the animation suite, plus small Control helpers. Nothing here blocks input: buttons stay pressable mid settle, cards accept taps mid slide, panels stamp without stealing focus. Catalog note: unlock_reveal and draft_reveal are as-data pattern donors, no copy. Button press settle: sink and dip, small overshoot, rest. t is seconds since release (or press); scale never strays past a whisper, the button reads pressed, not bouncing."
+  },
+  {
    "path": "src/ui_sound.gd",
    "kind": "gd",
    "lines": 203,
@@ -3736,32 +3838,32 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 792,
-   "bytes": 31813,
+   "lines": 896,
+   "bytes": 36652,
    "functions": [
     {
      "name": "check",
-     "line": 18,
+     "line": 21,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 27,
+     "line": 30,
      "args": ""
     },
     {
      "name": "_peak",
-     "line": 31,
+     "line": 34,
      "args": "bloodline: String, key: String"
     },
     {
      "name": "_find",
-     "line": 39,
+     "line": 42,
      "args": "node: Node, node_name: String"
     },
     {
      "name": "_run",
-     "line": 49,
+     "line": 52,
      "args": ""
     }
    ],
@@ -3771,15 +3873,21 @@
     "Body",
     "Creatures",
     "Bloodlines",
-    "MainScene"
+    "MainScene",
+    "UiMotion",
+    "ButtonStyle",
+    "RosterScene"
    ],
    "exports": [],
    "refs": [
     "res://main.gd",
+    "res://roster.gd",
     "res://src/bloodlines.gd",
+    "res://src/button_style.gd",
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
-    "res://src/creatures.gd"
+    "res://src/creatures.gd",
+    "res://src/ui_motion.gd"
    ],
    "extends": "SceneTree",
    "doc": "Animation depth first slice: rig identity, per-bloodline idle signatures, per-limb gait joints. Pure pose pins plus built-body integration: joints exist where the limbs part earns them, junk identity reads generic, tier scale survives idle, blink differs by bloodline."
@@ -3820,8 +3928,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1721,
-   "bytes": 81558,
+   "lines": 1723,
+   "bytes": 81729,
    "functions": [
     {
      "name": "check",
@@ -4027,7 +4135,7 @@
    "path": "tests/test_fusion.gd",
    "kind": "gd",
    "lines": 307,
-   "bytes": 14127,
+   "bytes": 14145,
    "functions": [
     {
      "name": "check",
@@ -6534,6 +6642,47 @@
    ],
    "extends": "SceneTree",
    "doc": "Farm life render walk: worker chores with props, hens, crop stages, pond ripples, mill wheel, oven smoke and ember, day-phase light. Frame strips in the real homestead scene, both orientations, plus dawn and dusk singles. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/anim7_render.gd -- portrait Suffix picks orientation; size follows the word."
+  },
+  {
+   "path": "tools/anim8_render.gd",
+   "kind": "gd",
+   "lines": 136,
+   "bytes": 4071,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 18,
+     "args": "label: String"
+    },
+    {
+     "name": "_wait",
+     "line": 27,
+     "args": "frames: int"
+    },
+    {
+     "name": "_run",
+     "line": 32,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://fusion_lab.tscn",
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Slice 8 render walk: lab bond feed hearts, merge ceremony gather merge reveal stamp, forbidden gold stamp, roster card flip slide, button press settle. Real scenes, both orientations, frame strips. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/anim8_render.gd -- portrait"
   },
   {
    "path": "tools/anim_render.gd",

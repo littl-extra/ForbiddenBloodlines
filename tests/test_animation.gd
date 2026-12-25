@@ -10,6 +10,9 @@ const Body = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const MainScene = preload("res://main.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
+const RosterScene = preload("res://roster.gd")
 
 var passes := 0
 var fails := 0
@@ -636,12 +639,12 @@ func _run() -> void:
 		and float(failed["alpha"]) < 0.6)
 	check("net pose junk time is flight start",
 		MainScene.net_pose(-3.0, true)["phase"] == "flight")
-	var stamp0 := MainScene.reveal_card_pose(0.0)
+	var ui_stamp0 := MainScene.reveal_card_pose(0.0)
 	var stamp1 := MainScene.reveal_card_pose(0.16)
 	var stamp2 := MainScene.reveal_card_pose(0.60)
 	var stamp3 := MainScene.reveal_card_pose(1.75)
 	check("reveal card stamps oversize to settle",
-		float(stamp0["scale"]) > 1.4
+		float(ui_stamp0["scale"]) > 1.4
 		and float(stamp1["scale"]) < 1.0
 		and absf(float(stamp2["scale"]) - 1.0) < 0.01
 		and float(stamp2["alpha"]) == 1.0)
@@ -788,5 +791,106 @@ func _run() -> void:
 		not main_source.contains("\"NET FAILED\""))
 	check("no signature word floater",
 		not main_source.contains("_floater(body.position + Vector3(0, 0.85, 0), sig_name"))
+	# Slice 8 UI motion: press settle, panel stamp, card
+	# flip slide, bond feed, merge accent. Pure poses land
+	# back at exact rest and never block input.
+	var ui_press_mid := UiMotion.press_pose(UiMotion.PRESS_TIME * 0.5)
+	check("press dips and sinks mid settle",
+		float(ui_press_mid["scale"]) < 0.98
+		and float(ui_press_mid["sink"]) > 1.0)
+	check("press rests exact at both ends",
+		float(UiMotion.press_pose(-1.0)["scale"]) == 1.0
+		and float(UiMotion.press_pose(9.0)["scale"]) == 1.0
+		and float(UiMotion.press_pose(9.0)["sink"]) == 0.0)
+	var panel_stamp0 := UiMotion.stamp_pose(0.0)
+	var panel_stamp_end := UiMotion.stamp_pose(9.0)
+	check("stamp arrives oversized and tilted",
+		float(panel_stamp0["scale"]) > 1.1
+		and float(panel_stamp0["alpha"]) == 0.0
+		and float(panel_stamp0["tilt"]) < 0.0)
+	check("stamp rests exact and opaque",
+		float(panel_stamp_end["scale"]) == 1.0
+		and float(panel_stamp_end["alpha"]) == 1.0
+		and float(panel_stamp_end["tilt"]) == 0.0)
+	var ui_card_next := UiMotion.card_pose(0.0, 1)
+	var ui_card_prev := UiMotion.card_pose(0.0, -1)
+	var ui_card_mid := UiMotion.card_pose(UiMotion.CARD_TIME * 0.5, 1)
+	check("card slides from travel side both ways",
+		float(ui_card_next["slide"]) > 40.0
+		and float(ui_card_prev["slide"]) < -40.0)
+	check("card flip never edge-on or invisible",
+		float(ui_card_mid["scale_x"]) >= 0.7
+		and float(ui_card_mid["alpha"]) > 0.3)
+	check("card rests exact after slide",
+		float(UiMotion.card_pose(9.0, 1)["slide"]) == 0.0
+		and float(UiMotion.card_pose(9.0, -1)["scale_x"]) == 1.0)
+	var ui_feed_mid := UiMotion.feed_pose(UiMotion.FEED_TIME * 0.5)
+	check("feed hop and hearts peak mid beat",
+		float(ui_feed_mid["hop"]) > 0.15
+		and float(ui_feed_mid["heart_alpha"]) > 0.9
+		and float(ui_feed_mid["heart_y"]) > 0.3)
+	check("feed rests clean outside beat",
+		float(UiMotion.feed_pose(-1.0)["heart_alpha"]) == 0.0
+		and float(UiMotion.feed_pose(9.0)["hop"]) == 0.0)
+	var forb_accent := UiMotion.merge_accent(true, false)
+	var apex_accent := UiMotion.merge_accent(false, true)
+	var plain_accent := UiMotion.merge_accent(false, false)
+	check("forbidden merge golds hardest",
+		float(forb_accent["gold"]) == 1.0
+		and float(forb_accent["flare"])
+		> float(apex_accent["flare"])
+		and float(apex_accent["flare"])
+		> float(plain_accent["flare"]))
+	check("merge accent rings and motes bounded",
+		int(forb_accent["rings"]) == 2
+		and int(plain_accent["rings"]) == 1
+		and int(forb_accent["motes"]) <= 24)
+	# Built button wears press settle, idempotent attach.
+	var probe_btn := Button.new()
+	probe_btn.text = "Probe"
+	root.add_child(probe_btn)
+	ButtonStyle.apply(probe_btn)
+	ButtonStyle.apply(probe_btn)
+	check("button style attaches press settle once",
+		probe_btn.has_meta("ui_motion_press"))
+	root.remove_child(probe_btn)
+	probe_btn.free()
+	# Lab and roster wiring present, preview stays instant:
+	# merge beat hooks reveal only, card motion on arrows.
+	var lab_source := FileAccess.get_file_as_string(
+		"res://fusion_lab.gd")
+	check("lab merge stamp and feed hearts wired",
+		lab_source.contains("MergeStamp")
+		and lab_source.contains("FeedHeart")
+		and lab_source.contains("merge_accent"))
+	var roster_source := FileAccess.get_file_as_string(
+		"res://roster.gd")
+	check("roster card motion wired both arrows",
+		roster_source.contains("_start_card_motion(-1)")
+		and roster_source.contains("_start_card_motion(1)"))
+	# Card window framing: wing span shrinks most, plinth
+	# inside window both orientations, junk plan safe.
+	var wing_wide := RosterScene.frame_pose(true, "wings", "tailwind")
+	var plain_wide := RosterScene.frame_pose(true, "blast_hop", "smoke_veil")
+	var wing_tall := RosterScene.frame_pose(false, "wings", "tailwind")
+	check("wings frame smaller than plain plan",
+		float(wing_wide["body_scale"])
+		< float(plain_wide["body_scale"]) - 0.1)
+	check("landscape card frames smaller than portrait",
+		float(wing_wide["body_scale"])
+		< float(wing_tall["body_scale"])
+		and float(wing_wide["plinth_scale"])
+		< float(wing_tall["plinth_scale"]))
+	check("plinth scale leaves window margin both ways",
+		float(wing_wide["plinth_scale"]) <= 0.84
+		and float(RosterScene.frame_pose(false, "", "")["plinth_scale"]) <= 0.90)
+	check("slither and mark tail earn shrink",
+		float(RosterScene.frame_pose(true, "slither", "siphon")["body_scale"])
+		< float(plain_wide["body_scale"])
+		and float(RosterScene.frame_pose(true, "pounce", "mark")["body_scale"])
+		< float(RosterScene.frame_pose(true, "pounce", "")["body_scale"]))
+	check("junk plan frames generic centered",
+		float(RosterScene.frame_pose(true, "nonsense", "junk")["root_x"]) == 0.0
+		and float(RosterScene.frame_pose(false, "", "")["cam_h"]) == 0.0)
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

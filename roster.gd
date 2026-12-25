@@ -11,6 +11,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 
 var _index := 0
 var _portrait_root: Node3D
@@ -21,6 +22,12 @@ var _portrait_ko := false
 var _card_dragging := false
 var _card_spin := 0.0
 var _frame: TextureRect
+var _card_t := -1.0
+var _card_dir := 0
+var _card_base := Vector2.ZERO
+var _plinth_root: Node3D
+var _frame_root_x := 0.0
+var _frame_now: Dictionary = {}
 
 ## Painted card frame zones, fractions of the frame image
 ## measured on the master: banner parchment y .06 to .15,
@@ -54,6 +61,42 @@ static func place(c: Control, anchor_l: float, anchor_t: float,
 
 
 
+## Card window framing, pure and pinned. Window fractions
+## x .12 to .88, y .17 to .62 of the painted frame. Body
+## plan earns its shrink: wing span widest, slither long,
+## pounce and mark tail long, burrow broad. Plinth always
+## inside the window with margin, both orientations, at
+## any turntable angle. Camera offsets center the window,
+## not the screen: landscape card owns the right side.
+static func frame_pose(wide: bool, limbs: String,
+		tail: String) -> Dictionary:
+	var factor := 1.0
+	match limbs:
+		"wings":
+			factor = 0.80
+		"slither":
+			factor = 0.86
+		"pounce":
+			factor = 0.92
+		"burrow":
+			factor = 0.94
+		"rootstride":
+			factor = 0.96
+	if tail == "mark":
+		factor = minf(factor, 0.90)
+	elif tail == "tailwind" or tail == "smoke_veil":
+		factor = minf(factor, 0.94)
+	var body := (0.98 if wide else 1.02) * factor
+	return {
+		"body_scale": body,
+		"plinth_scale": (0.82 if wide else 0.88) * minf(factor + 0.08, 1.0),
+		"root_x": 0.10 if limbs == "wings" else 0.0,
+		"root_y": 0.72 if wide else 0.60,
+		"cam_h": -4.55 if wide else 0.0,
+		"cam_v": -0.30 if wide else -0.55,
+	}
+
+
 func _ready() -> void:
 	_build_stage()
 	_build_ui()
@@ -67,6 +110,22 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _card_t >= 0.0 and _card != null:
+		_card_t += delta
+		var pose := UiMotion.card_pose(_card_t, _card_dir)
+		_card.pivot_offset = _card.size * 0.5
+		_card.position = _card_base + Vector2(float(pose["slide"]), 0)
+		_card.scale = Vector2(float(pose["scale_x"]), 1.0)
+		_card.modulate.a = float(pose["alpha"])
+		if _portrait_root:
+			_portrait_root.position.x = _frame_root_x + float(pose["slide"]) * 0.004
+		if _card_t >= UiMotion.CARD_TIME:
+			_card_t = -1.0
+			_card.position = _card_base
+			_card.scale = Vector2.ONE
+			_card.modulate.a = 1.0
+			if _portrait_root:
+				_portrait_root.position.x = _frame_root_x
 	# A knocked out portrait rests; it does not turn on its
 	# plinth like a trophy while the card says wakes tomorrow.
 	if _portrait_root and not _portrait_ko:
@@ -102,7 +161,10 @@ func _build_stage() -> void:
 	camera.position = Vector3(0, 2.0, 6.4)
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
-	# Painted backdrop disc and plinth.
+	# Painted backdrop disc and plinth, one root so framing
+	# shrinks plinth and creature together inside window.
+	_plinth_root = Node3D.new()
+	add_child(_plinth_root)
 	var disc := MeshInstance3D.new()
 	var disc_mesh := CylinderMesh.new()
 	disc_mesh.top_radius = 1.55
@@ -115,7 +177,7 @@ func _build_stage() -> void:
 	disc_mat.albedo_color = Color(0.22, 0.18, 0.42)
 	disc_mat.roughness = 0.6
 	disc.material_override = disc_mat
-	add_child(disc)
+	_plinth_root.add_child(disc)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 1.42
@@ -127,7 +189,7 @@ func _build_stage() -> void:
 	ring_mat.metallic = 0.65
 	ring_mat.roughness = 0.3
 	ring.material_override = ring_mat
-	add_child(ring)
+	_plinth_root.add_child(ring)
 	_portrait_root = Node3D.new()
 	_portrait_root.position = Vector3(0, 0.60, 0)
 	add_child(_portrait_root)
@@ -232,7 +294,8 @@ func _build_ui() -> void:
 	Screen.wide(prev, 0, 0, 0, 0, 150, 300, 246, 396)
 	prev.pressed.connect(func() -> void:
 		_index -= 1
-		_refresh())
+		_refresh()
+		_start_card_motion(-1))
 	layer.add_child(prev)
 	var next := ButtonStyle.apply(kit.button("", {"variant": "primary"}))
 	next.name = "NextButton"
@@ -242,7 +305,8 @@ func _build_ui() -> void:
 	place(next, 1.0, 1.0, 1.0, 1.0, -120, -164, -24, -70)
 	next.pressed.connect(func() -> void:
 		_index += 1
-		_refresh())
+		_refresh()
+		_start_card_motion(1))
 	Screen.wide(next, 0, 0, 0, 0, 480, 300, 576, 396)
 	layer.add_child(next)
 	var back := ButtonStyle.apply(kit.button("Map", {"variant": "primary"}))
@@ -270,15 +334,46 @@ func _build_ui() -> void:
 func _frame_body() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
-		# Slide the portrait into the painted window: up a
-		# little in portrait, right and up in landscape where
-		# the card owns the right side.
-		if Screen.is_wide(get_viewport().get_visible_rect().size):
-			cam.h_offset = -4.7
-			cam.v_offset = -0.25
-		else:
-			cam.h_offset = 0.0
-			cam.v_offset = -0.55
+		var wide := Screen.is_wide(
+			get_viewport().get_visible_rect().size)
+		var pose := _frame_now if not _frame_now.is_empty() \
+			else frame_pose(wide, "", "")
+		# Recompute for this orientation, keep plan factor.
+		var limbs := String(pose.get("limbs", ""))
+		var tail := String(pose.get("tail", ""))
+		pose = frame_pose(wide, limbs, tail)
+		cam.h_offset = float(pose["cam_h"])
+		cam.v_offset = float(pose["cam_v"])
+		_apply_frame(pose)
+
+
+## Apply one framing pose to body root and plinth together.
+func _apply_frame(pose: Dictionary) -> void:
+	_frame_root_x = float(pose["root_x"])
+	if _portrait_root:
+		_portrait_root.position = Vector3(
+			_frame_root_x, float(pose["root_y"]), 0)
+		for child in _portrait_root.get_children():
+			if child is Node3D:
+				child.scale = Vector3.ONE \
+					* float(pose["body_scale"])
+	if _plinth_root:
+		var ps := float(pose["plinth_scale"])
+		_plinth_root.scale = Vector3(ps, 1.0, ps)
+		_plinth_root.position = Vector3(_frame_root_x,
+			float(pose["root_y"]) - 0.60, 0)
+
+
+## Card flip and slide on prev/next. Input never waits:
+## arrows stay live mid slide and a new tap restarts the
+## beat on the card it lands on. Rest state restores exact.
+func _start_card_motion(dir: int) -> void:
+	if _card == null:
+		return
+	if _card_t < 0.0:
+		_card_base = _card.position
+	_card_dir = dir
+	_card_t = 0.0
 
 
 func _toggle_assignment() -> void:
@@ -320,9 +415,17 @@ func _refresh() -> void:
 		_toggle.disabled = _portrait_ko
 		_toggle.text = "Knocked out" if _portrait_ko else "Squad / Work"
 	var body := CreatureBody.build(c, true)
-	body.scale = Vector3.ONE * 1.05
 	body.rotation.y = -0.6
 	_portrait_root.add_child(body)
+	var parts_now: Dictionary = c.get("parts", {})
+	var wide_now := Screen.is_wide(
+		get_viewport().get_visible_rect().size)
+	_frame_now = frame_pose(wide_now,
+		String(parts_now.get("limbs", "")),
+		String(parts_now.get("tail", "")))
+	_frame_now["limbs"] = String(parts_now.get("limbs", ""))
+	_frame_now["tail"] = String(parts_now.get("tail", ""))
+	_frame_body()
 	var dominant := String(c.get("dominant", ""))
 	var second := String(c.get("second", ""))
 	var accent: Color = CreatureBody.COLORS.get(dominant, Color.WHITE)

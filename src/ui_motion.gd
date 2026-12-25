@@ -1,0 +1,126 @@
+extends RefCounted
+## Homogenous UI motion, one easing language every scene.
+## Pure pose math pinned by the animation suite, plus small
+## Control helpers. Nothing here blocks input: buttons stay
+## pressable mid settle, cards accept taps mid slide, panels
+## stamp without stealing focus. Catalog note: unlock_reveal
+## and draft_reveal are as-data pattern donors, no copy.
+
+const PRESS_TIME := 0.22
+const STAMP_TIME := 0.42
+const CARD_TIME := 0.34
+const FEED_TIME := 0.9
+
+
+## Button press settle: sink and dip, small overshoot, rest.
+## t is seconds since release (or press); scale never strays
+## past a whisper, the button reads pressed, not bouncing.
+static func press_pose(t: float) -> Dictionary:
+	if t < 0.0 or t >= PRESS_TIME:
+		return {"scale": 1.0, "sink": 0.0}
+	var k := t / PRESS_TIME
+	var dip := sin(k * PI)
+	return {"scale": 1.0 - 0.035 * dip + 0.008 * sin(k * TAU),
+		"sink": 2.0 * dip}
+
+
+## Panel stamp: arrives oversized, lands a hair under, rests.
+## Alpha only fades in, never out, so words stay readable.
+static func stamp_pose(t: float) -> Dictionary:
+	if t < 0.0:
+		return {"scale": 1.18, "alpha": 0.0, "tilt": -0.035}
+	if t >= STAMP_TIME:
+		return {"scale": 1.0, "alpha": 1.0, "tilt": 0.0}
+	var k := t / STAMP_TIME
+	var ease := 1.0 - pow(1.0 - k, 3.0)
+	return {"scale": lerpf(1.18, 1.0, ease)
+			- 0.018 * sin(k * PI) * k,
+		"alpha": clampf(k * 2.5, 0.0, 1.0),
+		"tilt": -0.035 * (1.0 - ease)}
+
+
+## Card prev/next: slide in from the travel side while the
+## face flips open. dir +1 next, -1 prev, 0 is a plain settle.
+## scale_x bottoms at 0.72, never edge-on, so the painted
+## frame and words never vanish mid gesture.
+static func card_pose(t: float, dir: int) -> Dictionary:
+	if t < 0.0 or t >= CARD_TIME:
+		return {"slide": 0.0, "scale_x": 1.0, "alpha": 1.0}
+	var k := t / CARD_TIME
+	var ease := 1.0 - pow(1.0 - k, 3.0)
+	return {"slide": float(dir) * 56.0 * (1.0 - ease),
+		"scale_x": 1.0 - 0.28 * sin(k * PI),
+		"alpha": 0.35 + 0.65 * ease}
+
+
+## Bond feed beat: a pleased hop, hearts rise and fade.
+## Pure; the lab dresses it with heart shapes over parents.
+static func feed_pose(t: float) -> Dictionary:
+	if t < 0.0 or t >= FEED_TIME:
+		return {"hop": 0.0, "heart_y": 0.0, "heart_alpha": 0.0,
+			"heart_scale": 1.0}
+	var k := t / FEED_TIME
+	return {"hop": 0.22 * sin(k * PI),
+		"heart_y": 0.85 * k,
+		"heart_alpha": sin(clampf(k, 0.0, 1.0) * PI),
+		"heart_scale": 0.8 + 0.45 * sin(k * PI)}
+
+
+## Merge ceremony accent: how hard the ring and crown answer
+## at reveal, by what the child is. Forbidden golds hardest,
+## apex double flares, plain signature still speaks. Pure.
+static func merge_accent(forbidden: bool, apex: bool) -> Dictionary:
+	if forbidden:
+		return {"flare": 1.0, "gold": 1.0, "rings": 2,
+			"motes": 24, "tone": 1318.0}
+	if apex:
+		return {"flare": 0.8, "gold": 0.55, "rings": 2,
+			"motes": 20, "tone": 1174.0}
+	return {"flare": 0.6, "gold": 0.25, "rings": 1,
+		"motes": 16, "tone": 1046.0}
+
+
+## Attach the press settle to a button. Pivot centers on the
+## live size at press time, so anchored buttons of any size
+## settle in place. Idempotent via meta flag.
+static func attach_press(button: Button) -> void:
+	if button == null or button.has_meta("ui_motion_press"):
+		return
+	button.set_meta("ui_motion_press", true)
+	button.button_down.connect(func() -> void:
+		_settle(button, true))
+	button.button_up.connect(func() -> void:
+		_settle(button, false))
+
+
+static func _settle(button: Button, down: bool) -> void:
+	if not is_instance_valid(button):
+		return
+	button.pivot_offset = button.size * 0.5
+	var pose := press_pose(PRESS_TIME * 0.5)
+	var target := float(pose["scale"]) if down else 1.0
+	var tween := button.create_tween()
+	tween.tween_property(button, "scale",
+		Vector2.ONE * target, 0.09 if down else PRESS_TIME) \
+		.set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
+
+
+## Stamp a control in: oversized to rest, alpha in, tiny tilt
+## straightens. Non-blocking, mouse filter untouched.
+static func stamp(control: Control) -> void:
+	if control == null or not is_instance_valid(control):
+		return
+	control.pivot_offset = control.size * 0.5
+	var start := stamp_pose(0.0)
+	control.scale = Vector2.ONE * float(start["scale"])
+	control.rotation = float(start["tilt"])
+	control.modulate.a = float(start["alpha"])
+	var tween := control.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(control, "scale", Vector2.ONE,
+		STAMP_TIME).set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "rotation", 0.0, STAMP_TIME)
+	tween.tween_property(control, "modulate:a", 1.0,
+		STAMP_TIME * 0.4)

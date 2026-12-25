@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Palette = preload("res://src/palette.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 ## Buttons match the artwork (Micheal, 2026-12-25):
 ## indigo stone, gold border, cream text, pressed
 ## gold, disabled dim stone. One scheme every scene,
@@ -43,4 +44,5 @@ static func apply(button: Button) -> Button:
 		Color(0, 0, 0, 0.7))
 	button.add_theme_constant_override("shadow_offset_x", 1)
 	button.add_theme_constant_override("shadow_offset_y", 1)
+	UiMotion.attach_press(button)
 	return button

@@ -13,6 +13,7 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const Ambience = preload("res://src/ambience.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -40,6 +41,12 @@ var _name_label: Label3D
 var _named := false
 var _amb_clock := 0.0
 var _amb_step := 0
+var _accent: Dictionary = {}
+var _stamp_panel: Panel
+var _stamp_label: Label
+var _feed_t := -1.0
+var _feed_hearts: Array = []
+var _feed_slots: Array = []
 
 const REVEAL_TIME := 2.8
 const RING_POS := Vector3(0, 0.06, 0.9)
@@ -180,6 +187,25 @@ func _build_ui() -> void:
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
 
 
+	# Result stamp: name and signature land as a panel beat
+	# at reveal, gold when forbidden. Hidden until earned.
+	_stamp_panel = Panel.new()
+	_stamp_panel.name = "MergeStamp"
+	place(_stamp_panel, 0.5, 0.0, 0.5, 0.0, -230, 300, 230, 410)
+	_stamp_panel.add_theme_stylebox_override("panel",
+		Palette.panel_style(0.94))
+	_stamp_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stamp_panel.visible = false
+	Screen.wide(_stamp_panel, 0.5, 0.0, 0.5, 0.0, -470, 250, -30, 350)
+	layer.add_child(_stamp_panel)
+	_stamp_label = Label.new()
+	_stamp_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stamp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stamp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stamp_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stamp_label.add_theme_font_size_override("font_size", 30)
+	_stamp_label.add_theme_color_override("font_color", Palette.CREAM)
+	_stamp_panel.add_child(_stamp_label)
 	var spots := {_parent_a_btn: Rect2(-350, -348, 320, 72),
 		_parent_b_btn: Rect2(-350, -264, 320, 72), _meal_btn: Rect2(-350, -180, 320, 72)}
 	for b in layer.get_children():
@@ -242,7 +268,9 @@ func _feed() -> void:
 	# Every parent gets a named outcome; silence reads as broken.
 	var gs = get_node_or_null("/root/GameState")
 	var lines: Array = []
-	for parent in _parents:
+	var fed: Array = []
+	for slot in range(_parents.size()):
+		var parent: Dictionary = _parents[slot]
 		var favorite := String(Bloodlines.FAVORITE_MEAL.get(parent.get("dominant", ""), ""))
 		var meal_name := Bloodlines.display_name(favorite)
 		if int(parent.get("bond", 0)) >= 3:
@@ -254,12 +282,15 @@ func _feed() -> void:
 			if gs != null and gs.expedition != null:
 				gs.inventory[favorite] = int(gs.inventory[favorite]) - 1
 			parent["bond"] = int(parent.get("bond", 0)) + 1
+			fed.append(slot)
 			lines.append("%s ate %s. Bond %d of 3." % [
 				parent["name"], meal_name, int(parent["bond"])])
 	if gs != null:
 		gs.save_game()
 	_rebuild()
 	_status.text += "\n" + "\n".join(lines)
+	if not fed.is_empty():
+		_start_feed_beat(fed)
 
 
 func _reset_parents() -> void:
@@ -346,6 +377,10 @@ func _fuse() -> void:
 
 
 func _rebuild() -> void:
+	if _stamp_panel != null:
+		_stamp_panel.visible = false
+	_feed_t = -1.0
+	_feed_hearts = []
 	for child in _world.get_children():
 		child.queue_free()
 	var floor_mesh := MeshInstance3D.new()
@@ -447,11 +482,19 @@ func _start_reveal(child: Dictionary) -> void:
 		button.disabled = true
 	_status.text = "%s and %s step into the ring..." % [
 		_parents[0]["name"], _parents[1]["name"]]
+	var sig := Bloodlines.signature_for(
+		String(child.get("dominant", "")),
+		String(child.get("second", "")))
+	_accent = UiMotion.merge_accent(
+		bool(sig.get("forbidden", false)),
+		String(child.get("dominant", "")) != ""
+		and String(child.get("dominant", ""))
+		== String(child.get("second", "")))
 	var dominant: Color = CreatureBody.COLORS.get(
 		String(child.get("dominant", "")), Color.WHITE)
 	var second: Color = CreatureBody.COLORS.get(
 		String(child.get("second", "")), Color(1.0, 0.84, 0.25))
-	for i in range(2):
+	for i in range(int(_accent.get("rings", 2))):
 		var burst := MeshInstance3D.new()
 		var torus := TorusMesh.new()
 		torus.inner_radius = 0.92
@@ -460,11 +503,14 @@ func _start_reveal(child: Dictionary) -> void:
 		burst.position = RING_POS + Vector3(0, 0.05 + 0.3 * i, 0)
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(dominant if i == 0 else second, 0.0)
+		var ring_color := second
+		if bool(sig.get("forbidden", false)) and i > 0:
+			ring_color = Palette.BRIGHT_GOLD
+		mat.albedo_color = Color(dominant if i == 0 else ring_color, 0.0)
 		burst.material_override = mat
 		_world.add_child(burst)
 		_burst_rings.append(burst)
-	for i in range(16):
+	for i in range(int(_accent.get("motes", 16))):
 		var mote := MeshInstance3D.new()
 		var ball := SphereMesh.new()
 		ball.radius = 0.055
@@ -472,7 +518,10 @@ func _start_reveal(child: Dictionary) -> void:
 		mote.mesh = ball
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(dominant if i % 2 == 0 else second, 0.0)
+		var mote_color := dominant if i % 2 == 0 else second
+		if bool(sig.get("forbidden", false)) and i % 3 == 0:
+			mote_color = Palette.BRIGHT_GOLD
+		mat.albedo_color = Color(mote_color, 0.0)
 		mote.material_override = mat
 		mote.position = CHILD_POS
 		_world.add_child(mote)
@@ -488,12 +537,13 @@ func _start_reveal(child: Dictionary) -> void:
 	tween.tween_callback(func() -> void: _tone(784.0, 0.4, 0.0))
 	tween.tween_interval(0.16)
 	tween.tween_callback(func() -> void:
-		_tone(1046.0, 0.55, 0.0)
+		_tone(float(_accent.get("tone", 1046.0)), 0.55, 0.0)
 		if String(_reveal_child.get("second", "")) != "":
 			_tone(1318.0, 0.7, 0.0))
 
 
 func _process(delta: float) -> void:
+	_process_feed(delta)
 	# Ambience: the ring bubbles under play and shimmers
 	# only while the staged preview can really fuse. The
 	# ceremony owns the ear while it runs, so the clock
@@ -528,9 +578,11 @@ func _process(delta: float) -> void:
 		_child_body.rotation.y = float(pose["child_spin"])
 	if _ring != null and is_instance_valid(_ring):
 		var flare := float(pose["ring_flare"])
-		_ring.scale = Vector3.ONE * (1.0 + 0.35 * flare)
+		var accent_flare := float(_accent.get("flare", 0.6))
+		_ring.scale = Vector3.ONE * (1.0 + 0.35 * flare * accent_flare)
 		_ring_mat.albedo_color = Color(0.55, 0.85, 0.90).lerp(
-			Color(1.0, 0.84, 0.25), flare)
+			Palette.BRIGHT_GOLD,
+			flare * (0.35 + 0.65 * float(_accent.get("gold", 0.25))))
 	var burst := float(pose["burst"])
 	for i in range(_burst_rings.size()):
 		var ring: MeshInstance3D = _burst_rings[i]
@@ -568,6 +620,27 @@ func _process(delta: float) -> void:
 		_name_label.outline_size = 16
 		_world.add_child(_name_label)
 		_status.text = "Fused. %s joins the squad. Parents stay in the lineage codex." % _reveal_child["name"]
+		var sig := Bloodlines.signature_for(
+			String(_reveal_child.get("dominant", "")),
+			String(_reveal_child.get("second", "")))
+		var sig_line := String(sig.get("name", ""))
+		if bool(sig.get("forbidden", false)):
+			sig_line += "  FORBIDDEN"
+			_stamp_panel.add_theme_stylebox_override("panel",
+				Palette.panel_style(0.96, Palette.BRIGHT_GOLD))
+			_stamp_label.add_theme_color_override("font_color",
+				Palette.BRIGHT_GOLD)
+		else:
+			_stamp_panel.add_theme_stylebox_override("panel",
+				Palette.panel_style(0.94))
+			_stamp_label.add_theme_color_override("font_color",
+				Palette.CREAM)
+		_stamp_label.text = "%s\n%s" % [
+			String(_reveal_child.get("name", "")), sig_line]
+		_stamp_panel.visible = true
+		if _name_label != null and is_instance_valid(_name_label):
+			_name_label.visible = false
+		UiMotion.stamp(_stamp_panel)
 	if _name_label != null and is_instance_valid(_name_label):
 		_name_label.position.y = CHILD_POS.y + 2.3 \
 			+ 0.3 * clampf((_reveal_t - 1.5) / 1.3, 0.0, 1.0)
@@ -577,6 +650,74 @@ func _process(delta: float) -> void:
 		for button in _buttons:
 			button.disabled = false
 		_status.text += "\nPick a parent or meal for the next pair."
+
+
+## Bond feed beat: fed parents hop, hearts rise over them.
+## Presentation only, bond already saved by the core path.
+func _start_feed_beat(slots: Array) -> void:
+	_feed_slots = slots.duplicate()
+	_feed_hearts = []
+	_feed_t = 0.0
+	for slot in slots:
+		var heart := Node3D.new()
+		heart.name = "FeedHeart"
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(0.98, 0.45, 0.62, 0.0)
+		for lobe_x in [-0.14, 0.14]:
+			var lobe := MeshInstance3D.new()
+			var ball := SphereMesh.new()
+			ball.radius = 0.17
+			ball.height = 0.34
+			lobe.mesh = ball
+			lobe.position = Vector3(lobe_x, 0.08, 0)
+			lobe.material_override = mat
+			heart.add_child(lobe)
+		var point := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.24
+		cone.bottom_radius = 0.0
+		cone.height = 0.42
+		point.mesh = cone
+		point.position = Vector3(0, -0.12, 0)
+		point.material_override = mat
+		heart.add_child(point)
+		heart.position = _parent_spots[slot] + Vector3(0, 2.2, 0)
+		_world.add_child(heart)
+		_feed_hearts.append(heart)
+
+
+func _process_feed(delta: float) -> void:
+	if _feed_t < 0.0:
+		return
+	_feed_t += delta
+	var pose := UiMotion.feed_pose(_feed_t)
+	for i in range(_feed_hearts.size()):
+		var heart: Node3D = _feed_hearts[i]
+		if not is_instance_valid(heart):
+			continue
+		var slot: int = _feed_slots[i]
+		heart.position = _parent_spots[slot] + Vector3(
+			0, 2.2 + float(pose["heart_y"]), 0)
+		heart.scale = Vector3.ONE * float(pose["heart_scale"])
+		for part in heart.get_children():
+			var mat := (part as MeshInstance3D).material_override \
+				as StandardMaterial3D
+			var color := mat.albedo_color
+			color.a = float(pose["heart_alpha"])
+			mat.albedo_color = color
+		if slot < _parent_bodies.size() \
+				and is_instance_valid(_parent_bodies[slot]):
+			_parent_bodies[slot].position.y = float(pose["hop"])
+	if _feed_t >= UiMotion.FEED_TIME:
+		_feed_t = -1.0
+		for heart in _feed_hearts:
+			if is_instance_valid(heart):
+				heart.queue_free()
+		_feed_hearts = []
+		for body in _parent_bodies:
+			if is_instance_valid(body):
+				body.position.y = 0.0
 
 
 ## First order after the ceremony clears the stage to a fresh
