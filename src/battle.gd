@@ -13,12 +13,15 @@ extends RefCounted
 
 const Bloodlines = preload("res://src/bloodlines.gd")
 
-## The fight field (Micheal, 2026-12-25): 16x14, squads
-## start 13 hexes apart. One move must not group everyone
-## into a brawl; closing takes turns and the terrain
-## between the lines is the fight before the fight.
-const FIELD_W := 16
-const FIELD_H := 14
+## The fight field (Micheal, 2026-12-25): 22x20, squads
+## start 13 hexes apart with real ground behind both
+## lines. One move must not group everyone into a brawl;
+## closing takes turns, flanking has room, and the
+## terrain between the lines is the fight before the
+## fight. Hexes exist only where creatures can walk;
+## past the field is cliff.
+const FIELD_W := 22
+const FIELD_H := 20
 
 const CT_READY := 100.0
 const CT_FLOOR := -50.0

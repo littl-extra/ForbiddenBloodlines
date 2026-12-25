@@ -869,7 +869,7 @@ func _fight() -> void:
 	var levels := Battle.generate_levels(
 		gs.expedition.day * 100003 + node["id"].hash())
 	if node["kind"] == "stronghold" and node["id"] == "stronghold_wall":
-		levels = {Vector2i(14, 4): 2, Vector2i(14, 8): 2, Vector2i(15, 6): 3, Vector2i(13, 6): 1}
+		levels = {Vector2i(17, 7): 2, Vector2i(17, 11): 2, Vector2i(18, 9): 3, Vector2i(16, 9): 1}
 	gs.pending_battle = {
 		"node_id": node["id"],
 		"units": world.battle_roster(node),

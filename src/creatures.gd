@@ -110,16 +110,16 @@ static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictio
 static func demo_squad(seed_value: int = 20261224) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var keep_wild := wild("shell", Vector2i(14, 6), rng, "wild_shell")
+	var keep_wild := wild("shell", Vector2i(17, 9), rng, "wild_shell")
 	keep_wild["keep"] = true
 	# Base stats on the Keep target so the demo capture reads clean.
 	keep_wild["stats"] = Bloodlines.BASE_STATS.duplicate()
 	keep_wild["trait"] = ""
 	return [
-		starter("kiln", Vector2i(1, 4), "p_kiln"),
-		starter("shell", Vector2i(1, 6), "p_shell"),
-		starter("gale", Vector2i(1, 8), "p_gale"),
+		starter("kiln", Vector2i(4, 7), "p_kiln"),
+		starter("shell", Vector2i(4, 9), "p_shell"),
+		starter("gale", Vector2i(4, 11), "p_gale"),
 		keep_wild,
-		wild("gale", Vector2i(14, 4), rng, "wild_gale"),
-		wild("briar", Vector2i(14, 8), rng, "wild_briar"),
+		wild("gale", Vector2i(17, 7), rng, "wild_gale"),
+		wild("briar", Vector2i(17, 11), rng, "wild_briar"),
 	]

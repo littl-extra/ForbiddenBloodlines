@@ -413,7 +413,7 @@ func _init() -> void:
 		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
 	main_scene._cam_zoom = 99.0
 	main_scene._apply_camera()
-	check("battle zoom clamps", main_scene._cam_zoom == 2.8)
+	check("battle zoom clamps", main_scene._cam_zoom == 3.6)
 	var before_pan: Vector3 = main_scene._cam_target
 	main_scene._pan(Vector2(60, 0))
 	check("battle drag pans camera", main_scene._cam_target != before_pan)

@@ -33,7 +33,7 @@ var _pending_node_id := ""
 var _camera: Camera3D
 var _cam_target := Vector3(0, 0, -0.3)
 var _cam_offset := Vector3(5.7, 6.8, 6.0)
-var _cam_zoom := 2.15
+var _cam_zoom := 2.35
 var _dragging := false
 var _resolved := false
 var auto_mode := false
@@ -753,9 +753,9 @@ func _resolve_pending(force_loss: bool = false) -> void:
 
 
 func _apply_camera() -> void:
-	_cam_target.x = clampf(_cam_target.x, -7.5, 7.5)
-	_cam_target.z = clampf(_cam_target.z, -5.5, 5.5)
-	_cam_zoom = clampf(_cam_zoom, 0.55, 2.8)
+	_cam_target.x = clampf(_cam_target.x, -10.5, 10.5)
+	_cam_target.z = clampf(_cam_target.z, -8.0, 8.0)
+	_cam_zoom = clampf(_cam_zoom, 0.55, 3.6)
 	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 
@@ -1606,56 +1606,76 @@ static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 	# No mesh rotation; Godot's cylinder already points north-south,
 	# flat sides meet, zero gaps.
 	return Vector3(
-		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 7.51,
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 10.42,
 		0.34 * float(level),
-		float(pos.y) * 0.84 - 5.46)
+		float(pos.y) * 0.84 - 7.98)
 
 
 func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	_bodies.clear()
-	# FFT diorama edge (Micheal, 2026-12-25): no hexes
-	# outside the field. Hexes promise walkable ground;
-	# outside is cliff. The field sits on a stepped rock
-	# mesa, grass rim, stone tiers down to the horizon.
-	var mesa_tiers := [
-		[Vector3(15.9, 0.5, 12.3), -0.55, Color(0.40, 0.35, 0.27)],
-		[Vector3(16.9, 0.7, 13.3), -1.10, Color(0.37, 0.32, 0.27)],
-		[Vector3(18.3, 0.9, 14.7), -1.80, Color(0.32, 0.29, 0.26)],
-		[Vector3(20.1, 1.2, 16.5), -2.70, Color(0.27, 0.25, 0.23)],
-	]
-	for tier in mesa_tiers:
-		var mesa := MeshInstance3D.new()
-		var mesa_mesh := BoxMesh.new()
-		mesa_mesh.size = tier[0]
-		mesa.mesh = mesa_mesh
-		mesa.position = Vector3(0, tier[1], 0)
-		var mesa_mat := StandardMaterial3D.new()
-		mesa_mat.albedo_color = tier[2]
-		mesa.material_override = mesa_mat
-		_world.add_child(mesa)
-	# Rock teeth around the mesa rim, irregular, no tiles.
-	var rim_rng := RandomNumberGenerator.new()
-	rim_rng.seed = 4242
-	for i in range(46):
-		var angle := TAU * float(i) / 46.0
-		var rx := cos(angle) * (8.9 + rim_rng.randf() * 0.7)
-		var rz := sin(angle) * (7.0 + rim_rng.randf() * 0.6)
-		var tooth := MeshInstance3D.new()
-		var tooth_mesh := CylinderMesh.new()
-		tooth_mesh.top_radius = 0.0
-		tooth_mesh.bottom_radius = 0.42 + rim_rng.randf() * 0.35
-		tooth_mesh.height = 0.9 + rim_rng.randf() * 0.9
-		tooth_mesh.radial_segments = 5
-		tooth.mesh = tooth_mesh
-		tooth.position = Vector3(rx, -0.75, rz)
-		tooth.rotation.z = rim_rng.randf_range(-0.16, 0.16)
-		var tooth_mat := StandardMaterial3D.new()
-		tooth_mat.albedo_color = Color(0.36, 0.33, 0.29).darkened(
-			rim_rng.randf() * 0.18)
-		tooth.material_override = tooth_mat
-		_world.add_child(tooth)
+	# FFT ground (Micheal's reference, 2026-12-25): terrain
+	# fills the frame and continues past the field. No
+	# mesa, no drop, no hexes outside. Dark grassland to
+	# the horizon plate, patches and trees breaking it up.
+	var ground := MeshInstance3D.new()
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(140, 110)
+	ground.mesh = ground_mesh
+	ground.position = Vector3(0, -0.34, 0)
+	var ground_mat := StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.23, 0.36, 0.20)
+	ground.material_override = ground_mat
+	_world.add_child(ground)
+	var patch_rng := RandomNumberGenerator.new()
+	patch_rng.seed = 31337
+	for i in range(130):
+		var px := patch_rng.randf_range(-34.0, 34.0)
+		var pz := patch_rng.randf_range(-26.0, 26.0)
+		if absf(px) < 11.5 and absf(pz) < 9.5:
+			continue
+		var patch := MeshInstance3D.new()
+		var patch_mesh := CylinderMesh.new()
+		patch_mesh.top_radius = patch_rng.randf_range(0.8, 2.4)
+		patch_mesh.bottom_radius = patch_mesh.top_radius
+		patch_mesh.height = 0.06
+		patch_mesh.radial_segments = 9
+		patch.mesh = patch_mesh
+		patch.position = Vector3(px, -0.31, pz)
+		var patch_mat := StandardMaterial3D.new()
+		patch_mat.albedo_color = Color(0.27, 0.42, 0.22).lerp(
+			Color(0.36, 0.34, 0.24), patch_rng.randf())
+		patch.material_override = patch_mat
+		_world.add_child(patch)
+	for i in range(60):
+		var tx := patch_rng.randf_range(-32.0, 32.0)
+		var tz := patch_rng.randf_range(-24.0, 24.0)
+		if absf(tx) < 12.5 and absf(tz) < 10.5:
+			continue
+		var trunk3 := MeshInstance3D.new()
+		var trunk_mesh3 := CylinderMesh.new()
+		trunk_mesh3.top_radius = 0.09
+		trunk_mesh3.bottom_radius = 0.13
+		trunk_mesh3.height = 0.8
+		trunk3.mesh = trunk_mesh3
+		trunk3.position = Vector3(tx, 0.05, tz)
+		var tm3 := StandardMaterial3D.new()
+		tm3.albedo_color = Color(0.36, 0.26, 0.17)
+		trunk3.material_override = tm3
+		_world.add_child(trunk3)
+		var canopy3 := MeshInstance3D.new()
+		var cone3 := CylinderMesh.new()
+		cone3.top_radius = 0.0
+		cone3.bottom_radius = patch_rng.randf_range(0.55, 0.95)
+		cone3.height = patch_rng.randf_range(1.3, 2.1)
+		canopy3.mesh = cone3
+		canopy3.position = Vector3(tx, 1.15, tz)
+		var cm3 := StandardMaterial3D.new()
+		cm3.albedo_color = Color(0.17, 0.38, 0.19).darkened(
+			patch_rng.randf() * 0.2)
+		canopy3.material_override = cm3
+		_world.add_child(canopy3)
 	for y in range(battle.grid_h):
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)
@@ -1907,11 +1927,12 @@ func _refresh() -> void:
 	_timeline.text = "Next:  " + "  >  ".join(names)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
-		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  Acts next" % [
+		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
 			actor_card["name"], String(actor_card["dominant"]).capitalize(),
 			("/" + String(actor_card["second"]).capitalize()) if String(actor_card.get("second", "")) != "" else "",
 			battle.level_at(actor_card["pos"]),
-			actor_card["hp"], actor_card["max_hp"]]
+			actor_card["hp"], actor_card["max_hp"],
+			int(actor_card.get("ct", 0))]
 	if _range_overlay != null:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
@@ -1936,6 +1957,30 @@ func _refresh() -> void:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
+		# FFT targeting: attack range glows red around the
+		# actor, move range blue. Reach is the head part's.
+		var reach: int = Bloodlines.head_reach(
+			String(actor["parts"].get("head", "")))
+		for ry in range(battle.grid_h):
+			for rx in range(battle.grid_w):
+				var rpos := Vector2i(rx, ry)
+				if Battle.dist(actor["pos"], rpos) > reach \
+						or rpos == actor["pos"]:
+					continue
+				var rtile := MeshInstance3D.new()
+				var rmesh := CylinderMesh.new()
+				rmesh.top_radius = 0.50
+				rmesh.bottom_radius = 0.50
+				rmesh.height = 0.09
+				rmesh.radial_segments = 6
+				rtile.mesh = rmesh
+				rtile.position = hex_to_world(rpos,
+					battle.level_at(rpos)) + Vector3(0, 0.07, 0)
+				var rmat := StandardMaterial3D.new()
+				rmat.albedo_color = Color(1.0, 0.28, 0.20, 0.34)
+				rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				rtile.material_override = rmat
+				_range_overlay.add_child(rtile)
 	# Terrain state shows in place: fire, briar, bog recolor, and
 	# a raised hex (Upheave) grows its cliff and tile to the new
 	# level instead of lying flat under a floating creature.

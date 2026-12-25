@@ -399,21 +399,21 @@ func warlord_squad(kind: String) -> Array:
 		# Aerial poison swarm: wings, venom tags, tempo. Fang hits
 		# it hard; a Mire second shrugs off the poison.
 		return [
-			_hybrid("gale", "mire", Vector2i(14, 4), "wl_swarm_1",
+			_hybrid("gale", "mire", Vector2i(17, 7), "wl_swarm_1",
 				{"head": "bile_spit", "limbs": "wings", "hide": "slipstream", "tail": "siphon"}),
-			_hybrid("mire", "gale", Vector2i(14, 6), "wl_swarm_2",
+			_hybrid("mire", "gale", Vector2i(17, 9), "wl_swarm_2",
 				{"head": "bile_spit", "limbs": "wings", "hide": "ooze", "tail": "tailwind"}),
-			_hybrid("gale", "mire", Vector2i(14, 8), "wl_swarm_3",
+			_hybrid("gale", "mire", Vector2i(17, 11), "wl_swarm_3",
 				{"head": "arc_beak", "limbs": "wings", "hide": "slipstream", "tail": "siphon"}),
 		]
 	# High-ground artillery wall: plating, rams, ember fire. Kiln
 	# cracks it; get behind the Plating.
 	return [
-		_hybrid("shell", "kiln", Vector2i(14, 4), "wl_wall_1",
+		_hybrid("shell", "kiln", Vector2i(17, 7), "wl_wall_1",
 			{"head": "ram", "limbs": "burrow", "hide": "plating", "tail": "upheave"}),
-		_hybrid("kiln", "shell", Vector2i(15, 6), "wl_wall_2",
+		_hybrid("kiln", "shell", Vector2i(18, 9), "wl_wall_2",
 			{"head": "ember_lob", "limbs": "blast_hop", "hide": "plating", "tail": "smoke_veil"}),
-		_hybrid("shell", "kiln", Vector2i(14, 8), "wl_wall_3",
+		_hybrid("shell", "kiln", Vector2i(17, 11), "wl_wall_3",
 			{"head": "ram", "limbs": "burrow", "hide": "char_skin", "tail": "upheave"}),
 	]
 
@@ -432,8 +432,8 @@ func squad_cap() -> int:
 ## defenders, first defender flagged Keep where capture is legal.
 func battle_roster(node: Dictionary) -> Array:
 	var units: Array = []
-	var spots := [Vector2i(1, 4), Vector2i(1, 6), Vector2i(1, 8),
-		Vector2i(0, 5), Vector2i(0, 7), Vector2i(2, 6)]
+	var spots := [Vector2i(4, 7), Vector2i(4, 9), Vector2i(4, 11),
+		Vector2i(3, 8), Vector2i(3, 10), Vector2i(5, 9)]
 	var marching: Array = []
 	for creature in roster:
 		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
@@ -450,7 +450,7 @@ func battle_roster(node: Dictionary) -> Array:
 			kind = "swarm" if ascension_wins % 2 == 0 else "wall"
 		units.append_array(warlord_squad(kind))
 		return units
-	var wild_spots := [Vector2i(14, 6), Vector2i(14, 4), Vector2i(14, 8)]
+	var wild_spots := [Vector2i(17, 9), Vector2i(17, 7), Vector2i(17, 11)]
 	var bloodlines: Array = node["bloodlines"]
 	for i in range(bloodlines.size()):
 		_capture_serial += 1
