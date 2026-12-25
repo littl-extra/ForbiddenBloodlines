@@ -26,6 +26,7 @@ var _pause_button: Button
 var _title: Label
 var _log_label: Label
 var _timeline: Label
+var _ct_panel: VBoxContainer
 var _card: Label
 var _range_overlay: Node3D
 var _tile_tell_layer: Node3D
@@ -175,6 +176,14 @@ func _build_ui() -> void:
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_timeline, 0, 0, 0, 0, 30, 96, 460, 280)
 	layer.add_child(_timeline)
+	_timeline.visible = false
+	# Sexy CT (Micheal, 2026-12-25): FFT timeline rows
+	# down the left, gold gauge to 100, next actor lit.
+	_ct_panel = VBoxContainer.new()
+	place(_ct_panel, 0.0, 0.0, 0.0, 0.0, 18, 96, 330, 520)
+	_ct_panel.add_theme_constant_override("separation", 6)
+	Screen.wide(_ct_panel, 0, 0, 0, 0, 18, 96, 330, 520)
+	layer.add_child(_ct_panel)
 	var card_panel := Panel.new()
 	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
 	var card_style := StyleBoxFlat.new()
@@ -1957,13 +1966,87 @@ func _refresh() -> void:
 	order.sort_custom(func(a, b):
 		return (100.0 - float(a["ct"])) / maxf(float(a["speed"]), 1.0) \
 			< (100.0 - float(b["ct"])) / maxf(float(b["speed"]), 1.0))
-	var ct_rows: Array[String] = ["CT"]
-	for u in order:
-		var ct_value := int(float(u.get("ct", 0.0)))
-		var filled := clampi(ct_value / 10, 0, 10)
-		var bar := "#".repeat(filled) + "-".repeat(10 - filled)
-		ct_rows.append("%s [%s] %d" % [u["name"], bar, ct_value])
-	_timeline.text = "\n".join(ct_rows)
+	if _ct_panel != null:
+		for child in _ct_panel.get_children():
+			child.queue_free()
+		var ct_title := Label.new()
+		ct_title.text = "CT"
+		ct_title.add_theme_font_size_override("font_size", 20)
+		ct_title.add_theme_color_override("font_color",
+			Color(1.0, 0.85, 0.45))
+		_ct_panel.add_child(ct_title)
+		for idx in range(order.size()):
+			var u: Dictionary = order[idx]
+			var row := PanelContainer.new()
+			var row_style := StyleBoxFlat.new()
+			var is_actor := idx == 0 and battle.winner() == ""
+			row_style.bg_color = Color(0.10, 0.12, 0.22, 0.82)
+			row_style.border_color = Color(1.0, 0.80, 0.30) \
+				if is_actor else Color(0.72, 0.58, 0.28, 0.45)
+			row_style.set_border_width_all(3 if is_actor else 1)
+			row_style.set_corner_radius_all(8)
+			row_style.set_content_margin_all(8)
+			row.add_theme_stylebox_override("panel", row_style)
+			var vbox := VBoxContainer.new()
+			vbox.add_theme_constant_override("separation", 3)
+			row.add_child(vbox)
+			var name_row := HBoxContainer.new()
+			var side_dot := Label.new()
+			side_dot.text = "●"
+			side_dot.add_theme_font_size_override("font_size", 16)
+			side_dot.add_theme_color_override("font_color",
+				Color(0.45, 0.85, 1.0) if u["team"] == "player"
+				else Color(1.0, 0.45, 0.40))
+			name_row.add_child(side_dot)
+			var name_label := Label.new()
+			name_label.text = "%d  %s" % [idx + 1, u["name"]]
+			name_label.add_theme_font_size_override("font_size", 19)
+			name_label.add_theme_color_override("font_color",
+				Color(1.0, 0.96, 0.86))
+			name_label.size_flags_horizontal = \
+				Control.SIZE_EXPAND_FILL
+			name_row.add_child(name_label)
+			var ct_num := Label.new()
+			ct_num.text = str(int(float(u.get("ct", 0.0))))
+			ct_num.add_theme_font_size_override("font_size", 19)
+			ct_num.add_theme_color_override("font_color",
+				Color(1.0, 0.85, 0.45))
+			name_row.add_child(ct_num)
+			vbox.add_child(name_row)
+			var gauge := ProgressBar.new()
+			gauge.min_value = 0
+			gauge.max_value = 100
+			gauge.value = clampf(float(u.get("ct", 0.0)), 0, 100)
+			gauge.show_percentage = false
+			gauge.custom_minimum_size = Vector2(0, 10)
+			var gauge_bg := StyleBoxFlat.new()
+			gauge_bg.bg_color = Color(0.16, 0.16, 0.24)
+			gauge_bg.set_corner_radius_all(5)
+			var gauge_fill := StyleBoxFlat.new()
+			gauge_fill.bg_color = Color(1.0, 0.78, 0.25) \
+				if is_actor else Color(0.85, 0.62, 0.25)
+			gauge_fill.set_corner_radius_all(5)
+			gauge.add_theme_stylebox_override("background", gauge_bg)
+			gauge.add_theme_stylebox_override("fill", gauge_fill)
+			vbox.add_child(gauge)
+			var hp_gauge := ProgressBar.new()
+			hp_gauge.min_value = 0
+			hp_gauge.max_value = int(u["max_hp"])
+			hp_gauge.value = int(u["hp"])
+			hp_gauge.show_percentage = false
+			hp_gauge.custom_minimum_size = Vector2(0, 6)
+			var hp_bg := StyleBoxFlat.new()
+			hp_bg.bg_color = Color(0.16, 0.16, 0.24)
+			hp_bg.set_corner_radius_all(3)
+			var hp_fill := StyleBoxFlat.new()
+			var hp_frac := float(u["hp"]) / maxf(float(u["max_hp"]), 1.0)
+			hp_fill.bg_color = Color(0.35, 0.85, 0.40) \
+				if hp_frac > 0.35 else Color(0.95, 0.35, 0.30)
+			hp_fill.set_corner_radius_all(3)
+			hp_gauge.add_theme_stylebox_override("background", hp_bg)
+			hp_gauge.add_theme_stylebox_override("fill", hp_fill)
+			vbox.add_child(hp_gauge)
+			_ct_panel.add_child(row)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
 		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
