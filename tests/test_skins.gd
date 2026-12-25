@@ -11,6 +11,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const SkinData = preload("res://src/skin_data.gd")
 const Rig = preload("res://src/creature_rig.gd")
+const RimLight = preload("res://src/rim_light.gd")
 
 var fails := 0
 var passes := 0
@@ -118,8 +119,11 @@ func _init() -> void:
 		check(bloodline + " torso kind " + String(Body.BODY_KINDS[bloodline]),
 			mat != null and String(mat.get_meta("skin_kind", ""))
 			== String(Body.BODY_KINDS[bloodline]))
+		# Rim shader slice: colored fresnel next pass replaces
+		# the white standard rim at shipped quality tiers.
 		check(bloodline + " torso rim on", mat != null
-			and mat.rim_enabled and mat.rim > 0.0)
+			and mat.next_pass != null
+			and float(mat.get_meta("rim_strength", 0.0)) > 0.0)
 		check(bloodline + " pattern rides the body", mat != null
 			and mat.uv1_triplanar and not mat.uv1_world_triplanar)
 		check(bloodline + " pure has no ring or marks",
@@ -246,10 +250,11 @@ func _init() -> void:
 		find_named(forbidden, "ForbiddenCrown") != null
 		and find_named(forbidden, "GoldVeins") != null
 		and count_named(forbidden, "PatternMark") == 5)
-	check("forbidden rim is gold at 0.65",
+	check("forbidden rim is gold at 0.85",
 		color_close(mesh_mat(forbidden, "TorsoMesh")
 			.get_meta("rim_color"), Body.GOLD, 0.01)
-		and absf(mesh_mat(forbidden, "TorsoMesh").rim - 0.65) < 0.01)
+		and absf(float(mesh_mat(forbidden, "TorsoMesh")
+			.get_meta("rim_strength", 0.0)) - 0.85) < 0.01)
 	check("forbidden emissive ration held",
 		emissive_roles(forbidden).size() <= 2)
 	check("forbidden visible meshes sane",
@@ -695,6 +700,93 @@ func _init() -> void:
 		and find_named(unknown_t, "TailPartMesh") != null)
 	root.remove_child(unknown_t)
 	unknown_t.free()
+
+	# Colored rim shader: hue in the next pass, painted skin
+	# underneath untouched, strength ladder pure, chimera,
+	# apex, forbidden, plain fallback at low quality.
+	check("rim strength ladder pure chimera apex forbidden",
+		RimLight.strength("kiln", "", false, false) == 0.50
+		and RimLight.strength("kiln", "briar", false, false) > 0.50
+		and RimLight.strength("kiln", "kiln", false, true)
+			> RimLight.strength("kiln", "briar", false, false)
+		and RimLight.strength("kiln", "fang", true, false) == 0.85)
+	check("rim quality gate fallback plain",
+		not RimLight.enabled("best", "low")
+		and not RimLight.enabled("normal", "phone")
+		and RimLight.enabled("best", "phone")
+		and RimLight.enabled("maximum", "portrait"))
+	var rim_pure := Body.build(pure("rim1", "gale"), true)
+	root.add_child(rim_pure)
+	var rim_torso := mesh_mat(rim_pure, "TorsoMesh")
+	var rim_pass := rim_torso.next_pass as ShaderMaterial
+	check("pure rim shader wears own rim color",
+		rim_pass != null and rim_pass.shader != null
+		and color_close(rim_pass.get_shader_parameter("rim_color"),
+			Body.RIM_COLORS["gale"], 0.01))
+	check("rim shader keeps painted pattern and kills white rim",
+		rim_torso.albedo_texture != null
+		and not rim_torso.rim_enabled
+		and bool(rim_torso.get_meta("rim_shader", false)))
+	var rim_chimera_parts: Dictionary = \
+		Bloodlines.OWN_PARTS["kiln"].duplicate()
+	var rim_chimera := Body.build(creature("rim2", "kiln", "briar",
+		"Ember Pup", rim_chimera_parts), true)
+	root.add_child(rim_chimera)
+	var chimera_pass := mesh_mat(rim_chimera, "TorsoMesh").next_pass \
+		as ShaderMaterial
+	check("chimera rim wears second bloodline accent",
+		chimera_pass != null and color_close(
+			chimera_pass.get_shader_parameter("rim_color"),
+			Body.RIM_COLORS["briar"], 0.01)
+		and float(chimera_pass.get_shader_parameter("rim_strength"))
+			> float(rim_pass.get_shader_parameter("rim_strength")) * 0.7)
+	var rim_forbidden := Body.build(creature("rim3", "kiln", "fang",
+		"Ember Pup", rim_chimera_parts.duplicate()), true)
+	root.add_child(rim_forbidden)
+	var forbidden_pass := mesh_mat(rim_forbidden, "TorsoMesh").next_pass \
+		as ShaderMaterial
+	check("forbidden rim gold and strongest",
+		forbidden_pass != null and color_close(
+			forbidden_pass.get_shader_parameter("rim_color"),
+			Body.GOLD, 0.01)
+		and float(forbidden_pass.get_shader_parameter("rim_strength"))
+			> float(chimera_pass.get_shader_parameter("rim_strength")))
+	var rim_apex := Body.build(creature("rim4", "kiln", "kiln",
+		"Ember Pup", rim_chimera_parts.duplicate()), true)
+	root.add_child(rim_apex)
+	var apex_pass := mesh_mat(rim_apex, "TorsoMesh").next_pass \
+		as ShaderMaterial
+	check("apex rim stronger than pure kiln",
+		apex_pass != null
+		and float(apex_pass.get_shader_parameter("rim_strength"))
+			> RimLight.strength("kiln", "", false, false) * 0.55)
+	var rim_low := Body.build(pure("rim5", "gale"), true, "low")
+	root.add_child(rim_low)
+	var low_torso := mesh_mat(rim_low, "TorsoMesh")
+	check("low quality plain material fallback keeps standard rim",
+		low_torso.next_pass == null and low_torso.rim_enabled
+		and low_torso.albedo_texture != null)
+	var rim_twin := Body.build(pure("rim6", "gale"), true)
+	root.add_child(rim_twin)
+	var twin_pass := mesh_mat(rim_twin, "TorsoMesh").next_pass \
+		as ShaderMaterial
+	rim_pass.set_shader_parameter("rim_strength", 0.01)
+	check("rim params duplicated per creature",
+		twin_pass != null and twin_pass != rim_pass
+		and float(twin_pass.get_shader_parameter("rim_strength")) > 0.1)
+	var flash_shell := find_named(rim_pure, "HitFlashTell")
+	var flash_clean := true
+	if flash_shell != null:
+		for node in flash_shell.find_children("*", "MeshInstance3D", true, false):
+			var fm := (node as MeshInstance3D).material_override \
+				as StandardMaterial3D
+			if fm != null and fm.next_pass != null:
+				flash_clean = false
+	check("hit flash overlay carries no rim pass", flash_clean)
+	for rim_body in [rim_pure, rim_chimera, rim_forbidden, rim_apex,
+			rim_low, rim_twin]:
+		root.remove_child(rim_body)
+		rim_body.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

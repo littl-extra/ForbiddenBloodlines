@@ -11,6 +11,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const SkinData = preload("res://src/skin_data.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 const ArtQuality = preload("res://addons/skins/art_quality.gd")
+const RimLight = preload("res://src/rim_light.gd")
 
 ## Every status the battle core can lay has a body tell, so
 ## state reads on the creature, not only on the nameplate.
@@ -405,9 +406,9 @@ static func _cone(parent: Node3D, pos: Vector3, radius: float, height: float,
 ## emissive (Color), emissive_energy, emissive_role, lift,
 ## alpha. Rim note: StandardMaterial3D rim has amount and
 ## tint but no color channel, so the intended rim color rides
-## in material meta and the hue carries through the albedo
-## blend toward the second bloodline (gold rim on forbidden
-## reads through the gold ring, crown and veins beside it).
+## in material meta here and build() attaches the colored
+## fresnel next pass (src/rim_light.gd) over these materials.
+## Low quality keeps this plain rim as the fallback.
 static func _skin_mat(role: String, bloodline: String,
 		color: Color, opts: Dictionary = {}) -> StandardMaterial3D:
 	ensure_quality()
@@ -1632,8 +1633,8 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		RIM_COLORS.get(second, RIM_COLORS.get(dominant, Color.WHITE)) \
 		if second != "" and not apex else \
 		RIM_COLORS.get(dominant, Color.WHITE)
-	var rim_amount := 0.65 if forbidden else float(
-		RIM_AMOUNTS.get(dominant, 0.4))
+	var rim_amount := RimLight.strength(dominant, second,
+		forbidden, apex)
 	var body_opts := {"rim_color": rim_color,
 		"rim_amount": rim_amount}
 	if quality == "portrait":
@@ -2271,6 +2272,14 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	if int(creature.get("ko_days", 0)) > 0:
 		root.set("state", "ko")
 		stun_tell.visible = true
+	# Colored rim last, over the finished body: second
+	# bloodline accent on a chimera, gold on forbidden,
+	# apex stronger than pure. Low quality falls back to
+	# the plain StandardMaterial rim already on the skins.
+	if RimLight.enabled(
+			preload("res://src/settings_live.gd").quality_name(),
+			quality):
+		RimLight.attach(root, rim_color, rim_amount)
 	return root
 
 

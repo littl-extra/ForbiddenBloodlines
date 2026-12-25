@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 161,
+ "file_count": 164,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 7734,
-   "bytes": 236896
+   "lines": 7854,
+   "bytes": 241086
   },
   {
    "path": "README.md",
@@ -471,7 +471,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 1266,
-   "bytes": 48798,
+   "bytes": 48796,
    "functions": [
     {
      "name": "_ready",
@@ -1172,7 +1172,7 @@
    "path": "title.gd",
    "kind": "gd",
    "lines": 365,
-   "bytes": 15690,
+   "bytes": 15622,
    "functions": [
     {
      "name": "_ready",
@@ -2374,98 +2374,98 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2563,
-   "bytes": 95678,
+   "lines": 2572,
+   "bytes": 96068,
    "functions": [
     {
      "name": "apply_trait_tell",
-     "line": 53,
+     "line": 54,
      "args": "root: Node3D, trait_id: String",
      "doc": "Show this creature's trait tell and no other trait's. No trait, or an unknown one, shows nothing."
     },
     {
      "name": "shield_scale",
-     "line": 98,
+     "line": 99,
      "args": "shield: int",
      "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
     },
     {
      "name": "apply_keep_tell",
-     "line": 104,
+     "line": 105,
      "args": "root: Node3D, keep: bool",
      "doc": "Keep is a promise shape, not a word: a heart pulses over the flagged foe for exactly as long as the flag holds."
     },
     {
      "name": "poise_filled",
-     "line": 179,
+     "line": 180,
      "args": "poise: float, poise_max: float",
      "doc": "How many pips a poise value earns. Junk reads empty: no max, a negative, or a NaN never invents progress."
     },
     {
      "name": "ensure_quality",
-     "line": 279,
+     "line": 280,
      "args": ""
     },
     {
      "name": "warm_skins",
-     "line": 288,
+     "line": 289,
      "args": "",
      "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
     },
     {
      "name": "poll_skins",
-     "line": 293,
+     "line": 294,
      "args": ""
     },
     {
      "name": "_pivot",
-     "line": 334,
+     "line": 335,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 341,
+     "line": 342,
      "args": "color: Color"
     },
     {
      "name": "pupil_scale",
-     "line": 558,
+     "line": 559,
      "args": "head_part: String",
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
      "name": "head_eye_offset",
-     "line": 576,
+     "line": 577,
      "args": "head_part: String",
      "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
     },
     {
      "name": "head_crown_lift",
-     "line": 596,
+     "line": 597,
      "args": "head_part: String",
      "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
     },
     {
      "name": "pattern_mark_count",
-     "line": 803,
+     "line": 804,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 810,
+     "line": 811,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2481,
+     "line": 2490,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2557,
+     "line": 2566,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -2477,6 +2477,7 @@
     "SkinData",
     "Textures",
     "ArtQuality",
+    "RimLight",
     "STATUS_TELLS",
     "TRAIT_TELLS",
     "HIDE_TELLS",
@@ -2500,6 +2501,7 @@
     "res://src/bloodlines.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
+    "res://src/rim_light.gd",
     "res://src/settings_live.gd",
     "res://src/skin_data.gd"
    ],
@@ -2729,6 +2731,12 @@
    "refs": [],
    "extends": "Node3D",
    "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Identity the composer hands over in configure(): who this body is, so idle and gait can read as its bloodline and parts instead of one generic rhythm for the whole roster. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Distance-driven gait clock, radians. One full turn is one stride, hop, wing beat, or slither wave for this limbs part, so feet plant where the ground says, at any speed. Farm chore this body is working, set by the homestead scene. Empty in battle: chore channe"
+  },
+  {
+   "path": "src/creature_rim.gdshader",
+   "kind": "gdshader",
+   "lines": 22,
+   "bytes": 978
   },
   {
    "path": "src/creatures.gd",
@@ -3634,6 +3642,36 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Indigo Dawn: the one palette direction (docs/PALETTE.md). Painted plates, logo, and card frame already speak this language; scene light, ground, and UI now answer in it. Pure table plus small builders. Bloodline identity colors live in creature_body.gd and are never restated here."
+  },
+  {
+   "path": "src/rim_light.gd",
+   "kind": "gd",
+   "lines": 100,
+   "bytes": 3734,
+   "functions": [
+    {
+     "name": "power",
+     "line": 53,
+     "args": "strength_value: float",
+     "doc": "Pure: stronger rim falls off wider, so apex and forbidden read at phone size without a hard shell."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "RimShader",
+    "RIM_ROLES",
+    "BASE_STRENGTH",
+    "SECOND_STEP",
+    "APEX_STEP",
+    "FORBIDDEN_STRENGTH",
+    "MAX_STRENGTH"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/creature_rim.gdshader"
+   ],
+   "extends": "RefCounted",
+   "doc": "Colored rim light for creature skins. The painted StandardMaterial3D keeps albedo pattern, clearcoat, and roughness; this attaches a fresnel next pass in the rim color creature_body already chose (own lit pure, second bloodline chimera, gold forbidden). Materials are duplicated per creature by the body factory, and each gets its own ShaderMaterial params here, so one creature flashing or recoloring never touches a squadmate. Eyes, glow, alpha tells, and the hit flash overlay shell carry no skin role and are skipped.  Quality fallback: low build quality or the normal texture tier keeps the plain StandardMaterial rim (amount and tint, no hue) and pays no extra pass. Settings quality best and up gets the colored rim. Roles that wear rim. Bone included, eye and glow not. Base strength per dominant bloodline, mirroring the body RIM_AMOUNTS table so shell stays quiet and gale stays airy. Chimera second accent adds a step, apex adds more, forbidden gold is strongest. Pure: how strong this creature rims. Junk bloodlines read the quiet default, never a crash or a neon edge. Pure: stronger rim falls off wider, so apex and forbidden read at phone size without a hard shell."
   },
   {
    "path": "src/screen_scale.gd",
@@ -4739,52 +4777,52 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 700,
-   "bytes": 28168,
+   "lines": 792,
+   "bytes": 32436,
    "functions": [
     {
      "name": "check",
-     "line": 19,
+     "line": 20,
      "args": "label: String, ok: bool"
     },
     {
      "name": "pure",
-     "line": 46,
+     "line": 47,
      "args": "id: String, bloodline: String, species: String = \"\""
     },
     {
      "name": "find_named",
-     "line": 54,
+     "line": 55,
      "args": "node: Node, node_name: String"
     },
     {
      "name": "count_named",
-     "line": 64,
+     "line": 65,
      "args": "node: Node, prefix: String"
     },
     {
      "name": "mesh_mat",
-     "line": 71,
+     "line": 72,
      "args": "body: Node, node_name: String"
     },
     {
      "name": "visible_meshes",
-     "line": 78,
+     "line": 79,
      "args": "node: Node, parent_visible: bool = true"
     },
     {
      "name": "emissive_roles",
-     "line": 88,
+     "line": 89,
      "args": "node: Node, parent_visible: bool = true"
     },
     {
      "name": "color_close",
-     "line": 105,
+     "line": 106,
      "args": "a: Color, b: Color, tol: float = 0.08"
     },
     {
      "name": "_init",
-     "line": 110,
+     "line": 111,
      "args": ""
     }
    ],
@@ -4794,7 +4832,8 @@
     "Bloodlines",
     "Creatures",
     "SkinData",
-    "Rig"
+    "Rig",
+    "RimLight"
    ],
    "exports": [],
    "refs": [
@@ -4802,6 +4841,7 @@
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
+    "res://src/rim_light.gd",
     "res://src/skin_data.gd"
    ],
    "extends": "SceneTree",
@@ -7652,6 +7692,54 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Eyes-on render walk: title, battle, lab, farm at one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/render_walk.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/render_walk.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/rim_render.gd",
+   "kind": "gd",
+   "lines": 206,
+   "bytes": 7571,
+   "functions": [
+    {
+     "name": "_species_creature",
+     "line": 30,
+     "args": "bloodline: String, species: String"
+    },
+    {
+     "name": "_shots",
+     "line": 35,
+     "args": ""
+    },
+    {
+     "name": "_stage",
+     "line": 83,
+     "args": "items: Array, columns: int, size: Vector2i"
+    },
+    {
+     "name": "_init",
+     "line": 159,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 163,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on rim renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../rim_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
   },
   {
    "path": "tools/roster_center_render.gd",
