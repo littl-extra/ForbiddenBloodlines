@@ -264,6 +264,16 @@ func _reset_parents() -> void:
 	_parents = [kiln, shell]
 
 
+## The pantry the preview prices against: the real empire's,
+## or the demo pair's. One gate, so cost words and the fuse
+## itself always read the same shelves.
+func _inventory() -> Dictionary:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition != null:
+		return gs.inventory
+	return {"bread": 1, "ember_pepper_skewer": 1}
+
+
 func _preview() -> Dictionary:
 	var gs = get_node_or_null("/root/GameState")
 	var trait_id := String(_parents[1].get("trait", "")) if _meal == _favorite_meals()[1] else String(_parents[0].get("trait", ""))
@@ -271,7 +281,7 @@ func _preview() -> Dictionary:
 		"meal": _meal,
 		"trait": trait_id,
 		"roster_size": gs.roster().size() if gs != null and gs.expedition != null else 4,
-		"inventory": gs.inventory if gs != null and gs.expedition != null else {"bread": 1, "ember_pepper_skewer": 1},
+		"inventory": _inventory(),
 		"child_id": "chimera_%d" % (gs.codex.size() + gs.roster().size() if gs != null and gs.expedition != null else 1),
 	})
 
@@ -280,11 +290,17 @@ func _fuse() -> void:
 	_end_celebration()
 	if bool(_result.get("ok", false)) and not _fuse_armed:
 		_fuse_armed = true
-		_status.text = "Fuse %s and %s forever? Parents leave the roster, child joins. Tap Fuse again to confirm." % [_parents[0]["name"], _parents[1]["name"]]
+		_status.text = "Fuse %s and %s forever? Parents leave the roster, child joins. %s Tap Fuse again to confirm." % [
+			_parents[0]["name"], _parents[1]["name"],
+			Fusion.cost_line(_result.get("costs", {}), _inventory())]
 		return
 	_fuse_armed = false
 	if not bool(_result.get("ok", false)):
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
+		var refused_costs := Fusion.cost_line(
+			_result.get("costs", {}), _inventory())
+		if refused_costs != "":
+			_status.text += "\n" + refused_costs
 		return
 	var gs = get_node_or_null("/root/GameState")
 	var done: Dictionary
@@ -391,14 +407,18 @@ func _rebuild() -> void:
 			child["stats"]["speed"], child["stats"]["poise"],
 			Bloodlines.trait_line(child["trait"])]
 		_status.text += "\n" + delta_text
-		var cost_words: Array = []
-		for item in _result.get("costs", {}):
-			cost_words.append("%s x%d" % [Bloodlines.display_name(item),
-				int(_result["costs"][item])])
-		if not cost_words.is_empty():
-			_status.text += "\nFuse costs: " + ", ".join(cost_words) + "."
+		var costs := Fusion.cost_line(
+			_result.get("costs", {}), _inventory())
+		if costs != "":
+			_status.text += "\n" + costs
 	else:
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
+		# A refused pair still prices itself: have against need
+		# says what to go get, not only that something is short.
+		var refused := Fusion.cost_line(
+			_result.get("costs", {}), _inventory())
+		if refused != "":
+			_status.text += "\n" + refused
 
 
 ## The confirmed fuse plays out instead of swapping bodies in

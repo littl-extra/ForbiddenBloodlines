@@ -678,6 +678,19 @@ hashes reported. Still working at wake is the sign.
   (108 files, 582 functions). Phone verdict owed: pip
   size at default zoom on device.
 
+- Lab cost truth (menu/addon audit 8 remainder): fusion
+  costs read as bare item counts, and a refused pair showed
+  only "missing X" with no price at all. One pure
+  Fusion.cost_rows/cost_line gate now prices every preview
+  have/need against the same pantry preview and confirm
+  spend through, missing named, meal first. The lab shows
+  it on a legal preview, on a refused pair (what to go get,
+  not only that something is short), and in the confirm
+  arm before the forever tap. Short have/need wording so
+  meal plus catalyst plus core still fits the status box.
+  Suites 633 exact (fusion 60), CI floor raised.
+  Phone verdict owed: cost line wrap in the status box.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

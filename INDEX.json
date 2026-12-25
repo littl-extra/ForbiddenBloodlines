@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4897,
-   "bytes": 148319
+   "lines": 4904,
+   "bytes": 148564
   },
   {
    "path": "README.md",
@@ -209,8 +209,8 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 594,
-   "bytes": 22205,
+   "lines": 614,
+   "bytes": 22802,
    "functions": [
     {
      "name": "reveal_pose",
@@ -259,45 +259,51 @@
      "args": ""
     },
     {
+     "name": "_inventory",
+     "line": 270,
+     "args": "",
+     "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
+    },
+    {
      "name": "_preview",
-     "line": 267,
+     "line": 277,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 279,
+     "line": 289,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 317,
+     "line": 333,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 407,
+     "line": 427,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 463,
+     "line": 483,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 551,
+     "line": 571,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 559,
+     "line": 579,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 574,
+     "line": 594,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1223,8 +1229,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 692,
-   "bytes": 36254,
+   "lines": 716,
+   "bytes": 37475,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2282,8 +2288,8 @@
   {
    "path": "src/fusion.gd",
    "kind": "gd",
-   "lines": 257,
-   "bytes": 10523,
+   "lines": 295,
+   "bytes": 11759,
    "functions": [
     {
      "name": "_stats_of",
@@ -2297,13 +2303,13 @@
     },
     {
      "name": "preview",
-     "line": 40,
+     "line": 78,
      "args": "a: Dictionary, b: Dictionary, opts: Dictionary = {}",
      "doc": "Preview a fusion. opts: meal, dominant_id, second, parts, trait, stat_take, roster_size, inventory, staffed_jobs, child_id. Returns {ok, errors, warnings, child, costs, dominant_id}."
     },
     {
      "name": "confirm",
-     "line": 237,
+     "line": 275,
      "args": "roster: Array, inventory: Dictionary, result: Dictionary",
      "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
     }
@@ -3020,8 +3026,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 261,
-   "bytes": 12020,
+   "lines": 298,
+   "bytes": 13675,
    "functions": [
     {
      "name": "check",

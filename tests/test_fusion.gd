@@ -255,6 +255,43 @@ func _init() -> void:
 	check("lab ambience is deterministic and junk-safe",
 		Ambience.lab_note(6, true) == Ambience.lab_note(6, true)
 		and Ambience.lab_note(-1, true).is_empty())
+
+	# Cost truth: have against need, missing named, meal first.
+	# The lab prices a refused pair too, so the player learns
+	# what to go get instead of only that something is short.
+	var cost_rows := Fusion.cost_rows(
+		{"bread": 1, "pristine_catalyst": 1},
+		{"bread": 2, "pristine_catalyst": 0})
+	check("cost rows keep preview order, meal first",
+		cost_rows.size() == 2
+		and String(cost_rows[0]["item"]) == "bread"
+		and String(cost_rows[1]["item"]) == "pristine_catalyst")
+	check("cost rows read have against need",
+		int(cost_rows[0]["have"]) == 2
+		and int(cost_rows[0]["need"]) == 1
+		and not bool(cost_rows[0]["missing"])
+		and int(cost_rows[1]["have"]) == 0
+		and bool(cost_rows[1]["missing"]))
+	check("cost line names the missing item in words",
+		Fusion.cost_line({"bread": 1, "pristine_catalyst": 1},
+			{"bread": 1}) == "Fuse costs, have/need: Bread 1/1; "
+			+ "Pristine Catalyst 0/1 missing.")
+	check("paid costs carry no missing word",
+		not Fusion.cost_line({"bread": 1}, {"bread": 3})
+			.contains("missing"))
+	check("empty costs read as no line",
+		Fusion.cost_line({}, {"bread": 1}) == ""
+		and Fusion.cost_rows({}, {}).is_empty())
+	check("junk counts clamp at zero, never negative have",
+		int(Fusion.cost_rows({"bread": 1}, {"bread": -4})[0]["have"]) == 0)
+	# A real tier 3 pair prices its catalyst through preview.
+	var tier3_cost := Fusion.preview(bonded("kiln", "c1", 3),
+		bonded("shell", "c2", 3), {
+			"meal": "bread", "roster_size": 4,
+			"inventory": {"bread": 1}})
+	check("tier 3 pair cost line shows the missing catalyst",
+		Fusion.cost_line(tier3_cost["costs"], {"bread": 1})
+			.contains("Pristine Catalyst 0/1 missing"))
 	await process_frame
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])

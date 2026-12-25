@@ -34,6 +34,44 @@ static func signature_of(creature: Dictionary) -> Dictionary:
 		String(creature.get("second", "")))
 
 
+## Cost truth, recipe-panel shape: every cost as have against
+## need, missing named, in the order preview built them (meal,
+## catalyst, core). The same inventory preview and confirm
+## spend through, so the words can never promise a fuse the
+## ring would refuse. Junk counts clamp at zero.
+static func cost_rows(costs: Dictionary,
+		inventory: Dictionary) -> Array:
+	var rows: Array = []
+	for item in costs:
+		var need := maxi(int(costs[item]), 0)
+		var have := maxi(int(inventory.get(item, 0)), 0)
+		rows.append({
+			"item": String(item),
+			"label": Bloodlines.display_name(item),
+			"have": have,
+			"need": need,
+			"missing": have < need,
+		})
+	return rows
+
+
+## One line for the lab status, short enough for its box:
+## "Fuse costs, have/need: Bread 1/1; Pristine Catalyst 0/1
+## missing." Empty costs read as no line, never a bare header.
+static func cost_line(costs: Dictionary,
+		inventory: Dictionary) -> String:
+	var words: Array = []
+	for row in cost_rows(costs, inventory):
+		var word := "%s %d/%d" % [
+			row["label"], int(row["have"]), int(row["need"])]
+		if bool(row["missing"]):
+			word += " missing"
+		words.append(word)
+	if words.is_empty():
+		return ""
+	return "Fuse costs, have/need: " + "; ".join(words) + "."
+
+
 ## Preview a fusion. opts: meal, dominant_id, second, parts,
 ## trait, stat_take, roster_size, inventory, staffed_jobs, child_id.
 ## Returns {ok, errors, warnings, child, costs, dominant_id}.
