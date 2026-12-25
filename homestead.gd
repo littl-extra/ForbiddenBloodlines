@@ -161,7 +161,7 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _avatar.position + Vector3(7.2, 8.4, 7.2)
+		var cam_goal := _avatar.position + Vector3(5.6, 6.8, 5.6)
 		_camera.position = _camera.position.lerp(cam_goal,
 			clampf(delta * 2.5, 0.0, 1.0))
 		_camera.look_at(_avatar.position + Vector3(-0.6, 0, -0.6),
@@ -814,6 +814,51 @@ func _rebuild_world() -> void:
 		Color(0.88, 0.74, 0.45))
 	_box(_world, Vector3(4.35, 1.62, 1.5), Vector3(0.5, 0.06, 0.5),
 		Color(0.85, 0.68, 0.30))
+	# No dead green (Micheal, 2026-12-25): fields,
+	# orchard, pasture fill everything past the fence.
+	# The yard is small because you start small; the
+	# land around it is already a working countryside
+	# waiting to be yours.
+	for strip in range(6):
+		var strip_color := Color(0.78, 0.62, 0.28) if strip % 2 == 0 \
+			else Color(0.42, 0.58, 0.26)
+		_box(_world, Vector3(-6.5 + strip * 1.15, -0.18, 3.5),
+			Vector3(1.05, 0.10, 13.0), strip_color)
+	for strip in range(5):
+		var strip_color := Color(0.50, 0.62, 0.30) if strip % 2 == 0 \
+			else Color(0.66, 0.52, 0.32)
+		_box(_world, Vector3(3.5, -0.18, 10.5 + strip * 1.15),
+			Vector3(15.0, 0.10, 1.05), strip_color)
+	for ox in range(4):
+		for oz in range(3):
+			var tree_pos := Vector3(12.0 + ox * 2.2, 0, -1.0 + oz * 2.4)
+			_sphere(_world, tree_pos + Vector3(0, 1.25, 0), 0.80,
+				Color(0.24, 0.50, 0.24))
+			_box(_world, tree_pos + Vector3(0, 0.45, 0),
+				Vector3(0.22, 0.9, 0.22), Color(0.40, 0.28, 0.18))
+			for fruit in range(4):
+				_sphere(_world, tree_pos + Vector3(
+					0.5 * sin(float(fruit) * 1.7), 1.15 + 0.25 * cos(float(fruit)),
+					0.5 * cos(float(fruit) * 1.7)), 0.09,
+					Color(0.92, 0.35, 0.30))
+	_box(_world, Vector3(3.5, -0.16, -6.5), Vector3(16.0, 0.10, 5.0),
+		Color(0.38, 0.56, 0.28))
+	for bale in range(5):
+		var bale_node := MeshInstance3D.new()
+		var bale_mesh := CylinderMesh.new()
+		bale_mesh.top_radius = 0.42
+		bale_mesh.bottom_radius = 0.42
+		bale_mesh.height = 0.9
+		bale_node.mesh = bale_mesh
+		bale_node.position = Vector3(-2.0 + bale * 2.8, 0.30,
+			-6.8 + float(bale % 2) * 1.6)
+		bale_node.rotation.z = PI / 2.0
+		var bale_mat := StandardMaterial3D.new()
+		bale_mat.albedo_color = Color(0.88, 0.72, 0.32)
+		bale_node.material_override = bale_mat
+		_world.add_child(bale_node)
+	_box(_world, Vector3(2.0, -0.12, 9.6), Vector3(1.2, 0.08, 4.6),
+		Color(0.55, 0.44, 0.30))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
