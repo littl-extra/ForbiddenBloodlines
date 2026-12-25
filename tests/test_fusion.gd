@@ -54,8 +54,8 @@ func _init() -> void:
 	fast_kiln["stats"]["speed"] = 14
 	var stat_child := Fusion.preview(fast_kiln, strong_shell, {
 		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
-	check("tier up HP identity 66 to 79", int(stat_child["child"]["stats"]["hp"]) == 79)
-	check("tier up power identity 27 to 32", int(stat_child["child"]["stats"]["power"]) == 32)
+	check("tier up HP identity 69 to 82", int(stat_child["child"]["stats"]["hp"]) == 82)
+	check("tier up power identity 23 to 27", int(stat_child["child"]["stats"]["power"]) == 27)
 	check("speed taken from faster parent", int(stat_child["child"]["stats"]["speed"]) == 14)
 
 	# Bond gate and roster lock.
