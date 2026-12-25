@@ -25,6 +25,30 @@ func play_attack() -> void:
 
 func play_hit() -> void:
 	_hit_t = 0.32
+	_flash(0.18)
+
+
+func _flash(dur: float) -> void:
+	var meshes: Array = []
+	_collect_meshes(self, meshes)
+	for mesh in meshes:
+		var mat := mesh.material_override as StandardMaterial3D
+		if mat == null:
+			continue
+		var original := mat.albedo_color
+		mat.albedo_color = original.lightened(0.75)
+		var tween := create_tween()
+		tween.tween_interval(dur)
+		tween.tween_callback(func() -> void:
+			if is_instance_valid(mat):
+				mat.albedo_color = original)
+
+
+func _collect_meshes(node: Node, out: Array) -> void:
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		_collect_meshes(child, out)
 
 
 func _socket(socket_name: String) -> Node3D:

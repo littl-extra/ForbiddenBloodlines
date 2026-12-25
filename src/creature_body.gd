@@ -97,6 +97,34 @@ static func build(creature: Dictionary) -> Node3D:
 	else:
 		_sphere(sockets["Torso"], Vector3(0, 0.62, 0), 0.42, body_color, Vector3(1.25, 0.95, 0.85))
 
+	# Dominant bloodline silhouette: read the animal before the
+	# nameplate. Proportions and a crest per bloodline.
+	var torso: Node3D = sockets["Torso"]
+	match dominant:
+		"kiln":
+			torso.scale = Vector3(1.08, 1.12, 1.0)
+			_cone(torso, Vector3(-0.1, 1.22, 0), 0.14, 0.5, Color(1.0, 0.5, 0.12))
+		"briar":
+			torso.scale = Vector3(0.95, 1.05, 0.9)
+			for side in [-1.0, 1.0]:
+				_cylinder(torso, Vector3(0.45, 1.3, 0.22 * side), 0.035, 0.55, Color(0.4, 0.3, 0.18),
+					Vector3(0.7 * side, 0, -0.4))
+		"shell":
+			torso.scale = Vector3(1.15, 0.82, 1.18)
+		"fang":
+			torso.scale = Vector3(1.12, 0.95, 0.82)
+			for i in range(3):
+				_cone(torso, Vector3(0.25 - 0.25 * i, 1.08, 0), 0.08, 0.36, accent,
+					Vector3(0, 0, -0.45))
+		"gale":
+			torso.scale = Vector3(0.9, 1.08, 0.8)
+			_box(torso, Vector3(-0.15, 1.18, 0), Vector3(0.6, 0.34, 0.05), accent,
+				Vector3(0, 0, 0.35))
+		"mire":
+			torso.scale = Vector3(1.1, 0.78, 1.1)
+			for offset in [Vector3(0.2, 1.0, 0.2), Vector3(-0.3, 0.95, -0.15)]:
+				_sphere(torso, offset, 0.13, accent.lightened(0.35))
+
 	# Hide: the passive worn on the back.
 	match String(parts.get("hide", "")):
 		"plating":

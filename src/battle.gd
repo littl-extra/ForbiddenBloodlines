@@ -1033,7 +1033,10 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 					action = "wait"
 			_:
 				action = "wait"
-	for line in u["gambits"]:
+	var fired_line := -1
+	var fired_cond := ""
+	for line_idx in range(u["gambits"].size()):
+		var line: Dictionary = u["gambits"][line_idx]
 		if action != "":
 			break
 		var cond := String(line.get("if", ""))
@@ -1042,6 +1045,8 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 			continue
 		action = String(line.get("do", "head"))
 		target = found
+		fired_line = line_idx
+		fired_cond = cond
 		if action == "take_ground":
 			_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
 			action = "head"
@@ -1087,6 +1092,8 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 			_log("%s waits." % u["name"])
 			cost = COST_QUICK
 			result = {"ok": true, "kind": "wait"}
+	result["gambit_line"] = fired_line
+	result["gambit_if"] = fired_cond
 	u["ct"] = float(u["ct"]) - cost
 	u["stun_gate"] = false # one normal turn served
 	_end_turn_tiles(u)

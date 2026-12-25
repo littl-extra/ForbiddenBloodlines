@@ -29,6 +29,9 @@ var auto_mode := false
 var _auto_button: Button
 var _editor: Panel
 var _editor_idx := 0
+var _think_label: Label
+var _audio: AudioStreamPlayer
+var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
@@ -143,6 +146,16 @@ func _build_ui() -> void:
 	_editor.add_theme_stylebox_override("panel", editor_style)
 	_editor.visible = false
 	layer.add_child(_editor)
+	_think_label = Label.new()
+	_think_label.position = Vector2(30, 196)
+	_think_label.add_theme_font_size_override("font_size", 26)
+	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
+	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_think_label.add_theme_constant_override("shadow_offset_x", 2)
+	_think_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_think_label)
+	_audio = AudioStreamPlayer.new()
+	add_child(_audio)
 
 
 func _player_units() -> Array:
@@ -411,7 +424,63 @@ func _order(kind: String) -> void:
 	_refresh()
 
 
+func _tone(freq: float, dur: float, slide: float = 0.0) -> void:
+	var key := "%d_%d" % [int(freq), int(dur * 100)]
+	if not _tone_cache.has(key):
+		var rate := 22050
+		var frames := int(rate * dur)
+		var data := PackedByteArray()
+		data.resize(frames * 2)
+		for i in range(frames):
+			var t := float(i) / rate
+			var f := freq + slide * t
+			var env := 1.0 - float(i) / frames
+			var sample := int(sin(TAU * f * t) * 9000.0 * env)
+			data.encode_s16(i * 2, sample)
+		var stream := AudioStreamWAV.new()
+		stream.format = AudioStreamWAV.FORMAT_16_BITS
+		stream.mix_rate = rate
+		stream.data = data
+		_tone_cache[key] = stream
+	_audio.stream = _tone_cache[key]
+	_audio.play()
+
+
+func _floater(at: Vector3, text: String, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.position = at + Vector3(0, 1.9, 0)
+	label.font_size = 64
+	label.pixel_size = 0.005
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 20
+	label.modulate = color
+	label.outline_size = 14
+	_world.add_child(label)
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y + 0.9, 0.85)
+	tween.tween_property(label, "modulate:a", 0.0, 0.85)
+	tween.chain().tween_callback(label.queue_free)
+
+
 func _animate_result(actor: String, result: Dictionary) -> void:
+	var actor_unit := battle.unit(actor)
+	var line := int(result.get("gambit_line", -1))
+	if line >= 0 and _think_label:
+		_think_label.text = "%s thinks: line %d, if %s" % [
+			actor_unit["name"], line + 1,
+			_label_for(Battle.GAMBIT_CONDITIONS, String(result.get("gambit_if", "")))]
+	elif _think_label and actor_unit.get("team", "") == "player":
+		_think_label.text = "%s: your order" % actor_unit["name"]
+	match String(result.get("kind", "")):
+		"head":
+			_tone(180.0, 0.16, -500.0)
+		"tail":
+			_tone(520.0, 0.18, 700.0)
+		"net":
+			_tone(880.0, 0.30, 500.0)
 	var body: Node3D = _bodies.get(actor)
 	if body and body.has_method("play_attack") and String(result.get("kind", "")) in ["head", "tail", "net"]:
 		body.play_attack()
@@ -419,6 +488,9 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	var target_body: Node3D = _bodies.get(target_id)
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
 		target_body.play_hit()
+		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
+	if String(result.get("kind", "")) == "net" and target_body:
+		_floater(target_body.position, "NETTED", Color(0.6, 1.0, 0.7))
 
 
 func _step() -> void:

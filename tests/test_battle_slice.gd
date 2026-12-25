@@ -364,6 +364,12 @@ func _init() -> void:
 	rig_body.set_state("stun")
 	check("rig states", rig_body.state == "stun")
 	rig_body.set_state("idle")
+	var think_battle = Battle.new()
+	think_battle.set_seed(11)
+	think_battle.setup(Creatures.demo_squad(11), 9, 12, {})
+	var think_actor: String = think_battle.next_actor()
+	var think_result: Dictionary = think_battle.act(think_actor)
+	check("watch it think reports line", think_result.has("gambit_line"))
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()
