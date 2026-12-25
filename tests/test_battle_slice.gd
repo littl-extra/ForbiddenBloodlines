@@ -370,6 +370,24 @@ func _init() -> void:
 	var think_actor: String = think_battle.next_actor()
 	var think_result: Dictionary = think_battle.act(think_actor)
 	check("watch it think reports line", think_result.has("gambit_line"))
+	# Audit regressions: lying rules.
+	var audit = Battle.new()
+	audit.set_seed(3)
+	audit.setup(Creatures.demo_squad(3), 9, 12, {})
+	var rooted: Dictionary = audit.units[0]
+	audit.apply_status(rooted, "root", 1)
+	var root_pos: Vector2i = rooted["pos"]
+	audit.act(String(rooted["id"]), "head")
+	check("root blocks the move it should", rooted["pos"] == root_pos)
+	var bleeder: Dictionary = audit.units[1]
+	audit.apply_status(bleeder, "bleed", 2)
+	var hp_before: int = bleeder["hp"]
+	var dest: Vector2i = bleeder["pos"] + Vector2i(1, 0)
+	audit.move_unit(String(bleeder["id"]), dest)
+	check("bleed hurts on move", int(bleeder["hp"]) < hp_before)
+	var poised_foe: Dictionary = audit.foes_of(audit.units[0])[0]
+	poised_foe["poise"] = float(poised_foe["poise_max"]) * 0.9
+	check("foe_poised reads poise_max", not audit._gambit_target(audit.units[0], audit.foes_of(audit.units[0]), "foe_poised", "kiln").is_empty())
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()

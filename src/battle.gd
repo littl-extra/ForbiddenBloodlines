@@ -95,6 +95,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"shocked_since_turn": false,
 		"tarred_since_turn": false,
 		"moved_last_turn": false,
+		"slipstream_active": false,
 		"bond": int(u.get("bond", 0)),
 		"heat_stacks": 0,
 		"shield": 0,
@@ -454,6 +455,10 @@ func move_unit(id: String, to: Vector2i) -> bool:
 				_bog[from] = {"turns": 2, "maker": id}
 	u["pos"] = to
 	u["moved_last_turn"] = to != from
+	if to != from:
+		u["slipstream_active"] = true
+		if u["statuses"].has("bleed"):
+			_status_damage(u, 0.10 * float(u["max_hp"]), "bleeds moving")
 	if signature_name(u) == "Seedstorm" and to != from:
 		# Every tile it crosses sprouts briar.
 		var steps := maxi(absi(to.x - from.x), absi(to.y - from.y))
@@ -497,12 +502,15 @@ func _tick_statuses(u: Dictionary) -> void:
 		_status_damage(u, 0.08 * float(u["max_hp"]), "burns")
 	if statuses.has("poison"):
 		var poison: Dictionary = statuses["poison"]
-		# Venom synergy (poison ticks twice) belongs to the
-		# attacker's squad; wiring it needs poison source tracking,
-		# which lands with Mire. The table carries the rule meanwhile.
-		for i in range(1):
+		var ticks := 1
+		var source := unit(String(u.get("poison_source", "")))
+		if not source.is_empty() and synergy_active(String(source["team"]), "venom"):
+			ticks = 2
+		for i in range(ticks):
 			_status_damage(u, 0.03 * float(poison["stacks"]) * float(u["max_hp"]), "suffers poison")
 	for status in statuses.keys():
+		if status == "root":
+			continue # root blocks this turn's move; act() expires it after
 		if status == "poison":
 			var poison: Dictionary = statuses["poison"]
 			poison["turns"] = int(poison["turns"]) - 1
@@ -584,7 +592,7 @@ func damage_preview(attacker: Dictionary, target: Dictionary, crit: bool = false
 		mult *= 1.25
 	if facing["front"] and target["parts"].get("hide", "") == "plating":
 		mult *= 0.75
-	if target["parts"].get("hide", "") == "slipstream" and bool(target["moved_last_turn"]):
+	if target["parts"].get("hide", "") == "slipstream" and bool(target.get("slipstream_active", false)):
 		mult *= 0.75
 	var raw := float(attacker["power"]) * mult
 	if crit:
@@ -849,6 +857,11 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 			target["hp"] = int(target["hp"]) - dmg
 			actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + dmg)
 			_log("%s siphons %d from %s." % [actor["name"], dmg, target["name"]])
+			target["poise"] = float(target["poise"]) + 10.0
+			if float(target["poise"]) >= float(target["poise_max"]) and not bool(target["stun_gate"]) and int(target["stun_turns"]) <= 0:
+				target["stun_turns"] = 1
+				target["poise"] = 0.0
+				_log("%s is poise-broken. Stunned." % target["name"])
 			_check_down(target)
 		_:
 			result["reason"] = "unknown tail"
@@ -981,7 +994,7 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 					return foe
 		"foe_poised":
 			for foe in foes:
-				if float(foe["poise"]) > 0.7 * float(foe["max_poise"]):
+				if float(foe["poise"]) > 0.7 * float(foe["poise_max"]):
 					return foe
 		"foe_adjacent":
 			for foe in foes:
@@ -998,6 +1011,7 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 	if u.is_empty() or not alive(u):
 		return result
 	turn_count += 1
+	u["slipstream_active"] = false # protection ends at its next turn
 	u["shocked_since_turn"] = false
 	u["tarred_since_turn"] = false
 	u["counter_used"] = false
@@ -1022,7 +1036,13 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 				target = _preferred_foe(u, foes)
 			"tail":
 				action = "tail"
-				target = _preferred_foe(u, foes)
+				if String(u["parts"].get("tail", "")) in ["pollen_puff", "tailwind", "smoke_veil"]:
+					target = u
+					for ally in allies_of(u):
+						if float(ally["hp"]) / float(ally["max_hp"]) < float(target["hp"]) / float(target["max_hp"]):
+							target = ally
+				else:
+					target = _preferred_foe(u, foes)
 			"net":
 				for foe in foes:
 					if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
@@ -1092,6 +1112,10 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 			_log("%s waits." % u["name"])
 			cost = COST_QUICK
 			result = {"ok": true, "kind": "wait"}
+	if u["statuses"].has("root"):
+		u["statuses"]["root"] = int(u["statuses"]["root"]) - 1
+		if int(u["statuses"]["root"]) <= 0:
+			u["statuses"].erase("root")
 	result["gambit_line"] = fired_line
 	result["gambit_if"] = fired_cond
 	u["ct"] = float(u["ct"]) - cost
