@@ -33,6 +33,10 @@ var _think_label: Label
 var _audio: AudioStreamPlayer
 var _audio_pool: Array = []
 var _audio_next := 0
+var _selected_target := ""
+var _target_ring: MeshInstance3D
+var _press_pos := Vector2.ZERO
+var _press_drag := 0.0
 var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
@@ -339,6 +343,9 @@ func _restart() -> void:
 
 
 func _toggle_keep() -> void:
+	if _selected_target != "":
+		_toggle_keep_selected()
+		return
 	for u in battle.units:
 		if bool(u["wild"]) and battle.alive(u):
 			u["keep"] = not bool(u["keep"])
@@ -398,7 +405,13 @@ func _input(event: InputEvent) -> void:
 		_apply_camera()
 	elif event is InputEventScreenTouch:
 		_dragging = event.pressed and event.position.y < 1050.0
+		if event.pressed:
+			_press_pos = event.position
+			_press_drag = 0.0
+		elif _press_drag <= 16.0 and event.position.y < 950.0:
+			_tap_select(event.position)
 	elif event is InputEventScreenDrag and _dragging:
+		_press_drag += event.relative.length()
 		_pan(event.relative)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -436,11 +449,43 @@ func _process(delta: float) -> void:
 		_step()
 
 
+func _tap_select(screen_pos: Vector2) -> void:
+	var best := ""
+	var best_d := 110.0
+	for u in battle.units:
+		if not battle.alive(u):
+			continue
+		var body: Node3D = _bodies.get(u["id"])
+		if body == null:
+			continue
+		var screen := _camera.unproject_position(body.global_position + Vector3(0, 0.7, 0))
+		var d := screen.distance_to(screen_pos)
+		if d < best_d:
+			best_d = d
+			best = String(u["id"])
+	_selected_target = best
+	if best != "" and _think_label:
+		_think_label.text = "Target: %s" % battle.unit(best)["name"]
+	_refresh()
+
+
+func _toggle_keep_selected() -> void:
+	if _selected_target == "":
+		return
+	var u := battle.unit(_selected_target)
+	if u.is_empty() or not bool(u["wild"]):
+		return
+	u["keep"] = not bool(u["keep"])
+	if _think_label:
+		_think_label.text = "%s %s" % [u["name"], "flagged KEEP" if u["keep"] else "Keep cleared"]
+	_refresh()
+
+
 func _order(kind: String) -> void:
 	var actor := battle.next_actor()
 	if actor == "" or battle.unit(actor)["team"] != "player":
 		return
-	var result: Dictionary = battle.act(actor, kind)
+	var result: Dictionary = battle.act(actor, kind, _selected_target)
 	_animate_result(actor, result)
 	_refresh()
 
@@ -746,6 +791,25 @@ func _refresh() -> void:
 			plate.text = "%s %d/%d %s%s%s" % [u["name"], u["hp"], u["max_hp"], bar, flags,
 				"\n" + sig if sig != "" else ""]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
+	if _selected_target != "":
+		var sel := battle.unit(_selected_target)
+		if sel.is_empty() or not battle.alive(sel):
+			_selected_target = ""
+			if _target_ring:
+				_target_ring.visible = false
+		else:
+			if _target_ring == null:
+				_target_ring = MeshInstance3D.new()
+				var torus := TorusMesh.new()
+				torus.inner_radius = 0.55
+				torus.outer_radius = 0.66
+				_target_ring.mesh = torus
+				var ring_mat := StandardMaterial3D.new()
+				ring_mat.albedo_color = Color(1.0, 0.84, 0.25)
+				_target_ring.material_override = ring_mat
+				_world.add_child(_target_ring)
+			_target_ring.visible = true
+			_target_ring.position = hex_to_world(sel["pos"], battle.level_at(sel["pos"])) + Vector3(0, 0.12, 0)
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
 		battle.nets, battle.turn_count,

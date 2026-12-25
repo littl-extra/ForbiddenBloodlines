@@ -1038,7 +1038,7 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 	return {}
 
 
-func act(actor_id: String, order: String = "") -> Dictionary:
+func act(actor_id: String, order: String = "", order_target: String = "") -> Dictionary:
 	var u := unit(actor_id)
 	var result := {"ok": false, "kind": "wait"}
 	if u.is_empty() or not alive(u):
@@ -1106,6 +1106,10 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 		if action == "net" and not (bool(target.get("keep", false)) and int(target.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player"):
 			action = ""
 			target = {}
+	if order != "" and order_target != "":
+		var chosen := unit(order_target)
+		if not chosen.is_empty() and alive(chosen):
+			target = chosen
 	if action == "":
 		action = "head"
 		target = _preferred_foe(u, foes)
