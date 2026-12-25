@@ -465,8 +465,41 @@ func battle_roster(node: Dictionary) -> Array:
 ## Resolve a finished battle against a node. Captures join the
 ## roster, dead wild pay meat, a win claims the node and pays
 ## stronghold and Spire rewards. Fights take no world time.
+## Creature progression (Micheal, 2026-12-25): XP and
+## levels beside bond and tier. Squad earns XP every
+## fight, win pays most, captures and kills add, even
+## a loss teaches. Level cap 10, threshold 100 x level,
+## each level +3% HP/Power/Guard/Poise. Speed never
+## scales, same law as tier.
+static func award_xp(creature: Dictionary, amount: int) -> int:
+	var level := int(creature.get("level", 1))
+	var xp := int(creature.get("xp", 0)) + amount
+	var gained := 0
+	while level < 10 and xp >= 100 * level:
+		xp -= 100 * level
+		level += 1
+		gained += 1
+		var stats: Dictionary = creature.get("stats", {})
+		for key in ["hp", "power", "guard", "poise"]:
+			if stats.has(key):
+				stats[key] = maxi(1, int(roundf(
+					float(stats[key]) * 1.03)))
+		creature["stats"] = stats
+	creature["level"] = level
+	creature["xp"] = xp
+	return gained
+
+
 func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
 	var result := {"claimed": false, "rewards": {}}
+	var xp_gain := (30 if won else 10) + captured.size() * 10 \
+		+ dead_wild * 5
+	result["xp"] = xp_gain
+	result["level_ups"] = []
+	for creature in roster:
+		if String(creature.get("assignment", "squad")) == "squad":
+			if award_xp(creature, xp_gain) > 0:
+				result["level_ups"].append(String(creature["name"]))
 	if dead_wild > 0:
 		inventory["raw_meat"] = int(inventory["raw_meat"]) + dead_wild
 		result["rewards"]["raw_meat"] = dead_wild

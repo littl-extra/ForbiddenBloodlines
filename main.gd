@@ -2055,8 +2055,9 @@ func _refresh() -> void:
 			_ct_panel.add_child(tag)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
-		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
-			actor_card["name"], String(actor_card["dominant"]).capitalize(),
+		_card.text = "%s  Lv %d\n%s%s  Height %d\nHP %d/%d  CT %d" % [
+			actor_card["name"], int(actor_card.get("level", 1)),
+			String(actor_card["dominant"]).capitalize(),
 			("/" + String(actor_card["second"]).capitalize()) if String(actor_card.get("second", "")) != "" else "",
 			battle.level_at(actor_card["pos"]),
 			actor_card["hp"], actor_card["max_hp"],

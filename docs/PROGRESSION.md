@@ -152,3 +152,11 @@ sparse UI under rich logo.
   clean for readability.
 - Spire: silhouette becomes destination, indigo
   deepens, gold dominates, richest dressing.
+
+Creature progression, three tracks: XP/level 1-10
+(fights pay, +3% stats per level, speed never
+scales, code 2026-12-25), bond 0-3 (feeding
+favorites, gates fusion), tier 1-4 (fusion, gates
+gambit lines and job rank). Level is the daily
+track, bond the relationship track, tier the
+bloodline track.

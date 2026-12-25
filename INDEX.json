@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5936,
-   "bytes": 182716
+   "lines": 5937,
+   "bytes": 182766
   },
   {
    "path": "README.md",
@@ -591,8 +591,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2283,
-   "bytes": 86697,
+   "lines": 2284,
+   "bytes": 86740,
    "functions": [
     {
      "name": "_ready",
@@ -1366,8 +1366,8 @@
   {
    "path": "docs/PROGRESSION.md",
    "kind": "md",
-   "lines": 154,
-   "bytes": 5733,
+   "lines": 162,
+   "bytes": 6033,
    "headings": [
     "Forbidden Bloodlines: progression",
     "The loop",
@@ -2398,8 +2398,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 594,
-   "bytes": 21237,
+   "lines": 627,
+   "bytes": 22391,
    "functions": [
     {
      "name": "_init",
@@ -2526,36 +2526,41 @@
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
+     "name": "award_xp",
+     "line": 474,
+     "args": "creature: Dictionary, amount: int",
+     "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
+    },
+    {
      "name": "resolve_battle",
-     "line": 468,
-     "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
-     "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time."
+     "line": 493,
+     "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 513,
+     "line": 546,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 523,
+     "line": 556,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 536,
+     "line": 569,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 560,
+     "line": 593,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 593,
+     "line": 626,
      "args": "line: String"
     }
    ],
