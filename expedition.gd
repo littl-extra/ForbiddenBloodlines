@@ -22,6 +22,9 @@ const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -32,7 +35,9 @@ var _message := "Tap a hex to march."
 var _resource_bar: HBoxContainer
 var _cam_target := Vector3(0, 0, -0.2)
 var _cam_offset := Vector3(3.2, 5.8, 4.6)
-var _cam_zoom := 1.15 * preload("res://src/settings_live.gd").camera_factor()
+# Base zoom only: Camera distance applies live in
+# _apply_camera (TODO 1), never baked in at entry.
+var _cam_zoom := 1.15
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
@@ -49,6 +54,9 @@ var _menu_button: Button
 var _action_bar: Panel
 var _bar_wide := -1
 var _menu_panel: Panel
+var _pause = PauseToolkit.new()
+var _settings_panel: Control
+var _settings_res: Resource
 # The real controls that eat a tap (buttons, bars, panels).
 # A march tap anywhere else marches, even low on the map:
 # the old fixed bottom dead zone ate lower hexes silently
@@ -130,6 +138,9 @@ func _ready() -> void:
 ## to the title, saving on the way.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
 		return
 	if _popup != null and _popup.visible:
 		_popup.visible = false
@@ -317,11 +328,11 @@ func _build_ui() -> void:
 	_menu_panel.anchor_right = 1.0
 	_menu_panel.anchor_bottom = 1.0
 	_menu_panel.offset_left = -344
-	_menu_panel.offset_top = -184 - 4 * 76 - 24
+	_menu_panel.offset_top = -184 - 5 * 76 - 24
 	_menu_panel.offset_right = -24
 	_menu_panel.offset_bottom = -184
 	Screen.wide(_menu_panel, 1, 1, 1, 1,
-		-344, -112 - 4 * 76 - 24, -24, -112)
+		-344, -112 - 5 * 76 - 24, -24, -112)
 	var menu_style := StyleBoxFlat.new()
 	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
 	menu_style.border_color = Palette.GOLD
@@ -343,6 +354,10 @@ func _build_ui() -> void:
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
 			_refresh_ui()],
+		["Settings", func() -> void:
+			_menu_panel.visible = false
+			_pause.open_from("menu", func() -> void:
+				_pause.open_settings(_settings_res))],
 	]
 	for i in range(menu_rows.size()):
 		var row: Array = menu_rows[i]
@@ -362,7 +377,8 @@ func _build_ui() -> void:
 		var row_icons := {"Farm": IconSet.node_icon("homestead"),
 			"Fusion Lab": "icon_action_head_strike",
 			"Creatures": "icon_ui_keep",
-			"Craft Net": IconSet.resource_icon("net")}
+			"Craft Net": IconSet.resource_icon("net"),
+			"Settings": "icon_ui_settings"}
 		if row_icons.has(String(row[0])):
 			IconSet.on_button(row_button,
 				String(row_icons[String(row[0])]), 40)
@@ -456,6 +472,21 @@ func _build_ui() -> void:
 	# Installed last so the banner draws over the map; every
 	# hud_kit surface ignores the mouse, taps march through it.
 	_hud = Hud.install(layer)
+	# The one Settings surface (TODO 1), same as title,
+	# farm Menu, and battle pause. Close returns to the
+	# Menu it opened from and reapplies camera, so the
+	# Camera distance row moves the map live.
+	var built: Dictionary = SettingsPanel.build(
+		self, layer, _pause,
+		func() -> void:
+			_apply_camera()
+			if _pause.take_origin() == "menu":
+				_menu_panel.visible = true,
+		func() -> void:
+			get_tree().change_scene_to_file(
+				"res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 
 ## Fire the queued dawn banner once, then forget it: a second
@@ -1025,7 +1056,8 @@ func _march_to(at: Vector2) -> void:
 func _ask_march(cell: Vector2i) -> void:
 	_pending_cell = cell
 	var node: Dictionary = world.node_at(cell)
-	var where := String(node["name"]) if not node.is_empty() else "Open ground"
+	var cache := Expedition.cache_at(cell) if world.explored.has(cell) else ""
+	var where := String(node["name"]) if not node.is_empty() else ("%s cache: collect %s" % [cache.capitalize(), cache] if cache != "" else "%s country: explore, reveal fog" % Expedition.terrain_kind(cell).capitalize())
 	var cost: int = world.path_cost(cell)
 	var preview: String = world.node_preview(cell)
 	var body := ("\n" + preview) if preview != "" else ""
