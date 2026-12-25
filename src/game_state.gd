@@ -246,6 +246,8 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 			plain.append(String(names.get(String(cid), cid)))
 	if not plain.is_empty():
 		lines.append("Ate plain: %s." % ", ".join(plain))
+	for cid in feeding.get("rested", []):
+		lines.append("%s is Tireless and needed no meal tonight." % names.get(String(cid), cid))
 	for cid in feeding.get("hungry", []):
 		lines.append("%s went hungry. Slower until fed." % names.get(String(cid), cid))
 	var yields: Dictionary = exp.get("yields", {})

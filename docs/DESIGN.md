@@ -107,7 +107,7 @@ Pounce leaps over bodies, enemy briar, and bog at normal move cost, but lands li
 
 Status damage ignores matchups and stops at 1 HP on wild creatures. Ooze halves durations, rounded up.
 
-**Tiles.** Fire Burns whoever ends a turn on it and spreads into briar. Bog doubles move cost and puts out fire. Briar stops enemies. A tile lasts two of its maker’s turns.
+**Tiles.** Fire Burns whoever ends a turn on it and spreads into briar: it ignites the whole connected briar patch it touches, except briar standing in bog, which is wet and breaks the chain; ignited fire is ordinary two-turn fire owned by the fire's maker, never permanent. Briar planted on or beside fire catches the same way. Bog doubles move cost and puts out fire: painting bog erases fire on its hex, Everburn included, and fire will not take on bogged ground. Briar stops enemies. A tile lasts two of its maker’s turns.
 
 **Lock limits (new).**
 

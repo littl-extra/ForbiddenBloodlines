@@ -307,5 +307,50 @@ func _init() -> void:
 	scene.queue_free()
 	await process_frame
 
+
+	# Tireless truth (DESIGN): eats every other day. A rested
+	# day spends no meal, gains no bond, and is not hunger; a
+	# hungry Tireless creature stays due instead of resting.
+	var tireless_kitchen = Homestead.new(42)
+	tireless_kitchen.inventory["bread"] = 3
+	var tireless_one := {"id": "t_one", "dominant": "shell",
+		"bond": 0, "trait": "tireless"}
+	var day1: Dictionary = tireless_kitchen.feed_day([tireless_one])
+	check("tireless eats on its due day",
+		day1["fed"] == ["t_one"] and tireless_kitchen.count("bread") == 2
+		and int(tireless_one["bond"]) == 1)
+	var day2: Dictionary = tireless_kitchen.feed_day([tireless_one])
+	check("tireless rests the next day, no meal, no bond, not hungry",
+		day2["rested"] == ["t_one"] and day2["fed"].is_empty()
+		and day2["hungry"].is_empty()
+		and tireless_kitchen.count("bread") == 2
+		and int(tireless_one["bond"]) == 1
+		and not bool(tireless_one["hungry"]))
+	var day3: Dictionary = tireless_kitchen.feed_day([tireless_one])
+	check("tireless is due again after resting",
+		day3["fed"] == ["t_one"] and tireless_kitchen.count("bread") == 1)
+	var starved_kitchen = Homestead.new(42)
+	var starved_one := {"id": "t_two", "dominant": "shell",
+		"bond": 0, "trait": "tireless"}
+	var starved_day: Dictionary = starved_kitchen.feed_day([starved_one])
+	starved_kitchen.inventory["bread"] = 1
+	var recovery_day: Dictionary = starved_kitchen.feed_day([starved_one])
+	check("hungry tireless stays due, does not rest empty",
+		starved_day["hungry"] == ["t_two"]
+		and recovery_day["fed"] == ["t_two"]
+		and recovery_day["rested"].is_empty())
+	# A rested Tireless creature frees its meal for the next mouth.
+	var shared_kitchen = Homestead.new(42)
+	shared_kitchen.inventory["bread"] = 1
+	var resting := {"id": "t_three", "dominant": "shell", "bond": 0,
+		"trait": "tireless", "meal_rest": true}
+	var hungry_kin := {"id": "t_kin", "dominant": "gale", "bond": 0}
+	var shared_day: Dictionary = shared_kitchen.feed_day(
+		[resting, hungry_kin])
+	check("rested tireless frees the meal for another creature",
+		shared_day["rested"] == ["t_three"]
+		and shared_day["fed"] == ["t_kin"]
+		and shared_day["hungry"].is_empty())
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

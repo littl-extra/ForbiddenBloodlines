@@ -386,17 +386,32 @@ func meals_available() -> int:
 ## Feed a roster for a day. Every creature eats 1 meal. Favorite
 ## meals are eaten first and build bond. A hungry creature never
 ## dies; it works at half rate or fights at -2 Speed, which the
-## caller applies from the returned hungry list.
+## caller applies from the returned hungry list. Tireless eats
+## every other day, per DESIGN: after a day it actually ate, the
+## next day it needs no meal, is not hungry, and gains no bond;
+## a Tireless creature that went hungry stays due the next day
+## instead of resting on an empty stomach. The rested list
+## names who skipped, so the night report can say why no meal
+## was spent on them.
 func feed_day(roster: Array) -> Dictionary:
 	var fed: Array = []
 	var hungry: Array = []
 	var bonded: Array = []
+	var rested: Array = []
 	for creature in roster:
+		if String(creature.get("trait", "")) == "tireless" \
+				and bool(creature.get("meal_rest", false)):
+			creature["meal_rest"] = false
+			creature["hungry"] = false
+			rested.append(creature["id"])
+			continue
 		var favorite := String(Bloodlines.FAVORITE_MEAL.get(creature.get("dominant", ""), ""))
 		if favorite != "" and count(favorite) > 0:
 			_add(favorite, -1)
 			creature["bond"] = int(creature.get("bond", 0)) + 1
 			creature["hungry"] = false
+			creature["meal_rest"] = String(
+				creature.get("trait", "")) == "tireless"
 			fed.append(creature["id"])
 			bonded.append(creature["id"])
 			continue
@@ -405,10 +420,13 @@ func feed_day(roster: Array) -> Dictionary:
 			if count(meal) > 0:
 				_add(meal, -1)
 				creature["hungry"] = false
+				creature["meal_rest"] = String(
+					creature.get("trait", "")) == "tireless"
 				fed.append(creature["id"])
 				ate = true
 				break
 		if not ate:
 			creature["hungry"] = true
 			hungry.append(creature["id"])
-	return {"fed": fed, "hungry": hungry, "bonded": bonded}
+	return {"fed": fed, "hungry": hungry, "bonded": bonded,
+		"rested": rested}

@@ -33,11 +33,11 @@ jobs:
           red=0
           for t in test_battle_slice test_homestead test_fusion test_expedition test_empire test_signatures; do
             case $t in
-              test_battle_slice) floor=203 ;;
-              test_homestead) floor=75 ;;
+              test_battle_slice) floor=210 ;;
+              test_homestead) floor=80 ;;
               test_fusion) floor=49 ;;
               test_expedition) floor=68 ;;
-              test_empire) floor=62 ;;
+              test_empire) floor=63 ;;
               test_signatures) floor=38 ;;
             esac
             XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/$t.gd > /tmp/$t.log 2>&1 || true

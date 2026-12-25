@@ -264,5 +264,21 @@ func _init() -> void:
 	ui_sound.queue_free()
 	await process_frame
 
+
+	# Tireless night report: the rested creature is named, so a
+	# missing meal never reads as a bug.
+	var gs_tireless = GameState.new()
+	gs_tireless.new_game(42)
+	gs_tireless.roster()[0]["trait"] = "tireless"
+	gs_tireless.roster()[0]["meal_rest"] = true
+	for meal in ["bread", "ember_pepper_skewer", "omelet",
+			"turnip_stew", "roast_meat", "elixir"]:
+		gs_tireless.inventory[meal] = 5
+	var tireless_night: Dictionary = gs_tireless.end_day()
+	check("night report names the tireless rest",
+		String(tireless_night["report"]).contains(
+			"is Tireless and needed no meal tonight")
+		and tireless_night["feeding"]["rested"].size() == 1)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

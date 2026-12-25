@@ -394,6 +394,25 @@ hashes reported. Still working at wake is the sign.
   map hexes march again. Suites 495 exact (expedition 68),
   CI floor raised to match.
 
+- Tile + Tireless truth (battle audit terrain/trait remainder):
+  DESIGN promised fire spreads into briar, bog puts out fire,
+  and Tireless eats every other day; none of the three ran.
+  One paint_tile gate now owns every tile paint (trails,
+  Seedstorm, Ember Lob, Everburn, Wildfire, Overgrowth,
+  World-Root): bog erases fire on its hex, Everburn included,
+  fire will not take on bog, fire ignites the connected briar
+  patch it touches except wet briar in bog, which breaks the
+  chain, ignited fire is ordinary two-turn fire owned by the
+  fire maker so the Everburn cap holds, briar planted beside
+  fire catches. Exact rules recorded in DESIGN, How to Play
+  teaches spread and dousing. Tireless rests the day after a
+  day it actually ate: no meal, no bond, not hungry, meal
+  freed for the next mouth, night report names the rest; a
+  hungry Tireless stays due instead of resting empty, and
+  hungry now slows every creature in battle, Tireless value
+  is the skipped meal, not speed immunity. Suites 508 exact
+  (battle 210, homestead 80, empire 63), CI floors raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

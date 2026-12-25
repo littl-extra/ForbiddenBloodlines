@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3126,
-   "bytes": 91516
+   "lines": 3160,
+   "bytes": 92678
   },
   {
    "path": "README.md",
@@ -758,7 +758,7 @@
    "path": "title.gd",
    "kind": "gd",
    "lines": 250,
-   "bytes": 10495,
+   "bytes": 10546,
    "functions": [
     {
      "name": "_ready",
@@ -911,7 +911,7 @@
    "path": "docs/DESIGN.md",
    "kind": "md",
    "lines": 325,
-   "bytes": 18278,
+   "bytes": 18632,
    "headings": [
     "Creature Empire: Bloodline & Fusion Schema",
     "The loop",
@@ -1054,8 +1054,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 414,
-   "bytes": 21749,
+   "lines": 433,
+   "bytes": 22831,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1098,8 +1098,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1764,
-   "bytes": 63119,
+   "lines": 1828,
+   "bytes": 65118,
    "functions": [
     {
      "name": "_init",
@@ -1395,116 +1395,122 @@
     },
     {
      "name": "_shock",
-     "line": 1014,
+     "line": 1016,
      "args": "attacker: Dictionary, target: Dictionary",
      "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 1025,
+     "line": 1027,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 1037,
+     "line": 1039,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 1048,
+     "line": 1050,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 1056,
+     "line": 1058,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 1112,
+     "line": 1114,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 1122,
+     "line": 1124,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1151,
+     "line": 1153,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1175,
+     "line": 1177,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_raptor_move",
-     "line": 1200,
+     "line": 1202,
      "args": "u: Dictionary",
      "doc": "Raptor's second move after a poise break: reposition to the highest reachable tile, closest to the nearest living foe among equals, because its other half strikes from above. Stays put when no tile is higher or closer; Root and bleed apply as on any move. Returns the landing tile."
     },
     {
      "name": "tail_side",
-     "line": 1229,
+     "line": 1231,
      "args": "tail: String",
      "doc": "Which side a tail skill serves. Ally tails heal, hurry, or veil their target; foe tails mark, drain, or raise ground under theirs. One table, read by manual orders, gambit validation, and the editor warning, so they cannot drift."
     },
     {
      "name": "gambit_condition_side",
-     "line": 1241,
+     "line": 1243,
      "args": "cond: String",
      "doc": "Which side a gambit condition hands its action. Self and ally conditions name a friend; everything else names a foe, including squad conditions, whose target is the preferred foe to answer with."
     },
     {
      "name": "gambit_line_warning",
-     "line": 1255,
+     "line": 1257,
      "args": "u: Dictionary, line: Dictionary",
      "doc": "Why a gambit line will not fire as written, in words the editor can show. Empty means the line is sound. The editor warns and keeps the line; act() skips it and reads on, so a mismatched tail never heals a foe or marks an ally."
     },
     {
      "name": "_gambit_target",
-     "line": 1287,
+     "line": 1289,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1498,
+     "line": 1500,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1668,
+     "line": 1670,
      "args": "u: Dictionary"
     },
     {
+     "name": "_ignite_briar",
+     "line": 1754,
+     "args": "start: Vector2i, maker: String",
+     "doc": "Fire walks a connected briar patch. Wet briar (bog on the hex) never catches and stops the walk through it."
+    },
+    {
      "name": "fire_tiles",
-     "line": 1709,
+     "line": 1773,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1713,
+     "line": 1777,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1717,
+     "line": 1781,
      "args": ""
     },
     {
      "name": "tile_tells",
-     "line": 1727,
+     "line": 1791,
      "args": "pos: Vector2i",
      "doc": "Every painted state on one hex, in paint order. A hex can carry fire, briar, and bog at once; the scene must show all of them, not whichever recolor wins. Owner team resolves through the maker when the record carries no team (fire and bog store maker only), so whose briar blocks you and whose fire b"
     },
     {
      "name": "tile_tell_spec",
-     "line": 1752,
+     "line": 1816,
      "args": "tell: Dictionary",
      "doc": "How one painted hex reads, pure so the scene cannot drift from the rules: owner ring color (gold yours, red theirs, grey unknown), one pip per maker-turn left (clamped to the two a tile can hold), a crown instead of pips when the tile never fades (Everburn), and a glyph shape per kind so color is ne"
     }
@@ -2037,8 +2043,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 466,
-   "bytes": 16195,
+   "lines": 468,
+   "bytes": 16325,
    "functions": [
     {
      "name": "_ready",
@@ -2109,39 +2115,39 @@
     },
     {
      "name": "_node_name",
-     "line": 268,
+     "line": 270,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 277,
+     "line": 279,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_encode",
-     "line": 311,
+     "line": 313,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 327,
+     "line": 329,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 349,
+     "line": 351,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 355,
+     "line": 357,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 401,
+     "line": 403,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -2170,8 +2176,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 414,
-   "bytes": 13504,
+   "lines": 432,
+   "bytes": 14270,
    "functions": [
     {
      "name": "_init",
@@ -2299,9 +2305,9 @@
     },
     {
      "name": "feed_day",
-     "line": 390,
+     "line": 396,
      "args": "roster: Array",
-     "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list."
+     "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
    ],
    "signals": [],
@@ -2385,8 +2391,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1150,
-   "bytes": 54904,
+   "lines": 1205,
+   "bytes": 57687,
    "functions": [
     {
      "name": "check",
@@ -2435,8 +2441,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 268,
-   "bytes": 11592,
+   "lines": 284,
+   "bytes": 12227,
    "functions": [
     {
      "name": "check",
@@ -2537,8 +2543,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 311,
-   "bytes": 13893,
+   "lines": 356,
+   "bytes": 16044,
    "functions": [
     {
      "name": "check",

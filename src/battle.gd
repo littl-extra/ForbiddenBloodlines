@@ -82,7 +82,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"power": int(stats["power"]),
 		"guard": int(stats["guard"]),
 		"speed": maxi(1, int(stats["speed"]) + (1 if String(u.get("trait", "")) == "quickblood" else 0)
-			- (2 if bool(u.get("hungry", false)) and String(u.get("trait", "")) != "tireless" else 0)),
+			- (2 if bool(u.get("hungry", false)) else 0)),
 		"poise_max": float(stats["poise"]) * (1.25 if String(u.get("trait", "")) == "stonebelly" else 1.0),
 		"poise": 0.0,
 		"ct": float(u.get("ct", 0.0)),
@@ -644,13 +644,13 @@ func move_unit(id: String, to: Vector2i) -> bool:
 		match String(u["parts"].get("limbs", "")):
 			"blast_hop":
 				for pos in trail:
-					_fire[pos] = {"turns": 2, "maker": id}
+					paint_tile("fire", pos, id)
 			"rootstride":
 				for pos in trail:
-					_briar[pos] = {"turns": 2, "maker": id, "team": u["team"]}
+					paint_tile("briar", pos, id, String(u["team"]))
 			"slither":
 				for pos in trail:
-					_bog[pos] = {"turns": 2, "maker": id}
+					paint_tile("bog", pos, id)
 	u["pos"] = to
 	u["moved_last_turn"] = to != from
 	if to != from:
@@ -661,7 +661,7 @@ func move_unit(id: String, to: Vector2i) -> bool:
 		# Every hex it crosses sprouts briar, landing
 		# included, along the path actually walked.
 		for pos in walked:
-			_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
+			paint_tile("briar", pos, String(u["id"]), String(u["team"]))
 		_note_signature(u)
 	return true
 
@@ -876,7 +876,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	match head:
 		"ember_lob":
 			_apply_burn(target, String(attacker["team"]))
-			_fire[target["pos"]] = {"turns": 2, "maker": attacker_id}
+			paint_tile("fire", target["pos"], attacker_id)
 		"vine_lash":
 			apply_status(target, "root", 1)
 			_pull(attacker, target)
@@ -951,12 +951,13 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, sho
 			for pos in _fire:
 				if bool(_fire[pos].get("permanent", false)) and String(_fire[pos]["maker"]) == String(attacker["id"]):
 					permanent += 1
-			if permanent < 4:
-				_fire[target["pos"]] = {"turns": 999, "maker": attacker["id"], "permanent": true}
+			if permanent < 4 and paint_tile("fire", target["pos"],
+					String(attacker["id"]), "", true):
 				_note_signature(attacker)
 		"Wildfire":
-			_briar[target["pos"]] = {"turns": 2, "maker": attacker["id"], "team": attacker["team"]}
-			_fire[target["pos"]] = {"turns": 2, "maker": attacker["id"]}
+			paint_tile("briar", target["pos"], String(attacker["id"]),
+				String(attacker["team"]))
+			paint_tile("fire", target["pos"], String(attacker["id"]))
 			_note_signature(attacker)
 		"Firestorm":
 			_apply_burn(target, String(attacker["team"]))
@@ -975,7 +976,8 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, sho
 							_log("Marsh gas detonates on %s for %d." % [victim["name"], blast])
 							_check_down(victim)
 		"Overgrowth":
-			_briar[target["pos"]] = {"turns": 2, "maker": attacker["id"], "team": attacker["team"]}
+			paint_tile("briar", target["pos"], String(attacker["id"]),
+				String(attacker["team"]))
 			apply_status(target, "poison", 3, String(attacker["id"]))
 			_note_signature(attacker)
 		"Thunderhead":
@@ -1676,7 +1678,7 @@ func _end_turn_tiles(u: Dictionary) -> void:
 		_note_signature(u)
 		for pos in neighbors(u["pos"]):
 			if in_bounds(pos):
-				_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
+				paint_tile("briar", pos, String(u["id"]), String(u["team"]))
 		for ally in allies_of(u):
 			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
 				_heal(ally, int(roundf(0.05 * float(ally["max_hp"]))), String(u["team"]))
@@ -1704,6 +1706,68 @@ func _end_turn_tiles(u: Dictionary) -> void:
 				tiles[pos]["turns"] = int(tiles[pos]["turns"]) - 1
 				if int(tiles[pos]["turns"]) <= 0:
 					tiles.erase(pos)
+
+
+## One gate owns every painted tile and how paints interact,
+## per DESIGN: fire spreads into briar, bog puts out fire.
+## Exact rules: bog erases fire on its hex (Everburn included,
+## that is the counterplay) and fire will not take on bogged
+## ground. Fire ignites the connected briar patch it touches,
+## hex to hex, except briar standing in bog, which is wet and
+## breaks the chain; ignited fire is ordinary two-turn fire
+## owned by the fire's maker, never permanent, so the Everburn
+## cap still holds. Briar planted on or beside fire catches
+## the same way, owned by that fire's maker. Returns whether
+## the paint took.
+func paint_tile(kind: String, pos: Vector2i, maker: String,
+		team: String = "", permanent: bool = false) -> bool:
+	if not in_bounds(pos):
+		return false
+	match kind:
+		"bog":
+			_fire.erase(pos)
+			_bog[pos] = {"turns": 2, "maker": maker}
+			return true
+		"fire":
+			if _bog.has(pos):
+				return false
+			_fire[pos] = {"turns": 999 if permanent else 2,
+				"maker": maker, "permanent": permanent}
+			_ignite_briar(pos, maker)
+			return true
+		"briar":
+			_briar[pos] = {"turns": 2, "maker": maker, "team": team}
+			if _fire.has(pos):
+				_ignite_briar(pos, String(_fire[pos]["maker"]))
+			else:
+				for next in neighbors(pos):
+					if _fire.has(next):
+						_ignite_briar(pos,
+							String(_fire[next]["maker"]))
+						break
+			return true
+	return false
+
+
+## Fire walks a connected briar patch. Wet briar (bog on the
+## hex) never catches and stops the walk through it.
+func _ignite_briar(start: Vector2i, maker: String) -> void:
+	var queue: Array = [start]
+	var seen := {start: true}
+	while not queue.is_empty():
+		var pos: Vector2i = queue.pop_front()
+		for next in neighbors(pos):
+			if seen.has(next) or not _briar.has(next) \
+					or _bog.has(next):
+				continue
+			seen[next] = true
+			if not _fire.has(next):
+				_fire[next] = {"turns": 2, "maker": maker}
+			queue.append(next)
+	# The start hex itself: briar planted into flame burns too.
+	if _briar.has(start) and not _bog.has(start) \
+			and not _fire.has(start):
+		_fire[start] = {"turns": 2, "maker": maker}
 
 
 func fire_tiles() -> Dictionary:

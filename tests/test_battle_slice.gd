@@ -1146,5 +1146,60 @@ func _init() -> void:
 		and not flee.fire_tiles().has(flee.unit("runner")["pos"])
 		and Battle.dist(flee.unit("runner")["pos"], flee.unit("chaser")["pos"]) > 1)
 
+
+	# Tile interaction truth (DESIGN): fire spreads into briar,
+	# bog puts out fire. One paint_tile gate owns every paint.
+	var tiles_b = Battle.new()
+	tiles_b.setup([
+		Creatures.starter("kiln", Vector2i(1, 1), "pyro"),
+		Creatures.wild("mire", Vector2i(7, 5), _fixed_rng(), "soaker"),
+	], 9, 7)
+	# Connected briar patch catches hex to hex; a lone patch
+	# across a gap does not.
+	tiles_b.paint_tile("briar", Vector2i(3, 2), "soaker", "wild")
+	tiles_b.paint_tile("briar", Vector2i(4, 2), "soaker", "wild")
+	tiles_b.paint_tile("briar", Vector2i(5, 2), "soaker", "wild")
+	tiles_b.paint_tile("briar", Vector2i(7, 2), "soaker", "wild")
+	tiles_b.paint_tile("fire", Vector2i(2, 2), "pyro")
+	check("fire spreads through connected briar, not across a gap",
+		tiles_b.fire_tiles().has(Vector2i(3, 2))
+		and tiles_b.fire_tiles().has(Vector2i(5, 2))
+		and not tiles_b.fire_tiles().has(Vector2i(7, 2)))
+	check("ignited briar fire is ordinary and pyro owned",
+		int(tiles_b.fire_tiles()[Vector2i(4, 2)]["turns"]) == 2
+		and not bool(tiles_b.fire_tiles()[Vector2i(4, 2)].get("permanent", false))
+		and String(tiles_b.fire_tiles()[Vector2i(4, 2)]["maker"]) == "pyro")
+	# Bog erases fire on its hex, permanent included, and fire
+	# will not take on bogged ground.
+	tiles_b.paint_tile("fire", Vector2i(2, 4), "pyro", "", true)
+	tiles_b.paint_tile("bog", Vector2i(2, 4), "soaker")
+	check("bog puts out even permanent fire",
+		not tiles_b.fire_tiles().has(Vector2i(2, 4))
+		and tiles_b.bog_tiles().has(Vector2i(2, 4)))
+	check("fire will not take on bog",
+		not tiles_b.paint_tile("fire", Vector2i(2, 4), "pyro")
+		and not tiles_b.fire_tiles().has(Vector2i(2, 4)))
+	# Wet briar never catches and breaks the chain.
+	tiles_b.paint_tile("briar", Vector2i(3, 5), "soaker", "wild")
+	tiles_b.paint_tile("bog", Vector2i(3, 5), "soaker")
+	tiles_b.paint_tile("briar", Vector2i(4, 5), "soaker", "wild")
+	tiles_b.paint_tile("fire", Vector2i(2, 5), "pyro")
+	check("wet briar breaks the fire chain",
+		not tiles_b.fire_tiles().has(Vector2i(3, 5))
+		and not tiles_b.fire_tiles().has(Vector2i(4, 5)))
+	# Briar planted beside fire catches, owned by the fire maker.
+	tiles_b.paint_tile("briar", Vector2i(1, 5), "soaker", "wild")
+	check("briar planted beside fire catches",
+		tiles_b.fire_tiles().has(Vector2i(1, 5))
+		and String(tiles_b.fire_tiles()[Vector2i(1, 5)]["maker"]) == "pyro")
+	# Integration: Ember Lob on bogged ground still burns the
+	# creature, but leaves no fire tile behind.
+	var bog_duel := duel("kiln", "mire")
+	bog_duel["battle"].paint_tile("bog", Vector2i(4, 2), "def")
+	bog_duel["battle"].head_attack("att", "def", {"no_crit": true})
+	check("ember on bog burns creature, leaves no fire tile",
+		bog_duel["def"]["statuses"].has("burn")
+		and not bog_duel["battle"].fire_tiles().has(Vector2i(4, 2)))
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
