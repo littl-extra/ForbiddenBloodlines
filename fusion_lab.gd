@@ -5,6 +5,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const IconSet = preload("res://src/icon_set.gd")
 const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Fusion = preload("res://src/fusion.gd")
@@ -24,6 +25,7 @@ var _status: Label
 var _parents: Array = []
 var _result: Dictionary = {}
 var _roster_label: Label
+var _socket_row: HBoxContainer
 var _fuse_armed := false
 var _parent_a_btn: Button
 var _parent_b_btn: Button
@@ -167,7 +169,7 @@ func _build_ui() -> void:
 	Screen.wide(_roster_label, 0, 0, 0, 0, 30, 110, 430, 440)
 	layer.add_child(_roster_label)
 	_status = Label.new()
-	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -450, -30, -255)
+	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -576, -30, -416)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Palette.CREAM)
@@ -190,6 +192,31 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
+	# Preview sockets: the child's four parts as painted
+	# chips above the parent doors, same faces as the card
+	# sockets and the battle order buttons. Words stay.
+	var socket_panel := PanelContainer.new()
+	socket_panel.name = "PreviewSockets"
+	socket_panel.add_theme_stylebox_override("panel",
+		Palette.panel_style(0.88))
+	socket_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(socket_panel, 0.0, 1.0, 1.0, 1.0, 16, -408, -16, -348)
+	Screen.wide(socket_panel, 0, 1, 0, 1, 30, -404, 700, -344)
+	layer.add_child(socket_panel)
+	_socket_row = HBoxContainer.new()
+	_socket_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_socket_row.add_theme_constant_override("separation", 14)
+	_socket_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	socket_panel.add_child(_socket_row)
+	for b in layer.get_children():
+		if b is Button and b.text == "Feed":
+			IconSet.on_button(b, IconSet.meal_icon("turnip_stew"), 36)
+		elif b is Button and b.text == "Fuse":
+			IconSet.on_button(b, "icon_action_head_strike", 36)
+		elif b is Button and b.text == "Farm":
+			IconSet.on_button(b, IconSet.node_icon("homestead"), 36)
+		elif b is Button and b.text == "Map":
+			IconSet.on_button(b, "icon_ui_march", 36)
 
 
 	# Result stamp: name and signature land as a panel beat
@@ -394,6 +421,34 @@ func _refresh_weather() -> void:
 		Vector3(0, 1.4, -0.5), Vector3(3.2, 1.6, 1.6))
 
 
+## Socket chips wear the preview child's parts when the
+## ring can fuse, else parent A's, so the row never lies
+## about a child that does not exist yet.
+func _refresh_sockets() -> void:
+	if _socket_row == null or _parents.is_empty():
+		return
+	for child in _socket_row.get_children():
+		child.queue_free()
+	var source: Dictionary = _parents[0]
+	if bool(_result.get("ok", false)):
+		source = _result["child"]
+	var parts: Dictionary = source.get("parts", {})
+	for slot in ["head", "limbs", "hide", "tail"]:
+		var part_id := String(parts.get(slot, ""))
+		var part_name := String(Bloodlines.part(part_id).get(
+			"name", slot.capitalize()))
+		var chip := IconSet.chip(IconSet.part_icon(part_id, slot),
+			part_name, 40, 20)
+		chip.name = "Socket_" + slot
+		for node in chip.get_children():
+			if node is Label:
+				node.add_theme_color_override("font_color",
+					Palette.CREAM)
+				node.add_theme_color_override("font_shadow_color",
+					Palette.TEXT_SHADOW)
+		_socket_row.add_child(chip)
+
+
 func _rebuild() -> void:
 	_refresh_weather()
 	if _stamp_panel != null:
@@ -434,6 +489,8 @@ func _rebuild() -> void:
 		_parent_b_btn.text = "B: " + String(_parents[1]["name"])
 	if _meal_btn:
 		_meal_btn.text = "Meal: " + Bloodlines.display_name(_meal)
+		IconSet.on_button(_meal_btn, IconSet.meal_icon(_meal), 36)
+	_refresh_sockets()
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition != null:
 		var lines: Array = ["Stored"]

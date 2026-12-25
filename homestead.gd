@@ -7,6 +7,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const IconSet = preload("res://src/icon_set.gd")
 const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Homestead = preload("res://src/homestead.gd")
@@ -496,7 +497,11 @@ func _build_ui() -> void:
 	layer.add_child(_status)
 	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
-		_sow_button.text = "Sow: " + _sow_crop.replace("_", " "))
+		_sow_button.text = "Sow: " + _sow_crop.replace("_", " ")
+		IconSet.on_button(_sow_button, IconSet.meal_icon(
+			{"wheat": "wheat", "turnip": "turnip_stew",
+			"ember_pepper": "ember_pepper_skewer"}.get(
+				_sow_crop, "wheat")), 24, true))
 	# One Kitchen door instead of seven cost-only buttons: the
 	# recipe panel shows have against need, whose favorite a
 	# meal is, and what is already queued, before any tap spends.
@@ -611,7 +616,7 @@ func _build_ui() -> void:
 		var b: Button = bar[i]
 		place(b, 0.0, 1.0, 0.0, 1.0, 16 + i * 172, -96,
 			16 + i * 172 + 164, -8)
-		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_size_override("font_size", 22)
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * 312, -96,
@@ -625,6 +630,19 @@ func _build_ui() -> void:
 		place(b, 0.0, 0.0, 1.0, 0.0, 14, 14 + i * 84, -14, 14 + i * 84 + 76)
 		b.add_theme_font_size_override("font_size", 26)
 		b.pressed.connect(func() -> void: menu_panel.visible = false)
+	# Painted door and station faces beside the plain
+	# words: sow crop, oven, creatures, and the menu rows
+	# wear the job they open. No world sprites on the
+	# farm; station faces already read, clutter law.
+	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"), 24, true)
+	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"), 24, true)
+	IconSet.on_button(_eggs_button, "icon_ui_keep", 24, true)
+	IconSet.on_button(menu_button, "icon_ui_settings", 24, true)
+	IconSet.on_button(_workers_button, IconSet.job_icon("haul"), 36)
+	IconSet.on_button(hour_button, IconSet.action_icon("wait"), 36)
+	IconSet.on_button(end_button, "icon_ui_end_day", 36)
+	IconSet.on_button(lab_button, "icon_action_head_strike", 36)
+	IconSet.on_button(map_button, "icon_ui_march", 36)
 	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
 	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)

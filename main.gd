@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const IconSet = preload("res://src/icon_set.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const Battle = preload("res://src/battle.gd")
@@ -270,7 +271,7 @@ func _build_ui() -> void:
 		b.offset_right = 16 + i * 140 + 128
 		b.offset_top = -96
 		b.offset_bottom = -8
-		b.add_theme_font_size_override("font_size", 21)
+		b.add_theme_font_size_override("font_size", 19)
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -320,7 +321,7 @@ func _build_ui() -> void:
 		b.offset_right = 16 + (i + 1) * slot - 8
 		b.offset_top = -96
 		b.offset_bottom = -8
-		b.add_theme_font_size_override("font_size", 21)
+		b.add_theme_font_size_override("font_size", 19)
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -328,6 +329,20 @@ func _build_ui() -> void:
 		var wide_slot := 1248.0 / float(visible_bar.size())
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * wide_slot, -96,
 			16 + (i + 1) * wide_slot - 8, -8)
+	# Painted order icons (art channel): tight face beside words
+	# in the narrow bar slots, part names wrap not clip.
+	# Head and Tail update per acting creature in
+	# _refresh_orders, part-specific.
+	_head_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tail_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_head_button.add_theme_font_size_override("font_size", 17)
+	_tail_button.add_theme_font_size_override("font_size", 17)
+	IconSet.on_button(_net_button, IconSet.action_icon("net"), 24, true)
+	IconSet.on_button(_keep_button, IconSet.action_icon("keep"), 24, true)
+	IconSet.on_button(_wait_button, IconSet.action_icon("wait"), 24, true)
+	IconSet.on_button(_exit_button, IconSet.action_icon("retreat"), 24, true)
+	IconSet.on_button(_gambits_button, IconSet.action_icon("gambits"), 24, true)
+	IconSet.on_button(_auto_button, IconSet.action_icon("auto"), 24, true)
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
@@ -568,6 +583,8 @@ func _refresh_editor() -> void:
 			_label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
 			"  (locked)" if locked else ""],
 			Vector2(92, 72 + i * 92), Vector2(308, 48))
+		IconSet.on_button(cond_btn,
+			IconSet.condition_icon(String(line["if"])), 34)
 		cond_btn.disabled = locked or not bool(line.get("on", true))
 		cond_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
@@ -582,6 +599,12 @@ func _refresh_editor() -> void:
 		var act_btn := _editor_button(
 			_label_for(Battle.GAMBIT_ACTIONS, String(line["do"])),
 			Vector2(432, 72 + i * 92), Vector2(208, 48))
+		var act_id := String(line["do"])
+		if act_id in ["head", "tail"]:
+			IconSet.on_button(act_btn, IconSet.part_icon(
+				String(u["parts"].get(act_id, "")), act_id), 34)
+		else:
+			IconSet.on_button(act_btn, IconSet.action_icon(act_id), 34)
 		act_btn.disabled = locked or not bool(line.get("on", true))
 		var up_btn := _editor_button("^",
 			Vector2(92, 124 + i * 92), Vector2(48, 36), 20)
@@ -631,6 +654,9 @@ func _refresh_editor() -> void:
 			else "%s %s" % [clause_key,
 				_label_for(Battle.GAMBIT_CONDITIONS, String(line[clause_key]))]),
 			Vector2(292, 124 + i * 92), Vector2(348, 36), 18)
+		if clause_key != "":
+			IconSet.on_button(clause_btn, IconSet.condition_icon(
+				String(line[clause_key])), 28)
 		clause_btn.disabled = locked
 		clause_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
@@ -1589,7 +1615,7 @@ func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 		Bloodlines.display_name(String(unit.get("dominant",
 			"kiln"))), int(unit.get("tier", 1))]
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sub.add_theme_font_size_override("font_size", 21)
+	sub.add_theme_font_size_override("font_size", 19)
 	sub.add_theme_color_override("font_color",
 		Color(0.82, 0.85, 1.0))
 	place(sub, 0, 0, 1, 0, 125, 104, -12, 140)
@@ -2500,6 +2526,10 @@ func _refresh_orders() -> void:
 	if not actor.is_empty() and actor["team"] == "player":
 		_head_button.text = "Head\n%s" % _part_name(actor, "head")
 		_tail_button.text = "Tail\n%s" % _part_name(actor, "tail")
+		IconSet.on_button(_head_button, IconSet.part_icon(
+			String(actor["parts"].get("head", "")), "head"), 20, true)
+		IconSet.on_button(_tail_button, IconSet.part_icon(
+			String(actor["parts"].get("tail", "")), "tail"), 20, true)
 	if not player_turn or _think_label == null:
 		return
 	if not ready.is_empty() and battle.nets > 0:

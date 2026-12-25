@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const IconSet = preload("res://src/icon_set.gd")
 const Palette = preload("res://src/palette.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
@@ -24,7 +25,7 @@ var _world: Node3D
 var _title: Label
 var _status: Label
 var _message := "Tap a hex to march."
-var _resource_bar: Label
+var _resource_bar: HBoxContainer
 var _cam_target := Vector3(0, 0, -0.2)
 var _cam_offset := Vector3(4.0, 5.4, 4.2)
 var _cam_zoom := 1.7 * preload("res://src/settings_live.gd").camera_factor()
@@ -211,17 +212,18 @@ func _build_ui() -> void:
 	Screen.wide(bar, 0, 1, 0, 1, 18, -168, 560, -112)
 	layer.add_child(bar)
 	_tap_blockers.append(bar)
-	_resource_bar = Label.new()
+	_resource_bar = HBoxContainer.new()
+	_resource_bar.name = "ResourceBar"
+	_resource_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_resource_bar.add_theme_constant_override("separation", 22)
+	_resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resource_bar.anchor_top = 1.0
 	_resource_bar.anchor_right = 1.0
 	_resource_bar.anchor_bottom = 1.0
 	_resource_bar.offset_left = 18
 	_resource_bar.offset_right = -12
 	_resource_bar.offset_bottom = -112
-	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resource_bar.offset_top = -160
-	_resource_bar.add_theme_font_size_override("font_size", 24)
-	_resource_bar.add_theme_color_override("font_color", Palette.CREAM)
 	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -160, 550, -112)
 	layer.add_child(_resource_bar)
 	# Proper UI (Micheal, 2026-12-25): one bottom action
@@ -241,9 +243,11 @@ func _build_ui() -> void:
 	_tap_blockers.append(action_bar)
 	_fight_button = _button(layer, "Fight", Vector2(24, -88),
 		func() -> void: _fight())
+	IconSet.on_button(_fight_button, "icon_ui_fight", 40)
 	_place_bar_button(_fight_button, 0.0, 24, 224)
 	var end_button := _button(layer, "End Day", Vector2(240, -88),
 		func() -> void: _end_day_pressed())
+	IconSet.on_button(end_button, "icon_ui_end_day", 40)
 	_place_bar_button(end_button, 0.0, 240, 440)
 	_menu_panel = Panel.new()
 	_menu_panel.anchor_left = 1.0
@@ -291,6 +295,13 @@ func _build_ui() -> void:
 		row_button.offset_right = -12
 		row_button.offset_bottom = 12 + i * 76 + 64
 		row_button.add_theme_font_size_override("font_size", 26)
+		var row_icons := {"Farm": IconSet.node_icon("homestead"),
+			"Fusion Lab": "icon_action_head_strike",
+			"Creatures": "icon_ui_keep",
+			"Craft Net": IconSet.resource_icon("net")}
+		if row_icons.has(String(row[0])):
+			IconSet.on_button(row_button,
+				String(row_icons[String(row[0])]), 40)
 	var menu_button := _button(layer, "Menu", Vector2(456, -88),
 		func() -> void: _menu_panel.visible = not _menu_panel.visible)
 	_place_bar_button(menu_button, 1.0, -264, -24)
@@ -325,6 +336,7 @@ func _build_ui() -> void:
 	_march_button.position = Vector2(24, 178)
 	_march_button.size = Vector2(210, 68)
 	_march_button.add_theme_font_size_override("font_size", 30)
+	IconSet.on_button(_march_button, "icon_ui_march", 40)
 	_march_button.pressed.connect(_confirm_march)
 	_popup.add_child(_march_button)
 	var cancel := Button.new()
@@ -1219,6 +1231,19 @@ func _rebuild() -> void:
 		label.modulate = Color(1.0, 0.85, 0.35) if String(node["id"]) == objective_id else Color.WHITE
 		label.outline_size = 10
 		_dynamic.add_child(label)
+		# Painted node face over the name: explored nodes
+		# only, the loop gate above is the fog law.
+		var node_icon := Sprite3D.new()
+		node_icon.name = "NodeIcon_%s" % node["id"]
+		node_icon.texture = IconSet.texture(
+			IconSet.node_icon(String(node["kind"])), 128)
+		node_icon.position = base + Vector3(0, 2.25, 0)
+		node_icon.pixel_size = 0.0042
+		node_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		node_icon.no_depth_test = true
+		node_icon.render_priority = 10
+		node_icon.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		_dynamic.add_child(node_icon)
 	# HoMM goodies: explored caches glint gold until taken.
 	for cell_key in world.explored:
 		var parts := String(cell_key).split(",")
@@ -1284,13 +1309,24 @@ func _refresh_ui() -> void:
 	_status.text = status_text
 	# Late resources stay off the bar until first owned, so a
 	# day-one player reads only what the day can spend.
-	var parts: Array = ["Wood %d" % int(world.inventory["wood"]),
-		"Fiber %d" % int(world.inventory["fiber"]),
-		"Nets %d" % int(world.inventory["net"])]
+	# Resource chips: painted face plus plain word and
+	# count. Late resources stay off until first owned.
+	var rows: Array = [["wood", "Wood"], ["fiber", "Fiber"],
+		["net", "Nets"]]
 	if int(world.inventory["stone"]) > 0:
-		parts.append("Stone %d" % int(world.inventory["stone"]))
+		rows.append(["stone", "Stone"])
 	if int(world.inventory["heirloom_core"]) > 0:
-		parts.append("Cores %d" % int(world.inventory["heirloom_core"]))
+		rows.append(["heirloom_core", "Cores"])
 	if int(world.inventory["pristine_catalyst"]) > 0:
-		parts.append("Catalysts %d" % int(world.inventory["pristine_catalyst"]))
-	_resource_bar.text = "   ".join(parts)
+		rows.append(["pristine_catalyst", "Catalysts"])
+	for child in _resource_bar.get_children():
+		child.queue_free()
+	for row in rows:
+		var chip := IconSet.chip(IconSet.resource_icon(row[0]),
+			"%s %d" % [row[1], int(world.inventory[row[0]])], 36, 24)
+		chip.name = "Resource_" + String(row[0])
+		for node in chip.get_children():
+			if node is Label:
+				node.add_theme_color_override("font_color",
+					Palette.CREAM)
+		_resource_bar.add_child(chip)

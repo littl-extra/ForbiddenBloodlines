@@ -5,6 +5,13 @@ extends SceneTree
 ## card frames ship, and roster wires frame, emblems, stat
 ## and part icons plus painted prev/next arrows. No emoji
 ## glyphs in roster: painted icons carry the UI.
+## Icon wiring slice: IconSet maps every core id (parts,
+## gambit conditions and actions, jobs, nodes, resources,
+## meals) to a shipped file, junk falls back generic, and
+## battle, lab, map, and farm wire the set beside words.
+
+const IconSet = preload("res://src/icon_set.gd")
+const Battle = preload("res://src/battle.gd")
 
 var passes := 0
 var fails := 0
@@ -120,6 +127,90 @@ func _run() -> void:
 	check("no glyph arrows in roster",
 		not roster.contains('button("<"')
 		and not roster.contains('button(">"'))
+
+	# IconSet completeness: every id the core can name
+	# resolves to a shipped icon file.
+	for entry in Battle.GAMBIT_CONDITIONS:
+		var icon_name := IconSet.condition_icon(String(entry["id"]))
+		check("condition icon %s" % entry["id"],
+			FileAccess.file_exists(IconSet.path(icon_name)))
+	for entry in Battle.GAMBIT_ACTIONS:
+		var icon_name := IconSet.action_icon(String(entry["id"]))
+		check("action icon %s" % entry["id"],
+			FileAccess.file_exists(IconSet.path(icon_name)))
+	for part_id in IconSet.PARTS:
+		check("part icon maps %s" % part_id,
+			IconSet.part_icon(part_id) == "icon_part_" + part_id)
+	for table in [IconSet.JOBS, IconSet.NODES,
+			IconSet.RESOURCES, IconSet.MEALS, IconSet.ACTIONS,
+			IconSet.CONDITIONS]:
+		for key in table:
+			check("table icon ships %s" % table[key],
+				FileAccess.file_exists(IconSet.path(table[key])))
+	# Fallback generic, never a missing file. Positive
+	# control: a known part does not fall back.
+	check("junk part falls to slot generic",
+		IconSet.part_icon("junk", "tail") == "icon_part_tail")
+	check("junk slot falls to objective generic",
+		IconSet.part_icon("junk", "junk") == IconSet.GENERIC)
+	check("junk condition falls to gambit generic",
+		IconSet.condition_icon("junk") == "icon_ui_gambit")
+	check("junk job node resource meal fall generic",
+		IconSet.job_icon("junk") == IconSet.GENERIC
+		and IconSet.node_icon("junk") == IconSet.GENERIC
+		and IconSet.resource_icon("junk") == IconSet.GENERIC
+		and IconSet.meal_icon("junk") == IconSet.GENERIC)
+	check("known part keeps its own face",
+		IconSet.part_icon("ember_lob", "head")
+			== "icon_part_ember_lob")
+	# Phone-size textures, cached, junk still renders.
+	var tex := IconSet.texture("icon_part_ember_lob", 34)
+	check("icon texture phone size", tex != null
+		and tex.get_width() == 34 and tex.get_height() == 34)
+	check("icon texture cached",
+		IconSet.texture("icon_part_ember_lob", 34) == tex)
+	check("junk icon texture falls back",
+		IconSet.texture("icon_junk", 34) != null)
+	# Button and chip helpers keep the words.
+	var probe := Button.new()
+	probe.text = "Head"
+	IconSet.on_button(probe, "icon_part_ember_lob", 34)
+	check("on_button sets icon keeps text",
+		probe.icon != null and probe.text == "Head"
+		and not probe.expand_icon)
+	probe.free()
+	var chip := IconSet.chip("icon_res_wood", "Wood 3", 36, 24)
+	check("chip carries icon and words",
+		chip.get_node("ChipIcon").texture != null
+		and chip.get_node("ChipLabel").text == "Wood 3")
+	chip.free()
+	# Every scene wires the set beside its words.
+	for scene_file in ["main.gd", "fusion_lab.gd",
+			"expedition.gd", "homestead.gd"]:
+		var body := FileAccess.get_file_as_string(
+			"res://" + scene_file)
+		check("%s wires IconSet" % scene_file,
+			body.contains("IconSet.on_button"))
+	var main_body := FileAccess.get_file_as_string("res://main.gd")
+	for needle in ["IconSet.part_icon", "IconSet.condition_icon",
+			"IconSet.action_icon"]:
+		check("battle wires %s" % needle, main_body.contains(needle))
+	var lab_body := FileAccess.get_file_as_string(
+		"res://fusion_lab.gd")
+	check("lab preview sockets wired",
+		lab_body.contains("PreviewSockets")
+		and lab_body.contains("_refresh_sockets"))
+	var map_body := FileAccess.get_file_as_string(
+		"res://expedition.gd")
+	check("map node and resource icons wired",
+		map_body.contains("NodeIcon_")
+		and map_body.contains("Resource_")
+		and map_body.contains("IconSet.resource_icon"))
+	var farm_body := FileAccess.get_file_as_string(
+		"res://homestead.gd")
+	check("farm job icons wired",
+		farm_body.contains("IconSet.job_icon")
+		and farm_body.contains("IconSet.meal_icon"))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
