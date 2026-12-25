@@ -226,6 +226,69 @@ static func locomotion_pose(limbs: String, moving: float,
 	return pose
 
 
+## How a worker body works its chore on the farm. Pure math,
+## pinned by the suite. offset is added to the chore spot,
+## lean tips the body into the work (rotation.z, negative
+## dips the head toward local +x, as travelling lean does),
+## turn offsets the scene's base facing (rotation.y). Every job reads differently at a glance:
+## digging dips, pouring holds a lean, milling pushes a
+## circle, cooking stirs a small one, hauling paces a line
+## and turns at the ends, guarding scans slow and still.
+## Unknown jobs idle in place: no invented work.
+static func chore_pose(job: String, time: float,
+		phase: float) -> Dictionary:
+	var pose := {"offset": Vector3.ZERO, "lean": 0.0,
+		"turn": 0.0}
+	var t := time + phase
+	match job:
+		"farm":
+			# Dig, lift, dig: a deep dip with a short shove.
+			var dig := pow(maxf(sin(t * 2.4), 0.0), 1.5)
+			pose["lean"] = -0.38 * dig
+			pose["offset"] = Vector3(0.10 * dig,
+				-0.06 * dig, 0.0)
+		"water_brew":
+			# Pouring: lean held, swaying slow side to side
+			# as the water walks the row.
+			pose["lean"] = -0.26 - 0.05 * sin(t * 1.1)
+			pose["turn"] = 0.30 * sin(t * 0.55)
+			pose["offset"] = Vector3(0.0, 0.0,
+				0.16 * sin(t * 0.55))
+		"mill":
+			# Pushing the wheel round: the body walks a
+			# small circle, leaning into the push.
+			pose["offset"] = Vector3(0.22 * sin(t * 1.6),
+				0.03 * absf(sin(t * 3.2)),
+				0.22 * cos(t * 1.6))
+			pose["lean"] = -0.20
+			pose["turn"] = fposmod(t * 1.6 + PI * 0.25, TAU)
+		"cook":
+			# Stirring the pot: a tight circle, head-down
+			# lean, never leaving the stove.
+			pose["offset"] = Vector3(0.07 * sin(t * 2.8),
+				0.0, 0.07 * cos(t * 2.8))
+			pose["lean"] = -0.30 - 0.04 * sin(t * 2.8)
+			pose["turn"] = 0.18 * sin(t * 1.4)
+		"haul_mine":
+			# Pacing the haul line, turning at each end.
+			# The turn eases through the ends of the line
+			# instead of snapping.
+			var pace := sin(t * 0.9)
+			pose["offset"] = Vector3(0.55 * pace,
+				0.05 * absf(sin(t * 4.5)), 0.0)
+			pose["lean"] = -0.12
+			pose["turn"] = PI * 0.25 - PI * 0.5 \
+				* (1.0 - tanh(3.0 * cos(t * 0.9)) / tanh(3.0))
+		"guard_hunt":
+			# On watch: planted, scanning slow, a small
+			# alert rise now and then. Stillness is the tell.
+			pose["turn"] = 0.65 * sin(t * 0.45)
+			pose["offset"] = Vector3(0.0,
+				0.05 * pow(maxf(sin(t * 0.9), 0.0), 6.0),
+				0.0)
+	return pose
+
+
 func play_capture_struggle() -> void:
 	_capture_t = 0.0
 

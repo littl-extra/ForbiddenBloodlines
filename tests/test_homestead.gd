@@ -4,6 +4,8 @@ extends SceneTree
 ## Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd
 
 const Homestead = preload("res://src/homestead.gd")
+const CreatureRig = preload("res://src/creature_rig.gd")
+const FarmScene = preload("res://homestead.gd")
 
 var fails := 0
 var passes := 0
@@ -229,6 +231,79 @@ func _init() -> void:
 		and scene._status.autowrap_mode != TextServer.AUTOWRAP_OFF)
 	check("homestead camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
+	# Farm life: every chore reads differently, bounded, and
+	# unknown jobs invent no work. Lean dips forward
+	# (negative), as travelling lean does.
+	var dig_peak := 0.0
+	var dig_rest := 1.0
+	for i in range(120):
+		var pose := CreatureRig.chore_pose("farm",
+			float(i) * 0.05, 0.0)
+		dig_peak = maxf(dig_peak, -float(pose["lean"]))
+		dig_rest = minf(dig_rest, -float(pose["lean"]))
+	check("digging dips deep then rests",
+		dig_peak > 0.3 and dig_rest < 0.02)
+	var pour := CreatureRig.chore_pose("water_brew", 1.0, 0.0)
+	check("pouring holds its lean",
+		float(pour["lean"]) < -0.18)
+	var mill_a := CreatureRig.chore_pose("mill", 0.0, 0.0)
+	var mill_b := CreatureRig.chore_pose("mill", 1.0, 0.0)
+	check("milling walks its circle",
+		(mill_a["offset"] as Vector3).distance_to(
+			mill_b["offset"] as Vector3) > 0.2
+		and float(mill_b["turn"]) > float(mill_a["turn"]))
+	var stir := CreatureRig.chore_pose("cook", 0.7, 0.0)
+	check("cooking stays at the stove",
+		(stir["offset"] as Vector3).length() < 0.12
+		and float(stir["lean"]) < -0.2)
+	var haul_east := CreatureRig.chore_pose("haul_mine",
+		0.2, 0.0)
+	var haul_west := CreatureRig.chore_pose("haul_mine",
+		3.7, 0.0)
+	check("hauling paces and turns at the ends",
+		(haul_east["offset"] as Vector3).x > 0.05
+		and (haul_west["offset"] as Vector3).x < -0.05
+		and absf(float(haul_east["turn"])
+			- float(haul_west["turn"])) > 2.0)
+	var guard_a := CreatureRig.chore_pose("guard_hunt",
+		0.0, 0.0)
+	var guard_b := CreatureRig.chore_pose("guard_hunt",
+		3.5, 0.0)
+	check("guarding scans from one spot",
+		(guard_a["offset"] as Vector3).length() < 0.06
+		and absf(float(guard_a["turn"])
+			- float(guard_b["turn"])) > 0.5)
+	var idle := CreatureRig.chore_pose("nope", 2.0, 0.0)
+	check("unknown job invents no work",
+		(idle["offset"] as Vector3) == Vector3.ZERO
+		and float(idle["lean"]) == 0.0
+		and float(idle["turn"]) == 0.0)
+	var bounded := true
+	for job in ["farm", "water_brew", "mill", "cook",
+			"haul_mine", "guard_hunt"]:
+		for i in range(200):
+			var pose := CreatureRig.chore_pose(job,
+				float(i) * 0.11, 1.3)
+			if (pose["offset"] as Vector3).length() > 0.75 \
+					or absf(float(pose["lean"])) > 0.45:
+				bounded = false
+	check("every chore stays at its spot", bounded)
+	# Hens peck in bursts, head up most of the cycle, and
+	# wander only around their spot.
+	var peck_peak := 0.0
+	var head_up := 0
+	for i in range(200):
+		var hen := FarmScene.hen_pose(float(i) * 0.05, 0.0)
+		peck_peak = maxf(peck_peak, float(hen["peck"]))
+		if float(hen["peck"]) < 0.05:
+			head_up += 1
+		if (hen["offset"] as Vector3).length() > 0.3:
+			head_up = -999
+	check("hens peck in bursts, head up most of the time",
+		peck_peak > 0.8 and head_up > 100)
+	check("farm scene tracks hens and wheel for life",
+		scene._hens.size() == scene.farm.hens.size()
+		and scene._mill_wheel != null)
 	scene.queue_free()
 	await process_frame
 

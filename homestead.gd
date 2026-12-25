@@ -7,6 +7,7 @@ extends Node3D
 
 const Homestead = preload("res://src/homestead.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const CreatureRig = preload("res://src/creature_rig.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
@@ -24,6 +25,17 @@ var _kit = null
 var _recipe_buttons: Array = [] # {button, recipe, label}
 var _workers_button: Button
 var _eggs_button: Button
+## Farm life, rebuilt with the world: worker bodies working
+## their chores, hens pecking, the mill wheel turning while
+## grain waits, oven smoke while something cooks. Entries
+## hold the node, its home spot, and a phase so nothing
+## moves in lockstep.
+var _worker_bodies: Array = []
+var _hens: Array = []
+var _mill_wheel: MeshInstance3D
+var _smoke_puffs: Array = []
+var _life_t := 0.0
+var _mill_spin := 0.0
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -54,6 +66,77 @@ func _ready() -> void:
 	_build_stage()
 	_build_ui()
 	_rebuild_world()
+
+
+## A hen at her day: peck, peck, look around, shuffle a
+## little circle. Pure math, pinned by the suite. peck is
+## 0..1 head dip, offset wanders around her spot, turn is
+## her facing. Most of the cycle her head is up: a hen that
+## pecks without pause reads as a machine.
+static func hen_pose(time: float, phase: float) -> Dictionary:
+	var t := time + phase
+	var cycle := fposmod(t * 0.45, 1.0)
+	var peck := 0.0
+	if cycle < 0.36:
+		peck = pow(absf(sin(cycle / 0.36 * PI * 2.0)), 1.5)
+	return {
+		"peck": peck,
+		"offset": Vector3(0.18 * sin(t * 0.31), 0.0,
+			0.18 * cos(t * 0.23)),
+		"turn": 0.9 * sin(t * 0.31 + 1.2),
+	}
+
+
+## Farm life. Workers work their chore pose, hens peck, the
+## wheel turns only while the mill queue holds grain, smoke
+## rises only while the oven cooks: motion means work is
+## really queued, stillness means it is not.
+func _process(delta: float) -> void:
+	_life_t += delta
+	for entry in _worker_bodies:
+		var body: Node3D = entry["body"]
+		if not is_instance_valid(body):
+			continue
+		var pose := CreatureRig.chore_pose(
+			String(entry["job"]), _life_t,
+			float(entry["phase"]))
+		body.position = (entry["home"] as Vector3) \
+			+ (pose["offset"] as Vector3)
+		body.rotation = Vector3(0.0,
+			-PI / 4.0 + float(pose["turn"]),
+			float(pose["lean"]))
+	for entry in _hens:
+		var hen: Node3D = entry["body"]
+		if not is_instance_valid(hen):
+			continue
+		var pose := hen_pose(_life_t, float(entry["phase"]))
+		hen.position = (entry["home"] as Vector3) \
+			+ (pose["offset"] as Vector3)
+		hen.rotation.y = float(pose["turn"])
+		var head: Node3D = entry["head"]
+		head.rotation.z = -0.85 * float(pose["peck"])
+		head.position.y = 0.48 - 0.22 * float(pose["peck"])
+	if _mill_wheel != null and is_instance_valid(_mill_wheel) \
+			and farm.station_queue("mill") > 0:
+		# The torus axis is Y; stand it up, then spin it in
+		# its own plane. Euler angles would tumble it.
+		_mill_spin += delta * 1.4
+		_mill_wheel.basis = Basis(Vector3.RIGHT, PI / 2.0) \
+			* Basis(Vector3.UP, _mill_spin)
+	for i in range(_smoke_puffs.size()):
+		var puff: MeshInstance3D = _smoke_puffs[i]
+		if not is_instance_valid(puff):
+			continue
+		var k := fposmod(_life_t * 0.35
+			+ float(i) / float(maxi(_smoke_puffs.size(), 1)),
+			1.0)
+		puff.position = Vector3(5.6 + 0.25 * k,
+			1.75 + 0.9 * k, 1.9)
+		var grow := 0.6 + 1.1 * k
+		puff.scale = Vector3.ONE * grow
+		var mat := puff.material_override as StandardMaterial3D
+		if mat != null:
+			mat.albedo_color.a = 0.55 * (1.0 - k)
 
 
 func _build_stage() -> void:
@@ -322,6 +405,10 @@ func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color,
 func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
+	_worker_bodies.clear()
+	_hens.clear()
+	_smoke_puffs.clear()
+	_mill_wheel = null
 	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(80.0, 0.4, 80.0), Color(0.32, 0.48, 0.24))
 	for fx in range(-1, 8):
 		_box(_world, Vector3(fx, 0.25, -1.2), Vector3(0.12, 0.5, 0.12), Color(0.45, 0.33, 0.22))
@@ -357,12 +444,25 @@ func _rebuild_world() -> void:
 				mat.albedo_color = crop_color
 				stalk.material_override = mat
 				_world.add_child(stalk)
-	# Hens beside the plots, eggs waiting shown as white spheres.
+	# Hens beside the plots, eggs waiting shown as white
+	# spheres. Each hen is one body with a head that pecks;
+	# her eggs stay put while she wanders her little circle.
 	for h in range(farm.hens.size()):
 		var hen_pos := Vector3(4.6, 0, 0.4 + 0.8 * h)
-		_sphere(_world, hen_pos + Vector3(0, 0.28, 0), 0.26, Color(0.95, 0.93, 0.88), Vector3(1.15, 0.9, 0.85))
-		_sphere(_world, hen_pos + Vector3(0.28, 0.48, 0), 0.14, Color(0.95, 0.93, 0.88))
-		_sphere(_world, hen_pos + Vector3(0.28, 0.64, 0), 0.07, Color(0.85, 0.2, 0.2))
+		var hen := Node3D.new()
+		hen.position = hen_pos
+		_world.add_child(hen)
+		_sphere(hen, Vector3(0, 0.28, 0), 0.26,
+			Color(0.95, 0.93, 0.88), Vector3(1.15, 0.9, 0.85))
+		var head := Node3D.new()
+		head.position = Vector3(0.28, 0.48, 0)
+		hen.add_child(head)
+		_sphere(head, Vector3.ZERO, 0.14,
+			Color(0.95, 0.93, 0.88))
+		_sphere(head, Vector3(0, 0.16, 0), 0.07,
+			Color(0.85, 0.2, 0.2))
+		_hens.append({"body": hen, "head": head,
+			"home": hen_pos, "phase": float(h) * 1.7})
 		for e in range(mini(int(farm.hens[h]["eggs_waiting"]), 3)):
 			_sphere(_world, hen_pos + Vector3(-0.35, 0.1, -0.18 + 0.18 * e), 0.09, Color.WHITE, Vector3(0.85, 1.1, 0.85))
 	# Mill and oven structures.
@@ -373,27 +473,45 @@ func _rebuild_world() -> void:
 	torus.outer_radius = 0.48
 	wheel.mesh = torus
 	wheel.position = Vector3(5.6, 1.45, 3.4)
-	wheel.rotation.y = PI / 2.0
+	wheel.basis = Basis(Vector3.RIGHT, PI / 2.0) \
+		* Basis(Vector3.UP, _mill_spin)
 	var wheel_mat := StandardMaterial3D.new()
 	wheel_mat.albedo_color = Color(0.45, 0.33, 0.22)
 	wheel.material_override = wheel_mat
 	_world.add_child(wheel)
+	_mill_wheel = wheel
 	_box(_world, Vector3(5.6, 0.5, 1.9), Vector3(1.1, 1.0, 1.1), Color(0.45, 0.38, 0.34))
 	_box(_world, Vector3(5.6, 1.25, 1.9), Vector3(0.34, 0.55, 0.34), Color(0.35, 0.30, 0.28))
 	if farm.station_queue("oven") > 0:
-		_sphere(_world, Vector3(5.6, 1.75, 1.9), 0.18, Color(0.8, 0.8, 0.82, 0.8))
+		for puff_i in range(3):
+			var puff := _sphere(_world,
+				Vector3(5.6, 1.75, 1.9), 0.18,
+				Color(0.8, 0.8, 0.82, 0.55))
+			var puff_mat := puff.material_override \
+				as StandardMaterial3D
+			puff_mat.transparency = \
+				BaseMaterial3D.TRANSPARENCY_ALPHA
+			_smoke_puffs.append(puff)
 	# Worker bodies at their chores.
 	var spots := {
 		"farm": Vector3(-0.9, 0, 2.2), "water_brew": Vector3(1.2, 0, 4.7),
 		"mill": Vector3(4.1, 0, 3.9), "cook": Vector3(4.5, 0, 0.7),
 		"haul_mine": Vector3(3.0, 0, 4.9), "guard_hunt": Vector3(-1.1, 0, 0.4),
 	}
+	var worker_i := 0
 	for worker in farm.workers:
 		var body := CreatureBody.build(worker)
 		body.scale = Vector3.ONE * 1.0
-		body.position = spots.get(String(worker.get("assigned_job", "")), Vector3(1.5, 0, 4.6))
+		var home: Vector3 = spots.get(
+			String(worker.get("assigned_job", "")),
+			Vector3(1.5, 0, 4.6))
+		body.position = home
 		body.rotation.y = -PI / 4.0
 		_world.add_child(body)
+		_worker_bodies.append({"body": body, "home": home,
+			"job": String(worker.get("assigned_job", "")),
+			"phase": float(worker_i) * 2.3})
+		worker_i += 1
 	_refresh()
 
 

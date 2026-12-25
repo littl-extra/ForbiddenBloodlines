@@ -352,6 +352,17 @@ hashes reported. Still working at wake is the sign.
   (battle 182), CI floor raised, index rebuilt
   (65 files, 371 functions).
 
+- Farm life (queue 3): workers work their chore instead of
+  standing at it. One pure chore_pose in the rig: digging
+  dips, pouring holds a lean and walks the row, milling
+  pushes a circle, cooking stirs tight at the stove,
+  hauling paces a line and turns at the ends, guarding
+  scans planted. Hens peck in bursts and wander their spot,
+  eggs stay put. The mill wheel turns only while grain is
+  queued and oven smoke rises only while cooking, so motion
+  means real work. Suites 456 exact (homestead 75), CI
+  floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
