@@ -69,9 +69,19 @@ func _process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	if (_confirm_panel != null and _confirm_panel.visible) \
-			or (_settings_panel != null and _settings_panel.visible):
+	# Settings closes through close(), never a bare hide:
+	# Back saves slider intent and applies live consumers,
+	# same as Close (TODO 1). A hide dropped both.
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
+		return
+	if _confirm_panel != null and _confirm_panel.visible:
 		_show_panel(null)
+		return
+	if _compliance_panel != null \
+			and _compliance_panel.visible:
+		_compliance_panel.visible = false
+		_dim.visible = false
 		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.empire_live:

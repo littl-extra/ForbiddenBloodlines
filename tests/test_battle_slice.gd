@@ -782,7 +782,43 @@ func _init() -> void:
 		and border.inset > 0.0 and border.inset < 40.0
 		and border.gem.b > border.gem.r
 		and border.gold.r > border.gold.b)
+	# Back closes Settings first and saves like Close on
+	# title and battle pause: a bare hide dropped slider
+	# intent and live apply (TODO 1).
+	title_scene._dim.visible = true
+	title_scene._pause.open_settings(
+		title_scene._settings_res)
+	title_scene._settings_panel._frames.selected = \
+		0 if title_scene._settings_res.frame_cap == 60 else 1
+	var title_cap: int = title_scene._settings_panel \
+		._frames.get_selected_id()
+	title_scene._notification(
+		Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("title Back saves Settings, dim lifts",
+		not title_scene._settings_panel.visible
+		and not title_scene._dim.visible
+		and title_scene._settings_res.frame_cap == title_cap
+		and Engine.max_fps == title_cap)
 	title_scene.queue_free()
+	main_scene._set_paused(true)
+	main_scene._pause_panel.visible = false
+	main_scene._pause_toolkit.open_from("pause",
+		func() -> void:
+			main_scene._pause_toolkit.open_settings(
+				main_scene._settings_res))
+	main_scene._settings_panel._frames.selected = \
+		0 if main_scene._settings_res.frame_cap == 60 else 1
+	var battle_cap: int = main_scene._settings_panel \
+		._frames.get_selected_id()
+	main_scene._notification(
+		Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("battle Back saves Settings, returns to pause",
+		not main_scene._settings_panel.visible
+		and main_scene._pause_panel.visible
+		and main_scene._settings_res.frame_cap == battle_cap
+		and Engine.max_fps == battle_cap)
+	Engine.max_fps = 30
+	main_scene._set_paused(false)
 	# Terrain truth: Upheave raises data, the hex mesh must grow.
 	var raise_pos := Vector2i(2, 2)
 	main_scene.battle.levels[raise_pos] = 3

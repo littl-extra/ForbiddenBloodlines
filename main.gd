@@ -136,10 +136,11 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
+	# Settings closes through close(), never a bare hide:
+	# Back saves slider intent, applies live consumers,
+	# and returns to pause through the origin (TODO 1).
 	if _settings_panel != null and _settings_panel.visible:
-		_settings_panel.visible = false
-		if paused:
-			_pause_panel.visible = true
+		_settings_panel.close()
 		return
 	if paused:
 		_set_paused(false)

@@ -839,6 +839,26 @@ func _rng() -> RandomNumberGenerator:
 	return rng
 
 
+## Android Back closes the open panel first (TODO 1):
+## Settings through close() so Back saves and applies
+## like Close, then Menu, Kitchen, report. At the farm
+## root Back does nothing; home is not an exit.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
+		return
+	if _menu_panel != null and _menu_panel.visible:
+		_menu_panel.visible = false
+		return
+	if _recipe_panel != null and _recipe_panel.visible:
+		_recipe_panel.visible = false
+		return
+	if _report_panel != null and _report_panel.visible:
+		_report_panel.visible = false
+
+
 ## Camera input, one mechanism per gesture, tap
 ## never fights camera: two raw touches pinch zoom
 ## (the phone path), magnify and wheel zoom on

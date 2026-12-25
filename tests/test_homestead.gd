@@ -220,6 +220,22 @@ func _init() -> void:
 	check("farm Settings close returns to Menu",
 		not scene._settings_panel.visible
 		and scene._menu_panel.visible)
+	# Back closes Settings first and saves like Close:
+	# frame cap edited, Back pressed, value applied and
+	# the Menu it opened from is back (TODO 1).
+	farm_settings.pressed.emit()
+	scene._settings_panel._frames.selected = \
+		0 if scene._settings_res.frame_cap == 60 else 1
+	var farm_cap: int = scene._settings_panel._frames \
+		.get_selected_id()
+	scene._notification(
+		Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("farm Back saves Settings, returns to Menu",
+		not scene._settings_panel.visible
+		and scene._menu_panel.visible
+		and scene._settings_res.frame_cap == farm_cap
+		and Engine.max_fps == farm_cap)
+	Engine.max_fps = 30
 	scene._menu_panel.visible = false
 	# Recipe truth: cost in words, can_queue matches the pantry.
 	var pantry = Homestead.new(7)

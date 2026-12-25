@@ -104,6 +104,20 @@ does not ship. Introduce the consumers.
   panel first, input refuses behind panel, effective
   zoom live in _apply_camera and pan. Pins already
   in test_expedition/test_empire, no floor change.
+- Back saves Settings 2026-12-25 (watchdog): title
+  and battle Back bare-hid the panel, dropping slider
+  intent and live apply; farm had no Back handler at
+  all, so the earlier Back claim was map-only truth.
+  All three now close() like map: Back saves, applies
+  consumers, returns to origin (title dim lifts,
+  battle pause, farm Menu; farm Menu/Kitchen/report
+  close next, root Back stays home). Title compliance
+  panel Back no longer quits. Pins in test_homestead
+  and test_battle_slice. All 20 suites green, zero
+  script errors (2,262 PASS); eyes all four hosts
+  both orientations, every row plus Close visible.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
 
 ## 2. Title and first minute
 
