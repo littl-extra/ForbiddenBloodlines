@@ -810,8 +810,8 @@ func _init() -> void:
 		main_scene.net_arc_point(arc_from, arc_to, 0.5).y > 2.0)
 	main_scene._throw_net_visual(arc_from, arc_to, true)
 	var net_node = main_scene._world.get_node_or_null("NetArc")
-	check("thrown net enters the world with ring and cords",
-		net_node != null and net_node.get_child_count() == 4)
+	check("thrown net enters the world as a weighted dome",
+		net_node != null and net_node.get_child_count() == 21)
 	# Sound truth: every head and tail part sounds like itself,
 	# no two share a pitch/length/slide/wave, all playable.
 	var heard := {}

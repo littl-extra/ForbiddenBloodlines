@@ -44,6 +44,7 @@ var _tail_style := ""
 var _tail_target := Vector3.ZERO
 var _tell_base := {}
 var _capture_t := 99.0
+var _reveal_t := 99.0
 var _victory_t := 99.0
 var _hit_crit := false
 var _crack_t := 99.0
@@ -841,6 +842,31 @@ func play_capture_struggle() -> void:
 	_capture_t = 0.0
 
 
+## The reveal ceremony: the caught creature pops up out of
+## the settled crouch, turns a proud quarter, motes orbit.
+## Pure pose below, pinned; never a KO shape.
+const REVEAL_TIME := 0.95
+
+
+static func reveal_pose(elapsed: float) -> Dictionary:
+	var pose := {"lift": 0.0, "squash": 1.0, "yaw": 0.0,
+		"roll": 0.0}
+	if elapsed < 0.0 or elapsed >= REVEAL_TIME:
+		return pose
+	var k := elapsed / REVEAL_TIME
+	var arc := sin(k * PI)
+	pose["lift"] = 0.38 * arc
+	pose["squash"] = 0.86 + 0.30 * arc - 0.16 * k * k
+	pose["yaw"] = 0.55 * sin(k * PI * 0.5) * (1.0 - 0.4 * k)
+	pose["roll"] = 0.12 * sin(k * PI * 2.0) * (1.0 - k)
+	return pose
+
+
+func play_reveal_ceremony() -> void:
+	_reveal_t = 0.0
+	_victory_t = 0.0
+
+
 func play_victory_hop(delay: float = 0.0) -> void:
 	_victory_t = -delay
 
@@ -1062,6 +1088,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_state_t += delta
 	_capture_t += delta
+	_reveal_t += delta
 	_victory_t += delta
 	_crack_t += delta
 	_hold_t += delta
@@ -1079,6 +1106,8 @@ func _process(delta: float) -> void:
 	var eye_mode := state
 	if _capture_t < CAPTURE_TIME + 0.3:
 		eye_mode = "capture"
+	elif _reveal_t < REVEAL_TIME:
+		eye_mode = "victory"
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
 		eye_mode = "victory"
 	var open_amount := eye_open(_time, _phase, eye_mode, dominant, trait_id)
@@ -1142,6 +1171,19 @@ func _process(delta: float) -> void:
 		var beat := pow(absf(sin(_time * 3.4 + _phase)), 3.0)
 		keep_heart.scale = Vector3.ONE * (1.0 + 0.28 * beat)
 		keep_heart.position.y = 1.78 + 0.06 * beat
+	# Net window ring pulses at the urgency the body set:
+	# slow gold while the stun is fat, fast and red on the
+	# last turn, bobbing down toward the prey it names.
+	var net_window := get_node_or_null("NetWindowTell") as Node3D
+	if net_window and net_window.visible:
+		var hz := float(net_window.get_meta("pulse_hz", 2.0))
+		var urgency := float(net_window.get_meta("urgency", 0.0))
+		var pulse := 0.5 + 0.5 * sin(_time * TAU * hz)
+		var nw_s := 1.0 + (0.10 + 0.16 * urgency) * pulse
+		net_window.scale = Vector3(nw_s, 1.0, nw_s)
+		net_window.rotation.y = _time * (1.2 + 2.2 * urgency)
+		net_window.position.y = 2.05 - 0.16 * pulse \
+			- 0.10 * urgency
 	# KO Z drift: shapes rise, shrink and fade in turn.
 	var ko_tell := get_node_or_null("KoTell") as Node3D
 	if ko_tell:
@@ -1497,7 +1539,7 @@ func _process(delta: float) -> void:
 		# Shaking a stun off lives here when nothing hit it.
 		rig.rotation.y = float(pose["shake"]) + float(gait["sway"]) \
 			+ float(idle["sway"]) * idle_weight
-	if _capture_t < CAPTURE_TIME + 0.3:
+	if _capture_t < CAPTURE_TIME + 0.3 and _reveal_t >= REVEAL_TIME:
 		# The net wins slowly: thrash overrides the stun wobble,
 		# head and tail fight hardest, then everything settles.
 		var cap := capture_pose(_capture_t)
@@ -1509,6 +1551,17 @@ func _process(delta: float) -> void:
 			head.rotation.y = 0.6 * float(cap["shake"])
 		if tail:
 			tail.rotation.y = 1.2 * float(cap["shake"])
+	elif _reveal_t < REVEAL_TIME:
+		var rev := reveal_pose(_reveal_t)
+		rig.position.y = 0.03 + float(rev["lift"])
+		rig.rotation.z = float(rev["roll"])
+		rig.rotation.y = float(rev["yaw"])
+		rig.scale.y = base_scale.y * float(rev["squash"])
+		if head:
+			head.rotation.y = -0.4 * float(rev["yaw"])
+		if tail:
+			tail.rotation.y = 0.8 * sin(_reveal_t * 16.0) \
+				* (1.0 - _reveal_t / REVEAL_TIME)
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
 		var win := victory_pose(_victory_t)
 		rig.position.y += float(win["lift"])

@@ -43,7 +43,7 @@ jobs:
               test_backdrop) floor=118 ;;
               test_skins) floor=276 ;;
               test_icons) floor=88 ;;
-              test_animation) floor=219 ;;
+              test_animation) floor=237 ;;
               test_farm_dressing) floor=30 ;;
               test_palette) floor=46 ;;
             esac

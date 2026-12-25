@@ -9,6 +9,7 @@ const Rig = preload("res://src/creature_rig.gd")
 const Body = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const MainScene = preload("res://main.gd")
 
 var passes := 0
 var fails := 0
@@ -601,6 +602,89 @@ func _run() -> void:
 		not (_find(prey, "KoTell") as Node3D).visible)
 	root.remove_child(prey)
 	prey.free()
+	# Slice 5: capture net arc, drape, cinch, reveal, window.
+	var flight := MainScene.net_pose(0.30, true)
+	check("net opens and spins in flight",
+		flight["phase"] == "flight"
+		and float(flight["open"]) > 1.0
+		and float(flight["spin"]) > 2.0
+		and float(flight["drape"]) == 0.0)
+	var drape := MainScene.net_pose(0.85, true)
+	check("net drapes full over prey",
+		drape["phase"] == "struggle"
+		and float(drape["drape"]) == 1.0)
+	var struggle := MainScene.net_pose(1.20, true)
+	var settled := MainScene.net_pose(1.63, true)
+	check("cinch closes through struggle",
+		float(struggle["cinch"]) > 0.2
+		and float(settled["cinch"]) == 1.0
+		and float(settled["open"]) < float(struggle["open"]))
+	var shake_peak := 0.0
+	for i in range(80):
+		shake_peak = maxf(shake_peak, absf(float(
+			MainScene.net_pose(0.85 + float(i) * 0.01,
+				true)["shake"])))
+	check("struggle shake reads in a still", shake_peak > 0.04)
+	var reveal := MainScene.net_pose(2.05, true)
+	check("net cords fade into reveal",
+		reveal["phase"] == "reveal"
+		and float(reveal["alpha"]) < 0.05)
+	var failed := MainScene.net_pose(0.80, false)
+	check("failed net bounces slack",
+		failed["phase"] == "bounce"
+		and float(failed["bounce"]) > 0.5
+		and float(failed["alpha"]) < 0.6)
+	check("net pose junk time is flight start",
+		MainScene.net_pose(-3.0, true)["phase"] == "flight")
+	var stamp0 := MainScene.reveal_card_pose(0.0)
+	var stamp1 := MainScene.reveal_card_pose(0.16)
+	var stamp2 := MainScene.reveal_card_pose(0.60)
+	var stamp3 := MainScene.reveal_card_pose(1.75)
+	check("reveal card stamps oversize to settle",
+		float(stamp0["scale"]) > 1.4
+		and float(stamp1["scale"]) < 1.0
+		and absf(float(stamp2["scale"]) - 1.0) < 0.01
+		and float(stamp2["alpha"]) == 1.0)
+	check("reveal card fades clean",
+		float(stamp3["alpha"]) < 0.05)
+	var rev_peak := 0.0
+	for i in range(60):
+		rev_peak = maxf(rev_peak, float(
+			Rig.reveal_pose(float(i) * 0.02)["lift"]))
+	check("reveal ceremony pop clears stills floor",
+		rev_peak > 0.25
+		and float(Rig.reveal_pose(99.0)["lift"]) == 0.0)
+	check("net window shut when not ready",
+		not bool(Body.net_window_spec(false, 3)["visible"]))
+	var win_calm := Body.net_window_spec(true, 3)
+	var win_last := Body.net_window_spec(true, 1)
+	check("net window urgency climbs as stun ends",
+		bool(win_calm["visible"])
+		and float(win_last["urgency"]) > float(win_calm["urgency"])
+		and float(win_last["pulse_hz"]) > float(win_calm["pulse_hz"])
+		and win_last["color"].g < win_calm["color"].g)
+	var prey2 := Body.build(Creatures.starter("gale", Vector2i.ZERO))
+	root.add_child(prey2)
+	check("net window hidden until earned",
+		not (_find(prey2, "NetWindowTell") as Node3D).visible)
+	Body.apply_net_window(prey2, true, 1)
+	check("net window shows on ready prey",
+		(_find(prey2, "NetWindowTell") as Node3D).visible
+		and float((_find(prey2, "NetWindowTell") as Node3D)
+			.get_meta("urgency")) == 1.0)
+	prey2.call("_process", 1.0 / 60.0)
+	Body.apply_net_window(prey2, false, 0)
+	check("net window clears when window shuts",
+		not (_find(prey2, "NetWindowTell") as Node3D).visible)
+	prey2.call("play_reveal_ceremony")
+	var rev_seen := false
+	for i in range(60):
+		prey2.call("_process", 1.0 / 60.0)
+		if (_find(prey2, "VictoryTell") as Node3D).visible:
+			rev_seen = true
+	check("reveal ceremony motes orbit the pop", rev_seen)
+	root.remove_child(prey2)
+	prey2.free()
 	# Word floaters off the field in main.
 	var main_source := FileAccess.get_file_as_string(
 		"res://main.gd")
@@ -608,5 +692,9 @@ func _run() -> void:
 	check("no poise broken word floater",
 		not main_source.contains("\"POISE BROKEN\""))
 	check("no down word floater", not main_source.contains("\"DOWN\""))
+	check("netted word lives on reveal card only",
+		main_source.contains("CaptureRevealCard"))
+	check("no net failed word floater",
+		not main_source.contains("\"NET FAILED\""))
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

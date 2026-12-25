@@ -107,6 +107,40 @@ static func apply_keep_tell(root: Node3D, keep: bool) -> void:
 		heart.visible = keep
 
 
+## The net window, pure: open only on a stunned Keep foe the
+## core would let a net take. Urgency climbs as the stun
+## runs out, so the last turn pulses fastest and reddest.
+static func net_window_spec(ready: bool,
+		stun_turns: int) -> Dictionary:
+	if not ready:
+		return {"visible": false, "urgency": 0.0,
+			"color": Color(1.0, 0.84, 0.25, 0.0), "pulse_hz": 0.0}
+	var urgency := 1.0 if stun_turns <= 1 else \
+		(0.55 if stun_turns == 2 else 0.25)
+	return {"visible": true, "urgency": urgency,
+		"color": Color(1.0, 0.84 - 0.45 * urgency,
+			0.25 - 0.10 * urgency, 0.95),
+		"pulse_hz": 1.6 + 2.6 * urgency}
+
+
+## Show or hide the gold net ring over a prey whose window
+## is open. The rig pulses it; this only sets truth.
+static func apply_net_window(root: Node3D, ready: bool,
+		stun_turns: int) -> void:
+	var tell := root.get_node_or_null("NetWindowTell") as Node3D
+	if tell == null:
+		return
+	var spec := net_window_spec(ready, stun_turns)
+	tell.visible = bool(spec["visible"])
+	tell.set_meta("urgency", float(spec["urgency"]))
+	tell.set_meta("pulse_hz", float(spec["pulse_hz"]))
+	for child in tell.get_children():
+		var mesh := child as MeshInstance3D
+		if mesh != null and mesh.material_override != null:
+			(mesh.material_override as StandardMaterial3D) \
+				.albedo_color = spec["color"]
+
+
 static func apply_state_tells(root: Node3D, heat_stacks: int,
 		shield: int, poison_stacks: int) -> void:
 	var heat := root.get_node_or_null("HeatTell")
@@ -2034,6 +2068,39 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		cinch.material_override = _mat(Color(0.95, 0.85, 0.40, 0.95))
 		capture_tell.add_child(cinch)
 	capture_tell.visible = false
+	# Net window: a gold net ring with weighted beads and
+	# down chevrons hovering over prey a net can take now.
+	# Shape says net, pulse speed says how long is left.
+	var net_window := Node3D.new()
+	net_window.name = "NetWindowTell"
+	net_window.position = Vector3(0, 2.05, 0)
+	root.add_child(net_window)
+	var nw_ring := MeshInstance3D.new()
+	var nw_mesh := TorusMesh.new()
+	nw_mesh.inner_radius = 0.46
+	nw_mesh.outer_radius = 0.55
+	nw_ring.mesh = nw_mesh
+	nw_ring.material_override = _mat(Color(1.0, 0.84, 0.25, 0.95))
+	net_window.add_child(nw_ring)
+	for i in range(3):
+		var nw_cord := MeshInstance3D.new()
+		var nw_box := BoxMesh.new()
+		nw_box.size = Vector3(0.92, 0.035, 0.035)
+		nw_cord.mesh = nw_box
+		nw_cord.material_override = _mat(Color(1.0, 0.84, 0.25, 0.9))
+		nw_cord.rotation.y = PI * float(i) / 3.0
+		net_window.add_child(nw_cord)
+	for i in range(8):
+		var nw_angle := TAU * float(i) / 8.0
+		_sphere(net_window, Vector3(0.50 * cos(nw_angle), -0.05,
+			0.50 * sin(nw_angle)), 0.065,
+			Color(1.0, 0.84, 0.25, 0.95))
+	for i in range(4):
+		var nw_angle2 := TAU * float(i) / 4.0 + PI / 4.0
+		_cone(net_window, Vector3(0.34 * cos(nw_angle2), -0.30,
+			0.34 * sin(nw_angle2)), 0.09, 0.26,
+			Color(1.0, 0.84, 0.25, 0.95), Vector3(PI, 0, 0))
+	net_window.visible = false
 	var victory_tell := Node3D.new()
 	victory_tell.name = "VictoryTell"
 	root.add_child(victory_tell)

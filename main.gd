@@ -6,7 +6,6 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
-const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
@@ -139,11 +138,16 @@ func _build_stage() -> void:
 	Backdrop.install(self, "battle")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_color = Color(1.0, 0.88, 0.66)
+	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
-	Palette.apply_light("fight", sun, environment)
+	environment.background_color = Color(0.45, 0.65, 0.85)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.62, 0.82)
+	environment.ambient_light_energy = 0.72
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -162,8 +166,8 @@ func _build_ui() -> void:
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title.add_theme_font_size_override("font_size", 34)
-	_title.add_theme_color_override("font_color", Palette.CREAM)
-	_title.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_title.add_theme_color_override("font_color", Color.WHITE)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_title, 1, 0, 1, 0, -520, 24, -30, 104)
@@ -172,8 +176,8 @@ func _build_ui() -> void:
 	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 96, -30, 280)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_timeline.add_theme_font_size_override("font_size", 20)
-	_timeline.add_theme_color_override("font_color", Palette.SUN_GOLD)
-	_timeline.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
+	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_timeline, 0, 0, 0, 0, 30, 96, 460, 280)
@@ -184,8 +188,8 @@ func _build_ui() -> void:
 	_ct_panel = Panel.new()
 	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 96, 20, -150, 84)
 	var ct_style := StyleBoxFlat.new()
-	ct_style.bg_color = Color(Palette.DEEP_INDIGO, 0.85)
-	ct_style.border_color = Palette.GOLD
+	ct_style.bg_color = Color(0.10, 0.12, 0.22, 0.85)
+	ct_style.border_color = Color(0.72, 0.58, 0.28)
 	ct_style.set_border_width_all(2)
 	ct_style.set_corner_radius_all(10)
 	_ct_panel.add_theme_stylebox_override("panel", ct_style)
@@ -194,8 +198,8 @@ func _build_ui() -> void:
 	var card_panel := Panel.new()
 	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color(Palette.DEEP_INDIGO, 0.88)
-	card_style.border_color = Palette.GOLD
+	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
+	card_style.border_color = Color(0.72, 0.58, 0.28)
 	card_style.set_border_width_all(3)
 	card_panel.add_theme_stylebox_override("panel", card_style)
 	Screen.wide(card_panel, 1, 0, 1, 0, -364, 120, -30, 270)
@@ -204,15 +208,15 @@ func _build_ui() -> void:
 	_card.position = Vector2(20, 14)
 	_card.size = Vector2(300, 126)
 	_card.add_theme_font_size_override("font_size", 27)
-	_card.add_theme_color_override("font_color", Palette.CREAM)
+	_card.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	card_panel.add_child(_card)
 	# Log sits on its own panel above the orders row, last four
 	# lines, so it never paints over creatures or buttons.
 	var log_panel := Panel.new()
 	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -176, -18, -116)
 	var log_style := StyleBoxFlat.new()
-	log_style.bg_color = Color(Palette.DEEP_INDIGO, 0.72)
-	log_style.border_color = Color(Palette.GOLD, 0.55)
+	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
+	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
 	log_style.set_border_width_all(2)
 	log_style.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", log_style)
@@ -222,8 +226,8 @@ func _build_ui() -> void:
 	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
-	_log_label.add_theme_color_override("font_color", Palette.CREAM)
-	_log_label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_log_label.add_theme_color_override("font_color", Color.WHITE)
+	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	log_panel.add_child(_log_label)
@@ -236,8 +240,8 @@ func _build_ui() -> void:
 	action_bar.anchor_bottom = 1.0
 	action_bar.offset_top = -104
 	var action_style := StyleBoxFlat.new()
-	action_style.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
-	action_style.border_color = Palette.GOLD
+	action_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
+	action_style.border_color = Color(0.72, 0.58, 0.28)
 	action_style.border_width_top = 3
 	action_bar.add_theme_stylebox_override("panel", action_style)
 	layer.add_child(action_bar)
@@ -323,8 +327,8 @@ func _build_ui() -> void:
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
-	retreat_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
-	retreat_style.border_color = Palette.BRIGHT_GOLD
+	retreat_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	retreat_style.border_color = Color(0.95, 0.78, 0.35)
 	retreat_style.set_border_width_all(4)
 	retreat_style.set_corner_radius_all(18)
 	_retreat_panel.add_theme_stylebox_override("panel", retreat_style)
@@ -349,8 +353,8 @@ func _build_ui() -> void:
 	_victory_panel = Panel.new()
 	place(_victory_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 110)
 	var victory_style := StyleBoxFlat.new()
-	victory_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
-	victory_style.border_color = Palette.BRIGHT_GOLD
+	victory_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	victory_style.border_color = Color(0.95, 0.78, 0.35)
 	victory_style.set_border_width_all(4)
 	victory_style.set_corner_radius_all(18)
 	_victory_panel.add_theme_stylebox_override("panel", victory_style)
@@ -368,8 +372,8 @@ func _build_ui() -> void:
 	_editor = Panel.new()
 	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -560, 330, 300)
 	var editor_style := StyleBoxFlat.new()
-	editor_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
-	editor_style.border_color = Palette.GOLD
+	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
+	editor_style.border_color = Color(0.72, 0.58, 0.28)
 	editor_style.set_border_width_all(3)
 	editor_style.set_corner_radius_all(14)
 	_editor.add_theme_stylebox_override("panel", editor_style)
@@ -383,7 +387,7 @@ func _build_ui() -> void:
 	_think_label.add_theme_font_size_override("font_size", 22)
 	_think_label.visible = false
 	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
-	_think_label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_think_label, 0, 0, 0, 0, 30, 186, 460, 300)
@@ -395,8 +399,8 @@ func _build_ui() -> void:
 	_pause_panel = Panel.new()
 	place(_pause_panel, 0.5, 0.5, 0.5, 0.5, -240, -184, 240, 184)
 	var pause_style := StyleBoxFlat.new()
-	pause_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
-	pause_style.border_color = Palette.BRIGHT_GOLD
+	pause_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	pause_style.border_color = Color(0.95, 0.78, 0.35)
 	pause_style.set_border_width_all(4)
 	pause_style.set_corner_radius_all(18)
 	_pause_panel.add_theme_stylebox_override("panel", pause_style)
@@ -504,7 +508,7 @@ func _close_editor() -> void:
 func _editor_button(text: String, pos: Vector2, size: Vector2,
 		font: int = 24) -> Button:
 	if _kit == null:
-		_kit = UiKit.new(Palette.kit_config())
+		_kit = UiKit.new({"preset": "dark"})
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "secondary"}))
 	button.position = pos
 	button.size = size
@@ -719,7 +723,7 @@ func _anchor_bottom(button: Button) -> void:
 
 func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
-		_kit = UiKit.new(Palette.kit_config())
+		_kit = UiKit.new({"preset": "dark"})
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	button.position = pos
 	button.size = Vector2(150, 72)
@@ -1300,55 +1304,280 @@ static func net_arc_point(from: Vector3, to: Vector3, t: float) -> Vector3:
 	return from.lerp(to, t) + Vector3(0, sin(PI * clampf(t, 0.0, 1.0)) * lift, 0)
 
 
-## A visible net: gold ring and web cords that arc from thrower
-## to prey, open in flight, then settle and fade on the catch.
-## A failed net lands pale and slack instead.
-func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
+## The net beat as data, catalog pattern from unlock reveal:
+## flight opens and spins, drape drops the dome over the
+## prey, struggle shakes while the rim cinches in, reveal
+## fades the cords as the card stamps. A failed net bounces
+## off slack. Pure math, pinned by the suite.
+static func net_pose(elapsed: float, captured: bool) -> Dictionary:
+	var pose := {"phase": "flight", "open": 0.45, "drape": 0.0,
+		"cinch": 0.0, "spin": 0.0, "alpha": 0.95, "shake": 0.0,
+		"bounce": 0.0}
+	if elapsed < 0.0:
+		return pose
+	if elapsed < 0.55:
+		var k := elapsed / 0.55
+		pose["open"] = 0.45 + 0.85 * sin(k * PI * 0.72)
+		pose["spin"] = k * PI * 2.4
+		return pose
+	pose["spin"] = PI * 2.4
+	if not captured:
+		var bk := clampf((elapsed - 0.55) / 0.45, 0.0, 1.0)
+		pose["phase"] = "bounce"
+		pose["open"] = lerpf(1.22, 0.85, bk)
+		pose["drape"] = 0.25 * (1.0 - bk)
+		pose["bounce"] = sin(bk * PI)
+		pose["spin"] += bk * PI * 0.8
+		pose["alpha"] = 0.85 * (1.0 - bk)
+		return pose
+	if elapsed < 0.85:
+		var dk := (elapsed - 0.55) / 0.30
+		pose["phase"] = "drape"
+		pose["open"] = lerpf(1.22, 1.05, dk)
+		pose["drape"] = dk * dk * (3.0 - 2.0 * dk)
+		pose["spin"] += dk * 0.7
+		return pose
+	pose["drape"] = 1.0
+	pose["spin"] += 0.7
+	if elapsed < 1.63:
+		var sk := (elapsed - 0.85) / 0.78
+		pose["phase"] = "struggle"
+		pose["cinch"] = sk * sk * (3.0 - 2.0 * sk)
+		pose["open"] = lerpf(1.05, 0.66, float(pose["cinch"]))
+		pose["shake"] = sin(elapsed * 17.0) * 0.07 \
+			* sin(sk * PI) * (1.0 - 0.6 * sk)
+		pose["spin"] += 0.25 * sin(sk * PI)
+		return pose
+	var rk := clampf((elapsed - 1.63) / 0.42, 0.0, 1.0)
+	pose["phase"] = "reveal"
+	pose["cinch"] = 1.0
+	pose["open"] = lerpf(0.66, 0.52, rk)
+	pose["alpha"] = 0.95 * (1.0 - rk)
+	return pose
+
+
+## The reveal card stamp as data: slams in oversized,
+## overshoots under, settles, holds, fades. The word
+## NETTED lives on this card and nowhere on the field.
+static func reveal_card_pose(elapsed: float) -> Dictionary:
+	var pose := {"scale": 1.6, "alpha": 0.0, "rot": -0.12}
+	if elapsed < 0.0:
+		return pose
+	if elapsed < 0.16:
+		var k := elapsed / 0.16
+		pose["scale"] = lerpf(1.6, 0.94, k * k)
+		pose["alpha"] = k
+		pose["rot"] = lerpf(-0.12, -0.05, k)
+		return pose
+	if elapsed < 0.42:
+		var k2 := (elapsed - 0.16) / 0.26
+		pose["scale"] = 0.94 + 0.06 * sin(k2 * PI * 0.5) \
+			+ 0.03 * sin(k2 * PI)
+		pose["alpha"] = 1.0
+		pose["rot"] = lerpf(-0.05, -0.035, k2)
+		return pose
+	pose["scale"] = 1.0
+	pose["rot"] = -0.035
+	pose["alpha"] = 1.0 - clampf((elapsed - 1.25) / 0.45, 0.0, 1.0)
+	return pose
+
+
+## A visible net with a body: weighted rim, dome rings and
+## radial cords that arc spinning from thrower to prey,
+## drape over it, cinch as it struggles, and fade into the
+## reveal. A failed net bounces off pale and slack.
+func _throw_net_visual(from: Vector3, to: Vector3,
+		captured: bool) -> void:
 	var net := Node3D.new()
 	net.name = "NetArc"
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(1.0, 0.85, 0.35, 0.95) if captured \
-		else Color(0.75, 0.75, 0.8, 0.8)
+		else Color(0.75, 0.75, 0.8, 0.85)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.52
-	torus.outer_radius = 0.62
-	ring.mesh = torus
-	ring.material_override = mat
-	net.add_child(ring)
-	for angle in [0.0, PI / 3.0, 2.0 * PI / 3.0]:
+	var bead_mat := StandardMaterial3D.new()
+	bead_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bead_mat.albedo_color = Color(1.0, 0.72, 0.20, 0.98) \
+		if captured else Color(0.6, 0.6, 0.65, 0.9)
+	bead_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Dome: rim, waist and crown rings.
+	for ring_spec in [[0.58, 0.66, 0.0], [0.42, 0.48, 0.42],
+			[0.20, 0.26, 0.74]]:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = ring_spec[0]
+		torus.outer_radius = ring_spec[1]
+		ring.mesh = torus
+		ring.position.y = ring_spec[2]
+		ring.material_override = mat
+		net.add_child(ring)
+	# Radial cords rim to crown, plus cross cords in the rim.
+	for i in range(6):
+		var angle := TAU * float(i) / 6.0
 		var cord := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(1.1, 0.03, 0.03)
+		box.size = Vector3(0.86, 0.035, 0.035)
 		cord.mesh = box
 		cord.material_override = mat
-		cord.rotation.y = angle
+		cord.position = Vector3(0.31 * cos(angle), 0.37,
+			0.31 * sin(angle))
+		cord.rotation = Vector3(0, -angle, 0.92)
 		net.add_child(cord)
+	for angle in [0.0, PI / 3.0, 2.0 * PI / 3.0]:
+		var cross := MeshInstance3D.new()
+		var cbox := BoxMesh.new()
+		cbox.size = Vector3(1.18, 0.03, 0.03)
+		cross.mesh = cbox
+		cross.material_override = mat
+		cross.rotation.y = angle
+		net.add_child(cross)
+	# Weighted rim beads: the drape has gravity.
+	for i in range(8):
+		var bead := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.075
+		sphere.height = 0.15
+		bead.mesh = sphere
+		var ba := TAU * float(i) / 8.0
+		bead.position = Vector3(0.62 * cos(ba), -0.03,
+			0.62 * sin(ba))
+		bead.material_override = bead_mat
+		net.add_child(bead)
+	var crown := MeshInstance3D.new()
+	var csphere := SphereMesh.new()
+	csphere.radius = 0.09
+	csphere.height = 0.18
+	crown.mesh = csphere
+	crown.position.y = 0.80
+	crown.material_override = bead_mat
+	net.add_child(crown)
 	net.position = from
-	net.scale = Vector3.ONE * 0.45
+	net.scale = Vector3(0.45, 0.16, 0.45)
 	_world.add_child(net)
+	var ground := Vector3(to.x, to.y - 0.72, to.z)
+	var lift := 0.9 + from.distance_to(to) * 0.25
+	_effect_trail(from, to, lift,
+		Color(1.0, 0.85, 0.35) if captured \
+			else Color(0.75, 0.75, 0.8), 6, 0.55)
+	var total := 2.05 if captured else 1.0
 	var flight := create_tween()
 	flight.tween_method(
-		func(t: float) -> void:
+		func(elapsed: float) -> void:
 			if not is_instance_valid(net):
 				return
-			net.position = net_arc_point(from, to, t)
-			net.rotation.y = t * PI * 1.5
-			var open := 0.45 + 0.75 * sin(PI * clampf(t, 0.0, 1.0))
-			net.scale = Vector3.ONE * open,
-		0.0, 1.0, 0.55)
-	flight.tween_property(net, "scale", Vector3.ONE * 0.9, 0.18)
-	if captured:
-		# Hold around the prey while it fights, then cinch shut
-		# and fade as the struggle settles.
-		flight.tween_interval(0.75)
-		flight.tween_property(net, "scale", Vector3.ONE * 0.55, 0.35)
-		flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
-	else:
-		flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.45)
+			var pose := net_pose(elapsed, captured)
+			var open := float(pose["open"])
+			net.scale = Vector3(open,
+				0.16 + 0.92 * float(pose["drape"]), open)
+			net.rotation.y = float(pose["spin"])
+			mat.albedo_color.a = float(pose["alpha"])
+			bead_mat.albedo_color.a = minf(0.98,
+				float(pose["alpha"]) + 0.03)
+			if elapsed < 0.55:
+				net.position = net_arc_point(from, to,
+					elapsed / 0.55)
+			elif captured:
+				var drop := clampf((elapsed - 0.55) / 0.30,
+					0.0, 1.0)
+				net.position = to.lerp(ground,
+					drop * drop) + Vector3(
+					float(pose["shake"]), 0,
+					float(pose["shake"]) * 0.6)
+			else:
+				var bk := float(pose["bounce"])
+				net.position = ground + Vector3(0.55 * bk,
+					0.75 + 0.65 * bk, 0.35 * bk)
+				net.rotation.z = 0.5 * bk,
+		0.0, total, total)
 	flight.tween_callback(net.queue_free)
+
+
+## The capture reveal ceremony: burst and ring on the body,
+## the creature pops proud, and the card stamps in with its
+## name, bloodline and emblem. Non-blocking, words on the
+## card, never floating over the field.
+func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
+	_big_beat("netted", at)
+	FX.burst(_world, at + Vector3(0, 1.0, 0),
+		Color(1.0, 0.85, 0.35), 22)
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.55
+	torus.outer_radius = 0.67
+	ring.mesh = torus
+	var rmat := _effect_mat(Color(1.0, 0.84, 0.25), 0.95)
+	ring.material_override = rmat
+	ring.position = at + Vector3(0, 0.14, 0)
+	_world.add_child(ring)
+	var expand := create_tween()
+	expand.set_parallel(true)
+	expand.tween_property(ring, "scale", Vector3(2.4, 1.0, 2.4),
+		0.65)
+	expand.tween_property(rmat, "albedo_color:a", 0.0, 0.65)
+	expand.chain().tween_callback(ring.queue_free)
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var card := Panel.new()
+	card.name = "CaptureRevealCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(card, 0.5, 0.30, 0.5, 0.30, -215, -95, 215, 95)
+	Screen.wide(card, 0.5, 0.42, 0.5, 0.42, -215, -95, 215, 95)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.09, 0.26, 0.94)
+	style.border_color = Color(1.0, 0.84, 0.25)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(18)
+	card.add_theme_stylebox_override("panel", style)
+	layer.add_child(card)
+	var emblem_path := "res://assets/icons/emblem_%s.webp" \
+		% String(unit.get("dominant", "kiln"))
+	if ResourceLoader.exists(emblem_path):
+		var emblem := TextureRect.new()
+		emblem.texture = load(emblem_path)
+		emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		place(emblem, 0, 0, 0, 0, 18, 18, 118, 118)
+		card.add_child(emblem)
+	var stamp := Label.new()
+	stamp.text = "NETTED"
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.add_theme_font_size_override("font_size", 30)
+	stamp.add_theme_color_override("font_color",
+		Color(0.6, 1.0, 0.7))
+	place(stamp, 0, 0, 1, 0, 125, 12, -12, 52)
+	card.add_child(stamp)
+	var name_label := Label.new()
+	name_label.text = String(unit.get("name", "Creature"))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.add_theme_font_size_override("font_size", 40)
+	name_label.add_theme_color_override("font_color",
+		Color(1.0, 0.94, 0.82))
+	place(name_label, 0, 0, 1, 0, 125, 50, -12, 102)
+	card.add_child(name_label)
+	var sub := Label.new()
+	sub.text = "%s, tier %d. Yours now." % [
+		Bloodlines.display_name(String(unit.get("dominant",
+			"kiln"))), int(unit.get("tier", 1))]
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub.add_theme_font_size_override("font_size", 21)
+	sub.add_theme_color_override("font_color",
+		Color(0.82, 0.85, 1.0))
+	place(sub, 0, 0, 1, 0, 125, 104, -12, 140)
+	card.add_child(sub)
+	card.pivot_offset = Vector2(215, 95)
+	var stamp_tween := create_tween()
+	stamp_tween.tween_method(
+		func(elapsed: float) -> void:
+			if not is_instance_valid(card):
+				return
+			var pose := reveal_card_pose(elapsed)
+			card.scale = Vector2.ONE * float(pose["scale"])
+			card.rotation = float(pose["rot"])
+			card.modulate.a = float(pose["alpha"]),
+		0.0, 1.75, 1.75)
+	stamp_tween.tween_callback(layer.queue_free)
 
 
 ## Every head and tail part shows itself, not just sounds like
@@ -1751,6 +1980,8 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			steps.tween_interval(0.14)
 	var body: Node3D = _bodies.get(actor)
 	var act_kind := String(result.get("kind", ""))
+	if body and act_kind == "hold" and body.has_method("play_hold"):
+		body.play_hold()
 	if body and act_kind == "tail" and body.has_method("play_tail"):
 		var tail_style := String(actor_unit["parts"].get("tail", ""))
 		var tail_target_body: Node3D = _bodies.get(
@@ -1773,7 +2004,7 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			body.position + Vector3(0, 0.85, 0),
 			target_body.position + Vector3(0, 0.65, 0))
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
-		target_body.play_hit()
+		target_body.play_hit(bool(result.get("crit", false)))
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
 	if String(result.get("kind", "")) == "net" and target_body and body:
 		var caught := bool(result.get("captured", false))
@@ -1783,8 +2014,9 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		if caught:
 			# The prey stays visible and fights the net; the
 			# verdict waits for the struggle to settle, with
-			# two rattles while it thrashes.
-			_capture_pending[target_id] = 1.85
+			# two rattles while it thrashes, then the reveal
+			# ceremony: proud pop, burst, card stamp.
+			_capture_pending[target_id] = 2.75
 			target_body.visible = true
 			if target_body.has_method("play_capture_struggle"):
 				target_body.play_capture_struggle()
@@ -1793,31 +2025,35 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			land.tween_interval(0.38)
 			land.tween_callback(_tone.bind(175.0, 0.16, -70.0, "triangle"))
 			land.tween_interval(0.55)
+			land.tween_callback(func() -> void:
+				if is_instance_valid(target_body) \
+						and target_body.has_method(
+							"play_reveal_ceremony"):
+					target_body.play_reveal_ceremony())
+			land.tween_callback(_capture_reveal.bind(
+				battle.unit(target_id), target_body.position))
+			land.tween_callback(_tone.bind(1320.0, 0.25, 600.0))
 		else:
-			# The verdict waits for the net to land.
+			# Failed: the net bounces off slack, dull beat,
+			# words stay in the think label and log.
 			land.tween_interval(0.55)
-		land.tween_callback(_floater.bind(target_body.position,
-			"NETTED" if caught else "NET FAILED",
-			Color(0.6, 1.0, 0.7) if caught else Color(1.0, 0.6, 0.4)))
-		land.tween_callback(_tone.bind(1320.0 if caught else 320.0, 0.25,
-			600.0 if caught else -300.0))
-		# The beat lands with the verdict, not at the throw:
-		# buzz and burst together, no freeze over the ceremony.
-		land.tween_callback(_big_beat.bind(
-			"netted" if caught else "net_failed",
-			target_body.position))
+			land.tween_callback(_tone.bind(320.0, 0.25, -300.0))
+			land.tween_callback(_big_beat.bind("net_failed",
+				target_body.position))
 	# Buzz order climbs crit, break, down, so when one hit does
 	# all three the longest pulse is the one the hand keeps.
+	# No floating words for crit, break or down: the body
+	# beat, the damage number and the burst carry it. Words
+	# live in the think label and the log.
 	if target_body and bool(result.get("crit", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
 		_big_beat("crit", target_body.position)
 	if target_body and bool(result.get("broke", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
+		if target_body.has_method("play_poise_break"):
+			target_body.play_poise_break()
 		_tone(300.0, 0.35, 900.0)
 		_big_beat("poise_broken", target_body.position)
 	if target_body and bool(result.get("target_down", false)):
-		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
 		_tone(140.0, 0.45, -200.0)
 		_big_beat("down", target_body.position)
 	if target_body and int(result.get("healed", 0)) > 0:
@@ -1879,7 +2115,7 @@ func _rebuild_world() -> void:
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.34, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Palette.MEADOW_DEEP
+	ground_mat.albedo_color = Color(0.23, 0.36, 0.20)
 	ground.material_override = ground_mat
 	_world.add_child(ground)
 	var patch_rng := RandomNumberGenerator.new()
@@ -2333,6 +2569,21 @@ func _refresh() -> void:
 		CreatureBody.apply_state_tells(body,
 			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
 			poison_stacks)
+		CreatureBody.apply_keep_tell(body, bool(u["keep"]))
+		# The net window reads on the field: gold ring over
+		# exactly the foe net_ready_foe names, pulse urgency
+		# from its remaining stun. Same truth as the button.
+		var ready_foe := battle.net_ready_foe()
+		CreatureBody.apply_net_window(body,
+			not ready_foe.is_empty()
+				and String(ready_foe["id"]) == String(u["id"])
+				and battle.nets > 0,
+			int(u["stun_turns"]))
+		if body.has_method("set_poise_stress"):
+			var poise_max := float(u["poise_max"])
+			body.set_poise_stress(
+				float(u["poise"]) / poise_max
+				if poise_max > 0.0 else 0.0)
 		CreatureBody.apply_hide_tell(body,
 			String(u["parts"].get("hide", "")),
 			battle.hide_passive_active(u))
@@ -2369,8 +2620,6 @@ func _refresh() -> void:
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
 			var flags := ""
-			if bool(u["keep"]):
-				flags += " KEEP"
 			if int(u["stun_turns"]) > 0:
 				flags += " STUNNED"
 			if u["ko"]:
@@ -2480,5 +2729,5 @@ func _refresh() -> void:
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 1))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
 	_log_label.text = "\n".join(lines)
