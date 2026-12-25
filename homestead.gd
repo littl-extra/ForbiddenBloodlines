@@ -492,14 +492,13 @@ func _build_ui() -> void:
 	# meal is, and what is already queued, before any tap spends.
 	_kitchen_button = _button(layer, "Kitchen", Vector2(30, 890), func() -> void:
 		_open_kitchen(), 320.0)
-	_eggs_button = _button(layer, "Eggs", Vector2(370, 890), func() -> void:
-		_message = "Collected %d eggs." % farm.collect_eggs()
-		_refresh())
-	var hour_button := _button(layer, "+1 hour", Vector2(540, 890), func() -> void:
+	_eggs_button = _button(layer, "Creatures", Vector2(370, 890), func() -> void:
+		get_tree().change_scene_to_file("res://roster.tscn"))
+	var hour_button := _button(layer, "Wait an hour", Vector2(540, 890), func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
-	var end_button := _button(layer, "End day", Vector2(30, 980), func() -> void:
+	var end_button := _button(layer, "Sleep: new day", Vector2(30, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -519,7 +518,7 @@ func _build_ui() -> void:
 	_workers_button = _button(layer, "Assign\nworkers", Vector2(200, 980), func() -> void:
 		_assign_demo_workers())
 	_workers_button.add_theme_font_size_override("font_size", 20)
-	var lab_button := _button(layer, "Lab", Vector2(370, 980), func() -> void:
+	var lab_button := _button(layer, "Fusion Lab", Vector2(370, 980), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	var map_button := _button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
@@ -609,7 +608,7 @@ func _build_ui() -> void:
 			16 + i * 312 + 300, -8)
 	var menu_rows := [_workers_button, hour_button, end_button,
 		lab_button, map_button]
-	_workers_button.text = "Workers"
+	_workers_button.text = "Put creatures to work"
 	for i in range(menu_rows.size()):
 		var b: Button = menu_rows[i]
 		b.reparent(menu_panel)
@@ -1195,8 +1194,8 @@ func _refresh() -> void:
 		var waiting := 0
 		for hen in farm.hens:
 			waiting += int(hen["eggs_waiting"])
-		_eggs_button.text = "Eggs x%d" % waiting if waiting > 0 else "Eggs"
-		_eggs_button.disabled = waiting <= 0
+		_eggs_button.text = "Creatures"
+		_eggs_button.disabled = false
 	if _workers_button != null:
 		var working: int = farm.workers.size()
 		var gs = get_node_or_null("/root/GameState")
@@ -1205,14 +1204,12 @@ func _refresh() -> void:
 			for creature in gs.roster():
 				if String(creature.get("assignment", "squad")) != "squad":
 					working += 1
-		_workers_button.text = "Recall workers" if working > 0 else "Workers"
+		_workers_button.text = "Recall creatures" if working > 0 else "Put creatures to work"
 		_workers_button.add_theme_font_size_override("font_size", 25)
 	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
-	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [
-		farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),
-		farm.count("bread"), farm.count("egg"), farm.meals_available(),
-		farm.station_queue("mill"), farm.station_queue("oven"),
-		farm.workers.size(), _message]
+	_status.text = "Seed %d · Bread %d · Meals %d\n%s" % [
+		farm.count("wheat_seed"), farm.count("bread"),
+		farm.meals_available(), _message]
 
 
 ## Play one ambience note (and its answer, when it has one).

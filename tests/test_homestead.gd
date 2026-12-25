@@ -261,8 +261,8 @@ func _init() -> void:
 			scene._recipe_panel.find_recipe("turnip_stew")))
 	scene._recipe_panel.close()
 	check("kitchen closes", not scene._recipe_panel.visible)
-	check("eggs button disabled with none waiting", scene._eggs_button.disabled)
-	check("workers button in menu", scene._workers_button.text == "Workers")
+	check("creatures button always open", not scene._eggs_button.disabled and scene._eggs_button.text == "Creatures")
+	check("workers button plain words", scene._workers_button.text == "Put creatures to work")
 	# Layout truth (audit 18 remainder): farm rows ride the
 	# bottom and right edges, the night report centers, words
 	# wrap inside the frame on a taller or wider phone.
