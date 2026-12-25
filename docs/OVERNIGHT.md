@@ -177,6 +177,18 @@ hashes reported. Still working at wake is the sign.
   Lab status box stops above the parent row instead of sliding
   under it. Suites 354 exact (homestead 62), CI floor raised.
 
+- Responsive battle + title (audit 18): stretch aspect is
+  expand, so fixed pixels left void and ran text off-frame.
+  Battle orders/pause/keep ride the bottom edge, victory,
+  retreat and gambit panels center, card anchors bottom-right
+  with its label inside, log sits on its own panel above the
+  orders row (last four lines), title and hint wrap inside
+  the frame (title fits right of the top buttons instead of
+  starting mid-screen and overflowing). Title menu buttons
+  center and ride the bottom, gift line anchors bottom,
+  How to Play and confirm panels center. Identical layout at
+  720x1280. Suites 359 exact (battle 141), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
@@ -185,8 +197,8 @@ hashes reported. Still working at wake is the sign.
 3. Animation depth: capture net arc, KO/stun transitions,
    signature tells, per-tail animation, map warband march.
 4. Sound depth: per-part one-shots, UI clicks, map ambience.
-5. Responsive battle/title layout (audit 18); farm teaching
-   (audit 19).
+5. Responsive farm/lab/cards layout (same fixed-pixel pattern
+   as audit 18, not yet anchored); farm teaching (audit 19).
 6. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules

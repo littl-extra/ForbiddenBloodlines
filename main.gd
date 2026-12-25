@@ -52,6 +52,26 @@ var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
 
+## Reference portrait frame. Stretch aspect is expand, so a
+## taller or wider phone grows the canvas past 720x1280; every
+## battle control anchors to the edge it belongs to instead of
+## floating at fixed pixels with void below it (audit 18).
+const REF_W := 720.0
+const REF_H := 1280.0
+
+
+static func place(c: Control, anchor_l: float, anchor_t: float,
+		anchor_r: float, anchor_b: float, off_l: float,
+		off_t: float, off_r: float, off_b: float) -> void:
+	c.anchor_left = anchor_l
+	c.anchor_top = anchor_t
+	c.anchor_right = anchor_r
+	c.anchor_bottom = anchor_b
+	c.offset_left = off_l
+	c.offset_top = off_t
+	c.offset_right = off_r
+	c.offset_bottom = off_b
+
 
 func _ready() -> void:
 	_build_stage()
@@ -89,7 +109,9 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(360, 30)
+	place(_title, 0.0, 0.0, 1.0, 0.0, 370, 24, -30, 104)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title.add_theme_font_size_override("font_size", 34)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -97,8 +119,7 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_timeline = Label.new()
-	_timeline.position = Vector2(30, 150)
-	_timeline.size = Vector2(660, 60)
+	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 150, -30, 210)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_timeline.add_theme_font_size_override("font_size", 26)
 	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
@@ -107,8 +128,7 @@ func _build_ui() -> void:
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_timeline)
 	var card_panel := Panel.new()
-	card_panel.position = Vector2(356, 716)
-	card_panel.size = Vector2(334, 150)
+	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -564, -30, -414)
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
 	card_style.border_color = Color(0.72, 0.58, 0.28)
@@ -116,25 +136,37 @@ func _build_ui() -> void:
 	card_panel.add_theme_stylebox_override("panel", card_style)
 	layer.add_child(card_panel)
 	_card = Label.new()
-	_card.position = Vector2(376, 730)
+	_card.position = Vector2(20, 14)
 	_card.size = Vector2(300, 126)
 	_card.add_theme_font_size_override("font_size", 27)
 	_card.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-	layer.add_child(_card)
+	card_panel.add_child(_card)
+	# Log sits on its own panel above the orders row, last four
+	# lines, so it never paints over creatures or buttons.
+	var log_panel := Panel.new()
+	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -392, -18, -252)
+	var log_style := StyleBoxFlat.new()
+	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
+	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
+	log_style.set_border_width_all(2)
+	log_style.set_corner_radius_all(12)
+	log_panel.add_theme_stylebox_override("panel", log_style)
+	layer.add_child(log_panel)
 	_log_label = Label.new()
-	_log_label.position = Vector2(30, 900)
-	_log_label.size = Vector2(660, 220)
+	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
 	_log_label.add_theme_color_override("font_color", Color.WHITE)
 	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(_log_label)
+	log_panel.add_child(_log_label)
 	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
 	_keep_button = _button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
+	_anchor_bottom(_pause_button)
+	_anchor_bottom(_keep_button)
 	# Manual orders row. Hands first; Auto is the earned layer.
 	# Buttons name the acting creature's actual parts and disable
 	# whenever the order cannot fire, so a tap never lands silent.
@@ -147,6 +179,8 @@ func _build_ui() -> void:
 		auto_mode = not auto_mode
 		_auto_button.text = "Auto: on" if auto_mode else "Auto: off"
 		_refresh())
+	for bottom_button in [_head_button, _tail_button, _net_button, _auto_button]:
+		_anchor_bottom(bottom_button)
 	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
@@ -156,8 +190,7 @@ func _build_ui() -> void:
 	_exit_button = _button(layer, "Retreat", Vector2(200, 24), func() -> void: _on_exit())
 	_exit_button.add_theme_font_size_override("font_size", 26)
 	_retreat_panel = Panel.new()
-	_retreat_panel.position = Vector2(90, 430)
-	_retreat_panel.size = Vector2(540, 340)
+	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
 	retreat_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
 	retreat_style.border_color = Color(0.95, 0.78, 0.35)
@@ -183,8 +216,7 @@ func _build_ui() -> void:
 	retreat_no.size = Vector2(210, 84)
 	retreat_no.add_theme_font_size_override("font_size", 26)
 	_victory_panel = Panel.new()
-	_victory_panel.position = Vector2(90, 430)
-	_victory_panel.size = Vector2(540, 320)
+	place(_victory_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 110)
 	var victory_style := StyleBoxFlat.new()
 	victory_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
 	victory_style.border_color = Color(0.95, 0.78, 0.35)
@@ -203,8 +235,7 @@ func _build_ui() -> void:
 	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void: _on_exit())
 	_return_button.size = Vector2(300, 84)
 	_editor = Panel.new()
-	_editor.position = Vector2(30, 200)
-	_editor.size = Vector2(660, 560)
+	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -440, 330, 120)
 	var editor_style := StyleBoxFlat.new()
 	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
 	editor_style.border_color = Color(0.72, 0.58, 0.28)
@@ -214,7 +245,8 @@ func _build_ui() -> void:
 	_editor.visible = false
 	layer.add_child(_editor)
 	_think_label = Label.new()
-	_think_label.position = Vector2(30, 196)
+	place(_think_label, 0.0, 0.0, 1.0, 0.0, 30, 216, -30, 286)
+	_think_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_think_label.add_theme_font_size_override("font_size", 26)
 	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
 	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -367,6 +399,14 @@ func _endgame() -> void:
 
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 var _kit = null
+
+
+## A bottom-row button keeps its reference spot at 720x1280 and
+## rides the real bottom edge on a taller phone.
+func _anchor_bottom(button: Button) -> void:
+	var top := button.position.y - REF_H
+	place(button, 0.0, 1.0, 0.0, 1.0, button.position.x, top,
+		button.position.x + 150.0, top + 72.0)
 
 
 func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
@@ -1103,5 +1143,5 @@ func _refresh() -> void:
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
 		battle.nets, battle.turn_count,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 7))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 4))
 	_log_label.text = "\n".join(lines)

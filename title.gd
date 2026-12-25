@@ -12,6 +12,32 @@ var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
 
+## Reference portrait frame; stretch aspect is expand, so the
+## canvas can grow past 720x1280. Title controls anchor to
+## their edges and center, identical at the reference size.
+const REF_W := 720.0
+const REF_H := 1280.0
+
+
+static func place(c: Control, anchor_l: float, anchor_t: float,
+		anchor_r: float, anchor_b: float, off_l: float,
+		off_t: float, off_r: float, off_b: float) -> void:
+	c.anchor_left = anchor_l
+	c.anchor_top = anchor_t
+	c.anchor_right = anchor_r
+	c.anchor_bottom = anchor_b
+	c.offset_left = off_l
+	c.offset_top = off_t
+	c.offset_right = off_r
+	c.offset_bottom = off_b
+
+
+## A menu button centered sideways, riding the bottom edge.
+static func place_menu_button(c: Control, ref_y: float,
+		width: float, height: float) -> void:
+	place(c, 0.5, 1.0, 0.5, 1.0, -width / 2.0, ref_y - REF_H,
+		width / 2.0, ref_y - REF_H + height)
+
 
 func _ready() -> void:
 	_build_stage()
@@ -102,15 +128,13 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var title := kit.label("FORBIDDEN\nBLOODLINES", {"size": "title"})
-	title.position = Vector2(40, 70)
-	title.size = Vector2(640, 190)
+	place(title, 0.0, 0.0, 1.0, 0.0, 40, 70, -40, 260)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 74)
 	title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.55))
 	layer.add_child(title)
 	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
-	subtitle.position = Vector2(40, 280)
-	subtitle.size = Vector2(640, 50)
+	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 280, -40, 330)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 30)
 	layer.add_child(subtitle)
@@ -122,16 +146,14 @@ func _build_ui() -> void:
 		if gs != null and gs.expedition != null:
 			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
 		var cont := kit.button(cont_label, {"variant": "primary"})
-		cont.position = Vector2(160, y)
-		cont.size = Vector2(400, 84)
+		place_menu_button(cont, y, 400, 84)
 		cont.add_theme_font_size_override("font_size", 38)
 		cont.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file("res://expedition.tscn"))
 		layer.add_child(cont)
 		y += 104.0
 	var new_game := kit.button("New Game", {"variant": "primary" if not has_save else "default"})
-	new_game.position = Vector2(160, y)
-	new_game.size = Vector2(400, 84)
+	place_menu_button(new_game, y, 400, 84)
 	new_game.add_theme_font_size_override("font_size", 38)
 	new_game.pressed.connect(func() -> void:
 		if has_save:
@@ -141,14 +163,12 @@ func _build_ui() -> void:
 	layer.add_child(new_game)
 	y += 104.0
 	var how := kit.button("How to Play", {})
-	how.position = Vector2(160, y)
-	how.size = Vector2(400, 72)
+	place_menu_button(how, y, 400, 72)
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _show_panel(_how_panel))
 	layer.add_child(how)
 	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
-	watch.position = Vector2(210, y + 88)
-	watch.size = Vector2(300, 60)
+	place_menu_button(watch, y + 88, 300, 60)
 	watch.add_theme_font_size_override("font_size", 27)
 	watch.pressed.connect(func() -> void:
 		var gs2 = get_node_or_null("/root/GameState")
@@ -158,8 +178,7 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://main.tscn"))
 	layer.add_child(watch)
 	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
-	gift.position = Vector2(40, 1210)
-	gift.size = Vector2(640, 44)
+	place(gift, 0.0, 1.0, 1.0, 1.0, 40, -70, -40, -26)
 	gift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gift.add_theme_font_size_override("font_size", 27)
 	gift.add_theme_color_override("font_color", Color(0.85, 0.80, 0.95))
@@ -215,8 +234,9 @@ func _show_panel(panel: PanelContainer) -> void:
 
 func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:
 	var panel := kit.panel({})
-	panel.position = pos
-	panel.size = size
+	place(panel, 0.5, 0.5, 0.5, 0.5, pos.x - REF_W / 2.0,
+		pos.y - REF_H / 2.0, pos.x + size.x - REF_W / 2.0,
+		pos.y + size.y - REF_H / 2.0)
 	panel.visible = false
 	layer.add_child(panel)
 	return panel

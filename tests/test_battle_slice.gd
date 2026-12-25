@@ -466,6 +466,43 @@ func _init() -> void:
 	check("order buttons name the real parts",
 		main_scene._head_button.text == "Head\n" + main_scene._part_name(acting, "head")
 		and main_scene._tail_button.text == "Tail\n" + main_scene._part_name(acting, "tail"))
+	# Layout truth (audit 18): stretch aspect is expand, so
+	# battle controls anchor to their edges instead of fixed
+	# pixels. Orders ride the bottom, panels center, the title
+	# and hint wrap inside the frame instead of running off it.
+	check("order buttons anchor to the bottom edge",
+		main_scene._head_button.anchor_top == 1.0
+		and main_scene._head_button.anchor_bottom == 1.0
+		and main_scene._head_button.offset_top == -240.0
+		and main_scene._pause_button.offset_top == -140.0)
+	check("battle panels center on any frame",
+		main_scene._victory_panel.anchor_left == 0.5
+		and main_scene._retreat_panel.anchor_top == 0.5
+		and main_scene._editor.anchor_right == 0.5)
+	check("battle title and hint wrap inside the frame",
+		main_scene._title.anchor_right == 1.0
+		and main_scene._title.autowrap_mode != TextServer.AUTOWRAP_OFF
+		and main_scene._think_label.anchor_right == 1.0
+		and main_scene._think_label.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	check("log rides a panel above the orders row",
+		main_scene._log_label.get_parent() is Panel
+		and (main_scene._log_label.get_parent() as Control).anchor_top == 1.0)
+	var title_scene = load("res://title.tscn").instantiate()
+	root.add_child(title_scene)
+	var menu_anchored := true
+	var gift_anchored := false
+	for child in title_scene.get_children():
+		if child is CanvasLayer:
+			for control in child.get_children():
+				if control is Button:
+					menu_anchored = menu_anchored \
+						and control.anchor_left == 0.5 \
+						and control.anchor_top == 1.0
+				if control is Label and String(control.text).begins_with("Merry"):
+					gift_anchored = control.anchor_top == 1.0
+	check("title menu buttons center and ride the bottom",
+		menu_anchored and gift_anchored)
+	title_scene.queue_free()
 	# Terrain truth: Upheave raises data, the hex mesh must grow.
 	var raise_pos := Vector2i(2, 2)
 	main_scene.battle.levels[raise_pos] = 3
