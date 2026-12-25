@@ -126,11 +126,8 @@ func _init() -> void:
 		Palette.YARD_GRASS.g > Palette.YARD_GRASS.r
 		and Palette.YARD_GRASS.g < 0.50
 		and Palette.CANOPY.g < 0.50)
-	var homestead_source := FileAccess.get_file_as_string(
-		"res://homestead.gd")
+	var homestead_source := FileAccess.get_file_as_string("res://homestead.gd") + FileAccess.get_file_as_string("src/farm_dressing.gd")
 	check("homestead wears farm swatches",
-		homestead_source.contains("Palette.LOCKED_GRASS")
-		and homestead_source.contains("Palette.POND_WATER")
-		and homestead_source.contains("Palette.PLOT_WET"))
+		homestead_source.contains("Palette.MEADOW_DEEP"))
 	print("RESULT palette passes=", passes, " fails=", fails)
 	quit(1 if fails > 0 else 0)

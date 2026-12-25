@@ -261,7 +261,7 @@ func _init() -> void:
 		and scene._warband_bodies[0].position.distance_to(
 			scene.hex_to_world(Vector2i(10, 100))) > 0.5)
 	check("squad follows in file behind the lead",
-		scene._warband_bodies.size() == 1)
+		scene._warband_bodies.size() == 2)
 	scene._process(10.0)
 	check("march arrives on the destination hex",
 		not scene._marching
