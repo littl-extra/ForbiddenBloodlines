@@ -63,7 +63,7 @@ func _init(seed_value: int = 20261224) -> void:
 		"ember_pepper_skewer": 0, "elixir": 0,
 	}
 	for i in range(PLOT_COUNT):
-		plots.append({"state": "bare", "crop": "", "growth": 0.0, "watered": false})
+		plots.append({"state": "bare", "crop": "", "growth": 0.0, "watered": false, "unlocked": i < 4})
 	for i in range(HEN_COUNT):
 		hens.append({"egg_timer": 0.0, "eggs_waiting": 0})
 
@@ -83,7 +83,8 @@ func _log(text: String) -> void:
 # --- plots, by hand ------------------------------------------------
 
 func till(index: int) -> bool:
-	if index < 0 or index >= plots.size() or plots[index]["state"] != "bare":
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "bare" \
+			or not bool(plots[index].get("unlocked", index < 4)):
 		return false
 	plots[index]["state"] = "tilled"
 	return true
@@ -145,7 +146,7 @@ func harvest(index: int) -> bool:
 		"ember_pepper":
 			_add("ember_pepper", 2)
 			_add("ember_pepper_seed", 1)
-	plots[index] = {"state": "bare", "crop": "", "growth": 0.0, "watered": false}
+	plots[index] = {"state": "bare", "crop": "", "growth": 0.0, "watered": false, "unlocked": true}
 	_log("Harvested %s." % crop)
 	return true
 

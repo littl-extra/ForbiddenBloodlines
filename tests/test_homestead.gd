@@ -104,6 +104,7 @@ func _init() -> void:
 	for s in range(runs):
 		var starter = Homestead.new(1000 + s * 131)
 		for i in range(8):
+			starter.plots[i]["unlocked"] = true
 			starter.till(i)
 			starter.sow(i, "wheat")
 			starter.water(i)
