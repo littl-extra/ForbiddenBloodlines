@@ -881,6 +881,16 @@ hashes reported. Still working at wake is the sign.
   null, so render walks stop lying about landscape.
   Suites 780 exact, renders eyes-checked both modes.
 
+- Title logo art (Micheal: "art for the title of the
+  game, not text", 2026-12-25): art channel painted
+  gold lockup, alpha, spelling verified; main front
+  wired TextureRect over the plate both orientations,
+  subtitle stays text, Watch Endgame and the Merry
+  Christmas line retired by his word same morning.
+  Manifest 17 assets, backdrop floor 48, suites 781.
+  Safe-area clamp intersects window with screen safe
+  rect; desktop windows no longer drag buttons up.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

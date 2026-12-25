@@ -200,9 +200,20 @@ func _sweep() -> void:
 	var safe := Rect2(Vector2.ZERO, size)
 	var window_size := Vector2(get_window().size)
 	if window_size.x > 0.0 and window_size.y > 0.0:
+		# Safe area is screen coordinates. Fullscreen on
+		# the phone that equals the window; a desktop
+		# window smaller than the screen must intersect,
+		# or the clamp drags bottom buttons up-screen.
 		var raw := Rect2(DisplayServer.get_display_safe_area())
-		var ratio := size / window_size
-		safe = Rect2(raw.position * ratio, raw.size * ratio)
+		var window_rect := Rect2(
+			Vector2(DisplayServer.window_get_position()),
+			window_size)
+		var inside := raw.intersection(window_rect)
+		if inside.size.x > 0.0 and inside.size.y > 0.0:
+			var ratio := size / window_size
+			safe = Rect2(
+				(inside.position - window_rect.position) * ratio,
+				inside.size * ratio)
 	# current_scene is null in render walks and probes;
 	# the tree root always holds the scene either way.
 	var scene_root: Node = get_tree().current_scene

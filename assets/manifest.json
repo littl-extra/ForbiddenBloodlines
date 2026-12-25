@@ -127,6 +127,15 @@
       "height": 1024,
       "bytes": 185700,
       "sha256": "f0ac2d48b780e8f19265d086934208c3867260e9dcee1f4b5f623d11248e7712"
+    },
+    {
+      "name": "title_logo",
+      "source_master": "generated/title_logo_master.png (alpha-keyed from 2048x1152 generation)",
+      "path": "assets/title_logo.webp",
+      "width": 1600,
+      "height": 793,
+      "bytes": 602124,
+      "sha256": "738cee471fb89a4f6fa4b9c2593f279b0406a59cbc19c7002f634f76312366f6"
     }
   ]
 }

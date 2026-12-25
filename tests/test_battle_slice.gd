@@ -727,7 +727,7 @@ func _init() -> void:
 	var title_scene = load("res://title.tscn").instantiate()
 	root.add_child(title_scene)
 	var menu_anchored := true
-	var gift_anchored := false
+	var logo_art := false
 	var sound_cornered := false
 	for child in title_scene.get_children():
 		if child is CanvasLayer:
@@ -742,10 +742,14 @@ func _init() -> void:
 					menu_anchored = menu_anchored \
 						and control.anchor_left == 0.5 \
 						and control.anchor_top == 1.0
-				if control is Label and String(control.text).begins_with("Merry"):
-					gift_anchored = control.anchor_top == 1.0
+				if control is TextureRect and control.texture != null:
+					# Title is art, not text (Micheal,
+					# 2026-12-25); the gift line retired
+					# the same morning.
+					logo_art = control.anchor_top == 0.0 \
+						and control.mouse_filter == Control.MOUSE_FILTER_IGNORE
 	check("title menu buttons center and ride the bottom",
-		menu_anchored and gift_anchored and sound_cornered)
+		menu_anchored and logo_art and sound_cornered)
 	var border = null
 	for child in title_scene.get_children():
 		if child is CanvasLayer:

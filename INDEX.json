@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5268,
-   "bytes": 160296
+   "lines": 5252,
+   "bytes": 159811
   },
   {
    "path": "README.md",
@@ -990,8 +990,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 282,
-   "bytes": 12700,
+   "lines": 263,
+   "bytes": 11629,
    "functions": [
     {
      "name": "_ready",
@@ -1016,23 +1016,23 @@
     },
     {
      "name": "_show_panel",
-     "line": 247,
+     "line": 228,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_settings",
-     "line": 258,
+     "line": 239,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 267,
+     "line": 248,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 277,
+     "line": 258,
      "args": ""
     }
    ],
@@ -1053,6 +1053,7 @@
     "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://assets/title_logo.webp",
     "res://src/backdrop.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
@@ -1307,8 +1308,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 896,
-   "bytes": 46673,
+   "lines": 906,
+   "bytes": 47160,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2841,8 +2842,8 @@
   {
    "path": "src/screen_scale.gd",
    "kind": "gd",
-   "lines": 212,
-   "bytes": 7345,
+   "lines": 223,
+   "bytes": 7775,
    "functions": [
     {
      "name": "fit",
@@ -3134,7 +3135,7 @@
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 119,
-   "bytes": 4115,
+   "bytes": 4117,
    "functions": [
     {
      "name": "check",
@@ -3166,8 +3167,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1700,
-   "bytes": 80500,
+   "lines": 1704,
+   "bytes": 80644,
    "functions": [
     {
      "name": "check",
@@ -5245,8 +5246,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 132,
-   "bytes": 4257
+   "lines": 141,
+   "bytes": 4585
   }
  ]
 }

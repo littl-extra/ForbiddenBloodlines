@@ -96,26 +96,25 @@ func _build_ui() -> void:
 	border.gem_dark = Color(0.24, 0.20, 0.58)
 	border.gem_light = Color(0.72, 0.68, 1.0)
 	layer.add_child(border)
-	var title := kit.label("FORBIDDEN\nBLOODLINES", {"size": "title"})
-	place(title, 0.0, 0.0, 1.0, 0.0, 40, 56, -40, 236)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.55))
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
-	title.add_theme_constant_override("shadow_offset_x", 3)
-	title.add_theme_constant_override("shadow_offset_y", 3)
-	# Landscape: title and menu take the left, the painted
-	# Spire keeps the right half of the frame.
-	Screen.wide(title, 0, 0, 0, 0, 52, 36, 720, 200)
-	layer.add_child(title)
+	# The title is art, not text (Micheal, 2026-12-25):
+	# painted gold lockup from the art channel, alpha over
+	# the plate. Width-driven slot, aspect 2.02:1.
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/title_logo.webp")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(logo, 0.0, 0.0, 1.0, 0.0, 40, 72, -40, 389)
+	Screen.wide(logo, 0, 0, 0, 0, 40, 24, 600, 301)
+	layer.add_child(logo)
 	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
-	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 248, -40, 292)
+	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 400, -40, 444)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 29)
 	subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	subtitle.add_theme_constant_override("shadow_offset_x", 2)
 	subtitle.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(subtitle, 0, 0, 0, 0, 56, 218, 720, 260)
+	Screen.wide(subtitle, 0, 0, 0, 0, 56, 310, 720, 352)
 	layer.add_child(subtitle)
 	var gs = get_node_or_null("/root/GameState")
 	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
@@ -154,7 +153,7 @@ func _build_ui() -> void:
 		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
 		bottom -= h + 16.0
 		layer.add_child(b)
-	var top := 296.0
+	var top := 368.0
 	for i in range(menu.size()):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
