@@ -491,7 +491,7 @@ func _settings() -> Resource:
 func _player_units() -> Array:
 	var out: Array = []
 	for u in battle.units:
-		if u["team"] == "player":
+		if u["team"] == "player" and not bool(u.get("player_avatar", false)):
 			out.append(u)
 	return out
 

@@ -482,7 +482,7 @@ func battle_roster(node: Dictionary) -> Array:
 		var unit: Dictionary = marching[i].duplicate(true)
 		unit["team"] = "player"
 		unit["wild"] = false
-		unit["pos"] = spots[(i + 1) % spots.size()]
+		unit["pos"] = [Vector2i(1,7),Vector2i(1,13),Vector2i(0,8),Vector2i(0,12),Vector2i(2,10),Vector2i(2,7)][i % 6]
 		units.append(unit)
 	if node["kind"] == "stronghold" or node["kind"] == "spire":
 		var kind := "swarm" if node["id"] == "stronghold_swarm" else "wall"
