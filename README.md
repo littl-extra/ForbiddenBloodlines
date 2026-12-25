@@ -6,15 +6,17 @@ parents through cooked meals, and take counter-squads up the Spire.
 
 Vision: [docs/VISION.md](docs/VISION.md). Design:
 [docs/DESIGN.md](docs/DESIGN.md). Locked calls:
-[docs/DECISIONS.md](docs/DECISIONS.md). In short: fights run on
+[docs/DECISIONS.md](docs/DECISIONS.md). In short: manual orders first, automation earned through
 gambits, seasons are off for v1, knockout for a day is the sting,
 no permadeath, and everything is 3D.
 
 ## State
 
-Slice 1, the battle core, is what stands here now:
+What stands here now: title screen into a full empire loop,
+expedition map with fog of war, hex battles, homestead, fusion
+lab, monster cards, save and load, all six bloodlines.
 
-- Tile grid with levels 0 to 3, height and facing bonuses.
+- Hex grid with levels 0 to 3, height and facing bonuses.
 - Charge-time turns with `shift_ct()` (Shock, Tailwind and kin
   move the counter directly, negative included, floored at -50).
 - The matchup wheel: each bloodline beats the next two, loses to
@@ -23,17 +25,15 @@ Slice 1, the battle core, is what stands here now:
 - Poise breaks stun, the filling hit cannot kill, and a Net thrown
   into the window captures for sure. Flag a wild foe Keep and the
   squad stops hurting it and nets it instead.
-- Gambits drive every creature: tier + 1 lines, read top down.
-- Kiln, Shell and Gale fielded with their 12 parts and 6
-  signatures. The other three bloodlines, homestead, jobs, fusion
-  screen and Warlords follow the design doc's build order.
+- Manual orders first; gambits are earned automation, tier + 1
+  lines read top down, editor included.
+- All six bloodlines fielded, 24 parts, 21 signatures, 18 species.
 - Your creatures are knocked out for a day, never lost.
 
-The main scene is a watchable auto-battle on that core: three of
-yours against three wild, one wild flagged Keep so the Net comes
-out. Pause, step, restart, and toggle Keep from the buttons. Every
-restart reseeds, so each round is a new fight. Across 100 varied
-seeds the squad wins about 72 and nets the Keep foe about 92.
+The main scene is the title screen: New Game, Continue, How to
+Play, Watch Endgame. Battles wait for your orders unless Auto is
+on. Across 100 varied demo seeds the squad wins about 72 and nets
+the Keep foe about 92.
 
 Slice 2 stands beside it: the homestead by hand. Sixteen plots,
 four hens, one mill, one oven, on the 720-second day clock with

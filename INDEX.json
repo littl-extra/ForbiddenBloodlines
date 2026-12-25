@@ -1,18 +1,18 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 55,
+ "file_count": 56,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2252,
-   "bytes": 55428
+   "lines": 2514,
+   "bytes": 63455
   },
   {
    "path": "README.md",
    "kind": "md",
    "lines": 100,
-   "bytes": 4811,
+   "bytes": 4788,
    "headings": [
     "Forbidden Bloodlines",
     "State",
@@ -23,93 +23,98 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 565,
-   "bytes": 20468,
+   "lines": 629,
+   "bytes": 23383,
    "functions": [
     {
      "name": "_ready",
-     "line": 33,
+     "line": 36,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 42,
+     "line": 45,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 64,
+     "line": 67,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 215,
+     "line": 221,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 224,
+     "line": 230,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 240,
+     "line": 246,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 248,
+     "line": 254,
      "args": "relative: Vector2"
     },
     {
+     "name": "_process",
+     "line": 267,
+     "args": "delta: float"
+    },
+    {
      "name": "_input",
-     "line": 261,
+     "line": 274,
      "args": "event: InputEvent"
     },
     {
      "name": "_march_to",
-     "line": 308,
+     "line": 321,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 329,
+     "line": 342,
      "args": "cell: Vector2i"
     },
     {
      "name": "_confirm_march",
-     "line": 347,
+     "line": 360,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 362,
+     "line": 375,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 394,
+     "line": 407,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 406,
+     "line": 419,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 421,
+     "line": 434,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 428,
+     "line": 441,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 457,
+     "line": 470,
      "args": ""
     }
    ],
@@ -316,159 +321,164 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 916,
-   "bytes": 34088,
+   "lines": 960,
+   "bytes": 36249,
    "functions": [
     {
      "name": "_ready",
-     "line": 53,
+     "line": 56,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 63,
+     "line": 66,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 85,
+     "line": 88,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 201,
+     "line": 231,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 209,
+     "line": 239,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 216,
+     "line": 246,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 223,
+     "line": 253,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 239,
+     "line": 269,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 317,
+     "line": 347,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 342,
+     "line": 372,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 354,
+     "line": 384,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 381,
+     "line": 411,
+     "args": ""
+    },
+    {
+     "name": "_on_exit",
+     "line": 422,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 392,
-     "args": ""
+     "line": 432,
+     "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 417,
+     "line": 457,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 425,
+     "line": 465,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 438,
+     "line": 478,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 467,
+     "line": 507,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 488,
+     "line": 528,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 508,
+     "line": 548,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 523,
+     "line": 563,
      "args": "kind: String"
     },
     {
      "name": "_tone",
-     "line": 538,
+     "line": 578,
      "args": "freq: float, dur: float, slide: float = 0.0"
     },
     {
      "name": "_floater",
-     "line": 562,
+     "line": 602,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "_animate_result",
-     "line": 581,
+     "line": 621,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 627,
+     "line": 667,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 635,
+     "line": 675,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 651,
+     "line": 691,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 661,
+     "line": 701,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 758,
+     "line": 798,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 767,
+     "line": 807,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 800,
+     "line": 844,
      "args": ""
     }
    ],
@@ -503,8 +513,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 240,
-   "bytes": 8661,
+   "lines": 241,
+   "bytes": 8708,
    "functions": [
     {
      "name": "_ready",
@@ -528,22 +538,22 @@
     },
     {
      "name": "_label",
-     "line": 90,
+     "line": 91,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_build_ui",
-     "line": 105,
+     "line": 106,
      "args": ""
     },
     {
      "name": "_toggle_assignment",
-     "line": 150,
+     "line": 151,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 164,
+     "line": 165,
      "args": ""
     }
    ],
@@ -576,32 +586,37 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 205,
-   "bytes": 8379,
+   "lines": 218,
+   "bytes": 8985,
    "functions": [
     {
      "name": "_ready",
-     "line": 14,
+     "line": 15,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 19,
+     "line": 20,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 87,
+     "line": 88,
      "args": ""
     },
     {
+     "name": "_show_panel",
+     "line": 198,
+     "args": "panel: PanelContainer"
+    },
+    {
      "name": "_panel",
-     "line": 191,
+     "line": 204,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 200,
+     "line": 213,
      "args": ""
     }
    ],
@@ -749,6 +764,30 @@
    "doc": "*v2 \u00b7 December 24, 2026. Numbers are starting values and haven\u2019t been playtested.*"
   },
   {
+   "path": "docs/FARM.md",
+   "kind": "md",
+   "lines": 503,
+   "bytes": 23927,
+   "headings": [
+    "The farm: a place you walk",
+    "Where we honestly are",
+    "Layout: size and shape",
+    "Controls: sexy and intuitive",
+    "Chores: in world first, menus on purpose",
+    "Worker chore loops and paths",
+    "Hens and animals: skins and behaviors",
+    "Stations",
+    "Day cycle light",
+    "Growth stages, painted",
+    "Upgrade buildings",
+    "Automation progression: manual to empire",
+    "UI overlay: minimal",
+    "Build slices, in order, eyes-on each",
+    "Laws"
+   ],
+   "doc": "Micheal, 2026-12-24: the farm needs tons of work and design. He moves there. Size and shape matter. Animals wear skins. Sexy and intuitive, eyes on."
+  },
+  {
    "path": "docs/FUSION_LOOK.md",
    "kind": "md",
    "lines": 79,
@@ -840,15 +879,16 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 56,
-   "bytes": 2638,
+   "lines": 76,
+   "bytes": 4174,
    "headings": [
     "Overnight polish queue",
     "Landed",
     "Queue",
-    "Rules"
+    "Rules",
+    "Toolbox brief (Godot Spike, 2026-12-24)"
    ],
-   "doc": "Micheal plays Christmas Day like a new player. Watchdog every 30 minutes, one verified slice per run, suites before pipe, hashes reported. Still working at wake is the sign."
+   "doc": "Micheal plays Christmas Day like a new player. Watchdog every 10 minutes (Micheal retimed 2026-12-24), one verified slice per run, suites before pipe, hashes reported. Still working at wake is the sign."
   },
   {
    "path": "docs/REFERENCE.md",
@@ -1455,102 +1495,113 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 337,
-   "bytes": 11896,
+   "lines": 355,
+   "bytes": 12583,
    "functions": [
     {
      "name": "_init",
-     "line": 29,
+     "line": 30,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "_build_map",
-     "line": 51,
+     "line": 53,
      "args": ""
     },
     {
      "name": "node_at",
-     "line": 71,
+     "line": 73,
      "args": "pos: Vector2i"
     },
     {
      "name": "node_by_id",
-     "line": 78,
+     "line": 80,
      "args": "id: String"
     },
     {
      "name": "terrain_cost",
-     "line": 85,
+     "line": 87,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 92,
+     "line": 94,
      "args": "pos: Vector2i"
     },
     {
      "name": "path_cost",
-     "line": 97,
+     "line": 99,
      "args": "target: Vector2i",
      "doc": "Cheapest path cost, breadth first over terrain costs."
     },
     {
      "name": "move_to",
-     "line": 115,
+     "line": 117,
      "args": "target: Vector2i"
     },
     {
+     "name": "reveal",
+     "line": 132,
+     "args": "center: Vector2i, radius: int",
+     "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
+    },
+    {
+     "name": "is_explored",
+     "line": 140,
+     "args": "pos: Vector2i"
+    },
+    {
      "name": "spire_unlocked",
-     "line": 126,
+     "line": 144,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 133,
+     "line": 151,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 170,
+     "line": 188,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 196,
+     "line": 214,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 206,
+     "line": 224,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
      "name": "resolve_battle",
-     "line": 241,
+     "line": 259,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time."
     },
     {
      "name": "craft_net",
-     "line": 286,
+     "line": 304,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 296,
+     "line": 314,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "end_day",
-     "line": 303,
+     "line": 321,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 336,
+     "line": 354,
      "args": "line: String"
     }
    ],
@@ -1616,8 +1667,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 340,
-   "bytes": 11989,
+   "lines": 406,
+   "bytes": 13783,
    "functions": [
     {
      "name": "_ready",
@@ -1630,80 +1681,91 @@
      "args": "seed_value: int = 20261224"
     },
     {
-     "name": "objective",
-     "line": 43,
+     "name": "_objective_stage",
+     "line": 46,
      "args": "",
-     "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync."
+     "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync. One stage read for both the objective words and the map marker, so the gold ring can never point somewhere the text does not mean."
+    },
+    {
+     "name": "objective",
+     "line": 82,
+     "args": ""
+    },
+    {
+     "name": "objective_target",
+     "line": 113,
+     "args": "",
+     "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 81,
+     "line": 145,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 88,
+     "line": 152,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 103,
+     "line": 167,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 133,
+     "line": 197,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working."
     },
     {
      "name": "assign_to_squad",
-     "line": 140,
+     "line": 204,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 151,
+     "line": 215,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 165,
+     "line": 229,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 202,
+     "line": 266,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 211,
+     "line": 275,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_encode",
-     "line": 245,
+     "line": 309,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 261,
+     "line": 325,
      "args": "value: Variant"
     },
     {
      "name": "save_game",
-     "line": 278,
+     "line": 342,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 307,
+     "line": 372,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -1919,8 +1981,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 123,
-   "bytes": 5233,
+   "lines": 157,
+   "bytes": 6915,
    "functions": [
     {
      "name": "check",

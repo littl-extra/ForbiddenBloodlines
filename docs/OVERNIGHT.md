@@ -1,7 +1,7 @@
 # Overnight polish queue
 
 Micheal plays Christmas Day like a new player. Watchdog every
-30 minutes, one verified slice per run, suites before pipe,
+10 minutes (Micheal retimed 2026-12-24), one verified slice per run, suites before pipe,
 hashes reported. Still working at wake is the sign.
 
 ## Landed
