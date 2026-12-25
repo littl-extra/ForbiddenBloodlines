@@ -59,6 +59,16 @@ does not ship. Introduce the consumers.
   green, zero script errors (2,152 PASS at watchdog
   run, farm_yard still landing). Main front sole
   pusher pipes; phone verdict closes item 1.
+- Camera distance live 2026-12-25 (watchdog): farm
+  read the row live, map and fight only baked it into
+  entry zoom, so editing it in battle pause did
+  nothing until the next fight. Now effective zoom
+  applies in _apply_camera on all three, pan speed
+  follows, battle Settings close re-applies camera.
+  Pin in test_empire. All 18 suites green, zero
+  script errors; eyes battle host both orientations,
+  every row plus Close visible. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

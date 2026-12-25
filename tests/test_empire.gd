@@ -500,6 +500,15 @@ func _init() -> void:
 		and SettingsLive.air_mode_for("off", true) == "off"
 		and SettingsLive.air_mode_for("reduced", true)
 			== "reduced")
+	# Camera distance applies live in _apply_camera on
+	# farm, map, and fight: default distance is identity,
+	# farther pulls back, junk distance is identity.
+	check("camera distance zoom live, default identity",
+		absf(SettingsLive.zoom_for(1.55, 9.0) - 1.55) < 0.001
+		and SettingsLive.zoom_for(1.55, 18.0) > 3.0
+		and SettingsLive.zoom_for(1.55, 4.5) < 1.55
+		and absf(SettingsLive.zoom_for(1.55, NAN) - 1.55)
+			< 0.001)
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

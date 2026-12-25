@@ -1,8 +1,11 @@
 extends RefCounted
 ## Live consumers for Settings rows. Every row drives
-## something real: sensitivity pans cameras, camera
-## distance offsets default zoom, quality pins texture
-## tier, reduce motion flattens UI motion.
+## something real: sensitivity pans and pinches cameras,
+## camera distance offsets default zoom, quality pins
+## texture tier, reduce motion flattens UI motion and
+## caps weather air, music volume gains the pulse and
+## ambience tones (the Music bus has no players; tones
+## render through UiSound, so gain is the consumer).
 
 const SettingsRes = preload("res://addons/save/settings.gd")
 
@@ -24,12 +27,70 @@ static func sensitivity() -> float:
 	return clampf(float(res().sensitivity), 0.2, 3.0)
 
 
+static func camera_factor_for(distance: float) -> float:
+	if not is_finite(distance):
+		return 1.0
+	return clampf(distance / 9.0, 0.5, 2.0)
+
+
 static func camera_factor() -> float:
-	return clampf(float(res().camera_distance) / 9.0, 0.5, 2.0)
+	return camera_factor_for(float(res().camera_distance))
+
+
+## Pure: a scene's own zoom under the Camera distance
+## row. Applied in _apply_camera, never baked into the
+## scene zoom, so editing the row in battle pause moves
+## the fight camera on close (farm already read it live;
+## map and fight only read it at scene entry).
+static func zoom_for(base_zoom: float,
+		distance: float) -> float:
+	return base_zoom * camera_factor_for(distance)
+
+
+static func effective_zoom(base_zoom: float) -> float:
+	return zoom_for(base_zoom, float(res().camera_distance))
 
 
 static func reduce_motion() -> bool:
 	return bool(res().reduce_motion)
+
+
+## Pure: music slider to tone gain. The authored tables
+## were tuned at the default slider, so default reads
+## exactly 1, zero is silence, full is louder, never a
+## surprise quieting for players who never touched it.
+static func music_gain_for(volume: float) -> float:
+	if not is_finite(volume):
+		return 1.0
+	var authored := float(SettingsRes.DEFAULTS["music_volume"])
+	return clampf(volume, 0.0, 1.0) / authored
+
+
+static func music_gain() -> float:
+	return music_gain_for(float(res().music_volume))
+
+
+## Pure: pinch factor scaled by sensitivity. Sensitivity
+## 1 is the raw gesture; the exponent keeps zoom-in and
+## zoom-out symmetric, so no drift accumulates.
+static func pinch_factor_for(factor: float,
+		sens: float) -> float:
+	if not is_finite(factor) or factor <= 0.0:
+		return 1.0
+	return pow(factor, clampf(sens, 0.2, 3.0))
+
+
+static func pinch_factor(factor: float) -> float:
+	return pinch_factor_for(factor, sensitivity())
+
+
+## Pure: reduce motion caps air at reduced. Air off and
+## reduced stay as chosen; only full motion is capped.
+static func air_mode_for(mode: String,
+		reduce: bool) -> String:
+	if reduce and mode == "full":
+		return "reduced"
+	return mode
 
 
 static func quality_name() -> String:

@@ -23,7 +23,6 @@ const Hitstop = preload("res://addons/fx/hitstop.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
-const Settings = preload("res://src/settings.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -41,7 +40,7 @@ var _pending_node_id := ""
 var _camera: Camera3D
 var _cam_target := Vector3(-2.5, 0, 0)
 var _cam_offset := Vector3(5.7, 6.8, 6.0)
-var _cam_zoom := 1.55 * preload("res://src/settings_live.gd").camera_factor()
+var _cam_zoom := 1.55
 var _dragging := false
 var _resolved := false
 var auto_mode := false
@@ -84,6 +83,7 @@ var _capture_pending: Dictionary = {}
 var _pause_toolkit = PauseToolkit.new()
 var _pause_panel: Panel
 var _settings_panel
+var _settings_res: Resource
 var _haptics: Node
 var _hitstop: Node
 
@@ -439,8 +439,8 @@ func _build_ui() -> void:
 		"resume": func() -> void: _set_paused(false),
 		"settings": func() -> void:
 			_pause_panel.visible = false
-			_pause_toolkit.open_settings(_settings()),
-	}, [{"label": "Sound", "key": "settings"}], [])
+			_pause_toolkit.open_settings(_settings_res),
+	}, [{"label": "Settings", "key": "settings"}], [])
 	var entry_y := 104.0
 	for entry in entries:
 		var entry_button := _button(_pause_panel,
@@ -450,10 +450,12 @@ func _build_ui() -> void:
 		entry_y += 108.0
 	var built: Dictionary = SettingsPanel.build(self, layer,
 		_pause_toolkit, func() -> void:
+			_apply_camera()
 			if _pause_toolkit.take_origin() == "pause":
 				_pause_panel.visible = true,
 		func() -> void: get_tree().change_scene_to_file("res://title.tscn"))
 	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 
 ## One gate for pause state, so the button word, the
@@ -477,17 +479,6 @@ func _toggle_pause() -> void:
 	if _editor != null and _editor.visible:
 		_close_editor()
 	_set_paused(true)
-
-
-## The one settings resource: UiSound's, so the panel
-## edits what every tone reads.
-func _settings() -> Resource:
-	var sound = get_node_or_null("/root/UiSound")
-	if sound != null and sound.settings != null:
-		return sound.settings
-	var fresh = Settings.new()
-	fresh.load_settings()
-	return fresh
 
 
 func _player_units() -> Array:
@@ -866,7 +857,9 @@ func _apply_camera() -> void:
 	_cam_target.x = clampf(_cam_target.x, -10.5, 10.5)
 	_cam_target.z = clampf(_cam_target.z, -8.0, 8.0)
 	_cam_zoom = clampf(_cam_zoom, 0.55, 3.6)
-	_camera.position = _cam_target + _cam_offset * _cam_zoom
+	_camera.position = _cam_target + _cam_offset \
+		* preload("res://src/settings_live.gd") \
+			.effective_zoom(_cam_zoom)
 	_camera.look_at(_cam_target, Vector3.UP)
 
 
@@ -877,7 +870,8 @@ func _pan(relative: Vector2) -> void:
 	var forward := -_camera.global_transform.basis.z
 	forward.y = 0
 	forward = forward.normalized()
-	var k := 0.012 * _cam_zoom
+	var k := 0.012 * preload("res://src/settings_live.gd").effective_zoom(_cam_zoom) \
+		* preload("res://src/settings_live.gd").sensitivity()
 	_cam_target -= right * relative.x * k
 	_cam_target += forward * relative.y * k
 	_apply_camera()
@@ -887,7 +881,8 @@ func _pan(relative: Vector2) -> void:
 ## one path serves both, and taps on UI never reach the board.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
-		_cam_zoom /= event.factor
+		_cam_zoom /= preload("res://src/settings_live.gd") \
+			.pinch_factor(event.factor)
 		_apply_camera()
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
@@ -970,7 +965,7 @@ func _process(delta: float) -> void:
 			if not note.is_empty():
 				_tone(float(note["freq"]), float(note["dur"]),
 					float(note["slide"]), String(note["wave"]),
-					float(note["volume_db"]))
+					float(note["volume_db"]), true)
 	else:
 		_music_clock = 0.0
 	if battle.winner() != "":
@@ -1329,11 +1324,12 @@ func _play_part_tone(part_id: String) -> void:
 ## this scene keeps only its tables (part, state, pulse).
 ## Amplitude 0.275 is the old battle renderer's 9000.
 func _tone(freq: float, dur: float, slide: float = 0.0,
-		wave: String = "sine", volume_db: float = 0.0) -> void:
+		wave: String = "sine", volume_db: float = 0.0,
+		music: bool = false) -> void:
 	var sound = get_node_or_null("/root/UiSound")
 	if sound:
 		sound.play_tone(freq, dur, slide, wave, volume_db,
-			0.275)
+			0.275, music)
 
 
 func _floater(at: Vector3, text: String, color: Color) -> void:
