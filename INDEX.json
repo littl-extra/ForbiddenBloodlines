@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2632,
-   "bytes": 68025
+   "lines": 2633,
+   "bytes": 68185
   },
   {
    "path": "README.md",
@@ -735,8 +735,8 @@
   {
    "path": "docs/DESIGN.md",
    "kind": "md",
-   "lines": 323,
-   "bytes": 18020,
+   "lines": 325,
+   "bytes": 18278,
    "headings": [
     "Creature Empire: Bloodline & Fusion Schema",
     "The loop",
@@ -923,8 +923,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1378,
-   "bytes": 49196,
+   "lines": 1426,
+   "bytes": 50778,
    "functions": [
     {
      "name": "_init",
@@ -1103,168 +1103,186 @@
      "args": "u: Dictionary"
     },
     {
+     "name": "_airborne",
+     "line": 462,
+     "args": "u: Dictionary",
+     "doc": "Limbs that leave the ground mid-move: Wings fly, Pounce leaps. Both cross bodies and enemy briar, neither lands on a body or in enemy thorns. Burrow passes under bodies but briar roots still stop it."
+    },
+    {
+     "name": "_step_cost",
+     "line": 468,
+     "args": "u: Dictionary, next: Vector2i",
+     "doc": "Bog entry cost: doubled on the ground, normal for limbs that fly, leap, or burrow past it."
+    },
+    {
      "name": "_passable",
-     "line": 458,
+     "line": 475,
      "args": "u: Dictionary, pos: Vector2i, landing: bool"
     },
     {
      "name": "_reachable_all",
-     "line": 481,
+     "line": 499,
      "args": "u: Dictionary",
      "doc": "Dijkstra over the grid. Bog doubles entry cost, except Wings fly over it and Burrow passes under it. This raw map includes pass-through tiles; reachable() below keeps only tiles a creature may end its move on, and move_unit walks the raw map to paint the trail it actually crossed."
     },
     {
      "name": "reachable",
-     "line": 511,
+     "line": 528,
      "args": "u: Dictionary",
      "doc": "Tiles a creature may end its move on. Passing through a body is fine for Wings/Burrow; landing on one is not, and nobody lands in enemy thorns."
     },
     {
      "name": "_path",
-     "line": 523,
+     "line": 540,
      "args": "u: Dictionary, to: Vector2i",
      "doc": "The hexes a move crosses, start to landing, rebuilt from the Dijkstra costs: each step back goes to a neighbor whose cost plus the entry step equals this tile's cost."
     },
     {
      "name": "move_unit",
-     "line": 546,
+     "line": 562,
      "args": "id: String, to: Vector2i"
     },
     {
      "name": "signi",
-     "line": 587,
+     "line": 603,
      "args": "v: int"
     },
     {
      "name": "apply_status",
-     "line": 593,
+     "line": 609,
      "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
     },
     {
      "name": "_tick_statuses",
-     "line": 611,
+     "line": 627,
      "args": "u: Dictionary"
     },
     {
      "name": "_status_damage",
-     "line": 639,
+     "line": 655,
      "args": "u: Dictionary, amount: float, verb: String"
     },
     {
      "name": "_check_down",
-     "line": 649,
+     "line": 665,
      "args": "u: Dictionary"
     },
     {
      "name": "recover_next_day",
-     "line": 671,
+     "line": 687,
      "args": "",
      "doc": "Next day: knocked-out creatures wake at half HP."
     },
     {
      "name": "_facing_bonus",
-     "line": 684,
+     "line": 700,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "damage_preview",
-     "line": 694,
+     "line": 710,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
     },
     {
      "name": "poise_preview",
-     "line": 720,
+     "line": 736,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "head_attack",
-     "line": 738,
+     "line": 754,
      "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
      "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
     },
     {
      "name": "_signature_riders",
-     "line": 848,
+     "line": 867,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
     },
     {
      "name": "_shock",
-     "line": 905,
+     "line": 924,
      "args": "attacker: Dictionary, target: Dictionary",
      "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 916,
+     "line": 935,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 927,
+     "line": 946,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 937,
+     "line": 956,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 945,
+     "line": 964,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 1001,
+     "line": 1020,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 1011,
+     "line": 1030,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1040,
+     "line": 1059,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1064,
+     "line": 1083,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
+     "name": "_raptor_move",
+     "line": 1108,
+     "args": "u: Dictionary",
+     "doc": "Raptor's second move after a poise break: reposition to the highest reachable tile, closest to the nearest living foe among equals, because its other half strikes from above. Stays put when no tile is higher or closer; Root and bleed apply as on any move. Returns the landing tile."
+    },
+    {
      "name": "_gambit_target",
-     "line": 1087,
+     "line": 1133,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1181,
+     "line": 1227,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1331,
+     "line": 1379,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1369,
+     "line": 1417,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1373,
+     "line": 1421,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1377,
+     "line": 1425,
      "args": ""
     }
    ],
@@ -1991,8 +2009,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 631,
-   "bytes": 29454,
+   "lines": 649,
+   "bytes": 30399,
    "functions": [
     {
      "name": "check",
@@ -2164,8 +2182,8 @@
   {
    "path": "tests/test_signatures.gd",
    "kind": "gd",
-   "lines": 237,
-   "bytes": 10048,
+   "lines": 252,
+   "bytes": 10578,
    "functions": [
     {
      "name": "check",

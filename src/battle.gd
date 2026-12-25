@@ -455,21 +455,39 @@ func move_points(u: Dictionary) -> int:
 	return points
 
 
+## Limbs that leave the ground mid-move: Wings fly, Pounce
+## leaps. Both cross bodies and enemy briar, neither lands
+## on a body or in enemy thorns. Burrow passes under bodies
+## but briar roots still stop it.
+func _airborne(u: Dictionary) -> bool:
+	return u["parts"].get("limbs", "") in ["wings", "pounce"]
+
+
+## Bog entry cost: doubled on the ground, normal for limbs
+## that fly, leap, or burrow past it.
+func _step_cost(u: Dictionary, next: Vector2i) -> int:
+	if _bog.has(next) and not _airborne(u) \
+			and u["parts"].get("limbs", "") != "burrow":
+		return 2
+	return 1
+
+
 func _passable(u: Dictionary, pos: Vector2i, landing: bool) -> bool:
 	if not in_bounds(pos):
 		return false
 	if _briar.has(pos) and String(_briar[pos]["team"]) != String(u["team"]):
-		# Briar stops enemies on the ground. Wings fly over
-		# anything, but they land to end a turn, and nobody
-		# lands in enemy thorns.
-		if not (u["parts"].get("limbs", "") == "wings" and not landing):
+		# Briar stops enemies on the ground. Wings fly and
+		# Pounce leaps over it, but both land to end a turn,
+		# and nobody lands in enemy thorns.
+		if not (_airborne(u) and not landing):
 			return false
 	var occ := occupant(pos)
 	if not occ.is_empty() and occ["id"] != u["id"]:
 		if landing:
 			return false
-		# Wings fly over, Burrow passes under. Others are blocked.
-		return u["parts"].get("limbs", "") in ["wings", "burrow"]
+		# Wings fly over, Pounce leaps over, Burrow passes
+		# under. Others are blocked.
+		return _airborne(u) or u["parts"].get("limbs", "") == "burrow"
 	return true
 
 
@@ -491,8 +509,7 @@ func _reachable_all(u: Dictionary) -> Dictionary:
 		var pos: Vector2i = cell[0]
 		var cost: int = cell[1]
 		for next in neighbors(pos):
-			var step := 2 if _bog.has(next) and not (
-				u["parts"].get("limbs", "") in ["wings", "burrow"]) else 1
+			var step := _step_cost(u, next)
 			var total := cost + step
 			if total > budget:
 				continue
@@ -531,8 +548,7 @@ func _path(u: Dictionary, to: Vector2i) -> Array:
 		for next in neighbors(here):
 			if not costs.has(next):
 				continue
-			var step := 2 if _bog.has(here) and not (
-				u["parts"].get("limbs", "") in ["wings", "burrow"]) else 1
+			var step := _step_cost(u, here)
 			if int(costs[next]) + step == int(costs[here]):
 				path.push_front(next)
 				here = next
@@ -817,8 +833,11 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 			result["broke"] = true
 			_log("%s's poise breaks. Capture window open." % target["name"] if bool(target["wild"]) else "%s's poise breaks." % target["name"])
 			if signature_name(attacker) == "Raptor":
-				shift_ct(attacker_id, 50.0)
-				_log("%s moves again after the break." % attacker["name"])
+				# Moves again means a second move, not a CT
+				# refund wearing the words. act() spends it
+				# right after the hit; a direct head_attack
+				# only raises the flag.
+				result["raptor_move"] = true
 	_check_down(target)
 	if was_alive and not alive(target):
 		if signature_name(attacker) == "Blood Furnace":
@@ -1081,6 +1100,33 @@ func _move_toward(u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_h
 		move_unit(String(u["id"]), best)
 
 
+## Raptor's second move after a poise break: reposition to
+## the highest reachable tile, closest to the nearest living
+## foe among equals, because its other half strikes from
+## above. Stays put when no tile is higher or closer; Root
+## and bleed apply as on any move. Returns the landing tile.
+func _raptor_move(u: Dictionary) -> Vector2i:
+	var here: Vector2i = u["pos"]
+	var foes := foes_of(u)
+	var best := here
+	var best_level := level_at(here)
+	var best_dist := 999
+	for foe in foes:
+		best_dist = mini(best_dist, dist(here, foe["pos"]))
+	for pos in reachable(u):
+		var d := 999
+		for foe in foes:
+			d = mini(d, dist(pos, foe["pos"]))
+		if level_at(pos) > best_level or (level_at(pos) == best_level and d < best_dist):
+			best = pos
+			best_level = level_at(pos)
+			best_dist = d
+	if best != here and move_unit(String(u["id"]), best):
+		_log("%s moves again after the break." % u["name"])
+		return best
+	return here
+
+
 ## One full gambit turn: read lines top down, move, act, spend CT.
 ## Direct orders bypass this and call the pieces plainly.
 
@@ -1285,6 +1331,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 					"damage": hit["damage"], "crit": bool(hit["crit"]),
 					"broke": bool(hit["broke"]),
 					"target_down": bool(target["ko"]) or bool(target["dead"])}
+				if bool(hit.get("raptor_move", false)) and alive(u):
+					result["raptor_moved"] = _raptor_move(u)
 			else:
 				_log("%s advances on %s." % [u["name"], target["name"]])
 				result = {"ok": true, "kind": "advance", "target": target["id"]}

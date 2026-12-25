@@ -90,6 +90,8 @@ Why it reads: Kiln burns Briar and cooks Shell. Briar roots split Shell and snar
 
 **Crits.** 10% chance of double damage, as `crit_table.gd` does now. Rend: 25%.
 
+Pounce leaps over bodies, enemy briar, and bog at normal move cost, but lands like a ground creature: never on a body, never in enemy thorns. Wings do the same from the air with 4 move.
+
 **Reach.** Heads hit adjacent tiles, except Ember Lob (4), Bile Spit (3) and Vine Lash (2). Tail skills reach 3, Mark 5. Wings land to end a turn, so anyone can hit them.
 
 **Passives and skills.** Sap Skin regains 5% HP a turn. Pollen Puff heals 20%. Siphon heals what it deals. Blood Scent is +25% against foes under half HP. Slipstream takes 25% less damage until its next turn, if it moved.
@@ -182,7 +184,7 @@ The pair of bloodlines sets the signature, and the same one twice makes an Apex.
 | Briar + Mire | Overgrowth | Its head attacks leave poison briar |
 | Shell + Fang | Counterbite | Strikes back when a neighbor is hit, once a round |
 | Shell + Gale | Meteor | Doubles its height bonus |
-| Fang + Gale | Raptor | From above, ignores Char Skin and Counterbite; moves again after a poise break |
+| Fang + Gale | Raptor | From above, ignores Char Skin and Counterbite; after a poise break it moves again at once, to the highest reachable tile nearest a foe (no CT refund) |
 | Fang + Mire | Septic Bite | Crits pop all Poison at once |
 | Gale + Mire | Miasma | Shock spreads the target’s Poison |
 | ★ Kiln + Fang | Blood Furnace | Bleeding foes also Burn; a kill refunds 40 CT |

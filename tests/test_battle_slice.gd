@@ -518,6 +518,24 @@ func _init() -> void:
 		int(bog_field.reachable(bog_field.unit("digger")).get(Vector2i(4, 3), 99)) == 3)
 	check("ground limbs pay bog cost",
 		not bog_field.reachable(bog_field.unit("walker")).has(Vector2i(4, 5)))
+	# Pounce truth: the leap crosses bodies, briar, and bog,
+	# and still lands like a ground creature.
+	var leap_field = Battle.new()
+	leap_field.setup([
+		Creatures.starter("fang", Vector2i(1, 2), "pouncer"),
+		Creatures.starter("kiln", Vector2i(2, 2), "blocker"),
+		Creatures.wild("briar", Vector2i(7, 2), _fixed_rng(), "thorn"),
+	], 8, 6)
+	for row in range(6):
+		leap_field._briar[Vector2i(3, row)] = {"turns": 2, "maker": "thorn", "team": "wild"}
+	var leap_reach: Dictionary = leap_field.reachable(leap_field.unit("pouncer"))
+	check("pounce leaps over body and briar onto the foe side",
+		leap_reach.has(Vector2i(4, 2)))
+	check("pounce does not land on a body or in enemy briar",
+		not leap_reach.has(Vector2i(2, 2)) and not leap_reach.has(Vector2i(3, 2)))
+	leap_field._bog[Vector2i(4, 2)] = {"turns": 2, "maker": "thorn"}
+	check("pounce ignores bog cost",
+		int(leap_field.reachable(leap_field.unit("pouncer")).get(Vector2i(4, 2), 99)) == 3)
 	# High ground truth: the condition names a real tile.
 	var flat_field = Battle.new()
 	flat_field.setup([

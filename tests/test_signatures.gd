@@ -224,14 +224,29 @@ func _init() -> void:
 	check("miasma immune shock does not spread",
 		not b.unit("foe2")["statuses"].has("poison"))
 
-	# Raptor moves again after a poise break.
+	# Raptor moves again after a poise break: a real second
+	# move to high ground, no CT refund.
 	b = Battle.new()
 	b.setup([hybrid("rp", "fang", "gale", "player", Vector2i(2, 2)),
-		plain("foe", "gale", "wild", Vector2i(3, 2))])
+		plain("foe", "gale", "wild", Vector2i(3, 2))],
+		9, 12, {Vector2i(2, 4): 2})
 	b.unit("foe")["poise"] = float(b.unit("foe")["poise_max"]) - 1.0
-	b.unit("rp")["ct"] = 0.0
-	var hit: Dictionary = b.head_attack("rp", "foe", {"no_crit": true})
-	check("raptor break refunds move CT", bool(hit["broke"]) and float(b.unit("rp")["ct"]) == 50.0)
+	b.unit("rp")["ct"] = 100.0
+	var raptor_result: Dictionary = b.act("rp", "head")
+	check("raptor break moves again to high ground",
+		bool(raptor_result["broke"])
+		and b.unit("rp")["pos"] == Vector2i(2, 4)
+		and b.level_at(b.unit("rp")["pos"]) == 2)
+	check("raptor second move is not a CT refund",
+		float(b.unit("rp")["ct"]) == 0.0)
+	b = Battle.new()
+	b.setup([hybrid("rp", "fang", "gale", "player", Vector2i(2, 2)),
+		plain("foe", "gale", "wild", Vector2i(3, 2))],
+		9, 12, {Vector2i(2, 4): 2})
+	b.unit("rp")["ct"] = 100.0
+	b.act("rp", "head")
+	check("raptor without a break does not move again",
+		b.unit("rp")["pos"] == Vector2i(2, 2))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -108,6 +108,17 @@ hashes reported. Still working at wake is the sign.
   the spread now names itself in the log. Suites 322 exact
   (signatures 30), CI floor raised to match.
 
+- Pounce + Raptor truth (battle audit diverges): Pounce
+  leaps over bodies, enemy briar, and bog at normal cost,
+  landing like a ground creature (never on a body, never
+  in enemy thorns); one airborne rule shared with Wings,
+  one bog step-cost rule for every limbs part. Raptor
+  moves again after a poise break for real: a second move
+  at once to the highest reachable tile nearest a foe, no
+  CT refund; Root and bleed apply as on any move. Exact
+  rules recorded in DESIGN. Suites 327 exact
+  (battle 122, signatures 32), CI floors raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
