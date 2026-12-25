@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5253,
-   "bytes": 159847
+   "lines": 5277,
+   "bytes": 160567
   },
   {
    "path": "README.md",
@@ -23,201 +23,201 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1092,
-   "bytes": 39287,
+   "lines": 1156,
+   "bytes": 41744,
    "functions": [
     {
      "name": "_ready",
-     "line": 81,
+     "line": 83,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 93,
+     "line": 95,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 109,
+     "line": 111,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 136,
+     "line": 138,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 339,
+     "line": 341,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 348,
+     "line": 350,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 357,
+     "line": 359,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 377,
+     "line": 379,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 385,
+     "line": 387,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 398,
+     "line": 400,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 451,
+     "line": 460,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 458,
+     "line": 467,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 479,
+     "line": 488,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 496,
+     "line": 505,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 536,
+     "line": 545,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 547,
+     "line": 556,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 579,
+     "line": 588,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 600,
+     "line": 609,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 612,
+     "line": 621,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 664,
+     "line": 673,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 671,
+     "line": 680,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 679,
+     "line": 688,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 702,
+     "line": 711,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 725,
+     "line": 734,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 729,
+     "line": 738,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 736,
+     "line": 745,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 764,
+     "line": 773,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 800,
+     "line": 809,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 812,
+     "line": 821,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 827,
+     "line": 836,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 834,
+     "line": 843,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_build_static",
-     "line": 869,
+     "line": 878,
      "args": "",
      "doc": "Ground, apron, forest, mountains: built once. Fog repaints tile materials in place; nothing here is freed or recreated on a tap, march, or End Day."
     },
     {
      "name": "_paint_tiles",
-     "line": 912,
+     "line": 968,
      "args": "",
      "doc": "Fog and terrain paint, in place on stored materials."
     },
     {
      "name": "_rebuild",
-     "line": 929,
+     "line": 993,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_sync_marker",
-     "line": 1050,
+     "line": 1114,
      "args": ""
     },
     {
      "name": "_refresh_ui",
-     "line": 1059,
+     "line": 1123,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1332,8 +1332,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 916,
-   "bytes": 47631,
+   "lines": 929,
+   "bytes": 48257,
    "headings": [
     "Overnight polish queue",
     "Landed",

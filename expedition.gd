@@ -71,6 +71,8 @@ var _defenders: Array = []
 # that was the slow pop-up (Micheal, 2026-12-25).
 var _dynamic: Node3D
 var _tile_mats: Dictionary = {}
+var _fog_caps: Dictionary = {}
+var _fog_puffs: Array = []
 var _marker: MeshInstance3D
 # Dawn banner (hud_kit): queued at End Day, fired when the
 # night report is dismissed so it never hides behind it.
@@ -430,6 +432,13 @@ func _process(delta: float) -> void:
 			TalkBubble.show_content(_warband_bubbles[who],
 				TalkBubble.roll_content(_chat_rng), _pulse)
 		_next_chatter = _pulse + Chatter.gap(_chat_rng)
+	for puff in _fog_puffs:
+		var puff_node: MeshInstance3D = puff["node"]
+		if puff_node.visible:
+			var drift := sin(_pulse * 0.22 + float(puff["phase"]))
+			puff_node.position = puff["base"] + Vector3(
+				drift * 0.45, sin(_pulse * 0.5 + float(puff["phase"])) * 0.05,
+				cos(_pulse * 0.17 + float(puff["phase"])) * 0.30)
 	for guard in _defenders:
 		var body: Node3D = guard["body"]
 		if not is_instance_valid(body):
@@ -873,7 +882,7 @@ func _build_static() -> void:
 	ground.mesh = plane
 	ground.position = Vector3(0, -0.18, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.27, 0.43, 0.23)
+	ground_mat.albedo_color = Color(0.16, 0.20, 0.30)
 	ground.material_override = ground_mat
 	_world.add_child(ground)
 	for ay in range(-8, Expedition.MAP_H + 8):
@@ -881,7 +890,7 @@ func _build_static() -> void:
 			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
 				continue
 			_hex_tile(Vector2i(ax, ay), 0,
-				Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3)))
+				Color(0.20, 0.26, 0.34).darkened(0.06 * float(absi(ax + ay) % 3)))
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
 			_hex_tile(Vector2i(x, y), 0, Color(0.36, 0.56, 0.29))
@@ -892,6 +901,53 @@ func _build_static() -> void:
 	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0), Vector2i(13, 0), Vector2i(15, 3), Vector2i(7, 11)]:
 		var base: Vector3 = hex_to_world(spot)
 		_cone(_dynamic, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
+	# Fog of war is mist, not black paint (Micheal,
+	# 2026-12-25): a translucent cap over every playable
+	# hex, shown while unexplored, plus soft puffs that
+	# drift over the dark. Terrain hints through.
+	var fog_mesh := CylinderMesh.new()
+	fog_mesh.top_radius = 0.58
+	fog_mesh.bottom_radius = 0.58
+	fog_mesh.height = 0.10
+	fog_mesh.radial_segments = 6
+	var fog_mat := StandardMaterial3D.new()
+	fog_mat.albedo_color = Color(0.50, 0.58, 0.85, 0.44)
+	fog_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fog_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			var pos := Vector2i(x, y)
+			var cap := MeshInstance3D.new()
+			cap.mesh = fog_mesh
+			cap.material_override = fog_mat
+			var top := hex_to_world(pos)
+			cap.position = Vector3(top.x, 0.16, top.z)
+			_world.add_child(cap)
+			_fog_caps[pos] = cap
+	var puff_mesh := SphereMesh.new()
+	puff_mesh.radius = 0.5
+	puff_mesh.height = 1.0
+	puff_mesh.radial_segments = 12
+	puff_mesh.rings = 6
+	var puff_mat := StandardMaterial3D.new()
+	puff_mat.albedo_color = Color(0.78, 0.84, 1.0, 0.16)
+	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var puff_rng := RandomNumberGenerator.new()
+	puff_rng.seed = 20261225
+	for i in range(56):
+		var cell := Vector2i(puff_rng.randi_range(0, Expedition.MAP_W - 1),
+			puff_rng.randi_range(0, Expedition.MAP_H - 1))
+		var puff := MeshInstance3D.new()
+		puff.mesh = puff_mesh
+		puff.material_override = puff_mat
+		puff.scale = Vector3(2.6, 0.55, 1.9)
+		var base := hex_to_world(cell)
+		puff.position = base + Vector3(0, 0.42, 0)
+		_world.add_child(puff)
+		_fog_puffs.append({"node": puff, "cell": cell,
+			"base": puff.position,
+			"phase": puff_rng.randf() * TAU})
 	# Pending-march marker: one ring, moved, never rebuilt.
 	_marker = MeshInstance3D.new()
 	var ring := TorusMesh.new()
@@ -919,9 +975,17 @@ func _paint_tiles() -> void:
 			color = Color(0.64, 0.52, 0.35)
 		elif (pos.x + pos.y) % 2 == 0:
 			color = color.lightened(0.05)
-		if not world.is_explored(pos):
-			color = Color(0.13, 0.15, 0.24).lightened(0.03 * float((pos.x + pos.y) % 2))
+		var explored: bool = world.is_explored(pos)
+		if not explored:
+			# Terrain hinted through mist, never a black slab.
+			color = color.darkened(0.45).lerp(
+				Color(0.30, 0.36, 0.52), 0.45)
 		(_tile_mats[pos] as StandardMaterial3D).albedo_color = color
+		if _fog_caps.has(pos):
+			(_fog_caps[pos] as MeshInstance3D).visible = not explored
+	for puff in _fog_puffs:
+		(puff["node"] as MeshInstance3D).visible = \
+			not world.is_explored(puff["cell"])
 
 
 ## State changed: repaint fog, rebuild structures and
