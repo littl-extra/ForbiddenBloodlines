@@ -118,9 +118,12 @@ static func net_window_spec(ready: bool,
 			"color": Color(1.0, 0.84, 0.25, 0.0), "pulse_hz": 0.0}
 	var urgency := 1.0 if stun_turns <= 1 else \
 		(0.55 if stun_turns == 2 else 0.25)
+	# Capture green, warming as the window closes. Gold
+	# belongs to the actor now; green means Net.
 	return {"visible": true, "urgency": urgency,
-		"color": Color(1.0, 0.84 - 0.45 * urgency,
-			0.25 - 0.10 * urgency, 0.95),
+		"color": Color(0.38 + 0.55 * urgency,
+			0.95 - 0.45 * urgency,
+			0.52 - 0.30 * urgency, 0.95),
 		"pulse_hz": 1.6 + 2.6 * urgency}
 
 

@@ -12,6 +12,7 @@ const WeatherAir = preload("res://src/weather_air.gd")
 const Palette = preload("res://src/palette.gd")
 const StageEdges = preload("res://src/stage_edges.gd")
 const Battle = preload("res://src/battle.gd")
+const BattleRead = preload("res://src/battle_read.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -34,6 +35,18 @@ var _log_label: Label
 var _timeline: Label
 var _ct_panel: Panel
 var _card: Label
+var _card_panel: Panel
+var _card_icon: TextureRect
+var _card_hp_fill: ColorRect
+var _target_panel: Panel
+var _target_label: Label
+var _target_icon: TextureRect
+var _hint_panel: Panel
+var _actor_chevron: MeshInstance3D
+var _actor_ring_outer: MeshInstance3D
+var _target_brackets: Node3D
+var _target_arc: Node3D
+var _last_actor_id := ""
 var _range_overlay: Node3D
 var _tile_tell_layer: Node3D
 var _pending_node_id := ""
@@ -170,75 +183,126 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	place(_title, 0.0, 0.0, 1.0, 0.0, 370, 24, -30, 104)
+	place(_title, 1.0, 0.0, 1.0, 0.0, -150, 28, -18, 76)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_font_size_override("font_size", 30)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_title, 1, 0, 1, 0, -520, 24, -30, 104)
+	Screen.wide(_title, 1, 0, 1, 0, -170, 28, -18, 76)
 	layer.add_child(_title)
 	_timeline = Label.new()
-	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 96, -30, 280)
-	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_timeline.add_theme_font_size_override("font_size", 20)
-	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
-	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	_timeline.add_theme_constant_override("shadow_offset_x", 2)
-	_timeline.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_timeline, 0, 0, 0, 0, 30, 96, 460, 280)
-	layer.add_child(_timeline)
 	_timeline.visible = false
-	# Sexy CT (Micheal, 2026-12-25): FFT timeline rows
-	# down the left, gold gauge to 100, next actor lit.
+	layer.add_child(_timeline)
+	# Turn queue (battle readability): face chips in acting
+	# order across the top. Gold NOW chip is the actor,
+	# NEXT follows, side color borders say whose creature
+	# is whose even when species names repeat. The old
+	# anonymous CT dots could not answer who acts next.
 	_ct_panel = Panel.new()
-	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 96, 20, -150, 84)
+	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 92, 14, -162, 112)
 	var ct_style := StyleBoxFlat.new()
-	ct_style.bg_color = Color(0.10, 0.12, 0.22, 0.85)
+	ct_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
 	ct_style.border_color = Color(0.72, 0.58, 0.28)
 	ct_style.set_border_width_all(2)
-	ct_style.set_corner_radius_all(10)
+	ct_style.set_corner_radius_all(12)
 	_ct_panel.add_theme_stylebox_override("panel", ct_style)
-	Screen.wide(_ct_panel, 0, 0, 1, 0, 96, 20, -150, 84)
+	Screen.wide(_ct_panel, 0, 0, 1, 0, 92, 14, -182, 112)
 	layer.add_child(_ct_panel)
-	var card_panel := Panel.new()
-	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
+	# Actor card under the queue, left: face, name, HP bar,
+	# poise. It used to sit over the order bar in portrait.
+	_card_panel = Panel.new()
+	place(_card_panel, 0.0, 0.0, 0.0, 0.0, 16, 122, 404, 218)
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
-	card_style.border_color = Color(0.72, 0.58, 0.28)
+	card_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
+	card_style.border_color = BattleRead.ACTOR
 	card_style.set_border_width_all(3)
-	card_panel.add_theme_stylebox_override("panel", card_style)
-	Screen.wide(card_panel, 1, 0, 1, 0, -364, 120, -30, 270)
-	layer.add_child(card_panel)
+	card_style.set_corner_radius_all(12)
+	_card_panel.add_theme_stylebox_override("panel", card_style)
+	Screen.wide(_card_panel, 0, 0, 0, 0, 16, 122, 470, 218)
+	layer.add_child(_card_panel)
+	_card_icon = TextureRect.new()
+	_card_icon.position = Vector2(10, 12)
+	_card_icon.size = Vector2(64, 64)
+	_card_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_card_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_card_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_panel.add_child(_card_icon)
 	_card = Label.new()
-	_card.position = Vector2(20, 14)
-	_card.size = Vector2(300, 126)
-	_card.add_theme_font_size_override("font_size", 27)
-	_card.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-	card_panel.add_child(_card)
-	# Log sits on its own panel above the orders row, last four
-	# lines, so it never paints over creatures or buttons.
+	_card.position = Vector2(84, 8)
+	_card.size = Vector2(296, 56)
+	_card.add_theme_font_size_override("font_size", 23)
+	_card.add_theme_color_override("font_color",
+		Color(1.0, 0.961, 0.839))
+	_card_panel.add_child(_card)
+	var card_hp_bg := ColorRect.new()
+	card_hp_bg.color = Color(0.16, 0.16, 0.24)
+	card_hp_bg.position = Vector2(84, 74)
+	card_hp_bg.size = Vector2(200, 10)
+	_card_panel.add_child(card_hp_bg)
+	_card_hp_fill = ColorRect.new()
+	_card_hp_fill.position = Vector2(84, 74)
+	_card_hp_fill.size = Vector2(200, 10)
+	_card_panel.add_child(_card_hp_fill)
+	# Target card right of the actor card, only when a foe
+	# is tapped: face, HP, poise, status, Head preview.
+	_target_panel = Panel.new()
+	place(_target_panel, 1.0, 0.0, 1.0, 0.0, -316, 122, -16, 218)
+	var target_style := StyleBoxFlat.new()
+	target_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
+	target_style.border_color = BattleRead.TARGET
+	target_style.set_border_width_all(3)
+	target_style.set_corner_radius_all(12)
+	_target_panel.add_theme_stylebox_override("panel", target_style)
+	Screen.wide(_target_panel, 1, 0, 1, 0, -470, 122, -16, 218)
+	_target_panel.visible = false
+	layer.add_child(_target_panel)
+	_target_icon = TextureRect.new()
+	_target_icon.position = Vector2(10, 12)
+	_target_icon.size = Vector2(64, 64)
+	_target_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_target_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_target_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.add_child(_target_icon)
+	_target_label = Label.new()
+	_target_label.position = Vector2(84, 6)
+	_target_label.size = Vector2(216, 76)
+	_target_label.add_theme_font_size_override("font_size", 19)
+	_target_label.add_theme_color_override("font_color",
+		Color(1.0, 0.961, 0.839))
+	_target_panel.add_child(_target_label)
+	# Log one line above the hint, hint one plain next
+	# action above the orders. Neither paints over buttons.
 	var log_panel := Panel.new()
-	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -176, -18, -116)
+	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -232, -18, -188)
 	var log_style := StyleBoxFlat.new()
-	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
-	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
+	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.66)
+	log_style.border_color = Color(0.72, 0.58, 0.28, 0.45)
 	log_style.set_border_width_all(2)
-	log_style.set_corner_radius_all(12)
+	log_style.set_corner_radius_all(10)
 	log_panel.add_theme_stylebox_override("panel", log_style)
-	Screen.wide(log_panel, 0, 1, 0, 1, 18, -176, 620, -116)
 	layer.add_child(log_panel)
 	_log_label = Label.new()
-	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
-	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_log_label.add_theme_font_size_override("font_size", 24)
-	_log_label.add_theme_color_override("font_color", Color.WHITE)
+	place(_log_label, 0.0, 0.0, 1.0, 1.0, 14, 6, -14, -6)
+	_log_label.clip_text = true
+	_log_label.add_theme_font_size_override("font_size", 21)
+	_log_label.add_theme_color_override("font_color",
+		Color(0.92, 0.90, 0.84))
 	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	log_panel.add_child(_log_label)
+	_hint_panel = Panel.new()
+	place(_hint_panel, 0.0, 1.0, 1.0, 1.0, 18, -180, -18, -116)
+	var hint_style := StyleBoxFlat.new()
+	hint_style.bg_color = Color(0.086, 0.086, 0.188, 0.94)
+	hint_style.border_color = BattleRead.ACTOR
+	hint_style.set_border_width_all(2)
+	hint_style.set_corner_radius_all(10)
+	_hint_panel.add_theme_stylebox_override("panel", hint_style)
+	layer.add_child(_hint_panel)
 	# Proper fight UI (Micheal, 2026-12-25): one bottom
 	# action bar under the thumb, slim top row for the
 	# doors, board clear in between.
@@ -403,17 +467,16 @@ func _build_ui() -> void:
 	Screen.fit(_editor)
 	Screen.wide(_editor, .5, .5, .5, .5, -330, -430, 330, 430)
 	layer.add_child(_editor)
+	# The hint line lives in its panel and stays visible:
+	# it was built, written every refresh, and never shown.
 	_think_label = Label.new()
-	place(_think_label, 0.0, 0.0, 1.0, 0.0, 30, 216, -30, 286)
+	place(_think_label, 0.0, 0.0, 1.0, 1.0, 16, 8, -16, -8)
 	_think_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_think_label.add_theme_font_size_override("font_size", 22)
-	_think_label.visible = false
-	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
-	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	_think_label.add_theme_constant_override("shadow_offset_x", 2)
-	_think_label.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_think_label, 0, 0, 0, 0, 30, 186, 460, 300)
-	layer.add_child(_think_label)
+	_think_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_think_label.add_theme_font_size_override("font_size", 21)
+	_think_label.add_theme_color_override("font_color",
+		Color(1.0, 0.961, 0.839))
+	_hint_panel.add_child(_think_label)
 	# Pause is a panel now, not a bare toggle: Resume, and
 	# Sound as a subpanel whose Close returns here, still
 	# paused (PauseToolkit owns that origin). Entries the
@@ -948,6 +1011,29 @@ func _process(delta: float) -> void:
 			_actor_ring.position = actor_body.position + Vector3(0, 0.09, 0)
 			var swell := actor_ring_pulse(_ring_clock)
 			_actor_ring.scale = Vector3(swell, 1.0, swell)
+			if _actor_ring_outer != null:
+				_actor_ring_outer.visible = true
+				_actor_ring_outer.position = actor_body.position \
+					+ Vector3(0, 0.07, 0)
+				var outer_swell := 2.0 - swell
+				_actor_ring_outer.scale = Vector3(
+					outer_swell, 1.0, outer_swell)
+			if _actor_chevron != null:
+				_actor_chevron.visible = true
+				_actor_chevron.position = actor_body.position \
+					+ Vector3(0, 2.35 + BattleRead.chevron_offset(
+						_ring_clock,
+						preload("res://src/settings_live.gd")
+							.reduce_motion()), 0)
+		else:
+			if _actor_ring_outer != null:
+				_actor_ring_outer.visible = false
+			if _actor_chevron != null:
+				_actor_chevron.visible = false
+	if _target_brackets != null and _target_brackets.visible \
+			and not preload("res://src/settings_live.gd") \
+				.reduce_motion():
+		_target_brackets.rotation.y += delta * 0.7
 	# Battle pulse: quiet, under the part sounds, and it stops
 	# the moment the fight is decided or paused. Tense (a squad
 	# member under half) adds the off-beat ping; see pulse_note.
@@ -2329,7 +2415,7 @@ func _rebuild_world() -> void:
 	StageEdges.dress(_world, "fight")
 	var patch_rng := RandomNumberGenerator.new()
 	patch_rng.seed = 31337
-	for i in range(130):
+	for i in range(70):
 		var px := patch_rng.randf_range(-34.0, 34.0)
 		var pz := patch_rng.randf_range(-26.0, 26.0)
 		if absf(px) < 11.5 and absf(pz) < 9.5:
@@ -2353,7 +2439,7 @@ func _rebuild_world() -> void:
 			BaseMaterial3D.TRANSPARENCY_ALPHA
 		patch.material_override = patch_mat
 		_world.add_child(patch)
-	for i in range(60):
+	for i in range(36):
 		var tx := patch_rng.randf_range(-32.0, 32.0)
 		var tz := patch_rng.randf_range(-24.0, 24.0)
 		if absf(tx) < 12.5 and absf(tz) < 10.5:
@@ -2413,88 +2499,10 @@ func _rebuild_world() -> void:
 			tile.material_override = mat
 			tile.name = "Tile_%d_%d" % [x, y]
 			_world.add_child(tile)
-	# Decor scatter: trees, rocks, bushes at tile corners,
-	# deterministic per tile, never center stage.
-	var decor_rng := RandomNumberGenerator.new()
-	decor_rng.seed = 977
-	for y in range(battle.grid_h):
-		for x in range(battle.grid_w):
-			var roll := decor_rng.randf()
-			if roll > 0.16:
-				continue
-			var dpos := Vector2i(x, y)
-			var dtop := hex_to_world(dpos, battle.level_at(dpos))
-			var corner := Vector3(0.34, 0, 0.30) if (x + y) % 2 == 0 \
-				else Vector3(-0.34, 0, -0.28)
-			if roll < 0.06:
-				var trunk2 := MeshInstance3D.new()
-				var trunk_mesh2 := CylinderMesh.new()
-				trunk_mesh2.top_radius = 0.05
-				trunk_mesh2.bottom_radius = 0.07
-				trunk_mesh2.height = 0.4
-				trunk2.mesh = trunk_mesh2
-				trunk2.position = dtop + corner + Vector3(0, 0.2, 0)
-				var tm2 := StandardMaterial3D.new()
-				tm2.albedo_color = Color(0.40, 0.28, 0.18)
-				trunk2.material_override = tm2
-				_world.add_child(trunk2)
-				var canopy2 := MeshInstance3D.new()
-				var cone2 := CylinderMesh.new()
-				cone2.top_radius = 0.0
-				cone2.bottom_radius = 0.34
-				cone2.height = 0.85
-				canopy2.mesh = cone2
-				canopy2.position = dtop + corner + Vector3(0, 0.8, 0)
-				var cm2 := StandardMaterial3D.new()
-				cm2.albedo_color = Color(0.18, 0.40, 0.20)
-				canopy2.material_override = cm2
-				_world.add_child(canopy2)
-			elif roll < 0.11:
-				var rock := MeshInstance3D.new()
-				var rock_mesh := SphereMesh.new()
-				rock_mesh.radius = 0.20
-				rock_mesh.height = 0.30
-				rock.mesh = rock_mesh
-				rock.position = dtop + corner + Vector3(0, 0.08, 0)
-				var rm := StandardMaterial3D.new()
-				rm.albedo_color = Color(0.48, 0.46, 0.42)
-				rock.material_override = rm
-				_world.add_child(rock)
-			else:
-				var bush := MeshInstance3D.new()
-				var bush_mesh := SphereMesh.new()
-				bush_mesh.radius = 0.22
-				bush_mesh.height = 0.34
-				bush.mesh = bush_mesh
-				bush.position = dtop + corner + Vector3(0, 0.12, 0)
-				var bm := StandardMaterial3D.new()
-				bm.albedo_color = Color(0.24, 0.46, 0.22)
-				bush.material_override = bm
-				_world.add_child(bush)
-	# Trees and rocks frame the field like an FFT map edge.
-	for spot in [Vector3(-5.2, 0, -4.6), Vector3(5.4, 0, -4.2), Vector3(-5.4, 0, 4.8), Vector3(5.6, 0, 4.4), Vector3(0.5, 0, -5.6), Vector3(-5.6, 0, 0.2)]:
-		var trunk := MeshInstance3D.new()
-		var trunk_mesh := CylinderMesh.new()
-		trunk_mesh.top_radius = 0.09
-		trunk_mesh.bottom_radius = 0.12
-		trunk_mesh.height = 0.7
-		trunk.mesh = trunk_mesh
-		trunk.position = spot + Vector3(0, 0.35, 0)
-		var trunk_mat := StandardMaterial3D.new()
-		trunk_mat.albedo_color = Color(0.40, 0.28, 0.18)
-		trunk.material_override = trunk_mat
-		_world.add_child(trunk)
-		var canopy := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.55
-		cone.height = 1.3
-		canopy.mesh = cone
-		canopy.position = spot + Vector3(0, 1.3, 0)
-		var canopy_mat := StandardMaterial3D.new()
-		canopy_mat.albedo_color = Color(0.20, 0.42, 0.22)
-		canopy.material_override = canopy_mat
-		_world.add_child(canopy)
+	# No decor on playable tiles. Trees, rocks, and bushes
+	# used to scatter across the field corners and read as
+	# units, cover, and clutter at phone size. Dressing
+	# lives outside the field; tiles carry terrain only.
 	for u in battle.units:
 		# You fight as yourself, net coiled on the arm;
 		# your creature stands beside you, one start.
@@ -2506,6 +2514,41 @@ func _rebuild_world() -> void:
 			body.scale = Vector3.ONE * 0.85
 		_world.add_child(body)
 		_bodies[u["id"]] = body
+		# HP bar under the nameplate: dark track, side
+		# color fill, gold then rose as it empties. The
+		# number stays on the plate; this is the glance.
+		var hp_bar := Node3D.new()
+		hp_bar.name = "HpBar"
+		hp_bar.position = Vector3(0, 1.40, 0)
+		body.add_child(hp_bar)
+		for part in ["HpBg", "HpFill"]:
+			var quad := MeshInstance3D.new()
+			quad.name = part
+			var qmesh := QuadMesh.new()
+			qmesh.size = Vector2(0.74, 0.10) if part == "HpBg" \
+				else Vector2(0.70, 0.07)
+			quad.mesh = qmesh
+			var qmat := StandardMaterial3D.new()
+			qmat.shading_mode = \
+				BaseMaterial3D.SHADING_MODE_UNSHADED
+			qmat.no_depth_test = true
+			qmat.render_priority = 9
+			qmat.albedo_color = Color(0.05, 0.05, 0.10, 0.85)
+			quad.material_override = qmat
+			hp_bar.add_child(quad)
+	# Fight start frames the actor, not empty west field:
+	# target the acting unit with a look toward the foe
+	# side, so NOW and the fight direction read at once.
+	var start_actor: Dictionary = battle.unit(battle.next_actor())
+	if not start_actor.is_empty():
+		var at := hex_to_world(start_actor["pos"],
+			battle.level_at(start_actor["pos"]))
+		var toward := 2.4 if start_actor["team"] == "player" else -2.4
+		_cam_target = Vector3(at.x + toward, 0, at.z)
+		var view := get_viewport().get_visible_rect().size
+		_cam_zoom = 1.12 if view.x > view.y else 1.35
+		_apply_camera()
+	_last_actor_id = battle.next_actor()
 	_refresh()
 
 
@@ -2549,18 +2592,36 @@ func _refresh_orders() -> void:
 			String(actor["parts"].get("head", "")), "head"), 20, true)
 		IconSet.on_button(_tail_button, IconSet.part_icon(
 			String(actor["parts"].get("tail", "")), "tail"), 20, true)
-	if not player_turn or _think_label == null:
-		return
-	if not ready.is_empty() and battle.nets > 0:
-		_think_label.text = "%s is stunned and flagged. Net it now, %s." % [ready["name"], actor["name"]]
-	elif selected_wild and int(selected["stun_turns"]) > 0 and not bool(selected["keep"]):
-		_think_label.text = "%s is stunned. Tap Keep, then Net to capture it." % selected["name"]
-	elif battle.nets <= 0:
-		_think_label.text = "%s: no nets left. Craft more on the map (1 wood, 1 fiber)." % actor["name"]
-	elif selected_wild:
-		_think_label.text = "%s: Head hits %s. Keep flags it for capture; fill its poise to stun." % [actor["name"], selected["name"]]
-	else:
-		_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Keep and Net to capture." % actor["name"]
+	# One next-action line, always visible, actor named.
+	# Spec owns the words; core state feeds it.
+	if _think_label != null:
+		var in_reach := false
+		if not actor.is_empty() and not selected.is_empty():
+			in_reach = Battle.dist(actor["pos"], selected["pos"]) \
+				<= Bloodlines.head_reach(
+					String(actor["parts"].get("head", "")))
+		_think_label.text = BattleRead.hint_text({
+			"winner": battle.winner(),
+			"actor_name": String(actor.get("name", "")),
+			"actor_team": String(actor.get("team", "")),
+			"ready_foe": String(ready.get("name", "")),
+			"nets": battle.nets,
+			"selected_name": String(selected.get("name", "")),
+			"selected_wild": selected_wild,
+			"selected_stunned": not selected.is_empty()
+				and int(selected.get("stun_turns", 0)) > 0,
+			"selected_keep": not selected.is_empty()
+				and bool(selected.get("keep", false)),
+			"selected_in_reach": in_reach,
+			"moved": not actor.is_empty()
+				and bool(actor.get("moved_by_hand", false)),
+		})
+	# Net button glows capture green exactly when the
+	# window is open; the foe ring says the same on field.
+	if _net_button != null:
+		_net_button.modulate = Color(0.75, 1.0, 0.82) \
+			if player_turn and not ready.is_empty() \
+				and battle.nets > 0 else Color.WHITE
 
 
 ## Painted hexes explain themselves (battle audit terrain
@@ -2638,80 +2699,147 @@ func _refresh() -> void:
 	# FFT readouts: turn order strip and blue move-range tiles
 	# for whoever acts next. The strip speaks plainly: names in
 	# acting order, no charge numbers to decode.
-	var order: Array = battle.units.filter(func(u): return battle.alive(u))
-	# Real CT counter (Micheal, 2026-12-25): every living
-	# unit, counter value and gauge, soonest to act first.
-	# CT fills by Speed to 100; Head spends 100, quick
-	# actions 50, so the number is the next turn's price.
-	order.sort_custom(func(a, b):
-		return (100.0 - float(a["ct"])) / maxf(float(a["speed"]), 1.0) \
-			< (100.0 - float(b["ct"])) / maxf(float(b["speed"]), 1.0))
+	var living: Array = battle.units.filter(
+		func(u): return battle.alive(u))
+	var order_ids: Array = BattleRead.queue_order(living)
+	var order: Array = []
+	for oid in order_ids:
+		order.append(battle.unit(String(oid)))
 	if _ct_panel != null:
-		# One CT bar for all (Micheal, 2026-12-25): every
-		# creature a marker riding the 0..100 counter,
-		# blue yours, red theirs, next actor ringed gold.
+		# Face queue: chips in acting order, gold NOW,
+		# NEXT after, side borders, CT mini bar under
+		# each face. Who acts and who follows reads
+		# without decoding a single number.
 		for child in _ct_panel.get_children():
 			child.queue_free()
-		var bar_w := maxf(_ct_panel.size.x - 56.0, 200.0)
-		var track := ColorRect.new()
-		track.color = Color(0.16, 0.16, 0.24)
-		track.position = Vector2(28, 30)
-		track.size = Vector2(bar_w, 8)
-		_ct_panel.add_child(track)
-		var fill := ColorRect.new()
-		fill.color = Color(0.85, 0.62, 0.25, 0.55)
-		fill.position = Vector2(28, 30)
-		var lead_ct := 0.0
-		for u in order:
-			lead_ct = maxf(lead_ct, float(u.get("ct", 0.0)))
-		fill.size = Vector2(bar_w * clampf(lead_ct / 100.0, 0, 1), 8)
-		_ct_panel.add_child(fill)
-		for tick in [0, 50, 100]:
-			var tick_label := Label.new()
-			tick_label.text = str(tick)
-			tick_label.add_theme_font_size_override("font_size", 14)
-			tick_label.add_theme_color_override("font_color",
-				Color(0.85, 0.78, 0.60))
-			tick_label.position = Vector2(
-				20 + bar_w * float(tick) / 100.0, 42)
-			_ct_panel.add_child(tick_label)
-		var ct_word := Label.new()
-		ct_word.text = "CT"
-		ct_word.add_theme_font_size_override("font_size", 16)
-		ct_word.add_theme_color_override("font_color",
-			Color(1.0, 0.85, 0.45))
-		ct_word.position = Vector2(28, 4)
-		_ct_panel.add_child(ct_word)
-		for idx in range(order.size()):
+		var panel_w := maxf(_ct_panel.size.x - 16.0, 240.0)
+		var shown := mini(order.size(), BattleRead.QUEUE_MAX)
+		var chip_w := BattleRead.chip_width(panel_w, shown)
+		for idx in range(shown):
 			var u: Dictionary = order[idx]
-			var frac := clampf(float(u.get("ct", 0.0)) / 100.0, 0, 1)
-			var marker := Label.new()
-			marker.text = "●"
-			marker.add_theme_font_size_override("font_size",
-				30 if idx == 0 else 24)
-			marker.add_theme_color_override("font_color",
-				Color(1.0, 0.80, 0.25) if idx == 0 else
-				(Color(0.45, 0.85, 1.0) if u["team"] == "player"
-				else Color(1.0, 0.45, 0.40)))
-			marker.position = Vector2(28 + bar_w * frac - 11,
-				14 - (idx % 2) * 4)
-			_ct_panel.add_child(marker)
+			var spec := BattleRead.chip_spec(idx,
+				String(u["team"]))
+			var chip := Panel.new()
+			chip.position = Vector2(8 + idx * chip_w + 2, 8)
+			chip.size = Vector2(chip_w - 4, 82)
+			var chip_style := StyleBoxFlat.new()
+			chip_style.bg_color = spec["fill"]
+			chip_style.border_color = spec["border"]
+			chip_style.set_border_width_all(3 if idx == 0 else 2)
+			chip_style.set_corner_radius_all(10)
+			chip.add_theme_stylebox_override("panel", chip_style)
+			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_ct_panel.add_child(chip)
+			var face := TextureRect.new()
+			face.texture = IconSet.texture(IconSet.part_icon(
+				String(u["parts"].get("head", "")), "head"), 44)
+			face.position = Vector2(chip_w / 2.0 - 20, 17)
+			face.size = Vector2(40, 40)
+			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			face.stretch_mode = \
+				TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			chip.add_child(face)
 			var tag := Label.new()
-			tag.text = "%d" % (idx + 1)
-			tag.add_theme_font_size_override("font_size", 14)
+			tag.text = String(spec["tag"])
+			tag.position = Vector2(2, 0)
+			tag.size = Vector2(chip_w - 8, 20)
+			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			tag.add_theme_font_size_override("font_size",
+				17 if idx == 0 else 14)
 			tag.add_theme_color_override("font_color",
-				Color(1.0, 0.96, 0.86))
-			tag.position = Vector2(28 + bar_w * frac - 4, 2)
-			_ct_panel.add_child(tag)
+				spec["word"] if idx == 0 else spec["border"])
+			chip.add_child(tag)
+			var nm := Label.new()
+			nm.text = BattleRead.short_name(String(u["name"]),
+				8 if chip_w < 92.0 else 13)
+			nm.position = Vector2(2, 55)
+			nm.size = Vector2(chip_w - 8, 22)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nm.clip_text = true
+			nm.add_theme_font_size_override("font_size", 15)
+			nm.add_theme_color_override("font_color",
+				spec["word"])
+			chip.add_child(nm)
+			var ct_bg := ColorRect.new()
+			ct_bg.color = Color(0, 0, 0, 0.45)
+			ct_bg.position = Vector2(6, 75)
+			ct_bg.size = Vector2(chip_w - 16, 5)
+			chip.add_child(ct_bg)
+			var ct_fill := ColorRect.new()
+			ct_fill.color = BattleRead.ACTOR if idx == 0 \
+				else BattleRead.side_color(String(u["team"]))
+			ct_fill.position = Vector2(6, 75)
+			ct_fill.size = Vector2((chip_w - 16) * clampf(
+				float(u.get("ct", 0.0)) / 100.0, 0.0, 1.0), 5)
+			chip.add_child(ct_fill)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
-		_card.text = "%s  Lv %d\n%s%s  Height %d\nHP %d/%d  CT %d" % [
+		var side_word := "Your turn" \
+			if actor_card["team"] == "player" else "Wild turn"
+		_card.text = "NOW  %s  Lv %d\n%s · %s%s · Height %d" % [
 			actor_card["name"], int(actor_card.get("level", 1)),
+			side_word,
 			String(actor_card["dominant"]).capitalize(),
-			("/" + String(actor_card["second"]).capitalize()) if String(actor_card.get("second", "")) != "" else "",
-			battle.level_at(actor_card["pos"]),
-			actor_card["hp"], actor_card["max_hp"],
-			int(actor_card.get("ct", 0))]
+			("/" + String(actor_card["second"]).capitalize()) \
+				if String(actor_card.get("second", "")) != "" else "",
+			battle.level_at(actor_card["pos"])]
+		if _card_icon != null:
+			_card_icon.texture = IconSet.texture(
+				IconSet.part_icon(String(
+					actor_card["parts"].get("head", "")), "head"), 64)
+		if _card_hp_fill != null:
+			var frac := BattleRead.hp_frac(
+				float(actor_card["hp"]),
+				float(actor_card["max_hp"]))
+			_card_hp_fill.size.x = 200.0 * frac
+			_card_hp_fill.color = BattleRead.hp_color(frac,
+				String(actor_card["team"]))
+		if _card_panel != null:
+			var cs := _card_panel.get_theme_stylebox("panel") \
+				as StyleBoxFlat
+			if cs != null:
+				cs.border_color = BattleRead.ACTOR \
+					if actor_card["team"] == "player" \
+					else BattleRead.WILD
+	# Target card: the tapped foe in plain numbers.
+	if _target_panel != null:
+		var sel_card: Dictionary = battle.unit(_selected_target) \
+			if _selected_target != "" else {}
+		if sel_card.is_empty() or not battle.alive(sel_card):
+			_target_panel.visible = false
+		else:
+			_target_panel.visible = true
+			var ready_card := battle.net_ready_foe()
+			var net_ready: bool = not ready_card.is_empty() \
+				and String(ready_card["id"]) == _selected_target \
+				and battle.nets > 0
+			var actor_now: Dictionary = order[0] \
+				if not order.is_empty() else {}
+			var in_reach := false
+			var dmg := 0
+			var poise_hit := 0.0
+			if not actor_now.is_empty():
+				in_reach = Battle.dist(actor_now["pos"],
+					sel_card["pos"]) <= Bloodlines.head_reach(
+						String(actor_now["parts"].get("head", "")))
+				if in_reach:
+					dmg = battle.damage_preview(actor_now, sel_card)
+					poise_hit = battle.poise_preview(
+						actor_now, sel_card)
+			var flags_card := BattleRead.status_words(sel_card)
+			_target_label.text = "%s  HP %d/%d\nPoise %d/%d%s\n%s" % [
+				sel_card["name"], sel_card["hp"],
+				sel_card["max_hp"], int(sel_card["poise"]),
+				int(sel_card["poise_max"]),
+				(" · " + flags_card) if flags_card != "" else "",
+				BattleRead.preview_text(in_reach, dmg,
+					poise_hit, net_ready)]
+			if _target_icon != null:
+				_target_icon.texture = IconSet.texture(
+					IconSet.part_icon(String(
+						sel_card["parts"].get("head", "")),
+						"head"), 64)
 	if _range_overlay != null:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
@@ -2722,22 +2850,69 @@ func _refresh() -> void:
 	_world.add_child(_tile_tell_layer)
 	if not order.is_empty() and battle.winner() == "":
 		var actor: Dictionary = order[0]
+		# Blue move tiles only, filled hex plus bright rim
+		# so the reachable edge reads at phone size.
+		var move_spec := BattleRead.tile_spec("move")
 		for pos in battle.reachable(actor):
 			var tile := MeshInstance3D.new()
 			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.50
-			mesh.bottom_radius = 0.50
+			mesh.top_radius = 0.52
+			mesh.bottom_radius = 0.52
 			mesh.height = 0.07
 			mesh.radial_segments = 6
 			tile.mesh = mesh
-			tile.position = hex_to_world(pos, battle.level_at(pos)) + Vector3(0, 0.05, 0)
+			tile.position = hex_to_world(pos,
+				battle.level_at(pos)) + Vector3(0, 0.05, 0)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(0.30, 0.65, 1.0, 0.38)
+			mat.albedo_color = move_spec["fill"]
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
-		# One color law: blue tiles are where you can move.
-		# Attack reads on the foe ring, no red tile wash.
+			var rim := MeshInstance3D.new()
+			var rim_mesh := TorusMesh.new()
+			rim_mesh.inner_radius = 0.50
+			rim_mesh.outer_radius = 0.56
+			rim_mesh.rings = 6
+			rim_mesh.ring_segments = 4
+			rim.mesh = rim_mesh
+			rim.position = tile.position + Vector3(0, 0.02, 0)
+			var rim_mat := StandardMaterial3D.new()
+			rim_mat.albedo_color = move_spec["edge"]
+			rim_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			rim.material_override = rim_mat
+			_range_overlay.add_child(rim)
+		# Attack reads on the foe, never as tile wash: a
+		# flat rose diamond under every foe the actor can
+		# Head right now. Net window keeps its green ring.
+		if actor["team"] == "player" and not auto_mode:
+			var reach := Bloodlines.head_reach(
+				String(actor["parts"].get("head", "")))
+			var atk_spec := BattleRead.tile_spec("attack")
+			for foe in battle.units:
+				if foe["team"] == actor["team"] \
+						or not battle.alive(foe):
+					continue
+				if Battle.dist(actor["pos"], foe["pos"]) > reach:
+					continue
+				var diamond := MeshInstance3D.new()
+				var dmesh := CylinderMesh.new()
+				dmesh.top_radius = 0.0
+				dmesh.bottom_radius = 0.34
+				dmesh.height = 0.10
+				dmesh.radial_segments = 4
+				diamond.mesh = dmesh
+				diamond.rotation.y = PI / 4.0
+				diamond.position = hex_to_world(foe["pos"],
+					battle.level_at(foe["pos"])) \
+					+ Vector3(0, 0.10, 0)
+				var dmat := StandardMaterial3D.new()
+				dmat.albedo_color = atk_spec["fill"]
+				dmat.shading_mode = \
+					BaseMaterial3D.SHADING_MODE_UNSHADED
+				diamond.material_override = dmat
+				_range_overlay.add_child(diamond)
 	# Terrain state shows in place: fire, briar, bog recolor, and
 	# a raised hex (Upheave) grows its cliff and tile to the new
 	# level instead of lying flat under a floating creature.
@@ -2747,11 +2922,17 @@ func _refresh() -> void:
 			var tile := _world.get_node_or_null("Tile_%d_%d" % [x, y])
 			if tile == null:
 				continue
-			var color := _tile_color(battle.level_at(pos), battle.fire_tiles().has(pos))
-			if battle.briar_tiles().has(pos):
-				color = Color(0.16, 0.38, 0.16)
+			var kind := ""
+			if battle.fire_tiles().has(pos):
+				kind = "fire"
+			elif battle.briar_tiles().has(pos):
+				kind = "briar"
 			elif battle.bog_tiles().has(pos):
-				color = Color(0.20, 0.45, 0.42)
+				kind = "bog"
+			var color := BattleRead.terrain_color(
+				battle.level_at(pos), kind)
+			if (pos.x + pos.y) % 2 == 0:
+				color = color.darkened(0.06)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = color
 			tile.material_override = mat
@@ -2826,33 +3007,44 @@ func _refresh() -> void:
 			body.set_state(next_state)
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
-			var flags := ""
-			if int(u["stun_turns"]) > 0:
-				flags += " STUNNED"
-			if u["ko"]:
-				flags += " KO"
-			for status in u["statuses"].keys():
-				flags += " " + String(status).replace("_", " ").to_upper()
-				if String(status) == "poison" and poison_stacks > 1:
-					flags += " x%d" % poison_stacks
-			if int(u.get("shield", 0)) > 0:
-				flags += " SHIELD %d" % int(u["shield"])
-			if int(u.get("heat_stacks", 0)) > 0:
-				flags += " HEAT x%d" % int(u["heat_stacks"])
-			# A rare trait names itself on the plate, so the
-			# 1-in-20 wild reads before the Net, not after.
+			# Status words print on the plate second line.
+			# They used to be computed, tint the plate, and
+			# never show: STUNNED read as a color, not a word.
+			var flags := BattleRead.status_words(u)
 			var trait_id := String(u.get("trait", ""))
 			if trait_id != "":
-				flags += " " + Bloodlines.display_name(
-					trait_id).to_upper()
-			var sig := battle.signature_name(u)
-			# The word poise labels the pip row under the
-			# plate, the capture meter, so a first battle
-			# never has to guess at it. The pips themselves
-			# are 3D, not glyphs: block characters render as
-			# tofu under the default font.
-			plate.text = "%s %d/%d" % [u["name"], u["hp"], u["max_hp"]]
-			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
+				flags = (flags + " · " if flags != "" else "") \
+					+ Bloodlines.display_name(trait_id).to_upper()
+			plate.text = "%s %d/%d" % [u["name"], u["hp"],
+				u["max_hp"]]
+			if flags != "":
+				plate.text += "\n" + flags
+			var pspec := BattleRead.plate_spec(
+				String(u["team"]),
+				String(u["id"]) == battle.next_actor(),
+				String(u["id"]) == _selected_target,
+				flags != "")
+			plate.modulate = pspec["modulate"]
+			plate.outline_modulate = pspec["outline"]
+			var pscale := float(pspec["scale"])
+			plate.scale = Vector3(pscale, pscale, pscale)
+			plate.position.y = 1.86 if flags != "" else 1.66
+		var hp_bar := body.get_node_or_null("HpBar") as Node3D
+		if hp_bar:
+			hp_bar.visible = body.visible \
+				and not bool(u["ko"]) and not bool(u["dead"])
+			var fill := hp_bar.get_node_or_null("HpFill") \
+				as MeshInstance3D
+			if fill:
+				var frac := BattleRead.hp_frac(
+					float(u["hp"]), float(u["max_hp"]))
+				fill.scale.x = maxf(frac, 0.001)
+				fill.position.x = -0.35 * (1.0 - frac)
+				(fill.material_override as StandardMaterial3D) \
+					.albedo_color = BattleRead.hp_color(frac,
+						String(u["team"]))
+			hp_bar.global_rotation.y = atan2(_cam_offset.x,
+				_cam_offset.z)
 		CreatureBody.apply_poise_tell(body, float(u["poise"]),
 			float(u["poise_max"]), int(u["stun_turns"]) > 0)
 		# Facing turns the body; the pip row answers to the
@@ -2860,31 +3052,78 @@ func _refresh() -> void:
 		# fixed yaw keeps the row readable from every facing.
 		var poise_tell := body.get_node_or_null("PoiseTell") as Node3D
 		if poise_tell:
+			poise_tell.scale = Vector3(1.45, 1.45, 1.45)
 			poise_tell.global_rotation.y = atan2(_cam_offset.x,
 				_cam_offset.z)
+	# Target wears four rose corner brackets and a dotted
+	# aim arc from the actor. Shape, not another gold ring:
+	# gold is the actor, brackets are the chosen foe.
+	if _target_brackets == null:
+		_target_brackets = Node3D.new()
+		for corner in [Vector2(-1, -1), Vector2(1, -1),
+				Vector2(-1, 1), Vector2(1, 1)]:
+			for arm in [Vector2(1, 0), Vector2(0, 1)]:
+				var tick := MeshInstance3D.new()
+				var tick_mesh := BoxMesh.new()
+				tick_mesh.size = Vector3(0.30, 0.07, 0.09) \
+					if arm.x > 0.0 else Vector3(0.09, 0.07, 0.30)
+				tick.mesh = tick_mesh
+				tick.position = Vector3(
+					corner.x * (0.62 - 0.11 * arm.x), 0,
+					corner.y * (0.62 - 0.11 * arm.y))
+				var tick_mat := StandardMaterial3D.new()
+				tick_mat.albedo_color = BattleRead.TARGET
+				tick_mat.shading_mode = \
+					BaseMaterial3D.SHADING_MODE_UNSHADED
+				tick_mat.no_depth_test = true
+				tick.material_override = tick_mat
+				_target_brackets.add_child(tick)
+		_world.add_child(_target_brackets)
+	if _target_arc != null:
+		_target_arc.queue_free()
+	_target_arc = Node3D.new()
+	_world.add_child(_target_arc)
 	if _selected_target != "":
 		var sel := battle.unit(_selected_target)
 		if sel.is_empty() or not battle.alive(sel):
 			_selected_target = ""
-			if _target_ring:
-				_target_ring.visible = false
+			_target_brackets.visible = false
 		else:
-			if _target_ring == null:
-				_target_ring = MeshInstance3D.new()
-				var torus := TorusMesh.new()
-				torus.inner_radius = 0.55
-				torus.outer_radius = 0.66
-				_target_ring.mesh = torus
-				var ring_mat := StandardMaterial3D.new()
-				ring_mat.albedo_color = Color(1.0, 0.84, 0.25)
-				_target_ring.material_override = ring_mat
-				_world.add_child(_target_ring)
-			_target_ring.visible = true
-			_target_ring.position = hex_to_world(sel["pos"], battle.level_at(sel["pos"])) + Vector3(0, 0.12, 0)
-	# Actor ring: the same next_actor the order buttons read,
-	# so the ring can never name a different turn than the
-	# orders do. Built once, recolored per team, hidden when
-	# the fight is decided.
+			_target_brackets.visible = true
+			_target_brackets.position = hex_to_world(
+				sel["pos"], battle.level_at(sel["pos"])) \
+				+ Vector3(0, 0.14, 0)
+			var arc_actor: Dictionary = battle.unit(
+				battle.next_actor())
+			if not arc_actor.is_empty() \
+					and String(arc_actor["id"]) != _selected_target:
+				var from := hex_to_world(arc_actor["pos"],
+					battle.level_at(arc_actor["pos"])) \
+					+ Vector3(0, 0.85, 0)
+				var to := hex_to_world(sel["pos"],
+					battle.level_at(sel["pos"])) \
+					+ Vector3(0, 0.85, 0)
+				for i in range(1, 10):
+					var t := float(i) / 10.0
+					var dot := MeshInstance3D.new()
+					var dot_mesh := SphereMesh.new()
+					dot_mesh.radius = 0.045 + 0.03 * t
+					dot_mesh.height = dot_mesh.radius * 2.0
+					dot.mesh = dot_mesh
+					dot.position = from.lerp(to, t) \
+						+ Vector3(0, sin(t * PI) * 0.55, 0)
+					var dot_mat := StandardMaterial3D.new()
+					dot_mat.albedo_color = BattleRead.TARGET
+					dot_mat.shading_mode = \
+						BaseMaterial3D.SHADING_MODE_UNSHADED
+					dot_mat.no_depth_test = true
+					dot.material_override = dot_mat
+					_target_arc.add_child(dot)
+	else:
+		_target_brackets.visible = false
+	# Actor marker: gold double ring plus a bobbing
+	# chevron over the plate, same next_actor the orders
+	# read. Side color rides the outer ring; gold says NOW.
 	_actor_ring_id = battle.next_actor()
 	var actor_spec := actor_ring_spec(
 		String(battle.unit(_actor_ring_id).get("team", ""))) \
@@ -2892,6 +3131,10 @@ func _refresh() -> void:
 	if actor_spec.is_empty():
 		if _actor_ring:
 			_actor_ring.visible = false
+		if _actor_ring_outer:
+			_actor_ring_outer.visible = false
+		if _actor_chevron:
+			_actor_chevron.visible = false
 	else:
 		if _actor_ring == null:
 			_actor_ring = MeshInstance3D.new()
@@ -2900,15 +3143,86 @@ func _refresh() -> void:
 			actor_torus.outer_radius = float(actor_spec["outer"])
 			_actor_ring.mesh = actor_torus
 			_actor_ring_mat = StandardMaterial3D.new()
-			_actor_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_actor_ring_mat.shading_mode = \
+				BaseMaterial3D.SHADING_MODE_UNSHADED
 			_actor_ring.material_override = _actor_ring_mat
 			_world.add_child(_actor_ring)
-		_actor_ring_mat.albedo_color = actor_spec["color"]
+			_actor_ring_outer = MeshInstance3D.new()
+			var outer_torus := TorusMesh.new()
+			outer_torus.inner_radius = 0.92
+			outer_torus.outer_radius = 1.0
+			_actor_ring_outer.mesh = outer_torus
+			var outer_mat := StandardMaterial3D.new()
+			outer_mat.shading_mode = \
+				BaseMaterial3D.SHADING_MODE_UNSHADED
+			outer_mat.transparency = \
+				BaseMaterial3D.TRANSPARENCY_ALPHA
+			_actor_ring_outer.material_override = outer_mat
+			_world.add_child(_actor_ring_outer)
+			_actor_chevron = MeshInstance3D.new()
+			var chev_mesh := CylinderMesh.new()
+			chev_mesh.top_radius = 0.0
+			chev_mesh.bottom_radius = 0.24
+			chev_mesh.height = 0.34
+			chev_mesh.radial_segments = 4
+			_actor_chevron.mesh = chev_mesh
+			_actor_chevron.rotation.x = PI
+			_actor_chevron.rotation.y = PI / 4.0
+			var chev_mat := StandardMaterial3D.new()
+			chev_mat.albedo_color = BattleRead.ACTOR
+			chev_mat.shading_mode = \
+				BaseMaterial3D.SHADING_MODE_UNSHADED
+			chev_mat.no_depth_test = true
+			chev_mat.render_priority = 11
+			_actor_chevron.material_override = chev_mat
+			_world.add_child(_actor_chevron)
+		_actor_ring_mat.albedo_color = BattleRead.ACTOR
+		(_actor_ring_outer.material_override \
+			as StandardMaterial3D).albedo_color = Color(
+			BattleRead.side_color(String(
+				battle.unit(_actor_ring_id)["team"])), 0.85)
 		var actor_unit := battle.unit(_actor_ring_id)
-		_actor_ring.position = hex_to_world(actor_unit["pos"],
-			battle.level_at(actor_unit["pos"])) + Vector3(0, 0.09, 0)
+		var actor_at := hex_to_world(actor_unit["pos"],
+			battle.level_at(actor_unit["pos"]))
+		_actor_ring.position = actor_at + Vector3(0, 0.09, 0)
 		_actor_ring.visible = true
+		_actor_ring_outer.position = actor_at + Vector3(0, 0.07, 0)
+		_actor_ring_outer.visible = true
+		_actor_chevron.position = actor_at + Vector3(0, 2.35, 0)
+		_actor_chevron.visible = true
 	_refresh_orders()
+	# Turn change: if the new actor sits outside the calm
+	# center, glide the camera to them. Fast, small, and
+	# only on change, so player pan is never fought.
+	if _actor_ring_id != "" and _actor_ring_id != _last_actor_id:
+		_last_actor_id = _actor_ring_id
+		var actor_body2: Node3D = _bodies.get(_actor_ring_id)
+		var actor_unit2: Dictionary = battle.unit(_actor_ring_id)
+		if actor_body2 != null and _camera != null \
+				and not actor_unit2.is_empty():
+			var actor_home := hex_to_world(actor_unit2["pos"],
+				battle.level_at(actor_unit2["pos"]))
+			var screen := _camera.unproject_position(
+				actor_home + Vector3(0, 0.7, 0))
+			var view := get_viewport().get_visible_rect().size
+			if screen.x < view.x * 0.18 or screen.x > view.x * 0.82 \
+					or screen.y < view.y * 0.24 \
+					or screen.y > view.y * 0.72:
+				var goal := Vector3(actor_home.x, 0,
+					actor_home.z)
+				if preload("res://src/settings_live.gd") \
+						.reduce_motion():
+					_cam_target = goal
+					_apply_camera()
+				else:
+					var glide := create_tween()
+					glide.tween_method(
+						func(v: Vector3) -> void:
+							_cam_target = v
+							_apply_camera(),
+						_cam_target, goal, 0.38) \
+						.set_trans(Tween.TRANS_CUBIC) \
+						.set_ease(Tween.EASE_OUT)
 	var winner := battle.winner()
 	if winner != "" and _victory_panel and not _victory_panel.visible:
 		var captured := 0
@@ -2935,5 +3249,5 @@ func _refresh() -> void:
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 1))
 	_log_label.text = "\n".join(lines)
