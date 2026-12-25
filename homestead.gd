@@ -121,6 +121,25 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	# The farm teaches standing still: this hint never gets
+	# overwritten by the last action's message.
+	var hint := Label.new()
+	hint.text = "Tap a plot: till, sow, water, harvest.\nWorkers run the mill and oven. End day feeds everyone."
+	hint.position = Vector2(30, 1160)
+	hint.size = Vector2(490, 80)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 25)
+	hint.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
+	hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	hint.add_theme_constant_override("shadow_offset_x", 2)
+	hint.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(hint)
+	_button(layer, "Title", Vector2(540, 1160), func() -> void:
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null:
+			gs.return_to_title(get_tree())
+		else:
+			get_tree().change_scene_to_file("res://title.tscn"))
 	_report_panel = Panel.new()
 	_report_panel.position = Vector2(50, 300)
 	_report_panel.size = Vector2(620, 680)

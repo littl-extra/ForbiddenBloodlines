@@ -140,6 +140,17 @@ func _build_ui() -> void:
 	back.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	layer.add_child(back)
+	var title_btn := kit.button("Title", {"variant": "primary"})
+	title_btn.position = Vector2(370, 24)
+	title_btn.size = Vector2(150, 72)
+	title_btn.add_theme_font_size_override("font_size", 32)
+	title_btn.pressed.connect(func() -> void:
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null:
+			gs.return_to_title(get_tree())
+		else:
+			get_tree().change_scene_to_file("res://title.tscn"))
+	layer.add_child(title_btn)
 	var toggle := kit.button("Squad / Work", {"variant": "primary"})
 	toggle.position = Vector2(190, 1210)
 	toggle.size = Vector2(340, 64)

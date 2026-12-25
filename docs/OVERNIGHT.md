@@ -159,6 +159,14 @@ hashes reported. Still working at wake is the sign.
   the turn order strip and Keep before Net. Suites 341 exact
   (battle 136), CI floor raised to match.
 
+- Title route home + farm teaching (menu audit 1, audit 19):
+  every scene now offers Title (map dock, farm bottom row,
+  lab top row, cards top row); game_state.return_to_title
+  saves first so Continue picks up exactly where the player
+  left. Farm carries a persistent hint line (plot chores,
+  workers, End day feeds) that action messages cannot
+  overwrite. Suites 344 exact (empire 45), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

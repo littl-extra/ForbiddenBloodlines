@@ -339,6 +339,14 @@ func _decode(value: Variant) -> Variant:
 	return value
 
 
+## Leaving for the title always saves first, so Continue on
+## the title screen picks up exactly where the player left.
+func return_to_title(tree, path: String = SAVE_PATH) -> bool:
+	var saved := save_game(path)
+	tree.change_scene_to_file("res://title.tscn")
+	return saved
+
+
 func save_game(path: String = SAVE_PATH) -> bool:
 	var data := {
 		"version": 1,

@@ -55,7 +55,7 @@ func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "Fusion Lab"
 	title.position = Vector2(30, 24)
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(title)
 	_roster_label = Label.new()
@@ -85,6 +85,12 @@ func _build_ui() -> void:
 	_meal_btn.size = Vector2(320, 72)
 	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
 	_button(layer, "Fuse", Vector2(540, 1140), func() -> void: _fuse())
+	_button(layer, "Title", Vector2(200, 24), func() -> void:
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null:
+			gs.return_to_title(get_tree())
+		else:
+			get_tree().change_scene_to_file("res://title.tscn"))
 	_button(layer, "Farm", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:

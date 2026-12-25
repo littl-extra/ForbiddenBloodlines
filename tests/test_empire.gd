@@ -6,6 +6,14 @@ extends SceneTree
 const GameState = preload("res://src/game_state.gd")
 const Creatures = preload("res://src/creatures.gd")
 
+class FakeTree:
+	extends RefCounted
+	var scene := ""
+	func change_scene_to_file(path: String) -> int:
+		scene = path
+		return OK
+
+
 var fails := 0
 var passes := 0
 
@@ -152,6 +160,19 @@ func _init() -> void:
 	check("retreat keeps netted creature", gs5.roster().size() == 4)
 	check("retreat claims nothing", not bool(retreat["claimed"]) and not bool(farmstead.get("claimed", false)))
 	check("retreat still pays meat for the dead", int(gs5.inventory.get("raw_meat", 0)) == 1)
+
+	# Title return saves first and routes to the title scene,
+	# so Continue picks up exactly where the player left.
+	var fake_tree := FakeTree.new()
+	var gs6 = GameState.new()
+	gs6.new_game(21)
+	gs6.expedition.day = 7
+	check("title return saves", gs6.return_to_title(fake_tree, "user://test_title_save.json"))
+	check("title return routes to title", fake_tree.scene == "res://title.tscn")
+	var gs7 = GameState.new()
+	check("title save holds the day left",
+		gs7.load_game("user://test_title_save.json") and gs7.expedition.day == 7)
+	DirAccess.remove_absolute("user://test_title_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

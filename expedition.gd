@@ -142,6 +142,12 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Cards", Vector2(370, -318), func() -> void:
 		get_tree().change_scene_to_file("res://roster.tscn"))
+	_button(layer, "Title", Vector2(30, -318), func() -> void:
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null:
+			gs.return_to_title(get_tree())
+		else:
+			get_tree().change_scene_to_file("res://title.tscn"))
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
