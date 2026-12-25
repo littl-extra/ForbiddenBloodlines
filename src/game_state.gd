@@ -77,6 +77,13 @@ func _raided_node() -> Dictionary:
 	return {}
 
 
+## Gambits are earned, not given (Micheal, 2026-12-25):
+## the beginning is manual orders and smart play. The
+## first capture earns the first gambit and Auto with it.
+func gambits_unlocked() -> bool:
+	return expedition.roster.size() > 3 or not codex.is_empty()
+
+
 func _capture_pending() -> bool:
 	return expedition.roster.size() <= 3 and codex.is_empty()
 

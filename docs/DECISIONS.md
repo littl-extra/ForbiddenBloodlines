@@ -89,3 +89,15 @@ chance stays chance.
 Supersedes "Portrait stays": both orientations were asked for on
 Christmas Day. Portrait layouts are unchanged; landscape uses a
 1280x720 canvas with per-control rects (ScreenScale.wide/fit).
+
+## Not meant to win them all; gambits earned (2026-12-25, Micheal)
+
+"I'm not meant to win them all, especially in the beginning.
+I'm not even meant to have gambits yet. need to be smart to
+win at first, ya know. shouldn't even have an auto play yet
+even." Early fights are manual orders on a 16x14 field,
+squads starting 13 hexes apart, so move and attack radius
+and the terrain between the lines matter. The first capture
+earns gambits and Auto together. Auto is a dumb pilot by
+design; smart manual play is the early edge, and the demo
+balance pin only asks Auto to win some seeds, not most.

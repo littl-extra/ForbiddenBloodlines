@@ -33,11 +33,12 @@ var _pending_node_id := ""
 var _camera: Camera3D
 var _cam_target := Vector3(0, 0, -0.3)
 var _cam_offset := Vector3(5.7, 6.8, 6.0)
-var _cam_zoom := 1.0
+var _cam_zoom := 2.15
 var _dragging := false
 var _resolved := false
 var auto_mode := false
 var _auto_button: Button
+var _gambits_button: Button
 var _head_button: Button
 var _tail_button: Button
 var _net_button: Button
@@ -172,10 +173,10 @@ func _build_ui() -> void:
 	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_timeline, 0, 0, 0, 0, 30, 112, 460, 196)
+	Screen.wide(_timeline, 0, 0, 0, 0, 30, 112, 460, 176)
 	layer.add_child(_timeline)
 	var card_panel := Panel.new()
-	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -564, -30, -414)
+	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
 	card_style.border_color = Color(0.72, 0.58, 0.28)
@@ -192,14 +193,14 @@ func _build_ui() -> void:
 	# Log sits on its own panel above the orders row, last four
 	# lines, so it never paints over creatures or buttons.
 	var log_panel := Panel.new()
-	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -392, -18, -252)
+	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -216, -18, -116)
 	var log_style := StyleBoxFlat.new()
 	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
 	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
 	log_style.set_border_width_all(2)
 	log_style.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", log_style)
-	Screen.wide(log_panel, 0, 1, 0, 1, 18, -230, 480, -30)
+	Screen.wide(log_panel, 0, 1, 0, 1, 18, -216, 620, -116)
 	layer.add_child(log_panel)
 	_log_label = Label.new()
 	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
@@ -210,35 +211,58 @@ func _build_ui() -> void:
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	log_panel.add_child(_log_label)
-	_pause_button = _button(layer, "Pause", Vector2(30, 1140),
-		func() -> void: _toggle_pause())
-	_keep_button = _button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
-	_anchor_bottom(_pause_button)
-	_anchor_bottom(_keep_button)
-	# Manual orders row. Hands first; Auto is the earned layer.
-	# Buttons name the acting creature's actual parts and disable
-	# whenever the order cannot fire, so a tap never lands silent.
-	_head_button = _button(layer, "Head", Vector2(30, 1040), func() -> void: _order("head"))
-	_tail_button = _button(layer, "Tail", Vector2(200, 1040), func() -> void: _order("tail"))
-	_net_button = _button(layer, "Net", Vector2(370, 1040), func() -> void: _order("net"))
-	for order_button in [_head_button, _tail_button]:
-		order_button.add_theme_font_size_override("font_size", 24)
-	_auto_button = _button(layer, "Auto: off", Vector2(540, 1040), func() -> void:
+	# Proper fight UI (Micheal, 2026-12-25): one bottom
+	# action bar under the thumb, slim top row for the
+	# doors, board clear in between.
+	var action_bar := Panel.new()
+	action_bar.anchor_top = 1.0
+	action_bar.anchor_right = 1.0
+	action_bar.anchor_bottom = 1.0
+	action_bar.offset_top = -104
+	var action_style := StyleBoxFlat.new()
+	action_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
+	action_style.border_color = Color(0.72, 0.58, 0.28)
+	action_style.border_width_top = 3
+	action_bar.add_theme_stylebox_override("panel", action_style)
+	layer.add_child(action_bar)
+	_head_button = _button(layer, "Head", Vector2(16, 1040), func() -> void: _order("head"))
+	_tail_button = _button(layer, "Tail", Vector2(156, 1040), func() -> void: _order("tail"))
+	_net_button = _button(layer, "Net", Vector2(296, 1040), func() -> void: _order("net"))
+	_keep_button = _button(layer, "Keep", Vector2(436, 1040), func() -> void: _toggle_keep())
+	_auto_button = _button(layer, "Auto: off", Vector2(576, 1040), func() -> void:
 		auto_mode = not auto_mode
 		_auto_button.text = "Auto: on" if auto_mode else "Auto: off"
 		_refresh())
-	for bottom_button in [_head_button, _tail_button, _net_button, _auto_button]:
-		_anchor_bottom(bottom_button)
-	# Landscape: orders stack under the thumb, board stays clear.
-	var spots := {_head_button: Vector2(-400, -356), _tail_button: Vector2(-210, -356),
-		_net_button: Vector2(-400, -232), _auto_button: Vector2(-210, -232),
-		_pause_button: Vector2(-400, -112), _keep_button: Vector2(-210, -112)}
-	for b in spots:
-		var p: Vector2 = spots[b]
-		Screen.wide(b, 1, 1, 1, 1, p.x, p.y, p.x + 190, p.y + 72)
-	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
+	var bar_buttons := [_head_button, _tail_button, _net_button,
+		_keep_button, _auto_button]
+	for i in range(bar_buttons.size()):
+		var b: Button = bar_buttons[i]
+		b.anchor_left = 0.0
+		b.anchor_right = 0.0
+		b.anchor_top = 1.0
+		b.anchor_bottom = 1.0
+		b.offset_left = 16 + i * 140
+		b.offset_right = 16 + i * 140 + 128
+		b.offset_top = -88
+		b.offset_bottom = -16
+		b.add_theme_font_size_override("font_size", 25)
+		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -88,
+			16 + i * 252 + 240, -16)
+	_pause_button = _button(layer, "Pause", Vector2(370, 24),
+		func() -> void: _toggle_pause())
+	_pause_button.size = Vector2(150, 72)
+	Screen.wide(_pause_button, 0, 0, 0, 0, 420, 24, 570, 96)
+	_gambits_button = _button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
+	# No gambits, no Auto, until earned: a live empire that
+	# has not captured yet fights by hand. Demo fights keep
+	# the full kit; they are not the player's beginning.
+	var gs0 = get_node_or_null("/root/GameState")
+	if gs0 != null and gs0.empire_live and not gs0.gambits_unlocked():
+		_gambits_button.visible = false
+		_auto_button.visible = false
+		auto_mode = false
 	# Exit tells the truth: a real fight offers Retreat (with a
 	# confirm, resolved as driven off), a finished fight offers
 	# the map, and the Watch Endgame demo goes back to title.
@@ -310,7 +334,7 @@ func _build_ui() -> void:
 	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_think_label, 0, 0, 0, 0, 30, 200, 460, 330)
+	Screen.wide(_think_label, 0, 0, 0, 0, 30, 186, 460, 300)
 	layer.add_child(_think_label)
 	# Pause is a panel now, not a bare toggle: Resume, and
 	# Sound as a subpanel whose Close returns here, still
@@ -425,6 +449,18 @@ func _close_editor() -> void:
 	gs.save_game()
 
 
+func _editor_button(text: String, pos: Vector2, size: Vector2,
+		font: int = 24) -> Button:
+	if _kit == null:
+		_kit = UiKit.new({"preset": "dark"})
+	var button: Button = _kit.button(text, {"variant": "secondary"})
+	button.position = pos
+	button.size = size
+	button.add_theme_font_size_override("font_size", font)
+	_editor.add_child(button)
+	return button
+
+
 func _refresh_editor() -> void:
 	if _editor == null:
 		return
@@ -436,61 +472,49 @@ func _refresh_editor() -> void:
 	_editor_idx = clampi(_editor_idx, 0, players.size() - 1)
 	var u: Dictionary = players[_editor_idx]
 	var title := Label.new()
-	title.text = "Gambits: %s (%s)  tap a line to change it" % [u["name"], u["dominant"]]
+	title.text = "Gambits: %s (%s)" % [u["name"], u["dominant"]]
 	title.position = Vector2(20, 12)
 	title.add_theme_font_size_override("font_size", 27)
 	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	_editor.add_child(title)
-	var next_btn := Button.new()
-	next_btn.text = "Next creature"
-	next_btn.position = Vector2(430, 8)
-	next_btn.size = Vector2(190, 52)
-	next_btn.add_theme_font_size_override("font_size", 24)
+	var next_btn := _editor_button("Next creature",
+		Vector2(430, 8), Vector2(190, 52))
 	next_btn.pressed.connect(func() -> void:
 		_editor_idx = (_editor_idx + 1) % _player_units().size()
 		_refresh_editor())
-	_editor.add_child(next_btn)
 	var lines: Array = u["gambits"]
 	var cap: int = Battle.gambit_line_cap(u)
 	for i in range(lines.size()):
 		var line: Dictionary = lines[i]
 		var locked := i >= cap
-		var cond_btn := Button.new()
-		cond_btn.text = "%d. If %s%s" % [i + 1, _label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
-			"  (locked)" if locked else ""]
+		var cond_btn := _editor_button("%d. If %s%s" % [i + 1,
+			_label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
+			"  (locked)" if locked else ""],
+			Vector2(20, 72 + i * 92), Vector2(380, 48))
 		cond_btn.disabled = locked
-		cond_btn.position = Vector2(20, 72 + i * 92)
-		cond_btn.size = Vector2(380, 48)
-		cond_btn.add_theme_font_size_override("font_size", 24)
 		var idx := i
 		cond_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			unit["gambits"][idx]["if"] = _cycle(Battle.GAMBIT_CONDITIONS, String(unit["gambits"][idx]["if"]))
 			_refresh_editor())
-		_editor.add_child(cond_btn)
-		var act_btn := Button.new()
-		act_btn.text = _label_for(Battle.GAMBIT_ACTIONS, String(line["do"]))
+		var act_btn := _editor_button(
+			_label_for(Battle.GAMBIT_ACTIONS, String(line["do"])),
+			Vector2(412, 72 + i * 92), Vector2(228, 48))
 		act_btn.disabled = locked
-		act_btn.position = Vector2(412, 72 + i * 92)
-		act_btn.size = Vector2(228, 48)
-		act_btn.add_theme_font_size_override("font_size", 24)
 		act_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			unit["gambits"][idx]["do"] = _cycle(Battle.GAMBIT_ACTIONS, String(unit["gambits"][idx]["do"]))
 			_refresh_editor())
-		_editor.add_child(act_btn)
 		# Compound clause row: AND/NOT plus one more condition.
 		# A foe clause binds to the foe the line names; the core
 		# judges it, this row only writes it. Tapping the clause
 		# cycles conditions and past the last one removes it.
 		var clause_key := "and" if String(line.get("and", "")) != "" \
 			else ("not" if String(line.get("not", "")) != "" else "")
-		var mode_btn := Button.new()
-		mode_btn.text = clause_key.to_upper() if clause_key != "" else "clause"
+		var mode_btn := _editor_button(
+			clause_key.to_upper() if clause_key != "" else "clause",
+			Vector2(20, 124 + i * 92), Vector2(96, 36), 20)
 		mode_btn.disabled = locked or clause_key == ""
-		mode_btn.position = Vector2(20, 124 + i * 92)
-		mode_btn.size = Vector2(96, 36)
-		mode_btn.add_theme_font_size_override("font_size", 20)
 		mode_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			var l: Dictionary = unit["gambits"][idx]
@@ -501,15 +525,11 @@ func _refresh_editor() -> void:
 				l["and"] = l["not"]
 				l.erase("not")
 			_refresh_editor())
-		_editor.add_child(mode_btn)
-		var clause_btn := Button.new()
-		clause_btn.text = ("+ add AND / NOT clause" if clause_key == ""
+		var clause_btn := _editor_button(("+ add AND / NOT clause" if clause_key == ""
 			else "%s %s" % [clause_key,
-				_label_for(Battle.GAMBIT_CONDITIONS, String(line[clause_key]))])
+				_label_for(Battle.GAMBIT_CONDITIONS, String(line[clause_key]))]),
+			Vector2(124, 124 + i * 92), Vector2(516, 36), 20)
 		clause_btn.disabled = locked
-		clause_btn.position = Vector2(124, 124 + i * 92)
-		clause_btn.size = Vector2(516, 36)
-		clause_btn.add_theme_font_size_override("font_size", 20)
 		clause_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			var l: Dictionary = unit["gambits"][idx]
@@ -527,7 +547,6 @@ func _refresh_editor() -> void:
 				else:
 					l[key] = Battle.GAMBIT_CONDITIONS[at + 1]["id"]
 			_refresh_editor())
-		_editor.add_child(clause_btn)
 	# Lines that cannot fire as written say so here, in the
 	# core's own words, instead of failing silently in battle.
 	var warnings: Array = []
@@ -553,33 +572,21 @@ func _refresh_editor() -> void:
 	warn_label.add_theme_font_size_override("font_size", 22)
 	warn_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.45))
 	_editor.add_child(warn_label)
-	var add_btn := Button.new()
-	add_btn.text = "+ Line"
-	add_btn.position = Vector2(20, 72 + lines.size() * 92)
-	add_btn.size = Vector2(180, 56)
-	add_btn.add_theme_font_size_override("font_size", 26)
+	var add_btn := _editor_button("+ Line",
+		Vector2(20, 72 + lines.size() * 92), Vector2(180, 56), 26)
 	add_btn.disabled = lines.size() >= cap
 	add_btn.pressed.connect(func() -> void:
 		_player_units()[_editor_idx]["gambits"].append({"if": "always_nearest", "do": "head"})
 		_refresh_editor())
-	_editor.add_child(add_btn)
-	var del_btn := Button.new()
-	del_btn.text = "- Line"
-	del_btn.position = Vector2(212, 72 + lines.size() * 92)
-	del_btn.size = Vector2(180, 56)
-	del_btn.add_theme_font_size_override("font_size", 26)
+	var del_btn := _editor_button("- Line",
+		Vector2(212, 72 + lines.size() * 92), Vector2(180, 56), 26)
 	del_btn.disabled = lines.is_empty()
 	del_btn.pressed.connect(func() -> void:
 		_player_units()[_editor_idx]["gambits"].pop_back()
 		_refresh_editor())
-	_editor.add_child(del_btn)
-	var close_btn := Button.new()
-	close_btn.text = "Done"
-	close_btn.position = Vector2(460, 72 + lines.size() * 92)
-	close_btn.size = Vector2(180, 56)
-	close_btn.add_theme_font_size_override("font_size", 26)
+	var close_btn := _editor_button("Done",
+		Vector2(460, 72 + lines.size() * 92), Vector2(180, 56), 26)
 	close_btn.pressed.connect(_close_editor)
-	_editor.add_child(close_btn)
 
 
 func _endgame() -> void:
@@ -635,7 +642,7 @@ func _restart() -> void:
 		battle = Battle.new()
 		battle.set_seed(1000 + gs.expedition.day * 131 + gs.roster().size() * 17)
 		battle.nets = int(gs.inventory["net"])
-		battle.setup(gs.pending_battle["units"], 9, 12, gs.pending_battle["levels"])
+		battle.setup(gs.pending_battle["units"], Battle.FIELD_W, Battle.FIELD_H, gs.pending_battle["levels"])
 		_set_paused(false)
 		_resolved = false
 		_rebuild_world()
@@ -647,8 +654,8 @@ func _restart() -> void:
 	battle = Battle.new()
 	battle.set_seed(seed_value)
 	battle.nets = 3
-	var levels := Battle.generate_levels(seed_value, 9, 12)
-	battle.setup(Creatures.demo_squad(seed_value), 9, 12, levels)
+	var levels := Battle.generate_levels(seed_value)
+	battle.setup(Creatures.demo_squad(seed_value), Battle.FIELD_W, Battle.FIELD_H, levels)
 	_set_paused(false)
 	_rebuild_world()
 
@@ -700,9 +707,9 @@ func _resolve_pending(force_loss: bool = false) -> void:
 
 
 func _apply_camera() -> void:
-	_cam_target.x = clampf(_cam_target.x, -4.5, 4.5)
-	_cam_target.z = clampf(_cam_target.z, -5.0, 5.0)
-	_cam_zoom = clampf(_cam_zoom, 0.55, 1.7)
+	_cam_target.x = clampf(_cam_target.x, -7.5, 7.5)
+	_cam_target.z = clampf(_cam_target.z, -5.5, 5.5)
+	_cam_zoom = clampf(_cam_zoom, 0.55, 2.8)
 	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 
@@ -1553,9 +1560,9 @@ static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 	# No mesh rotation; Godot's cylinder already points north-south,
 	# flat sides meet, zero gaps.
 	return Vector3(
-		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 4.12,
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 7.51,
 		0.34 * float(level),
-		float(pos.y) * 0.84 - 4.62)
+		float(pos.y) * 0.84 - 5.46)
 
 
 func _rebuild_world() -> void:
@@ -1565,7 +1572,7 @@ func _rebuild_world() -> void:
 	# Ground slab under the grid.
 	var slab := MeshInstance3D.new()
 	var slab_mesh := BoxMesh.new()
-	slab_mesh.size = Vector3(15.0, 0.4, 15.0)
+	slab_mesh.size = Vector3(19.0, 0.4, 15.0)
 	slab.mesh = slab_mesh
 	slab.position = Vector3(0, -0.42, 0)
 	var slab_mat := StandardMaterial3D.new()
@@ -1620,7 +1627,8 @@ func _rebuild_world() -> void:
 			tile.mesh = mesh
 			tile.position = Vector3(top.x, top.y - 0.02, top.z)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos))
+			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos)).darkened(
+				0.07 if (x + y) % 2 == 0 else 0.0)
 			tile.material_override = mat
 			tile.name = "Tile_%d_%d" % [x, y]
 			_world.add_child(tile)
@@ -1780,9 +1788,9 @@ func _refresh() -> void:
 	var order: Array = battle.units.filter(func(u): return battle.alive(u))
 	order.sort_custom(func(a, b): return float(a["ct"]) > float(b["ct"]))
 	var names: Array = []
-	for u in order:
+	for u in order.slice(0, 4):
 		names.append(String(u["name"]))
-	_timeline.text = "Turn order:  " + "  >  ".join(names)
+	_timeline.text = "Next:  " + "  >  ".join(names)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
 		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  Acts next" % [

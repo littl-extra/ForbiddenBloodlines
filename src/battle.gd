@@ -13,6 +13,13 @@ extends RefCounted
 
 const Bloodlines = preload("res://src/bloodlines.gd")
 
+## The fight field (Micheal, 2026-12-25): 16x14, squads
+## start 13 hexes apart. One move must not group everyone
+## into a brawl; closing takes turns and the terrain
+## between the lines is the fight before the fight.
+const FIELD_W := 16
+const FIELD_H := 14
+
 const CT_READY := 100.0
 const CT_FLOOR := -50.0
 const COST_HEAD := 100.0
@@ -254,7 +261,7 @@ func allies_of(u: Dictionary) -> Array:
 ## Procedural terrain: seeded value noise smoothed into broad
 ## plateau tiers 0-3. Spawn columns stay low so nobody starts
 ## on a cliff; the middle rises. Same seed, same field, always.
-static func generate_levels(seed_value: int, w: int = 9, h: int = 12) -> Dictionary:
+static func generate_levels(seed_value: int, w: int = FIELD_W, h: int = FIELD_H) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var coarse: Dictionary = {}

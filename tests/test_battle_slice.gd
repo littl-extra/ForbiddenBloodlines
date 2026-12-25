@@ -349,7 +349,7 @@ func _init() -> void:
 	# Full demo battle runs to a winner on gambits alone.
 	var demo = Battle.new()
 	demo.set_seed(20261224)
-	demo.setup(Creatures.demo_squad(), 9, 12, {Vector2i(4, 5): 3, Vector2i(4, 4): 2, Vector2i(4, 6): 2})
+	demo.setup(Creatures.demo_squad(), Battle.FIELD_W, Battle.FIELD_H, {Vector2i(4, 5): 3, Vector2i(4, 4): 2, Vector2i(4, 6): 2})
 	var steps := 0
 	while demo.winner() == "" and steps < 400:
 		var next := demo.next_actor()
@@ -376,7 +376,7 @@ func _init() -> void:
 		var seed_value := 20261224 + s * 7919
 		var sim = Battle.new()
 		sim.set_seed(seed_value)
-		sim.setup(Creatures.demo_squad(seed_value), 8, 6, {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1})
+		sim.setup(Creatures.demo_squad(seed_value), Battle.FIELD_W, Battle.FIELD_H, Battle.generate_levels(seed_value))
 		var sim_steps := 0
 		while sim.winner() == "" and sim_steps < 400:
 			var sim_next := sim.next_actor()
@@ -389,7 +389,12 @@ func _init() -> void:
 		for u in sim.units:
 			if u["captured"]:
 				captures += 1
-	check("squad wins most demo seeds (%d/40)" % player_wins, player_wins >= 24)
+	# Micheal, 2026-12-25: not meant to win them all, not
+	# at the beginning, and gambits/Auto are not even
+	# earned yet. Auto is a dumb pilot; smart manual play
+	# is the early edge. Pin only that Auto sometimes wins
+	# and capture usually lands.
+	check("auto pilot wins some demo seeds (%d/40)" % player_wins, player_wins >= 12)
 	check("Keep capture usually lands (%d/40)" % captures, captures >= 30)
 
 	# Main scene loads and builds.
@@ -408,14 +413,14 @@ func _init() -> void:
 		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
 	main_scene._cam_zoom = 99.0
 	main_scene._apply_camera()
-	check("battle zoom clamps", main_scene._cam_zoom == 1.7)
+	check("battle zoom clamps", main_scene._cam_zoom == 2.8)
 	var before_pan: Vector3 = main_scene._cam_target
 	main_scene._pan(Vector2(60, 0))
 	check("battle drag pans camera", main_scene._cam_target != before_pan)
 	check("manual first, auto off", not main_scene.auto_mode)
 	var manual_battle = Battle.new()
 	manual_battle.set_seed(7)
-	manual_battle.setup(Creatures.demo_squad(7), 9, 12, {})
+	manual_battle.setup(Creatures.demo_squad(7), Battle.FIELD_W, Battle.FIELD_H, {})
 	var manual_actor: String = manual_battle.next_actor()
 	var ct_before: float = manual_battle.unit(manual_actor)["ct"]
 	var waited: Dictionary = manual_battle.act(manual_actor, "wait")
@@ -645,14 +650,14 @@ func _init() -> void:
 	main_scene._refresh()
 	var think_battle = Battle.new()
 	think_battle.set_seed(11)
-	think_battle.setup(Creatures.demo_squad(11), 9, 12, {})
+	think_battle.setup(Creatures.demo_squad(11), Battle.FIELD_W, Battle.FIELD_H, {})
 	var think_actor: String = think_battle.next_actor()
 	var think_result: Dictionary = think_battle.act(think_actor)
 	check("watch it think reports line", think_result.has("gambit_line"))
 	# Audit regressions: lying rules.
 	var audit = Battle.new()
 	audit.set_seed(3)
-	audit.setup(Creatures.demo_squad(3), 9, 12, {})
+	audit.setup(Creatures.demo_squad(3), Battle.FIELD_W, Battle.FIELD_H, {})
 	var rooted: Dictionary = audit.units[0]
 	audit.apply_status(rooted, "root", 1)
 	var root_pos: Vector2i = rooted["pos"]
@@ -710,8 +715,8 @@ func _init() -> void:
 	check("order buttons anchor to the bottom edge",
 		main_scene._head_button.anchor_top == 1.0
 		and main_scene._head_button.anchor_bottom == 1.0
-		and main_scene._head_button.offset_top == -240.0
-		and main_scene._pause_button.offset_top == -140.0)
+		and main_scene._head_button.offset_top == -88.0
+		and main_scene._pause_button.anchor_top == 0.0)
 	check("battle panels center on any frame",
 		main_scene._victory_panel.anchor_left == 0.5
 		and main_scene._retreat_panel.anchor_top == 0.5
