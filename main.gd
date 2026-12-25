@@ -83,7 +83,7 @@ var _body_states: Dictionary = {}
 var _capture_pending: Dictionary = {}
 var _pause_toolkit = PauseToolkit.new()
 var _pause_panel: Panel
-var _settings_panel: PanelContainer
+var _settings_panel
 var _haptics: Node
 var _hitstop: Node
 
