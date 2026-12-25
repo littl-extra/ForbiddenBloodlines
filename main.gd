@@ -1376,6 +1376,12 @@ func _refresh() -> void:
 		body.visible = not bool(u["captured"]) or _capture_pending.has(u["id"])
 		CreatureBody.apply_status_tells(body, u["statuses"],
 			int(u["stun_turns"]) > 0 or bool(u["ko"]))
+		var poison_stacks := 0
+		if u["statuses"].has("poison"):
+			poison_stacks = int(u["statuses"]["poison"]["stacks"])
+		CreatureBody.apply_state_tells(body,
+			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
+			poison_stacks)
 		var level := battle.level_at(u["pos"])
 		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:
@@ -1402,6 +1408,12 @@ func _refresh() -> void:
 				flags += " KO"
 			for status in u["statuses"].keys():
 				flags += " " + String(status).replace("_", " ").to_upper()
+				if String(status) == "poison" and poison_stacks > 1:
+					flags += " x%d" % poison_stacks
+			if int(u.get("shield", 0)) > 0:
+				flags += " SHIELD %d" % int(u["shield"])
+			if int(u.get("heat_stacks", 0)) > 0:
+				flags += " HEAT x%d" % int(u["heat_stacks"])
 			var poise_frac := clampf(float(u["poise"]) / maxf(float(u["poise_max"]), 1.0), 0.0, 1.0)
 			var filled := int(roundf(poise_frac * 5.0))
 			var bar := ""

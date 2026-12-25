@@ -33,6 +33,36 @@ static func apply_status_tells(root: Node3D, statuses: Dictionary,
 		stars.visible = stunned
 
 
+## Persistent state the nameplate alone used to carry, or
+## nobody carried: Heat Sink stacks, the Ironroot shield pool,
+## and poison stacks. Counts read as counts on the body: one
+## ember pip per heat stack, one bubble per poison stack, a
+## gold dome whose size tracks the shield pool. Clamped to
+## what the core can actually hold, so a tell never overclaims.
+static func shield_scale(shield: int) -> float:
+	return 0.82 + 0.33 * clampf(float(shield) / 20.0, 0.0, 1.0)
+
+
+static func apply_state_tells(root: Node3D, heat_stacks: int,
+		shield: int, poison_stacks: int) -> void:
+	var heat := root.get_node_or_null("HeatTell")
+	if heat != null:
+		var stacks := clampi(heat_stacks, 0, 3)
+		heat.visible = stacks > 0
+		for i in range(heat.get_child_count()):
+			heat.get_child(i).visible = i < stacks
+	var dome := root.get_node_or_null("ShieldTell")
+	if dome != null:
+		dome.visible = shield > 0
+		dome.set_meta("base_scale", shield_scale(shield))
+		dome.scale = Vector3.ONE * shield_scale(shield)
+	var poison := root.get_node_or_null("PoisonTell")
+	if poison != null:
+		var bubbles := clampi(poison_stacks, 0, 3)
+		for i in range(poison.get_child_count()):
+			poison.get_child(i).visible = i < bubbles
+
+
 const COLORS := {
 	"kiln": Color(0.85, 0.35, 0.15),
 	"briar": Color(0.30, 0.65, 0.30),
@@ -393,8 +423,38 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 		var star_angle := TAU * float(i) / 3.0
 		_cone(stun_tell, Vector3(0.34 * cos(star_angle), 0.0,
 			0.34 * sin(star_angle)), 0.09, 0.26, Color(1.0, 0.85, 0.25))
+	# Persistent state tells, hidden until apply_state_tells
+	# earns them. Heat stacks orbit as ember pips at shoulder
+	# height; the shield is a gold dome with a waist ring, a
+	# different shape and color from the grey smoke shell.
+	var heat_tell := Node3D.new()
+	heat_tell.name = "HeatTell"
+	root.add_child(heat_tell)
+	for i in range(3):
+		var pip_angle := TAU * float(i) / 3.0
+		var pip := Node3D.new()
+		pip.name = "Pip%d" % i
+		pip.position = Vector3(0.62 * cos(pip_angle), 0.95,
+			0.62 * sin(pip_angle))
+		heat_tell.add_child(pip)
+		_sphere(pip, Vector3.ZERO, 0.10, Color(1.0, 0.55, 0.12, 0.92))
+		_cone(pip, Vector3(0, 0.16, 0), 0.06, 0.20,
+			Color(1.0, 0.78, 0.25, 0.9))
+	var shield_tell := Node3D.new()
+	shield_tell.name = "ShieldTell"
+	root.add_child(shield_tell)
+	_sphere(shield_tell, Vector3(0, 0.72, 0), 0.74,
+		Color(1.0, 0.84, 0.35, 0.20), Vector3(1.0, 1.05, 1.0))
+	var shield_ring := MeshInstance3D.new()
+	var shield_torus := TorusMesh.new()
+	shield_torus.inner_radius = 0.68
+	shield_torus.outer_radius = 0.75
+	shield_ring.mesh = shield_torus
+	shield_ring.position = Vector3(0, 0.42, 0)
+	shield_ring.material_override = _mat(Color(1.0, 0.84, 0.35, 0.75))
+	shield_tell.add_child(shield_ring)
 	for tell in [burn_tell, poison_tell, bleed_tell, root_tell,
-			mark_tell, stun_tell]:
+			mark_tell, stun_tell, heat_tell, shield_tell]:
 		tell.visible = false
 
 	# Nameplate.

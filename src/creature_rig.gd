@@ -299,6 +299,18 @@ func _process(delta: float) -> void:
 	var poison := get_node_or_null("PoisonTell") as Node3D
 	if poison and poison.visible:
 		poison.position.y = 0.08 * sin(_time * 2.4 + _phase)
+	# Heat pips orbit the shoulders, faster as the stack grows
+	# hotter in feel; the shield dome breathes around the size
+	# apply_state_tells set from the real pool.
+	var heat := get_node_or_null("HeatTell") as Node3D
+	if heat and heat.visible:
+		heat.rotation.y = _time * 2.6 + _phase
+		heat.position.y = 0.05 * sin(_time * 6.0 + _phase)
+	var shield_dome := get_node_or_null("ShieldTell") as Node3D
+	if shield_dome and shield_dome.visible:
+		var base := float(shield_dome.get_meta("base_scale", 1.0))
+		shield_dome.scale = Vector3.ONE * base \
+			* (1.0 + 0.03 * sin(_time * 2.0 + _phase))
 	var pose := transition_pose(_from_state, state, _state_t)
 	if state == "ko":
 		# Down, not dead: the fall arc, then slow shallow

@@ -313,6 +313,18 @@ hashes reported. Still working at wake is the sign.
   or clamp, stations read as the name-to-record map they are.
   Suites 425 exact (empire 62), CI floor raised to match.
 
+- Persistent state tells (battle audit 3): Heat Sink stacks
+  and the Ironroot shield pool were invisible state; poison
+  stacks were a word with no count. One apply_state_tells
+  gate in creature_body owns them: ember pips orbit the
+  shoulders, one per heat stack; a gold dome with a waist
+  ring (not the grey smoke shell) sized by the shield pool
+  and breathing in the rig; poison bubbles count stacks.
+  Clamped to what the core can hold, hidden at zero.
+  Nameplate agrees: SHIELD n, HEAT xn, POISON xn. Suites
+  431 exact (battle 167), CI floor raised, index rebuilt
+  (65 files, 367 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

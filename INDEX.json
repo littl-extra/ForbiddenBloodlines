@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2934,
-   "bytes": 81433
+   "lines": 3059,
+   "bytes": 86700
   },
   {
    "path": "README.md",
@@ -399,8 +399,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1463,
-   "bytes": 55887,
+   "lines": 1475,
+   "bytes": 56382,
    "functions": [
     {
      "name": "_ready",
@@ -1592,28 +1592,34 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 420,
-   "bytes": 17085,
+   "lines": 480,
+   "bytes": 19521,
    "functions": [
     {
+     "name": "shield_scale",
+     "line": 42,
+     "args": "shield: int",
+     "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
+    },
+    {
      "name": "_pivot",
-     "line": 46,
+     "line": 76,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 53,
+     "line": 83,
      "args": "color: Color"
     },
     {
      "name": "build",
-     "line": 108,
+     "line": 138,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 417,
+     "line": 477,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1630,13 +1636,13 @@
     "res://src/creatures.gd"
    ],
    "extends": "RefCounted",
-   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Show exactly the tells the unit's real state earns."
+   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Show exactly the tells the unit's real state earns. Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core can actually hold, so a tell never overclaims."
   },
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 427,
-   "bytes": 15605,
+   "lines": 439,
+   "bytes": 16195,
    "functions": [
     {
      "name": "_ready",
@@ -2288,8 +2294,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 924,
-   "bytes": 43490,
+   "lines": 955,
+   "bytes": 44871,
    "functions": [
     {
      "name": "check",

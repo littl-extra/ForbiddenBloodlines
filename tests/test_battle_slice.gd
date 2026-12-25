@@ -859,6 +859,37 @@ func _init() -> void:
 	check("stun tell carries three orbiting stars",
 		tell_body.get_node("StunTell").get_child_count() == 3
 		and tell_body.get_node("MarkTell").get_child_count() == 3)
+	# Persistent state tells: heat stacks, shield pool and
+	# poison stacks read as counts on the body, clamped to
+	# what the core can hold, hidden at zero.
+	check("heat and shield tells start hidden",
+		not tell_body.get_node("HeatTell").visible
+		and not tell_body.get_node("ShieldTell").visible)
+	CreatureBody.apply_state_tells(tell_body, 2, 10, 3)
+	var heat_tell = tell_body.get_node("HeatTell")
+	check("heat pips count the real stacks",
+		heat_tell.visible
+		and heat_tell.get_child(0).visible
+		and heat_tell.get_child(1).visible
+		and not heat_tell.get_child(2).visible)
+	check("poison bubbles count the real stacks",
+		tell_body.get_node("PoisonTell").get_child(2).visible)
+	CreatureBody.apply_state_tells(tell_body, 9, 40, 1)
+	check("tells clamp to what the core can hold",
+		heat_tell.get_child(2).visible
+		and not tell_body.get_node("PoisonTell").get_child(1).visible
+		and is_equal_approx(CreatureBody.shield_scale(40),
+			CreatureBody.shield_scale(20)))
+	check("shield dome grows with the pool and hides at zero",
+		tell_body.get_node("ShieldTell").visible
+		and CreatureBody.shield_scale(20)
+			> CreatureBody.shield_scale(5)
+		and CreatureBody.shield_scale(5)
+			> CreatureBody.shield_scale(0))
+	CreatureBody.apply_state_tells(tell_body, 0, 0, 0)
+	check("spent state hides its tells again",
+		not heat_tell.visible
+		and not tell_body.get_node("ShieldTell").visible)
 	tell_body.free()
 
 	# Starter identity: every bloodline's starter is its first
