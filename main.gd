@@ -44,6 +44,10 @@ var _audio_pool: Array = []
 var _audio_next := 0
 var _selected_target := ""
 var _target_ring: MeshInstance3D
+var _actor_ring: MeshInstance3D
+var _actor_ring_mat: StandardMaterial3D
+var _actor_ring_id := ""
+var _ring_clock := 0.0
 var _press_pos := Vector2.ZERO
 var _press_drag := 0.0
 var _victory_panel: Panel
@@ -649,6 +653,17 @@ func _process(delta: float) -> void:
 		var body: Node3D = _bodies[id]
 		if _body_targets.has(id):
 			body.position = body.position.lerp(_body_targets[id], clampf(delta * 5.0, 0.0, 1.0))
+	# The actor ring rides its creature's glide and breathes;
+	# it hides the moment no one is acting.
+	if _actor_ring != null:
+		_ring_clock += delta
+		var actor_body: Node3D = _bodies.get(_actor_ring_id)
+		_actor_ring.visible = actor_body != null \
+			and actor_body.visible and battle.winner() == ""
+		if _actor_ring.visible:
+			_actor_ring.position = actor_body.position + Vector3(0, 0.09, 0)
+			var swell := actor_ring_pulse(_ring_clock)
+			_actor_ring.scale = Vector3(swell, 1.0, swell)
 	# Battle pulse: quiet, under the part sounds, and it stops
 	# the moment the fight is decided or paused. Tense (a squad
 	# member under half) adds the off-beat ping; see pulse_note.
@@ -921,6 +936,31 @@ static func burst_spec(event: String) -> Dictionary:
 		"net_failed":
 			return {"count": 10, "color": Color(0.75, 0.75, 0.8)}
 	return {}
+
+
+## Whose turn it is reads on the field, not only in the turn
+## strip: a breathing ring under the acting creature, blue
+## for yours (the move-range color), red for a wild. It sits
+## outside the gold target ring, so actor and target can
+## share a hex and both still read. Pure table, pinned;
+## an unknown team earns no ring.
+static func actor_ring_spec(team: String) -> Dictionary:
+	match team:
+		"player":
+			return {"color": Color(0.35, 0.75, 1.0),
+				"inner": 0.72, "outer": 0.84}
+		"wild":
+			return {"color": Color(1.0, 0.40, 0.30),
+				"inner": 0.72, "outer": 0.84}
+	return {}
+
+
+## The ring breathes, never lunges: a five percent swell on
+## a slow sine, bounded whatever clock it is fed.
+static func actor_ring_pulse(t: float) -> float:
+	if not is_finite(t):
+		return 1.0
+	return clampf(1.0 + 0.05 * sin(t * 4.0), 0.95, 1.05)
 
 
 ## One gate for a big beat at a body: buzz in the hand, burst
@@ -1810,6 +1850,33 @@ func _refresh() -> void:
 				_world.add_child(_target_ring)
 			_target_ring.visible = true
 			_target_ring.position = hex_to_world(sel["pos"], battle.level_at(sel["pos"])) + Vector3(0, 0.12, 0)
+	# Actor ring: the same next_actor the order buttons read,
+	# so the ring can never name a different turn than the
+	# orders do. Built once, recolored per team, hidden when
+	# the fight is decided.
+	_actor_ring_id = battle.next_actor()
+	var actor_spec := actor_ring_spec(
+		String(battle.unit(_actor_ring_id).get("team", ""))) \
+		if _actor_ring_id != "" else {}
+	if actor_spec.is_empty():
+		if _actor_ring:
+			_actor_ring.visible = false
+	else:
+		if _actor_ring == null:
+			_actor_ring = MeshInstance3D.new()
+			var actor_torus := TorusMesh.new()
+			actor_torus.inner_radius = float(actor_spec["inner"])
+			actor_torus.outer_radius = float(actor_spec["outer"])
+			_actor_ring.mesh = actor_torus
+			_actor_ring_mat = StandardMaterial3D.new()
+			_actor_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_actor_ring.material_override = _actor_ring_mat
+			_world.add_child(_actor_ring)
+		_actor_ring_mat.albedo_color = actor_spec["color"]
+		var actor_unit := battle.unit(_actor_ring_id)
+		_actor_ring.position = hex_to_world(actor_unit["pos"],
+			battle.level_at(actor_unit["pos"])) + Vector3(0, 0.09, 0)
+		_actor_ring.visible = true
 	_refresh_orders()
 	var winner := battle.winner()
 	if winner != "" and _victory_panel and not _victory_panel.visible:

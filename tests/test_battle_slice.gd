@@ -539,6 +539,31 @@ func _init() -> void:
 		and int(main_scene.burst_spec("netted")["count"]) > 0
 		and main_scene.burst_spec("head").is_empty()
 		and main_scene.burst_spec("").is_empty())
+	# Actor ring: blue for yours, red for a wild, outside the
+	# gold target ring (0.55 to 0.66) so both read on one hex;
+	# an unknown team earns no ring.
+	check("actor ring colors split by team",
+		main_scene.actor_ring_spec("player")["color"]
+			!= main_scene.actor_ring_spec("wild")["color"]
+		and main_scene.actor_ring_spec("player")["color"].b
+			> main_scene.actor_ring_spec("player")["color"].r
+		and main_scene.actor_ring_spec("wild")["color"].r
+			> main_scene.actor_ring_spec("wild")["color"].b)
+	check("actor ring sits outside the target ring",
+		float(main_scene.actor_ring_spec("player")["inner"]) > 0.66
+		and float(main_scene.actor_ring_spec("wild")["outer"])
+			> float(main_scene.actor_ring_spec("wild")["inner"]))
+	check("unknown team earns no actor ring",
+		main_scene.actor_ring_spec("").is_empty()
+		and main_scene.actor_ring_spec("spectator").is_empty())
+	# The breath is bounded whatever clock it is fed, and a
+	# junk clock holds still instead of snapping.
+	check("actor ring pulse breathes within bounds",
+		main_scene.actor_ring_pulse(0.0) == 1.0
+		and main_scene.actor_ring_pulse(PI / 8.0) > 1.04
+		and main_scene.actor_ring_pulse(-PI / 8.0) < 0.96
+		and main_scene.actor_ring_pulse(INF) == 1.0
+		and main_scene.actor_ring_pulse(NAN) == 1.0)
 	# The toolbox hitstop guards: freeze(0) cannot strand
 	# time_scale, a real freeze slows, leaving the tree restores.
 	var Hitstop = load("res://addons/fx/hitstop.gd")

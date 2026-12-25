@@ -533,6 +533,20 @@ hashes reported. Still working at wake is the sign.
   may mutter to itself, nobody there stays silent.
   Suites 563 exact (homestead 85), CI floor raised.
 
+- Actor ring (new-player readability): whose turn it is
+  read only in the turn strip and card. A breathing ring
+  now sits under the acting creature, blue for yours (the
+  move-range color), red for a wild, outside the gold
+  target ring so actor and target share a hex and both
+  read. It follows the same next_actor the order buttons
+  read, rides the body glide, and hides when the fight is
+  decided. Pure actor_ring_spec/pulse tables pinned.
+  Checked cc_visuals (addon audit 10) first: status tells
+  already read on the body in creature_body, so importing
+  it would duplicate; skipped with reason. Suites 567
+  exact (battle 261), CI floor raised, index rebuilt.
+  Phone verdict owed: ring size and pulse on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
