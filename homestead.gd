@@ -29,7 +29,7 @@ const WeatherAir = preload("res://src/weather_air.gd")
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
 var _camera: Camera3D
-var _cam_zoom := 0.9 * preload("res://src/settings_live.gd").camera_factor()
+var _cam_zoom := 0.75 * preload("res://src/settings_live.gd").camera_factor()
 var _cam_target := Vector3(-0.5, 0, -0.5)
 var _dragging := false
 var _drag_dist := 0.0
@@ -223,9 +223,7 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
-		_camera.position = _camera.position.lerp(cam_goal,
-			clampf(delta * 6.0, 0.0, 1.0))
+		_camera.position = _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
 		_camera.look_at(_cam_target, Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
@@ -411,7 +409,7 @@ func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
 
 func _build_avatar() -> void:
 	_avatar = Node3D.new()
-	_avatar.scale = Vector3.ONE * 2.0
+	_avatar.scale = Vector3.ONE * 3.0
 	_avatar.position = _avatar_target
 	add_child(_avatar)
 	_box(_avatar, Vector3(0, 0.78, 0), Vector3(0.42, 0.62, 0.30),
@@ -450,7 +448,7 @@ func _build_stage() -> void:
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
-	_world.scale = Vector3.ONE * 2.0
+	_world.scale = Vector3.ONE * 3.0
 	add_child(_world)
 	# Phase air over pond, fields, and stations. Nothing
 	# sits on a plot; air drifts above the yard only.
@@ -462,7 +460,7 @@ func _build_stage() -> void:
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(160, 160)
+	ground_mesh.size = Vector2(90, 80)
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.54, 0)
 	var ground_mat := StandardMaterial3D.new()
@@ -818,15 +816,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var local := hit / 2.0
+	var local := hit / 3.0
 	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 2.0
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 3.0
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
-			clampf(hit.x, -19.0, 19.0), 0, clampf(hit.z, -17.0, 17.0))
+			clampf(hit.x, -28.0, 28.0), 0, clampf(hit.z, -25.0, 25.0))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
