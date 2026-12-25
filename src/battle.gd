@@ -130,6 +130,12 @@ const GAMBIT_CONDITIONS := [
 	{"id": "self_under_half", "label": "Self: HP under half", "tier": 3},
 	{"id": "foe_adjacent", "label": "Foe: adjacent", "tier": 3},
 	{"id": "high_ground_in_reach", "label": "High ground in reach", "tier": 4},
+	{"id": "foe_marked", "label": "Foe: marked", "tier": 2},
+	{"id": "foe_bleeding", "label": "Foe: bleeding", "tier": 2},
+	{"id": "foe_strong_vs_me", "label": "Foe: strong vs me", "tier": 3},
+	{"id": "self_poised", "label": "Self: poise over 70%", "tier": 3},
+	{"id": "ally_stunned", "label": "Ally: stunned", "tier": 3},
+	{"id": "foe_on_high_ground", "label": "Foe: on high ground", "tier": 4},
 ]
 const GAMBIT_ACTIONS := [
 	{"id": "head", "label": "Head attack", "tier": 0},
@@ -137,6 +143,9 @@ const GAMBIT_ACTIONS := [
 	{"id": "net", "label": "Throw Net", "tier": 1},
 	{"id": "take_ground", "label": "Take high ground, then Head", "tier": 4},
 	{"id": "wait", "label": "Wait", "tier": 0},
+	{"id": "retreat", "label": "Retreat from target", "tier": 2},
+	{"id": "advance", "label": "Advance on target", "tier": 1},
+	{"id": "hold", "label": "Hold ground", "tier": 1},
 ]
 
 ## Tier + 1 gambit lines, read top down. Fusion makes smarter
@@ -1002,6 +1011,29 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 					return foe
 		"high_ground_in_reach":
 			return _preferred_foe(u, foes)
+		"foe_marked":
+			for foe in foes:
+				if foe["statuses"].has("mark"):
+					return foe
+		"foe_bleeding":
+			for foe in foes:
+				if foe["statuses"].has("bleed"):
+					return foe
+		"foe_strong_vs_me":
+			for foe in foes:
+				if Bloodlines.matchup(String(foe["dominant"]), String(u["dominant"])) == 1:
+					return foe
+		"self_poised":
+			if float(u["poise"]) > 0.7 * float(u["poise_max"]):
+				return u
+		"ally_stunned":
+			for ally in allies_of(u):
+				if int(ally["stun_turns"]) > 0:
+					return ally
+		"foe_on_high_ground":
+			for foe in foes:
+				if level_at(foe["pos"]) > level_at(u["pos"]):
+					return foe
 	return {}
 
 
@@ -1113,6 +1145,29 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 				_log("%s advances on %s." % [u["name"], target["name"]])
 				result = {"ok": true, "kind": "advance", "target": target["id"]}
 				cost = COST_QUICK
+		"retreat":
+			var reach_map := reachable(u)
+			var best: Vector2i = u["pos"]
+			var best_d := dist(u["pos"], target["pos"])
+			for pos in reach_map:
+				var d := dist(pos, target["pos"])
+				if d > best_d:
+					best_d = d
+					best = pos
+			if best != u["pos"]:
+				move_unit(actor_id, best)
+			_log("%s retreats." % u["name"])
+			cost = COST_QUICK
+			result = {"ok": true, "kind": "retreat", "target": target["id"]}
+		"advance":
+			_move_toward(u, target["pos"], 1)
+			_log("%s advances." % u["name"])
+			cost = COST_QUICK
+			result = {"ok": true, "kind": "advance", "target": target["id"]}
+		"hold":
+			_log("%s holds ground." % u["name"])
+			cost = COST_QUICK
+			result = {"ok": true, "kind": "hold"}
 		_:
 			_log("%s waits." % u["name"])
 			cost = COST_QUICK
