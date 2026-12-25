@@ -14,6 +14,9 @@ var _status: Label
 var _parents: Array = []
 var _result: Dictionary = {}
 var _roster_label: Label
+var _fuse_armed := false
+var _parent_a_btn: Button
+var _parent_b_btn: Button
 
 
 func _ready() -> void:
@@ -83,6 +86,10 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0))
+	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1))
+	_parent_a_btn.size = Vector2(320, 72)
+	_parent_b_btn.size = Vector2(320, 72)
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
@@ -105,12 +112,30 @@ func _favorite_meals() -> Array:
 	]
 
 
+func _cycle_parent(slot: int) -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition == null or gs.roster().size() < 2:
+		return
+	var roster: Array = gs.roster()
+	var idx := roster.find(_parents[slot])
+	for step in range(1, roster.size() + 1):
+		var candidate: Dictionary = roster[(idx + step) % roster.size()]
+		if candidate["id"] != _parents[1 - slot]["id"]:
+			_parents[slot] = candidate
+			break
+	_fuse_armed = false
+	_meal = _favorite_meals()[1]
+	_rebuild()
+
+
 func _feed() -> void:
 	# Daily favorite gift: bond toward the full-bond fusion gate.
 	var gs = get_node_or_null("/root/GameState")
 	var fed := 0
 	for parent in _parents:
 		var favorite := String(Bloodlines.FAVORITE_MEAL.get(parent.get("dominant", ""), ""))
+		if int(parent.get("bond", 0)) >= 3:
+			continue
 		if gs != null and gs.expedition != null and int(gs.inventory.get(favorite, 0)) > 0:
 			gs.inventory[favorite] = int(gs.inventory[favorite]) - 1
 			parent["bond"] = int(parent.get("bond", 0)) + 1
@@ -155,6 +180,11 @@ func _preview() -> Dictionary:
 
 
 func _fuse() -> void:
+	if bool(_result.get("ok", false)) and not _fuse_armed:
+		_fuse_armed = true
+		_status.text = "Fuse %s and %s forever? Parents leave the roster, child joins. Tap Fuse again to confirm." % [_parents[0]["name"], _parents[1]["name"]]
+		return
+	_fuse_armed = false
 	if not bool(_result.get("ok", false)):
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
 		return
@@ -201,6 +231,10 @@ func _rebuild() -> void:
 	ring.material_override = ring_mat
 	_world.add_child(ring)
 	_result = _preview()
+	if _parent_a_btn:
+		_parent_a_btn.text = "A: " + String(_parents[0]["name"])
+	if _parent_b_btn:
+		_parent_b_btn.text = "B: " + String(_parents[1]["name"])
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition != null:
 		var lines: Array = ["Stored"]

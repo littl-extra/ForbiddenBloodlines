@@ -15,6 +15,8 @@ var _camera: Camera3D
 var _world: Node3D
 var _title: Label
 var _status: Label
+var _sow_crop := "wheat"
+var _sow_button: Button
 
 
 func _ready() -> void:
@@ -69,6 +71,21 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
+	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
+		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
+		_sow_button.text = "Sow: " + _sow_crop.replace("_", " "))
+	_button(layer, "Stew", Vector2(30, 890), func() -> void:
+		_message = "Cooking stew." if farm.queue_recipe("turnip_stew") else "Stew needs 2 turnips."
+		_refresh())
+	_button(layer, "Roast", Vector2(200, 890), func() -> void:
+		_message = "Roasting." if farm.queue_recipe("roast_meat") else "Roast needs raw meat."
+		_refresh())
+	_button(layer, "Skewer", Vector2(370, 890), func() -> void:
+		_message = "Skewering." if farm.queue_recipe("ember_pepper_skewer") else "Skewer needs pepper and meat."
+		_refresh())
+	_button(layer, "Elixir", Vector2(540, 890), func() -> void:
+		_message = "Brewing elixir." if farm.queue_recipe("elixir") else "Elixir needs turnip and egg."
+		_refresh())
 	_button(layer, "Mill", Vector2(30, 980), func() -> void:
 		_message = "Milling." if farm.queue_recipe("flour") else "No wheat to mill."
 		_refresh())
@@ -190,7 +207,7 @@ func _input(event: InputEvent) -> void:
 	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		var index := cell.y * 4 + cell.x
-		var did: String = farm.tend(index)
+		var did: String = farm.tend(index, _sow_crop)
 		_message = "Plot %d: %s." % [index + 1, did] if did != "" else "Plot %d needs time or seed." % (index + 1)
 		_rebuild_world()
 

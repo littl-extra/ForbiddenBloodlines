@@ -37,6 +37,7 @@ const RECIPES := {
 	"roast_meat": {"station": "oven", "inputs": {"raw_meat": 1}, "seconds": BAKE_SECONDS},
 	"turnip_stew": {"station": "oven", "inputs": {"turnip": 2}, "seconds": BAKE_SECONDS},
 	"ember_pepper_skewer": {"station": "oven", "inputs": {"ember_pepper": 1, "raw_meat": 1}, "seconds": BAKE_SECONDS},
+	"elixir": {"station": "oven", "inputs": {"turnip": 1, "egg": 1}, "seconds": BAKE_SECONDS},
 }
 
 var clock = Clock.new()
@@ -55,7 +56,7 @@ var _rng := RandomNumberGenerator.new()
 func _init(seed_value: int = 20261224) -> void:
 	_rng.seed = seed_value
 	inventory = {
-		"wheat_seed": 8, "turnip_seed": 4, "ember_pepper_seed": 0,
+		"wheat_seed": 8, "turnip_seed": 4, "ember_pepper_seed": 2,
 		"wheat": 0, "flour": 0, "bread": 0, "egg": 0,
 		"turnip": 0, "ember_pepper": 0, "raw_meat": 0,
 		"omelet": 0, "roast_meat": 0, "turnip_stew": 0,
