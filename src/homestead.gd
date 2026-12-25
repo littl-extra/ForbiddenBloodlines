@@ -326,6 +326,13 @@ func job_rank(creature: Dictionary, job: String) -> int:
 
 
 func assign_worker(creature: Dictionary, job: String = "") -> bool:
+	# Knocked out for a day means down, not reassigned: a fresh
+	# post waits for waking. A creature already holding a post
+	# keeps it through the KO (save restore rejoins it here);
+	# _step_workers pauses its work until it wakes.
+	if int(creature.get("ko_days", 0)) > 0 \
+			and String(creature.get("assignment", "squad")) != "working":
+		return false
 	var chosen := job if job != "" else String(Bloodlines.JOBS.get(creature.get("dominant", ""), ""))
 	if chosen == "" or job_rank(creature, chosen) <= 0:
 		return false
@@ -360,6 +367,8 @@ func _plot_coverage(creature: Dictionary, rank: int) -> int:
 
 func _step_workers(step: float) -> void:
 	for worker in workers:
+		if int(worker.get("ko_days", 0)) > 0:
+			continue # down for the day: post kept, no work done
 		if bool(worker.get("hungry", false)):
 			worker["work_toggle"] = not bool(worker.get("work_toggle", false))
 			if bool(worker["work_toggle"]):

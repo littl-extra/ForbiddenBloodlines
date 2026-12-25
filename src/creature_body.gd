@@ -746,6 +746,14 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	label.outline_size = 12
 	label.visible = not hide_plate
 	root.add_child(label)
+	# Knocked out is a state, not a scene's opinion: a creature
+	# down for the day builds already settled on the ground,
+	# eyes shut, stars orbiting, wherever it is shown (card,
+	# farm post, lab ring). Battle still drives its own fall
+	# arc through set_state, because battle units build awake.
+	if int(creature.get("ko_days", 0)) > 0:
+		root.set("state", "ko")
+		stun_tell.visible = true
 	return root
 
 

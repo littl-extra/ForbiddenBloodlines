@@ -729,6 +729,22 @@ hashes reported. Still working at wake is the sign.
   raised, index rebuilt. Phone verdict owed: blink rate at
   battle zoom.
 
+- KO truth everywhere (audit 2, lying rules): knocked out
+  only excluded a creature from marching and fighting. It
+  could take a fresh work post and produce, fuse as a
+  parent, and its card portrait stood idle spinning while
+  the words said wakes tomorrow. Now one rule: assign_worker
+  refuses a fresh post while down (a held post is kept
+  through save restore, _step_workers pauses its work),
+  fusion preview refuses a down parent by name, and
+  CreatureBody.build settles a down creature on the ground
+  with eyes shut and stars in every scene. Roster portrait
+  rests instead of turning, toggle reads Knocked out and
+  disables; farm KO worker does no chore motion and never
+  mutters. Suites 656 exact (battle 276, homestead 104,
+  fusion 61), CI floors raised, index rebuilt. Phone
+  verdict owed: KO portrait rest on the card.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

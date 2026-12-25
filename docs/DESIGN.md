@@ -123,6 +123,12 @@ Status damage ignores matchups and stops at 1 HP on wild creatures. Ooze halves 
 3. Throw a Net (a quick turn, range 3) for a sure capture, or keep hitting for meat and loot.
 
 Nets are crafted from what your nodes produce, and `data/weapons/net.tres` is a starting point. Warlords’ creatures can’t be netted. Your own creatures are knocked out for a day, never lost.
+Knocked out means down everywhere, not only out of the fight:
+no marching, no fresh work post, no fusion parent, and a
+worker who holds a post does no work until it wakes. The
+post itself is kept, so waking resumes the day it left. Its
+body lies settled with eyes shut and stars wherever it is
+shown, card, farm, or lab.
 
 ## Auto-Battle
 

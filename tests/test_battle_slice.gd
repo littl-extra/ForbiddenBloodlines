@@ -1676,6 +1676,25 @@ func _init() -> void:
 		and eye_l.get_child_count() == 4
 		and eye_r.get_child_count() == 4)
 	eyed.free()
+	# A body built for a knocked out creature is already down:
+	# settled KO state and stars, wherever it is shown. An
+	# awake body builds idle with stars hidden.
+	var downed := CreatureBody.build({"id": "downed", "name": "Downed",
+		"dominant": "kiln", "second": "", "tier": 1, "ko_days": 1,
+		"parts": {"head": "ember_lob", "limbs": "blast_hop",
+			"hide": "char_skin", "tail": "smoke_veil"}})
+	check("knocked out body builds down with stars",
+		String(downed.get("state")) == "ko"
+		and downed.get_node("StunTell").visible)
+	downed.free()
+	var awake_body := CreatureBody.build({"id": "awake", "name": "Awake",
+		"dominant": "kiln", "second": "", "tier": 1, "ko_days": 0,
+		"parts": {"head": "ember_lob", "limbs": "blast_hop",
+			"hide": "char_skin", "tail": "smoke_veil"}})
+	check("awake body builds idle, stars hidden",
+		String(awake_body.get("state")) == "idle"
+		and not awake_body.get_node("StunTell").visible)
+	awake_body.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

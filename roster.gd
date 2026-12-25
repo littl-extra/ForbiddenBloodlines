@@ -13,6 +13,8 @@ var _index := 0
 var _portrait_root: Node3D
 var _card: Panel
 var _labels: Array = []
+var _toggle: Button
+var _portrait_ko := false
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -43,7 +45,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _portrait_root:
+	# A knocked out portrait rests; it does not turn on its
+	# plinth like a trophy while the card says wakes tomorrow.
+	if _portrait_root and not _portrait_ko:
 		_portrait_root.rotation.y += delta * 0.55
 
 
@@ -167,11 +171,11 @@ func _build_ui() -> void:
 		else:
 			get_tree().change_scene_to_file("res://title.tscn"))
 	layer.add_child(title_btn)
-	var toggle := kit.button("Squad / Work", {"variant": "primary"})
-	place(toggle, 0.5, 1.0, 0.5, 1.0, -170, -70, 170, -6)
-	toggle.add_theme_font_size_override("font_size", 30)
-	toggle.pressed.connect(_toggle_assignment)
-	layer.add_child(toggle)
+	_toggle = kit.button("Squad / Work", {"variant": "primary"})
+	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -70, 170, -6)
+	_toggle.add_theme_font_size_override("font_size", 30)
+	_toggle.pressed.connect(_toggle_assignment)
+	layer.add_child(_toggle)
 
 
 func _toggle_assignment() -> void:
@@ -197,10 +201,18 @@ func _refresh() -> void:
 	var roster := _roster()
 	var layer := get_child(get_child_count() - 1)
 	if roster.is_empty():
+		_portrait_ko = false
+		if _toggle != null:
+			_toggle.disabled = true
+			_toggle.text = "Squad / Work"
 		_label(_card, "No creatures yet. Capture one.", Vector2(24, 60), 34, Color.WHITE)
 		return
 	_index = wrapi(_index, 0, roster.size())
 	var c: Dictionary = roster[_index]
+	_portrait_ko = int(c.get("ko_days", 0)) > 0
+	if _toggle != null:
+		_toggle.disabled = _portrait_ko
+		_toggle.text = "Knocked out" if _portrait_ko else "Squad / Work"
 	var body := CreatureBody.build(c, true)
 	body.scale = Vector3.ONE * 1.35
 	body.rotation.y = -0.6

@@ -363,8 +363,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 669,
-   "bytes": 25386,
+   "lines": 679,
+   "bytes": 25825,
    "functions": [
     {
      "name": "_ready",
@@ -385,85 +385,85 @@
     },
     {
      "name": "_build_stage",
-     "line": 184,
+     "line": 193,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 206,
+     "line": 215,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 328,
+     "line": 337,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 337,
+     "line": 346,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 342,
+     "line": 351,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 350,
+     "line": 359,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 364,
+     "line": 373,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 372,
+     "line": 381,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 384,
+     "line": 393,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 396,
+     "line": 405,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 442,
+     "line": 451,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 448,
+     "line": 457,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 476,
+     "line": 485,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 505,
+     "line": 514,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 619,
+     "line": 629,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 649,
+     "line": 659,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -849,47 +849,47 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 271,
-   "bytes": 10054,
+   "lines": 283,
+   "bytes": 10510,
    "functions": [
     {
      "name": "_ready",
-     "line": 39,
+     "line": 41,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 45,
+     "line": 47,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 50,
+     "line": 54,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 57,
+     "line": 61,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 112,
+     "line": 116,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_build_ui",
-     "line": 127,
+     "line": 131,
      "args": ""
     },
     {
      "name": "_toggle_assignment",
-     "line": 177,
+     "line": 181,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 191,
+     "line": 195,
      "args": ""
     }
    ],
@@ -1101,8 +1101,8 @@
   {
    "path": "docs/DESIGN.md",
    "kind": "md",
-   "lines": 325,
-   "bytes": 19607,
+   "lines": 331,
+   "bytes": 19928,
    "headings": [
     "Creature Empire: Bloodline & Fusion Schema",
     "The loop",
@@ -1245,8 +1245,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 741,
-   "bytes": 38693,
+   "lines": 770,
+   "bytes": 40198,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1934,8 +1934,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 755,
-   "bytes": 30052,
+   "lines": 763,
+   "bytes": 30441,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -1973,7 +1973,7 @@
     },
     {
      "name": "_legs",
-     "line": 752,
+     "line": 760,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -2310,8 +2310,8 @@
   {
    "path": "src/fusion.gd",
    "kind": "gd",
-   "lines": 295,
-   "bytes": 11759,
+   "lines": 297,
+   "bytes": 11900,
    "functions": [
     {
      "name": "_stats_of",
@@ -2331,7 +2331,7 @@
     },
     {
      "name": "confirm",
-     "line": 275,
+     "line": 277,
      "args": "roster: Array, inventory: Dictionary, result: Dictionary",
      "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
     }
@@ -2486,8 +2486,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 478,
-   "bytes": 15929,
+   "lines": 487,
+   "bytes": 16376,
    "functions": [
     {
      "name": "_init",
@@ -2601,27 +2601,27 @@
     },
     {
      "name": "unassign_worker",
-     "line": 345,
+     "line": 352,
      "args": "creature_id: String"
     },
     {
      "name": "_plot_coverage",
-     "line": 354,
+     "line": 361,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 361,
+     "line": 368,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 425,
+     "line": 434,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 442,
+     "line": 451,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -2920,8 +2920,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1681,
-   "bytes": 79564,
+   "lines": 1700,
+   "bytes": 80500,
    "functions": [
     {
      "name": "check",
@@ -3048,8 +3048,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 298,
-   "bytes": 13675,
+   "lines": 307,
+   "bytes": 14127,
    "functions": [
     {
      "name": "check",
@@ -3088,8 +3088,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 484,
-   "bytes": 20779,
+   "lines": 508,
+   "bytes": 21748,
    "functions": [
     {
      "name": "check",

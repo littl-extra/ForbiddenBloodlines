@@ -480,5 +480,29 @@ func _init() -> void:
 			amb_quiet = false
 	check("farm ambience sits under play", amb_quiet)
 
+	# Knocked out for a day: no fresh post, no work from a kept
+	# post, work resumes on waking. Assignment is the post, KO
+	# is the state; neither may impersonate the other.
+	var ko_farm = Homestead.new(42)
+	ko_farm.inventory["wheat"] = 10
+	var ko_gale := {"id": "ko_gale", "name": "Squall Jay",
+		"dominant": "gale", "second": "", "tier": 1, "ko_days": 1}
+	check("knocked out creature takes no fresh post",
+		not ko_farm.assign_worker(ko_gale)
+		and ko_farm.workers.is_empty()
+		and String(ko_gale.get("assignment", "squad")) == "squad")
+	ko_gale["assignment"] = "working"
+	ko_gale["assigned_job"] = "mill"
+	check("knocked out post-holder rejoins its post on restore",
+		ko_farm.assign_worker(ko_gale, "mill")
+		and ko_farm.workers.size() == 1)
+	ko_farm.advance(120.0)
+	check("knocked out worker does no work",
+		ko_farm.station_queue("mill") == 0)
+	ko_gale["ko_days"] = 0
+	ko_farm.advance(60.0)
+	check("woken worker works again",
+		ko_farm.station_queue("mill") > 0)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

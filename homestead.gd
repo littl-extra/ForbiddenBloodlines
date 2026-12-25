@@ -126,6 +126,8 @@ func _process(delta: float) -> void:
 		var body: Node3D = entry["body"]
 		if not is_instance_valid(body):
 			continue
+		if bool(entry.get("ko", false)):
+			continue # down at its post: no chore motion
 		var pose := CreatureRig.chore_pose(
 			String(entry["job"]), _life_t,
 			float(entry["phase"]))
@@ -138,8 +140,15 @@ func _process(delta: float) -> void:
 		if is_instance_valid(entry["bubble"]):
 			TalkBubble.tick(entry["bubble"], _life_t)
 	if _life_t >= _next_chatter:
-		var who := Chatter.pick(_worker_bodies.size(),
-			_last_speaker, _chat_rng)
+		# Only awake workers mutter. Pick among the awake, then
+		# map back, so a KO worker never talks in its sleep.
+		var awake: Array = []
+		for wi in range(_worker_bodies.size()):
+			if not bool(_worker_bodies[wi].get("ko", false)):
+				awake.append(wi)
+		var pick := Chatter.pick(awake.size(),
+			awake.find(_last_speaker), _chat_rng)
+		var who: int = int(awake[pick]) if pick >= 0 else -1
 		if who >= 0 and is_instance_valid(
 				_worker_bodies[who]["bubble"]):
 			_last_speaker = who
@@ -611,6 +620,7 @@ func _rebuild_world() -> void:
 		_worker_bodies.append({"body": body, "home": home,
 			"bubble": TalkBubble.build(body, 2.35),
 			"job": String(worker.get("assigned_job", "")),
+			"ko": int(worker.get("ko_days", 0)) > 0,
 			"phase": float(worker_i) * 2.3})
 		worker_i += 1
 	_refresh()

@@ -84,6 +84,8 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 	if String(a.get("id", "")) == String(b.get("id", "")):
 		errors.append("a creature cannot fuse with itself")
 	for parent in [a, b]:
+		if int(parent.get("ko_days", 0)) > 0:
+			errors.append("%s is knocked out and wakes tomorrow" % parent.get("name", parent.get("id", "?")))
 		if int(parent.get("bond", 0)) < FULL_BOND:
 			errors.append("%s needs full bond (%d)" % [parent.get("name", parent.get("id", "?")), FULL_BOND])
 	var tier_a := int(a.get("tier", 1))

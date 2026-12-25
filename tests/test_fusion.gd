@@ -292,6 +292,15 @@ func _init() -> void:
 	check("tier 3 pair cost line shows the missing catalyst",
 		Fusion.cost_line(tier3_cost["costs"], {"bread": 1})
 			.contains("Pristine Catalyst 0/1 missing"))
+	# A knocked out parent cannot fuse until it wakes, and the
+	# refusal names the reason in words the lab can show.
+	var ko_parent = bonded("kiln", "ko1")
+	ko_parent["ko_days"] = 1
+	var ko_preview := Fusion.preview(ko_parent, bonded("shell", "ko2"), {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 1}})
+	check("knocked out parent cannot fuse",
+		not bool(ko_preview["ok"])
+		and ", ".join(ko_preview["errors"]).contains("wakes tomorrow"))
 	await process_frame
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
