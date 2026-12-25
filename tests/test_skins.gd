@@ -10,6 +10,7 @@ const Body = preload("res://src/creature_body.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const SkinData = preload("res://src/skin_data.gd")
+const Rig = preload("res://src/creature_rig.gd")
 
 var fails := 0
 var passes := 0
@@ -393,6 +394,96 @@ func _init() -> void:
 	check("portrait quality builds with body clearcoat",
 		mesh_mat(portrait, "TorsoMesh").clearcoat_enabled)
 	portrait.free()
+
+	# Head silhouettes: six shapes, skull and weapon in the
+	# head part own bloodline on a foreign Shell body, eyes
+	# seated per skull, pupil shape per head, budget held.
+	var head_ids := ["ember_lob", "vine_lash", "ram", "rend",
+		"arc_beak", "bile_spit"]
+	for head_id in head_ids:
+		var parts: Dictionary = \
+			Bloodlines.OWN_PARTS["shell"].duplicate()
+		parts["head"] = head_id
+		var headed := Body.build(creature("h_" + head_id,
+			"shell", "", "Pebble Goat", parts), true)
+		root.add_child(headed)
+		var skull_mat := mesh_mat(headed, "HeadMesh")
+		var weapon_mat := mesh_mat(headed, "HeadPartMesh")
+		var own := Body.part_bloodline(head_id, "shell")
+		check(head_id + " skull wears own bloodline",
+			skull_mat != null and String(skull_mat.get_meta(
+				"skin_bloodline", "")) == own)
+		check(head_id + " weapon shape builds own bloodline",
+			weapon_mat != null and String(weapon_mat.get_meta(
+				"skin_bloodline", "")) == own)
+		var eye_l := find_named(headed, "EyeL") as Node3D
+		var eye_r := find_named(headed, "EyeR") as Node3D
+		var skull := find_named(headed, "HeadMesh") as Node3D
+		var seat := Body.head_eye_offset(head_id)
+		check(head_id + " eyes seated on skull",
+			eye_l != null and eye_r != null
+			and absf(eye_l.position.x
+				- skull.position.x - seat.x) < 0.05
+			and absf(absf(eye_l.position.z
+				- skull.position.z) - seat.z) < 0.05)
+		var head_pupil := find_named(headed, "Pupil") \
+			as MeshInstance3D
+		check(head_id + " pupil shape kept",
+			head_pupil != null and head_pupil.scale
+			.is_equal_approx(Body.pupil_scale(head_id)))
+		check(head_id + " chimera meshes sane",
+			visible_meshes(headed) <= 46)
+		root.remove_child(headed)
+		headed.free()
+
+	# Forbidden crown sits on every head shape as one
+	# MultiMesh draw, seat height from the head table.
+	var crown_pairs := [["fang", "kiln"], ["gale", "briar"],
+		["mire", "shell"], ["kiln", "fang"], ["briar", "gale"],
+		["shell", "mire"]]
+	var crown_species := ["Dusk Cat", "Squall Jay", "Bog Toad",
+		"Ember Pup", "Thorn Hare", "Pebble Goat"]
+	for i in range(head_ids.size()):
+		var dominant: String = crown_pairs[i][0]
+		var parts: Dictionary = \
+			Bloodlines.OWN_PARTS[dominant].duplicate()
+		parts["head"] = head_ids[i]
+		var crowned := Body.build(creature("cr_" + head_ids[i],
+			dominant, crown_pairs[i][1], crown_species[i],
+			parts), true)
+		root.add_child(crowned)
+		var spikes := find_named(crowned, "CrownSpikes") \
+			as MultiMeshInstance3D
+		check(head_ids[i] + " crown is one five-spike draw",
+			spikes != null and spikes.multimesh != null
+			and spikes.multimesh.instance_count == 5)
+		var skull := find_named(crowned, "HeadMesh") as Node3D
+		var crown_node := find_named(crowned, "ForbiddenCrown") \
+			as Node3D
+		check(head_ids[i] + " crown seated on skull",
+			spikes != null and crown_node != null
+			and absf(crown_node.position.y - skull.position.y
+				- Body.head_crown_lift(head_ids[i])) < 0.05
+			and absf(crown_node.position.x
+				- skull.position.x) < 0.05
+			and visible_meshes(crowned) <= 46)
+		root.remove_child(crowned)
+		crowned.free()
+
+	# Eye states survive the new skulls: blink cycle, KO
+	# shut, stun flutter, capture stare, victory squint.
+	check("eye blink opens and shuts",
+		Rig.eye_open(0.0, 0.0, "idle") == 1.0
+		and Rig.eye_open(2.68, 0.0, "idle") < 0.3)
+	check("eye ko shut", Rig.eye_open(1.0, 0.0, "ko") == 0.08)
+	check("eye stun flutters half-lidded",
+		Rig.eye_open(0.0, 0.0, "stun") > 0.3
+		and Rig.eye_open(0.0, 0.0, "stun") < 0.7)
+	check("eye capture stares wide",
+		Rig.eye_open(0.0, 0.0, "capture") == 1.0)
+	check("eye victory squints",
+		Rig.eye_open(0.0, 0.0, "victory") > 0.4
+		and Rig.eye_open(0.0, 0.0, "victory") < 0.7)
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

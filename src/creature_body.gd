@@ -523,6 +523,201 @@ static func pupil_scale(head_part: String) -> Vector3:
 	return Vector3.ONE # ember_lob and default: round
 
 
+## Eye seat per head part, relative to head_pos. Each skull
+## shape carries its eyes on its own face plane so a foreign
+## head never buries or floats its eyes.
+static func head_eye_offset(head_part: String) -> Vector3:
+	match head_part:
+		"ember_lob":
+			return Vector3(0.22, 0.10, 0.17)
+		"vine_lash":
+			return Vector3(0.18, 0.12, 0.14)
+		"ram":
+			return Vector3(0.26, 0.0, 0.20)
+		"rend":
+			return Vector3(0.16, 0.10, 0.15)
+		"arc_beak":
+			return Vector3(0.18, 0.10, 0.17)
+		"bile_spit":
+			return Vector3(0.20, 0.15, 0.19)
+	return Vector3(0.20, 0.08, 0.16)
+
+
+## Crown seat height above head_pos per head part, so the
+## forbidden crown sits on every skull shape, slither low
+## heads included, never floating at a fixed world height.
+static func head_crown_lift(head_part: String) -> float:
+	match head_part:
+		"ember_lob":
+			return 0.40
+		"vine_lash":
+			return 0.40
+		"ram":
+			return 0.36
+		"rend":
+			return 0.38
+		"arc_beak":
+			return 0.42
+		"bile_spit":
+			return 0.30
+	return 0.37
+
+
+static func _torus_mat(parent: Node3D, pos: Vector3,
+		inner: float, outer: float, mat: Material,
+		rotation_v: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner
+	mesh.outer_radius = outer
+	return _mesh_mat(parent, mesh, pos, mat, Vector3.ONE, rotation_v)
+
+
+## Six head silhouettes per docs/ART.md, one per head part,
+## skull and weapon shape in the head part own bloodline
+## material so a chimera head reads on a foreign body.
+## Facing is +X. Mesh budget: five to seven per head,
+## named HeadMesh (skull) and HeadPartMesh (weapon shape).
+static func _build_head(socket: Node3D, head_id: String,
+		head_pos: Vector3, dominant: String,
+		rim_color: Color) -> void:
+	var bloodline := part_bloodline(head_id, dominant)
+	var skull_mat := _part_mat(head_id, dominant, rim_color)
+	var dark_mat := _skin_mat("part", bloodline,
+		COLORS.get(bloodline, Color.WHITE).darkened(0.25),
+		{"rim_color": rim_color})
+	var lit_mat := _skin_mat("part", bloodline,
+		LIT.get(bloodline, Color.WHITE), {"rim_color": rim_color})
+	var bone_mat := _skin_mat("bone", bloodline, BONE,
+		{"rim_color": rim_color})
+	match head_id:
+		"ember_lob":
+			# Furnace throat: wide skull, dropped jaw, glowing
+			# coal in the open mouth, ember crest swept back.
+			var skull := _sphere_mat(socket, head_pos, 0.28,
+				skull_mat, Vector3(1.05, 0.9, 1.0))
+			skull.name = "HeadMesh"
+			var jaw := _box_mat(socket,
+				head_pos + Vector3(0.28, -0.26, 0),
+				Vector3(0.46, 0.10, 0.38), dark_mat,
+				Vector3(0, 0, -0.16))
+			jaw.name = "HeadPartMesh"
+			_sphere_mat(socket, head_pos + Vector3(0.30, -0.14, 0),
+				0.11, _skin_mat("glow", bloodline,
+					Color(1.0, 0.5, 0.12),
+					{"emissive": Color(1.0, 0.45, 0.10),
+					"emissive_energy": 0.9,
+					"emissive_role": "kiln"}),
+				Vector3(1.0, 0.7, 0.9))
+			for crest in [[-0.02, 0.32, 0.0, 0.50],
+					[-0.16, 0.26, 0.14, 0.38],
+					[-0.16, 0.26, -0.14, 0.38]]:
+				_cone_mat(socket, head_pos + Vector3(crest[0],
+					crest[1], crest[2]), 0.11, crest[3],
+					lit_mat, Vector3(0, 0, 0.85))
+		"vine_lash":
+			# Tall narrow skull, leaf frill behind the jaw,
+			# prehensile vine tongue with a thorn hook tip.
+			var skull := _sphere_mat(socket, head_pos, 0.26,
+				skull_mat, Vector3(0.9, 1.15, 0.8))
+			skull.name = "HeadMesh"
+			for side in [-1.0, 1.0]:
+				var frill := _cone_mat(socket,
+					head_pos + Vector3(-0.14, 0.02, 0.22 * side),
+					0.26, 0.54, skull_mat,
+					Vector3(1.25 * side, 0, 0.5))
+				frill.scale = Vector3(1.0, 1.0, 0.35)
+				if side < 0.0:
+					frill.name = "HeadPartMesh"
+			_cylinder_mat(socket, head_pos + Vector3(0.40, -0.10, 0),
+				0.04, 0.68, dark_mat, Vector3(0, 0, 1.12))
+			_cone_mat(socket, head_pos + Vector3(0.66, -0.28, 0),
+				0.06, 0.24, bone_mat, Vector3(0, 0, -2.25))
+		"ram":
+			# Flat armored brow plate over a wide skull, curled
+			# horns at the cheeks, blunt muzzle. The wall face.
+			var skull := _sphere_mat(socket, head_pos, 0.29,
+				skull_mat, Vector3(1.0, 0.82, 1.15))
+			skull.name = "HeadMesh"
+			var brow := _box_mat(socket,
+				head_pos + Vector3(0.22, 0.16, 0),
+				Vector3(0.24, 0.20, 0.58), dark_mat)
+			brow.name = "HeadPartMesh"
+			_box_mat(socket, head_pos + Vector3(0.30, -0.13, 0),
+				Vector3(0.26, 0.20, 0.34), skull_mat)
+			for side in [-1.0, 1.0]:
+				_torus_mat(socket,
+					head_pos + Vector3(-0.06, 0.04, 0.31 * side),
+					0.05, 0.11, bone_mat,
+					Vector3(PI / 2.0, 0, 0))
+		"rend":
+			# Narrow skull and long muzzle, oversized fangs,
+			# scar stripes in the lit accent on both cheeks.
+			var skull := _sphere_mat(socket, head_pos, 0.26,
+				skull_mat, Vector3(1.15, 0.85, 0.75))
+			skull.name = "HeadMesh"
+			var muzzle := _box_mat(socket,
+				head_pos + Vector3(0.38, -0.07, 0),
+				Vector3(0.44, 0.20, 0.26), dark_mat,
+				Vector3(0, 0, -0.06))
+			muzzle.name = "HeadPartMesh"
+			for side in [-1.0, 1.0]:
+				_cone_mat(socket,
+					head_pos + Vector3(0.52, -0.28, 0.09 * side),
+					0.055, 0.40, bone_mat, Vector3(0, 0, PI))
+				_box_mat(socket,
+					head_pos + Vector3(0.02, 0.06, 0.20 * side),
+					Vector3(0.30, 0.045, 0.02), lit_mat,
+					Vector3(0, 0, 0.6))
+		"arc_beak":
+			# Round skull, hooked golden beak with a glowing
+			# groove dot, swept crest fin behind.
+			var skull := _sphere_mat(socket, head_pos, 0.27,
+				skull_mat, Vector3(0.95, 0.95, 0.85))
+			skull.name = "HeadMesh"
+			var beak_mat := _skin_mat("bone", bloodline,
+				Color(0.95, 0.78, 0.28), {"rim_color": rim_color})
+			var beak := _cone_mat(socket,
+				head_pos + Vector3(0.42, 0.03, 0), 0.14, 0.52,
+				beak_mat, Vector3(0, 0, -PI / 2.0))
+			beak.scale = Vector3(1.0, 1.0, 0.65)
+			beak.name = "HeadPartMesh"
+			_cone_mat(socket, head_pos + Vector3(0.63, -0.13, 0),
+				0.085, 0.30, beak_mat, Vector3(0, 0, PI - 0.25))
+			_box_mat(socket, head_pos + Vector3(-0.10, 0.32, 0),
+				Vector3(0.40, 0.24, 0.045), skull_mat,
+				Vector3(0, 0, 0.45))
+			_sphere_mat(socket, head_pos + Vector3(0.46, 0.13, 0),
+				0.035, _skin_mat("glow", bloodline,
+					Color(1.0, 0.90, 0.30),
+					{"emissive": Color(1.0, 0.88, 0.25),
+					"emissive_energy": 0.5,
+					"emissive_role": "gale"}))
+		"bile_spit":
+			# Wide flat skull, swollen translucent throat sac,
+			# dripping chin, brow bumps carrying the eyes.
+			var skull := _sphere_mat(socket, head_pos, 0.29,
+				skull_mat, Vector3(1.05, 0.72, 1.2))
+			skull.name = "HeadMesh"
+			var sac := _sphere_mat(socket,
+				head_pos + Vector3(0.24, -0.27, 0), 0.19,
+				_skin_mat("part", bloodline,
+					LIT.get(bloodline, Color.WHITE),
+					{"clearcoat": 0.8, "roughness": 0.3,
+					"rim_color": rim_color}),
+				Vector3(1.0, 0.85, 1.05))
+			sac.name = "HeadPartMesh"
+			for side in [-1.0, 1.0]:
+				_sphere_mat(socket,
+					head_pos + Vector3(0.16, 0.17, 0.17 * side),
+					0.09, dark_mat)
+				_cone_mat(socket,
+					head_pos + Vector3(0.34, -0.50, 0.10 * side),
+					0.045, 0.24, lit_mat, Vector3(0, 0, PI))
+		_:
+			var skull := _sphere_mat(socket, head_pos, 0.27,
+				skull_mat)
+			skull.name = "HeadMesh"
+
 ## Pattern mark count from the look genome ratio: a 75/25
 ## grandchild visibly carries less of the second bloodline
 ## than a half. Ratio 0.34 lands five marks plus belly.
@@ -1073,73 +1268,17 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 			if hide_child is Node3D:
 				hide_child.position.y -= 0.30
 
-	# Head, forward and up, shaped by the head part in its own
-	# bloodline material. The skull itself is dominant skin.
-	var head_mesh := _sphere_mat(sockets["Head"], head_pos, 0.27,
-		_skin_mat("body", dominant, body_color.lightened(0.12),
-			body_opts))
-	head_mesh.name = "HeadMesh"
+	# Head, forward and up: six silhouettes per ART.md, skull
+	# and weapon shape in the head part own bloodline, so the
+	# recipe reads on a foreign body.
 	var head_id := String(parts.get("head", ""))
-	var head_mat := _part_mat(head_id, dominant, rim_color)
-	var bone_mat := _skin_mat("bone", dominant, BONE,
-		{"rim_color": rim_color})
-	match head_id:
-		"ember_lob":
-			var coal := _cone_mat(sockets["Head"],
-				head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42,
-				_skin_mat("glow", part_bloodline(head_id, dominant),
-					Color(1.0, 0.5, 0.12),
-					{"emissive": Color(1.0, 0.45, 0.10),
-					"emissive_energy": 0.5,
-					"emissive_role": "kiln"}))
-			coal.name = "HeadPartMesh"
-		"vine_lash":
-			var vine := _cylinder_mat(sockets["Head"],
-				head_pos + Vector3(0.35, 0.05, 0), 0.045, 0.7,
-				head_mat, Vector3(0, 0, PI / 2.3))
-			vine.name = "HeadPartMesh"
-		"ram":
-			var brow := _box_mat(sockets["Head"],
-				head_pos + Vector3(0.22, 0.05, 0),
-				Vector3(0.34, 0.34, 0.42),
-				_part_mat(head_id, dominant, rim_color,
-					{"rim_color": rim_color}))
-			brow.name = "HeadPartMesh"
-			for side in [-1.0, 1.0]:
-				_cone_mat(sockets["Head"],
-					head_pos + Vector3(0.02, 0.22, 0.26 * side),
-					0.09, 0.34, bone_mat, Vector3(0.9 * side, 0, 0))
-		"rend":
-			for side in [-1.0, 1.0]:
-				var fang := _cone_mat(sockets["Head"],
-					head_pos + Vector3(0.24, -0.14, 0.12 * side),
-					0.05, 0.3, bone_mat, Vector3(0, 0, PI))
-				if side < 0.0:
-					fang.name = "HeadPartMesh"
-		"arc_beak":
-			var beak := _cone_mat(sockets["Head"],
-				head_pos + Vector3(0.42, 0.0, 0), 0.13, 0.5,
-				_skin_mat("bone", part_bloodline(head_id, dominant),
-					Color(0.95, 0.78, 0.28),
-					{"rim_color": rim_color}),
-				Vector3(0, 0, -PI / 2.0))
-			beak.name = "HeadPartMesh"
-			_sphere_mat(sockets["Head"],
-				head_pos + Vector3(0.38, 0.10, 0), 0.035,
-				_skin_mat("glow", part_bloodline(head_id, dominant),
-					Color(1.0, 0.90, 0.30),
-					{"emissive": Color(1.0, 0.88, 0.25),
-					"emissive_energy": 0.5,
-					"emissive_role": "gale"}))
-		"bile_spit":
-			var sac := _sphere_mat(sockets["Head"],
-				head_pos + Vector3(0.26, -0.12, 0), 0.16,
-				_part_mat(head_id, dominant, rim_color,
-					{"clearcoat": 0.8, "roughness": 0.3}))
-			sac.name = "HeadPartMesh"
+	_build_head(sockets["Head"], head_id, head_pos, dominant,
+		rim_color)
 
 	# Limbs: how it moves, worn where it moves, in the limbs
 	# part bloodline. Legs darken that color, never the body's.
+	var bone_mat := _skin_mat("bone", dominant, BONE,
+		{"rim_color": rim_color})
 	var limbs_bloodline := part_bloodline(limbs, dominant)
 	var leg_mat := _skin_mat("part", limbs_bloodline,
 		COLORS.get(limbs_bloodline, body_color).darkened(0.2),
@@ -1315,17 +1454,33 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		if forbidden:
 			var crown := Node3D.new()
 			crown.name = "ForbiddenCrown"
+			crown.position = Vector3(head_pos.x,
+				head_pos.y + head_crown_lift(head_id), 0)
 			sockets["Head"].add_child(crown)
 			var crown_mat := _skin_mat("part", dominant, GOLD,
 				{"kind": "metal", "emissive": GOLD,
 				"emissive_energy": 0.4,
 				"emissive_role": "forbidden",
 				"rim_color": GOLD})
+			var spike_mesh := CylinderMesh.new()
+			spike_mesh.top_radius = 0.0
+			spike_mesh.bottom_radius = 0.05
+			spike_mesh.height = 0.28
+			spike_mesh.material = crown_mat
+			var spikes := MultiMesh.new()
+			spikes.transform_format = MultiMesh.TRANSFORM_3D
+			spikes.mesh = spike_mesh
+			spikes.instance_count = 5
 			for i in range(5):
 				var angle := TAU * float(i) / 5.0
-				_cone_mat(crown, Vector3(
-					head_pos.x + 0.16 * cos(angle), 1.32,
-					0.16 * sin(angle)), 0.05, 0.28, crown_mat)
+				spikes.set_instance_transform(i,
+					Transform3D(Basis.IDENTITY, Vector3(
+						0.16 * cos(angle), 0,
+						0.16 * sin(angle))))
+			var crown_spikes := MultiMeshInstance3D.new()
+			crown_spikes.name = "CrownSpikes"
+			crown_spikes.multimesh = spikes
+			crown.add_child(crown_spikes)
 
 	# Eyes last, on top of everything: white, iris in the
 	# second bloodline (or dominant), pupil shaped by the head
@@ -1336,7 +1491,9 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	for side in [-1.0, 1.0]:
 		var eye := Node3D.new()
 		eye.name = "EyeL" if side < 0.0 else "EyeR"
-		eye.position = head_pos + Vector3(0.20, 0.08, 0.16 * side)
+		var eye_offset := head_eye_offset(head_id)
+		eye.position = head_pos + Vector3(eye_offset.x,
+			eye_offset.y, eye_offset.z * side)
 		sockets["Head"].add_child(eye)
 		_sphere_mat(eye, Vector3.ZERO, 0.075,
 			_skin_mat("eye", dominant, Color(0.97, 0.96, 0.92)))

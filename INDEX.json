@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 119,
+ "file_count": 120,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5701,
-   "bytes": 176271
+   "lines": 5710,
+   "bytes": 176845
   },
   {
    "path": "README.md",
@@ -586,8 +586,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1996,
-   "bytes": 75940,
+   "lines": 1998,
+   "bytes": 76000,
    "functions": [
     {
      "name": "_ready",
@@ -612,273 +612,273 @@
     },
     {
      "name": "_set_paused",
-     "line": 383,
+     "line": 385,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 394,
+     "line": 396,
      "args": ""
     },
     {
      "name": "_settings",
-     "line": 405,
+     "line": 407,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads."
     },
     {
      "name": "_player_units",
-     "line": 414,
+     "line": 416,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 422,
+     "line": 424,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 429,
+     "line": 431,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 436,
+     "line": 438,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 464,
+     "line": 466,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 592,
+     "line": 594,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 620,
+     "line": 622,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 626,
+     "line": 628,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 638,
+     "line": 640,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 663,
+     "line": 665,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 674,
+     "line": 676,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 684,
+     "line": 686,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 709,
+     "line": 711,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 717,
+     "line": 719,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 732,
+     "line": 734,
      "args": "event: InputEvent",
      "doc": "Mouse events only: touch arrives emulated as mouse, so one path serves both, and taps on UI never reach the board."
     },
     {
      "name": "_process",
-     "line": 760,
+     "line": 762,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 819,
+     "line": 821,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 839,
+     "line": 841,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 862,
+     "line": 864,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 883,
+     "line": 885,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 916,
+     "line": 918,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 937,
+     "line": 939,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 971,
+     "line": 973,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 993,
+     "line": 995,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1013,
+     "line": 1015,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1028,
+     "line": 1030,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1049,
+     "line": 1051,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 1062,
+     "line": 1064,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 1073,
+     "line": 1075,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1089,
+     "line": 1091,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1099,
+     "line": 1101,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1114,
+     "line": 1116,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1131,
+     "line": 1133,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1152,
+     "line": 1154,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 1160,
+     "line": 1162,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1212,
+     "line": 1214,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1249,
+     "line": 1251,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1396,
+     "line": 1398,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1428,
+     "line": 1430,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1534,
+     "line": 1536,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1542,
+     "line": 1544,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1558,
+     "line": 1560,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1568,
+     "line": 1570,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1667,
+     "line": 1669,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1676,
+     "line": 1678,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1718,
+     "line": 1720,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1784,
+     "line": 1786,
      "args": ""
     }
    ],
@@ -2090,8 +2090,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 1627,
-   "bytes": 61049,
+   "lines": 1784,
+   "bytes": 66623,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2144,20 +2144,32 @@
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
-     "name": "pattern_mark_count",
+     "name": "head_eye_offset",
      "line": 529,
+     "args": "head_part: String",
+     "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
+    },
+    {
+     "name": "head_crown_lift",
+     "line": 549,
+     "args": "head_part: String",
+     "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
+    },
+    {
+     "name": "pattern_mark_count",
+     "line": 724,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 536,
+     "line": 731,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_legs",
-     "line": 1621,
+     "line": 1778,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -3586,52 +3598,52 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 398,
-   "bytes": 15978,
+   "lines": 489,
+   "bytes": 19693,
    "functions": [
     {
      "name": "check",
-     "line": 18,
+     "line": 19,
      "args": "label: String, ok: bool"
     },
     {
      "name": "pure",
-     "line": 45,
+     "line": 46,
      "args": "id: String, bloodline: String, species: String = \"\""
     },
     {
      "name": "find_named",
-     "line": 53,
+     "line": 54,
      "args": "node: Node, node_name: String"
     },
     {
      "name": "count_named",
-     "line": 63,
+     "line": 64,
      "args": "node: Node, prefix: String"
     },
     {
      "name": "mesh_mat",
-     "line": 70,
+     "line": 71,
      "args": "body: Node, node_name: String"
     },
     {
      "name": "visible_meshes",
-     "line": 77,
+     "line": 78,
      "args": "node: Node, parent_visible: bool = true"
     },
     {
      "name": "emissive_roles",
-     "line": 87,
+     "line": 88,
      "args": "node: Node, parent_visible: bool = true"
     },
     {
      "name": "color_close",
-     "line": 104,
+     "line": 105,
      "args": "a: Color, b: Color, tol: float = 0.08"
     },
     {
      "name": "_init",
-     "line": 109,
+     "line": 110,
      "args": ""
     }
    ],
@@ -3640,12 +3652,14 @@
     "Body",
     "Bloodlines",
     "Creatures",
-    "SkinData"
+    "SkinData",
+    "Rig"
    ],
    "exports": [],
    "refs": [
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
+    "res://src/creature_rig.gd",
     "res://src/creatures.gd",
     "res://src/skin_data.gd"
    ],
@@ -5624,6 +5638,51 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Greyscale patterns made in code, tinted by albedo. No image files. Same kind, same pixels, every run: grain is deterministic tileable value noise (wrapped hash lattice), never a shared RNG stream, so call order cannot change a pattern and mipmaps settle instead of shimmering the way per-pixel white noise did. Every pattern is built from modulo coordinates and periodic noise, so it tiles seamlessly in both axes. Unknown kinds fall back to ground rather than crashing a caller with a typo.  Four quality tiers. \"normal\" is the shipped 128px set and is frozen: its pixels do not change when higher work lands. \"best\" is 256px, the same patterns refined with micro-detail, and is frozen too. \"ultra\" is 512px, the best pattern refined once more. \"maximum\" is 1024px, the ultra pattern refined once more, behind set_quality() for a settings toggle. Caches are keyed by quality, so flipping back returns the exact objects from before; the cost is holding every built tier (about 1.7 MB normal, about 6.8 MB best, about 27 MB ultra, about 108 MB maximum, all kinds and normals, mipmaps included). Structural kinds get a normal map; soft kinds would just look embossed, so they stay flat and cheaper. Bas"
+  },
+  {
+   "path": "tools/heads_render.gd",
+   "kind": "gd",
+   "lines": 194,
+   "bytes": 7046,
+   "functions": [
+    {
+     "name": "_visible_meshes",
+     "line": 32,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "_shots",
+     "line": 42,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 156,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 160,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR",
+    "HEAD_IDS",
+    "HEAD_NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on head silhouette renders: six pure heads, six foreign heads on one Shell body, six forbidden crowns on six different heads, six starters. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/heads_render.gd"
   },
   {
    "path": "tools/render_walk.gd",

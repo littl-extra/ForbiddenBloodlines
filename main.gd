@@ -246,6 +246,8 @@ func _build_ui() -> void:
 		b.offset_top = -88
 		b.offset_bottom = -16
 		b.add_theme_font_size_override("font_size", 25)
+		b.clip_text = true
+		b.custom_minimum_size = Vector2.ZERO
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -88,
 			16 + i * 252 + 240, -16)
 	_pause_button = _button(layer, "Pause", Vector2(370, 24),
