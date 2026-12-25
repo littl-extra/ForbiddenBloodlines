@@ -1298,6 +1298,58 @@ static func gambit_condition_side(cond: String) -> String:
 	return "foe"
 
 
+## Squad conditions read the whole field, not one creature, so
+## as an AND/NOT clause they gate on the field as written.
+static func gambit_is_squad(cond: String) -> bool:
+	return cond in ["only_keep_left", "foes_outnumber_us",
+		"ally_count_down", "no_nets_left"]
+
+
+static func gambit_condition_label(cond: String) -> String:
+	for entry in GAMBIT_CONDITIONS:
+		if String(entry["id"]) == cond:
+			return String(entry["label"])
+	return cond
+
+
+## A line in words, compound clause included, so the editor,
+## the think label, and the docs all read the same sentence.
+static func gambit_line_text(line: Dictionary) -> String:
+	var text := gambit_condition_label(String(line.get("if", "")))
+	if String(line.get("and", "")) != "":
+		text += " and " + gambit_condition_label(String(line["and"]))
+	if String(line.get("not", "")) != "":
+		text += " and not " + gambit_condition_label(String(line["not"]))
+	return text
+
+
+## One compound clause, judged honestly: a foe clause must
+## hold for the very foe the line names (poisoned AND poised
+## means one foe both, never two foes each half), while ally,
+## self, and squad clauses read the field as a gate. A foe
+## clause on a line that names a friend also reads the field.
+func gambit_clause_holds(u: Dictionary, foes: Array,
+		target: Dictionary, cond: String, head_type: String) -> bool:
+	if gambit_condition_side(cond) == "foe" \
+			and not gambit_is_squad(cond) \
+			and String(target.get("team", "")) != String(u["team"]):
+		return not _gambit_target(u, [target], cond, head_type).is_empty()
+	return not _gambit_target(u, foes, cond, head_type).is_empty()
+
+
+## The whole line: primary already named a target; the AND
+## clause must also hold and the NOT clause must not.
+func gambit_line_fires(u: Dictionary, foes: Array,
+		target: Dictionary, line: Dictionary, head_type: String) -> bool:
+	var and_cond := String(line.get("and", ""))
+	if and_cond != "" and not gambit_clause_holds(u, foes, target, and_cond, head_type):
+		return false
+	var not_cond := String(line.get("not", ""))
+	if not_cond != "" and gambit_clause_holds(u, foes, target, not_cond, head_type):
+		return false
+	return true
+
+
 ## Why a gambit line will not fire as written, in words the
 ## editor can show. Empty means the line is sound. The editor
 ## warns and keeps the line; act() skips it and reads on, so a
@@ -1315,6 +1367,21 @@ func gambit_line_warning(u: Dictionary, line: Dictionary) -> String:
 			known_action = true
 	if not known_cond:
 		return "Unknown condition: this line never fires."
+	for clause_key in ["and", "not"]:
+		var clause := String(line.get(clause_key, ""))
+		if clause == "":
+			continue
+		var known_clause := false
+		for entry in GAMBIT_CONDITIONS:
+			if String(entry["id"]) == clause:
+				known_clause = true
+		if not known_clause:
+			return "Unknown %s clause: this line never fires." % clause_key.to_upper()
+		if clause in ["always_nearest", "foe_weakest"] \
+				and gambit_condition_side(cond) == "foe":
+			if clause_key == "not":
+				return "That NOT clause always holds for the named foe; this line never fires."
+			return "That AND clause always holds for the named foe; it changes nothing."
 	if not known_action:
 		return "Unknown action: this line never fires."
 	if action == "net" and cond != "stunned_keep_foe":
@@ -1327,9 +1394,11 @@ func gambit_line_warning(u: Dictionary, line: Dictionary) -> String:
 			return "Your tail helps allies, but this line names a foe."
 		if side == "foe" and want != "foe":
 			return "Your tail strikes foes, but this line names a friend."
-		if tail == "siphon" and cond != "foe_poisoned":
+		if tail == "siphon" and cond != "foe_poisoned" \
+				and String(line.get("and", "")) != "foe_poisoned":
 			return "Siphon only drains a poisoned foe."
-		if tail == "mark" and cond == "foe_marked":
+		if tail == "mark" and (cond == "foe_marked" \
+				or String(line.get("and", "")) == "foe_marked"):
 			return "That foe is already marked."
 	return ""
 
@@ -1596,6 +1665,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				action = "wait"
 	var fired_line := -1
 	var fired_cond := ""
+	var fired_text := ""
 	# Only earned lines read. Lines past the tier/bond cap stay
 	# written but locked; the editor greys them the same way.
 	for line_idx in range(mini(u["gambits"].size(),
@@ -1612,6 +1682,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		# fired: the think label must name the line that acted.
 		if gambit_line_warning(u, line) != "":
 			continue
+		if not gambit_line_fires(u, foes, found, line, head_type):
+			continue
 		var line_action := String(line.get("do", "head"))
 		if line_action == "net" and not (bool(found.get("keep", false)) and int(found.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player" and bool(found.get("wild", false)) and not bool(found.get("warlord", false))):
 			continue
@@ -1619,6 +1691,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		target = found
 		fired_line = line_idx
 		fired_cond = cond
+		fired_text = gambit_line_text(line)
 		if action == "take_ground":
 			_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
 			action = "head"
@@ -1712,6 +1785,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 			u["statuses"].erase("root")
 	result["gambit_line"] = fired_line
 	result["gambit_if"] = fired_cond
+	result["gambit_text"] = fired_text
 	u["ct"] = float(u["ct"]) - cost
 	u["stun_gate"] = false # one normal turn served
 	_end_turn_tiles(u)

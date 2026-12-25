@@ -240,7 +240,7 @@ func _build_ui() -> void:
 	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void: _on_exit())
 	_return_button.size = Vector2(300, 84)
 	_editor = Panel.new()
-	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -500, 330, 180)
+	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -560, 330, 300)
 	var editor_style := StyleBoxFlat.new()
 	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
 	editor_style.border_color = Color(0.72, 0.58, 0.28)
@@ -337,8 +337,8 @@ func _refresh_editor() -> void:
 		cond_btn.text = "%d. If %s%s" % [i + 1, _label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
 			"  (locked)" if locked else ""]
 		cond_btn.disabled = locked
-		cond_btn.position = Vector2(20, 72 + i * 64)
-		cond_btn.size = Vector2(380, 56)
+		cond_btn.position = Vector2(20, 72 + i * 92)
+		cond_btn.size = Vector2(380, 48)
 		cond_btn.add_theme_font_size_override("font_size", 24)
 		var idx := i
 		cond_btn.pressed.connect(func() -> void:
@@ -349,14 +349,63 @@ func _refresh_editor() -> void:
 		var act_btn := Button.new()
 		act_btn.text = _label_for(Battle.GAMBIT_ACTIONS, String(line["do"]))
 		act_btn.disabled = locked
-		act_btn.position = Vector2(412, 72 + i * 64)
-		act_btn.size = Vector2(228, 56)
+		act_btn.position = Vector2(412, 72 + i * 92)
+		act_btn.size = Vector2(228, 48)
 		act_btn.add_theme_font_size_override("font_size", 24)
 		act_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			unit["gambits"][idx]["do"] = _cycle(Battle.GAMBIT_ACTIONS, String(unit["gambits"][idx]["do"]))
 			_refresh_editor())
 		_editor.add_child(act_btn)
+		# Compound clause row: AND/NOT plus one more condition.
+		# A foe clause binds to the foe the line names; the core
+		# judges it, this row only writes it. Tapping the clause
+		# cycles conditions and past the last one removes it.
+		var clause_key := "and" if String(line.get("and", "")) != "" \
+			else ("not" if String(line.get("not", "")) != "" else "")
+		var mode_btn := Button.new()
+		mode_btn.text = clause_key.to_upper() if clause_key != "" else "clause"
+		mode_btn.disabled = locked or clause_key == ""
+		mode_btn.position = Vector2(20, 124 + i * 92)
+		mode_btn.size = Vector2(96, 36)
+		mode_btn.add_theme_font_size_override("font_size", 20)
+		mode_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			var l: Dictionary = unit["gambits"][idx]
+			if String(l.get("and", "")) != "":
+				l["not"] = l["and"]
+				l.erase("and")
+			elif String(l.get("not", "")) != "":
+				l["and"] = l["not"]
+				l.erase("not")
+			_refresh_editor())
+		_editor.add_child(mode_btn)
+		var clause_btn := Button.new()
+		clause_btn.text = ("+ add AND / NOT clause" if clause_key == ""
+			else "%s %s" % [clause_key,
+				_label_for(Battle.GAMBIT_CONDITIONS, String(line[clause_key]))])
+		clause_btn.disabled = locked
+		clause_btn.position = Vector2(124, 124 + i * 92)
+		clause_btn.size = Vector2(516, 36)
+		clause_btn.add_theme_font_size_override("font_size", 20)
+		clause_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			var l: Dictionary = unit["gambits"][idx]
+			var key := "and" if String(l.get("and", "")) != "" \
+				else ("not" if String(l.get("not", "")) != "" else "")
+			if key == "":
+				l["and"] = "foe_poised"
+			else:
+				var at := -1
+				for j in range(Battle.GAMBIT_CONDITIONS.size()):
+					if Battle.GAMBIT_CONDITIONS[j]["id"] == String(l[key]):
+						at = j
+				if at < 0 or at + 1 >= Battle.GAMBIT_CONDITIONS.size():
+					l.erase(key)
+				else:
+					l[key] = Battle.GAMBIT_CONDITIONS[at + 1]["id"]
+			_refresh_editor())
+		_editor.add_child(clause_btn)
 	# Lines that cannot fire as written say so here, in the
 	# core's own words, instead of failing silently in battle.
 	var warnings: Array = []
@@ -376,7 +425,7 @@ func _refresh_editor() -> void:
 	var warn_label := Label.new()
 	warn_label.name = "GambitWarnings"
 	warn_label.text = "\n".join(warnings)
-	warn_label.position = Vector2(20, 140 + lines.size() * 64)
+	warn_label.position = Vector2(20, 140 + lines.size() * 92)
 	warn_label.size = Vector2(620, 120)
 	warn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	warn_label.add_theme_font_size_override("font_size", 22)
@@ -384,7 +433,7 @@ func _refresh_editor() -> void:
 	_editor.add_child(warn_label)
 	var add_btn := Button.new()
 	add_btn.text = "+ Line"
-	add_btn.position = Vector2(20, 72 + lines.size() * 64)
+	add_btn.position = Vector2(20, 72 + lines.size() * 92)
 	add_btn.size = Vector2(180, 56)
 	add_btn.add_theme_font_size_override("font_size", 26)
 	add_btn.disabled = lines.size() >= cap
@@ -394,7 +443,7 @@ func _refresh_editor() -> void:
 	_editor.add_child(add_btn)
 	var del_btn := Button.new()
 	del_btn.text = "- Line"
-	del_btn.position = Vector2(212, 72 + lines.size() * 64)
+	del_btn.position = Vector2(212, 72 + lines.size() * 92)
 	del_btn.size = Vector2(180, 56)
 	del_btn.add_theme_font_size_override("font_size", 26)
 	del_btn.disabled = lines.is_empty()
@@ -404,7 +453,7 @@ func _refresh_editor() -> void:
 	_editor.add_child(del_btn)
 	var close_btn := Button.new()
 	close_btn.text = "Done"
-	close_btn.position = Vector2(460, 72 + lines.size() * 64)
+	close_btn.position = Vector2(460, 72 + lines.size() * 92)
 	close_btn.size = Vector2(180, 56)
 	close_btn.add_theme_font_size_override("font_size", 26)
 	close_btn.pressed.connect(_close_editor)
@@ -416,7 +465,7 @@ func _endgame() -> void:
 	var program: Array = [
 		{"if": "stunned_keep_foe", "do": "net"},
 		{"if": "ally_under_quarter", "do": "tail"},
-		{"if": "foe_poised", "do": "head"},
+		{"if": "foe_poisoned", "and": "foe_poised", "do": "head"},
 		{"if": "foe_weak_to_head", "do": "head"},
 		{"if": "foe_weakest", "do": "head"},
 		{"if": "always_nearest", "do": "head"},
@@ -1090,9 +1139,12 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	var actor_unit := battle.unit(actor)
 	var line := int(result.get("gambit_line", -1))
 	if line >= 0 and _think_label:
+		var think_text := String(result.get("gambit_text", ""))
+		if think_text == "":
+			think_text = _label_for(Battle.GAMBIT_CONDITIONS,
+				String(result.get("gambit_if", "")))
 		_think_label.text = "%s thinks: line %d, if %s" % [
-			actor_unit["name"], line + 1,
-			_label_for(Battle.GAMBIT_CONDITIONS, String(result.get("gambit_if", "")))]
+			actor_unit["name"], line + 1, think_text]
 	elif _think_label and actor_unit.get("team", "") == "player":
 		_think_label.text = "%s: your order" % actor_unit["name"]
 	match String(result.get("kind", "")):

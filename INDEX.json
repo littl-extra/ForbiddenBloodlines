@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3180,
-   "bytes": 93446
+   "lines": 3187,
+   "bytes": 93952
   },
   {
    "path": "README.md",
@@ -424,8 +424,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1594,
-   "bytes": 61232,
+   "lines": 1646,
+   "bytes": 63402,
    "functions": [
     {
      "name": "_ready",
@@ -469,183 +469,183 @@
     },
     {
      "name": "_endgame",
-     "line": 414,
+     "line": 463,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 442,
+     "line": 491,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 448,
+     "line": 497,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 460,
+     "line": 509,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 487,
+     "line": 536,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 498,
+     "line": 547,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 508,
+     "line": 557,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 533,
+     "line": 582,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 541,
+     "line": 590,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 554,
+     "line": 603,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 583,
+     "line": 632,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 611,
+     "line": 660,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 631,
+     "line": 680,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 654,
+     "line": 703,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 675,
+     "line": 724,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 707,
+     "line": 756,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
      "name": "state_tone",
-     "line": 723,
+     "line": 772,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "_state_sound",
-     "line": 739,
+     "line": 788,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 754,
+     "line": 803,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 792,
+     "line": 841,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 813,
+     "line": 862,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 821,
+     "line": 870,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 873,
+     "line": 922,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 910,
+     "line": 959,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1057,
+     "line": 1106,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1089,
+     "line": 1138,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1167,
+     "line": 1219,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1175,
+     "line": 1227,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1191,
+     "line": 1243,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1201,
+     "line": 1253,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1299,
+     "line": 1351,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1308,
+     "line": 1360,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1350,
+     "line": 1402,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1416,
+     "line": 1468,
      "args": ""
     }
    ],
@@ -875,8 +875,8 @@
   {
    "path": "docs/BATTLE_AUDIT.md",
    "kind": "md",
-   "lines": 412,
-   "bytes": 20620,
+   "lines": 414,
+   "bytes": 20718,
    "headings": [
     "Forbidden Bloodlines: battle and creature audit",
     "1. Schema promises vs code",
@@ -979,8 +979,8 @@
   {
    "path": "docs/GAMBITS.md",
    "kind": "md",
-   "lines": 326,
-   "bytes": 12853,
+   "lines": 333,
+   "bytes": 13319,
    "headings": [
     "Forbidden Bloodlines: gambit catalog",
     "How a gambit reads",
@@ -1054,8 +1054,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 478,
-   "bytes": 25137,
+   "lines": 490,
+   "bytes": 25819,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1098,8 +1098,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1880,
-   "bytes": 67162,
+   "lines": 1954,
+   "bytes": 70209,
    "functions": [
     {
      "name": "_init",
@@ -1472,56 +1472,73 @@
      "doc": "Which side a gambit condition hands its action. Self and ally conditions name a friend; everything else names a foe, including squad conditions, whose target is the preferred foe to answer with."
     },
     {
+     "name": "gambit_is_squad",
+     "line": 1303,
+     "args": "cond: String",
+     "doc": "Squad conditions read the whole field, not one creature, so as an AND/NOT clause they gate on the field as written."
+    },
+    {
+     "name": "gambit_condition_label",
+     "line": 1308,
+     "args": "cond: String"
+    },
+    {
+     "name": "gambit_line_text",
+     "line": 1317,
+     "args": "line: Dictionary",
+     "doc": "A line in words, compound clause included, so the editor, the think label, and the docs all read the same sentence."
+    },
+    {
      "name": "gambit_line_warning",
-     "line": 1305,
+     "line": 1357,
      "args": "u: Dictionary, line: Dictionary",
      "doc": "Why a gambit line will not fire as written, in words the editor can show. Empty means the line is sound. The editor warns and keeps the line; act() skips it and reads on, so a mismatched tail never heals a foe or marks an ally."
     },
     {
      "name": "_gambit_target",
-     "line": 1337,
+     "line": 1406,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1548,
+     "line": 1617,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1722,
+     "line": 1796,
      "args": "u: Dictionary"
     },
     {
      "name": "_ignite_briar",
-     "line": 1806,
+     "line": 1880,
      "args": "start: Vector2i, maker: String",
      "doc": "Fire walks a connected briar patch. Wet briar (bog on the hex) never catches and stops the walk through it."
     },
     {
      "name": "fire_tiles",
-     "line": 1825,
+     "line": 1899,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1829,
+     "line": 1903,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1833,
+     "line": 1907,
      "args": ""
     },
     {
      "name": "tile_tells",
-     "line": 1843,
+     "line": 1917,
      "args": "pos: Vector2i",
      "doc": "Every painted state on one hex, in paint order. A hex can carry fire, briar, and bog at once; the scene must show all of them, not whichever recolor wins. Owner team resolves through the maker when the record carries no team (fire and bog store maker only), so whose briar blocks you and whose fire b"
     },
     {
      "name": "tile_tell_spec",
-     "line": 1868,
+     "line": 1942,
      "args": "tell: Dictionary",
      "doc": "How one painted hex reads, pure so the scene cannot drift from the rules: owner ring color (gold yours, red theirs, grey unknown), one pip per maker-turn left (clamped to the two a tile can hold), a crown instead of pips when the tile never fades (Everburn), and a glyph shape per kind so color is ne"
     }
@@ -2412,8 +2429,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1288,
-   "bytes": 61412,
+   "lines": 1390,
+   "bytes": 66232,
    "functions": [
     {
      "name": "check",

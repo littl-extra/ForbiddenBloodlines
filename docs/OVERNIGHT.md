@@ -454,12 +454,24 @@ hashes reported. Still working at wake is the sign.
   and GAMBITS record the exact rule; audit banner updated.
   Suites 523 exact (battle 223), CI floor raised.
 
+- Compound gambit lines (battle audit remainder, stage 7):
+  a line may carry one AND clause and one NOT clause. A foe
+  clause binds to the very foe the line names (poisoned AND
+  poised is one foe both, never two foes each half); ally,
+  self, and squad clauses read the field as a gate. Editor
+  clause row under each line (mode flips AND/NOT, tap cycles
+  the clause condition and past the last removes it), think
+  label reads the whole sentence via gambit_line_text, Siphon
+  sound when the AND clause names poison, Mark warns on an
+  AND-marked foe, unknown or always-true clauses warn plainly.
+  Endgame demo program carries a compound line. Suites 534
+  exact (battle 234), CI floor raised, index rebuilt.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
-   BATTLE_AUDIT.md): compound AND/NOT gambit lines, endgame
-   teeth, battle music/movement sound, second-bloodline
-   torso blend.
+   BATTLE_AUDIT.md): endgame teeth, battle music/movement
+   sound, second-bloodline torso blend.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.

@@ -133,9 +133,14 @@ wants, earned by doing one capture by hand.
 
 ### Stage 7: Full program (Ascension)
 
-- Compound conditions: two clauses joined by AND
-  (`foe_poisoned AND foe_poised -> tail`) **[draft]**
-- Negation: `NOT foe_weak_to_head -> tail` **[draft]**
+- Compound conditions: one AND clause and one NOT clause per
+  line (`foe_poisoned AND foe_poised -> tail`) **[code]**. A foe
+  clause binds to the very foe the line names, never a second
+  foe supplying the other half; ally, self, and squad clauses
+  read the field as a gate. The editor writes the clause on
+  its own row under the line, the think label reads the whole
+  sentence, and Siphon is sound when the AND clause names
+  poison. Unknown or always-true clauses warn in plain words.
 - Named targets: a specific bloodline, signature, or role
   (`foe_is_gale -> head`) **[draft]**; `foe_is_warlord` **[code]**
 - Squad conditions: `ally_count_down`, `foes_outnumber_us`,
@@ -178,7 +183,8 @@ wants, earned by doing one capture by hand.
 | `ally_next_turn_soon` | Ally acts within 25 CT | code | 6 |
 | `foe_next_turn_soon` | Foe acts within 25 CT | code | 6 |
 | `self_on_fire_tile` | I am standing in fire | code | 6 |
-| compound / NOT / named | AND, negation, bloodline or role targets | draft | 7 |
+| compound AND / NOT | One AND and one NOT clause per line, foe clause binds to the named foe | code | 7 |
+| named targets | Bloodline or role targets beyond warlord | draft | 7 |
 | squad conditions | Counts, outnumbered, only Keep left | code | 7 |
 
 ## Action catalog
@@ -204,7 +210,8 @@ shows the core's `gambit_line_warning` under the lines, and
 tail side, Siphon without poison, Net without a stunned Keep)
 and reads on, so a bad line never heals a foe, marks an ally,
 or claims the think label for a fallback **[code]**. Compound
-AND, NOT, and patrol orders remain **[draft]**; named and squad
+AND and NOT clauses landed as above **[code]**; patrol orders
+remain **[draft]**; named and squad
 conditions landed as `foe_is_warlord`, `only_keep_left`,
 `foes_outnumber_us`, and `ally_count_down` **[code]**.
 

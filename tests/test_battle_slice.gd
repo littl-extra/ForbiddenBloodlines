@@ -1284,5 +1284,107 @@ func _init() -> void:
 	check("pollen on a clean ally cleanses nothing, still lands",
 		bool(cl_clean["ok"]) and (cl_clean["cleansed"] as Array).is_empty())
 
+	# Compound gambits: AND binds to the named foe, NOT vetoes,
+	# squad and ally clauses gate on the field.
+	var comp = Battle.new()
+	comp.setup([
+		Creatures.starter("kiln", Vector2i(2, 2), "att"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+		Creatures.wild("mire", Vector2i(5, 2), _fixed_rng(), "other"),
+	], 9, 7)
+	comp.apply_status(comp.unit("prey"), "poison", 2)
+	comp.unit("prey")["poise"] = float(comp.unit("prey")["poise_max"]) * 0.9
+	comp.unit("att")["gambits"] = [
+		{"if": "foe_poisoned", "and": "foe_poised", "do": "head"},
+		{"if": "always_nearest", "do": "wait"},
+	]
+	var comp_hit: Dictionary = comp.act("att")
+	check("AND fires when one foe is poisoned and poised",
+		int(comp_hit["gambit_line"]) == 0
+		and String(comp_hit["target"]) == "prey"
+		and String(comp_hit["gambit_text"]).contains(" and "))
+	var split = Battle.new()
+	split.setup([
+		Creatures.starter("kiln", Vector2i(2, 2), "att"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+		Creatures.wild("mire", Vector2i(5, 2), _fixed_rng(), "other"),
+	], 9, 7)
+	split.apply_status(split.unit("prey"), "poison", 2)
+	split.unit("other")["poise"] = float(split.unit("other")["poise_max"]) * 0.9
+	split.unit("att")["gambits"] = [
+		{"if": "foe_poisoned", "and": "foe_poised", "do": "head"},
+		{"if": "always_nearest", "do": "wait"},
+	]
+	var split_hit: Dictionary = split.act("att")
+	check("AND does not borrow the clause from another foe",
+		int(split_hit["gambit_line"]) == 1
+		and String(split_hit["kind"]) == "wait")
+	var veto = Battle.new()
+	veto.setup([
+		Creatures.starter("kiln", Vector2i(2, 2), "att"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+	], 9, 7)
+	veto.apply_status(veto.unit("prey"), "mark", 2)
+	veto.unit("att")["gambits"] = [
+		{"if": "foe_weakest", "not": "foe_marked", "do": "head"},
+		{"if": "always_nearest", "do": "wait"},
+	]
+	var veto_hit: Dictionary = veto.act("att")
+	check("NOT vetoes the marked foe, next line reads",
+		int(veto_hit["gambit_line"]) == 1)
+	veto.unit("prey")["statuses"].erase("mark")
+	var veto_clear: Dictionary = veto.act("att")
+	check("NOT lets the unmarked foe through",
+		int(veto_clear["gambit_line"]) == 0
+		and String(veto_clear["gambit_text"]).contains("and not"))
+	var gate_b = Battle.new()
+	gate_b.setup([
+		Creatures.starter("kiln", Vector2i(2, 2), "att"),
+		Creatures.starter("shell", Vector2i(2, 4), "ally"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+	], 9, 7)
+	var gateb_att: Dictionary = gate_b.unit("att")
+	var gateb_foes: Array = gate_b.foes_of(gateb_att)
+	var gateb_target: Dictionary = gate_b.unit("prey")
+	check("squad AND clause gates on the field",
+		not gate_b.gambit_line_fires(gateb_att, gateb_foes, gateb_target,
+			{"if": "foe_weakest", "and": "no_nets_left", "do": "head"}, "kiln"))
+	gate_b.nets = 0
+	check("squad AND clause opens at zero nets",
+		gate_b.gambit_line_fires(gateb_att, gateb_foes, gateb_target,
+			{"if": "foe_weakest", "and": "no_nets_left", "do": "head"}, "kiln"))
+	gate_b.unit("ally")["hp"] = int(gate_b.unit("ally")["max_hp"]) / 4
+	check("ally AND clause gates on the field",
+		gate_b.gambit_line_fires(gateb_att, gateb_foes, gateb_target,
+			{"if": "foe_weakest", "and": "ally_under_half", "do": "head"}, "kiln")
+		and not gate_b.gambit_line_fires(gateb_att, gateb_foes, gateb_target,
+			{"if": "foe_weakest", "not": "ally_under_half", "do": "head"}, "kiln"))
+	var drainer = Battle.new()
+	drainer.setup([
+		Creatures.starter("mire", Vector2i(2, 2), "att"),
+		Creatures.starter("fang", Vector2i(2, 4), "marker"),
+		Creatures.wild("shell", Vector2i(3, 2), _fixed_rng(), "prey"),
+	], 9, 7)
+	check("siphon is sound when the AND clause names poison",
+		drainer.gambit_line_warning(drainer.unit("att"),
+			{"if": "foe_weakest", "and": "foe_poisoned", "do": "tail"}) == ""
+		and drainer.gambit_line_warning(drainer.unit("att"),
+			{"if": "foe_weakest", "do": "tail"}) != "")
+	check("mark warns when the AND clause names a marked foe",
+		drainer.gambit_line_warning(drainer.unit("marker"),
+			{"if": "foe_weakest", "and": "foe_marked", "do": "tail"}) != ""
+		and drainer.gambit_line_warning(drainer.unit("marker"),
+			{"if": "foe_weakest", "not": "foe_marked", "do": "tail"}) == "")
+	check("unknown and trivial clauses warn in plain words",
+		drainer.gambit_line_warning(drainer.unit("att"),
+			{"if": "foe_weakest", "and": "foe_sparkly", "do": "head"}) != ""
+		and drainer.gambit_line_warning(drainer.unit("att"),
+			{"if": "foe_weakest", "not": "always_nearest", "do": "head"}) != ""
+		and drainer.gambit_line_warning(drainer.unit("att"),
+			{"if": "foe_weakest", "and": "foe_poised", "do": "head"}) == "")
+	check("compound line reads as one sentence",
+		Battle.gambit_line_text({"if": "foe_poisoned", "and": "foe_poised", "do": "tail"})
+			== "Foe: poisoned and Foe: poise over 70%")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
