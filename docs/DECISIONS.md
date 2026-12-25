@@ -114,3 +114,13 @@ landed 8dfaa62. Fight: 22x20 edge starts, manual
 Move then Act, single CT bar, one bottom bar,
 Auto/Gambits hidden until first capture. Map
 200x200 filled then fogged. All 24 parts done.
+
+## Homogenous UI (2026-12-25, Micheal)
+
+One UI language every page: indigo stone panels,
+gold borders, cream text, indigo/gold buttons,
+one bottom bar, Menu dropdown for secondary doors,
+Pause/settings corner where it belongs, text one
+line where one line does it, popups dismiss outside
+tap. Color direction indigo dawn/gold/cream with
+bloodline accents. No page invents its own scheme.

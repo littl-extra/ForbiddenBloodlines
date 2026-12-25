@@ -193,7 +193,7 @@ func _build_ui() -> void:
 	bar.offset_top = -168
 	bar.offset_bottom = -112
 	var bar_style := StyleBoxFlat.new()
-	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
+	bar_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
