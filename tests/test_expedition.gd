@@ -274,14 +274,12 @@ func _init() -> void:
 		and scene._status.anchor_right == 1.0
 		and scene._resource_bar.anchor_right == 1.0)
 	var farm_door: Button = null
-	for child in scene.get_children():
-		if child is CanvasLayer:
-			for control in child.get_children():
-				if control is Button and control.text == "Farm":
-					farm_door = control
-	check("map right doors anchor to the right edge",
-		farm_door != null and farm_door.anchor_left == 1.0
-		and farm_door.offset_right == -30.0
+	for control in scene._menu_panel.get_children():
+		if control is Button and control.text == "Farm":
+			farm_door = control
+	check("map doors live in the Menu dropdown",
+		farm_door != null and not scene._menu_panel.visible
+		and scene._menu_panel.get_child_count() == 5
 		and scene._fight_button.anchor_left == 0.0)
 	scene._ask_march(Vector2i(18, 88))
 	check("march popup carries the node preview",

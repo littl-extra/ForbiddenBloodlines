@@ -36,6 +36,7 @@ var _objective: Label
 var _report_panel: Panel
 var _report_label: Label
 var _fight_button: Button
+var _menu_panel: Panel
 # The real controls that eat a tap (buttons, bars, panels).
 # A march tap anywhere else marches, even low on the map:
 # the old fixed bottom dead zone ate lower hexes silently
@@ -172,30 +173,30 @@ func _build_ui() -> void:
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
 	_status.offset_left = 30
-	_status.offset_top = -386
+	_status.offset_top = -244
 	_status.anchor_right = 1.0
 	_status.offset_right = -30
-	_status.offset_bottom = -330
+	_status.offset_bottom = -188
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 25)
 	_status.add_theme_color_override("font_color", Color.WHITE)
 	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_status, 0, 1, 0, 1, 30, -176, 470, -104)
+	Screen.wide(_status, 0, 1, 0, 1, 30, -244, 470, -188)
 	layer.add_child(_status)
 	var bar := Panel.new()
 	bar.anchor_top = 1.0
 	bar.anchor_right = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_top = -210
-	bar.offset_bottom = -154
+	bar.offset_top = -168
+	bar.offset_bottom = -112
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
-	Screen.wide(bar, 0, 1, 0, 1, 18, -88, 560, -24)
+	Screen.wide(bar, 0, 1, 0, 1, 18, -168, 560, -112)
 	layer.add_child(bar)
 	_tap_blockers.append(bar)
 	_resource_bar = Label.new()
@@ -204,57 +205,89 @@ func _build_ui() -> void:
 	_resource_bar.anchor_bottom = 1.0
 	_resource_bar.offset_left = 18
 	_resource_bar.offset_right = -12
-	_resource_bar.offset_bottom = -154
+	_resource_bar.offset_bottom = -112
 	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_resource_bar.offset_top = -202
+	_resource_bar.offset_top = -160
 	_resource_bar.add_theme_font_size_override("font_size", 24)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
-	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -80, 550, -24)
+	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -160, 550, -112)
 	layer.add_child(_resource_bar)
-	_fight_button = _button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
-	_button(layer, "End day", Vector2(200, -140), func() -> void:
-		var gs = get_node_or_null("/root/GameState")
-		if gs != null and gs.expedition == world:
-			var full: Dictionary = gs.end_day()
-			_message = "Day %d begins." % int(full["day"])
-			_pending_dawn = DawnBanner.spec(int(full["day"]),
-				DawnBanner.raided_names(world.nodes,
-					full["expedition"].get("raided", [])),
-				gs.objective())
-			_show_report(String(full["report"]))
-		else:
-			var result: Dictionary = world.end_day()
-			_message = "Day %d begins." % int(result["day"])
-			_pending_dawn = DawnBanner.spec(int(result["day"]),
-				DawnBanner.raided_names(world.nodes,
-					result.get("raided", [])), "")
-			_fire_dawn()
-		_rebuild())
-	var craft_button := _button(layer, "Net +1\nwood + fiber", Vector2(370, -140), func() -> void:
-		_message = "Crafted a net." if world.craft_net() else "Needs 1 wood + 1 fiber."
-		_refresh_ui())
-	craft_button.add_theme_font_size_override("font_size", 20)
-	_button(layer, "Farm", Vector2(540, -140), func() -> void:
-		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Lab", Vector2(540, -318), func() -> void:
-		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	_button(layer, "Cards", Vector2(370, -318), func() -> void:
-		get_tree().change_scene_to_file("res://roster.tscn"))
-	_button(layer, "Title", Vector2(30, -318), func() -> void:
-		var gs = get_node_or_null("/root/GameState")
-		if gs != null:
-			gs.return_to_title(get_tree())
-		else:
-			get_tree().change_scene_to_file("res://title.tscn"))
-	# Landscape: two button columns on the right edge.
-	var spots := {"Fight": Vector2(-400, -396), "End day": Vector2(-200, -396),
-		"Net +1\nwood + fiber": Vector2(-400, -300), "Farm": Vector2(-200, -300),
-		"Lab": Vector2(-400, -200), "Cards": Vector2(-200, -200),
-		"Title": Vector2(-200, -108)}
-	for b in layer.get_children():
-		if b is Button and spots.has(b.text):
-			var p: Vector2 = spots[b.text]
-			Screen.wide(b, 1, 1, 1, 1, p.x, p.y, p.x + 190, p.y + 84)
+	# Proper UI (Micheal, 2026-12-25): one bottom action
+	# bar, Fight and End Day always under the thumb, and
+	# a Menu dropdown for the doors. No cyan block grid.
+	var action_bar := Panel.new()
+	action_bar.anchor_top = 1.0
+	action_bar.anchor_right = 1.0
+	action_bar.anchor_bottom = 1.0
+	action_bar.offset_top = -104
+	var bar_style2 := StyleBoxFlat.new()
+	bar_style2.bg_color = Color(0.10, 0.10, 0.24, 0.94)
+	bar_style2.border_color = Color(0.72, 0.58, 0.28)
+	bar_style2.border_width_top = 3
+	action_bar.add_theme_stylebox_override("panel", bar_style2)
+	layer.add_child(action_bar)
+	_tap_blockers.append(action_bar)
+	_fight_button = _button(layer, "Fight", Vector2(24, -88),
+		func() -> void: _fight())
+	_place_bar_button(_fight_button, 0.0, 24, 224)
+	var end_button := _button(layer, "End Day", Vector2(240, -88),
+		func() -> void: _end_day_pressed())
+	_place_bar_button(end_button, 0.0, 240, 440)
+	_menu_panel = Panel.new()
+	_menu_panel.anchor_left = 1.0
+	_menu_panel.anchor_top = 1.0
+	_menu_panel.anchor_right = 1.0
+	_menu_panel.anchor_bottom = 1.0
+	_menu_panel.offset_left = -344
+	_menu_panel.offset_top = -112 - 5 * 76 - 16
+	_menu_panel.offset_right = -24
+	_menu_panel.offset_bottom = -112
+	var menu_style := StyleBoxFlat.new()
+	menu_style.bg_color = Color(0.10, 0.10, 0.24, 0.96)
+	menu_style.border_color = Color(0.72, 0.58, 0.28)
+	menu_style.set_border_width_all(3)
+	menu_style.set_corner_radius_all(14)
+	_menu_panel.add_theme_stylebox_override("panel", menu_style)
+	_menu_panel.visible = false
+	layer.add_child(_menu_panel)
+	_tap_blockers.append(_menu_panel)
+	var menu_rows: Array = [
+		["Farm", func() -> void:
+			get_tree().change_scene_to_file("res://homestead.tscn")],
+		["Lab", func() -> void:
+			get_tree().change_scene_to_file("res://fusion_lab.tscn")],
+		["Cards", func() -> void:
+			get_tree().change_scene_to_file("res://roster.tscn")],
+		["Craft Net (wood+fiber)", func() -> void:
+			_message = "Crafted a net." if world.craft_net() \
+				else "Needs 1 wood + 1 fiber."
+			_menu_panel.visible = false
+			_refresh_ui()],
+		["Title", func() -> void:
+			var gs = get_node_or_null("/root/GameState")
+			if gs != null:
+				gs.return_to_title(get_tree())
+			else:
+				get_tree().change_scene_to_file("res://title.tscn")],
+	]
+	for i in range(menu_rows.size()):
+		var row: Array = menu_rows[i]
+		var row_button := _button(layer, String(row[0]),
+			Vector2(0, 0), row[1])
+		layer.remove_child(row_button)
+		_menu_panel.add_child(row_button)
+		row_button.anchor_left = 0.0
+		row_button.anchor_top = 0.0
+		row_button.anchor_right = 1.0
+		row_button.anchor_bottom = 0.0
+		row_button.offset_left = 12
+		row_button.offset_top = 12 + i * 76
+		row_button.offset_right = -12
+		row_button.offset_bottom = 12 + i * 76 + 64
+		row_button.add_theme_font_size_override("font_size", 26)
+	var menu_button := _button(layer, "Menu", Vector2(456, -88),
+		func() -> void: _menu_panel.visible = not _menu_panel.visible)
+	_place_bar_button(menu_button, 1.0, -264, -24)
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
@@ -378,6 +411,38 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	layer.add_child(button)
 	_tap_blockers.append(button)
 	return button
+
+
+func _place_bar_button(button: Button, anchor: float,
+		left: float, right: float) -> void:
+	button.anchor_left = anchor
+	button.anchor_right = anchor
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = left
+	button.offset_right = right
+	button.offset_top = -88
+	button.offset_bottom = -16
+
+
+func _end_day_pressed() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.expedition == world:
+		var full: Dictionary = gs.end_day()
+		_message = "Day %d begins." % int(full["day"])
+		_pending_dawn = DawnBanner.spec(int(full["day"]),
+			DawnBanner.raided_names(world.nodes,
+				full["expedition"].get("raided", [])),
+			gs.objective())
+		_show_report(String(full["report"]))
+	else:
+		var result: Dictionary = world.end_day()
+		_message = "Day %d begins." % int(result["day"])
+		_pending_dawn = DawnBanner.spec(int(result["day"]),
+			DawnBanner.raided_names(world.nodes,
+				result.get("raided", [])), "")
+		_fire_dawn()
+	_rebuild()
 
 
 func _apply_camera() -> void:
@@ -660,6 +725,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		# Pop-ups leave on any outside tap; the next
 		# tap is a fresh order (Micheal, 2026-12-25).
+		if _menu_panel.visible:
+			_menu_panel.visible = false
+			return
 		if _popup.visible:
 			_pending_cell = Vector2i(-1, -1)
 			_popup.visible = false
@@ -884,15 +952,6 @@ static func terrain_color(pos: Vector2i) -> Color:
 
 
 func _build_static() -> void:
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(260, 230)
-	ground.mesh = plane
-	ground.position = Vector3(0, -0.32, 0)
-	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.40, 0.48, 0.70)
-	ground.material_override = ground_mat
-	_world.add_child(ground)
 	var tile_transforms: Array = []
 	var tile_colors: Array = []
 	var fog_transforms: Array = []
