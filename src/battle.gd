@@ -85,6 +85,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"name": String(u.get("name", Bloodlines.NAMES.get(dominant, dominant))),
 		"team": String(u.get("team", "player")),
 		"wild": bool(u.get("wild", false)),
+		"player_avatar": bool(u.get("player_avatar", false)),
 		"tier": int(u.get("tier", 1)),
 		"dominant": dominant,
 		"second": String(u.get("second", "")),
