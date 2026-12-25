@@ -1505,3 +1505,49 @@ func briar_tiles() -> Dictionary:
 
 func bog_tiles() -> Dictionary:
 	return _bog
+
+
+## Every painted state on one hex, in paint order. A hex can
+## carry fire, briar, and bog at once; the scene must show all
+## of them, not whichever recolor wins. Owner team resolves
+## through the maker when the record carries no team (fire and
+## bog store maker only), so whose briar blocks you and whose
+## fire burns you is never a guess.
+func tile_tells(pos: Vector2i) -> Array:
+	var tells: Array = []
+	for pair in [["fire", _fire], ["briar", _briar], ["bog", _bog]]:
+		var tiles: Dictionary = pair[1]
+		if not tiles.has(pos):
+			continue
+		var rec: Dictionary = tiles[pos]
+		var team := String(rec.get("team", ""))
+		if team == "":
+			team = String(unit(String(rec.get("maker", ""))).get("team", ""))
+		tells.append({
+			"kind": String(pair[0]),
+			"team": team,
+			"turns": int(rec.get("turns", 0)),
+			"permanent": bool(rec.get("permanent", false)),
+		})
+	return tells
+
+
+## How one painted hex reads, pure so the scene cannot drift
+## from the rules: owner ring color (gold yours, red theirs,
+## grey unknown), one pip per maker-turn left (clamped to the
+## two a tile can hold), a crown instead of pips when the tile
+## never fades (Everburn), and a glyph shape per kind so color
+## is never the only signal.
+static func tile_tell_spec(tell: Dictionary) -> Dictionary:
+	var ring := Color(0.55, 0.55, 0.55)
+	if String(tell.get("team", "")) == "player":
+		ring = Color(1.0, 0.84, 0.25)
+	elif String(tell.get("team", "")) == "wild":
+		ring = Color(0.95, 0.25, 0.30)
+	var permanent := bool(tell.get("permanent", false))
+	return {
+		"ring": ring,
+		"pips": 0 if permanent else clampi(int(tell.get("turns", 0)), 0, 2),
+		"crown": permanent,
+		"glyph": String(tell.get("kind", "")),
+	}

@@ -19,6 +19,7 @@ var _log_label: Label
 var _timeline: Label
 var _card: Label
 var _range_overlay: Node3D
+var _tile_tell_layer: Node3D
 var _pending_node_id := ""
 var _camera: Camera3D
 var _cam_target := Vector3(0, 0, -0.3)
@@ -1308,6 +1309,77 @@ func _refresh_orders() -> void:
 		_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Keep and Net to capture." % actor["name"]
 
 
+## Painted hexes explain themselves (battle audit terrain
+## remainder): an owner ring (gold yours, red theirs), a glyph
+## per kind so overlaps all show, one pip per maker-turn left,
+## and a tall crown when the tile never fades. Spec comes from
+## the core; this only builds geometry.
+func _build_tile_tells(pos: Vector2i, top: Vector3) -> void:
+	var tells: Array = battle.tile_tells(pos)
+	var spots := [Vector3(-0.27, 0, 0.18), Vector3(0.27, 0, 0.18),
+		Vector3(0, 0, -0.30)]
+	for i in range(tells.size()):
+		var spec: Dictionary = Battle.tile_tell_spec(tells[i])
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.44 - 0.09 * float(i)
+		torus.outer_radius = 0.50 - 0.09 * float(i)
+		ring.mesh = torus
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.albedo_color = spec["ring"]
+		ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.material_override = ring_mat
+		ring.position = top + Vector3(0, 0.06 + 0.02 * float(i), 0)
+		_tile_tell_layer.add_child(ring)
+		var at: Vector3 = top + spots[i % spots.size()]
+		match String(spec["glyph"]):
+			"fire":
+				_tell_mesh(CylinderMesh.new(), at + Vector3(0, 0.16, 0),
+					Color(1.0, 0.45, 0.10), Vector3(0.13, 0.32, 0.13))
+			"briar":
+				for k in range(3):
+					var thorn := _tell_mesh(CylinderMesh.new(),
+						at + Vector3(-0.10 + 0.10 * float(k), 0.11, 0),
+						Color(0.10, 0.30, 0.10), Vector3(0.07, 0.24, 0.07))
+					thorn.rotation.z = -0.35 + 0.35 * float(k)
+			"bog":
+				_tell_mesh(CylinderMesh.new(), at + Vector3(0, 0.03, 0),
+					Color(0.15, 0.55, 0.50), Vector3(0.20, 0.05, 0.20))
+				_tell_mesh(SphereMesh.new(), at + Vector3(0.05, 0.10, 0),
+					Color(0.45, 0.85, 0.75), Vector3(0.09, 0.09, 0.09))
+		for p in range(int(spec["pips"])):
+			_tell_mesh(SphereMesh.new(),
+				at + Vector3(-0.08 + 0.16 * float(p), 0.34, 0),
+				spec["ring"], Vector3(0.055, 0.055, 0.055))
+		if bool(spec["crown"]):
+			_tell_mesh(CylinderMesh.new(), at + Vector3(0, 0.42, 0),
+				Color(1.0, 0.95, 0.70), Vector3(0.10, 0.30, 0.10))
+
+
+func _tell_mesh(mesh: PrimitiveMesh, at: Vector3, color: Color,
+		size: Vector3) -> MeshInstance3D:
+	if mesh is CylinderMesh:
+		var cyl := mesh as CylinderMesh
+		cyl.top_radius = 0.0 if size.y > 0.10 else 0.5
+		cyl.bottom_radius = 0.5
+		cyl.height = 1.0
+		cyl.radial_segments = 8
+	elif mesh is SphereMesh:
+		var sph := mesh as SphereMesh
+		sph.radius = 0.5
+		sph.height = 1.0
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.scale = size
+	node.position = at
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	node.material_override = mat
+	_tile_tell_layer.add_child(node)
+	return node
+
+
 func _refresh() -> void:
 	# FFT readouts: turn order strip and blue move-range tiles
 	# for whoever acts next. The strip speaks plainly: names in
@@ -1329,6 +1401,10 @@ func _refresh() -> void:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
 	_world.add_child(_range_overlay)
+	if _tile_tell_layer != null:
+		_tile_tell_layer.queue_free()
+	_tile_tell_layer = Node3D.new()
+	_world.add_child(_tile_tell_layer)
 	if not order.is_empty() and battle.winner() == "":
 		var actor: Dictionary = order[0]
 		for pos in battle.reachable(actor):
@@ -1369,6 +1445,7 @@ func _refresh() -> void:
 				var cliff_mesh := cliff.mesh as CylinderMesh
 				cliff_mesh.height = 0.30 + 0.34 * float(battle.level_at(pos))
 				cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
+			_build_tile_tells(pos, top)
 	for u in battle.units:
 		var body: Node3D = _bodies.get(u["id"])
 		if body == null:

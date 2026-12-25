@@ -1000,5 +1000,34 @@ func _init() -> void:
 		char_duel["battle"].hide_passive_active(char_duel["att"])
 		and not char_duel["battle"].hide_passive_active(down))
 
+	# Tile tells: painted hexes name kind, owner, and time left.
+	var tt := duel("kiln", "briar")
+	var tb = tt["battle"]
+	check("bare hex has no tile tells",
+		tb.tile_tells(Vector2i(0, 0)).is_empty())
+	tb.fire_tiles()[Vector2i(2, 2)] = {"turns": 2, "maker": "att"}
+	tb.briar_tiles()[Vector2i(2, 2)] = {"turns": 1, "maker": "def",
+		"team": "wild"}
+	tb.bog_tiles()[Vector2i(2, 2)] = {"turns": 2, "maker": "def"}
+	var tells: Array = tb.tile_tells(Vector2i(2, 2))
+	check("overlapping paints all show, none hidden by recolor",
+		tells.size() == 3 and tells[0]["kind"] == "fire"
+		and tells[1]["kind"] == "briar" and tells[2]["kind"] == "bog")
+	check("tile owner resolves through maker and team field",
+		tells[0]["team"] == "player" and tells[1]["team"] == "wild"
+		and tells[2]["team"] == "wild")
+	var spec2: Dictionary = Battle.tile_tell_spec(tells[0])
+	var spec1: Dictionary = Battle.tile_tell_spec(tells[1])
+	check("pips count maker-turns left, ring color names owner",
+		int(spec2["pips"]) == 2 and int(spec1["pips"]) == 1
+		and spec2["ring"] != spec1["ring"]
+		and not bool(spec2["crown"]))
+	tb.fire_tiles()[Vector2i(2, 2)] = {"turns": 999, "maker": "att",
+		"permanent": true}
+	var perm: Dictionary = Battle.tile_tell_spec(
+		tb.tile_tells(Vector2i(2, 2))[0])
+	check("permanent fire wears a crown, not 999 pips",
+		bool(perm["crown"]) and int(perm["pips"]) == 0)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

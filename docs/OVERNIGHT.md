@@ -339,6 +339,19 @@ hashes reported. Still working at wake is the sign.
   exact (battle 177), CI floor raised, index rebuilt
   (65 files, 368 functions).
 
+- Tile tells (battle audit terrain remainder): painted hexes
+  explain themselves. Core tile_tells lists every paint on a
+  hex (fire, briar, bog can overlap; recolor used to hide all
+  but one) with owner resolved through the maker; pure
+  tile_tell_spec owns the read. Scene draws an owner ring per
+  paint (gold yours, red theirs, shrinking so overlaps show),
+  a glyph per kind (flame cone, thorn trio, bog disc and
+  bubble), one pip per maker-turn left, and a tall crown on
+  permanent Everburn fire instead of silent forever. How to
+  Play teaches ring, pips, crown. Suites 446 exact
+  (battle 182), CI floor raised, index rebuilt
+  (65 files, 371 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
