@@ -781,6 +781,189 @@ func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
 	flight.tween_callback(net.queue_free)
 
 
+## Every head and tail part shows itself, not just sounds like
+## itself. Kind is the geometry: arc lob, beam, burst, ring,
+## slash, streaks. Pure table, pinned by the suite: all twelve
+## parts distinct, unknown parts get nothing.
+static func part_effect(part_id: String) -> Dictionary:
+	match part_id:
+		"ember_lob":
+			return {"kind": "arc", "color": Color(1.0, 0.45, 0.15), "dur": 0.42, "lift": 1.1}
+		"vine_lash":
+			return {"kind": "beam", "color": Color(0.35, 0.85, 0.35), "dur": 0.30, "lift": 0.0}
+		"ram":
+			return {"kind": "burst", "color": Color(0.85, 0.75, 0.55), "dur": 0.38, "lift": 0.0}
+		"rend":
+			return {"kind": "slash", "color": Color(0.95, 0.95, 1.0), "dur": 0.26, "lift": 0.0}
+		"arc_beak":
+			return {"kind": "beam", "color": Color(0.65, 0.85, 1.0), "dur": 0.18, "lift": 0.0}
+		"bile_spit":
+			return {"kind": "arc", "color": Color(0.55, 0.9, 0.3), "dur": 0.36, "lift": 0.7}
+		"smoke_veil":
+			return {"kind": "burst", "color": Color(0.7, 0.7, 0.75), "dur": 0.55, "lift": 0.0}
+		"pollen_puff":
+			return {"kind": "burst", "color": Color(1.0, 0.85, 0.4), "dur": 0.48, "lift": 0.0}
+		"upheave":
+			return {"kind": "ring", "color": Color(0.8, 0.65, 0.4), "dur": 0.50, "lift": 0.0}
+		"mark":
+			return {"kind": "ring", "color": Color(1.0, 0.3, 0.3), "dur": 0.34, "lift": 0.0}
+		"tailwind":
+			return {"kind": "streaks", "color": Color(0.75, 0.95, 1.0), "dur": 0.40, "lift": 0.0}
+		"siphon":
+			return {"kind": "beam", "color": Color(0.7, 0.4, 0.95), "dur": 0.46, "lift": 0.0}
+	return {}
+
+
+## A lobbed projectile rides its own arc, ends exact. Pure
+## math, pinned by the suite like the net arc.
+static func effect_arc_point(from: Vector3, to: Vector3,
+		t: float, lift: float) -> Vector3:
+	return from.lerp(to, clampf(t, 0.0, 1.0)) + Vector3(0,
+		sin(PI * clampf(t, 0.0, 1.0)) * lift, 0)
+
+
+func _effect_mat(color: Color, alpha: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(color, alpha)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return mat
+
+
+## The part's effect geometry, thrown from actor to target.
+## Siphon drains, so its beam runs target to actor. Bursts,
+## rings and slashes land on the target; a self-targeted tail
+## still reads because the geometry sits on the creature.
+func _part_effect_visual(part_id: String, from: Vector3,
+		to: Vector3) -> void:
+	var fx := part_effect(part_id)
+	if fx.is_empty():
+		return
+	var kind := String(fx["kind"])
+	var color: Color = fx["color"]
+	var dur := float(fx["dur"])
+	var root := Node3D.new()
+	root.name = "PartEffect"
+	# Force a readable unique name: a second effect in flight
+	# must not collapse to an internal @Node3D@ name.
+	_world.add_child(root, true)
+	var mat := _effect_mat(color, 0.9)
+	match kind:
+		"arc":
+			var ball := MeshInstance3D.new()
+			var sphere := SphereMesh.new()
+			sphere.radius = 0.17
+			sphere.height = 0.34
+			ball.mesh = sphere
+			ball.material_override = mat
+			ball.position = from
+			root.add_child(ball)
+			var lift := float(fx["lift"])
+			var flight := create_tween()
+			flight.tween_method(
+				func(t: float) -> void:
+					if is_instance_valid(ball):
+						ball.position = effect_arc_point(
+							from, to, t, lift),
+				0.0, 1.0, dur)
+			flight.tween_property(mat, "albedo_color:a", 0.0, 0.12)
+			flight.tween_callback(root.queue_free)
+		"beam":
+			var a := to if part_id == "siphon" else from
+			var b := from if part_id == "siphon" else to
+			var dir := b - a
+			var beam := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.05
+			cyl.bottom_radius = 0.05
+			cyl.height = maxf(dir.length(), 0.05)
+			beam.mesh = cyl
+			beam.material_override = mat
+			beam.position = (a + b) * 0.5
+			if dir.length() > 0.01:
+				beam.quaternion = Quaternion(Vector3.UP,
+					dir.normalized())
+			root.add_child(beam)
+			var fade := create_tween()
+			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
+			fade.tween_callback(root.queue_free)
+		"burst":
+			for i in range(7):
+				var mote := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				sphere.radius = 0.09
+				sphere.height = 0.18
+				mote.mesh = sphere
+				mote.material_override = mat
+				mote.position = to
+				root.add_child(mote)
+				var angle := TAU * float(i) / 7.0
+				var out := to + Vector3(cos(angle) * 0.55,
+					0.35 + 0.1 * float(i % 3), sin(angle) * 0.55)
+				var spread := create_tween()
+				spread.set_parallel(true)
+				spread.tween_property(mote, "position", out, dur)
+				spread.tween_property(mote, "scale",
+					Vector3.ONE * 0.3, dur)
+			var fade := create_tween()
+			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
+			fade.tween_callback(root.queue_free)
+		"ring":
+			var ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.42
+			torus.outer_radius = 0.52
+			ring.mesh = torus
+			ring.material_override = mat
+			ring.position = to + Vector3(0, 0.9, 0) \
+				if part_id == "mark" else to
+			ring.scale = Vector3.ONE * 0.5
+			root.add_child(ring)
+			var drop := create_tween()
+			drop.set_parallel(true)
+			drop.tween_property(ring, "scale",
+				Vector3.ONE * 1.5, dur)
+			if part_id == "mark":
+				drop.tween_property(ring, "position:y",
+					to.y + 0.15, dur)
+			drop.tween_property(mat, "albedo_color:a", 0.0, dur)
+			drop.chain().tween_callback(root.queue_free)
+		"slash":
+			for i in range(3):
+				var cut := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.85, 0.05, 0.05)
+				cut.mesh = box
+				cut.material_override = mat
+				cut.position = to + Vector3(0,
+					0.25 * float(i - 1), 0)
+				cut.rotation.z = -0.7 + 0.25 * float(i)
+				root.add_child(cut)
+			var fade := create_tween()
+			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
+			fade.tween_callback(root.queue_free)
+		"streaks":
+			for i in range(3):
+				var gust := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.6, 0.04, 0.04)
+				gust.mesh = box
+				gust.material_override = mat
+				var side := Vector3(0, 0.22 * float(i - 1), 0)
+				gust.position = from + side
+				if from.distance_to(to) > 0.01:
+					gust.look_at_from_position(from + side,
+						to + side, Vector3.UP)
+					gust.rotate_object_local(Vector3.UP, PI / 2.0)
+				root.add_child(gust)
+				var blow := create_tween()
+				blow.tween_property(gust, "position",
+					to + side, dur)
+			var fade := create_tween()
+			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
+			fade.tween_callback(root.queue_free)
+
+
 ## A signature that fired gets a moment: an expanding ring in
 ## the second bloodline's color around the creature, its name
 ## floating above the damage numbers, and a rising chime. The
@@ -835,13 +1018,20 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		"net":
 			_tone(880.0, 0.30, 500.0)
 	var body: Node3D = _bodies.get(actor)
-	if body and body.has_method("play_attack") and String(result.get("kind", "")) in ["head", "tail", "net"]:
+	var act_kind := String(result.get("kind", ""))
+	if body and body.has_method("play_attack") and act_kind in ["head", "tail", "net"]:
 		var style := ""
-		if String(result.get("kind", "")) == "head":
-			style = String(actor_unit["parts"].get("head", ""))
+		if act_kind in ["head", "tail"]:
+			style = String(actor_unit["parts"].get(act_kind, ""))
 		body.play_attack(style)
 	var target_id := String(result.get("target", ""))
 	var target_body: Node3D = _bodies.get(target_id)
+	if body and target_body and act_kind in ["head", "tail"] \
+			and bool(result.get("ok", false)):
+		_part_effect_visual(
+			String(actor_unit["parts"].get(act_kind, "")),
+			body.position + Vector3(0, 0.85, 0),
+			target_body.position + Vector3(0, 0.65, 0))
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
 		target_body.play_hit()
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))

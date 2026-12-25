@@ -228,6 +228,18 @@ hashes reported. Still working at wake is the sign.
   (expedition 50), CI floor raised, index rebuilt
   (56 files, 337 functions).
 
+- Per-part effect geometry + tail cast animation (queue 3,
+  battle audit 5): every head and tail part now shows itself,
+  not only sounds like itself. Ember/Bile lob arcs, Vine and
+  Arc Beak beams, Siphon beam drains target to actor, Ram/
+  Smoke/Pollen bursts, Upheave ring, Mark ring drops on the
+  prey, Rend slash cuts, Tailwind streaks. One part_effect
+  table owns kind/color/dur; unknown parts throw nothing.
+  Tails cast with their own rig motion (smoke crouch, pollen
+  shake, upheave slam, mark point, tailwind lean, siphon
+  pull) instead of the generic rear-up. Suites 388 exact
+  (battle 147), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

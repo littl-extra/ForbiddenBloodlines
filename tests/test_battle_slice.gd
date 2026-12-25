@@ -561,6 +561,41 @@ func _init() -> void:
 	main_scene._tone(440.0, 0.10, -900.0)
 	check("tone cache keys on slide, not pitch alone",
 		main_scene._tone_cache.size() == cache_before + 2)
+	# Effect truth: every head and tail part shows itself with
+	# its own geometry and color, unknown parts get nothing.
+	var seen_fx := {}
+	var parts_seen := 0
+	for part_id in Bloodlines.PARTS:
+		if Bloodlines.PARTS[part_id]["slot"] in ["head", "tail"]:
+			var fx: Dictionary = main_scene.part_effect(part_id)
+			seen_fx["%s_%s_%s" % [fx["kind"], fx["color"],
+				fx["dur"]]] = part_id
+			parts_seen += 1
+	check("all twelve head and tail parts show distinct effects",
+		parts_seen == 12 and seen_fx.size() == 12)
+	check("unknown part has no effect",
+		main_scene.part_effect("nope").is_empty())
+	check("effect arc ends exact and rides its lift",
+		main_scene.effect_arc_point(arc_from, arc_to, 0.0, 1.1)
+			== arc_from
+		and main_scene.effect_arc_point(arc_from, arc_to, 1.0, 1.1)
+			== arc_to
+		and absf(main_scene.effect_arc_point(
+			arc_from, arc_to, 0.5, 1.1).y - 2.1) < 0.001)
+	main_scene._part_effect_visual("ember_lob", arc_from, arc_to)
+	var fx_node = main_scene._world.get_node_or_null("PartEffect")
+	check("lobbed ember enters the world",
+		fx_node != null and fx_node.get_child_count() == 1)
+	main_scene._part_effect_visual("siphon", arc_from, arc_to)
+	check("siphon beam enters the world",
+		main_scene._world.get_children().filter(
+			func(c): return "PartEffect" in String(c.name)
+			).size() >= 2)
+	main_scene._part_effect_visual("nope", arc_from, arc_to)
+	check("unknown part throws no geometry",
+		main_scene._world.get_children().filter(
+			func(c): return "PartEffect" in String(c.name)
+			).size() == 2)
 	main_scene.queue_free()
 	await process_frame
 	# Limbs truth: Wings fly over anything, Burrow under bog.

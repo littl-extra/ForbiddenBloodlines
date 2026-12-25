@@ -137,7 +137,29 @@ func _process(delta: float) -> void:
 			"arc_beak": # double peck
 				rig.position.x = 0.30 * absf(sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI * 2.0))
 				rig.rotation.z -= 0.30 * k
-			_: # tail and net: rear up
+			"smoke_veil": # crouch down into the smoke
+				rig.position.y -= 0.16 * k
+				rig.scale.y *= 1.0 - 0.18 * k
+			"pollen_puff": # rear up and shake the pollen loose
+				rig.position.y += 0.14 * k
+				rig.rotation.z += 0.18 * k + 0.06 * sin(_time * 30.0) * k
+			"upheave": # slam down, the ground answers
+				rig.position.y += 0.28 * k - 0.20 * k * k
+				rig.rotation.z -= 0.30 * k
+			"mark": # lean in and point the target out
+				rig.position.x = 0.22 * k
+				rig.rotation.z -= 0.12 * k
+				if tail:
+					tail.rotation.y += 0.6 * k
+			"tailwind": # lean into the gust, tail streaming
+				rig.position.x = 0.30 * k
+				rig.rotation.z -= 0.28 * k
+				if tail:
+					tail.rotation.z += 0.5 * k
+			"siphon": # lean back and pull the life in
+				rig.position.x = -0.26 * k
+				rig.rotation.z += 0.30 * k
+			_: # net: rear up
 				rig.position.x = 0.34 * k
 				rig.rotation.z -= 0.22 * k
 	else:
