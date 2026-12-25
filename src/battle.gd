@@ -1838,6 +1838,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	result["gambit_text"] = fired_text
 	u["ct"] = float(u["ct"]) - cost
 	u["stun_gate"] = false # one normal turn served
+	u["moved_by_hand"] = false # next turn may move again
 	_end_turn_tiles(u)
 	result["signature_events"] = drain_signature_events()
 	return result
