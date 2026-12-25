@@ -45,6 +45,12 @@ func _ready() -> void:
 	_refresh()
 
 
+## Android Back goes up a screen: to the map.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().change_scene_to_file("res://expedition.tscn")
+
+
 func _process(delta: float) -> void:
 	# A knocked out portrait rests; it does not turn on its
 	# plinth like a trophy while the card says wakes tomorrow.

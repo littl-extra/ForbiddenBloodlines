@@ -103,6 +103,28 @@ func _ready() -> void:
 		_endgame()
 
 
+## Android Back: close the open panel first, then the
+## same exit the Retreat button offers.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.visible = false
+		if paused:
+			_pause_panel.visible = true
+		return
+	if paused:
+		_set_paused(false)
+		return
+	if _editor != null and _editor.visible:
+		_editor.visible = false
+		return
+	if _retreat_panel != null and _retreat_panel.visible:
+		_retreat_panel.visible = false
+		return
+	_on_exit()
+
+
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)

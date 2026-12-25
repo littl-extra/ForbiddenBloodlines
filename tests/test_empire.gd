@@ -597,5 +597,25 @@ func _init() -> void:
 	rolled.free()
 	continued.free()
 
+	# Pause saves a live empire; the fresh state behind the
+	# title screen never invents a save.
+	DirAccess.remove_absolute(GameState.SAVE_PATH)
+	var idle = GameState.new()
+	idle.new_game()
+	idle.empire_live = false
+	idle._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check("pause at title invents no save",
+		not FileAccess.file_exists(GameState.SAVE_PATH))
+	idle.empire_live = true
+	idle._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check("pause saves a live empire",
+		FileAccess.file_exists(GameState.SAVE_PATH))
+	var paused = GameState.new()
+	check("pause-saved empire loads back live",
+		paused.load_game() and paused.empire_live)
+	DirAccess.remove_absolute(GameState.SAVE_PATH)
+	idle.free()
+	paused.free()
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -81,6 +81,24 @@ func _ready() -> void:
 	_rebuild()
 
 
+## Android Back: close the open panel first, then up
+## to the title, saving on the way.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _popup != null and _popup.visible:
+		_popup.visible = false
+		return
+	if _report_panel != null and _report_panel.visible:
+		_report_panel.visible = false
+		return
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.return_to_title(get_tree())
+	else:
+		get_tree().change_scene_to_file("res://title.tscn")
+
+
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
@@ -196,10 +214,10 @@ func _build_ui() -> void:
 					result.get("raided", [])), "")
 			_fire_dawn()
 		_rebuild())
-	var craft_button := _button(layer, "Craft Net\n1 wood, 1 fiber", Vector2(370, -140), func() -> void:
+	var craft_button := _button(layer, "Net +1\nwood + fiber", Vector2(370, -140), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Craft Net needs 1 wood and 1 fiber. Claim the Sawmill and Old Farmstead."
 		_rebuild())
-	craft_button.add_theme_font_size_override("font_size", 18)
+	craft_button.add_theme_font_size_override("font_size", 20)
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(540, -318), func() -> void:
@@ -214,7 +232,7 @@ func _build_ui() -> void:
 			get_tree().change_scene_to_file("res://title.tscn"))
 	# Landscape: two button columns on the right edge.
 	var spots := {"Fight": Vector2(-400, -396), "End day": Vector2(-200, -396),
-		"Craft Net\n1 wood, 1 fiber": Vector2(-400, -300), "Farm": Vector2(-200, -300),
+		"Net +1\nwood + fiber": Vector2(-400, -300), "Farm": Vector2(-200, -300),
 		"Lab": Vector2(-400, -200), "Cards": Vector2(-200, -200),
 		"Title": Vector2(-200, -108)}
 	for b in layer.get_children():

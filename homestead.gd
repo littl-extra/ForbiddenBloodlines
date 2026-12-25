@@ -86,6 +86,20 @@ func _ready() -> void:
 	_rebuild_world()
 
 
+## Android Back: close the open panel first, then up
+## to the map.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _recipe_panel != null and _recipe_panel.visible:
+		_recipe_panel.visible = false
+		return
+	if _report_panel != null and _report_panel.visible:
+		_report_panel.visible = false
+		return
+	get_tree().change_scene_to_file("res://expedition.tscn")
+
+
 ## A hen at her day: peck, peck, look around, shuffle a
 ## little circle. Pure math, pinned by the suite. peck is
 ## 0..1 head dip, offset wanders around her spot, turn is

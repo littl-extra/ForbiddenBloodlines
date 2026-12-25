@@ -19,14 +19,32 @@ var homestead = null
 var codex: Array = []
 var pending_battle: Dictionary = {} # node_id, units, levels
 var inventory: Dictionary = {}
+## True once an empire is really being played: loaded, or
+## started from the title. The fresh state behind the title
+## screen is not live, so pausing there never invents a save.
+var empire_live := false
 
 
 func _ready() -> void:
-	if not load_game():
+	if load_game():
+		empire_live = true
+	else:
 		new_game()
+		empire_live = false
+
+
+## Closing or backgrounding the app keeps the day: march,
+## farm work, and the dice sequence all save as they stand.
+## The dice rule holds because state saves, never replays.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED,
+			NOTIFICATION_WM_CLOSE_REQUEST]:
+		if empire_live and expedition != null:
+			save_game()
 
 
 func new_game(seed_value: int = 20261224) -> void:
+	empire_live = true
 	expedition = Expedition.new(seed_value)
 	homestead = Homestead.new(seed_value)
 	codex = []
@@ -676,4 +694,5 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# Guarded is derived from posts, never trusted from disk:
 	# a stale save cannot claim a watch nobody is standing.
 	refresh_guards()
+	empire_live = true
 	return true

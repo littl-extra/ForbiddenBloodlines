@@ -107,6 +107,12 @@ func _ready() -> void:
 	_rebuild()
 
 
+## Android Back goes up a screen: to the map.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().change_scene_to_file("res://expedition.tscn")
+
+
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)

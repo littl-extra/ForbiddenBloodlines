@@ -832,6 +832,17 @@ hashes reported. Still working at wake is the sign.
   goes up a screen, safe-area insets, shorter Craft Net
   label, button-bounds test at 720x1600/1600x720/960x720.
 
+- Button-up slice 1 (Claude not-done list, Micheal go
+  2026-12-25): save on pause/close for a live empire only
+  (title pause invents no save; dice state saves, never
+  replays), Android Back closes the open panel then goes
+  up a screen, title root saves and quits,
+  quit_on_go_back off, Craft Net label now "Net +1 /
+  wood + fiber" at font 20. Suites 694 exact (empire
+  111), six scenes boot clean, index 108 files, 613
+  functions. Phone verdict owed: Back feel per scene,
+  background-and-return keeps the day.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

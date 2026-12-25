@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5013,
-   "bytes": 152949
+   "lines": 5056,
+   "bytes": 154178
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1016,
-   "bytes": 37027,
+   "lines": 1034,
+   "bytes": 37522,
    "functions": [
     {
      "name": "_ready",
@@ -32,163 +32,169 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 86,
+     "args": "what: int",
+     "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
+    },
+    {
      "name": "_build_stage",
-     "line": 84,
+     "line": 102,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 108,
+     "line": 126,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 311,
+     "line": 329,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 320,
+     "line": 338,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 329,
+     "line": 347,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 349,
+     "line": 367,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 357,
+     "line": 375,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 370,
+     "line": 388,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 423,
+     "line": 441,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 430,
+     "line": 448,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 451,
+     "line": 469,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 468,
+     "line": 486,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 508,
+     "line": 526,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 519,
+     "line": 537,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 551,
+     "line": 569,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 572,
+     "line": 590,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 584,
+     "line": 602,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 625,
+     "line": 643,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 632,
+     "line": 650,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 640,
+     "line": 658,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 663,
+     "line": 681,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 686,
+     "line": 704,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 690,
+     "line": 708,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 697,
+     "line": 715,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 725,
+     "line": 743,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 761,
+     "line": 779,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 773,
+     "line": 791,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 788,
+     "line": 806,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 795,
+     "line": 813,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 824,
+     "line": 842,
      "args": ""
     }
    ],
@@ -233,8 +239,8 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 627,
-   "bytes": 23362,
+   "lines": 633,
+   "bytes": 23553,
    "functions": [
     {
      "name": "reveal_pose",
@@ -248,86 +254,92 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 111,
+     "args": "what: int",
+     "doc": "Android Back goes up a screen: to the map."
+    },
+    {
      "name": "_build_stage",
-     "line": 110,
+     "line": 116,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 132,
+     "line": 138,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 195,
+     "line": 201,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 213,
+     "line": 219,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 222,
+     "line": 228,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 239,
+     "line": 245,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 265,
+     "line": 271,
      "args": ""
     },
     {
      "name": "_inventory",
-     "line": 285,
+     "line": 291,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
      "name": "_preview",
-     "line": 292,
+     "line": 298,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 304,
+     "line": 310,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 348,
+     "line": 354,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 441,
+     "line": 447,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 496,
+     "line": 502,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 584,
+     "line": 590,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 592,
+     "line": 598,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 607,
+     "line": 613,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -373,8 +385,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 694,
-   "bytes": 26746,
+   "lines": 708,
+   "bytes": 27155,
    "functions": [
     {
      "name": "_ready",
@@ -382,99 +394,105 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 91,
+     "args": "what: int",
+     "doc": "Android Back: close the open panel first, then up to the map."
+    },
+    {
      "name": "hen_pose",
-     "line": 94,
+     "line": 108,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 112,
+     "line": 126,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_stage",
-     "line": 194,
+     "line": 208,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 216,
+     "line": 230,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 354,
+     "line": 368,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 363,
+     "line": 377,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 368,
+     "line": 382,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 376,
+     "line": 390,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 390,
+     "line": 404,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 398,
+     "line": 412,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 410,
+     "line": 424,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 422,
+     "line": 436,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 468,
+     "line": 482,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 476,
+     "line": 490,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 500,
+     "line": 514,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 529,
+     "line": 543,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 644,
+     "line": 658,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 674,
+     "line": 688,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -528,8 +546,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1963,
-   "bytes": 75153,
+   "lines": 1985,
+   "bytes": 75713,
    "functions": [
     {
      "name": "_ready",
@@ -537,284 +555,290 @@
      "args": ""
     },
     {
-     "name": "_build_stage",
-     "line": 106,
-     "args": ""
+     "name": "_notification",
+     "line": 108,
+     "args": "what: int",
+     "doc": "Android Back: close the open panel first, then the same exit the Retreat button offers."
     },
     {
-     "name": "_build_ui",
+     "name": "_build_stage",
      "line": 128,
      "args": ""
     },
     {
+     "name": "_build_ui",
+     "line": 150,
+     "args": ""
+    },
+    {
      "name": "_set_paused",
-     "line": 334,
+     "line": 356,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 345,
+     "line": 367,
      "args": ""
     },
     {
      "name": "_settings",
-     "line": 356,
+     "line": 378,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads."
     },
     {
      "name": "_player_units",
-     "line": 365,
-     "args": ""
-    },
-    {
-     "name": "_label_for",
-     "line": 373,
-     "args": "catalog: Array, id: String"
-    },
-    {
-     "name": "_cycle",
-     "line": 380,
-     "args": "catalog: Array, id: String"
-    },
-    {
-     "name": "_close_editor",
      "line": 387,
      "args": ""
     },
     {
+     "name": "_label_for",
+     "line": 395,
+     "args": "catalog: Array, id: String"
+    },
+    {
+     "name": "_cycle",
+     "line": 402,
+     "args": "catalog: Array, id: String"
+    },
+    {
+     "name": "_close_editor",
+     "line": 409,
+     "args": ""
+    },
+    {
      "name": "_refresh_editor",
-     "line": 403,
+     "line": 425,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 560,
+     "line": 582,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 588,
+     "line": 610,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 594,
+     "line": 616,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 606,
+     "line": 628,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 631,
+     "line": 653,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 642,
+     "line": 664,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 652,
+     "line": 674,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 677,
+     "line": 699,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 685,
+     "line": 707,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 700,
+     "line": 722,
      "args": "event: InputEvent",
      "doc": "Mouse events only: touch arrives emulated as mouse, so one path serves both, and taps on UI never reach the board."
     },
     {
      "name": "_process",
-     "line": 728,
+     "line": 750,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 787,
+     "line": 809,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 807,
+     "line": 829,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 830,
+     "line": 852,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 851,
+     "line": 873,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 884,
+     "line": 906,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 905,
+     "line": 927,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 939,
+     "line": 961,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 961,
+     "line": 983,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 981,
+     "line": 1003,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 996,
+     "line": 1018,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1017,
+     "line": 1039,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 1030,
+     "line": 1052,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 1041,
+     "line": 1063,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1057,
+     "line": 1079,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1067,
+     "line": 1089,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1082,
+     "line": 1104,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1099,
+     "line": 1121,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1120,
+     "line": 1142,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 1128,
+     "line": 1150,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1180,
+     "line": 1202,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1217,
+     "line": 1239,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1364,
+     "line": 1386,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1396,
+     "line": 1418,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1502,
+     "line": 1524,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1510,
+     "line": 1532,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1526,
+     "line": 1548,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1536,
+     "line": 1558,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1634,
+     "line": 1656,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1643,
+     "line": 1665,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1685,
+     "line": 1707,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1751,
+     "line": 1773,
      "args": ""
     }
    ],
@@ -865,8 +889,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 297,
-   "bytes": 11068,
+   "lines": 303,
+   "bytes": 11259,
    "functions": [
     {
      "name": "_ready",
@@ -874,44 +898,50 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 49,
+     "args": "what: int",
+     "doc": "Android Back goes up a screen: to the map."
+    },
+    {
      "name": "_process",
-     "line": 48,
+     "line": 54,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 55,
+     "line": 61,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 62,
+     "line": 68,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 116,
+     "line": 122,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_build_ui",
-     "line": 131,
+     "line": 137,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 187,
+     "line": 193,
      "args": "",
      "doc": "Landscape puts the card on the right, so the body slides left."
     },
     {
      "name": "_toggle_assignment",
-     "line": 194,
+     "line": 200,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 208,
+     "line": 214,
      "args": ""
     }
    ],
@@ -948,8 +978,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 342,
-   "bytes": 14670,
+   "lines": 358,
+   "bytes": 15192,
    "functions": [
     {
      "name": "_ready",
@@ -957,40 +987,46 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 64,
+     "args": "what: int",
+     "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
+    },
+    {
      "name": "_build_stage",
-     "line": 62,
+     "line": 78,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 144,
+     "line": 160,
      "args": "delta: float",
      "doc": "The arc mutters to itself: one runic bubble at a time, never the same voice twice running, quiet between."
     },
     {
      "name": "_build_ui",
-     "line": 158,
+     "line": 174,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 307,
+     "line": 323,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_settings",
-     "line": 318,
+     "line": 334,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 327,
+     "line": 343,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 337,
+     "line": 353,
      "args": ""
     }
    ],
@@ -1273,8 +1309,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 839,
-   "bytes": 43907,
+   "lines": 857,
+   "bytes": 44818,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2387,175 +2423,181 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 679,
-   "bytes": 23282,
+   "lines": 698,
+   "bytes": 23928,
    "functions": [
     {
      "name": "_ready",
-     "line": 24,
+     "line": 28,
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 39,
+     "args": "what: int",
+     "doc": "Closing or backgrounding the app keeps the day: march, farm work, and the dice sequence all save as they stand. The dice rule holds because state saves, never replays."
+    },
+    {
      "name": "new_game",
-     "line": 29,
+     "line": 46,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "_node_claimed",
-     "line": 48,
+     "line": 66,
      "args": "node_id: String",
      "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync. One stage read for both the objective words and the map marker, so the gold ring can never point somewhere the text does not mean."
     },
     {
      "name": "_raided_node",
-     "line": 54,
+     "line": 72,
      "args": ""
     },
     {
      "name": "_capture_pending",
-     "line": 62,
+     "line": 80,
      "args": ""
     },
     {
      "name": "_can_craft_net",
-     "line": 66,
+     "line": 84,
      "args": ""
     },
     {
      "name": "_live_den",
-     "line": 71,
+     "line": 89,
      "args": ""
     },
     {
      "name": "_has_fused",
-     "line": 79,
-     "args": ""
-    },
-    {
-     "name": "_full_bond_pair",
-     "line": 88,
-     "args": ""
-    },
-    {
-     "name": "_objective_stage",
      "line": 97,
      "args": ""
     },
     {
+     "name": "_full_bond_pair",
+     "line": 106,
+     "args": ""
+    },
+    {
+     "name": "_objective_stage",
+     "line": 115,
+     "args": ""
+    },
+    {
      "name": "_net_route",
-     "line": 148,
+     "line": 166,
      "args": "",
      "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
     },
     {
      "name": "objective",
-     "line": 171,
+     "line": 189,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 226,
+     "line": 244,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 278,
+     "line": 296,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 285,
+     "line": 303,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 300,
+     "line": 318,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 330,
+     "line": 348,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working."
     },
     {
      "name": "refresh_guards",
-     "line": 343,
+     "line": 361,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore."
     },
     {
      "name": "assign_to_squad",
-     "line": 359,
+     "line": 377,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 372,
+     "line": 390,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 388,
+     "line": 406,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 427,
+     "line": 445,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 436,
+     "line": 454,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 474,
+     "line": 492,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 489,
+     "line": 507,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 500,
+     "line": 518,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 507,
+     "line": 525,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 523,
+     "line": 541,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 545,
+     "line": 563,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 551,
+     "line": 569,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 605,
+     "line": 623,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -2579,7 +2621,7 @@
     "res://src/homestead.gd"
    ],
    "extends": "Node",
-   "doc": "The empire in one place: one roster, one inventory, one day. Expedition, homestead and fusion lab all read and write this state, so a capture on the map can work the farm that evening and fuse when its bond is full. Saved as JSON; Vector2i values travel as [x, y] pairs."
+   "doc": "The empire in one place: one roster, one inventory, one day. Expedition, homestead and fusion lab all read and write this state, so a capture on the map can work the farm that evening and fuse when its bond is full. Saved as JSON; Vector2i values travel as [x, y] pairs. True once an empire is really being played: loaded, or started from the title. The fresh state behind the title screen is not live, so pausing there never invents a save."
   },
   {
    "path": "src/homestead.gd",
@@ -3093,8 +3135,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 601,
-   "bytes": 25383,
+   "lines": 621,
+   "bytes": 26110,
    "functions": [
     {
      "name": "check",

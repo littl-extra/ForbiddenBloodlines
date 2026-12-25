@@ -59,6 +59,22 @@ func _ready() -> void:
 	_build_ui()
 
 
+## Android Back: close the open panel first; at the root
+## it saves and quits, the way the platform expects.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if (_how_panel != null and _how_panel.visible) \
+			or (_confirm_panel != null and _confirm_panel.visible) \
+			or (_settings_panel != null and _settings_panel.visible):
+		_show_panel(null)
+		return
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.empire_live:
+		gs.save_game()
+	get_tree().quit()
+
+
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -30, 0)
