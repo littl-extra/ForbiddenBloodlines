@@ -5,6 +5,7 @@ extends RefCounted
 ## models; silhouettes differ per part so a chimera reads at a
 ## glance before any art pass.
 
+const Creatures = preload("res://src/creatures.gd")
 const Rig = preload("res://src/creature_rig.gd")
 
 const COLORS := {
@@ -242,6 +243,12 @@ static func build(creature: Dictionary) -> Node3D:
 	# second bloodline's color. Forbidden pairs wear a gold crown.
 	var tier := int(creature.get("tier", 1))
 	rig.scale = Vector3.ONE * (1.0 + 0.13 * float(tier - 1))
+	var species_name := String(creature.get("species", ""))
+	if species_name != "":
+		for entry in Creatures.SPECIES.get(dominant, []):
+			if String(entry["name"]) == species_name:
+				rig.scale *= entry["plan"]
+				break
 	if second != "":
 		var ring := MeshInstance3D.new()
 		var torus := TorusMesh.new()
