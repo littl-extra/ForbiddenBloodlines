@@ -6,6 +6,7 @@ extends SceneTree
 
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
+const DawnBanner = preload("res://src/dawn_banner.gd")
 
 var fails := 0
 var passes := 0
@@ -335,6 +336,35 @@ func _init() -> void:
 		scene._process(0.9)
 		check("map defender paces instead of freezing",
 			guard_body.position.distance_to(guard_before) > 0.01)
+	# Dawn banner: a raid outranks the objective and holds
+	# longer; day 1 never banners; ids never show raw.
+	check("day one dawn stays silent",
+		DawnBanner.spec(1, ["Sawmill"], "Objective: march").is_empty())
+	var plain_dawn: Dictionary = DawnBanner.spec(2, [],
+		"Objective: march to the den")
+	check("plain dawn restates the objective",
+		plain_dawn["text"] == "Day 2"
+		and plain_dawn["subtitle"] == "march to the den")
+	var raid_dawn: Dictionary = DawnBanner.spec(3, ["Sawmill"],
+		"Objective: march to the den")
+	check("raid dawn outranks the objective and holds longer",
+		raid_dawn["subtitle"].contains("Sawmill was raided")
+		and float(raid_dawn["seconds"]) > float(plain_dawn["seconds"]))
+	check("two raids speak plural",
+		DawnBanner.spec(4, ["Sawmill", "Old Farmstead"], "")["subtitle"]
+			.contains("were raided"))
+	check("raided names are words, deduped, unknowns dropped",
+		DawnBanner.raided_names(world.nodes,
+			["sawmill", "sawmill", "no_such_node"]) == ["Sawmill"])
+	check("map hud installed for the dawn banner", scene._hud != null)
+	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: march")
+	scene._fire_dawn()
+	check("dawn banner fires once and forgets itself",
+		scene._hud.current_banner() == "Day 2"
+		and scene._pending_dawn.is_empty())
+	scene._fire_dawn()
+	check("second fire queues nothing",
+		scene._hud.banner_queue_size() == 0)
 	scene.queue_free()
 	await process_frame
 

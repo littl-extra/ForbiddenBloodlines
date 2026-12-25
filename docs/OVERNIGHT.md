@@ -575,6 +575,21 @@ hashes reported. Still working at wake is the sign.
   Phone verdict owed: cluck/crackle/creak/shimmer levels
   on device.
 
+- Dawn banner (addon audit 2, hud_kit): hud_kit copied
+  verbatim from the toolbox. End Day now queues a center
+  banner that fires when the night report is dismissed, on
+  map and farm alike, so it never hides behind the report:
+  Day N, with a raid warning as subtitle when a node was
+  raided in the night (it outranks and holds longer), else
+  the objective restated. One pure src/dawn_banner gate owns
+  the words; raided ids resolve to names, unknowns drop,
+  day 1 stays silent, firing forgets the queue so a second
+  Morning tap replays nothing. Toast deliberately unused:
+  at 720x1280 its panel would sit on the resource bar.
+  Suites 591 exact (expedition 83), CI floor raised, index
+  rebuilt (89 files, 486 functions). Phone verdict owed:
+  banner subtitle size on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -582,7 +597,7 @@ hashes reported. Still working at wake is the sign.
    Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-   Next unlanded in audit order: hud_kit, audio,
+   Next unlanded in audit order: audio,
    recipe_panel, ui_scale, pause_toolkit, countdown_ring.
 3. Animation depth: map/farm creature life.
 4. Auto-farm patrol ceiling, then progression rationing

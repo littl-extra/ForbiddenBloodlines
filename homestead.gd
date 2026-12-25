@@ -13,6 +13,8 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Ambience = preload("res://src/ambience.gd")
+const Hud = preload("res://addons/hud_kit/hud_kit.gd")
+const DawnBanner = preload("res://src/dawn_banner.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -47,6 +49,10 @@ var _audio_next := 0
 var _tone_cache := {}
 var _amb_clock := 0.0
 var _amb_step := 0
+# Dawn banner (hud_kit), same gate as the map: queued at
+# End Day, fired when the night report is dismissed.
+var _hud = null
+var _pending_dawn: Dictionary = {}
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -244,11 +250,17 @@ func _build_ui() -> void:
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
 			_message = "Day %d begins." % int(result["day"])
+			_pending_dawn = DawnBanner.spec(int(result["day"]),
+				DawnBanner.raided_names(gs.expedition.nodes,
+					result["expedition"].get("raided", [])),
+				gs.objective())
 			_show_report(String(result["report"]))
 		else:
 			var left: float = 720.0 - farm.clock.seconds_into_day
 			farm.advance(left)
 			_message = "Day %d. Crops and stations ran." % farm.clock.day
+			_pending_dawn = DawnBanner.spec(farm.clock.day, [], "")
+			_fire_dawn()
 		_rebuild_world())
 	_workers_button = _button(layer, "Assign\nworkers", Vector2(370, 1070), func() -> void:
 		_assign_demo_workers())
@@ -293,8 +305,20 @@ func _build_ui() -> void:
 	var ok_button := _kit_button("Morning")
 	place(ok_button, 0.5, 1.0, 0.5, 1.0, -130, -120, 130, -44)
 	ok_button.add_theme_font_size_override("font_size", 32)
-	ok_button.pressed.connect(func() -> void: _report_panel.visible = false)
+	ok_button.pressed.connect(func() -> void:
+		_report_panel.visible = false
+		_fire_dawn())
 	_report_panel.add_child(ok_button)
+	_hud = Hud.install(layer)
+
+
+func _fire_dawn() -> void:
+	if _hud == null or _pending_dawn.is_empty():
+		return
+	_hud.banner(String(_pending_dawn["text"]),
+		String(_pending_dawn["subtitle"]),
+		float(_pending_dawn["seconds"]))
+	_pending_dawn = {}
 
 
 func _show_report(text: String) -> void:

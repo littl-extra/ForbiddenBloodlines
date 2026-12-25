@@ -8,6 +8,8 @@ const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
+const Hud = preload("res://addons/hud_kit/hud_kit.gd")
+const DawnBanner = preload("res://src/dawn_banner.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -54,6 +56,10 @@ var _haptics: Node
 # core's fight gate, so a creature on a hex means a fight
 # really waits there.
 var _defenders: Array = []
+# Dawn banner (hud_kit): queued at End Day, fired when the
+# night report is dismissed so it never hides behind it.
+var _hud = null
+var _pending_dawn: Dictionary = {}
 
 
 func _ready() -> void:
@@ -163,10 +169,18 @@ func _build_ui() -> void:
 		if gs != null and gs.expedition == world:
 			var full: Dictionary = gs.end_day()
 			_message = "Day %d begins." % int(full["day"])
+			_pending_dawn = DawnBanner.spec(int(full["day"]),
+				DawnBanner.raided_names(world.nodes,
+					full["expedition"].get("raided", [])),
+				gs.objective())
 			_show_report(String(full["report"]))
 		else:
 			var result: Dictionary = world.end_day()
 			_message = "Day %d begins." % int(result["day"])
+			_pending_dawn = DawnBanner.spec(int(result["day"]),
+				DawnBanner.raided_names(world.nodes,
+					result.get("raided", [])), "")
+			_fire_dawn()
 		_rebuild())
 	var craft_button := _button(layer, "Craft Net\n1 wood, 1 fiber", Vector2(370, -140), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Craft Net needs 1 wood and 1 fiber. Claim the Sawmill and Old Farmstead."
@@ -257,9 +271,25 @@ func _build_ui() -> void:
 	ok_button.position = Vector2(180, 560)
 	ok_button.size = Vector2(260, 76)
 	ok_button.add_theme_font_size_override("font_size", 32)
-	ok_button.pressed.connect(func() -> void: _report_panel.visible = false)
+	ok_button.pressed.connect(func() -> void:
+		_report_panel.visible = false
+		_fire_dawn())
 	_report_panel.add_child(ok_button)
 	_tap_blockers.append(_report_panel)
+	# Installed last so the banner draws over the map; every
+	# hud_kit surface ignores the mouse, taps march through it.
+	_hud = Hud.install(layer)
+
+
+## Fire the queued dawn banner once, then forget it: a second
+## Morning tap or a scene revisit never replays yesterday.
+func _fire_dawn() -> void:
+	if _hud == null or _pending_dawn.is_empty():
+		return
+	_hud.banner(String(_pending_dawn["text"]),
+		String(_pending_dawn["subtitle"]),
+		float(_pending_dawn["seconds"]))
+	_pending_dawn = {}
 
 
 func _show_report(text: String) -> void:
