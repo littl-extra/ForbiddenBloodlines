@@ -153,6 +153,12 @@ func _init() -> void:
 	var hex_tile: Node3D = scene._world.get_node_or_null("Hex_4_4")
 	check("map hexes gapless unrotated",
 		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
+	scene._cam_zoom = 0.01
+	scene._apply_camera()
+	check("map zoom clamps", scene._cam_zoom == 0.55)
+	var before_pan: Vector3 = scene._cam_target
+	scene._pan(Vector2(0, 60))
+	check("map drag pans camera", scene._cam_target != before_pan)
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()

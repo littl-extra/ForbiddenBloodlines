@@ -33,10 +33,10 @@ jobs:
           red=0
           for t in test_battle_slice test_homestead test_fusion test_expedition test_empire test_signatures; do
             case $t in
-              test_battle_slice) floor=73 ;;
+              test_battle_slice) floor=75 ;;
               test_homestead) floor=52 ;;
               test_fusion) floor=34 ;;
-              test_expedition) floor=36 ;;
+              test_expedition) floor=38 ;;
               test_empire) floor=21 ;;
               test_signatures) floor=26 ;;
             esac

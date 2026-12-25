@@ -15,6 +15,12 @@ var _title: Label
 var _status: Label
 var _message := "Tap a tile to march. Stand on a den and Fight."
 var _resource_bar: Label
+var _cam_target := Vector3(0, 0, -0.2)
+var _cam_offset := Vector3(5.9, 7.1, 6.1)
+var _cam_zoom := 1.0
+var _dragging := false
+var _press_at := Vector2.ZERO
+var _drag_dist := 0.0
 
 
 func _ready() -> void:
@@ -41,10 +47,9 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(5.9, 7.1, 5.9)
 	_camera.fov = 50.0
 	add_child(_camera)
-	_camera.look_at(Vector3(0, 0, -0.2), Vector3.UP)
+	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -109,17 +114,75 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	return button
 
 
+func _apply_camera() -> void:
+	_cam_target.x = clampf(_cam_target.x, -4.5, 4.5)
+	_cam_target.z = clampf(_cam_target.z, -4.0, 4.0)
+	_cam_zoom = clampf(_cam_zoom, 0.55, 1.7)
+	_camera.position = _cam_target + _cam_offset * _cam_zoom
+	_camera.look_at(_cam_target, Vector3.UP)
+
+
+func _pan(relative: Vector2) -> void:
+	var right := _camera.global_transform.basis.x
+	right.y = 0
+	right = right.normalized()
+	var forward := -_camera.global_transform.basis.z
+	forward.y = 0
+	forward = forward.normalized()
+	var k := 0.012 * _cam_zoom
+	_cam_target -= right * relative.x * k
+	_cam_target += forward * relative.y * k
+	_apply_camera()
+
+
 func _input(event: InputEvent) -> void:
-	var pressed := false
-	var at := Vector2.ZERO
-	if event is InputEventMouseButton and event.pressed:
-		pressed = true
-		at = event.position
-	elif event is InputEventScreenTouch and event.pressed:
-		pressed = true
-		at = event.position
-	if not pressed or at.y > 820.0:
+	if event is InputEventMagnifyGesture:
+		_cam_zoom /= event.factor
+		_apply_camera()
 		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cam_zoom *= 0.9
+			_apply_camera()
+			return
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cam_zoom *= 1.1
+			_apply_camera()
+			return
+	var pressed := false
+	var released := false
+	var at := Vector2.ZERO
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pressed = event.pressed
+		released = not event.pressed
+		at = event.position
+	elif event is InputEventScreenTouch:
+		pressed = event.pressed
+		released = not event.pressed
+		at = event.position
+	elif event is InputEventScreenDrag and _dragging:
+		_drag_dist += event.relative.length()
+		_pan(event.relative)
+		return
+	elif event is InputEventMouseMotion and _dragging:
+		_drag_dist += event.relative.length()
+		_pan(event.relative)
+		return
+	else:
+		return
+	if pressed:
+		_dragging = at.y < 1050.0
+		_press_at = at
+		_drag_dist = 0.0
+	elif released:
+		var was_drag := _drag_dist > 16.0
+		_dragging = false
+		if was_drag or at.y > 820.0:
+			return
+		_march_to(at)
+
+
+func _march_to(at: Vector2) -> void:
 	var origin := _camera.project_ray_origin(at)
 	var direction := _camera.project_ray_normal(at)
 	if absf(direction.y) < 0.0001:

@@ -340,6 +340,12 @@ func _init() -> void:
 	var hex_tile: Node3D = main_scene._world.get_node_or_null("Tile_4_5")
 	check("hex tiles unrotated, gapless pointy-top",
 		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
+	main_scene._cam_zoom = 99.0
+	main_scene._apply_camera()
+	check("battle zoom clamps", main_scene._cam_zoom == 1.7)
+	var before_pan: Vector3 = main_scene._cam_target
+	main_scene._pan(Vector2(60, 0))
+	check("battle drag pans camera", main_scene._cam_target != before_pan)
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()

@@ -19,6 +19,11 @@ var _timeline: Label
 var _card: Label
 var _range_overlay: Node3D
 var _pending_node_id := ""
+var _camera: Camera3D
+var _cam_target := Vector3(0, 0, -0.3)
+var _cam_offset := Vector3(5.7, 6.8, 6.0)
+var _cam_zoom := 1.0
+var _dragging := false
 var _resolved := false
 var _world: Node3D
 var _bodies: Dictionary = {}
@@ -44,11 +49,10 @@ func _build_stage() -> void:
 	environment.ambient_light_energy = 0.7
 	env.environment = environment
 	add_child(env)
-	var camera := Camera3D.new()
-	camera.position = Vector3(5.7, 6.8, 5.7)
-	camera.fov = 50.0
-	add_child(camera)
-	camera.look_at(Vector3(0, 0, -0.3), Vector3.UP)
+	_camera = Camera3D.new()
+	_camera.fov = 50.0
+	add_child(_camera)
+	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -183,6 +187,50 @@ func _resolve_pending() -> void:
 	gs.expedition.resolve_battle(node, battle.winner() == "player", captured, dead_wild)
 	gs.pending_battle = {}
 	gs.save_game()
+
+
+func _apply_camera() -> void:
+	_cam_target.x = clampf(_cam_target.x, -4.5, 4.5)
+	_cam_target.z = clampf(_cam_target.z, -5.0, 5.0)
+	_cam_zoom = clampf(_cam_zoom, 0.55, 1.7)
+	_camera.position = _cam_target + _cam_offset * _cam_zoom
+	_camera.look_at(_cam_target, Vector3.UP)
+
+
+func _pan(relative: Vector2) -> void:
+	var right := _camera.global_transform.basis.x
+	right.y = 0
+	right = right.normalized()
+	var forward := -_camera.global_transform.basis.z
+	forward.y = 0
+	forward = forward.normalized()
+	var k := 0.012 * _cam_zoom
+	_cam_target -= right * relative.x * k
+	_cam_target += forward * relative.y * k
+	_apply_camera()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		_cam_zoom /= event.factor
+		_apply_camera()
+	elif event is InputEventScreenTouch:
+		_dragging = event.pressed and event.position.y < 1050.0
+	elif event is InputEventScreenDrag and _dragging:
+		_pan(event.relative)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cam_zoom *= 0.9
+			_apply_camera()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cam_zoom *= 1.1
+			_apply_camera()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = event.position.y < 1050.0
+	elif event is InputEventMouseButton and not event.pressed:
+		_dragging = false
+	elif event is InputEventMouseMotion and _dragging:
+		_pan(event.relative)
 
 
 func _process(delta: float) -> void:
