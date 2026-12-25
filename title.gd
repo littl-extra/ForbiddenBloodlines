@@ -106,9 +106,9 @@ func _build_ui() -> void:
 	var y := 820.0
 	if has_save:
 		var cont_label := "Continue"
-	if gs != null and gs.expedition != null:
-		cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
-	var cont := kit.button(cont_label, {"variant": "primary"})
+		if gs != null and gs.expedition != null:
+			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
+		var cont := kit.button(cont_label, {"variant": "primary"})
 		cont.position = Vector2(160, y)
 		cont.size = Vector2(400, 84)
 		cont.add_theme_font_size_override("font_size", 38)
