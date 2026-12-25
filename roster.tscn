@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://fb_roster_card"]
+
+[ext_resource type="Script" path="res://roster.gd" id="1"]
+
+[node name="Roster" type="Node3D"]
+script = ExtResource("1")

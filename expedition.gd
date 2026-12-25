@@ -128,6 +128,8 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(540, -230), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
+	_button(layer, "Cards", Vector2(370, -230), func() -> void:
+		get_tree().change_scene_to_file("res://roster.tscn"))
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
