@@ -41,6 +41,10 @@ var _speed := 0.0
 var _attack_style := ""
 var _capture_t := 99.0
 var _victory_t := 99.0
+## Distance-driven gait clock, radians. One full turn is one
+## stride, hop, wing beat, or slither wave for this limbs
+## part, so feet plant where the ground says, at any speed.
+var _gait_phase := 0.0
 
 ## Seconds from net throw to the prey settling in it, and the
 ## victory hop's full arc. The scene hides a captured body only
@@ -187,6 +191,128 @@ static func moving_amount(speed: float, floor_amount: float) -> float:
 	return clampf(maxf(speed / 2.5, floor_amount), 0.0, 1.0)
 
 
+## Ground covered by one full gait cycle, world units. A hop
+## is one hex pitch; wings beat once per long glide; slither
+## sends one wave per body length. Pure, pinned.
+static func stride_length(limbs: String) -> float:
+	match limbs:
+		"blast_hop":
+			return 0.97
+		"rootstride":
+			return 0.85
+		"burrow":
+			return 0.60
+		"pounce":
+			return 1.10
+		"wings":
+			return 1.40
+		"slither":
+			return 0.90
+		_:
+			return 0.70
+
+
+## Timed-move cruise speed per limbs part, world units a
+## second. Heavy limbs lumber, wings and pounce rush. The
+## battle step clock never waits on these numbers.
+static func move_speed(limbs: String) -> float:
+	match limbs:
+		"blast_hop":
+			return 3.2
+		"rootstride":
+			return 2.2
+		"burrow":
+			return 2.0
+		"pounce":
+			return 3.6
+		"wings":
+			return 3.8
+		"slither":
+			return 2.4
+		_:
+			return 2.8
+
+
+## Seconds a timed move of this distance takes: distance over
+## cruise speed, floored so a shuffle still reads, capped
+## under the 0.9 second battle step so presentation never
+## gates the next order. Zero distance takes zero time.
+static func move_duration(limbs: String, distance: float) -> float:
+	if distance <= 0.001:
+		return 0.0
+	return clampf(distance / move_speed(limbs), 0.28, 0.85)
+
+
+## Ease for a timed move: gentle launch, honest middle,
+## soft arrival. Endpoints exact, midpoint exact.
+static func move_ease(t: float) -> float:
+	var k := clampf(t, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+
+## Gait cycles a second at a real travel speed. This is the
+## sync law: cadence is speed over stride, never wall time.
+static func cadence_hz(limbs: String, speed: float) -> float:
+	return maxf(speed, 0.0) / stride_length(limbs)
+
+
+## Blast Hop timing inside one hop cycle, 0..1: crouch and
+## compress, launch stretch, airborne arc, landing squash,
+## recover. Squash leads lift at both ends, pinned.
+static func hop_pose(cycle: float) -> Dictionary:
+	var k := fposmod(cycle, 1.0)
+	var lift := 0.0
+	var squash := 1.0
+	if k < 0.18:
+		var c := sin(k / 0.18 * PI * 0.5)
+		squash = 1.0 - 0.16 * c
+	elif k < 0.82:
+		var a := (k - 0.18) / 0.64
+		lift = 0.36 * sin(a * PI)
+		squash = 1.0 + 0.13 * sin(a * PI) \
+			+ 0.05 * sin(a * PI * 2.0)
+	else:
+		var c := sin((k - 0.82) / 0.18 * PI)
+		squash = 1.0 - 0.18 * c
+	return {"lift": lift, "squash": squash,
+		"airborne": lift > 0.02}
+
+
+## Departure and landing ground marks per bloodline, terrain
+## agnostic: the mark says who left or landed, never what
+## the tile is. Landing reads bigger and heavier than
+## departure; wings kick dust wide and pale, slither leaves
+## a wet sheen, burrow throws dirt. Pure, pinned.
+static func splat_style(bloodline: String, landing: bool,
+		limbs: String = "") -> Dictionary:
+	var color := Color(0.85, 0.78, 0.65)
+	match bloodline:
+		"kiln":
+			color = Color(1.0, 0.45, 0.12)
+		"briar":
+			color = Color(0.35, 0.80, 0.30)
+		"shell":
+			color = Color(0.78, 0.66, 0.45)
+		"fang":
+			color = Color(0.70, 0.40, 0.95)
+		"gale":
+			color = Color(0.75, 0.92, 1.0)
+		"mire":
+			color = Color(0.25, 0.85, 0.55)
+	var radius := 0.40 if landing else 0.30
+	var count := 10 if landing else 7
+	if limbs == "wings":
+		radius *= 1.25
+		count += 3
+	elif limbs == "burrow":
+		radius *= 1.15
+		count += 4
+	elif limbs == "slither":
+		radius *= 0.9
+		count = maxi(count - 3, 3)
+	return {"color": color, "radius": radius, "count": count}
+
+
 ## Identity plumbing from the composer. Junk reads as a
 ## generic creature, never a crash: unknown bloodlines get
 ## the generic idle, missing parts the generic gait.
@@ -281,40 +407,46 @@ static func idle_pose(bloodline: String, time: float,
 ## missing joints read as no motion, never a crash.
 static func limb_pose(limbs: String, moving: float,
 		time: float, phase: float) -> Dictionary:
+	# time is the distance-driven gait phase in radians: one
+	# full turn per stride, hop, beat, or wave. Cadence comes
+	# from cadence_hz against real speed in _process, so a
+	# slow patrol and a battle rush plant feet honestly.
 	var m := clampf(moving, 0.0, 1.0)
 	var out := {}
 	var t := time + phase
 	match limbs:
 		"wings":
-			var freq := 6.0 + 7.0 * m
 			var amp := 0.14 + 0.34 * m
-			var inner := amp * sin(time * freq + phase)
-			var outer := amp * 0.45 * sin(time * freq + phase - 0.75)
+			var inner := amp * sin(t)
+			var outer := amp * 0.45 * sin(t - 0.75)
 			out["WingLInner"] = Vector3(inner, 0, 0)
 			out["WingRInner"] = Vector3(-inner, 0, 0)
 			out["WingLOuter"] = Vector3(outer, 0, 0)
 			out["WingROuter"] = Vector3(-outer, 0, 0)
-			_leg_swing(out, m, 0.18, 7.0, t)
+			_leg_swing(out, m, 0.18, 1.0, t)
 		"slither":
 			for i in range(4):
 				out["Fin%d" % i] = Vector3(0,
-					(0.14 + 0.30 * m) * sin(t * (2.2 + 2.2 * m) - float(i) * 0.9), 0)
-			out["SideFinL"] = Vector3((0.10 + 0.25 * m) * sin(t * 3.4), 0, 0)
-			out["SideFinR"] = Vector3(-(0.10 + 0.25 * m) * sin(t * 3.4), 0, 0)
+					(0.14 + 0.30 * m) * sin(t - float(i) * 0.9), 0)
+			out["SideFinL"] = Vector3((0.10 + 0.25 * m) * sin(t), 0, 0)
+			out["SideFinR"] = Vector3(-(0.10 + 0.25 * m) * sin(t), 0, 0)
 		"blast_hop":
-			var drive := m * 0.55 * sin(t * 5.2)
+			var hop := hop_pose(fposmod(t, TAU) / TAU)
+			var drive := m * 0.55 * sin(t)
+			if bool(hop["airborne"]):
+				drive = -m * 0.40
 			out["LegBL"] = Vector3(0, 0, drive)
 			out["LegBR"] = Vector3(0, 0, drive)
 			out["LegFL"] = Vector3(0, 0, -0.65 * drive)
 			out["LegFR"] = Vector3(0, 0, -0.65 * drive)
 		"rootstride":
-			_leg_swing(out, m, 0.48, 3.2, t)
+			_leg_swing(out, m, 0.48, 1.0, t)
 		"burrow":
-			_leg_swing(out, m, 0.38, 4.4, t)
+			_leg_swing(out, m, 0.38, 1.0, t)
 		"pounce":
-			_leg_swing(out, m, 0.58, 5.2, t)
+			_leg_swing(out, m, 0.58, 1.0, t)
 		_:
-			_leg_swing(out, m, 0.42, 9.0, t)
+			_leg_swing(out, m, 0.42, 1.0, t)
 	return out
 
 
@@ -329,63 +461,65 @@ static func _leg_swing(out: Dictionary, m: float,
 
 static func locomotion_pose(limbs: String, moving: float,
 		time: float, phase: float) -> Dictionary:
+	# time is gait phase in radians, advanced by distance in
+	# _process. Idle wings and slither still breathe on it
+	# because _process feeds a slow idle rate at rest.
 	var m := clampf(moving, 0.0, 1.0)
 	var pose := {"lift": 0.0, "lean": 0.0, "sway": 0.0,
 		"squash": 1.0, "flap": 0.0, "swing": 0.0}
+	var t := time + phase
 	match limbs:
 		"wings":
-			# Hover always, higher and leaning in when travelling,
-			# wings beating harder the faster it goes.
+			# Hover always, higher and leaning in when
+			# travelling, one beat per stride of glide.
 			pose["lift"] = 0.16 + 0.10 * m \
-				+ (0.035 + 0.03 * m) * sin(time * (5.0 + 5.0 * m) + phase)
+				+ (0.035 + 0.03 * m) * sin(t)
 			pose["lean"] = -0.22 * m
-			pose["flap"] = (0.35 + 0.55 * m) * sin(time * (6.0 + 7.0 * m) + phase)
+			pose["flap"] = (0.35 + 0.55 * m) * sin(t)
 		"blast_hop":
-			# Hop arcs: airborne most of the stride, squash on
-			# landing, still and crouched at rest.
-			var hop := absf(sin(time * 5.2 + phase))
-			pose["lift"] = m * 0.34 * hop
-			pose["squash"] = 1.0 - 0.10 * m * (1.0 - hop) \
-				+ 0.08 * m * hop
-			pose["lean"] = m * 0.18 * sin(time * 5.2 + phase)
-			pose["swing"] = m * 0.35 * sin(time * 5.2 + phase)
+			# One hop per hex pitch: crouch, launch stretch,
+			# airborne arc, landing squash. See hop_pose.
+			var hop := hop_pose(fposmod(t, TAU) / TAU)
+			pose["lift"] = m * float(hop["lift"])
+			pose["squash"] = lerpf(1.0, float(hop["squash"]), m)
+			pose["lean"] = m * 0.18 * sin(t)
+			pose["swing"] = m * 0.35 * sin(t)
 		"burrow":
-			# Low and heavy: sinks between steps, waddles, never
-			# leaves the ground it digs through.
-			pose["lift"] = m * (-0.05 + 0.03 * absf(sin(time * 4.4 + phase)))
-			pose["sway"] = m * 0.10 * sin(time * 4.4 + phase)
+			# Low and heavy: sinks between steps, waddles,
+			# never leaves the ground it digs through.
+			pose["lift"] = m * (-0.05 + 0.03 * absf(sin(t)))
+			pose["sway"] = m * 0.10 * sin(t)
 			pose["squash"] = 1.0 - 0.05 * m
-			pose["swing"] = m * 0.22 * sin(time * 4.4 + phase)
+			pose["swing"] = m * 0.22 * sin(t)
 		"rootstride":
 			# Slow deliberate steps, body swaying over planted
 			# roots, a lean into each stride.
-			pose["lift"] = m * 0.05 * absf(sin(time * 3.2 + phase))
-			pose["sway"] = m * 0.14 * sin(time * 3.2 + phase)
-			pose["lean"] = m * 0.08 * sin(time * 3.2 + phase + 1.0)
-			pose["swing"] = m * 0.28 * sin(time * 3.2 + phase)
+			pose["lift"] = m * 0.05 * absf(sin(t))
+			pose["sway"] = m * 0.14 * sin(t)
+			pose["lean"] = m * 0.08 * sin(t + 1.0)
+			pose["swing"] = m * 0.28 * sin(t)
 		"pounce":
-			# Crouch, spring, land: a long low gather, then a
-			# fast arc. Squash leads, lift follows.
-			var cycle := fposmod(time * 2.6 + phase, TAU) / TAU
-			if cycle < 0.45:
-				pose["squash"] = 1.0 - m * 0.16 * sin(cycle / 0.45 * PI)
-				pose["lean"] = m * 0.14 * sin(cycle / 0.45 * PI)
+			# Coil, spring, land inside one stride cycle.
+			var cycle := fposmod(t, TAU) / TAU
+			if cycle < 0.25:
+				pose["squash"] = 1.0 - m * 0.16 * sin(cycle / 0.25 * PI)
+				pose["lean"] = m * 0.14 * sin(cycle / 0.25 * PI)
 			else:
-				var arc := sin((cycle - 0.45) / 0.55 * PI)
+				var arc := sin((cycle - 0.25) / 0.75 * PI)
 				pose["lift"] = m * 0.30 * arc
 				pose["squash"] = 1.0 + m * 0.10 * arc
 				pose["lean"] = -m * 0.20 * arc
-			pose["swing"] = m * 0.30 * sin(time * 5.2 + phase)
+			pose["swing"] = m * 0.30 * sin(t)
 		"slither":
-			# No bob at all: the whole body weaves side to side,
-			# a slow sway even at rest, wider when travelling.
-			pose["sway"] = (0.06 + 0.30 * m) * sin(time * (1.8 + 2.6 * m) + phase)
-			pose["squash"] = 1.0 + 0.04 * sin(time * (1.8 + 2.6 * m) + phase + 1.2)
+			# No bob at all: the whole body weaves side to
+			# side, one wave per body length travelled.
+			pose["sway"] = (0.06 + 0.30 * m) * sin(t)
+			pose["squash"] = 1.0 + 0.04 * sin(t + 1.2)
 		_:
-			pose["lift"] = m * 0.07 * absf(sin(time * 9.0 + phase))
-			pose["lean"] = m * 0.06 * sin(time * 9.0 + phase)
-			pose["flap"] = (0.10 + 0.35 * m) * sin(time * 7.5 + phase)
-			pose["swing"] = m * 0.30 * sin(time * 9.0 + phase)
+			pose["lift"] = m * 0.07 * absf(sin(t))
+			pose["lean"] = m * 0.06 * sin(t)
+			pose["flap"] = (0.10 + 0.35 * m) * sin(t)
+			pose["swing"] = m * 0.30 * sin(t)
 	return pose
 
 
@@ -569,9 +703,10 @@ func _process(delta: float) -> void:
 	_state_t += delta
 	_capture_t += delta
 	_victory_t += delta
+	var here := global_position if is_inside_tree() else position
 	if delta > 0.0:
-		_speed = lerpf(_speed, global_position.distance_to(_prev_pos) / delta, delta * 8.0)
-	_prev_pos = global_position
+		_speed = lerpf(_speed, here.distance_to(_prev_pos) / delta, delta * 8.0)
+	_prev_pos = here
 	var rig := get_node_or_null("Rig") as Node3D
 	if rig == null:
 		return
@@ -688,8 +823,18 @@ func _process(delta: float) -> void:
 	# scales it, so a body still getting up does not idle yet.
 	var breathe := sin(t) * float(pose["upright"])
 	var moving := moving_amount(_speed, gait_floor)
+	# Cadence sync: gait phase advances by ground covered,
+	# speed over stride, so feet, hops, beats, and waves
+	# match the actual glide at any speed. A gait floor
+	# patrol steps at its floor speed; wings and slither
+	# keep a slow idle beat at rest.
+	var eff_speed := maxf(_speed, gait_floor * 2.5)
+	if eff_speed > 0.02:
+		_gait_phase += delta * cadence_hz(limbs_part, eff_speed) * TAU
+	elif limbs_part == "wings" or limbs_part == "slither":
+		_gait_phase += delta * 1.6
 	# The limbs part owns the gait; breathing rides under it.
-	var gait := locomotion_pose(limbs_part, moving, _time, _phase)
+	var gait := locomotion_pose(limbs_part, moving, _gait_phase, _phase)
 	# Bloodline idle signature rides under the gait and
 	# hands over as travel takes the body.
 	var idle := idle_pose(dominant, _time, _phase, trait_id)
@@ -723,7 +868,7 @@ func _process(delta: float) -> void:
 		var has_wings := _joint("WingLInner") != null
 		limbs.rotation.x = float(gait["flap"]) * (0.25 if has_wings else 1.0)
 		limbs.rotation.z = 0.03 * sin(t) + float(gait["swing"]) * 0.3
-		var limb_rotations := limb_pose(limbs_part, moving, _time, _phase)
+		var limb_rotations := limb_pose(limbs_part, moving, _gait_phase, _phase)
 		if has_wings and idle_weight > 0.0:
 			var shuffle := float(idle["flap"]) * idle_weight
 			limb_rotations["WingLInner"] = Vector3(

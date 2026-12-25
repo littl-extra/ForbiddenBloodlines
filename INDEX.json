@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 129,
+ "file_count": 130,
  "files": [
   {
    "path": "INDEX.json",
@@ -597,299 +597,299 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2285,
-   "bytes": 86835,
+   "lines": 2336,
+   "bytes": 88882,
    "functions": [
     {
      "name": "_ready",
-     "line": 101,
+     "line": 105,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 113,
+     "line": 117,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then the same exit the Retreat button offers."
     },
     {
      "name": "_build_stage",
-     "line": 133,
+     "line": 137,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 157,
+     "line": 161,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 435,
+     "line": 439,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 446,
+     "line": 450,
      "args": ""
     },
     {
      "name": "_settings",
-     "line": 457,
+     "line": 461,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads."
     },
     {
      "name": "_player_units",
-     "line": 466,
+     "line": 470,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 474,
+     "line": 478,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 481,
+     "line": 485,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 488,
+     "line": 492,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 516,
+     "line": 520,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 686,
+     "line": 690,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 714,
+     "line": 718,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 720,
+     "line": 724,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 732,
+     "line": 736,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 757,
+     "line": 761,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 768,
+     "line": 772,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 778,
+     "line": 782,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 803,
+     "line": 807,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 811,
+     "line": 815,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 826,
+     "line": 830,
      "args": "event: InputEvent",
      "doc": "Mouse events only: touch arrives emulated as mouse, so one path serves both, and taps on UI never reach the board."
     },
     {
      "name": "_process",
-     "line": 854,
+     "line": 858,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 913,
+     "line": 933,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 955,
+     "line": 975,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 978,
+     "line": 998,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 999,
+     "line": 1019,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1032,
+     "line": 1052,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 1053,
+     "line": 1073,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1087,
+     "line": 1107,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1109,
+     "line": 1129,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1129,
+     "line": 1149,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1144,
+     "line": 1164,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1165,
+     "line": 1185,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 1178,
+     "line": 1198,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 1189,
+     "line": 1209,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1205,
+     "line": 1239,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1215,
+     "line": 1249,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1230,
+     "line": 1264,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1247,
+     "line": 1281,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1268,
+     "line": 1302,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 1276,
+     "line": 1310,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1328,
+     "line": 1362,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1365,
+     "line": 1399,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1512,
+     "line": 1546,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1544,
+     "line": 1578,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1650,
+     "line": 1684,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1658,
+     "line": 1692,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1674,
+     "line": 1708,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1684,
+     "line": 1718,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1871,
+     "line": 1907,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1880,
+     "line": 1916,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1922,
+     "line": 1958,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1988,
+     "line": 2024,
      "args": ""
     }
    ],
@@ -902,6 +902,7 @@
     "Bloodlines",
     "Creatures",
     "CreatureBody",
+    "CreatureRig",
     "Haptics",
     "FX",
     "Hitstop",
@@ -924,13 +925,14 @@
     "res://src/bloodlines.gd",
     "res://src/button_style.gd",
     "res://src/creature_body.gd",
+    "res://src/creature_rig.gd",
     "res://src/creatures.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
     "res://src/settings_panel.gd"
    ],
    "extends": "Node3D",
-   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Timed moves in flight: id -> {from, to, t, dur, bloodline, limbs}. Presentation only; the core already resolved. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "main.tscn",
@@ -2300,98 +2302,134 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 823,
-   "bytes": 31218,
+   "lines": 968,
+   "bytes": 35258,
    "functions": [
     {
      "name": "_ready",
-     "line": 52,
+     "line": 56,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 62,
+     "line": 66,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 70,
+     "line": 74,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 74,
+     "line": 78,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 142,
+     "line": 146,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 162,
+     "line": 166,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "moving_amount",
-     "line": 186,
+     "line": 190,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
+     "name": "stride_length",
+     "line": 197,
+     "args": "limbs: String",
+     "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
+    },
+    {
+     "name": "move_speed",
+     "line": 218,
+     "args": "limbs: String",
+     "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
+    },
+    {
+     "name": "move_duration",
+     "line": 240,
+     "args": "limbs: String, distance: float",
+     "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
+    },
+    {
+     "name": "move_ease",
+     "line": 248,
+     "args": "t: float",
+     "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
+    },
+    {
+     "name": "cadence_hz",
+     "line": 255,
+     "args": "limbs: String, speed: float",
+     "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
+    },
+    {
+     "name": "hop_pose",
+     "line": 262,
+     "args": "cycle: float",
+     "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
+    },
+    {
      "name": "configure",
-     "line": 193,
+     "line": 319,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "play_capture_struggle",
-     "line": 494,
+     "line": 628,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 498,
+     "line": 632,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 502,
+     "line": 636,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 507,
+     "line": 641,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 512,
+     "line": 646,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 528,
+     "line": 662,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 535,
+     "line": 669,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 545,
+     "line": 679,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 567,
+     "line": 701,
      "args": "delta: float"
     }
    ],
@@ -2403,7 +2441,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node3D",
-   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Identity the composer hands over in configure(): who this body is, so idle and gait can read as its bloodline and parts instead of one generic rhythm for the whole roster. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Identity the composer hands over in configure(): who this body is, so idle and gait can read as its bloodline and parts instead of one generic rhythm for the whole roster. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Distance-driven gait clock, radians. One full turn is one stride, hop, wing beat, or slither wave for this limbs part, so feet plant where the ground says, at any speed. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The sce"
   },
   {
    "path": "src/creatures.gd",
@@ -3382,8 +3420,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 196,
-   "bytes": 7027,
+   "lines": 293,
+   "bytes": 11358,
    "functions": [
     {
      "name": "check",
@@ -5823,6 +5861,49 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Greyscale patterns made in code, tinted by albedo. No image files. Same kind, same pixels, every run: grain is deterministic tileable value noise (wrapped hash lattice), never a shared RNG stream, so call order cannot change a pattern and mipmaps settle instead of shimmering the way per-pixel white noise did. Every pattern is built from modulo coordinates and periodic noise, so it tiles seamlessly in both axes. Unknown kinds fall back to ground rather than crashing a caller with a typo.  Four quality tiers. \"normal\" is the shipped 128px set and is frozen: its pixels do not change when higher work lands. \"best\" is 256px, the same patterns refined with micro-detail, and is frozen too. \"ultra\" is 512px, the best pattern refined once more. \"maximum\" is 1024px, the ultra pattern refined once more, behind set_quality() for a settings toggle. Caches are keyed by quality, so flipping back returns the exact objects from before; the cost is holding every built tier (about 1.7 MB normal, about 6.8 MB best, about 27 MB ultra, about 108 MB maximum, all kinds and normals, mipmaps included). Structural kinds get a normal map; soft kinds would just look embossed, so they stay flat and cheaper. Bas"
+  },
+  {
+   "path": "tools/anim2_render.gd",
+   "kind": "gd",
+   "lines": 154,
+   "bytes": 5461,
+   "functions": [
+    {
+     "name": "_stage",
+     "line": 19,
+     "args": "columns: int, size: Vector2i"
+    },
+    {
+     "name": "_init",
+     "line": 94,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 98,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Rig",
+    "Bloodlines",
+    "Creatures",
+    "FX",
+    "OUT_DIR",
+    "NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/fx/fx.gd",
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creature_rig.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on animation slice 2 renders: six starters making a timed two-hex move in their own limbs cadence, departure splat behind, landing splat ahead, frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim2_render.gd"
   },
   {
    "path": "tools/anim_render.gd",

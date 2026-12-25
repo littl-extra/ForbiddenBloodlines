@@ -11,6 +11,7 @@ const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const CreatureRig = preload("res://src/creature_rig.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const FX = preload("res://addons/fx/fx.gd")
 const Hitstop = preload("res://addons/fx/hitstop.gd")
@@ -67,6 +68,9 @@ var _music_step := 0
 var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
+## Timed moves in flight: id -> {from, to, t, dur, bloodline,
+## limbs}. Presentation only; the core already resolved.
+var _body_moves: Dictionary = {}
 var _body_states: Dictionary = {}
 ## Captured prey stays on the field fighting the net until its
 ## struggle settles; id -> seconds left on the field.
@@ -859,11 +863,27 @@ func _process(delta: float) -> void:
 			var gone: Node3D = _bodies.get(id)
 			if gone and bool(battle.unit(id).get("captured", false)):
 				gone.visible = false
-	# Bodies glide between hexes; nobody teleports.
-	for id in _bodies:
-		var body: Node3D = _bodies[id]
-		if _body_targets.has(id):
-			body.position = body.position.lerp(_body_targets[id], clampf(delta * 5.0, 0.0, 1.0))
+	# Timed moves between hexes; nobody teleports and nobody
+	# glides like a chess piece. Duration is distance over
+	# the limbs part cruise speed, capped under the step
+	# clock, eased launch to arrival. Gait cadence in the
+	# rig reads the real speed this produces. Landing kicks
+	# a bloodline splat and dust where the body arrives.
+	for id in _body_moves.keys():
+		var mv: Dictionary = _body_moves[id]
+		var body: Node3D = _bodies.get(id)
+		if body == null:
+			_body_moves.erase(id)
+			continue
+		mv["t"] = float(mv["t"]) + delta
+		var k := clampf(float(mv["t"]) / maxf(float(mv["dur"]), 0.001), 0.0, 1.0)
+		body.position = (mv["from"] as Vector3).lerp(
+			mv["to"], CreatureRig.move_ease(k))
+		if k >= 1.0:
+			body.position = mv["to"]
+			_body_moves.erase(id)
+			_move_splat(String(mv["bloodline"]),
+				String(mv["limbs"]), mv["to"], true)
 	# The actor ring rides its creature's glide and breathes;
 	# it hides the moment no one is acting.
 	if _actor_ring != null:
@@ -1200,6 +1220,20 @@ func _big_beat(event: String, at: Vector3) -> void:
 			_hitstop = Hitstop.new()
 			add_child(_hitstop)
 		_hitstop.freeze(frames)
+
+
+## Departure and landing ground marks: splat plus dust in
+## the bloodline color, terrain agnostic. Wings kick wide
+## pale dust, burrow throws dirt, slither leaves a sheen;
+## the style table lives in the rig so tests pin it pure.
+func _move_splat(bloodline: String, limbs: String,
+		at: Vector3, landing: bool) -> void:
+	if _world == null:
+		return
+	var style := CreatureRig.splat_style(bloodline, landing, limbs)
+	FX.splat(_world, at, style["color"], float(style["radius"]))
+	FX.burst(_world, at + Vector3(0, 0.12, 0),
+		style["color"], int(style["count"]))
 
 
 func _buzz(event: String) -> void:
@@ -1685,6 +1719,8 @@ func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	_bodies.clear()
+	_body_moves.clear()
+	_body_targets.clear()
 	# FFT ground (Micheal's reference, 2026-12-25): terrain
 	# fills the frame and continues past the field. No
 	# mesa, no drop, no hexes outside. Dark grassland to
@@ -2153,9 +2189,24 @@ func _refresh() -> void:
 			String(u["parts"].get("hide", "")),
 			battle.hide_passive_active(u))
 		var level := battle.level_at(u["pos"])
-		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
+		var target: Vector3 = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:
-			body.position = _body_targets[u["id"]]
+			body.position = target
+		elif _body_targets.get(u["id"], target) != target:
+			# A new hex: start the timed move from wherever
+			# the body stands, departure splat under it.
+			var limbs_id := String(u["parts"].get("limbs", ""))
+			var dist := body.position.distance_to(target)
+			if dist > 0.05 and body.visible:
+				_body_moves[u["id"]] = {
+					"from": body.position, "to": target,
+					"t": 0.0,
+					"dur": CreatureRig.move_duration(limbs_id, dist),
+					"bloodline": String(u.get("dominant", "")),
+					"limbs": limbs_id}
+				_move_splat(String(u.get("dominant", "")),
+					limbs_id, body.position, false)
+		_body_targets[u["id"]] = target
 		# Facing is an axial hex direction; the core owns the
 		# geometry, the scene only turns it into a rotation.
 		var facing_cart: Vector2 = Battle.facing_cartesian(u["facing"])
