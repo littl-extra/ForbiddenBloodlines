@@ -14,6 +14,8 @@ const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const MapStructures = preload("res://src/map_structures.gd")
+const CacheBeacon = preload("res://src/cache_beacon.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 const MapTerrain = preload("res://src/map_terrain.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
@@ -65,7 +67,7 @@ var _tap_blockers: Array = []
 var _objective_ring: MeshInstance3D
 var _objective_beacon: MeshInstance3D
 var _objective_beam: MeshInstance3D
-var _cache_glints: Array = []
+var _cache_beacons: Array = []
 var _path_dots: Array = []
 var _path_dot_bases: Array = []
 var _fight_ready := false
@@ -711,10 +713,45 @@ func _process(delta: float) -> void:
 		var beam_mat := _objective_beam.material_override as StandardMaterial3D
 		if beam_mat != null:
 			beam_mat.albedo_color.a = 0.16 + 0.07 * sin(_pulse * 2.4)
-	for glint in _cache_glints:
-		if is_instance_valid(glint):
-			glint.rotation.y = _pulse * 1.8
-			glint.position.y = 0.60 + 0.07 * sin(_pulse * 2.6 + glint.position.x * 3.0)
+	# Cache beacons bob, spin, and pulse above the
+	# treeline; reduce motion settles them to rest.
+	# Pose math is pure in src/cache_beacon.gd.
+	var reduce := SettingsLive.reduce_motion()
+	for beacon in _cache_beacons:
+		var root_node: Node3D = beacon["root"]
+		if not is_instance_valid(root_node):
+			continue
+		var pose := CacheBeacon.pose(_pulse,
+			float(beacon["phase"]), reduce)
+		var bob := float(pose["y"])
+		for part_name in ["CacheGem", "CacheHalo",
+				"CacheIcon"]:
+			var part: Node3D = root_node.get_node_or_null(
+				part_name)
+			if part != null:
+				part.position.y = CacheBeacon.BEACON_Y + bob
+		var gem: Node3D = root_node.get_node_or_null(
+			"CacheGem")
+		if gem != null:
+			gem.rotation.y = float(pose["rot"])
+		var halo: Node3D = root_node.get_node_or_null(
+			"CacheHalo")
+		if halo != null:
+			var pulse := float(pose["pulse"])
+			halo.scale = Vector3.ONE * pulse
+			halo.rotation.y = float(pose["rot"]) * 0.6
+		for i in range(4):
+			var pip: Node3D = root_node.get_node_or_null(
+				"CacheSparkle%d" % i)
+			if pip != null:
+				var angle := float(pose["sparkle"]) \
+					+ float(i) * TAU / 4.0
+				pip.position = Vector3(
+					cos(angle) * 0.40,
+					CacheBeacon.BEACON_Y + bob
+						+ sin(angle * 2.0) * 0.08,
+					sin(angle) * 0.40)
+				pip.rotation.y = float(pose["rot"])
 	for i in range(_path_dots.size()):
 		var dot: MeshInstance3D = _path_dots[i]
 		if dot.visible:
@@ -1519,7 +1556,7 @@ func _rebuild() -> void:
 		_weather.set_fraction(_clock_fraction(), world.day)
 	_paint_tiles()
 	_defenders = []
-	_cache_glints = []
+	_cache_beacons = []
 	_objective_beacon = null
 	_objective_beam = null
 	for child in _dynamic.get_children():
@@ -1616,7 +1653,10 @@ func _rebuild() -> void:
 		node_icon.render_priority = 10
 		node_icon.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		_dynamic.add_child(node_icon)
-	# HoMM goodies: explored caches glint gold until taken.
+	# HoMM goodies: explored caches wear a beacon
+	# above the trees until taken (Micheal: hard to
+	# see in trees). Fog gate is cache_shown: explored
+	# and untaken only, nothing leaks through mist.
 	for cell_key in world.explored:
 		var parts := String(cell_key).split(",")
 		var cell := Vector2i(int(parts[0]), int(parts[1]))
@@ -1624,15 +1664,16 @@ func _rebuild() -> void:
 		if cache != "" and MapStructures.cache_shown(
 				world.is_explored(cell),
 				world.caches_taken.has(
-				"%d,%d" % [cell.x, cell.y])):
-			var cache_root := MapStructures.build(
-				_dynamic, "cache",
-				hex_to_world(cell) + Vector3(0,
-					ground_y(cell), 0))
-			var glint := cache_root.get_node_or_null(
-				"cache_glint")
-			if glint != null:
-				_cache_glints.append(glint)
+					"%d,%d" % [cell.x, cell.y])):
+			var base := hex_to_world(cell) + Vector3(0,
+				ground_y(cell), 0)
+			MapStructures.build(_dynamic, "cache", base)
+			var beacon_root := CacheBeacon.build(
+				_dynamic, cache, base, cell)
+			_cache_beacons.append({
+				"root": beacon_root,
+				"phase": float(absi(cell.x * 31
+					+ cell.y * 17) % 628) / 100.0})
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
 		if not target.is_empty() and world.is_explored(target["pos"]):

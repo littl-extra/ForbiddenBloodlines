@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 190,
+ "file_count": 193,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9276,
-   "bytes": 289112
+   "lines": 9282,
+   "bytes": 289436
   },
   {
    "path": "README.md",
@@ -23,246 +23,246 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1771,
-   "bytes": 62264,
+   "lines": 1812,
+   "bytes": 63722,
    "functions": [
     {
      "name": "_ready",
-     "line": 127,
+     "line": 129,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 139,
+     "line": 141,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 159,
+     "line": 161,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 198,
+     "line": 200,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 494,
+     "line": 496,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 503,
+     "line": 505,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 512,
+     "line": 514,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_end_day_pressed",
-     "line": 544,
+     "line": 546,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 564,
+     "line": 566,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 574,
+     "line": 576,
      "args": "relative: Vector2"
     },
     {
      "name": "_layout_bar",
-     "line": 594,
+     "line": 596,
      "args": "wide: bool",
      "doc": "Bottom bar arrangement per orientation, set by hand because bar children ride the panel: declared wide rects would safe-shift each child on its own and slide chips behind buttons. Portrait stacks chips over buttons, landscape runs one row."
     },
     {
      "name": "beacon_pose",
-     "line": 620,
+     "line": 622,
      "args": "time: float",
      "doc": "Pure: objective beacon bob and spin. Fast readable juice, never a strobe: period about two seconds."
     },
     {
      "name": "_update_objective_arrow",
-     "line": 658,
+     "line": 660,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 696,
+     "line": 698,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 793,
+     "line": 830,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 800,
+     "line": 837,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 821,
+     "line": 858,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 838,
+     "line": 875,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 878,
+     "line": 915,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 889,
+     "line": 926,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 928,
+     "line": 965,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 949,
+     "line": 986,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 965,
+     "line": 1002,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1024,
+     "line": 1061,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1031,
+     "line": 1068,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 1039,
+     "line": 1076,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 1062,
+     "line": 1099,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 1086,
+     "line": 1123,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1090,
+     "line": 1127,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1097,
+     "line": 1134,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1125,
+     "line": 1162,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1162,
+     "line": 1199,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1191,
+     "line": 1228,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1197,
+     "line": 1234,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1205,
+     "line": 1242,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1219,
+     "line": 1256,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1282,
+     "line": 1319,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1326,
+     "line": 1363,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1447,
+     "line": 1484,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1508,
+     "line": 1545,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1515,
+     "line": 1552,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 1694,
+     "line": 1735,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 1705,
+     "line": 1746,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 1726,
+     "line": 1767,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -279,6 +279,8 @@
     "CreatureBody",
     "PlayerAvatar",
     "MapStructures",
+    "CacheBeacon",
+    "SettingsLive",
     "MapTerrain",
     "Haptics",
     "Hud",
@@ -301,6 +303,7 @@
     "res://src/backdrop.gd",
     "res://src/battle.gd",
     "res://src/button_style.gd",
+    "res://src/cache_beacon.gd",
     "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/dawn_banner.gd",
@@ -731,311 +734,311 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3254,
-   "bytes": 122100,
+   "lines": 3293,
+   "bytes": 123329,
    "functions": [
     {
      "name": "_ready",
-     "line": 124,
+     "line": 130,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 136,
+     "line": 142,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then the same exit the Retreat button offers."
     },
     {
      "name": "_build_stage",
-     "line": 157,
+     "line": 163,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 183,
+     "line": 189,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 528,
+     "line": 534,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 539,
+     "line": 545,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 548,
+     "line": 554,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 556,
+     "line": 562,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 563,
+     "line": 569,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 570,
+     "line": 576,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 598,
+     "line": 604,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 779,
+     "line": 785,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 807,
+     "line": 813,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 813,
+     "line": 819,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 825,
+     "line": 831,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 855,
+     "line": 861,
      "args": "",
      "doc": "Bloodline air names whose country the fight is in: the first wild foe's dominant line, frozen at fight start because fights take no world time."
     },
     {
      "name": "_toggle_keep",
-     "line": 874,
+     "line": 880,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 885,
+     "line": 891,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 895,
+     "line": 901,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 920,
+     "line": 926,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 930,
+     "line": 936,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 946,
+     "line": 954,
      "args": "event: InputEvent",
-     "doc": "Mouse events only: touch arrives emulated as mouse, so one path serves both, and taps on UI never reach the board."
+     "doc": "Two raw touches pinch (phone), magnify/wheel zoom (desktop), one finger drags/taps as emulated mouse, and taps on UI never reach the board. Pinch never selects: press drag saturates."
     },
     {
      "name": "_process",
-     "line": 975,
+     "line": 1014,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1073,
+     "line": 1112,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 1115,
+     "line": 1154,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 1138,
+     "line": 1177,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1159,
+     "line": 1198,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1192,
+     "line": 1231,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 1213,
+     "line": 1252,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1247,
+     "line": 1286,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1269,
+     "line": 1308,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1289,
+     "line": 1328,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1304,
+     "line": 1343,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1325,
+     "line": 1364,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 1338,
+     "line": 1377,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 1349,
+     "line": 1388,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1379,
+     "line": 1418,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1389,
+     "line": 1428,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1404,
+     "line": 1443,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1422,
+     "line": 1461,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1443,
+     "line": 1482,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "net_pose",
-     "line": 1453,
+     "line": 1492,
      "args": "elapsed: float, captured: bool",
      "doc": "The net beat as data, catalog pattern from unlock reveal: flight opens and spins, drape drops the dome over the prey, struggle shakes while the rim cinches in, reveal fades the cords as the card stamps. A failed net bounces off slack. Pure math, pinned by the suite."
     },
     {
      "name": "reveal_card_pose",
-     "line": 1503,
+     "line": 1542,
      "args": "elapsed: float",
      "doc": "The reveal card stamp as data: slams in oversized, overshoots under, settles, holds, fades. The word NETTED lives on this card and nowhere on the field."
     },
     {
      "name": "_capture_reveal",
-     "line": 1640,
+     "line": 1679,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1728,
+     "line": 1767,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1765,
+     "line": 1804,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2057,
+     "line": 2096,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2240,
+     "line": 2279,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2361,
+     "line": 2400,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2369,
+     "line": 2408,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2385,
+     "line": 2424,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2395,
+     "line": 2434,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2556,
+     "line": 2595,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2565,
+     "line": 2604,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2633,
+     "line": 2672,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2699,
+     "line": 2738,
      "args": ""
     }
    ],
@@ -1089,7 +1092,7 @@
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
-   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Timed moves in flight: id -> {from, to, t, dur, bloodline, limbs}. Presentation only; the core already resolved. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Live touch points by index, for two-finger pinch. Magnify gestures alone never reached the phone (farm learned this first), so pinch is tracked from raw touches; magnify/wheel stay desktop paths. Timed moves in flight: id -> {from, to, t, dur, bloodline, limbs}. Presentation only; the core already resolved. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "main.tscn",
@@ -1675,8 +1678,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 229,
-   "bytes": 9742,
+   "lines": 245,
+   "bytes": 10477,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2473,6 +2476,56 @@
    ],
    "extends": "RefCounted",
    "doc": "Buttons match the artwork (Micheal, 2026-12-25): indigo stone, gold border, cream text, pressed gold, disabled dim stone. One scheme every scene, same indigo/gold as plates, logo, and card frame."
+  },
+  {
+   "path": "src/cache_beacon.gd",
+   "kind": "gd",
+   "lines": 270,
+   "bytes": 8815,
+   "functions": [
+    {
+     "name": "row",
+     "line": 61,
+     "args": "kind: String",
+     "doc": "Pure row for a kind. Junk wears the wood row, never a missing beacon: a cache the player cannot see is the bug this module exists to kill."
+    },
+    {
+     "name": "label_for",
+     "line": 65,
+     "args": "kind: String"
+    },
+    {
+     "name": "shape_for",
+     "line": 69,
+     "args": "kind: String"
+    },
+    {
+     "name": "color_for",
+     "line": 73,
+     "args": "kind: String"
+    },
+    {
+     "name": "icon_for",
+     "line": 77,
+     "args": "kind: String"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Palette",
+    "IconSet",
+    "KINDS",
+    "BEACON_Y",
+    "LABEL_Y",
+    "TABLE"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/icon_set.gd",
+    "res://src/palette.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Cache indicator art (Micheal, 2026-12-25: loot caches hard to see in trees, need indicator art love). The old glint was a 0.15 gold cube at y 0.60, buried under pines that top out near y 1.27, so an explored cache in forest read as nothing at all.  The beacon: a resource-colored gem floating above the treeline inside a gold halo ring, the painted resource icon on its face, a plain name label under it, and a thin light pillar tying it to the chest on the ground. Distinct per resource kind by shape, color, icon, and word, so wood, fiber, and stone separate at a glance. Deliberately not the objective read: no downward gold cone, no ground ring, no wide beam. Objective says go here; cache says loot here.  Fog law stays the caller's gate: expedition.gd only builds a beacon where MapStructures.cache_shown already said explored and untaken. Nothing here knows or leaks unexplored ground. Presentation only; which hex holds what stays core truth in src/expedition.gd cache_at. Every kind core cache_at can name. A test scans the whole country and pins this table to core truth, so a new cache kind cannot ship beaconless. Beacon center height. Above the tallest pine decor (top near 1.27) with ai"
   },
   {
    "path": "src/chatter.gd",
@@ -3863,8 +3916,8 @@
   {
    "path": "src/map_structures.gd",
    "kind": "gd",
-   "lines": 498,
-   "bytes": 16267,
+   "lines": 496,
+   "bytes": 16231,
    "functions": [
     {
      "name": "_apron",
@@ -3879,13 +3932,13 @@
     },
     {
      "name": "height_of",
-     "line": 425,
+     "line": 423,
      "args": "kind: String",
      "doc": "Tallest piece top per kind, pure, so labels and icons clear the silhouette instead of crossing it."
     },
     {
      "name": "label_height",
-     "line": 434,
+     "line": 432,
      "args": "kind: String"
     }
    ],
@@ -5006,8 +5059,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1762,
-   "bytes": 83309,
+   "lines": 1788,
+   "bytes": 84225,
    "functions": [
     {
      "name": "check",
@@ -5056,6 +5109,48 @@
    ],
    "extends": "SceneTree",
    "doc": "Slice 1 gates: matchup wheel, poise math, capture window, gambits, lock limits, knockout, clock. Numbers are the design doc's starting values, pinned so a balance change is a decision, not an accident. Run: godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd"
+  },
+  {
+   "path": "tests/test_cachelove.gd",
+   "kind": "gd",
+   "lines": 233,
+   "bytes": 7745,
+   "functions": [
+    {
+     "name": "check",
+     "line": 20,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 29,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 33,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Beacon",
+    "Expedition",
+    "Structures",
+    "Terrain",
+    "IconSet"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/cache_beacon.gd",
+    "res://src/expedition.gd",
+    "res://src/icon_set.gd",
+    "res://src/map_structures.gd",
+    "res://src/map_terrain.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cache indicator law (Micheal, 2026-12-25: loot caches hard to see in trees). Pins src/cache_beacon.gd pure tables to core cache truth, distinct reads per resource kind, beacon above the treeline and below the objective beacon, fog honesty with positive controls, reduce-motion rest, and scene wiring: explored cache beacons, unexplored and taken do not."
   },
   {
    "path": "tests/test_empire.gd",
@@ -5108,8 +5203,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 496,
-   "bytes": 21495,
+   "lines": 521,
+   "bytes": 22360,
    "functions": [
     {
      "name": "check",
@@ -5656,8 +5751,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 75,
-   "bytes": 3546
+   "lines": 76,
+   "bytes": 3603
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -8518,6 +8613,41 @@
    ],
    "extends": "SceneTree",
    "doc": "Battle readability render walk: default start, move, target, and gambit states, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/battleread_render.gd -- portrait before Shots land in ../battleread_renders/ beside the tree. Mid-fight states stage a deterministic 3v3 at center field: your Kiln acting, a stunned Keep foe in net window, a poisoned foe, varied HP, poise, and CT."
+  },
+  {
+   "path": "tools/cachelove_render.gd",
+   "kind": "gd",
+   "lines": 78,
+   "bytes": 2474,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 17,
+     "args": ""
+    },
+    {
+     "name": "_reveal_corridor",
+     "line": 21,
+     "args": "scene"
+    },
+    {
+     "name": "_run",
+     "line": 29,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Expedition"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/expedition.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cache indicator render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/cachelove_render.gd -- portrait_after Labels: <portrait|landscape>_<before|after> default zoom over the explored corridor cache cluster, <portrait|landscape>_fogedge staring at the reveal boundary (explored caches beacon, unexplored ground beyond shows nothing), <portrait|landscape>_zoomout for distance read. Setup identical before and after so the pair is an honest comparison."
   },
   {
    "path": "tools/dressing_render.gd",

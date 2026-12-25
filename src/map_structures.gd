@@ -393,30 +393,28 @@ static func pieces(kind: String) -> Array:
 				"sphere", Vector3(0.44, 0.14, -0.18),
 				Vector3(0.30, 0.26, 0.26), "stone"))
 		"cache":
+			# Chest at ground truth; the beacon above
+			# the trees is src/cache_beacon.gd. The old
+			# buried glint cube is gone, not covered.
 			out.append(_p("cache_chest",
 				"chest body holds the find", "box",
-				Vector3(0, 0.15, 0),
-				Vector3(0.38, 0.26, 0.30), "wood_dark"))
+				Vector3(0, 0.17, 0),
+				Vector3(0.46, 0.30, 0.36), "wood_dark"))
 			out.append(_p("cache_lid",
 				"curved lid caps the chest", "cyl",
-				Vector3(0, 0.29, 0),
-				Vector3(0.30, 0.40, 0.30), "wood",
+				Vector3(0, 0.34, 0),
+				Vector3(0.36, 0.48, 0.36), "wood",
 				Vector3(0, 0, 90)))
 			out.append(_p("cache_band",
 				"gold band straps the chest shut", "box",
-				Vector3(0, 0.21, 0),
-				Vector3(0.10, 0.38, 0.34), "trim",
+				Vector3(0, 0.24, 0),
+				Vector3(0.12, 0.44, 0.40), "trim",
 				Vector3.ZERO, 0.5))
 			out.append(_p("cache_coins",
 				"coin spill glints beside the chest",
-				"sphere", Vector3(0.26, 0.06, 0.20),
-				Vector3(0.22, 0.10, 0.18), "trim",
+				"sphere", Vector3(0.30, 0.06, 0.22),
+				Vector3(0.26, 0.10, 0.20), "trim",
 				Vector3.ZERO, 0.6))
-			out.append(_p("cache_glint",
-				"glint diamond says worth the walk", "box",
-				Vector3(0, 0.60, 0),
-				Vector3(0.15, 0.15, 0.15), "trim",
-				Vector3(0, 0, 45), 1.1))
 	return out
 
 
