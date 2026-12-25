@@ -469,6 +469,20 @@ func _init() -> void:
 			kinds_ok = false
 	check("bubble content always a known kind with text",
 		kinds_ok)
+	# Reduce motion rests the bubble pop at full size
+	# from frame one; row off keeps the overshoot pop
+	# (positive control), junk clock rests too.
+	check("reduce motion rests bubble pop",
+		TalkBubble.pop_scale(0.0, true) == 1.0
+		and TalkBubble.pop_scale(
+			TalkBubble.POP_SEC * 0.5, true) == 1.0
+		and TalkBubble.pop_scale(NAN, false) == 1.0)
+	check("bubble pop overshoots with row off",
+		TalkBubble.pop_scale(0.0, false) < 0.3
+		and TalkBubble.pop_scale(
+			TalkBubble.POP_SEC * 0.75, false) > 1.0
+		and TalkBubble.pop_scale(
+			TalkBubble.POP_SEC, false) == 1.0)
 
 	# Farm ambience: sound means real work. The oven crackles
 	# only while it cooks, the mill creaks only while grain

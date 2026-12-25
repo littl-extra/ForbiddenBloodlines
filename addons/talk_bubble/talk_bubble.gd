@@ -192,8 +192,22 @@ static func build(host: Node3D,
 	bubble.set_meta("talk_shown_at", -999.0)
 	return bubble
 
+## Pure: pop scale at a bubble age. Reduce motion (or a
+## junk clock) rests at full size from the first frame;
+## the fade still reads, like the lab hearts. Row off is
+## the authored overshoot pop, the positive control.
+static func pop_scale(age: float, reduce: bool) -> float:
+	if reduce or not is_finite(age) or age >= POP_SEC:
+		return 1.0
+	var t := clampf(age, 0.0, POP_SEC) / POP_SEC
+	# Overshoot pop: 0.2 -> 1.12 -> 1.0.
+	return 0.2 + 0.92 * sin(t * PI * 0.5) \
+		+ 0.12 * sin(t * PI)
+
+
 static func show_content(bubble: Node3D,
-		content: Dictionary, now: float) -> void:
+		content: Dictionary, now: float,
+		reduce: bool = false) -> void:
 	if bubble == null:
 		return
 	var label := bubble.get_node_or_null("BubbleText") as Label3D
@@ -219,24 +233,22 @@ static func show_content(bubble: Node3D,
 		shape.scale.x = 1.0 if text_len <= 8 \
 			else 1.35 if text_len <= 13 else 1.6
 	bubble.set_meta("talk_shown_at", now)
-	bubble.scale = Vector3.ONE * 0.2
+	# First frame already honors the row: no 0.2 flash
+	# for a player who asked for stillness.
+	bubble.scale = Vector3.ONE * pop_scale(0.0, reduce)
 	bubble.visible = true
 
 ## Pop in with a little overshoot, hold, fade out.
-static func tick(bubble: Node3D, now: float) -> void:
+## Reduce motion rests at full size; fade still reads.
+static func tick(bubble: Node3D, now: float,
+		reduce: bool = false) -> void:
 	if bubble == null or not bubble.visible:
 		return
 	var age := now - float(bubble.get_meta("talk_shown_at", now))
 	if age >= LIFE_SEC:
 		bubble.visible = false
 		return
-	var s := 1.0
-	if age < POP_SEC:
-		var t := age / POP_SEC
-		# Overshoot pop: 0.2 -> 1.12 -> 1.0.
-		s = 0.2 + 0.92 * sin(t * PI * 0.5) \
-			+ 0.12 * sin(t * PI)
-	bubble.scale = Vector3.ONE * s
+	bubble.scale = Vector3.ONE * pop_scale(age, reduce)
 	var alpha := 1.0
 	if age > LIFE_SEC - FADE_SEC:
 		alpha = clampf((LIFE_SEC - age) / FADE_SEC, 0.0, 1.0)

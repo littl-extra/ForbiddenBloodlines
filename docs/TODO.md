@@ -234,6 +234,19 @@ does not ship. Introduce the consumers.
   orientations, every row plus Close visible.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
+- Talk bubbles pay Reduce motion 2026-12-25
+  (watchdog): press, stamp, greet, banner, card,
+  feed, turntable, markers, air, and fusion honored
+  the row; farm and map talk bubbles still popped
+  with overshoot through it. Pop rests at full size
+  from frame one now, fade still reads, row off
+  keeps the authored pop. Pins in test_homestead
+  with row-off positive control. All 21 suites
+  green, zero script errors (2,354 PASS); eyes
+  Settings farm portrait and map landscape, every
+  row plus Close visible (renders all four hosts
+  both orientations). LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

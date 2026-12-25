@@ -936,14 +936,15 @@ func _process(delta: float) -> void:
 			body.rotation.y += float(idle["heading"])
 	for bubble in _warband_bubbles:
 		if is_instance_valid(bubble):
-			TalkBubble.tick(bubble, _pulse)
+			TalkBubble.tick(bubble, _pulse, reduce)
 	if not _marching and _pulse >= _next_chatter:
 		var who := Chatter.pick(_warband_bubbles.size(),
 			_last_speaker, _chat_rng)
 		if who >= 0 and is_instance_valid(_warband_bubbles[who]):
 			_last_speaker = who
 			TalkBubble.show_content(_warband_bubbles[who],
-				TalkBubble.roll_content(_chat_rng), _pulse)
+				TalkBubble.roll_content(_chat_rng), _pulse,
+				reduce)
 		_next_chatter = _pulse + Chatter.gap(_chat_rng)
 	for puff in _fog_puffs:
 		var puff_node: MeshInstance3D = puff["node"]

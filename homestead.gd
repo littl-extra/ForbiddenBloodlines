@@ -31,6 +31,7 @@ const FarmYard = preload("res://src/farm_yard.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
@@ -264,7 +265,8 @@ func _process(delta: float) -> void:
 		_animate_prop(entry, pose)
 	for entry in _worker_bodies:
 		if is_instance_valid(entry["bubble"]):
-			TalkBubble.tick(entry["bubble"], _life_t)
+			TalkBubble.tick(entry["bubble"], _life_t,
+				SettingsLive.reduce_motion())
 	if _life_t >= _next_chatter:
 		# Only awake workers mutter. Pick among the awake, then
 		# map back, so a KO worker never talks in its sleep.
@@ -280,7 +282,8 @@ func _process(delta: float) -> void:
 			_last_speaker = who
 			TalkBubble.show_content(
 				_worker_bodies[who]["bubble"],
-				TalkBubble.roll_content(_chat_rng), _life_t)
+				TalkBubble.roll_content(_chat_rng), _life_t,
+				SettingsLive.reduce_motion())
 		_next_chatter = _life_t + Chatter.gap(_chat_rng)
 	for entry in _hens:
 		var hen: Node3D = entry["body"]
