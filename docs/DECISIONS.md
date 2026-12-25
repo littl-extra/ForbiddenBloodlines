@@ -124,3 +124,15 @@ Pause/settings corner where it belongs, text one
 line where one line does it, popups dismiss outside
 tap. Color direction indigo dawn/gold/cream with
 bloodline accents. No page invents its own scheme.
+
+## Proper stat identity (2026-12-25, Micheal)
+
+"all creatures need a proper stat identity, a base,
+then we roll for wilds." Bloodline base shape plus
+species lean is the base; starters sit at species
+base, wilds roll +-15% around their own species
+base, fusion inherits dominant identity. Speed
+identity rides the species lean only; bloodline
+speed mods broke capture timing in sim and came out.
+Existing saves keep their creatures; new captures
+and new games carry identity.

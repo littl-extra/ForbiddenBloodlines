@@ -49,16 +49,48 @@ const SPECIES := {
 }
 
 
-static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, id: String = "") -> Dictionary:
+## Proper stat identity (Micheal, 2026-12-25): every
+## bloodline has a base shape, every species leans one
+## stat on top of it. Starters sit at their species base.
+## Wilds roll +-15% around their own species base, never
+## around one flat block. Fusion inherits the dominant
+## parent's identity (fusion.gd), so identity compounds.
+const BLOODLINE_BASE := {
+	"kiln": {"hp": 0.98, "power": 1.04, "guard": 0.97, "speed": 1.0, "poise": 0.98},
+	"briar": {"hp": 1.03, "power": 0.98, "guard": 1.0, "speed": 1.0, "poise": 1.02},
+	"shell": {"hp": 1.03, "power": 0.97, "guard": 1.08, "speed": 1.0, "poise": 1.02},
+	"fang": {"hp": 0.97, "power": 1.04, "guard": 0.96, "speed": 1.0, "poise": 0.97},
+	"gale": {"hp": 0.97, "power": 1.0, "guard": 0.96, "speed": 1.0, "poise": 0.98},
+	"mire": {"hp": 1.04, "power": 0.98, "guard": 1.02, "speed": 1.0, "poise": 1.03},
+}
+
+
+static func species_base(bloodline: String, species_index: int = 0) -> Dictionary:
 	var stats := {}
+	var mods: Dictionary = BLOODLINE_BASE.get(bloodline, {})
 	for key in Bloodlines.BASE_STATS:
-		var base := float(Bloodlines.BASE_STATS[key])
-		stats[key] = maxi(1, int(roundf(base * rng.randf_range(0.85, 1.15))))
+		stats[key] = maxi(1, int(roundf(float(Bloodlines.BASE_STATS[key])
+			* float(mods.get(key, 1.0)))))
 	var species_list: Array = SPECIES.get(bloodline, [])
-	var species: Dictionary = species_list[rng.randi_range(0, species_list.size() - 1)] if not species_list.is_empty() else {}
-	if not species.is_empty():
-		var lean := String(species["lean"])
-		stats[lean] = maxi(1, int(roundf(float(stats[lean]) * 1.12)))
+	if species_index >= 0 and species_index < species_list.size():
+		var lean := String(species_list[species_index]["lean"])
+		stats[lean] = maxi(1, int(roundf(float(stats[lean]) * 1.08)))
+	return stats
+
+
+static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, id: String = "") -> Dictionary:
+	# Roll order pinned: stat rolls first, species second,
+	# trait third, so seeded dens stay the dens they were.
+	var rolls := {}
+	for key in Bloodlines.BASE_STATS:
+		rolls[key] = rng.randf_range(0.85, 1.15)
+	var species_list: Array = SPECIES.get(bloodline, [])
+	var species_index := rng.randi_range(0, species_list.size() - 1) if not species_list.is_empty() else -1
+	var species: Dictionary = species_list[species_index] if species_index >= 0 else {}
+	var base_stats := species_base(bloodline, species_index)
+	var stats := {}
+	for key in base_stats:
+		stats[key] = maxi(1, int(roundf(float(base_stats[key]) * float(rolls[key]))))
 	var trait_id := ""
 	if rng.randf() < 0.05:
 		var traits := Bloodlines.TRAITS.keys()
@@ -88,12 +120,7 @@ static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, i
 static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictionary:
 	var species_list: Array = SPECIES.get(bloodline, [])
 	var species_name := String(species_list[0]["name"]) if not species_list.is_empty() else String(WILD_NAMES.get(bloodline, bloodline))
-	# Species identity from minute one: Ember hits, Crag
-	# guards, Squall runs. Same lean wilds carry.
-	var stats: Dictionary = Bloodlines.BASE_STATS.duplicate()
-	if not species_list.is_empty():
-		var lean := String(species_list[0]["lean"])
-		stats[lean] = maxi(1, int(roundf(float(stats[lean]) * 1.12)))
+	var stats := species_base(bloodline, 0)
 	return {
 		"id": id if id != "" else "starter_%s" % bloodline,
 		"name": species_name,

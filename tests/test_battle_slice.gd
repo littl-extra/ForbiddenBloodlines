@@ -223,7 +223,7 @@ func _init() -> void:
 	ko_battle.head_attack("foe", "mine", {"no_crit": true})
 	check("your creature is KO, not dead", bool(ko_battle.unit("mine")["ko"]) and not bool(ko_battle.unit("mine")["dead"]))
 	ko_battle.recover_next_day()
-	check("KO wakes next day at half HP", not bool(ko_battle.unit("mine")["ko"]) and int(ko_battle.unit("mine")["hp"]) == 33)
+	check("KO wakes next day at half HP", not bool(ko_battle.unit("mine")["ko"]) and int(ko_battle.unit("mine")["hp"]) == 34)
 
 	# Height and facing.
 	var height_battle = Battle.new()
