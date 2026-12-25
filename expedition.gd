@@ -429,7 +429,7 @@ func _build_ui() -> void:
 	_popup_label.add_theme_color_override("font_color", Palette.CREAM)
 	_popup.add_child(_popup_label)
 	_march_button = Button.new()
-	_march_button.text = "March"
+	_march_button.text = "✓"
 	_march_button.position = Vector2(24, 168)
 	_march_button.size = Vector2(210, 68)
 	_march_button.add_theme_font_size_override("font_size", 30)
@@ -437,7 +437,7 @@ func _build_ui() -> void:
 	_march_button.pressed.connect(_confirm_march)
 	_popup.add_child(_march_button)
 	var cancel := Button.new()
-	cancel.text = "Cancel"
+	cancel.text = "✕"
 	cancel.position = Vector2(266, 168)
 	cancel.size = Vector2(210, 68)
 	cancel.add_theme_font_size_override("font_size", 30)
@@ -1156,13 +1156,13 @@ func _ask_march(cell: Vector2i) -> void:
 	var preview: String = world.node_preview(cell)
 	var body := ("\n" + preview) if preview != "" else ""
 	if cell == world.warband_pos:
-		_popup_label.text = where
+		_popup_label.text = "0"
 		_march_button.disabled = true
 	elif cost > world.move_left:
-		_popup_label.text = "%s · %d move (only %d left)" % [where, cost, world.move_left]
+		_popup_label.text = "%d / %d" % [cost, world.move_left]
 		_march_button.disabled = true
 	else:
-		_popup_label.text = "%s · %d move" % [where, cost]
+		_popup_label.text = "%d" % cost
 		_march_button.disabled = false
 	_popup.visible = true
 	_sync_marker()
