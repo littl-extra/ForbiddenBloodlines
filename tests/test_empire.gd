@@ -296,16 +296,19 @@ func _init() -> void:
 	DirAccess.remove_absolute("user://test_torn_save.json")
 	DirAccess.remove_absolute("user://test_junk_save.json")
 
-	# Layout truth (audit 18 remainder): the monster card
-	# rides the bottom edge full width and its words live
-	# inside it, so a taller phone grows portrait room, not
-	# void under a floating card.
+	# Layout truth: the painted monster card is a centered
+	# 640x910 frame in portrait and its words live inside
+	# it, anchored by frame-zone fractions.
 	var cards = load("res://roster.tscn").instantiate()
 	root.add_child(cards)
 	await process_frame
-	check("monster card anchors to the bottom full width",
-		cards._card.anchor_top == 1.0 and cards._card.anchor_right == 1.0
-		and cards._card.offset_top == -720.0)
+	check("monster card is the centered painted frame",
+		cards._card.anchor_left == 0.5 and cards._card.anchor_right == 0.5
+		and cards._card.offset_left == -320.0
+		and cards._card.offset_right == 320.0
+		and cards._frame != null
+		and cards._frame.texture.resource_path
+			== "res://assets/cards/card_frame_window.webp")
 	var card_words_inside: bool = not cards._labels.is_empty()
 	for entry in cards._labels:
 		card_words_inside = card_words_inside and (entry.get_parent() == cards._card or entry.name == "Counter")

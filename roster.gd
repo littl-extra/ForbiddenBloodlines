@@ -16,6 +16,17 @@ var _card: Panel
 var _labels: Array = []
 var _toggle: Button
 var _portrait_ko := false
+var _frame: TextureRect
+
+## Painted card frame zones, fractions of the frame image
+## measured on the master: banner parchment y .06 to .15,
+## portrait window x .12 to .88 and y .17 to .62, four part
+## sockets centered y .672, stat panel y .73 to .96. Every
+## card child anchors by these fractions, so portrait and
+## landscape cards share one layout at two sizes.
+const FRAME_PATH := "res://assets/cards/card_frame_window.webp"
+const SOCKET_X := [0.197, 0.402, 0.602, 0.802]
+const SOCKET_Y := 0.672
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -91,12 +102,12 @@ func _build_stage() -> void:
 	# Painted backdrop disc and plinth.
 	var disc := MeshInstance3D.new()
 	var disc_mesh := CylinderMesh.new()
-	disc_mesh.top_radius = 2.6
-	disc_mesh.bottom_radius = 2.6
+	disc_mesh.top_radius = 1.55
+	disc_mesh.bottom_radius = 1.55
 	disc_mesh.height = 0.08
 	disc_mesh.radial_segments = 48
 	disc.mesh = disc_mesh
-	disc.position = Vector3(0, -0.05, 0)
+	disc.position = Vector3(0, 0.40, 0)
 	var disc_mat := StandardMaterial3D.new()
 	disc_mat.albedo_color = Color(0.22, 0.18, 0.42)
 	disc_mat.roughness = 0.6
@@ -104,10 +115,10 @@ func _build_stage() -> void:
 	add_child(disc)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = 2.45
-	torus.outer_radius = 2.62
+	torus.inner_radius = 1.42
+	torus.outer_radius = 1.56
 	ring.mesh = torus
-	ring.position = Vector3(0, 0.02, 0)
+	ring.position = Vector3(0, 0.47, 0)
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.albedo_color = Color(0.95, 0.78, 0.35)
 	ring_mat.metallic = 0.65
@@ -115,7 +126,7 @@ func _build_stage() -> void:
 	ring.material_override = ring_mat
 	add_child(ring)
 	_portrait_root = Node3D.new()
-	_portrait_root.position = Vector3(0, 1.05, 0)
+	_portrait_root.position = Vector3(0, 0.60, 0)
 	add_child(_portrait_root)
 
 
@@ -134,40 +145,109 @@ func _label(layer: Node, text: String, pos: Vector2, size: int, color: Color) ->
 	return label
 
 
+## Place a card child by frame-zone fractions.
+func _zone(c: Control, x0: float, y0: float, x1: float,
+		y1: float) -> void:
+	place(c, x0, y0, x1, y1, 0, 0, 0, 0)
+
+
+## Font size at card scale: the landscape card is smaller,
+## so its words step down instead of clipping their zones.
+func _fs(base: int) -> int:
+	var wide := Screen.is_wide(get_viewport().get_visible_rect().size)
+	return int(round(float(base) * (0.76 if wide else 1.0)))
+
+
+func _card_label(text: String, x0: float, y0: float, x1: float,
+		y1: float, size: int, color: Color,
+		align := HORIZONTAL_ALIGNMENT_LEFT,
+		shadow := true) -> Label:
+	var label := Label.new()
+	label.text = text
+	_zone(label, x0, y0, x1, y1)
+	label.horizontal_alignment = align
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.add_theme_font_size_override("font_size", _fs(size))
+	label.add_theme_color_override("font_color", color)
+	if shadow:
+		label.add_theme_color_override("font_shadow_color",
+			Color(0, 0, 0, 0.85))
+		label.add_theme_constant_override("shadow_offset_x", 2)
+		label.add_theme_constant_override("shadow_offset_y", 2)
+	_card.add_child(label)
+	_labels.append(label)
+	return label
+
+
+func _card_icon(path: String, cx: float, cy: float,
+		half_w: float, half_h: float, tint := Color.WHITE,
+		tip := "") -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = load(path)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.modulate = tint
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if tip != "":
+		rect.mouse_filter = Control.MOUSE_FILTER_STOP
+		rect.tooltip_text = tip
+	_zone(rect, cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+	_card.add_child(rect)
+	_labels.append(rect)
+	return rect
+
+
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var kit = UiKit.new({"preset": "dark"})
 	_card = Panel.new()
-	place(_card, 0.0, 1.0, 1.0, 1.0, 36, -720, -36, -80)
+	# The painted frame is the card: 640x910 portrait, the
+	# same 0.703 aspect at 488x694 on the landscape right.
+	place(_card, 0.5, 0.0, 0.5, 0.0, -320, 196, 320, 1106)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.20, 0.96)
-	style.border_color = Color(0.95, 0.78, 0.35)
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(22)
+	style.bg_color = Color(0, 0, 0, 0)
 	_card.add_theme_stylebox_override("panel", style)
-	Screen.wide(_card, .5, 0, 1, 1, 0, 110, -24, -20)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Screen.wide(_card, 1, 0, 1, 0, -512, 20, -24, 714)
 	layer.add_child(_card)
-	var prev := kit.button("<", {"variant": "primary"})
-	place(prev, 0.0, 0.0, 0.0, 0.0, 24, 300, 108, 410)
-	prev.add_theme_font_size_override("font_size", 52)
+	_frame = TextureRect.new()
+	_frame.texture = load(FRAME_PATH)
+	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone(_frame, 0, 0, 1, 1)
+	_card.add_child(_frame)
+	var prev := kit.button("", {"variant": "primary"})
+	prev.name = "PrevButton"
+	prev.icon = load("res://assets/icons/icon_action_retreat.webp")
+	prev.expand_icon = true
+	prev.tooltip_text = "Previous creature"
+	place(prev, 0.0, 1.0, 0.0, 1.0, 24, -164, 120, -70)
+	Screen.wide(prev, 0, 0, 0, 0, 150, 300, 246, 396)
 	prev.pressed.connect(func() -> void:
 		_index -= 1
 		_refresh())
 	layer.add_child(prev)
-	var next := kit.button(">", {"variant": "primary"})
-	place(next, 1.0, 0.0, 1.0, 0.0, -108, 300, -24, 410)
-	next.add_theme_font_size_override("font_size", 52)
+	var next := kit.button("", {"variant": "primary"})
+	next.name = "NextButton"
+	next.icon = load("res://assets/icons/icon_action_advance.webp")
+	next.expand_icon = true
+	next.tooltip_text = "Next creature"
+	place(next, 1.0, 1.0, 1.0, 1.0, -120, -164, -24, -70)
 	next.pressed.connect(func() -> void:
 		_index += 1
 		_refresh())
-	Screen.wide(next, .5, 0, .5, 0, -108, 300, -24, 410)
+	Screen.wide(next, 0, 0, 0, 0, 480, 300, 576, 396)
 	layer.add_child(next)
 	var back := kit.button("Map", {"variant": "primary"})
 	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
 	back.add_theme_font_size_override("font_size", 32)
 	back.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	Screen.wide(back, 0, 0, 0, 0, 24, 24, 174, 96)
 	layer.add_child(back)
 	var title_btn := kit.button("Title", {"variant": "primary"})
 	place(title_btn, 1.0, 0.0, 1.0, 0.0, -350, 24, -200, 96)
@@ -178,23 +258,35 @@ func _build_ui() -> void:
 			gs.return_to_title(get_tree())
 		else:
 			get_tree().change_scene_to_file("res://title.tscn"))
+	Screen.wide(title_btn, 0, 0, 0, 0, 194, 24, 344, 96)
 	layer.add_child(title_btn)
 	_toggle = kit.button("Squad / Work", {"variant": "primary"})
-	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -70, 170, -6)
+	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -84, 170, -18)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
 	Screen.wide(_toggle, .25, 1, .25, 1, -170, -90, 170, -26)
 	layer.add_child(_toggle)
 	get_viewport().size_changed.connect(_frame_body)
+	# Card words step down at landscape card size, so a flip
+	# re-lays the card text at the new scale.
+	get_viewport().size_changed.connect(func() -> void:
+		_refresh.call_deferred())
 	_frame_body()
 
 
-## Landscape puts the card on the right, so the body slides left.
+## The body slides into the card window in both orientations.
 func _frame_body() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
-		cam.h_offset = 3.0 if Screen.is_wide(
-			get_viewport().get_visible_rect().size) else 0.0
+		# Slide the portrait into the painted window: up a
+		# little in portrait, right and up in landscape where
+		# the card owns the right side.
+		if Screen.is_wide(get_viewport().get_visible_rect().size):
+			cam.h_offset = -4.7
+			cam.v_offset = -0.25
+		else:
+			cam.h_offset = 0.0
+			cam.v_offset = -0.55
 
 
 func _toggle_assignment() -> void:
@@ -224,7 +316,10 @@ func _refresh() -> void:
 		if _toggle != null:
 			_toggle.disabled = true
 			_toggle.text = "Squad / Work"
-		_label(_card, "No creatures yet. Capture one.", Vector2(24, 60), 34, Color.WHITE)
+		_frame.modulate = Color.WHITE
+		_card_label("No creatures yet. Capture one.", 0.14, 0.78,
+			0.86, 0.84, 32, Color(0.92, 0.94, 1.0),
+			HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	_index = wrapi(_index, 0, roster.size())
 	var c: Dictionary = roster[_index]
@@ -233,71 +328,102 @@ func _refresh() -> void:
 		_toggle.disabled = _portrait_ko
 		_toggle.text = "Knocked out" if _portrait_ko else "Squad / Work"
 	var body := CreatureBody.build(c, true)
-	body.scale = Vector3.ONE * 1.35
+	body.scale = Vector3.ONE * 1.05
 	body.rotation.y = -0.6
 	_portrait_root.add_child(body)
 	var dominant := String(c.get("dominant", ""))
 	var second := String(c.get("second", ""))
 	var accent: Color = CreatureBody.COLORS.get(dominant, Color.WHITE)
-	var style := _card.get_theme_stylebox("panel") as StyleBoxFlat
-	style.border_color = accent.lightened(0.35)
+	# Subtle bloodline wash on the frame; gold stays gold.
+	_frame.modulate = Color.WHITE.lerp(accent.lightened(0.45), 0.10)
+	# Name in the parchment banner, bloodline line under it
+	# flanked by the painted emblems.
 	var title := "%s  T%d" % [c["name"], int(c.get("tier", 1))]
-	_label(_card, title, Vector2(28, 18), 46, Color(1.0, 0.95, 0.82))
+	_card_label(title, 0.16, 0.074, 0.84, 0.114, 35,
+		Color(0.17, 0.11, 0.32), HORIZONTAL_ALIGNMENT_CENTER, false)
 	var blood: String = String(Bloodlines.NAMES.get(dominant, dominant))
 	if second != "":
 		blood += " / " + String(Bloodlines.NAMES.get(second, second))
 	var species := String(c.get("species", ""))
 	if species != "" and species != String(c["name"]):
 		blood = species + "   " + blood
-	var sig: Dictionary = Bloodlines.signature_for(dominant, second)
 	var sub := "%s   bond %d/3   %s" % [blood, int(c.get("bond", 0)),
 		GameState.state_word(c)]
-	if not sig.is_empty():
-		sub += "   " + String(sig["name"]) + (" FORBIDDEN" if bool(sig.get("forbidden", false)) else "")
-	_label(_card, sub, Vector2(28, 74), 29, accent.lightened(0.45))
-	# Stat bars.
+	_card_label(sub, 0.20, 0.112, 0.80, 0.148, 20,
+		accent.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER, false)
+	if dominant != "":
+		_card_icon("res://assets/icons/emblem_%s.webp" % dominant,
+			0.160, 0.130, 0.034, 0.024)
+	if second != "":
+		_card_icon("res://assets/icons/emblem_%s.webp" % second,
+			0.840, 0.130, 0.034, 0.024)
+	# Four part icons in the painted sockets, each tinted by
+	# its own bloodline; names ride the stat panel and the
+	# socket tooltip.
+	var parts: Dictionary = c.get("parts", {})
+	var slots := ["head", "limbs", "hide", "tail"]
+	for i in slots.size():
+		var slot: String = slots[i]
+		var info: Dictionary = Bloodlines.part(String(parts.get(slot, "")))
+		var part_blood := String(info.get("bloodline", dominant))
+		var tint: Color = CreatureBody.COLORS.get(part_blood, Color.WHITE)
+		var reach := " reach %d" % int(info["reach"]) if info.has("reach") else ""
+		var tip := "%s: %s (%s)%s" % [slot.capitalize(),
+			info.get("name", "?"),
+			Bloodlines.NAMES.get(part_blood, "?"), reach]
+		_card_icon("res://assets/icons/icon_part_%s.webp" % slot,
+			SOCKET_X[i], SOCKET_Y, 0.052, 0.037,
+			Color.WHITE.lerp(tint.lightened(0.35), 0.35), tip)
+		_card_label("%s %s" % [slot.capitalize(), info.get("name", "?")],
+			0.625, 0.740 + i * 0.0295, 0.89, 0.768 + i * 0.0295, 20,
+			tint.lightened(0.45))
+	# Stat rows with painted stat icons in the stat panel.
 	var stats: Dictionary = c.get("stats", {})
 	var caps := {"hp": 220, "power": 80, "guard": 40, "speed": 18, "poise": 140}
-	var y := 122.0
-	for key in ["hp", "power", "guard", "speed", "poise"]:
+	var keys := ["hp", "power", "guard", "speed", "poise"]
+	for i in keys.size():
+		var key: String = keys[i]
 		var value := int(stats.get(key, 0))
-		_label(_card, "%s %d" % [key.to_upper(), value], Vector2(28, y), 27, Color.WHITE)
+		var row_y := 0.740 + i * 0.0295
+		_card_icon("res://assets/icons/icon_stat_%s.webp" % key,
+			0.140, row_y + 0.014, 0.026, 0.018)
+		_card_label("%s %d" % [key.to_upper(), value], 0.172, row_y,
+			0.332, row_y + 0.028, 21, Color.WHITE)
 		var bar_bg := Panel.new()
-		place(bar_bg, 0.0, 0.0, 1.0, 0.0, 184, y + 8, -28, y + 28)
+		_zone(bar_bg, 0.338, row_y + 0.007, 0.600, row_y + 0.021)
 		var bg_style := StyleBoxFlat.new()
-		bg_style.bg_color = Color(0.16, 0.16, 0.28)
-		bg_style.set_corner_radius_all(8)
+		bg_style.bg_color = Color(0.16, 0.16, 0.28, 0.9)
+		bg_style.set_corner_radius_all(6)
 		bar_bg.add_theme_stylebox_override("panel", bg_style)
+		bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_card.add_child(bar_bg)
 		_labels.append(bar_bg)
 		var bar := Panel.new()
 		var frac := clampf(float(value) / float(caps[key]), 0.04, 1.0)
-		# Fill fraction of the track at any card width: the right
-		# anchor carries the fraction, offsets keep the ends true.
-		place(bar, 0.0, 0.0, frac, 0.0, 184, y + 8, 184.0 - 212.0 * frac, y + 28)
+		_zone(bar, 0.338, row_y + 0.007, 0.338 + 0.262 * frac,
+			row_y + 0.021)
 		var bar_style := StyleBoxFlat.new()
 		bar_style.bg_color = accent.lightened(0.15)
-		bar_style.set_corner_radius_all(8)
+		bar_style.set_corner_radius_all(6)
 		bar.add_theme_stylebox_override("panel", bar_style)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_card.add_child(bar)
 		_labels.append(bar)
-		y += 40.0
-	# Parts in their own bloodline colors.
-	var parts: Dictionary = c.get("parts", {})
-	var part_lines: Array = []
-	for slot in ["head", "limbs", "hide", "tail"]:
-		var info: Dictionary = Bloodlines.part(String(parts.get(slot, "")))
-		var reach := " reach %d" % int(info["reach"]) if info.has("reach") else ""
-		part_lines.append("%s: %s (%s)%s" % [slot.capitalize(), info.get("name", "?"),
-			Bloodlines.NAMES.get(String(info.get("bloodline", "")), "?"), reach])
-	_label(_card, "\n".join(part_lines), Vector2(28, y + 6), 28, Color(0.88, 0.92, 1.0))
+	# Signature, trait and gambit lines under the stats.
+	var sig: Dictionary = Bloodlines.signature_for(dominant, second)
 	var trait_id := String(c.get("trait", ""))
-	var trait_text := "Trait: %s" % Bloodlines.TRAITS.get(trait_id, "none yet")
+	var line1 := "Trait: %s" % Bloodlines.TRAITS.get(trait_id, "none yet")
+	if not sig.is_empty():
+		line1 = String(sig["name"]) + (" FORBIDDEN" if bool(
+			sig.get("forbidden", false)) else "") + "   " + line1
+	_card_label(line1, 0.115, 0.892, 0.89, 0.922, 21,
+		Color(1.0, 0.90, 0.65))
 	var gambits: Array = c.get("gambits", [])
-	trait_text += "   Gambits: %d lines" % gambits.size()
-	_label(_card, trait_text, Vector2(28, y + 175), 27, Color(1.0, 0.90, 0.65))
-	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()], Vector2(320, 500), 30, Color(0.85, 0.85, 0.95))
+	_card_label("Gambits: %d lines" % gambits.size(), 0.115, 0.922,
+		0.89, 0.952, 21, Color(0.88, 0.92, 1.0))
+	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()],
+		Vector2(24, 30), 30, Color(0.85, 0.85, 0.95))
 	counter.name = "Counter"
-	place(counter, 0.5, 0.0, 0.5, 0.0, -60, 500, 60, 560)
-	Screen.wide(counter, .25, 0, .25, 0, -60, 540, 60, 600)
+	place(counter, 0.0, 0.0, 0.0, 0.0, 24, 30, 180, 84)
+	Screen.wide(counter, .25, 0, .25, 0, -60, 120, 60, 174)
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

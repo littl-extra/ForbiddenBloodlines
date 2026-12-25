@@ -1,18 +1,18 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 124,
+ "file_count": 126,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5937,
-   "bytes": 182766
+   "lines": 5942,
+   "bytes": 182996
   },
   {
    "path": "README.md",
    "kind": "md",
    "lines": 100,
-   "bytes": 4788,
+   "bytes": 4791,
    "headings": [
     "Forbidden Bloodlines",
     "State",
@@ -423,8 +423,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1013,
-   "bytes": 39114,
+   "lines": 1020,
+   "bytes": 39402,
    "functions": [
     {
      "name": "_ready",
@@ -509,33 +509,33 @@
     },
     {
      "name": "_rng",
-     "line": 584,
+     "line": 591,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 592,
+     "line": 599,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 618,
+     "line": 625,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 647,
+     "line": 654,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 963,
+     "line": 970,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 993,
+     "line": 1000,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -936,59 +936,65 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 303,
-   "bytes": 11259,
+   "lines": 429,
+   "bytes": 15845,
    "functions": [
     {
      "name": "_ready",
-     "line": 42,
+     "line": 53,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 49,
+     "line": 60,
      "args": "what: int",
      "doc": "Android Back goes up a screen: to the map."
     },
     {
      "name": "_process",
-     "line": 54,
+     "line": 65,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 61,
+     "line": 72,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 68,
+     "line": 79,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 122,
+     "line": 133,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
+     "name": "_fs",
+     "line": 156,
+     "args": "base: int",
+     "doc": "Font size at card scale: the landscape card is smaller, so its words step down instead of clipping their zones."
+    },
+    {
      "name": "_build_ui",
-     "line": 137,
+     "line": 202,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 193,
+     "line": 278,
      "args": "",
-     "doc": "Landscape puts the card on the right, so the body slides left."
+     "doc": "The body slides into the card window in both orientations."
     },
     {
      "name": "_toggle_assignment",
-     "line": 200,
+     "line": 292,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 214,
+     "line": 306,
      "args": ""
     }
    ],
@@ -999,19 +1005,24 @@
     "GameState",
     "CreatureBody",
     "UiKit",
+    "FRAME_PATH",
+    "SOCKET_X",
+    "SOCKET_Y",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
     "res://addons/ui_kit/ui_kit.gd",
+    "res://assets/icons/icon_action_advance.webp",
+    "res://assets/icons/icon_action_retreat.webp",
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
     "res://src/game_state.gd",
     "res://src/screen_scale.gd"
    ],
    "extends": "Node3D",
-   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Painted card frame zones, fractions of the frame image measured on the master: banner parchment y .06 to .15, portrait window x .12 to .88 and y .17 to .62, four part sockets centered y .672, stat panel y .73 to .96. Every card child anchors by these fractions, so portrait and landscape cards share one layout at two sizes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "roster.tscn",
@@ -1366,8 +1377,8 @@
   {
    "path": "docs/PROGRESSION.md",
    "kind": "md",
-   "lines": 162,
-   "bytes": 6033,
+   "lines": 176,
+   "bytes": 6566,
    "headings": [
     "Forbidden Bloodlines: progression",
     "The loop",
@@ -1379,6 +1390,7 @@
     "Stage 4: Spire and Ascension",
     "Gate table",
     "Start small rules",
+    "Audit gaps (failure log FB-20..24, 2026-12-25)",
     "Open locks for Micheal",
     "Visual progression (art lane, 2026-12-25)"
    ],
@@ -3314,7 +3326,7 @@
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 120,
-   "bytes": 4163,
+   "bytes": 4166,
    "functions": [
     {
      "name": "check",
@@ -3400,8 +3412,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 621,
-   "bytes": 26164,
+   "lines": 624,
+   "bytes": 26275,
    "functions": [
     {
      "name": "check",
@@ -3558,6 +3570,35 @@
    "doc": "Homestead gates: starter math, seed sustainability, station throughput, hens, meals and bond. Numbers from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd"
   },
   {
+   "path": "tests/test_icons.gd",
+   "kind": "gd",
+   "lines": 111,
+   "bytes": 3943,
+   "functions": [
+    {
+     "name": "check",
+     "line": 13,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 22,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 26,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "SceneTree",
+   "doc": "Painted icon set and monster card frame: all 64 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI."
+  },
+  {
    "path": "tests/test_layout.gd",
    "kind": "gd",
    "lines": 93,
@@ -3707,8 +3748,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 64,
-   "bytes": 2914
+   "lines": 65,
+   "bytes": 2971
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -5840,6 +5881,34 @@
    "doc": "Eyes-on render walk: title, battle, lab, farm at one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/render_walk.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/render_walk.gd -- landscape Shots land in ../integration_renders/ beside the tree."
   },
   {
+   "path": "tools/roster_render.gd",
+   "kind": "gd",
+   "lines": 48,
+   "bytes": 1389,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on render of the roster monster card, one orientation per run, seeded with a fused creature so banner emblems, sockets, stats and signature all show. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roster_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/roster_render.gd -- landscape"
+  },
+  {
    "path": "tools/skins_render.gd",
    "kind": "gd",
    "lines": 195,
@@ -5935,8 +6004,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 159,
-   "bytes": 5203
+   "lines": 679,
+   "bytes": 22308
   }
  ]
 }
