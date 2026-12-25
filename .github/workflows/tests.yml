@@ -50,7 +50,7 @@ jobs:
               test_weather) floor=68 ;;
               test_stage_edges) floor=37 ;;
               test_alignart) floor=75 ;;
-              test_farm_yard) floor=76 ;;
+              test_farm_yard) floor=88 ;;
             esac
             XDG_DATA_HOME=$(mktemp -d) timeout 300 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 -s tests/$t.gd > /tmp/$t.log 2>&1 || true
             cat /tmp/$t.log

@@ -17,6 +17,16 @@ extends RefCounted
 ## fills the frame edge to edge. Nothing on a plot.
 ## Core truth untouched; this file only looks.
 ##
+## Exterior boundary correction (Micheal, 2026-12-25:
+## outside the fence should look outside the fence,
+## not part of the fields). The cultivated tiles
+## overshot the south fence, the ground past it wore
+## yard-family meadow, and cone tufts in rows dressed
+## it like more farm. Now every cultivated tile ends
+## at the fence, and past it is wild country: forest
+## floor, brush, rocks, real trees, and a rutted dirt
+## road out the gate. Nothing out there is tended.
+##
 ## Coordinates are yard-local (the scene scales the
 ## world by 3): yard x -10.5..10.5, z -9.5..9.5,
 ## house NW (-6,-7), plots x -8.2..-1.9 z -2.2..4.1,
@@ -33,10 +43,10 @@ const STONE := Color(0.52, 0.50, 0.46)
 const HEDGE := Color(0.150, 0.310, 0.195)
 const CANOPY_DARK := Color(0.196, 0.396, 0.243)
 
-## Yard footprint. Ground past the fence is a narrow
-## hedge strip only, never a field of empty green.
+## Yard footprint. Ground past the fence is wild
+## country, never yard grass and never fields.
 const YARD_HALF := Vector2(10.5, 9.5)
-const GROUND_SIZE := Vector2(31.0, 30.5)
+const GROUND_SIZE := Vector2(46.0, 42.0)
 
 ## Camera mechanism (Micheal, 2026-12-25: shallow,
 ## floating, cannot zoom, not locked, background land
@@ -184,11 +194,11 @@ static func pieces() -> Array:
 	# layer under everything, no outer meadow: each
 	# quadrant is a named working surface meeting the
 	# next at the path or a zone seam.
-	out.append(_p("ground_strip",
-		"narrow strip past fence carries hedge to plate",
-		"box", Vector3(0, -0.34, 1.0),
+	out.append(_p("wild_country",
+		"wild forest floor past the fence, not farm",
+		"box", Vector3(0, -0.40, 2.0),
 		Vector3(GROUND_SIZE.x, 0.24, GROUND_SIZE.y),
-		Palette.MEADOW_DEEP, Vector3.ZERO, "grass"))
+		Palette.WILD_GROUND, Vector3.ZERO, "leaf"))
 	out.append(_p("house_yard",
 		"packed house yard grounds house porch and door",
 		"box", Vector3(-5.7, -0.10, -6.45),
@@ -213,13 +223,13 @@ static func pieces() -> Array:
 		Vector3.ZERO, "dirt"))
 	out.append(_p("expansion_field",
 		"dry expansion field waits south of the plots",
-		"box", Vector3(-5.7, -0.10, 9.2),
-		Vector3(9.6, 0.14, 7.2), Palette.DRY_GRASS,
+		"box", Vector3(-5.7, -0.10, 7.5),
+		Vector3(9.6, 0.14, 3.8), Palette.DRY_GRASS,
 		Vector3.ZERO, "grass"))
-	for row in range(6):
+	for row in range(3):
 		out.append(_p("expansion_furrow",
 			"furrow row marks expansion field as future beds",
-			"box", Vector3(-5.7, -0.02, 6.45 + row * 1.1),
+			"box", Vector3(-5.7, -0.02, 6.35 + row * 1.15),
 			Vector3(9.2, 0.06, 0.42),
 			Palette.PATH_EARTH.darkened(0.18),
 			Vector3.ZERO, "dirt"))
@@ -230,8 +240,8 @@ static func pieces() -> Array:
 		Vector3.ZERO, "cobble"))
 	out.append(_p("coop_run_dirt",
 		"scratched dirt run and pond bank southeast",
-		"box", Vector3(5.7, -0.10, 7.5),
-		Vector3(9.6, 0.14, 10.6),
+		"box", Vector3(5.7, -0.10, 5.8),
+		Vector3(9.6, 0.14, 7.2),
 		Color(0.50, 0.40, 0.27), Vector3.ZERO, "dirt"))
 	out.append(_p("pond_bank",
 		"sandy bank rings the pond water",
@@ -240,13 +250,13 @@ static func pieces() -> Array:
 		Color(0.62, 0.54, 0.38), Vector3.ZERO, "sand"))
 	out.append(_p("main_path",
 		"packed path runs gate to house porch",
-		"box", Vector3(0, -0.03, 1.65),
-		Vector3(1.8, 0.10, 22.3), Palette.PATH_EARTH,
+		"box", Vector3(0, -0.03, -0.05),
+		Vector3(1.8, 0.10, 18.9), Palette.PATH_EARTH,
 		Vector3.ZERO, "dirt"))
 	out.append(_p("main_path_worn",
 		"worn center shows where feet actually go",
-		"box", Vector3(0, -0.01, 1.65),
-		Vector3(0.9, 0.08, 22.3),
+		"box", Vector3(0, -0.01, -0.05),
+		Vector3(0.9, 0.08, 18.9),
 		Palette.PATH_EARTH.lightened(0.14),
 		Vector3.ZERO, "dirt"))
 	out.append(_p("cross_path",
@@ -279,82 +289,75 @@ static func pieces() -> Array:
 			"feeding bowl row serves resting creatures",
 			"cyl", Vector3(3.4 + i * 0.95, 0.10, -5.35),
 			Vector3(0.55, 0.20, 0.55), WOOD_DARK))
-	# Perimeter fence: posts and two rails, gate gap
-	# south. The fence is the yard edge; grass and
-	# hedge continue past it, so the yard sits in a
-	# place instead of floating on a slab.
-	for fx in range(-10, 11, 2):
+	# Perimeter fence, continuous full boundary
+	# (Micheal, 2026-12-25: fence does not extend to
+	# the rest of the art). Corner posts close every
+	# corner, posts march every side, three rails run
+	# corner to corner with no gaps, and the gate is
+	# the only opening in the whole boundary.
+	for cx in [-10.4, 10.4]:
+		for cz in [-9.4, 9.4]:
+			out.append(_p("fence_corner_post",
+				"corner post closes the fence boundary",
+				"box", Vector3(cx, 0.46, cz),
+				Vector3(0.30, 0.98, 0.30), WOOD_DARK))
+			out.append(_p("fence_corner_cap",
+				"cap crowns the corner post, boundary read",
+				"box", Vector3(cx, 1.00, cz),
+				Vector3(0.44, 0.14, 0.44), WOOD))
+	for i in range(13):
+		var fx := -10.4 + i * (20.8 / 12.0)
 		out.append(_p("fence_post",
 			"fence post carries the yard rails",
-			"box", Vector3(fx, 0.32, -9.4),
-			Vector3(0.16, 0.72, 0.16), WOOD))
-		if absi(fx) > 1:
+			"box", Vector3(fx, 0.38, -9.4),
+			Vector3(0.20, 0.82, 0.20), WOOD))
+		if absf(fx) > 1.6:
 			out.append(_p("fence_post",
 				"fence post carries the yard rails",
-				"box", Vector3(fx, 0.32, 9.4),
-				Vector3(0.16, 0.72, 0.16), WOOD))
-	for fz in range(-8, 10, 2):
-		out.append(_p("fence_post",
-			"fence post carries the yard rails",
-			"box", Vector3(-10.4, 0.32, fz),
-			Vector3(0.16, 0.72, 0.16), WOOD))
-		out.append(_p("fence_post",
-			"fence post carries the yard rails",
-			"box", Vector3(10.4, 0.32, fz),
-			Vector3(0.16, 0.72, 0.16), WOOD))
-	for rail_y in [0.30, 0.56]:
+				"box", Vector3(fx, 0.38, 9.4),
+				Vector3(0.20, 0.82, 0.20), WOOD))
+	for i in range(12):
+		var fz := -9.4 + i * (18.8 / 11.0)
+		for sx in [-10.4, 10.4]:
+			out.append(_p("fence_post",
+				"fence post carries the yard rails",
+				"box", Vector3(sx, 0.38, fz),
+				Vector3(0.20, 0.82, 0.20), WOOD))
+	for rail_y in [0.24, 0.50, 0.74]:
+		var rail_color := WOOD if rail_y > 0.7 \
+			else WOOD_DARK
 		out.append(_p("fence_rail",
-			"rail closes the yard edge at hen height",
+			"rail runs corner to corner, no gaps",
 			"box", Vector3(0, rail_y, -9.4),
-			Vector3(21.0, 0.09, 0.09), WOOD_DARK))
+			Vector3(20.8, 0.13, 0.13), rail_color))
 		out.append(_p("fence_rail",
-			"rail closes the yard edge at hen height",
+			"rail runs corner to corner, no gaps",
 			"box", Vector3(-10.4, rail_y, 0),
-			Vector3(0.09, 0.09, 19.0), WOOD_DARK))
+			Vector3(0.13, 0.13, 18.8), rail_color))
 		out.append(_p("fence_rail",
-			"rail closes the yard edge at hen height",
+			"rail runs corner to corner, no gaps",
 			"box", Vector3(10.4, rail_y, 0),
-			Vector3(0.09, 0.09, 19.0), WOOD_DARK))
-		for seg_x in [-5.9, 5.9]:
+			Vector3(0.13, 0.13, 18.8), rail_color))
+		for seg_x in [-5.875, 5.875]:
 			out.append(_p("fence_rail",
-				"rail closes the yard edge, gate gap open",
+				"rail meets gate post, gate only opening",
 				"box", Vector3(seg_x, rail_y, 9.4),
-				Vector3(9.0, 0.09, 0.09), WOOD_DARK))
-	# Gate arch south: posts and lintel frame the exit
-	# the diamond and lanterns already mark.
+				Vector3(9.05, 0.13, 0.13), rail_color))
+	# Gate arch south: posts and lintel frame the one
+	# opening the diamond and lanterns already mark.
 	for gx in [-1.35, 1.35]:
 		out.append(_p("gate_post",
 			"gate post carries the arch over the exit",
 			"box", Vector3(gx, 0.68, 9.4),
-			Vector3(0.26, 1.36, 0.26), WOOD_DARK))
+			Vector3(0.30, 1.36, 0.30), WOOD_DARK))
 	out.append(_p("gate_lintel",
 		"lintel spans the gate opening",
 		"box", Vector3(0, 1.44, 9.4),
 		Vector3(3.3, 0.24, 0.34), WOOD))
-	# Hedge and trees past the fence: the seam where
-	# ground meets plate is foliage, never a ruled
-	# green line. North hedge behind the house, east
-	# and west shoulders, two yard trees for shade.
-	for hx in range(-13, 14, 1):
-		out.append(_p("north_hedge",
-			"hedge past the fence masks the horizon seam",
-			"sphere", Vector3(hx, 0.30, -10.9),
-			Vector3(3.0, 1.0, 2.4), HEDGE))
-	for hz in range(-9, 10, 4):
-		out.append(_p("side_hedge",
-			"hedge shoulder keeps the yard in its place",
-			"sphere", Vector3(-11.4, 0.36, hz),
-			Vector3(2.6, 1.3, 4.2), HEDGE))
-		out.append(_p("side_hedge",
-			"hedge shoulder keeps the yard in its place",
-			"sphere", Vector3(11.4, 0.36, hz),
-			Vector3(2.6, 1.3, 4.2), HEDGE))
-	for tx in range(-15, 16, 5):
-		out.append(_p("distant_tree",
-			"distant tree breaks the horizon seam",
-			"cone", Vector3(tx, 1.5, -13.0),
-			Vector3(2.6, 3.4, 2.6),
-			Color(0.170, 0.320, 0.240)))
+	# Yard trees inside the fence are shade the farm
+	# tends. Everything past the fence is wild and
+	# built in the exterior block below; no hedge row
+	# blurs the boundary into garden.
 	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.2, 0, 7.6),
 			Vector3(9.4, 0, -8.6)]:
 		out.append(_p("tree_trunk",
@@ -401,45 +404,179 @@ static func pieces() -> Array:
 		"cyl", Vector3(5.8, 0.92, -0.6),
 		Vector3(1.78, 0.22, 1.78),
 		Color(0.58, 0.34, 0.26)))
-	# Backdrop place, not dead green: the arrival path
-	# runs south past the gate to the frame edge,
-	# flower tufts dress the south meadow, and tree
-	# rows east, west, and north carry the ground to
-	# the painted plate as forest edge. The fence is
-	# still the farm; this is the place it sits in.
-	out.append(_p("arrival_path",
-		"arrival path carries the gate road south",
-		"box", Vector3(0, -0.06, 13.4),
-		Vector3(1.8, 0.10, 8.0), Palette.PATH_EARTH,
+	# Wild country past the fence (Micheal, 2026-12-25:
+	# outside the fence should look outside the fence,
+	# not part of the fields). No yard grass, no field
+	# rows, no tuft cones in ranks. A dark ditch strip
+	# hugs the outside of the fence so the boundary
+	# reads on every side, then rough forest floor with
+	# moss and bare patches, brush clumps, rocks, real
+	# trees and pines scattered, never in rows, and a
+	# rutted dirt road leaving the gate. Untended is
+	# the whole point; the farm ends at the fence.
+	for seg in [
+			[Vector3(0, -0.20, -10.05), Vector3(22.6, 0.10, 1.0)],
+			[Vector3(-6.4, -0.20, 10.05), Vector3(9.8, 0.10, 1.0)],
+			[Vector3(6.4, -0.20, 10.05), Vector3(9.8, 0.10, 1.0)],
+			[Vector3(-11.05, -0.20, 0), Vector3(1.0, 0.10, 20.0)],
+			[Vector3(11.05, -0.20, 0), Vector3(1.0, 0.10, 20.0)]]:
+		out.append(_p("boundary_ditch",
+			"dark ditch outside fence marks farm edge",
+			"box", seg[0], seg[1],
+			Palette.ROAD_RUT.darkened(0.22),
+			Vector3.ZERO, "dirt"))
+	# Rutted dirt road out the gate: wider and rougher
+	# than the farm path, wheel ruts, a bend as it
+	# leaves. A road, not another tended path.
+	out.append(_p("dirt_road",
+		"dirt road leaves the gate into wild country",
+		"box", Vector3(0, -0.15, 13.3),
+		Vector3(2.7, 0.10, 7.8), Palette.ROAD_EARTH,
 		Vector3.ZERO, "dirt"))
-	for tx in range(-13, 14, 2):
-		if absi(tx) < 2:
-			continue
-		out.append(_p("south_tuft",
-			"flower tuft dresses the south meadow",
-			"cone", Vector3(tx + 0.4, 0.10, 12.6),
-			Vector3(0.55, 0.26, 0.55),
-			Palette.DRY_GRASS if tx % 4 == 0
-			else Palette.REED))
-		out.append(_p("south_tuft",
-			"flower tuft dresses the south meadow",
-			"cone", Vector3(tx - 0.3, 0.10, 15.2),
-			Vector3(0.55, 0.26, 0.55),
-			Palette.REED if tx % 4 == 0
-			else Palette.DRY_GRASS))
-	for tz in range(-12, 14, 4):
-		for sx in [-14.2, 14.2]:
-			out.append(_p("side_tree",
-				"forest edge tree carries ground to plate",
-				"cone", Vector3(sx, 1.7, tz),
-				Vector3(3.0, 3.8, 3.0),
-				Color(0.170, 0.320, 0.240)))
-	for tx in range(-15, 16, 3):
-		out.append(_p("north_tree",
-			"forest edge tree carries ground to plate",
-			"cone", Vector3(tx, 1.9, -14.6),
-			Vector3(3.2, 4.2, 3.2),
-			Color(0.155, 0.300, 0.225)))
+	out.append(_p("dirt_road",
+		"dirt road bends away south past the farm",
+		"box", Vector3(1.15, -0.15, 19.9),
+		Vector3(2.7, 0.10, 6.4), Palette.ROAD_EARTH,
+		Vector3(0, 11, 0), "dirt"))
+	for rut_x in [-0.68, 0.68]:
+		out.append(_p("road_rut",
+			"wheel rut worn into the dirt road",
+			"box", Vector3(rut_x, -0.09, 13.3),
+			Vector3(0.42, 0.06, 7.8), Palette.ROAD_RUT,
+			Vector3.ZERO, "dirt"))
+		out.append(_p("road_rut",
+			"wheel rut follows the road bend south",
+			"box", Vector3(1.15 + rut_x, -0.09, 19.9),
+			Vector3(0.42, 0.06, 6.4), Palette.ROAD_RUT,
+			Vector3(0, 11, 0), "dirt"))
+	# Rough ground patches: moss, bare earth, scree.
+	# Irregular, overlapping, no ranks, no rows.
+	var patch_spots := [
+		[-14.5, -6.0, 6.5, 0], [-13.0, 3.5, 5.0, 1],
+		[-15.5, 11.0, 7.0, 0], [-8.0, 14.5, 5.5, 1],
+		[7.5, 15.0, 6.0, 0], [14.0, 9.0, 5.5, 2],
+		[15.0, -2.0, 6.5, 0], [13.5, -10.5, 5.0, 1],
+		[5.0, -13.5, 7.0, 0], [-6.5, -13.0, 6.0, 2],
+		[-14.0, -12.5, 5.5, 0], [11.5, 14.0, 4.5, 1],
+		[-11.5, 16.5, 5.0, 2], [17.0, 4.0, 6.0, 1],
+		[-17.5, -1.5, 6.0, 0], [0.5, -15.5, 6.5, 1]]
+	var patch_colors := [Palette.WILD_MOSS,
+		Palette.ROAD_RUT.lightened(0.10),
+		Palette.WILD_GROUND.lightened(0.16)]
+	for spot in patch_spots:
+		out.append(_p("wild_patch",
+			"rough moss and bare patch, uncultivated",
+			"sphere", Vector3(spot[0], -0.36, spot[1]),
+			Vector3(spot[2], 0.30, spot[2] * 0.72),
+			patch_colors[int(spot[3])]))
+	# Brush clumps crowding the fence from outside,
+	# gappy and uneven, darker than anything tended.
+	var brush_spots := [
+		[-13.0, -8.6, 2.2], [-13.3, -4.9, 1.6],
+		[-12.9, -0.8, 2.5], [-13.4, 3.1, 1.7],
+		[-13.0, 7.4, 2.3], [-13.2, 11.2, 1.9],
+		[13.1, -7.8, 2.0], [12.9, -3.6, 2.6],
+		[13.3, 0.9, 1.6], [13.0, 5.2, 2.4],
+		[13.2, 9.6, 1.8], [-8.8, -11.6, 2.1],
+		[-4.6, -11.9, 1.7], [-0.4, -11.5, 2.4],
+		[3.9, -11.8, 1.8], [8.3, -11.6, 2.2],
+		[-8.9, 11.7, 2.0], [-5.1, 12.1, 1.6],
+		[5.4, 11.8, 2.3], [8.8, 11.5, 1.7],
+		[-15.8, 7.9, 2.8], [16.2, -6.4, 2.7],
+		[-16.4, -9.2, 2.5], [15.7, 12.8, 2.6]]
+	for i in range(brush_spots.size()):
+		var b: Array = brush_spots[i]
+		out.append(_p("wild_brush",
+			"wild brush crowds the fence from outside",
+			"sphere", Vector3(b[0], 0.22, b[1]),
+			Vector3(b[2], b[2] * 0.62, b[2] * 0.85),
+			Palette.WILD_BRUSH if i % 3 != 0
+			else Palette.WILD_FOREST))
+	# Rocks: grey, flattened, clustered at corners and
+	# along the road. Stone the farm never cleared.
+	var rock_spots := [
+		[-11.9, -10.6, 1.5], [-11.2, -9.7, 0.8],
+		[11.8, -10.8, 1.3], [13.2, 10.9, 1.6],
+		[-12.4, 10.7, 1.2], [2.6, 11.3, 0.7],
+		[-2.7, 12.4, 0.9], [3.4, 16.8, 1.1],
+		[-3.8, 17.6, 0.8], [14.8, 2.8, 1.4],
+		[-14.6, -3.4, 1.2], [9.7, -12.6, 0.9],
+		[-9.9, 13.9, 1.0], [16.8, 8.6, 1.7]]
+	for r in rock_spots:
+		out.append(_p("wild_rock",
+			"uncleared rock in the wild country",
+			"sphere", Vector3(r[0], -0.08, r[1]),
+			Vector3(r[2], r[2] * 0.55, r[2] * 0.8),
+			Palette.WILD_ROCK))
+	# Real trees outside: trunk and layered canopy,
+	# scattered through the country, varied size.
+	var tree_spots := [
+		[-15.2, -8.8, 1.25], [-14.1, 0.6, 1.0],
+		[-15.9, 9.4, 1.35], [15.4, -9.6, 1.15],
+		[14.6, 1.8, 1.3], [15.8, 10.6, 1.0],
+		[-9.6, -14.8, 1.2], [-2.8, -15.6, 1.4],
+		[4.6, -14.9, 1.05], [10.9, -14.2, 1.3],
+		[-13.6, 16.2, 1.1], [13.2, 16.8, 1.25]]
+	for t in tree_spots:
+		var k: float = t[2]
+		out.append(_p("wild_tree_trunk",
+			"wild tree trunk past the fence",
+			"cyl", Vector3(t[0], 0.85 * k, t[1]),
+			Vector3(0.42 * k, 1.7 * k, 0.42 * k),
+			WOOD_DARK, Vector3.ZERO, "bark"))
+		out.append(_p("wild_tree",
+			"wild tree canopy, nobody tends this",
+			"sphere", Vector3(t[0], 2.35 * k, t[1]),
+			Vector3(3.1 * k, 2.3 * k, 3.1 * k),
+			Palette.WILD_FOREST))
+		out.append(_p("wild_tree_top",
+			"upper wild canopy breaks the skyline",
+			"sphere",
+			Vector3(t[0] + 0.55 * k, 3.25 * k, t[1] - 0.4),
+			Vector3(2.0 * k, 1.6 * k, 2.0 * k),
+			Palette.WILD_BRUSH))
+	# Pines farther out: trunk, two stacked crowns,
+	# forest closing around the clearing.
+	var pine_spots := [
+		[-18.6, -5.5, 1.2], [-18.0, 5.8, 1.45],
+		[18.4, -4.6, 1.35], [18.8, 6.9, 1.15],
+		[-13.8, -16.8, 1.4], [-5.9, -17.4, 1.2],
+		[2.2, -17.0, 1.5], [9.8, -16.6, 1.25],
+		[-16.9, 14.9, 1.3], [16.5, 15.6, 1.4]]
+	for t in pine_spots:
+		var k: float = t[2]
+		out.append(_p("wild_pine_trunk",
+			"pine trunk in the forest edge",
+			"cyl", Vector3(t[0], 0.7 * k, t[1]),
+			Vector3(0.36 * k, 1.4 * k, 0.36 * k),
+			WOOD_DARK, Vector3.ZERO, "bark"))
+		out.append(_p("wild_pine",
+			"pine crown, forest past the clearing",
+			"cone", Vector3(t[0], 2.5 * k, t[1]),
+			Vector3(3.0 * k, 3.2 * k, 3.0 * k),
+			Palette.WILD_FOREST))
+		out.append(_p("wild_pine_top",
+			"pine top crown narrows to the sky",
+			"cone", Vector3(t[0], 4.1 * k, t[1]),
+			Vector3(1.9 * k, 2.4 * k, 1.9 * k),
+			Palette.WILD_BRUSH))
+	# Fallen logs and a stump: the country keeps its
+	# dead where they fall.
+	out.append(_p("fallen_log",
+		"fallen log rotting past the west fence",
+		"cyl", Vector3(-13.6, 0.02, 6.2),
+		Vector3(0.62, 3.4, 0.62), WOOD_DARK,
+		Vector3(0, 24, 90), "bark"))
+	out.append(_p("fallen_log",
+		"fallen log beside the road south",
+		"cyl", Vector3(-4.9, 0.02, 15.9),
+		Vector3(0.55, 2.8, 0.55), WOOD_DARK,
+		Vector3(0, -38, 90), "bark"))
+	out.append(_p("wild_stump",
+		"old stump in the wild country east",
+		"cyl", Vector3(13.9, 0.16, 6.8),
+		Vector3(0.85, 0.62, 0.85), WOOD,
+		Vector3.ZERO, "bark"))
 	# Locked land tufts live in the gaps south and west
 	# of the locked block, never on a plot: dry grass
 	# waiting to be cleared, read at a glance.
@@ -458,11 +595,13 @@ static func pieces() -> Array:
 
 ## Ground layers that run under plots by design.
 ## Everything else must clear every plot rect.
-const GROUND_NAMES := ["ground_strip", "house_yard",
+const GROUND_NAMES := ["wild_country", "house_yard",
 	"rest_meadow", "field_bed", "expansion_field",
 	"expansion_furrow", "station_apron",
-	"coop_run_dirt", "pond_bank", "main_path", "arrival_path",
-	"main_path_worn", "cross_path", "house_terrace"]
+	"coop_run_dirt", "pond_bank", "main_path",
+	"main_path_worn", "cross_path", "house_terrace",
+	"boundary_ditch", "dirt_road", "road_rut",
+	"wild_patch"]
 
 
 static func build(parent: Node3D) -> void:
@@ -514,7 +653,7 @@ static func build(parent: Node3D) -> void:
 			# world=false so the yard scale cannot stretch
 			# the pattern into stripes.
 			var repeat: float = {"grass": 3.4, "dirt": 2.0,
-				"cobble": 3.2, "sand": 2.0,
+				"cobble": 3.2, "sand": 2.0, "leaf": 2.6,
 				"bark": 1.0}.get(tex, 1.0)
 			instance.material_override = Textures.material(
 				tex, piece["color"], repeat, false)

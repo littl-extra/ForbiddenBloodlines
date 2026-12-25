@@ -561,3 +561,22 @@ both orientations, and backdrop ground is dressed
 place (arrival path, south meadow tufts, forest
 edge trees) carrying the farm to a thin plate strip.
 Phone verdict closes it.
+
+## Exterior boundary correction, 2026-12-25
+
+Micheal: outside the fence should look outside the
+fence, not part of the fields, and the fence does not
+extend to the rest of the art. He was right on both.
+The expansion field, its furrows, and the coop run
+overshot the south fence, the ground past it wore
+yard-family meadow with cone tufts in ranks, and the
+fence was thin rails with no corner posts. Now every
+cultivated tile ends at the fence. Past it is wild
+country: dark forest floor, moss and bare patches,
+brush, rocks, real trees and pines scattered, fallen
+logs, and a rutted dirt road leaving the gate. A dark
+ditch hugs the outside of the fence. The fence itself
+is continuous: corner posts close every corner, posts
+march every side, three rails run corner to corner,
+and the gate is the only opening. Phone verdict
+closes it.

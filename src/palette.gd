@@ -40,6 +40,19 @@ const POND_RIPPLE := Color(0.780, 0.847, 0.910, 0.4)
 const CANOPY := Color(0.216, 0.427, 0.259)
 const DRY_GRASS := Color(0.541, 0.561, 0.310)
 const REED := Color(0.278, 0.510, 0.290)
+# Wild country family (Micheal, 2026-12-25: outside
+# the fence should look outside the fence, not part
+# of the fields). Forest floor, brush, rock, and
+# road earth sit darker, cooler, and rougher than
+# every cultivated swatch above, so the fence line
+# reads at a glance from any camera.
+const WILD_GROUND := Color(0.130, 0.240, 0.200)
+const WILD_MOSS := Color(0.205, 0.320, 0.205)
+const WILD_BRUSH := Color(0.185, 0.315, 0.195)
+const WILD_FOREST := Color(0.135, 0.270, 0.190)
+const WILD_ROCK := Color(0.430, 0.430, 0.460)
+const ROAD_EARTH := Color(0.460, 0.370, 0.270)
+const ROAD_RUT := Color(0.330, 0.255, 0.185)
 
 # Per-scene light. One warm sun, indigo ambient everywhere;
 # day scenes lift ambient, night and lab deepen it. Battle

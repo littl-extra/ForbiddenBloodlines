@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 183,
+ "file_count": 185,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 8808,
-   "bytes": 272306
+   "lines": 8848,
+   "bytes": 273914
   },
   {
    "path": "README.md",
@@ -1418,8 +1418,8 @@
   {
    "path": "docs/FARM.md",
    "kind": "md",
-   "lines": 563,
-   "bytes": 26620,
+   "lines": 582,
+   "bytes": 27459,
    "headings": [
     "The farm: a place you walk",
     "Where we honestly are",
@@ -1438,7 +1438,8 @@
     "Presentation rebuild, 2026-12-25",
     "Laws",
     "True rebuild correction, 2026-12-25",
-    "Camera mechanism correction, 2026-12-25"
+    "Camera mechanism correction, 2026-12-25",
+    "Exterior boundary correction, 2026-12-25"
    ],
    "doc": "Micheal, 2026-12-24: the farm needs tons of work and design. He moves there. Size and shape matter. Animals wear skins. Sexy and intuitive, eyes on."
   },
@@ -3153,34 +3154,34 @@
   {
    "path": "src/farm_yard.gd",
    "kind": "gd",
-   "lines": 526,
-   "bytes": 19217,
+   "lines": 665,
+   "bytes": 24831,
    "functions": [
     {
      "name": "camera_spec",
-     "line": 114,
+     "line": 124,
      "args": "wide: bool"
     },
     {
      "name": "elevation_deg",
-     "line": 120,
+     "line": 130,
      "args": "",
      "doc": "Pure: camera elevation over the yard in degrees. The depth law: three-quarter, never top-down."
     },
     {
      "name": "pan_bounds",
-     "line": 128,
+     "line": 138,
      "args": "zoom: float",
      "doc": "Pure: pan half-bounds at a zoom. Close zoom pans to every corner zone, far zoom stays near center because the whole yard is already visible."
     },
     {
      "name": "pieces",
-     "line": 181,
+     "line": 191,
      "args": ""
     },
     {
      "name": "build",
-     "line": 468,
+     "line": 607,
      "args": "parent: Node3D"
     }
    ],
@@ -3215,7 +3216,7 @@
     "res://src/palette.gd"
    ],
    "extends": "RefCounted",
-   "doc": "Farm yard presentation, true rebuild correction (Micheal, 2026-12-25: still dead green outside, plastered over; delete and build correctly). Own prior miss: the first rebuild kept the yard footprint and far diagonal camera, laid a lighter yard rectangle over a huge outer meadow, and left empty green quadrants inside the fence. Deleted: outer meadow, yard grass rectangle, far camera. Now zone ground tiles fence to fence with no plain grass showing between zones: house yard NW, rest meadow NE under its tree, field bed west, station apron east, expansion field SW, coop run and pond SE, path center, gate south. One narrow ground strip past the fence carries hedge to the plate. Camera is closer and frontal so the farm itself fills the frame edge to edge. Nothing on a plot. Core truth untouched; this file only looks.  Coordinates are yard-local (the scene scales the world by 3): yard x -10.5..10.5, z -9.5..9.5, house NW (-6,-7), plots x -8.2..-1.9 z -2.2..4.1, path x 0, mill (5.8,-3.2), oven (5.8,-0.6), coop (6.2,4.6), pond (8.2,7.4), gate z 9.2. Yard footprint. Ground past the fence is a narrow hedge strip only, never a field of empty green. Camera mechanism (Micheal, 2026-12-25: shallo"
+   "doc": "Farm yard presentation, true rebuild correction (Micheal, 2026-12-25: still dead green outside, plastered over; delete and build correctly). Own prior miss: the first rebuild kept the yard footprint and far diagonal camera, laid a lighter yard rectangle over a huge outer meadow, and left empty green quadrants inside the fence. Deleted: outer meadow, yard grass rectangle, far camera. Now zone ground tiles fence to fence with no plain grass showing between zones: house yard NW, rest meadow NE under its tree, field bed west, station apron east, expansion field SW, coop run and pond SE, path center, gate south. One narrow ground strip past the fence carries hedge to the plate. Camera is closer and frontal so the farm itself fills the frame edge to edge. Nothing on a plot. Core truth untouched; this file only looks.  Exterior boundary correction (Micheal, 2026-12-25: outside the fence should look outside the fence, not part of the fields). The cultivated tiles overshot the south fence, the ground past it wore yard-family meadow, and cone tufts in rows dressed it like more farm. Now every cultivated tile ends at the fence, and past it is wild country: forest floor, brush, rocks, real tre"
   },
   {
    "path": "src/fusion.gd",
@@ -3744,34 +3745,34 @@
   {
    "path": "src/palette.gd",
    "kind": "gd",
-   "lines": 161,
-   "bytes": 5469,
+   "lines": 174,
+   "bytes": 6087,
    "functions": [
     {
      "name": "scene_light",
-     "line": 86,
+     "line": 99,
      "args": "scene_name: String"
     },
     {
      "name": "kit_config",
-     "line": 128,
+     "line": 141,
      "args": "",
      "doc": "UiKit tokens in palette language. The kit dark preset accent is teal, which fights the plates; token overrides land after the preset, so this is the safe global tint. Buttons still get ButtonStyle on top, same swatches."
     },
     {
      "name": "contrast_ratio",
-     "line": 145,
+     "line": 158,
      "args": "a: Color, b: Color",
      "doc": "WCAG contrast ratio, pure. Text rules pin against this."
     },
     {
      "name": "_luminance",
-     "line": 153,
+     "line": 166,
      "args": "c: Color"
     },
     {
      "name": "_linear",
-     "line": 158,
+     "line": 171,
      "args": "v: float"
     }
    ],
@@ -3806,6 +3807,13 @@
     "CANOPY",
     "DRY_GRASS",
     "REED",
+    "WILD_GROUND",
+    "WILD_MOSS",
+    "WILD_BRUSH",
+    "WILD_FOREST",
+    "WILD_ROCK",
+    "ROAD_EARTH",
+    "ROAD_RUT",
     "SCENE_LIGHT"
    ],
    "exports": [],
@@ -4776,8 +4784,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 669,
-   "bytes": 28532,
+   "lines": 689,
+   "bytes": 29257,
    "functions": [
     {
      "name": "check",
@@ -4930,22 +4938,22 @@
   {
    "path": "tests/test_farm_yard.gd",
    "kind": "gd",
-   "lines": 232,
-   "bytes": 8663,
+   "lines": 330,
+   "bytes": 12040,
    "functions": [
     {
      "name": "check",
-     "line": 15,
+     "line": 18,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 24,
+     "line": 27,
      "args": ""
     },
     {
      "name": "_run",
-     "line": 28,
+     "line": 31,
      "args": ""
     }
    ],
@@ -4962,7 +4970,7 @@
     "res://src/palette.gd"
    ],
    "extends": "SceneTree",
-   "doc": "Farm true rebuild law (Micheal correction): farm fills frame, no outer meadow, no yard rectangle, no dead green quadrants, zone ground tiles fence to fence, purposeful zones, one clean bottom bar."
+   "doc": "Farm true rebuild law (Micheal correction): farm fills frame, no outer meadow, no yard rectangle, no dead green quadrants, zone ground tiles fence to fence, purposeful zones, one clean bottom bar. Exterior boundary law (Micheal, 2026-12-25): outside the fence looks outside the fence, wild country and a dirt road, never fields or yard."
   },
   {
    "path": "tests/test_fusion.gd",
@@ -7452,8 +7460,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 259,
-   "bytes": 9053,
+   "lines": 285,
+   "bytes": 9920,
    "functions": [
     {
      "name": "_ready",
@@ -7462,50 +7470,55 @@
     },
     {
      "name": "add_extra_row",
-     "line": 159,
+     "line": 158,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "bind",
-     "line": 164,
+     "line": 163,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 168,
+     "line": 167,
      "args": ""
     },
     {
      "name": "close",
-     "line": 172,
+     "line": 171,
      "args": ""
     },
     {
      "name": "_slider",
-     "line": 179,
+     "line": 178,
      "args": "box: VBoxContainer, text: String, low: float, high: float, step: float"
     },
     {
      "name": "_refresh",
-     "line": 196,
+     "line": 195,
      "args": ""
     },
     {
      "name": "_save",
-     "line": 209,
+     "line": 208,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 224,
+     "line": 223,
      "args": ""
     },
     {
+     "name": "_apply_sizes",
+     "line": 232,
+     "args": "f: float"
+    },
+    {
      "name": "_fit_panel",
-     "line": 247,
+     "line": 252,
      "args": "vp: Vector2, f: float",
-     "doc": "Size the panel to the content, mostly clamped to the viewport (the 120*f height floor can exceed a short viewport, and a narrow viewport makes the width negative), after the fonts and controls are set, so the measurement sees the new sizes. The panel is centered; the ScrollContainer scrolls whatever"
+     "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
    ],
    "signals": [
@@ -8260,6 +8273,36 @@
    "doc": "Farm camera mechanism render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/farmcam_render.gd -- portrait_default Labels: <portrait|landscape>_<default|zoomin| zoomout|pan_nw|pan_ne|pan_sw|pan_se|pond>. Prints projected screen points for pond, house, plots, avatar so visibility is measured, not vibes."
   },
   {
+   "path": "tools/farmoutside_render.gd",
+   "kind": "gd",
+   "lines": 82,
+   "bytes": 2814,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "FarmYard"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/farm_yard.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Farm exterior boundary render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/farmcam_render.gd -- portrait_default Labels: <portrait|landscape>_<default|zoomin| zoomout|pan_nw|pan_ne|pan_sw|pan_se|pond>. Prints projected screen points for pond, house, plots, avatar so visibility is measured, not vibes."
+  },
+  {
    "path": "tools/farmrebuild_render.gd",
    "kind": "gd",
    "lines": 49,
@@ -8543,6 +8586,35 @@
    ],
    "extends": "SceneTree",
    "doc": "Part icon card render walk: all six starters landscape, one portrait proof that portrait is pinned. Usage under xvfb: godot --path . --resolution 1280x720 \\ -s tools/roster_center_render.gd -- landscape godot --path . --resolution 720x1280 \\ -s tools/roster_center_render.gd -- portrait"
+  },
+  {
+   "path": "tools/probe_settings.gd",
+   "kind": "gd",
+   "lines": 31,
+   "bytes": 818,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 8,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 12,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "SettingsPanel",
+    "PauseToolkit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/pause_toolkit/pause_toolkit.gd",
+    "res://src/settings_panel.gd"
+   ],
+   "extends": "SceneTree"
   },
   {
    "path": "tools/render_walk.gd",
