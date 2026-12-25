@@ -21,6 +21,31 @@ const STATUS_TELLS := {
 }
 
 
+## Every hide passive reads on the body while it is live, not
+## only in the damage math. One tell per hide part; the core
+## decides when it is earned (battle.hide_passive_active), so
+## Slipstream shows only inside its window and Blood Scent
+## only while a foe is wounded enough to matter.
+const HIDE_TELLS := {
+	"char_skin": "CharTell",
+	"sap_skin": "SapTell",
+	"plating": "PlatingTell",
+	"blood_scent": "BloodScentTell",
+	"slipstream": "SlipstreamTell",
+	"ooze": "OozeTell",
+}
+
+
+## Show this creature's hide tell exactly when active, and no
+## other hide's tell ever. Unknown hides show nothing.
+static func apply_hide_tell(root: Node3D, hide_id: String,
+		active: bool) -> void:
+	for hide in HIDE_TELLS:
+		var tell := root.get_node_or_null(HIDE_TELLS[hide])
+		if tell != null:
+			tell.visible = active and hide == hide_id
+
+
 ## Show exactly the tells the unit's real state earns.
 static func apply_status_tells(root: Node3D, statuses: Dictionary,
 		stunned: bool) -> void:
@@ -453,8 +478,59 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	shield_ring.position = Vector3(0, 0.42, 0)
 	shield_ring.material_override = _mat(Color(1.0, 0.84, 0.35, 0.75))
 	shield_tell.add_child(shield_ring)
+	# Hide tells, hidden until apply_hide_tell earns them.
+	# Shape and place differ per passive, so color is never the
+	# only signal: char embers along the spine, sap motes
+	# rising off the back, plating as a pale front guard (the
+	# side it actually protects), blood scent wisps reaching
+	# forward over the head, slipstream as a translucent
+	# afterimage trailing behind, ooze dripping low at the
+	# flanks.
+	var char_tell := Node3D.new()
+	char_tell.name = "CharTell"
+	root.add_child(char_tell)
+	for i in range(4):
+		_cone(char_tell, Vector3(0.32 - 0.22 * i, 1.06, 0),
+			0.07, 0.26, Color(1.0, 0.50, 0.12, 0.9))
+	var sap_tell := Node3D.new()
+	sap_tell.name = "SapTell"
+	root.add_child(sap_tell)
+	for offset in [Vector3(0.25, 1.15, 0.18), Vector3(-0.05, 1.30, -0.15),
+			Vector3(-0.35, 1.18, 0.12)]:
+		_sphere(sap_tell, offset, 0.07, Color(0.55, 0.95, 0.45, 0.8))
+	var plating_tell := Node3D.new()
+	plating_tell.name = "PlatingTell"
+	root.add_child(plating_tell)
+	for i in range(3):
+		_box(plating_tell, Vector3(0.62, 0.72, (i - 1) * 0.30),
+			Vector3(0.08, 0.62, 0.26), Color(0.92, 0.90, 0.82, 0.55),
+			Vector3(0, (1 - i) * 0.45, 0))
+	var scent_tell := Node3D.new()
+	scent_tell.name = "BloodScentTell"
+	root.add_child(scent_tell)
+	for i in range(3):
+		_cone(scent_tell, Vector3(0.78 + 0.16 * i, 1.12 + 0.07 * i, 0),
+			0.06, 0.24, Color(0.85, 0.15, 0.22, 0.85),
+			Vector3(0, 0, -PI / 2.0))
+	var slip_tell := Node3D.new()
+	slip_tell.name = "SlipstreamTell"
+	root.add_child(slip_tell)
+	_sphere(slip_tell, Vector3(-0.55, 0.70, 0), 0.42,
+		Color(0.55, 0.80, 1.0, 0.30), Vector3(1.25, 0.95, 0.85))
+	for side in [-1.0, 1.0]:
+		_box(slip_tell, Vector3(-0.85, 0.85, 0.30 * side),
+			Vector3(0.70, 0.04, 0.10), Color(0.65, 0.88, 1.0, 0.6))
+	var ooze_tell := Node3D.new()
+	ooze_tell.name = "OozeTell"
+	root.add_child(ooze_tell)
+	for offset in [Vector3(0.30, 0.34, 0.40), Vector3(-0.25, 0.30, -0.40),
+			Vector3(0.0, 0.26, 0.44)]:
+		_sphere(ooze_tell, offset, 0.09, Color(0.45, 0.80, 0.55, 0.85),
+			Vector3(0.8, 1.7, 0.8))
 	for tell in [burn_tell, poison_tell, bleed_tell, root_tell,
-			mark_tell, stun_tell, heat_tell, shield_tell]:
+			mark_tell, stun_tell, heat_tell, shield_tell,
+			char_tell, sap_tell, plating_tell, scent_tell,
+			slip_tell, ooze_tell]:
 		tell.visible = false
 
 	# Nameplate.

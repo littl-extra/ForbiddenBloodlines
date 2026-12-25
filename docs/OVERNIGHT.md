@@ -325,6 +325,20 @@ hashes reported. Still working at wake is the sign.
   431 exact (battle 167), CI floor raised, index rebuilt
   (65 files, 367 functions).
 
+- Hide passive tells (battle audit 5): the six hides were
+  silent in the damage math; now each reads on the body while
+  live. Core owns activation (battle.hide_passive_active):
+  Slipstream only inside its evasion window, Blood Scent only
+  while a living foe is under half (same threshold as the
+  damage bonus), Char/Sap/Plating/Ooze only while standing.
+  One apply_hide_tell gate; shape and place differ per hide
+  (spine embers, rising sap motes, pale front guard on the
+  side Plating protects, scent wisps reaching forward,
+  translucent afterimage trailing behind, ooze drips at the
+  flanks), rig animates each like its passive. Suites 440
+  exact (battle 177), CI floor raised, index rebuilt
+  (65 files, 368 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

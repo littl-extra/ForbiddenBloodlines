@@ -951,5 +951,54 @@ func _init() -> void:
 		and String(apex.get("limbs_part")) == "blast_hop")
 	apex.free()
 
+	# Hide tells: every hide passive reads on the body while
+	# live, by the core's own activation rules. Conditional
+	# hides stay dark outside their window; a lit tell never
+	# claims a passive that is not working.
+	var hide_body := CreatureBody.build(
+		Creatures.starter("kiln", Vector2i(0, 0), "hide"))
+	var hide_tells_built := true
+	for hide in CreatureBody.HIDE_TELLS:
+		var htell = hide_body.get_node_or_null(
+			CreatureBody.HIDE_TELLS[hide])
+		hide_tells_built = hide_tells_built and htell != null \
+			and not htell.visible and htell.get_child_count() >= 3
+	check("every hide has a hidden body tell", hide_tells_built
+		and CreatureBody.HIDE_TELLS.size() == 6)
+	CreatureBody.apply_hide_tell(hide_body, "char_skin", true)
+	check("live hide shows only its own tell",
+		hide_body.get_node("CharTell").visible
+		and not hide_body.get_node("SapTell").visible
+		and not hide_body.get_node("SlipstreamTell").visible)
+	CreatureBody.apply_hide_tell(hide_body, "char_skin", false)
+	check("inactive hide hides its tell again",
+		not hide_body.get_node("CharTell").visible)
+	CreatureBody.apply_hide_tell(hide_body, "no_such_hide", true)
+	check("unknown hide shows nothing",
+		not hide_body.get_node("CharTell").visible
+		and not hide_body.get_node("OozeTell").visible)
+	hide_body.free()
+	var scent := duel("fang", "kiln")
+	check("blood scent dark while foe is healthy",
+		not scent["battle"].hide_passive_active(scent["att"]))
+	scent["def"]["hp"] = 33 # 33*2 < 67: under half
+	check("blood scent lights under half, same threshold as damage",
+		scent["battle"].hide_passive_active(scent["att"]))
+	scent["def"]["hp"] = 34 # 34*2 > 67: over half again
+	check("blood scent darks again over half",
+		not scent["battle"].hide_passive_active(scent["att"]))
+	var slip := duel("gale", "kiln")
+	check("slipstream dark outside its window",
+		not slip["battle"].hide_passive_active(slip["att"]))
+	slip["att"]["slipstream_active"] = true
+	check("slipstream lights inside its window",
+		slip["battle"].hide_passive_active(slip["att"]))
+	var char_duel := duel("kiln", "briar")
+	var down: Dictionary = char_duel["att"].duplicate()
+	down["ko"] = true
+	check("always-on hide lights while standing, dark when down",
+		char_duel["battle"].hide_passive_active(char_duel["att"])
+		and not char_duel["battle"].hide_passive_active(down))
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1382,6 +1382,9 @@ func _refresh() -> void:
 		CreatureBody.apply_state_tells(body,
 			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
 			poison_stacks)
+		CreatureBody.apply_hide_tell(body,
+			String(u["parts"].get("hide", "")),
+			battle.hide_passive_active(u))
 		var level := battle.level_at(u["pos"])
 		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:

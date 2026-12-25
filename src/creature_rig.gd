@@ -311,6 +311,36 @@ func _process(delta: float) -> void:
 		var base := float(shield_dome.get_meta("base_scale", 1.0))
 		shield_dome.scale = Vector3.ONE * base \
 			* (1.0 + 0.03 * sin(_time * 2.0 + _phase))
+	# Hide tells move like their passive: char flickers fast,
+	# sap motes rise and settle, plating glints in a slow
+	# breath, scent wisps reach and pull back, the slipstream
+	# afterimage trails and sways, ooze drips sink and recover.
+	var char_tell := get_node_or_null("CharTell") as Node3D
+	if char_tell and char_tell.visible:
+		char_tell.scale = Vector3.ONE \
+			* (1.0 + 0.22 * sin(_time * 13.0 + _phase))
+	var sap_tell := get_node_or_null("SapTell") as Node3D
+	if sap_tell and sap_tell.visible:
+		sap_tell.position.y = 0.10 * (0.5 + 0.5 * sin(_time * 1.8 + _phase))
+		sap_tell.scale = Vector3.ONE \
+			* (1.0 + 0.15 * sin(_time * 3.6 + _phase))
+	var plating_tell := get_node_or_null("PlatingTell") as Node3D
+	if plating_tell and plating_tell.visible:
+		plating_tell.scale = Vector3.ONE \
+			* (1.0 + 0.04 * sin(_time * 2.0 + _phase))
+	var scent_tell := get_node_or_null("BloodScentTell") as Node3D
+	if scent_tell and scent_tell.visible:
+		scent_tell.position.x = 0.10 * sin(_time * 2.8 + _phase)
+		scent_tell.position.y = 0.05 * sin(_time * 4.2 + _phase)
+	var slip_tell := get_node_or_null("SlipstreamTell") as Node3D
+	if slip_tell and slip_tell.visible:
+		slip_tell.position.x = -0.08 * (0.5 + 0.5 * sin(_time * 5.0 + _phase))
+		slip_tell.position.y = 0.04 * sin(_time * 6.0 + _phase)
+	var ooze_tell := get_node_or_null("OozeTell") as Node3D
+	if ooze_tell and ooze_tell.visible:
+		ooze_tell.position.y = -0.08 * (0.5 + 0.5 * sin(_time * 1.4 + _phase))
+		ooze_tell.scale = Vector3(1.0,
+			1.0 + 0.25 * sin(_time * 1.4 + _phase), 1.0)
 	var pose := transition_pose(_from_state, state, _state_t)
 	if state == "ko":
 		# Down, not dead: the fall arc, then slow shallow

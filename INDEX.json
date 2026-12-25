@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3059,
-   "bytes": 86700
+   "lines": 3065,
+   "bytes": 87449
   },
   {
    "path": "README.md",
@@ -399,8 +399,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1475,
-   "bytes": 56382,
+   "lines": 1478,
+   "bytes": 56492,
    "functions": [
     {
      "name": "_ready",
@@ -1023,8 +1023,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 333,
-   "bytes": 17574,
+   "lines": 345,
+   "bytes": 18179,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1067,8 +1067,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1485,
-   "bytes": 52970,
+   "lines": 1507,
+   "bytes": 53732,
    "functions": [
     {
      "name": "_init",
@@ -1108,337 +1108,343 @@
      "args": "u: Dictionary"
     },
     {
+     "name": "hide_passive_active",
+     "line": 185,
+     "args": "u: Dictionary",
+     "doc": "Whether the hide passive is live right now, by the same rules that apply it: Slipstream only inside its evasion window, Blood Scent only while a living foe is under half (the damage_preview threshold), the always-on hides only while standing. The scene shows the tell from this, so a lit hide never c"
+    },
+    {
      "name": "foes_of",
-     "line": 179,
+     "line": 201,
      "args": "u: Dictionary"
     },
     {
      "name": "allies_of",
-     "line": 187,
+     "line": 209,
      "args": "u: Dictionary"
     },
     {
      "name": "generate_levels",
-     "line": 198,
+     "line": 220,
      "args": "seed_value: int, w: int = 9, h: int = 12",
      "doc": "Procedural terrain: seeded value noise smoothed into broad plateau tiers 0-3. Spawn columns stay low so nobody starts on a cliff; the middle rises. Same seed, same field, always."
     },
     {
      "name": "level_at",
-     "line": 230,
+     "line": 252,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 234,
+     "line": 256,
      "args": "pos: Vector2i"
     },
     {
      "name": "occupant",
-     "line": 238,
+     "line": 260,
      "args": "pos: Vector2i"
     },
     {
      "name": "_axial",
-     "line": 247,
+     "line": 269,
      "args": "pos: Vector2i",
      "doc": "Hex grid, odd-r offset coordinates: x is column, y is row, odd rows shift half a hex east. Distance converts to axial."
     },
     {
      "name": "dist",
-     "line": 251,
+     "line": 273,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "neighbors",
-     "line": 259,
+     "line": 281,
      "args": "pos: Vector2i"
     },
     {
      "name": "step_toward",
-     "line": 272,
+     "line": 294,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "One hex step from `from` that gets closest to `to`."
     },
     {
      "name": "facing_cartesian",
-     "line": 295,
+     "line": 317,
      "args": "axial: Vector2i",
      "doc": "Axial delta to pointy-top cartesian (x east, y south in rows). Every hex direction has the same length here, so plain dot products compare directions honestly."
     },
     {
      "name": "hex_direction",
-     "line": 302,
+     "line": 324,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "The hex direction from one hex toward another, snapped to the nearest of the six. ZERO when from == to."
     },
     {
      "name": "_log",
-     "line": 317,
+     "line": 339,
      "args": "text: String"
     },
     {
      "name": "synergy_count",
-     "line": 323,
+     "line": 345,
      "args": "team: String, tag: String"
     },
     {
      "name": "synergy_active",
-     "line": 335,
+     "line": 357,
      "args": "team: String, tag: String"
     },
     {
      "name": "_heal",
-     "line": 345,
+     "line": 367,
      "args": "target: Dictionary, amount: int, source_team: String",
      "doc": "Every heal in battle goes through here, so Grove's \"healing +25%\" means all of it: Pollen Puff, Sap Skin, Siphon drain, World-Root ring, Ironroot regen. The source team is whose synergy counts. Returns the amount healed before the max-HP cap, for logs."
     },
     {
      "name": "_apply_burn",
-     "line": 356,
+     "line": 378,
      "args": "target: Dictionary, source_team: String",
      "doc": "Every burn in battle goes through here, so Blaze's \"burn lasts 1 turn longer\" means all of it: Ember Lob, Char Skin, Firestorm, Blood Furnace, and standing in a fire tile a Blaze squad laid. Returns whether it stuck."
     },
     {
      "name": "signature_name",
-     "line": 363,
+     "line": 385,
      "args": "u: Dictionary",
      "doc": "The pair of bloodlines sets the signature. Looked up, never stored, so a balance change updates every creature."
     },
     {
      "name": "_note_signature",
-     "line": 375,
+     "line": 397,
      "args": "u: Dictionary",
      "doc": "A signature that actually did something announces itself. The scene keys its burst, name floater, and tone off this stream, so a conditional signature that never fired (Marsh Gas on a clean foe) stays silent instead of celebrating a plain hit. One event per creature per drain: a signature with two h"
     },
     {
      "name": "drain_signature_events",
-     "line": 387,
+     "line": 409,
      "args": "",
      "doc": "Hand the scene every signature that fired since the last drain, and clear the slate."
     },
     {
      "name": "_adjacent",
-     "line": 393,
+     "line": 415,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_neighbor",
-     "line": 397,
+     "line": 419,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_apply_opening_synergies",
-     "line": 401,
+     "line": 423,
      "args": ""
     },
     {
      "name": "shift_ct",
-     "line": 411,
+     "line": 433,
      "args": "id: String, amount: float"
     },
     {
      "name": "_ready_unit",
-     "line": 419,
+     "line": 441,
      "args": ""
     },
     {
      "name": "next_actor",
-     "line": 431,
+     "line": 453,
      "args": "",
      "doc": "Advance counters to the next actor. A stunned creature loses that turn here, which is the capture window closing; after the stun it gets one normal turn before its poise can fill again."
     },
     {
      "name": "winner",
-     "line": 463,
+     "line": 485,
      "args": ""
     },
     {
      "name": "move_points",
-     "line": 477,
+     "line": 499,
      "args": "u: Dictionary"
     },
     {
      "name": "_airborne",
-     "line": 488,
+     "line": 510,
      "args": "u: Dictionary",
      "doc": "Limbs that leave the ground mid-move: Wings fly, Pounce leaps. Both cross bodies and enemy briar, neither lands on a body or in enemy thorns. Burrow passes under bodies but briar roots still stop it."
     },
     {
      "name": "_step_cost",
-     "line": 494,
+     "line": 516,
      "args": "u: Dictionary, next: Vector2i",
      "doc": "Bog entry cost: doubled on the ground, normal for limbs that fly, leap, or burrow past it."
     },
     {
      "name": "_passable",
-     "line": 501,
+     "line": 523,
      "args": "u: Dictionary, pos: Vector2i, landing: bool"
     },
     {
      "name": "_reachable_all",
-     "line": 525,
+     "line": 547,
      "args": "u: Dictionary",
      "doc": "Dijkstra over the grid. Bog doubles entry cost, except Wings fly over it and Burrow passes under it. This raw map includes pass-through tiles; reachable() below keeps only tiles a creature may end its move on, and move_unit walks the raw map to paint the trail it actually crossed."
     },
     {
      "name": "reachable",
-     "line": 554,
+     "line": 576,
      "args": "u: Dictionary",
      "doc": "Tiles a creature may end its move on. Passing through a body is fine for Wings/Burrow; landing on one is not, and nobody lands in enemy thorns."
     },
     {
      "name": "_path",
-     "line": 566,
+     "line": 588,
      "args": "u: Dictionary, to: Vector2i",
      "doc": "The hexes a move crosses, start to landing, rebuilt from the Dijkstra costs: each step back goes to a neighbor whose cost plus the entry step equals this tile's cost."
     },
     {
      "name": "move_unit",
-     "line": 588,
+     "line": 610,
      "args": "id: String, to: Vector2i"
     },
     {
      "name": "signi",
-     "line": 630,
+     "line": 652,
      "args": "v: int"
     },
     {
      "name": "apply_status",
-     "line": 636,
+     "line": 658,
      "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
     },
     {
      "name": "_tick_statuses",
-     "line": 654,
+     "line": 676,
      "args": "u: Dictionary"
     },
     {
      "name": "_status_damage",
-     "line": 682,
+     "line": 704,
      "args": "u: Dictionary, amount: float, verb: String"
     },
     {
      "name": "_check_down",
-     "line": 692,
+     "line": 714,
      "args": "u: Dictionary"
     },
     {
      "name": "recover_next_day",
-     "line": 715,
+     "line": 737,
      "args": "",
      "doc": "Next day: knocked-out creatures wake at half HP."
     },
     {
      "name": "_facing_bonus",
-     "line": 728,
+     "line": 750,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "damage_preview",
-     "line": 738,
+     "line": 760,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
     },
     {
      "name": "poise_preview",
-     "line": 764,
+     "line": 786,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "head_attack",
-     "line": 782,
+     "line": 804,
      "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
      "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
     },
     {
      "name": "_signature_riders",
-     "line": 908,
+     "line": 930,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
     },
     {
      "name": "_shock",
-     "line": 975,
+     "line": 997,
      "args": "attacker: Dictionary, target: Dictionary",
      "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 986,
+     "line": 1008,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 998,
+     "line": 1020,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 1009,
+     "line": 1031,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 1017,
+     "line": 1039,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 1073,
+     "line": 1095,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 1083,
+     "line": 1105,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1112,
+     "line": 1134,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1136,
+     "line": 1158,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_raptor_move",
-     "line": 1161,
+     "line": 1183,
      "args": "u: Dictionary",
      "doc": "Raptor's second move after a poise break: reposition to the highest reachable tile, closest to the nearest living foe among equals, because its other half strikes from above. Stays put when no tile is higher or closer; Root and bleed apply as on any move. Returns the landing tile."
     },
     {
      "name": "_gambit_target",
-     "line": 1186,
+     "line": 1208,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1280,
+     "line": 1302,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1435,
+     "line": 1457,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1476,
+     "line": 1498,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1480,
+     "line": 1502,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1484,
+     "line": 1506,
      "args": ""
     }
    ],
@@ -1592,34 +1598,34 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 480,
-   "bytes": 19521,
+   "lines": 556,
+   "bytes": 22444,
    "functions": [
     {
      "name": "shield_scale",
-     "line": 42,
+     "line": 67,
      "args": "shield: int",
      "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
     },
     {
      "name": "_pivot",
-     "line": 76,
+     "line": 101,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 83,
+     "line": 108,
      "args": "color: Color"
     },
     {
      "name": "build",
-     "line": 138,
+     "line": 163,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 477,
+     "line": 553,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1628,6 +1634,7 @@
     "Creatures",
     "Rig",
     "STATUS_TELLS",
+    "HIDE_TELLS",
     "COLORS"
    ],
    "exports": [],
@@ -1636,13 +1643,13 @@
     "res://src/creatures.gd"
    ],
    "extends": "RefCounted",
-   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Show exactly the tells the unit's real state earns. Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core can actually hold, so a tell never overclaims."
+   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Every hide passive reads on the body while it is live, not only in the damage math. One tell per hide part; the core decides when it is earned (battle.hide_passive_active), so Slipstream shows only inside its window and Blood Scent only while a foe is wounded enough to matter. Show this creature's hide tell exactly when active, and no other hide's tell ever. Unknown hides show nothing. Show exactly the tells the unit's real state earns. Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core can actuall"
   },
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 439,
-   "bytes": 16195,
+   "lines": 469,
+   "bytes": 17733,
    "functions": [
     {
      "name": "_ready",
@@ -2294,8 +2301,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 955,
-   "bytes": 44871,
+   "lines": 1004,
+   "bytes": 47182,
    "functions": [
     {
      "name": "check",

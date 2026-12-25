@@ -176,6 +176,28 @@ func alive(u: Dictionary) -> bool:
 	return not u.is_empty() and not u["captured"] and not u["ko"] and not u["dead"] and int(u["hp"]) > 0
 
 
+## Whether the hide passive is live right now, by the same
+## rules that apply it: Slipstream only inside its evasion
+## window, Blood Scent only while a living foe is under half
+## (the damage_preview threshold), the always-on hides only
+## while standing. The scene shows the tell from this, so a
+## lit hide never claims a passive that is not working.
+func hide_passive_active(u: Dictionary) -> bool:
+	if not alive(u):
+		return false
+	match String(u["parts"].get("hide", "")):
+		"slipstream":
+			return bool(u.get("slipstream_active", false))
+		"blood_scent":
+			for foe in foes_of(u):
+				if alive(foe) and int(foe["hp"]) * 2 < int(foe["max_hp"]):
+					return true
+			return false
+		"char_skin", "sap_skin", "plating", "ooze":
+			return true
+	return false
+
+
 func foes_of(u: Dictionary) -> Array:
 	var out: Array = []
 	for other in units:
