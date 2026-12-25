@@ -5,6 +5,7 @@ extends Node3D
 ## data underneath. Pause, step, restart, Keep, Farm.
 
 const Battle = preload("res://src/battle.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 
@@ -27,6 +28,10 @@ var _dragging := false
 var _resolved := false
 var auto_mode := false
 var _auto_button: Button
+var _head_button: Button
+var _tail_button: Button
+var _net_button: Button
+var _keep_button: Button
 var _editor: Panel
 var _editor_idx := 0
 var _think_label: Label
@@ -126,14 +131,19 @@ func _build_ui() -> void:
 	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
-	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
+	_keep_button = _button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
 	# Manual orders row. Hands first; Auto is the earned layer.
-	_button(layer, "Head", Vector2(30, 1040), func() -> void: _order("head"))
-	_button(layer, "Tail", Vector2(200, 1040), func() -> void: _order("tail"))
-	_button(layer, "Net", Vector2(370, 1040), func() -> void: _order("net"))
+	# Buttons name the acting creature's actual parts and disable
+	# whenever the order cannot fire, so a tap never lands silent.
+	_head_button = _button(layer, "Head", Vector2(30, 1040), func() -> void: _order("head"))
+	_tail_button = _button(layer, "Tail", Vector2(200, 1040), func() -> void: _order("tail"))
+	_net_button = _button(layer, "Net", Vector2(370, 1040), func() -> void: _order("net"))
+	for order_button in [_head_button, _tail_button]:
+		order_button.add_theme_font_size_override("font_size", 24)
 	_auto_button = _button(layer, "Auto: off", Vector2(540, 1040), func() -> void:
 		auto_mode = not auto_mode
-		_auto_button.text = "Auto: on" if auto_mode else "Auto: off")
+		_auto_button.text = "Auto: on" if auto_mode else "Auto: off"
+		_refresh())
 	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
@@ -369,14 +379,14 @@ func _restart() -> void:
 
 
 func _toggle_keep() -> void:
-	if _selected_target != "":
-		_toggle_keep_selected()
+	# Keep flags the tapped wild for capture. No selection, no
+	# silent flag on some other creature: say what to do instead.
+	if _selected_target == "" or battle.unit(_selected_target).is_empty() \
+			or not bool(battle.unit(_selected_target)["wild"]):
+		if _think_label:
+			_think_label.text = "Tap a wild creature first. Keep flags it for capture."
 		return
-	for u in battle.units:
-		if bool(u["wild"]) and battle.alive(u):
-			u["keep"] = not bool(u["keep"])
-			break
-	_refresh()
+	_toggle_keep_selected()
 
 
 func _resolve_pending() -> void:
@@ -503,13 +513,22 @@ func _toggle_keep_selected() -> void:
 		return
 	u["keep"] = not bool(u["keep"])
 	if _think_label:
-		_think_label.text = "%s %s" % [u["name"], "flagged KEEP" if u["keep"] else "Keep cleared"]
+		_think_label.text = ("%s flagged KEEP. Stun it and the squad stops hurting it; then Net." % u["name"]) \
+			if u["keep"] else "%s: Keep cleared." % u["name"]
 	_refresh()
+	if _think_label and u["keep"]:
+		_think_label.text = "%s flagged KEEP. Stun it and the squad stops hurting it; then Net." % u["name"]
 
 
 func _order(kind: String) -> void:
 	var actor := battle.next_actor()
 	if actor == "" or battle.unit(actor)["team"] != "player":
+		if _think_label:
+			_think_label.text = "Not your turn yet. Watch the CT strip: your creature acts when it leads."
+		return
+	if kind == "net" and battle.net_ready_foe().is_empty():
+		if _think_label:
+			_think_label.text = "Net needs a stunned foe flagged KEEP. Fill its poise bar first."
 		return
 	var result: Dictionary = battle.act(actor, kind, _selected_target)
 	_animate_result(actor, result)
@@ -587,7 +606,10 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		target_body.play_hit()
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
 	if String(result.get("kind", "")) == "net" and target_body:
-		_floater(target_body.position, "NETTED", Color(0.6, 1.0, 0.7))
+		if bool(result.get("captured", false)):
+			_floater(target_body.position, "NETTED", Color(0.6, 1.0, 0.7))
+		else:
+			_floater(target_body.position, "NET FAILED", Color(1.0, 0.6, 0.4))
 	if target_body and bool(result.get("crit", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
@@ -733,6 +755,48 @@ func _rebuild_world() -> void:
 	_refresh()
 
 
+func _part_name(unit: Dictionary, slot: String) -> String:
+	var part_id := String(unit["parts"].get(slot, ""))
+	return String(Bloodlines.part(part_id).get("name", slot.capitalize()))
+
+
+## Order buttons tell the truth: enabled only when the order can
+## fire, labeled with the acting creature's real parts, and the
+## hint line always names the next useful tap. Net reads the
+## core's net_ready_foe rule, the same one act() fires on.
+func _refresh_orders() -> void:
+	if _head_button == null:
+		return
+	var actor_id := battle.next_actor()
+	var actor: Dictionary = battle.unit(actor_id) if actor_id != "" else {}
+	var player_turn: bool = not auto_mode and battle.winner() == "" \
+		and not actor.is_empty() and actor["team"] == "player"
+	_head_button.disabled = not player_turn
+	_tail_button.disabled = not player_turn
+	var ready := battle.net_ready_foe()
+	_net_button.text = "Net x%d" % battle.nets
+	_net_button.disabled = not player_turn or battle.nets <= 0 or ready.is_empty()
+	var selected: Dictionary = battle.unit(_selected_target) if _selected_target != "" else {}
+	var selected_wild: bool = not selected.is_empty() and bool(selected["wild"]) and battle.alive(selected)
+	_keep_button.disabled = not selected_wild
+	_keep_button.text = "Unkeep" if selected_wild and bool(selected["keep"]) else "Keep"
+	if not actor.is_empty() and actor["team"] == "player":
+		_head_button.text = "Head\n%s" % _part_name(actor, "head")
+		_tail_button.text = "Tail\n%s" % _part_name(actor, "tail")
+	if not player_turn or _think_label == null:
+		return
+	if not ready.is_empty() and battle.nets > 0:
+		_think_label.text = "%s is stunned and flagged. Net it now, %s." % [ready["name"], actor["name"]]
+	elif selected_wild and int(selected["stun_turns"]) > 0 and not bool(selected["keep"]):
+		_think_label.text = "%s is stunned. Tap Keep, then Net to capture it." % selected["name"]
+	elif battle.nets <= 0:
+		_think_label.text = "%s: no nets left. Craft more on the map (1 wood, 1 fiber)." % actor["name"]
+	elif selected_wild:
+		_think_label.text = "%s: Head hits %s. Keep flags it for capture; fill its poise to stun." % [actor["name"], selected["name"]]
+	else:
+		_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Keep and Net to capture." % actor["name"]
+
+
 func _refresh() -> void:
 	# FFT readouts: CT timeline strip and blue move-range tiles
 	# for whoever acts next.
@@ -836,10 +900,7 @@ func _refresh() -> void:
 				_world.add_child(_target_ring)
 			_target_ring.visible = true
 			_target_ring.position = hex_to_world(sel["pos"], battle.level_at(sel["pos"])) + Vector3(0, 0.12, 0)
-	if not auto_mode and _selected_target == "":
-		var actor_id := battle.next_actor()
-		if actor_id != "" and battle.unit(actor_id)["team"] == "player" and _think_label:
-			_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Net to capture." % battle.unit(actor_id)["name"]
+	_refresh_orders()
 	var winner := battle.winner()
 	if winner != "" and _victory_panel and not _victory_panel.visible:
 		var captured := 0

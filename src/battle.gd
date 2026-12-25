@@ -880,6 +880,17 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 	return result
 
 
+## The foe a Net order would capture right now: flagged Keep and
+## stunned. Empty when no capture is on the table. The battle UI
+## reads this same rule to enable its Net button, so the button
+## and the core can never disagree.
+func net_ready_foe() -> Dictionary:
+	for u in units:
+		if bool(u["wild"]) and bool(u["keep"]) and int(u["stun_turns"]) > 0 and alive(u):
+			return u
+	return {}
+
+
 ## Net: quick turn, range 3, sure capture on a stunned wild foe.
 ## Warlords' creatures cannot be netted; that flag arrives with
 ## the Spire slice.
@@ -1077,12 +1088,11 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				else:
 					target = _preferred_foe(u, foes)
 			"net":
-				for foe in foes:
-					if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
-						action = "net"
-						target = foe
-						break
-				if action == "":
+				var ready := net_ready_foe()
+				if not ready.is_empty():
+					action = "net"
+					target = ready
+				else:
 					action = "wait"
 			_:
 				action = "wait"

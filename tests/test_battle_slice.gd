@@ -390,6 +390,40 @@ func _init() -> void:
 	check("foe_poised reads poise_max", not audit._gambit_target(audit.units[0], audit.foes_of(audit.units[0]), "foe_poised", "kiln").is_empty())
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
+	# Order truth: Net fires only on a flagged, stunned foe, and
+	# the button reads the same rule the core fires on.
+	var net_battle = Battle.new()
+	net_battle.setup([
+		Creatures.starter("shell", Vector2i(3, 2), "netter"),
+		Creatures.wild("briar", Vector2i(4, 2), _fixed_rng(), "prey"),
+	], 8, 6)
+	check("net not ready: unflagged foe", net_battle.net_ready_foe().is_empty())
+	var early_net: Dictionary = net_battle.act("netter", "net")
+	check("manual net with no ready foe waits, keeps nets",
+		early_net["kind"] == "wait" and net_battle.nets == 3)
+	net_battle.unit("prey")["keep"] = true
+	check("net not ready: flagged, not stunned", net_battle.net_ready_foe().is_empty())
+	net_battle.unit("prey")["stun_turns"] = 1
+	check("net ready: flagged and stunned",
+		String(net_battle.net_ready_foe().get("id", "")) == "prey")
+	var manual_net: Dictionary = net_battle.act("netter", "net")
+	check("manual net order captures the ready foe",
+		manual_net["kind"] == "net" and bool(net_battle.unit("prey")["captured"])
+		and net_battle.nets == 2)
+	main_scene.auto_mode = false
+	for u in main_scene.battle.units:
+		u["ct"] = 10000.0 if u["team"] == "player" else 0.0
+		u["keep"] = false
+		u["stun_turns"] = 0
+	main_scene._selected_target = ""
+	main_scene._refresh_orders()
+	check("orders live on player turn, net and keep gated",
+		not main_scene._head_button.disabled and not main_scene._tail_button.disabled
+		and main_scene._net_button.disabled and main_scene._keep_button.disabled)
+	var acting: Dictionary = main_scene.battle.unit(main_scene.battle.next_actor())
+	check("order buttons name the real parts",
+		main_scene._head_button.text == "Head\n" + main_scene._part_name(acting, "head")
+		and main_scene._tail_button.text == "Tail\n" + main_scene._part_name(acting, "tail"))
 	main_scene.queue_free()
 	await process_frame
 
