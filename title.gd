@@ -146,7 +146,7 @@ func _build_ui() -> void:
 	# title. Watch Endgame came off the door by Micheal's
 	# word, 2026-12-25; the demo stays in code, unlisted.
 	var heights := [84.0, 84.0, 76.0]
-	var bottom := -80.0
+	var bottom := -56.0
 	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
@@ -161,16 +161,6 @@ func _build_ui() -> void:
 		var w := 430.0
 		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
 		top += h + 14.0
-	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
-	place(gift, 0.0, 1.0, 1.0, 1.0, 40, -64, -40, -28)
-	gift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gift.add_theme_font_size_override("font_size", 26)
-	gift.add_theme_color_override("font_color", Color(0.92, 0.88, 1.0))
-	gift.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	gift.add_theme_constant_override("shadow_offset_x", 2)
-	gift.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(gift, 0, 1, 0, 1, 56, -64, 560, -28)
-	layer.add_child(gift)
 	# Sound door, top right inside the border: the game
 	# found its voice before its volume knob, and a new
 	# player should find the knob before the first battle.
