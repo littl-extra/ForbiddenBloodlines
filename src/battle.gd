@@ -104,7 +104,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"poison_source": "",
 		"assignment": String(u.get("assignment", "squad")),
 		"lineage": u.get("lineage", []),
-		"gambits": u.get("gambits", []),
+		"gambits": (u.get("gambits", []) as Array).duplicate(true),
 	}
 	if unit["gambits"].is_empty():
 		unit["gambits"] = default_gambits(unit)

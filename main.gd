@@ -259,7 +259,7 @@ func _refresh_editor() -> void:
 	close_btn.position = Vector2(460, 72 + lines.size() * 64)
 	close_btn.size = Vector2(180, 56)
 	close_btn.add_theme_font_size_override("font_size", 26)
-	close_btn.pressed.connect(func() -> void: _editor.visible = false)
+	close_btn.pressed.connect(_close_editor)
 	_editor.add_child(close_btn)
 
 
