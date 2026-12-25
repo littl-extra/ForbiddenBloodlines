@@ -41,9 +41,10 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(9.6, 9.2, 9.6)
+	_camera.position = Vector3(5.9, 7.1, 5.9)
+	_camera.fov = 50.0
 	add_child(_camera)
-	_camera.look_at(Vector3(4.5, 0, 3.5), Vector3.UP)
+	_camera.look_at(Vector3(0, 0, -0.2), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -127,7 +128,15 @@ func _input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
+	var cell := Vector2i.ZERO
+	var best := 1e9
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			var center := hex_to_world(Vector2i(x, y))
+			var d := Vector2(hit.x - center.x, hit.z - center.z).length_squared()
+			if d < best:
+				best = d
+				cell = Vector2i(x, y)
 	var result: Dictionary = world.move_to(cell)
 	if bool(result["ok"]):
 		var node: Dictionary = world.node_at(cell)
@@ -187,32 +196,79 @@ func _cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Co
 	parent.add_child(instance)
 
 
+## Odd-r pointy-top hex, same gapless tiling as battle.
+static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
+	return Vector3(
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 4.85,
+		0.30 * float(level),
+		float(pos.y) * 0.84 - 2.94)
+
+
+func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
+	var top := hex_to_world(pos, level)
+	var cliff := MeshInstance3D.new()
+	var cliff_mesh := CylinderMesh.new()
+	cliff_mesh.top_radius = 0.56
+	cliff_mesh.bottom_radius = 0.58
+	cliff_mesh.height = 0.28 + 0.30 * float(level)
+	cliff_mesh.radial_segments = 6
+	cliff.mesh = cliff_mesh
+	cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
+	var cliff_mat := StandardMaterial3D.new()
+	cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
+	cliff.material_override = cliff_mat
+	_world.add_child(cliff)
+	var cap := MeshInstance3D.new()
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = 0.56
+	cap_mesh.bottom_radius = 0.56
+	cap_mesh.height = 0.09
+	cap_mesh.radial_segments = 6
+	cap.mesh = cap_mesh
+	cap.position = Vector3(top.x, top.y - 0.02, top.z)
+	var cap_mat := StandardMaterial3D.new()
+	cap_mat.albedo_color = cap_color
+	cap.material_override = cap_mat
+	cap.name = "Hex_%d_%d" % [pos.x, pos.y]
+	_world.add_child(cap)
+
+
 func _rebuild() -> void:
 	for child in _world.get_children():
 		child.queue_free()
+	# Apron first: hex terrain past the map to every screen edge.
+	for ay in range(-6, Expedition.MAP_H + 6):
+		for ax in range(-6, Expedition.MAP_W + 6):
+			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
+				continue
+			var alevel := absi(ax * 7 + ay * 13) % 2
+			_hex_tile(Vector2i(ax, ay), alevel,
+				Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3)))
+	# Playable map hexes: river south, road through the middle,
+	# bog and thicket dark, grass checker for read.
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
 			var pos := Vector2i(x, y)
 			var cost: int = world.terrain_cost(pos)
-			var color := Color(0.34, 0.52, 0.27) if cost == 1 else Color(0.30, 0.42, 0.30)
-			if (x + y) % 2 == 0:
+			var color := Color(0.36, 0.56, 0.29) if cost == 1 else Color(0.26, 0.44, 0.34)
+			if y == 7:
+				color = Color(0.22, 0.45, 0.75)
+			elif y == 4:
+				color = Color(0.64, 0.52, 0.35)
+			elif (x + y) % 2 == 0:
 				color = color.lightened(0.05)
-			_box(_world, Vector3(x, -0.08, y), Vector3(0.96, 0.16, 0.96), color)
-	_box(_world, Vector3(4.5, -0.35, 3.5), Vector3(80.0, 0.4, 80.0), Color(0.30, 0.47, 0.25))
-	# HoMM dressing: dirt road west to east, river south, forest
-	# clumps and mountains north. Terrain variety carries the map.
-	for x in range(Expedition.MAP_W):
-		_box(_world, Vector3(x, 0.01, 4), Vector3(0.98, 0.05, 0.55), Color(0.62, 0.50, 0.34))
-	for x in range(Expedition.MAP_W):
-		_box(_world, Vector3(x, 0.01, 7), Vector3(0.98, 0.05, 0.8), Color(0.20, 0.42, 0.72))
-	for spot in [Vector2(0, 0), Vector2(2, 0), Vector2(5, 0), Vector2(7, 0), Vector2(0, 2), Vector2(9, 2), Vector2(5, 6), Vector2(9, 6)]:
-		_cone(_world, Vector3(spot.x, 0.55, spot.y), 0.42, 1.1, Color(0.20, 0.42, 0.22))
-		_box(_world, Vector3(spot.x, 0.12, spot.y), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
-	for spot in [Vector2(1, 0), Vector2(6, 0), Vector2(8, 0)]:
-		_cone(_world, Vector3(spot.x, 0.7, spot.y - 0.3), 0.6, 1.4, Color(0.55, 0.52, 0.48))
+			_hex_tile(pos, 0, color)
+	# Forest clumps and mountains on their hexes.
+	for spot in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(5, 0), Vector2i(7, 0), Vector2i(0, 2), Vector2i(9, 2), Vector2i(5, 6), Vector2i(9, 6)]:
+		var base: Vector3 = hex_to_world(spot)
+		_cone(_world, base + Vector3(0, 0.55, 0), 0.40, 1.1, Color(0.20, 0.42, 0.22))
+		_box(_world, base + Vector3(0, 0.12, 0), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
+	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0)]:
+		var base: Vector3 = hex_to_world(spot)
+		_cone(_world, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
-		var base := Vector3(pos.x, 0, pos.y)
+		var base: Vector3 = hex_to_world(pos)
 		var claimed := bool(node["claimed"])
 		var raided := bool(node["raided"])
 		var tint := Color(0.85, 0.65, 0.25) if claimed else Color(0.55, 0.45, 0.40)
@@ -228,7 +284,7 @@ func _rebuild() -> void:
 					var preview = {"id": "preview_%s" % node["id"], "name": node["name"],
 						"dominant": node["bloodlines"][0], "second": "", "parts": {}}
 					var body := CreatureBody.build(preview)
-					body.scale = Vector3.ONE * 0.85
+					body.scale = Vector3.ONE * 0.70
 					body.position = base + Vector3(0.18, 0.05, 0.18)
 					body.get_node("Nameplate").visible = false
 					_world.add_child(body)
@@ -248,9 +304,9 @@ func _rebuild() -> void:
 				_cone(_world, base + Vector3(0, 1.1, 0), 0.5, 2.2, spire_color)
 		var label := Label3D.new()
 		label.text = node["name"]
-		label.position = base + Vector3(0, 1.55, 0)
+		label.position = base + Vector3(0, 1.42, 0)
 		label.font_size = 48
-		label.pixel_size = 0.0038
+		label.pixel_size = 0.0042
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = Color.WHITE
 		label.outline_size = 10
@@ -258,8 +314,8 @@ func _rebuild() -> void:
 	# Warband marker: your lead creature, standing on its tile.
 	if not world.roster.is_empty():
 		var lead := CreatureBody.build(world.roster[0])
-		lead.scale = Vector3.ONE * 1.0
-		lead.position = Vector3(world.warband_pos.x, 0.05, world.warband_pos.y)
+		lead.scale = Vector3.ONE * 0.85
+		lead.position = hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)
 		lead.get_node("Nameplate").pixel_size = 0.0026
 		_world.add_child(lead)
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]

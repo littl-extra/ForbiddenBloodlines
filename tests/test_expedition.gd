@@ -150,6 +150,9 @@ func _init() -> void:
 	await process_frame
 	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 10)
 	check("expedition scene is 3D", scene is Node3D)
+	var hex_tile: Node3D = scene._world.get_node_or_null("Hex_4_4")
+	check("map hexes gapless unrotated",
+		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()
