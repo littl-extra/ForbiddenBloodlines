@@ -290,6 +290,19 @@ hashes reported. Still working at wake is the sign.
   pinned. Suites 411 exact (empire 52), CI floor raised,
   index rebuilt.
 
+- Locomotion per limbs + tier scale truth (queue 3, battle
+  audit 5): all six limbs parts moved as one glide; now each
+  owns its gait via one pure locomotion_pose in the rig.
+  Wings hover always and lean in travelling, Blast Hop arcs
+  and squashes on landing, Burrow stays low and waddles,
+  Rootstride sways over planted steps, Pounce crouches then
+  springs, Slither weaves with no bob. Also fixed a lying
+  scale: tier and species-plan size sat on the Rig node and
+  breathing overwrote it every frame, so an Apex idled at
+  tier 1 size; base_scale is captured once and multiplied.
+  Suites 415 exact (battle 161), CI floor raised, index
+  rebuilt (57 files, 361 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

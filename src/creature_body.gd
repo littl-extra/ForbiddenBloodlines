@@ -124,6 +124,7 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	var accent: Color = COLORS.get(second, body_color.lightened(0.35))
 	var parts: Dictionary = creature.get("parts", {})
 	var limbs := String(parts.get("limbs", ""))
+	root.set("limbs_part", limbs)
 	var slither := limbs == "slither"
 
 	# Torso. Slither stretches long and low; everyone else stands.

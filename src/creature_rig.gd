@@ -5,6 +5,14 @@ extends Node3D
 ## idle, stun, ko. Impulses: attack lunge, hit shake.
 
 var state := "idle"
+## Which limbs part this body wears, set by the composer.
+## Locomotion reads it: wings hover, slither sways, burrow
+## sinks. Empty means the generic walk.
+var limbs_part := ""
+## Tier and species-plan scale the composer put on the Rig
+## node. Breathing multiplies it, never replaces it: a tier 4
+## Apex must stay bigger than a tier 1 wild while it idles.
+var base_scale := Vector3.ONE
 var _from_state := "idle"
 var _state_t := 99.0
 var _phase := 0.0
@@ -26,6 +34,9 @@ const VICTORY_TIME := 1.25
 
 func _ready() -> void:
 	_phase = float(absi(name.hash()) % 628) / 100.0
+	var rig := get_node_or_null("Rig") as Node3D
+	if rig:
+		base_scale = rig.scale
 
 
 ## State changes are transitions, not teleports. Re-asserting
@@ -147,6 +158,74 @@ static func victory_pose(elapsed: float) -> Dictionary:
 	return pose
 
 
+## How each limbs part moves, idle and travelling. Pure math,
+## pinned by the suite. moving is 0..1 travel speed. lift
+## rides rig y, lean is rig rotation.z, sway is rig
+## rotation.y, squash scales rig y, flap and swing turn the
+## Limbs socket. Wings never touch ground; ground limbs are
+## still at rest; slither travels by sway, not bob.
+static func locomotion_pose(limbs: String, moving: float,
+		time: float, phase: float) -> Dictionary:
+	var m := clampf(moving, 0.0, 1.0)
+	var pose := {"lift": 0.0, "lean": 0.0, "sway": 0.0,
+		"squash": 1.0, "flap": 0.0, "swing": 0.0}
+	match limbs:
+		"wings":
+			# Hover always, higher and leaning in when travelling,
+			# wings beating harder the faster it goes.
+			pose["lift"] = 0.16 + 0.10 * m \
+				+ (0.035 + 0.03 * m) * sin(time * (5.0 + 5.0 * m) + phase)
+			pose["lean"] = -0.22 * m
+			pose["flap"] = (0.35 + 0.55 * m) * sin(time * (6.0 + 7.0 * m) + phase)
+		"blast_hop":
+			# Hop arcs: airborne most of the stride, squash on
+			# landing, still and crouched at rest.
+			var hop := absf(sin(time * 5.2 + phase))
+			pose["lift"] = m * 0.34 * hop
+			pose["squash"] = 1.0 - 0.10 * m * (1.0 - hop) \
+				+ 0.08 * m * hop
+			pose["lean"] = m * 0.18 * sin(time * 5.2 + phase)
+			pose["swing"] = m * 0.35 * sin(time * 5.2 + phase)
+		"burrow":
+			# Low and heavy: sinks between steps, waddles, never
+			# leaves the ground it digs through.
+			pose["lift"] = m * (-0.05 + 0.03 * absf(sin(time * 4.4 + phase)))
+			pose["sway"] = m * 0.10 * sin(time * 4.4 + phase)
+			pose["squash"] = 1.0 - 0.05 * m
+			pose["swing"] = m * 0.22 * sin(time * 4.4 + phase)
+		"rootstride":
+			# Slow deliberate steps, body swaying over planted
+			# roots, a lean into each stride.
+			pose["lift"] = m * 0.05 * absf(sin(time * 3.2 + phase))
+			pose["sway"] = m * 0.14 * sin(time * 3.2 + phase)
+			pose["lean"] = m * 0.08 * sin(time * 3.2 + phase + 1.0)
+			pose["swing"] = m * 0.28 * sin(time * 3.2 + phase)
+		"pounce":
+			# Crouch, spring, land: a long low gather, then a
+			# fast arc. Squash leads, lift follows.
+			var cycle := fposmod(time * 2.6 + phase, TAU) / TAU
+			if cycle < 0.45:
+				pose["squash"] = 1.0 - m * 0.16 * sin(cycle / 0.45 * PI)
+				pose["lean"] = m * 0.14 * sin(cycle / 0.45 * PI)
+			else:
+				var arc := sin((cycle - 0.45) / 0.55 * PI)
+				pose["lift"] = m * 0.30 * arc
+				pose["squash"] = 1.0 + m * 0.10 * arc
+				pose["lean"] = -m * 0.20 * arc
+			pose["swing"] = m * 0.30 * sin(time * 5.2 + phase)
+		"slither":
+			# No bob at all: the whole body weaves side to side,
+			# a slow sway even at rest, wider when travelling.
+			pose["sway"] = (0.06 + 0.30 * m) * sin(time * (1.8 + 2.6 * m) + phase)
+			pose["squash"] = 1.0 + 0.04 * sin(time * (1.8 + 2.6 * m) + phase + 1.2)
+		_:
+			pose["lift"] = m * 0.07 * absf(sin(time * 9.0 + phase))
+			pose["lean"] = m * 0.06 * sin(time * 9.0 + phase)
+			pose["flap"] = (0.10 + 0.35 * m) * sin(time * 7.5 + phase)
+			pose["swing"] = m * 0.30 * sin(time * 9.0 + phase)
+	return pose
+
+
 func play_capture_struggle() -> void:
 	_capture_t = 0.0
 
@@ -227,7 +306,7 @@ func _process(delta: float) -> void:
 		rig.rotation.z = float(pose["roll"])
 		rig.position.y = 0.05 + float(pose["lift"])
 		var slow := sin(_time * 1.1 + _phase)
-		rig.scale = Vector3(1.0, float(pose["squash"]) * (1.0 + 0.015 * slow), 1.0)
+		rig.scale = base_scale * Vector3(1.0, float(pose["squash"]) * (1.0 + 0.015 * slow), 1.0)
 		var ko_head := _socket("Head")
 		if ko_head:
 			ko_head.rotation.z = lerpf(ko_head.rotation.z, -0.45, delta * 5.0)
@@ -242,11 +321,13 @@ func _process(delta: float) -> void:
 	# scales it, so a body still getting up does not idle yet.
 	var breathe := sin(t) * float(pose["upright"])
 	var moving := clampf(_speed / 2.5, 0.0, 1.0)
-	# Walk bob rides over breathing when the body glides hexes.
-	rig.position.y = 0.03 + 0.035 * breathe + moving * 0.07 * absf(sin(_time * 9.0 + _phase)) + float(pose["lift"])
-	rig.rotation.z += moving * 0.06 * sin(_time * 9.0 + _phase)
-	rig.scale = Vector3(1.0 - 0.02 * breathe,
-		(1.0 + 0.03 * breathe) * float(pose["squash"]), 1.0 - 0.02 * breathe)
+	# The limbs part owns the gait; breathing rides under it.
+	var gait := locomotion_pose(limbs_part, moving, _time, _phase)
+	rig.position.y = 0.03 + 0.035 * breathe + float(gait["lift"]) + float(pose["lift"])
+	rig.rotation.z += float(gait["lean"])
+	rig.scale = base_scale * Vector3(1.0 - 0.02 * breathe,
+		(1.0 + 0.03 * breathe) * float(pose["squash"]) * float(gait["squash"]),
+		1.0 - 0.02 * breathe)
 	var head := _socket("Head")
 	if head:
 		head.rotation.z = 0.07 * sin(t * 1.4)
@@ -257,10 +338,8 @@ func _process(delta: float) -> void:
 		tail.rotation.z = 0.08 * sin(t * 2.6 + 1.2)
 	var limbs := _socket("Limbs")
 	if limbs:
-		# Wings flap, legs shift weight; moving, legs swing and
-		# wings beat harder. Same socket, one rhythm.
-		limbs.rotation.x = (0.10 + 0.35 * moving) * sin(t * 3.4 + moving * _time * 6.0)
-		limbs.rotation.z = 0.03 * sin(t) + moving * 0.30 * sin(_time * 9.0 + _phase)
+		limbs.rotation.x = float(gait["flap"])
+		limbs.rotation.z = 0.03 * sin(t) + float(gait["swing"])
 	var hide := _socket("Hide")
 	if hide:
 		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
@@ -271,7 +350,7 @@ func _process(delta: float) -> void:
 			+ 0.16 * sin(_time * 7.0 + _phase) * wobble
 		if head:
 			head.rotation.z = -0.35 + 0.12 * sin(_time * 5.0)
-	rig.rotation.y = float(pose["shake"])
+	rig.rotation.y = float(pose["shake"]) + float(gait["sway"])
 	if _attack_t > 0.0:
 		_attack_t -= delta
 		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
@@ -326,7 +405,7 @@ func _process(delta: float) -> void:
 		rig.rotation.y = 0.25 * sin(_time * 40.0) * k
 	else:
 		# Shaking a stun off lives here when nothing hit it.
-		rig.rotation.y = float(pose["shake"])
+		rig.rotation.y = float(pose["shake"]) + float(gait["sway"])
 	if _capture_t < CAPTURE_TIME + 0.3:
 		# The net wins slowly: thrash overrides the stun wobble,
 		# head and tail fight hardest, then everything settles.
@@ -334,7 +413,7 @@ func _process(delta: float) -> void:
 		rig.rotation.z = float(cap["roll"])
 		rig.rotation.y = float(cap["shake"])
 		rig.position.y = 0.03 + float(cap["lift"])
-		rig.scale.y = float(cap["squash"])
+		rig.scale.y = base_scale.y * float(cap["squash"])
 		if head:
 			head.rotation.y = 0.6 * float(cap["shake"])
 		if tail:

@@ -880,5 +880,45 @@ func _init() -> void:
 	check("starter stats stay the even baseline",
 		Creatures.starter("kiln", Vector2i.ZERO)["stats"] == Bloodlines.BASE_STATS)
 
+	# Locomotion is per limbs part, not one glide for all six:
+	# wings hover at rest, ground limbs are still at rest,
+	# slither travels by sway with no bob, blast hop out-jumps
+	# burrow, and an unknown part keeps the generic walk.
+	var wing_idle := CreatureRig.locomotion_pose("wings", 0.0, 1.0, 0.5)
+	var ground_idle := CreatureRig.locomotion_pose("burrow", 0.0, 1.0, 0.5)
+	check("wings hover at rest, ground limbs rest on ground",
+		float(wing_idle["lift"]) > 0.1
+		and float(ground_idle["lift"]) == 0.0
+		and float(ground_idle["swing"]) == 0.0)
+	var hop_peak := 0.0
+	var burrow_peak := -1.0
+	var slither_lift := 0.0
+	var slither_sway := 0.0
+	for i in range(120):
+		var tt := float(i) * 0.05
+		hop_peak = maxf(hop_peak, float(
+			CreatureRig.locomotion_pose("blast_hop", 1.0, tt, 0.5)["lift"]))
+		burrow_peak = maxf(burrow_peak, float(
+			CreatureRig.locomotion_pose("burrow", 1.0, tt, 0.5)["lift"]))
+		var sl := CreatureRig.locomotion_pose("slither", 1.0, tt, 0.5)
+		slither_lift = maxf(slither_lift, absf(float(sl["lift"])))
+		slither_sway = maxf(slither_sway, absf(float(sl["sway"])))
+	check("blast hop arcs, burrow stays low, slither weaves",
+		hop_peak > 0.25 and burrow_peak < 0.05
+		and slither_lift == 0.0 and slither_sway > 0.2)
+	check("unknown limbs keep the generic walk",
+		float(CreatureRig.locomotion_pose("", 0.0, 1.0, 0.5)["lift"]) == 0.0
+		and float(CreatureRig.locomotion_pose("rootstride", 1.0, 0.4, 0.5)["swing"]) != 0.0)
+	# Tier size survives the rig: the composer scales the Rig
+	# node and breathing must multiply that, never replace it.
+	var apex := CreatureBody.build({"id": "apex", "name": "Apex",
+		"dominant": "kiln", "second": "", "tier": 4,
+		"parts": {"head": "ember_lob", "limbs": "blast_hop",
+			"hide": "char_skin", "tail": "smoke_veil"}})
+	check("tier 4 body is built bigger and knows its limbs",
+		apex.get_node("Rig").scale.x > 1.3
+		and String(apex.get("limbs_part")) == "blast_hop")
+	apex.free()
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

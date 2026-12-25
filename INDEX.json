@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2875,
-   "bytes": 79211
+   "lines": 2934,
+   "bytes": 81113
   },
   {
    "path": "README.md",
@@ -1023,8 +1023,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 298,
-   "bytes": 15778,
+   "lines": 310,
+   "bytes": 16361,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1592,8 +1592,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 419,
-   "bytes": 17054,
+   "lines": 420,
+   "bytes": 17085,
    "functions": [
     {
      "name": "_pivot",
@@ -1613,7 +1613,7 @@
     },
     {
      "name": "_legs",
-     "line": 416,
+     "line": 417,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1635,80 +1635,80 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 348,
-   "bytes": 12217,
+   "lines": 427,
+   "bytes": 15605,
    "functions": [
     {
      "name": "_ready",
-     "line": 27,
+     "line": 35,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 34,
+     "line": 45,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 42,
+     "line": 53,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 46,
+     "line": 57,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 114,
+     "line": 125,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 134,
+     "line": 145,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "play_capture_struggle",
-     "line": 150,
+     "line": 229,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 154,
+     "line": 233,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 158,
+     "line": 237,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 163,
+     "line": 242,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 168,
+     "line": 247,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 184,
+     "line": 263,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 191,
+     "line": 270,
      "args": "socket_name: String"
     },
     {
      "name": "_process",
-     "line": 195,
+     "line": 274,
      "args": "delta: float"
     }
    ],
@@ -1720,7 +1720,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node3D",
-   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
   },
   {
    "path": "src/creatures.gd",
@@ -2284,8 +2284,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 884,
-   "bytes": 41552,
+   "lines": 924,
+   "bytes": 43490,
    "functions": [
     {
      "name": "check",
