@@ -10,6 +10,7 @@ const Settings = preload("res://src/settings.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
+const ScreenScale = preload("res://src/screen_scale.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -375,6 +376,47 @@ func _init() -> void:
 		and pause_kit.take_origin() == "")
 	DirAccess.remove_absolute(
 		ProjectSettings.globalize_path(scratch.path))
+	await process_frame
+
+	# One scale rule: exact 1 at the reference frame and
+	# on a tall phone canvas, grow-only and capped on a
+	# wide canvas, junk reads as reference. The sweep
+	# scales from authored, never from scaled, and
+	# shrinking back restores the authored word.
+	check("scale is exact one at reference and tall phone",
+		ScreenScale.factor_for(Vector2(720, 1280)) == 1.0
+		and ScreenScale.factor_for(Vector2(720, 1600)) == 1.0
+		and ScreenScale.font_for(30, Vector2(720, 1600)) == 30)
+	check("wide canvas grows text, capped, never shrinks",
+		ScreenScale.font_for(30, Vector2(960, 1280)) == 39
+		and ScreenScale.font_for(30, Vector2(4000, 4000)) == 39
+		and ScreenScale.font_for(30, Vector2(360, 640)) == 30)
+	check("junk size and junk font read honest",
+		ScreenScale.factor_for(Vector2(NAN, NAN)) == 1.0
+		and ScreenScale.factor_for(Vector2.ZERO) == 1.0
+		and ScreenScale.font_for(0, Vector2(960, 1280)) == 0)
+	var scale_root := VBoxContainer.new()
+	var scaled_label := Label.new()
+	scaled_label.add_theme_font_size_override("font_size", 30)
+	var plain_label := Label.new()
+	var pinned_label := Label.new()
+	pinned_label.add_theme_font_size_override("font_size", 30)
+	pinned_label.set_meta("no_screen_scale", true)
+	scale_root.add_child(scaled_label)
+	scale_root.add_child(plain_label)
+	scale_root.add_child(pinned_label)
+	root.add_child(scale_root)
+	ScreenScale.apply_to(scale_root, Vector2(960, 1280))
+	ScreenScale.apply_to(scale_root, Vector2(960, 1280))
+	check("sweep scales from authored once, opt-out pinned",
+		scaled_label.get_theme_font_size("font_size") == 39
+		and pinned_label.get_theme_font_size("font_size") == 30
+		and not plain_label.has_theme_font_size_override(
+			"font_size"))
+	ScreenScale.apply_to(scale_root, Vector2(720, 1280))
+	check("shrinking back restores the authored word",
+		scaled_label.get_theme_font_size("font_size") == 30)
+	scale_root.queue_free()
 	await process_frame
 
 

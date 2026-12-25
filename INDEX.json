@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 105,
+ "file_count": 108,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4516,
-   "bytes": 134857
+   "lines": 4801,
+   "bytes": 144244
   },
   {
    "path": "README.md",
@@ -2613,6 +2613,66 @@
    "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math from the doc: 8 wheat plots and 4 hens, one mill and one oven, give 8 to 12 bread a day (10 average). Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so the field sustains itself. One oven tops out at 12 bread a day: a bake takes 60 game seconds and a day holds twelve of them."
   },
   {
+   "path": "src/screen_scale.gd",
+   "kind": "gd",
+   "lines": 102,
+   "bytes": 3411,
+   "functions": [
+    {
+     "name": "factor_for",
+     "line": 39,
+     "args": "size: Vector2",
+     "doc": "Pure: the one factor every screen pays. Grow-only from the 720 short side, capped, junk size reads as the reference frame."
+    },
+    {
+     "name": "font_for",
+     "line": 46,
+     "args": "base: int, size: Vector2",
+     "doc": "Pure: an authored font size at a viewport size. Junk authored sizes pass through untouched."
+    },
+    {
+     "name": "apply_to",
+     "line": 56,
+     "args": "root_node: Node, size: Vector2",
+     "doc": "Sweep a subtree: every Control carrying a font size override is set from its authored size. Controls without an override (theme-sized rows) are left to their theme; opt-outs are left alone entirely."
+    },
+    {
+     "name": "_ready",
+     "line": 78,
+     "args": ""
+    },
+    {
+     "name": "_on_node_added",
+     "line": 84,
+     "args": "node: Node"
+    },
+    {
+     "name": "_schedule_sweep",
+     "line": 89,
+     "args": ""
+    },
+    {
+     "name": "_sweep",
+     "line": 99,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "UiScaleRule",
+    "REF_SHORT",
+    "MAX_FACTOR",
+    "AUTHORED_META",
+    "OPT_OUT_META"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_scale/ui_scale.gd"
+   ],
+   "extends": "Node",
+   "doc": "One scale rule for every screen, from the toolbox ui_scale addon. The game is authored at 720x1280 portrait with expand stretch, so the canvas short side is 720 on the reference frame and on a tall phone alike: factor exactly 1, the pinned look untouched. A wider canvas (tablet portrait, a big desktop window) grows text instead of stranding phone-sized words in a wide frame, capped so fixed panels keep their words inside their frames. Text never shrinks below authored: readability is a floor, not a suggestion. Landscape is not a layout this game has; the project locks sensor portrait, so rotation never strands a player sideways.  The autoload sweeps the current scene whenever a Control is added or the viewport changes size, one deferred sweep per frame at most, so panels built mid-game (settings, recipes, gambit editor) pay the same rule as the title. Authored size is read once into meta; later sweeps scale from authored, never from an already-scaled size, and shrinking back restores the authored word exactly. A control that must not move sets meta \"no_screen_scale\". Pure: the one factor every screen pays. Grow-only from the 720 short side, capped, junk size reads as the reference "
+  },
+  {
    "path": "src/settings.gd",
    "kind": "gd",
    "lines": 85,
@@ -2825,8 +2885,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1585,
-   "bytes": 75401,
+   "lines": 1592,
+   "bytes": 75716,
    "functions": [
     {
      "name": "check",
@@ -2879,17 +2939,17 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 397,
-   "bytes": 16677,
+   "lines": 439,
+   "bytes": 18631,
    "functions": [
     {
      "name": "check",
-     "line": 26,
+     "line": 27,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 34,
+     "line": 35,
      "args": ""
     }
    ],
@@ -2900,7 +2960,8 @@
     "UiSound",
     "Settings",
     "SettingsPanel",
-    "PauseToolkit"
+    "PauseToolkit",
+    "ScreenScale"
    ],
    "exports": [],
    "refs": [
@@ -2908,6 +2969,7 @@
     "res://roster.tscn",
     "res://src/creatures.gd",
     "res://src/game_state.gd",
+    "res://src/screen_scale.gd",
     "res://src/settings.gd",
     "res://src/settings_panel.gd",
     "res://src/ui_sound.gd"
@@ -4796,6 +4858,40 @@
    "exports": [],
    "refs": [],
    "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/ui_scale/README.md",
+   "kind": "md",
+   "lines": 14,
+   "bytes": 730,
+   "headings": [
+    "ui_scale"
+   ],
+   "doc": "Leaf addon, zero dependencies. One rule: portrait UI is 1x, landscape is 2x (`UiScale.factor(viewport_size)`). Touch layout scale lives here too: `UiScale.layout_factor(viewport_size)` is authored for a 720p short side and clamped 0.55 to 1.6, so tiny and huge viewports stay usable."
+  },
+  {
+   "path": "addons/ui_scale/ui_scale.gd",
+   "kind": "gd",
+   "lines": 47,
+   "bytes": 1881,
+   "functions": [
+    {
+     "name": "factor",
+     "line": 15,
+     "args": "size: Vector2"
+    },
+    {
+     "name": "_sane",
+     "line": 20,
+     "args": "value: float"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "class_name": "UiScale",
+   "doc": "One rule for every screen: portrait is 1x, landscape is 2x. Buttons and menus read this so a phone held sideways gets controls big enough to hit. A phone in portrait is already fine at 1x.  Leaf module (gap closure row 5): no dependencies, copy this folder alone. Addons outside ui preload this file directly instead of coupling to the whole ui addon for one rule.  Junk sizes read as portrait, never as landscape or NAN: a NAN, INF, zero, or negative dimension is not a screen. Junk tuning likewise falls back to the shipped defaults instead of handing the UI a NAN or negative scale."
   }
  ]
 }

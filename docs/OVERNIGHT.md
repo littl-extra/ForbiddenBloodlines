@@ -645,6 +645,24 @@ hashes reported. Still working at wake is the sign.
   79), CI floor raised, index rebuilt. Phone verdict
   owed: slider thumb and preview level on device.
 
+- One scale rule + portrait lock (addon audit 11):
+  ui_scale copied verbatim; ScreenScale autoload owns
+  the rule. Canvas short side is 720 at reference and
+  on a tall phone, so factor is exact 1 there and the
+  pinned look is untouched; a wider canvas grows text
+  grow-only, capped 1.3, never below authored. Sweep
+  runs deferred whenever a Control is added or the
+  viewport resizes, scales from authored size in meta,
+  shrinking back restores exactly, opt-out meta pins a
+  control. Orientation was sensor (any rotation) while
+  every layout is portrait; now sensor portrait, so
+  rotation never strands a player sideways. Eyes-on
+  renders at 720x1280, 720x1600, 960x1280 title and
+  960x1280 battle: words inside frames, no clipping.
+  Suites 621 exact (empire 84), CI floor raised, index
+  rebuilt (108 files, 581 functions). Phone verdict
+  owed: rotation stays portrait on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -652,10 +670,15 @@ hashes reported. Still working at wake is the sign.
    Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-   Next unlanded in audit order: ui_scale,
-   countdown_ring.
-3. Animation depth: map/farm creature life.
-4. Auto-farm patrol ceiling, then progression rationing
+   Next unlanded in audit order: countdown_ring
+   (needs an honest timer to feed; battle is CT turns,
+   farm is day-based, so it waits for a real clock).
+3. Poise pip glyphs: nameplate bar uses block glyphs
+   that render as tofu boxes under the default font
+   in an xvfb render (2026-12-25). Phone verdict owed;
+   if tofu there too, swap to font-safe pips.
+4. Animation depth: map/farm creature life.
+5. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).
 
 ## Rules

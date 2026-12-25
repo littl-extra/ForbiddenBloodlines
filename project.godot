@@ -15,6 +15,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 GameState="*res://src/game_state.gd"
 UiSound="*res://src/ui_sound.gd"
+ScreenScale="*res://src/screen_scale.gd"
 
 [display]
 
@@ -22,7 +23,7 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=6
+window/handheld/orientation=5
 
 [input_devices]
 
