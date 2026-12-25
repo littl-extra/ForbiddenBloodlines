@@ -5,6 +5,7 @@ extends Node3D
 ## respawns dens, and risks raids on unguarded nodes.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -24,7 +25,7 @@ var _message := "Tap a hex to march."
 var _resource_bar: Label
 var _cam_target := Vector3(0, 0, -0.2)
 var _cam_offset := Vector3(4.0, 5.4, 4.2)
-var _cam_zoom := 1.0
+var _cam_zoom := 1.7
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
@@ -396,7 +397,7 @@ var _kit = null
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
-	var button: Button = _kit.button(text, {"variant": "primary"})
+	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	var ax := 1.0 if pos.x >= 370.0 else 0.0
 	button.anchor_left = ax
 	button.anchor_top = 1.0
@@ -941,14 +942,18 @@ static func terrain_color(pos: Vector2i) -> Color:
 		"road":
 			return Color(0.64, 0.52, 0.35)
 		"forest":
-			return Color(0.24, 0.44, 0.24)
+			var fshade := 0.10 * float(absi(pos.x * 13 + pos.y * 29) % 3)
+			return Color(0.20, 0.40, 0.21).darkened(fshade)
 		"bog":
 			return Color(0.24, 0.44, 0.40)
 		"hill":
 			return Color(0.55, 0.50, 0.38)
 		_:
-			var shade := 0.04 * float(absi(pos.x * 31 + pos.y * 17) % 3)
-			return Color(0.36, 0.56, 0.29).darkened(shade)
+			var shade := 0.13 * float(absi(pos.x * 31 + pos.y * 17) % 4) / 3.0
+			var base := Color(0.38, 0.58, 0.28)
+			if (pos.x + pos.y) % 2 == 0:
+				base = base.lightened(0.07)
+			return base.darkened(shade)
 
 
 func _build_static() -> void:
@@ -979,11 +984,11 @@ func _build_static() -> void:
 				continue
 			var kind := Expedition.terrain_kind(pos)
 			if kind == "forest":
-				for i in range(2):
+				for i in range(1):
 					var at := center + Vector3(
-						rng.randf_range(-0.32, 0.32), 0.55,
+						rng.randf_range(-0.32, 0.32), 0.34,
 						rng.randf_range(-0.32, 0.32))
-					var sc := rng.randf_range(0.55, 0.9)
+					var sc := rng.randf_range(0.34, 0.58)
 					decor_transforms.append(Transform3D(
 						Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), at))
 					decor_colors.append(Color(0.18, 0.40, 0.20).lightened(

@@ -16,6 +16,7 @@ extends PanelContainer
 signal closed
 
 const Settings = preload("res://src/settings.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
 var _settings: Resource
@@ -73,7 +74,7 @@ func _init() -> void:
 	_slider.drag_ended.connect(func(changed: bool) -> void:
 		if changed:
 			_preview())
-	_mute_button = kit.button("Mute", {})
+	_mute_button = ButtonStyle.apply(kit.button("Mute", {}))
 	_mute_button.custom_minimum_size = Vector2(480, 76)
 	_mute_button.add_theme_font_size_override("font_size", 32)
 	_mute_button.pressed.connect(func() -> void:
@@ -93,7 +94,7 @@ func _init() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 25)
 	box.add_child(note)
-	var close := kit.button("Close", {"variant": "primary"})
+	var close := ButtonStyle.apply(kit.button("Close", {"variant": "primary"}))
 	close.custom_minimum_size = Vector2(480, 76)
 	close.add_theme_font_size_override("font_size", 32)
 	close.pressed.connect(func() -> void:

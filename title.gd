@@ -5,6 +5,7 @@ extends Node3D
 ## ui_kit addon, same toolbox as everything else.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
@@ -129,12 +130,12 @@ func _build_ui() -> void:
 		var cont_label := "Continue"
 		if gs != null and gs.expedition != null:
 			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
-		var cont := kit.button(cont_label, {"variant": "primary"})
+		var cont := ButtonStyle.apply(kit.button(cont_label, {"variant": "primary"}))
 		cont.add_theme_font_size_override("font_size", 29)
 		cont.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file("res://expedition.tscn"))
 		menu.append(cont)
-	var new_game := kit.button("New Game", {"variant": "primary" if not has_save else "default"})
+	var new_game := ButtonStyle.apply(kit.button("New Game", {"variant": "primary" if not has_save else "default"}))
 	new_game.add_theme_font_size_override("font_size", 34)
 	new_game.pressed.connect(func() -> void:
 		if has_save:
@@ -142,7 +143,7 @@ func _build_ui() -> void:
 		else:
 			_start_new())
 	menu.append(new_game)
-	var how := kit.button("How to Play", {})
+	var how := ButtonStyle.apply(kit.button("How to Play", {}))
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _show_panel(_how_panel))
 	menu.append(how)
@@ -169,7 +170,7 @@ func _build_ui() -> void:
 	# Sound door, top right inside the border: the game
 	# found its voice before its volume knob, and a new
 	# player should find the knob before the first battle.
-	var sound_button := kit.button("Sound", {"variant": "ghost"})
+	var sound_button := ButtonStyle.apply(kit.button("Sound", {"variant": "ghost"}))
 	place(sound_button, 1.0, 0.0, 1.0, 0.0, -196, 24, -36, 84)
 	sound_button.add_theme_font_size_override("font_size", 27)
 	sound_button.pressed.connect(func() -> void:
@@ -199,7 +200,7 @@ func _build_ui() -> void:
 	how_text.add_theme_font_size_override("font_size", 29)
 	how_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	how_box.add_child(how_text)
-	var how_close := kit.button("Got it", {"variant": "primary"})
+	var how_close := ButtonStyle.apply(kit.button("Got it", {"variant": "primary"}))
 	how_close.custom_minimum_size = Vector2(300, 72)
 	how_close.add_theme_font_size_override("font_size", 32)
 	how_close.pressed.connect(func() -> void: _show_panel(null))
@@ -213,12 +214,12 @@ func _build_ui() -> void:
 	confirm_text.add_theme_font_size_override("font_size", 32)
 	confirm_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	confirm_box.add_child(confirm_text)
-	var yes := kit.button("Yes, new empire", {"variant": "primary"})
+	var yes := ButtonStyle.apply(kit.button("Yes, new empire", {"variant": "primary"}))
 	yes.custom_minimum_size = Vector2(480, 76)
 	yes.add_theme_font_size_override("font_size", 34)
 	yes.pressed.connect(_start_new)
 	confirm_box.add_child(yes)
-	var cancel := kit.button("Keep my empire", {})
+	var cancel := ButtonStyle.apply(kit.button("Keep my empire", {}))
 	cancel.custom_minimum_size = Vector2(480, 76)
 	cancel.add_theme_font_size_override("font_size", 34)
 	cancel.pressed.connect(func() -> void: _show_panel(null))

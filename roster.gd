@@ -5,6 +5,7 @@ extends Node3D
 ## fills the card; arrows walk the roster.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -16,6 +17,8 @@ var _card: Panel
 var _labels: Array = []
 var _toggle: Button
 var _portrait_ko := false
+var _card_dragging := false
+var _card_spin := 0.0
 var _frame: TextureRect
 
 ## Painted card frame zones, fractions of the frame image
@@ -66,7 +69,10 @@ func _process(delta: float) -> void:
 	# A knocked out portrait rests; it does not turn on its
 	# plinth like a trophy while the card says wakes tomorrow.
 	if _portrait_root and not _portrait_ko:
-		_portrait_root.rotation.y += delta * 0.55
+		# Swipe turns the creature (Micheal, 2026-12-25);
+		# idle turntable resumes, spin decays.
+		_portrait_root.rotation.y += delta * 0.55 + _card_spin
+		_card_spin = lerpf(_card_spin, 0.0, clampf(delta * 3.0, 0, 1))
 
 
 func _roster() -> Array:
@@ -220,7 +226,7 @@ func _build_ui() -> void:
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone(_frame, 0, 0, 1, 1)
 	_card.add_child(_frame)
-	var prev := kit.button("", {"variant": "primary"})
+	var prev := ButtonStyle.apply(kit.button("", {"variant": "primary"}))
 	prev.name = "PrevButton"
 	prev.icon = load("res://assets/icons/icon_action_retreat.webp")
 	prev.expand_icon = true
@@ -231,7 +237,7 @@ func _build_ui() -> void:
 		_index -= 1
 		_refresh())
 	layer.add_child(prev)
-	var next := kit.button("", {"variant": "primary"})
+	var next := ButtonStyle.apply(kit.button("", {"variant": "primary"}))
 	next.name = "NextButton"
 	next.icon = load("res://assets/icons/icon_action_advance.webp")
 	next.expand_icon = true
@@ -242,14 +248,14 @@ func _build_ui() -> void:
 		_refresh())
 	Screen.wide(next, 0, 0, 0, 0, 480, 300, 576, 396)
 	layer.add_child(next)
-	var back := kit.button("Map", {"variant": "primary"})
+	var back := ButtonStyle.apply(kit.button("Map", {"variant": "primary"}))
 	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
 	back.add_theme_font_size_override("font_size", 32)
 	back.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	Screen.wide(back, 0, 0, 0, 0, 24, 24, 174, 96)
 	layer.add_child(back)
-	var title_btn := kit.button("Title", {"variant": "primary"})
+	var title_btn := ButtonStyle.apply(kit.button("Title", {"variant": "primary"}))
 	place(title_btn, 1.0, 0.0, 1.0, 0.0, -350, 24, -200, 96)
 	title_btn.add_theme_font_size_override("font_size", 32)
 	title_btn.pressed.connect(func() -> void:
@@ -260,7 +266,7 @@ func _build_ui() -> void:
 			get_tree().change_scene_to_file("res://title.tscn"))
 	Screen.wide(title_btn, 0, 0, 0, 0, 194, 24, 344, 96)
 	layer.add_child(title_btn)
-	_toggle = kit.button("Squad / Work", {"variant": "primary"})
+	_toggle = ButtonStyle.apply(kit.button("Squad / Work", {"variant": "primary"}))
 	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -84, 170, -18)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
@@ -427,3 +433,14 @@ func _refresh() -> void:
 	place(counter, 0.0, 0.0, 0.0, 0.0, 24, 30, 180, 84)
 	Screen.wide(counter, .25, 0, .25, 0, -60, 120, 60, 174)
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Swipe/drag anywhere on the card turns the creature.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		_card_dragging = event.pressed
+	elif event is InputEventMouseMotion and _card_dragging:
+		_card_spin += event.relative.x * 0.012
+		if _portrait_root:
+			_portrait_root.rotation.y += event.relative.x * 0.012

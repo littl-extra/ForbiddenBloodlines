@@ -6,6 +6,7 @@ extends Node3D
 ## Seasons stay off for v1.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Homestead = preload("res://src/homestead.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -484,7 +485,7 @@ func _show_report(text: String) -> void:
 func _kit_button(text: String) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
-	var button: Button = _kit.button(text, {"variant": "primary"})
+	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	button.add_theme_font_size_override("font_size", 29)
 	return button
 

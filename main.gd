@@ -5,6 +5,7 @@ extends Node3D
 ## data underneath. Pause, step, restart, Keep, Farm.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
@@ -504,7 +505,7 @@ func _editor_button(text: String, pos: Vector2, size: Vector2,
 		font: int = 24) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
-	var button: Button = _kit.button(text, {"variant": "secondary"})
+	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "secondary"}))
 	button.position = pos
 	button.size = size
 	button.add_theme_font_size_override("font_size", font)
@@ -719,7 +720,7 @@ func _anchor_bottom(button: Button) -> void:
 func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
-	var button: Button = _kit.button(text, {"variant": "primary"})
+	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	button.position = pos
 	button.size = Vector2(150, 72)
 	button.add_theme_font_size_override("font_size", 30)

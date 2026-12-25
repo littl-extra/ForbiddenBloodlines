@@ -4,6 +4,7 @@ extends Node3D
 ## Exact preview, no dice: what you see is what fusion makes.
 
 const Screen = preload("res://src/screen_scale.gd")
+const ButtonStyle = preload("res://src/button_style.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -204,7 +205,7 @@ func _build_ui() -> void:
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
-	var button: Button = _kit.button(text, {"variant": "primary"})
+	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	# The top row is a right-hand cluster beside the title;
 	# lower rows ride the bottom. Identical at 720x1280.
 	var ax := 1.0 if pos.x >= 200.0 else 0.0
