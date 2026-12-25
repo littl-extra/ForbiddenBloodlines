@@ -994,7 +994,7 @@ func _init() -> void:
 		Creatures.wild("shell", Vector2i(7, 4), _fixed_rng(), "prey")], 9, 8)
 	iron.unit("ironroot")["max_hp"] = 100
 	iron.unit("ironroot")["hp"] = 10
-	iron.unit("ironroot")["moved_last_turn"] = false
+	iron.unit("ironroot")["moved_this_turn"] = false
 	iron._end_turn_tiles(iron.unit("ironroot"))
 	check("grove boosts ironroot regen", int(iron.unit("ironroot")["hp"]) == 16)
 

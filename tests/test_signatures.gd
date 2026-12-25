@@ -208,9 +208,32 @@ func _init() -> void:
 	b.setup([hybrid("ir", "briar", "shell", "player", Vector2i(2, 2)),
 		plain("ally", "gale", "player", Vector2i(2, 3)),
 		plain("foe", "kiln", "wild", Vector2i(6, 2))])
-	b.unit("ir")["moved_last_turn"] = false
+	b.unit("ir")["moved_this_turn"] = false
 	b._end_turn_tiles(b.unit("ir"))
 	check("ironroot shields neighbor", int(b.unit("ally")["shield"]) == 10)
+
+	# Ironroot stillness through real turns: a moving turn earns
+	# no regen or shield, and holding still the next turn earns
+	# both again. Sap skin ticks 5 at each turn start, so the
+	# stillness heal is the second 5. Driving act(), not the
+	# flag by hand, is the point: the flag once stuck true for
+	# the whole fight after the first move.
+	b = Battle.new()
+	b.setup([hybrid("ir", "briar", "shell", "player", Vector2i(2, 2)),
+		plain("ally", "gale", "player", Vector2i(2, 6)),
+		plain("foe", "shell", "wild", Vector2i(5, 2))])
+	b.unit("ir")["max_hp"] = 100
+	b.unit("ir")["hp"] = 50
+	b.act("ir", "head")
+	check("ironroot moving turn earns no stillness",
+		int(b.unit("ir")["hp"]) == 55
+		and int(b.unit("ally")["shield"]) == 0)
+	b.unit("ally")["pos"] = b.neighbors(b.unit("ir")["pos"])[0]
+	b.act("ir", "wait")
+	check("ironroot holding still heals again",
+		int(b.unit("ir")["hp"]) == 65)
+	check("ironroot holding still shields again",
+		int(b.unit("ally")["shield"]) == 10)
 
 	# Plaguebearer poison spreads on death.
 	b = Battle.new()

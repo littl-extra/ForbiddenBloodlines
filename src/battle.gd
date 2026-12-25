@@ -102,7 +102,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"stun_gate": false,
 		"shocked_since_turn": false,
 		"tarred_since_turn": false,
-		"moved_last_turn": false,
+		"moved_this_turn": false,
 		"slipstream_active": false,
 		"bond": int(u.get("bond", 0)),
 		"heat_stacks": 0,
@@ -679,7 +679,8 @@ func move_unit(id: String, to: Vector2i) -> bool:
 	if to != from:
 		u["walk_steps"] = int(u.get("walk_steps", 0)) \
 			+ maxi(walked.size() - 1, 0)
-	u["moved_last_turn"] = to != from
+	if to != from:
+		u["moved_this_turn"] = true
 	if to != from:
 		u["slipstream_active"] = true
 		if u["statuses"].has("bleed"):
@@ -1632,6 +1633,10 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	u["shocked_since_turn"] = false
 	u["tarred_since_turn"] = false
 	u["counter_used"] = false
+	# Stillness is per turn: last turn's march must not deny
+	# this turn's hold. move_unit sets it again only on a
+	# real move, so wait/hold/head-in-place all count still.
+	u["moved_this_turn"] = false
 	_tick_statuses(u)
 	if not alive(u):
 		u["ct"] = float(u["ct"]) - COST_HEAD
@@ -1818,7 +1823,7 @@ func _end_turn_tiles(u: Dictionary) -> void:
 			if _adjacent(u["pos"], ally["pos"]) and alive(ally):
 				_heal(ally, int(roundf(0.05 * float(ally["max_hp"]))), String(u["team"]))
 	# Ironroot holding still: regen and shield neighbors.
-	if signature_name(u) == "Ironroot" and alive(u) and not bool(u["moved_last_turn"]):
+	if signature_name(u) == "Ironroot" and alive(u) and not bool(u["moved_this_turn"]):
 		_note_signature(u)
 		_heal(u, int(roundf(0.05 * float(u["max_hp"]))), String(u["team"]))
 		for ally in allies_of(u):

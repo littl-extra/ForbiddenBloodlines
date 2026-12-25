@@ -780,6 +780,21 @@ hashes reported. Still working at wake is the sign.
   (108 files, 597 functions). Phone verdict owed: objective
   line length on the map at device width.
 
+- Ironroot stillness truth (audit 2, lying rules): holding
+  still healed and shielded only until the creature moved
+  once. moved_last_turn was set on any move and never reset
+  in act(), and hold/wait never call move_unit, so the flag
+  stuck true for the whole fight and the gambit hold line
+  the docs teach did nothing after turn one. Now the flag is
+  moved_this_turn, reset with its sibling per-turn flags in
+  act(), set only on a real move; wait, hold, and head in
+  place all count still, a shove does not deny stillness.
+  Regression drives act() move-then-hold, not the flag by
+  hand. Suites 686 exact (signatures 43), CI floor raised,
+  index rebuilt (108 files, 597 functions).
+  Phone verdict owed: Ironroot hold after marching in a
+  real fight, shield ring on the neighbor.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
