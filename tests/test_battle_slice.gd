@@ -728,17 +728,24 @@ func _init() -> void:
 	root.add_child(title_scene)
 	var menu_anchored := true
 	var gift_anchored := false
+	var sound_cornered := false
 	for child in title_scene.get_children():
 		if child is CanvasLayer:
 			for control in child.get_children():
-				if control is Button:
+				if control is Button and control.text == "Sound":
+					# Corner door, not a menu row: rides
+					# the top right inside the border.
+					sound_cornered = control.anchor_left == 1.0 \
+						and control.anchor_top == 0.0 \
+						and control.offset_right == -36.0
+				elif control is Button:
 					menu_anchored = menu_anchored \
 						and control.anchor_left == 0.5 \
 						and control.anchor_top == 1.0
 				if control is Label and String(control.text).begins_with("Merry"):
 					gift_anchored = control.anchor_top == 1.0
 	check("title menu buttons center and ride the bottom",
-		menu_anchored and gift_anchored)
+		menu_anchored and gift_anchored and sound_cornered)
 	var border = null
 	for child in title_scene.get_children():
 		if child is CanvasLayer:

@@ -6,6 +6,10 @@ extends SceneTree
 const GameState = preload("res://src/game_state.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiSound = preload("res://src/ui_sound.gd")
+const Settings = preload("res://src/settings.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -295,6 +299,82 @@ func _init() -> void:
 				0.2, 0.0, "sine", -16.0, 0.25)))
 	probe.queue_free()
 	ui_sound.queue_free()
+	await process_frame
+
+	# Sound settings: one knob every scene pays, kept apart
+	# from the empire save so a new empire never unmutes.
+	var junk_settings: Dictionary = Settings.clean(
+		{"volume": 7.0, "muted": "true"})
+	check("junk settings read honest",
+		float(junk_settings["volume"]) == 1.0
+		and bool(junk_settings["muted"]) == false
+		and float(Settings.clean(
+			{"volume": "loud"})["volume"]) == 1.0)
+	check("gain is mute and volume in one gate",
+		Settings.gain_for(0.8, true) == 0.0
+		and Settings.gain_for(0.5, false) == 0.5
+		and Settings.gain_for(NAN, false) == 0.0)
+	var scratch = Settings.new()
+	scratch.path = "user://test_settings_probe.json"
+	scratch.set_volume(0.25)
+	scratch.set_muted(true)
+	var reloaded = Settings.new()
+	reloaded.path = scratch.path
+	reloaded.load_settings()
+	check("settings survive a reload apart from the save",
+		reloaded.volume == 0.25 and reloaded.muted
+		and reloaded.sound_word() == "Sound: off")
+	var quiet = UiSound.new()
+	quiet.settings = reloaded
+	root.add_child(quiet)
+	await process_frame
+	quiet.play_tone(660.0, 0.1, 0.0)
+	check("muted renders nothing", quiet.cached_tones() == 0)
+	reloaded.set_muted(false)
+	quiet.play_tone(660.0, 0.1, 0.0)
+	check("unmuted tone renders at set volume",
+		quiet.cached_tones() == 1)
+	quiet.queue_free()
+	var panel = SettingsPanel.new()
+	root.add_child(panel)
+	await process_frame
+	panel.bind(reloaded)
+	panel.open()
+	check("sound panel opens on saved truth",
+		panel.visible and panel._word.text == "Sound: 25%")
+	panel._slider.value = 60.0
+	check("slider writes through and persists",
+		absf(reloaded.volume - 0.6) < 0.001
+		and panel._word.text == "Sound: 60%")
+	panel._mute_button.pressed.emit()
+	check("mute button flips and names itself",
+		reloaded.muted and panel._mute_button.text == "Unmute")
+	var closed_flag := [false]
+	panel.closed.connect(func() -> void: closed_flag[0] = true)
+	panel.open()
+	for panel_child in panel.get_child(0).get_children():
+		if panel_child is Button and panel_child.text == "Close":
+			panel_child.pressed.emit()
+	check("close hides and reports", not panel.visible
+		and bool(closed_flag[0]))
+	panel.queue_free()
+	var pause_kit = PauseToolkit.new()
+	var opened := [false]
+	var entries: Array = pause_kit.pause_entries({
+		"resume": func() -> void: pass,
+		"settings": func() -> void: opened[0] = true,
+	}, [{"label": "Sound", "key": "settings"}], [])
+	check("pause entries resume first, no dead exits",
+		entries.size() == 2
+		and String(entries[0][0]) == "Resume"
+		and String(entries[1][0]) == "Sound")
+	(entries[1][1] as Callable).call()
+	check("sound subpanel remembers pause origin",
+		bool(opened[0])
+		and pause_kit.take_origin() == "pause"
+		and pause_kit.take_origin() == "")
+	DirAccess.remove_absolute(
+		ProjectSettings.globalize_path(scratch.path))
 	await process_frame
 
 

@@ -10,6 +10,10 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
+const Settings = preload("res://src/settings.gd")
 
 var _bubbles: Array = []
 var _chatter_t := 0.0
@@ -19,6 +23,8 @@ var _rng := RandomNumberGenerator.new()
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
+var _pause = PauseToolkit.new()
+var _settings_panel: PanelContainer
 
 ## Reference portrait frame; stretch aspect is expand, so the
 ## canvas can grow past 720x1280. Title controls anchor to
@@ -226,6 +232,19 @@ func _build_ui() -> void:
 	gift.add_theme_font_size_override("font_size", 27)
 	gift.add_theme_color_override("font_color", Color(0.85, 0.80, 0.95))
 	layer.add_child(gift)
+	# Sound door, top right inside the border: the game
+	# found its voice before its volume knob, and a new
+	# player should find the knob before the first battle.
+	var sound_button := kit.button("Sound", {"variant": "ghost"})
+	place(sound_button, 1.0, 0.0, 1.0, 0.0, -196, 24, -36, 84)
+	sound_button.add_theme_font_size_override("font_size", 27)
+	sound_button.pressed.connect(func() -> void:
+		_pause.open_from("title", func() -> void:
+			_pause.open_settings(_settings())
+			_how_panel.visible = false
+			_confirm_panel.visible = false
+			_dim.visible = true))
+	layer.add_child(sound_button)
 	# Modal discipline: a dim layer eats every tap outside the
 	# open panel, panels never stack, and each panel carries its
 	# own buttons inside its frame.
@@ -268,11 +287,32 @@ func _build_ui() -> void:
 	cancel.add_theme_font_size_override("font_size", 34)
 	cancel.pressed.connect(func() -> void: _show_panel(null))
 	confirm_box.add_child(cancel)
+	# PauseToolkit hosts the sound panel: bind on open so
+	# it shows saved values, closed returns to the title.
+	_settings_panel = SettingsPanel.new()
+	_pause.build_settings_ui(layer, _settings_panel,
+		_settings(), Callable(), func() -> void:
+			_dim.visible = false
+			_pause.take_origin())
 
 func _show_panel(panel: PanelContainer) -> void:
 	_how_panel.visible = panel == _how_panel
 	_confirm_panel.visible = panel == _confirm_panel
+	if _settings_panel != null:
+		_settings_panel.visible = panel == _settings_panel
 	_dim.visible = panel != null
+
+
+## The one settings resource: UiSound's, so the panel
+## edits what every tone reads. Fallback only if the
+## autoload is missing (headless scene probes).
+func _settings() -> Resource:
+	var sound = get_node_or_null("/root/UiSound")
+	if sound != null and sound.settings != null:
+		return sound.settings
+	var fresh = Settings.new()
+	fresh.load_settings()
+	return fresh
 
 
 func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:

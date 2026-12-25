@@ -28,7 +28,14 @@ extends Node
 const SoundBank := preload("res://addons/audio/sound_bank.gd")
 const AudioManager := preload("res://addons/audio/audio_manager.gd")
 const Synth := preload("res://addons/audio/synth.gd")
+const Settings := preload("res://src/settings.gd")
 
+## Player sound settings, loaded once here and read on
+## every tone. The settings panel edits this same
+## resource, so a change lands in the scene the player
+## is standing in. Separate file from the empire save:
+## a new empire never unmutes the phone.
+var settings: Resource
 var _bank: Resource
 var _audio: Node
 var _clicks := 0
@@ -66,6 +73,9 @@ static func ambience_note(step: int) -> Dictionary:
 
 
 func _ready() -> void:
+	if settings == null:
+		settings = Settings.new()
+		settings.load_settings()
 	_ensure_audio()
 	get_tree().node_added.connect(_hook)
 	_hook_tree(get_tree().root)
@@ -179,9 +189,14 @@ func play_tone(freq: float, dur: float, slide: float,
 		amp: float = 0.244) -> void:
 	if not is_inside_tree():
 		return
+	var gain := 1.0
+	if settings != null:
+		gain = settings.gain()
+	if gain <= 0.0:
+		return # muted or zero: silence, nothing rendered
 	_ensure_audio()
 	var params := synth_params(freq, dur, slide, wave,
-		volume_db, amp)
+		volume_db, amp * gain)
 	var id := tone_id(params)
 	if not _bank.sounds.has(id):
 		_bank.sounds[id] = Synth.make(params)

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 99,
+ "file_count": 105,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4287,
-   "bytes": 127938
+   "lines": 4516,
+   "bytes": 134857
   },
   {
    "path": "README.md",
@@ -493,275 +493,292 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1862,
-   "bytes": 71174,
+   "lines": 1939,
+   "bytes": 73969,
    "functions": [
     {
      "name": "_ready",
-     "line": 88,
+     "line": 95,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 98,
+     "line": 105,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 120,
+     "line": 127,
      "args": ""
     },
     {
+     "name": "_set_paused",
+     "line": 318,
+     "args": "value: bool",
+     "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
+    },
+    {
+     "name": "_toggle_pause",
+     "line": 329,
+     "args": ""
+    },
+    {
+     "name": "_settings",
+     "line": 340,
+     "args": "",
+     "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads."
+    },
+    {
      "name": "_player_units",
-     "line": 270,
+     "line": 349,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 278,
+     "line": 357,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 285,
+     "line": 364,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 292,
+     "line": 371,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 308,
+     "line": 387,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 465,
+     "line": 544,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 493,
+     "line": 572,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 499,
+     "line": 578,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 511,
+     "line": 590,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 538,
+     "line": 615,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 549,
+     "line": 626,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 559,
+     "line": 636,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 584,
+     "line": 661,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 592,
+     "line": 669,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 605,
+     "line": 682,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 634,
+     "line": 711,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 693,
+     "line": 770,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 713,
+     "line": 790,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 736,
+     "line": 813,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 757,
+     "line": 834,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 790,
+     "line": 867,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 811,
+     "line": 888,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 845,
+     "line": 922,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 867,
+     "line": 944,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 887,
+     "line": 964,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 902,
+     "line": 979,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 923,
+     "line": 1000,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 936,
+     "line": 1013,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 947,
+     "line": 1024,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 963,
+     "line": 1040,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 973,
+     "line": 1050,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 988,
+     "line": 1065,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1005,
+     "line": 1082,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1026,
+     "line": 1103,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 1034,
+     "line": 1111,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1086,
+     "line": 1163,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1123,
+     "line": 1200,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1270,
+     "line": 1347,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1302,
+     "line": 1379,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1408,
+     "line": 1485,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1416,
+     "line": 1493,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1432,
+     "line": 1509,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1442,
+     "line": 1519,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1540,
+     "line": 1617,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1549,
+     "line": 1626,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1591,
+     "line": 1668,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1657,
+     "line": 1734,
      "args": ""
     }
    ],
@@ -774,6 +791,9 @@
     "Haptics",
     "FX",
     "Hitstop",
+    "PauseToolkit",
+    "SettingsPanel",
+    "Settings",
     "REF_W",
     "REF_H",
     "UiKit"
@@ -783,11 +803,14 @@
     "res://addons/fx/fx.gd",
     "res://addons/fx/hitstop.gd",
     "res://addons/haptics/haptics.gd",
+    "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
-    "res://src/creatures.gd"
+    "res://src/creatures.gd",
+    "res://src/settings.gd",
+    "res://src/settings_panel.gd"
    ],
    "extends": "Node3D",
    "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
@@ -879,43 +902,49 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 293,
-   "bytes": 12399,
+   "lines": 333,
+   "bytes": 13990,
    "functions": [
     {
      "name": "_ready",
-     "line": 50,
+     "line": 56,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 55,
+     "line": 61,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 137,
+     "line": 143,
      "args": "delta: float",
      "doc": "The arc mutters to itself: one runic bubble at a time, never the same voice twice running, quiet between."
     },
     {
      "name": "_build_ui",
-     "line": 151,
+     "line": 157,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 272,
+     "line": 298,
      "args": "panel: PanelContainer"
     },
     {
+     "name": "_settings",
+     "line": 309,
+     "args": "",
+     "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
+    },
+    {
      "name": "_panel",
-     "line": 278,
+     "line": 318,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 288,
+     "line": 328,
      "args": ""
     }
    ],
@@ -928,18 +957,24 @@
     "TitleBorder",
     "TalkBubble",
     "Chatter",
+    "PauseToolkit",
+    "SettingsPanel",
+    "Settings",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/bloodlines.gd",
     "res://src/chatter.gd",
     "res://src/creature_body.gd",
-    "res://src/creatures.gd"
+    "res://src/creatures.gd",
+    "res://src/settings.gd",
+    "res://src/settings_panel.gd"
    ],
    "extends": "Node3D",
    "doc": "The front door. A new player walks in here: title, three creatures waiting, New Game or Continue. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else. Reference portrait frame; stretch aspect is expand, so the canvas can grow past 720x1280. Title controls anchor to their edges and center, identical at the reference size. A menu button centered sideways, riding the bottom edge."
@@ -1188,8 +1223,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 632,
-   "bytes": 33164,
+   "lines": 669,
+   "bytes": 35058,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2578,68 +2613,194 @@
    "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math from the doc: 8 wheat plots and 4 hens, one mill and one oven, give 8 to 12 bread a day (10 average). Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so the field sustains itself. One oven tops out at 12 bread a day: a bake takes 60 game seconds and a day holds twelve of them."
   },
   {
+   "path": "src/settings.gd",
+   "kind": "gd",
+   "lines": 85,
+   "bytes": 2589,
+   "functions": [
+    {
+     "name": "clean",
+     "line": 31,
+     "args": "raw: Dictionary",
+     "doc": "Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
+    },
+    {
+     "name": "gain_for",
+     "line": 41,
+     "args": "vol: float, is_muted: bool",
+     "doc": "Pure: the one multiplier every tone pays. Muted and zero volume are the same silence."
+    },
+    {
+     "name": "gain",
+     "line": 47,
+     "args": ""
+    },
+    {
+     "name": "sound_word",
+     "line": 53,
+     "args": "",
+     "doc": "Words for the panel, so the button never lies about the state it is showing."
+    },
+    {
+     "name": "to_dict",
+     "line": 59,
+     "args": ""
+    },
+    {
+     "name": "load_settings",
+     "line": 65,
+     "args": "",
+     "doc": "PauseToolkit calls this before every open, so the panel shows saved values, never stale defaults."
+    },
+    {
+     "name": "save_settings",
+     "line": 71,
+     "args": ""
+    },
+    {
+     "name": "set_volume",
+     "line": 77,
+     "args": "value: float",
+     "doc": "Setters clamp, persist, and report whether the write landed. The panel previews only on a landed change."
+    },
+    {
+     "name": "set_muted",
+     "line": 83,
+     "args": "value: bool"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "AtomicJson",
+    "SaveClean",
+    "PATH",
+    "DEFAULT_VOLUME"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/atomic_json/atomic_json.gd",
+    "res://addons/save_clean/save_clean.gd"
+   ],
+   "extends": "Resource",
+   "doc": "Player settings, kept apart from the empire save on purpose: starting a new empire must never unmute the phone. One small file, written through atomic_json and read through save_clean like every other save seam, so a torn or hand-edited file reads as defaults, never as a crash or a stuck silence nobody chose.  Sound is the first setting because the game found its voice before it found a volume knob: clicks, part tones, battle pulse, farm and lab ambience all ask UiSound, and UiSound asks gain() here. One gate, so mute means every scene, not the scene you muted in. Where this instance persists. Tests point it at a scratch file; the game never moves it. Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
+  },
+  {
+   "path": "src/settings_panel.gd",
+   "kind": "gd",
+   "lines": 143,
+   "bytes": 4550,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 27,
+     "args": ""
+    },
+    {
+     "name": "bind",
+     "line": 106,
+     "args": "res: Resource",
+     "doc": "PauseToolkit seam: the resource the panel edits."
+    },
+    {
+     "name": "open",
+     "line": 112,
+     "args": "",
+     "doc": "PauseToolkit seam: show saved truth, never stale."
+    },
+    {
+     "name": "_refresh",
+     "line": 120,
+     "args": ""
+    },
+    {
+     "name": "_refresh_word",
+     "line": 133,
+     "args": ""
+    },
+    {
+     "name": "_preview",
+     "line": 140,
+     "args": ""
+    }
+   ],
+   "signals": [
+    "closed"
+   ],
+   "consts": [
+    "Settings",
+    "UiKit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
+    "res://src/settings.gd"
+   ],
+   "extends": "PanelContainer",
+   "doc": "The sound panel, one surface for every scene that offers it (title door, battle pause). PauseToolkit hosts it: bind(settings) before open, closed when the player backs out, and the host returns to wherever the panel was opened from.  The panel owns no rules. It writes through the settings resource, which persists at once, and UiSound reads the same resource on every tone, so a change is heard in the scene you are standing in, not after a restart. Dragging the slider previews on release, not on every tick: a thumb scrubbing volume should not machine-gun tones."
+  },
+  {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 188,
-   "bytes": 6164,
+   "lines": 203,
+   "bytes": 6711,
    "functions": [
     {
      "name": "click_kind",
-     "line": 40,
+     "line": 47,
      "args": "text: String",
      "doc": "Pure: which click a button label earns."
     },
     {
      "name": "click_tone",
-     "line": 49,
+     "line": 56,
      "args": "kind: String",
      "doc": "Pure: one tone table owns both clicks."
     },
     {
      "name": "ambience_note",
-     "line": 59,
+     "line": 66,
      "args": "step: int",
      "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
     },
     {
      "name": "_ready",
-     "line": 68,
+     "line": 75,
      "args": ""
     },
     {
      "name": "_hook_tree",
-     "line": 74,
+     "line": 84,
      "args": "node: Node"
     },
     {
      "name": "_hook",
-     "line": 80,
+     "line": 90,
      "args": "node: Node"
     },
     {
      "name": "_on_button_pressed",
-     "line": 88,
+     "line": 98,
      "args": "button: Button"
     },
     {
      "name": "_process",
-     "line": 95,
+     "line": 105,
      "args": "delta: float"
     },
     {
      "name": "tone_id",
-     "line": 149,
+     "line": 159,
      "args": "params: Dictionary",
      "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
     },
     {
      "name": "_ensure_audio",
-     "line": 157,
+     "line": 167,
      "args": ""
     },
     {
      "name": "cached_tones",
-     "line": 170,
+     "line": 180,
      "args": "",
      "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
     }
@@ -2648,16 +2809,18 @@
    "consts": [
     "SoundBank",
     "AudioManager",
-    "Synth"
+    "Synth",
+    "Settings"
    ],
    "exports": [],
    "refs": [
     "res://addons/audio/audio_manager.gd",
     "res://addons/audio/sound_bank.gd",
-    "res://addons/audio/synth.gd"
+    "res://addons/audio/synth.gd",
+    "res://src/settings.gd"
    ],
    "extends": "Node",
-   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Pure: which click a button label earns."
+   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Player sound settings, loaded once here and read on every tone. The settings panel edit"
   },
   {
    "path": "tests/test_battle_slice.gd",
@@ -2716,17 +2879,17 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 317,
-   "bytes": 13703,
+   "lines": 397,
+   "bytes": 16677,
    "functions": [
     {
      "name": "check",
-     "line": 22,
+     "line": 26,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 30,
+     "line": 34,
      "args": ""
     }
    ],
@@ -2734,13 +2897,19 @@
    "consts": [
     "GameState",
     "Creatures",
-    "UiSound"
+    "UiSound",
+    "Settings",
+    "SettingsPanel",
+    "PauseToolkit"
    ],
    "exports": [],
    "refs": [
+    "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://roster.tscn",
     "res://src/creatures.gd",
     "res://src/game_state.gd",
+    "res://src/settings.gd",
+    "res://src/settings_panel.gd",
     "res://src/ui_sound.gd"
    ],
    "extends": "SceneTree",
@@ -4511,6 +4680,122 @@
    "class_name": "RecipePanel",
    "extends": "PanelContainer",
    "doc": "Generic recipe list + detail panel: data in, signals out.  var panel = RecipePanel.install(self, {\"title\": \"Recipes\"}) panel.craft_requested.connect(_on_craft_requested) panel.set_recipes([ {\"id\": \"plank\", \"title\": \"Plank\", \"inputs\": [{\"label\": \"Wood\", \"have\": 5, \"need\": 2}], \"output_label\": \"1 Plank\", \"station\": \"Bench\", \"time\": 4}])  Recipe dictionaries: {id, title, description, inputs: [{label, have, need}], output_label, can_craft, station, time}. Every field is optional; malformed entries are skipped or repaired, never fatal. An input may also be a plain string label (have 0, need 1).  Craftability: a recipe can craft when every input has have >= need. An explicit \"can_craft\": false always blocks; \"can_craft\": true never overrides missing materials. The panel only emits craft_requested; the host owns inventories and applies the result, then calls set_recipes again with fresh have-counts."
+  },
+  {
+   "path": "addons/pause_toolkit/README.md",
+   "kind": "md",
+   "lines": 82,
+   "bytes": 3091,
+   "headings": [
+    "Pause toolkit",
+    "Install (one line)",
+    "Use",
+    "entries: [label, Callable] pairs, Resume first, subpanels",
+    "wrapped with origin \"pause\", exits clearing origin.",
+    "Tests"
+   ],
+   "doc": "Generic pause/settings wiring, caller-applies. Owns the origin a subpanel was opened from (Back/Close returns there, never the wrong menu), shapes the pause button list, and hosts a caller-supplied settings surface. Zero dependencies; the game owns panels and scene changes."
+  },
+  {
+   "path": "addons/pause_toolkit/pause_toolkit.gd",
+   "kind": "gd",
+   "lines": 307,
+   "bytes": 10603,
+   "functions": [
+    {
+     "name": "_callable0",
+     "line": 36,
+     "args": "action: Variant"
+    },
+    {
+     "name": "_method_arity",
+     "line": 40,
+     "args": "obj: Object, method: String"
+    },
+    {
+     "name": "_signal_arity",
+     "line": 45,
+     "args": "obj: Object, sig: String"
+    },
+    {
+     "name": "open_from",
+     "line": 60,
+     "args": "from: String, action: Callable"
+    },
+    {
+     "name": "take_origin",
+     "line": 67,
+     "args": "",
+     "doc": "Consume the origin: where Back/Close should return."
+    },
+    {
+     "name": "clear_origin",
+     "line": 73,
+     "args": ""
+    },
+    {
+     "name": "settings_open",
+     "line": 77,
+     "args": ""
+    },
+    {
+     "name": "any_open",
+     "line": 82,
+     "args": "controls: Array"
+    },
+    {
+     "name": "freeze",
+     "line": 126,
+     "args": "node: Node",
+     "doc": "Freeze a spawned subtree in pause even when its host is PROCESS_MODE_ALWAYS: projectiles, arcs and dust parented to an always-live host otherwise fly and hit behind panels. Returns the node for chaining; null in, null out."
+    },
+    {
+     "name": "_style_dark_panel",
+     "line": 189,
+     "args": "control: Control"
+    },
+    {
+     "name": "open_settings",
+     "line": 212,
+     "args": "settings_res: Resource = null",
+     "doc": "Load before bind, every open: sliders show saved values, never stale defaults. Duck-typed like build_settings_ui; a control with no open() is simply shown."
+    },
+    {
+     "name": "_row_label",
+     "line": 292,
+     "args": "row: Variant"
+    },
+    {
+     "name": "_row_key",
+     "line": 301,
+     "args": "row: Variant"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "class_name": "PauseToolkit",
+   "extends": "RefCounted",
+   "doc": "Pause toolkit: generic pause/settings wiring, caller-applies. Owns the origin a subpanel was opened from (Back/Close returns there, never the wrong menu), shapes the pause button list, and hosts a caller-supplied settings surface. The game owns panels and scene changes; this owns the pause contract. Zero dependencies.  var pause := PauseToolkit.new() var entries := pause.pause_entries(actions, subpanels) pause.build_settings_ui(layer, my_settings_control, settings_res, on_applied, on_closed, on_controls, rows) pause.open_settings(settings_res)  The settings control is duck-typed: bind(res), open(), and add_extra_row(row) are called only when the control has those methods, and applied / closed / controls_requested are connected only when it has those signals. A bare Control is a legal settings surface. Junk is inert, never a script error: origin and panel ids normalize, wrong-arity actions and duck-typed seams (bind/open/load/add_extra_row/label/entry) are skipped, freed/junk panels read closed, rebuilding settings never double-connects controls_requested, blank button names read shipped, junk label returns keep the old label (numbers stringify), and junk entry labels/keys skip. Pan"
+  },
+  {
+   "path": "addons/pause_toolkit/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 234
+  },
+  {
+   "path": "addons/pause_toolkit/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
   }
  ]
 }

@@ -11,6 +11,10 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const FX = preload("res://addons/fx/fx.gd")
 const Hitstop = preload("res://addons/fx/hitstop.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
+const Settings = preload("res://src/settings.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -61,6 +65,9 @@ var _body_states: Dictionary = {}
 ## Captured prey stays on the field fighting the net until its
 ## struggle settles; id -> seconds left on the field.
 var _capture_pending: Dictionary = {}
+var _pause_toolkit = PauseToolkit.new()
+var _pause_panel: Panel
+var _settings_panel: PanelContainer
 var _haptics: Node
 var _hitstop: Node
 
@@ -173,9 +180,8 @@ func _build_ui() -> void:
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	log_panel.add_child(_log_label)
-	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
-		paused = not paused
-		_pause_button.text = "Resume" if paused else "Pause")
+	_pause_button = _button(layer, "Pause", Vector2(30, 1140),
+		func() -> void: _toggle_pause())
 	_keep_button = _button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
 	_anchor_bottom(_pause_button)
 	_anchor_bottom(_keep_button)
@@ -265,6 +271,79 @@ func _build_ui() -> void:
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_think_label)
+	# Pause is a panel now, not a bare toggle: Resume, and
+	# Sound as a subpanel whose Close returns here, still
+	# paused (PauseToolkit owns that origin). Entries the
+	# game does not wire are skipped, so no dead rows.
+	_pause_panel = Panel.new()
+	place(_pause_panel, 0.5, 0.5, 0.5, 0.5, -240, -184, 240, 184)
+	var pause_style := StyleBoxFlat.new()
+	pause_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	pause_style.border_color = Color(0.95, 0.78, 0.35)
+	pause_style.set_border_width_all(4)
+	pause_style.set_corner_radius_all(18)
+	_pause_panel.add_theme_stylebox_override("panel", pause_style)
+	_pause_panel.visible = false
+	layer.add_child(_pause_panel)
+	var pause_title := Label.new()
+	pause_title.position = Vector2(30, 22)
+	pause_title.size = Vector2(420, 64)
+	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_title.add_theme_font_size_override("font_size", 40)
+	pause_title.text = "Paused"
+	_pause_panel.add_child(pause_title)
+	var entries := _pause_toolkit.pause_entries({
+		"resume": func() -> void: _set_paused(false),
+		"settings": func() -> void:
+			_pause_panel.visible = false
+			_pause_toolkit.open_settings(_settings()),
+	}, [{"label": "Sound", "key": "settings"}], [])
+	var entry_y := 104.0
+	for entry in entries:
+		var entry_button := _button(_pause_panel,
+			String(entry[0]), Vector2(60, entry_y), entry[1])
+		entry_button.size = Vector2(360, 84)
+		entry_button.add_theme_font_size_override("font_size", 34)
+		entry_y += 108.0
+	_settings_panel = SettingsPanel.new()
+	_pause_toolkit.build_settings_ui(layer, _settings_panel,
+		_settings(), Callable(), func() -> void:
+			if _pause_toolkit.take_origin() == "pause":
+				_pause_panel.visible = true)
+
+
+## One gate for pause state, so the button word, the
+## panels, and the clock can never disagree. Restart
+## used to unpause under a button still reading Resume.
+func _set_paused(value: bool) -> void:
+	paused = value
+	if _pause_button != null:
+		_pause_button.text = "Resume" if paused else "Pause"
+	if _pause_panel != null:
+		_pause_panel.visible = paused
+	if not paused and _settings_panel != null:
+		_settings_panel.visible = false
+		_pause_toolkit.clear_origin()
+
+
+func _toggle_pause() -> void:
+	if paused:
+		_set_paused(false)
+		return
+	if _editor != null and _editor.visible:
+		_close_editor()
+	_set_paused(true)
+
+
+## The one settings resource: UiSound's, so the panel
+## edits what every tone reads.
+func _settings() -> Resource:
+	var sound = get_node_or_null("/root/UiSound")
+	if sound != null and sound.settings != null:
+		return sound.settings
+	var fresh = Settings.new()
+	fresh.load_settings()
+	return fresh
 
 
 func _player_units() -> Array:
@@ -516,7 +595,7 @@ func _restart() -> void:
 		battle.set_seed(1000 + gs.expedition.day * 131 + gs.roster().size() * 17)
 		battle.nets = int(gs.inventory["net"])
 		battle.setup(gs.pending_battle["units"], 9, 12, gs.pending_battle["levels"])
-		paused = false
+		_set_paused(false)
 		_resolved = false
 		_rebuild_world()
 		return
@@ -529,9 +608,7 @@ func _restart() -> void:
 	battle.nets = 3
 	var levels := Battle.generate_levels(seed_value, 9, 12)
 	battle.setup(Creatures.demo_squad(seed_value), 9, 12, levels)
-	paused = false
-	if _pause_button:
-		_pause_button.text = "Pause"
+	_set_paused(false)
 	_rebuild_world()
 
 

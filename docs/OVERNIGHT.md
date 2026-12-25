@@ -625,6 +625,26 @@ hashes reported. Still working at wake is the sign.
   (99 files, 540 functions). Phone verdict owed: panel
   height and list width on device.
 
+- Sound settings + battle pause panel (addon audit 12,
+  new-player gap): the game found its voice before its
+  volume knob, and no scene could mute. pause_toolkit
+  copied verbatim and hosts one settings panel from two
+  doors: Sound top-right on title, and battle Pause,
+  now a real panel (Resume / Sound) whose Sound close
+  returns to pause, still paused, by toolkit origin.
+  Settings live in their own file through atomic_json
+  and save_clean, apart from the empire save, so a new
+  empire never unmutes the phone; UiSound reads the
+  same resource on every tone, so mute and volume land
+  in the scene you stand in. Slider previews on release,
+  unmute previews by hand, junk settings read honest.
+  Also fixed restart unpausing under a Resume label:
+  one _set_paused gate owns state, word, and panels.
+  Eyes-on render caught slider labels wrapping one
+  letter wide; floors set. Suites 616 exact (empire
+  79), CI floor raised, index rebuilt. Phone verdict
+  owed: slider thumb and preview level on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -633,7 +653,7 @@ hashes reported. Still working at wake is the sign.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
    Next unlanded in audit order: ui_scale,
-   pause_toolkit, countdown_ring.
+   countdown_ring.
 3. Animation depth: map/farm creature life.
 4. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).
