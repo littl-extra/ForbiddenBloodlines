@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 95,
+ "file_count": 99,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4071,
-   "bytes": 120709
+   "lines": 4287,
+   "bytes": 127938
   },
   {
    "path": "README.md",
@@ -341,95 +341,107 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 628,
-   "bytes": 23918,
+   "lines": 669,
+   "bytes": 25386,
    "functions": [
     {
      "name": "_ready",
-     "line": 76,
+     "line": 79,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 90,
+     "line": 93,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 108,
+     "line": 111,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_stage",
-     "line": 181,
+     "line": 184,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 203,
+     "line": 206,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 308,
+     "line": 328,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 317,
+     "line": 337,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 322,
+     "line": 342,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 330,
-     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+     "line": 350,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
-     "name": "_recipe_button",
-     "line": 344,
-     "args": "layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String",
-     "doc": "A station button that prints its cost and disables when the pantry cannot pay. The cost line is the reason, read at a glance."
+     "name": "_open_kitchen",
+     "line": 364,
+     "args": "",
+     "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
+    },
+    {
+     "name": "_on_kitchen_craft",
+     "line": 372,
+     "args": "recipe_id: String",
+     "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
+    },
+    {
+     "name": "_bump_panel_fonts",
+     "line": 384,
+     "args": "node: Node",
+     "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 353,
+     "line": 396,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 399,
+     "line": 442,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 405,
+     "line": 448,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 433,
+     "line": 476,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 462,
+     "line": 505,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 576,
+     "line": 619,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 608,
+     "line": 649,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -446,15 +458,19 @@
     "Ambience",
     "Hud",
     "DawnBanner",
+    "RecipePanel",
+    "Bloodlines",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
     "res://addons/hud_kit/hud_kit.gd",
+    "res://addons/recipe_panel/recipe_panel.gd",
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/ambience.gd",
+    "res://src/bloodlines.gd",
     "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
@@ -1172,8 +1188,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 614,
-   "bytes": 32213,
+   "lines": 632,
+   "bytes": 33164,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2400,8 +2416,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 432,
-   "bytes": 14270,
+   "lines": 478,
+   "bytes": 15929,
    "functions": [
     {
      "name": "_init",
@@ -2472,64 +2488,70 @@
      "args": "station: String"
     },
     {
+     "name": "recipe_rows",
+     "line": 200,
+     "args": "",
+     "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
+    },
+    {
      "name": "collect_eggs",
-     "line": 195,
+     "line": 241,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 212,
+     "line": 258,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 228,
+     "line": 274,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 238,
+     "line": 284,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 246,
+     "line": 292,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 271,
+     "line": 317,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 282,
+     "line": 328,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 299,
+     "line": 345,
      "args": "creature_id: String"
     },
     {
      "name": "_plot_coverage",
-     "line": 308,
+     "line": 354,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 315,
+     "line": 361,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 379,
+     "line": 425,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 396,
+     "line": 442,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -2800,17 +2822,17 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 439,
-   "bytes": 19018,
+   "lines": 484,
+   "bytes": 20779,
    "functions": [
     {
      "name": "check",
-     "line": 17,
+     "line": 18,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 25,
+     "line": 26,
      "args": ""
     }
    ],
@@ -2821,10 +2843,12 @@
     "FarmScene",
     "Chatter",
     "TalkBubble",
-    "Ambience"
+    "Ambience",
+    "RecipePanel"
    ],
    "exports": [],
    "refs": [
+    "res://addons/recipe_panel/recipe_panel.gd",
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://homestead.gd",
     "res://homestead.tscn",
@@ -2880,7 +2904,7 @@
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
    "lines": 61,
-   "bytes": 2763
+   "bytes": 2764
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -4282,6 +4306,211 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Procedural sounds, sfxr-style. make() builds an AudioStreamWAV from a small parameter set, so the game has real, designed sounds with no binary assets. The parameters are plain numbers, so a game can tune them in data or generate variations at runtime (a higher pitch for a bigger hit, a lower one for a heavier one). For sounds designed by ear, jsfxr (https://sfxr.me/) exports .wav files; drop those in the sounds folder and the SoundBank loads them instead of these. Params: wave (\"sine\", \"square\", \"saw\", \"noise\"; an unknown wave falls back to sine), freq (start Hz), slide (end Hz, 0 keeps it flat), duration (seconds), volume, attack (seconds to full volume), decay (seconds to fade out), seed (noise seed, default 12345)."
+  },
+  {
+   "path": "addons/recipe_panel/README.md",
+   "kind": "md",
+   "lines": 25,
+   "bytes": 903,
+   "headings": [
+    "Recipe Panel",
+    "Install (one line)"
+   ],
+   "doc": "Generic recipe list + detail panel: dictionaries in, signals out, zero dependencies. Craftable-only and search filters, missing-material highlighting, station/time/output display."
+  },
+  {
+   "path": "addons/recipe_panel/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 230
+  },
+  {
+   "path": "addons/recipe_panel/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/recipe_panel/recipe_panel.gd",
+   "kind": "gd",
+   "lines": 505,
+   "bytes": 15625,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 51,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "install",
+     "line": 61,
+     "args": "parent: Node, opts: Dictionary = {}",
+     "doc": "One-line install: create, configure, add to parent, return it. A null parent returns an unparented panel the caller can add."
+    },
+    {
+     "name": "configure",
+     "line": 69,
+     "args": "opts: Dictionary",
+     "doc": "Options: title, craftable_only, search / search_text."
+    },
+    {
+     "name": "set_recipes",
+     "line": 93,
+     "args": "recipes: Array, opts: Dictionary = {}",
+     "doc": "Replace the recipe set and show the panel. The previous selection is kept when it still exists, otherwise the first visible recipe is shown in the detail pane (no signal). Returns how many recipes were accepted."
+    },
+    {
+     "name": "show_recipes",
+     "line": 108,
+     "args": "recipes: Array, opts: Dictionary = {}",
+     "doc": "Alias that reads well when opening the panel."
+    },
+    {
+     "name": "close",
+     "line": 113,
+     "args": "",
+     "doc": "Hide the panel and emit closed."
+    },
+    {
+     "name": "get_recipes",
+     "line": 118,
+     "args": ""
+    },
+    {
+     "name": "recipe_count",
+     "line": 122,
+     "args": ""
+    },
+    {
+     "name": "find_recipe",
+     "line": 126,
+     "args": "id: String"
+    },
+    {
+     "name": "selected_id",
+     "line": 133,
+     "args": ""
+    },
+    {
+     "name": "get_selected",
+     "line": 137,
+     "args": ""
+    },
+    {
+     "name": "select_recipe",
+     "line": 143,
+     "args": "id: String",
+     "doc": "Select a recipe: updates the detail pane and emits recipe_selected. Unknown ids fail quietly."
+    },
+    {
+     "name": "request_craft",
+     "line": 154,
+     "args": "id: String = \"\"",
+     "doc": "Ask to craft a recipe (the selected one when id is empty). Only emits when the recipe is actually craftable."
+    },
+    {
+     "name": "set_craftable_only",
+     "line": 165,
+     "args": "enabled: bool"
+    },
+    {
+     "name": "is_craftable_only",
+     "line": 172,
+     "args": ""
+    },
+    {
+     "name": "set_search_text",
+     "line": 176,
+     "args": "text: String"
+    },
+    {
+     "name": "get_search_text",
+     "line": 183,
+     "args": ""
+    },
+    {
+     "name": "clear_filters",
+     "line": 187,
+     "args": ""
+    },
+    {
+     "name": "filtered_recipes",
+     "line": 198,
+     "args": "",
+     "doc": "Recipes passing the current search + craftable filters."
+    },
+    {
+     "name": "normalize_input",
+     "line": 230,
+     "args": "raw: Variant",
+     "doc": "Repair one input entry. Strings become {label, have 0, need 1}; anything else unusable returns {}."
+    },
+    {
+     "name": "normalize_recipe",
+     "line": 250,
+     "args": "raw: Variant, index: int = 0",
+     "doc": "Repair one recipe. Returns {} for non-dictionaries. The normalized form always carries inputs with missing counts and a resolved can_craft flag."
+    },
+    {
+     "name": "normalize_recipes",
+     "line": 285,
+     "args": "raw_list: Variant",
+     "doc": "Normalize a whole list; duplicate ids get \"_2\", \"_3\", ..."
+    },
+    {
+     "name": "missing_inputs",
+     "line": 308,
+     "args": "recipe: Dictionary",
+     "doc": "Inputs that are short, each {label, have, need, missing}. Accepts raw or normalized recipes."
+    },
+    {
+     "name": "can_craft_recipe",
+     "line": 320,
+     "args": "recipe: Dictionary"
+    },
+    {
+     "name": "time_label",
+     "line": 329,
+     "args": "value: Variant",
+     "doc": "Human time label: numbers read as seconds, strings pass through."
+    },
+    {
+     "name": "_build",
+     "line": 342,
+     "args": ""
+    },
+    {
+     "name": "_refresh",
+     "line": 431,
+     "args": ""
+    },
+    {
+     "name": "_refresh_detail",
+     "line": 460,
+     "args": ""
+    }
+   ],
+   "signals": [
+    "craft_requested",
+    "recipe_selected",
+    "closed"
+   ],
+   "consts": [
+    "COLOR_READY",
+    "COLOR_MISSING",
+    "COLOR_MUTED"
+   ],
+   "exports": [],
+   "refs": [],
+   "class_name": "RecipePanel",
+   "extends": "PanelContainer",
+   "doc": "Generic recipe list + detail panel: data in, signals out.  var panel = RecipePanel.install(self, {\"title\": \"Recipes\"}) panel.craft_requested.connect(_on_craft_requested) panel.set_recipes([ {\"id\": \"plank\", \"title\": \"Plank\", \"inputs\": [{\"label\": \"Wood\", \"have\": 5, \"need\": 2}], \"output_label\": \"1 Plank\", \"station\": \"Bench\", \"time\": 4}])  Recipe dictionaries: {id, title, description, inputs: [{label, have, need}], output_label, can_craft, station, time}. Every field is optional; malformed entries are skipped or repaired, never fatal. An input may also be a plain string label (have 0, need 1).  Craftability: a recipe can craft when every input has have >= need. An explicit \"can_craft\": false always blocks; \"can_craft\": true never overrides missing materials. The panel only emits craft_requested; the host owns inventories and applies the result, then calls set_recipes again with fresh have-counts."
   }
  ]
 }

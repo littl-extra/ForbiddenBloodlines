@@ -15,6 +15,8 @@ const Chatter = preload("res://src/chatter.gd")
 const Ambience = preload("res://src/ambience.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -27,7 +29,8 @@ var _sow_button: Button
 var _report_panel: Panel
 var _report_label: Label
 var _kit = null
-var _recipe_buttons: Array = [] # {button, recipe, label}
+var _kitchen_button: Button
+var _recipe_panel = null
 var _workers_button: Button
 var _eggs_button: Button
 ## Farm life, rebuilt with the world: worker bodies working
@@ -224,21 +227,19 @@ func _build_ui() -> void:
 	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
 		_sow_button.text = "Sow: " + _sow_crop.replace("_", " "))
-	_recipe_button(layer, "Stew", "turnip_stew", Vector2(30, 890), "Cooking stew.")
-	_recipe_button(layer, "Roast", "roast_meat", Vector2(200, 890), "Roasting.")
-	_recipe_button(layer, "Skewer", "ember_pepper_skewer", Vector2(370, 890), "Skewering.")
-	_recipe_button(layer, "Elixir", "elixir", Vector2(540, 890), "Brewing elixir.")
-	_recipe_button(layer, "Mill", "flour", Vector2(30, 980), "Milling.")
-	_recipe_button(layer, "Bake", "bread", Vector2(200, 980), "Baking.")
-	_recipe_button(layer, "Omelet", "omelet", Vector2(370, 980), "Cooking.")
-	_eggs_button = _button(layer, "Eggs", Vector2(540, 980), func() -> void:
+	# One Kitchen door instead of seven cost-only buttons: the
+	# recipe panel shows have against need, whose favorite a
+	# meal is, and what is already queued, before any tap spends.
+	_kitchen_button = _button(layer, "Kitchen", Vector2(30, 890), func() -> void:
+		_open_kitchen(), 320.0)
+	_eggs_button = _button(layer, "Eggs", Vector2(370, 890), func() -> void:
 		_message = "Collected %d eggs." % farm.collect_eggs()
 		_refresh())
-	_button(layer, "+1 hour", Vector2(30, 1070), func() -> void:
+	_button(layer, "+1 hour", Vector2(540, 890), func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
-	_button(layer, "End day", Vector2(200, 1070), func() -> void:
+	_button(layer, "End day", Vector2(30, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -255,16 +256,16 @@ func _build_ui() -> void:
 			_pending_dawn = DawnBanner.spec(farm.clock.day, [], "")
 			_fire_dawn()
 		_rebuild_world())
-	_workers_button = _button(layer, "Assign\nworkers", Vector2(370, 1070), func() -> void:
+	_workers_button = _button(layer, "Assign\nworkers", Vector2(200, 980), func() -> void:
 		_assign_demo_workers())
-	_button(layer, "Lab", Vector2(540, 1070), func() -> void:
+	_button(layer, "Lab", Vector2(370, 980), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	# The farm teaches standing still: this hint never gets
 	# overwritten by the last action's message.
 	var hint := Label.new()
-	hint.text = "Tap a plot: till, sow, water, harvest.\nWorkers run the mill and oven. End day feeds everyone."
+	hint.text = "Tap a plot: till, sow, water, harvest.\nKitchen queues the mill and oven. End day feeds everyone."
 	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -120, -190, -40)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 25)
@@ -273,7 +274,7 @@ func _build_ui() -> void:
 	hint.add_theme_constant_override("shadow_offset_x", 2)
 	hint.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(hint)
-	_button(layer, "Title", Vector2(540, 1160), func() -> void:
+	_button(layer, "Title", Vector2(540, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null:
 			gs.return_to_title(get_tree())
@@ -302,6 +303,25 @@ func _build_ui() -> void:
 		_report_panel.visible = false
 		_fire_dawn())
 	_report_panel.add_child(ok_button)
+	# Kitchen panel (recipe_panel addon, verbatim): rows come
+	# from farm.recipe_rows, craft taps queue through the same
+	# gate the core spends on. Host theme lifts its desktop
+	# fonts to phone size; the addon itself stays untouched.
+	_recipe_panel = RecipePanel.install(layer, {"title": "Kitchen"})
+	place(_recipe_panel, 0.5, 0.5, 0.5, 0.5, -330, -460, 330, 460)
+	var kitchen_theme := Theme.new()
+	kitchen_theme.default_font_size = 28
+	_recipe_panel.theme = kitchen_theme
+	var kitchen_style := StyleBoxFlat.new()
+	kitchen_style.bg_color = Color(0.08, 0.10, 0.18, 0.97)
+	kitchen_style.border_color = Color(0.72, 0.58, 0.28)
+	kitchen_style.set_border_width_all(3)
+	kitchen_style.set_corner_radius_all(16)
+	kitchen_style.set_content_margin_all(20)
+	_recipe_panel.add_theme_stylebox_override("panel", kitchen_style)
+	_recipe_panel.visible = false
+	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
+	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)
 
 
@@ -327,27 +347,50 @@ func _kit_button(text: String) -> Button:
 	return button
 
 
-func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0) -> Button:
 	var button := _kit_button(text)
 	var ax := 1.0 if pos.x >= 370.0 else 0.0
 	var ay := 1.0 if pos.y > 800.0 else 0.0
 	place(button, ax, ay, ax, ay,
 		pos.x - ax * REF_W, pos.y - ay * REF_H,
-		pos.x + 150.0 - ax * REF_W, pos.y + 72.0 - ay * REF_H)
+		pos.x + width - ax * REF_W, pos.y + 72.0 - ay * REF_H)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
 	return button
 
 
-## A station button that prints its cost and disables when the
-## pantry cannot pay. The cost line is the reason, read at a glance.
-func _recipe_button(layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String) -> void:
-	var button := _button(layer, label, pos, func() -> void:
-		if farm.queue_recipe(recipe_id):
-			_message = done_message
-		_refresh())
-	button.add_theme_font_size_override("font_size", 23)
-	_recipe_buttons.append({"button": button, "recipe": recipe_id, "label": label})
+## Open the kitchen on fresh rows. The panel keeps the last
+## selection, so queueing bread twice is two taps, not a hunt.
+func _open_kitchen() -> void:
+	_recipe_panel.set_recipes(farm.recipe_rows())
+	_bump_panel_fonts(_recipe_panel)
+
+
+## A craft tap queues at its station and the rows refresh in
+## place: have-counts drop, the queued count rises, and a
+## recipe the pantry can no longer pay disables itself.
+func _on_kitchen_craft(recipe_id: String) -> void:
+	if farm.queue_recipe(recipe_id):
+		var station := "mill" if recipe_id == "flour" else "oven"
+		_message = "Queued %s at the %s." % [
+			Bloodlines.display_name(recipe_id), station]
+	_refresh()
+
+
+
+## The addon ships desktop font sizes and rebuilds its list
+## rows on every refresh; lift every control to phone size
+## after each rebuild. Host-side only, addon stays verbatim.
+func _bump_panel_fonts(node: Node) -> void:
+	if node is Control:
+		var control := node as Control
+		if control.has_theme_font_size_override("font_size") \
+				and control.get_theme_font_size("font_size") < 28:
+			control.add_theme_font_size_override("font_size", 28)
+		if control is Button and control.custom_minimum_size.y < 56.0:
+			control.custom_minimum_size.y = 56.0
+	for child in node.get_children():
+		_bump_panel_fonts(child)
 
 
 func _assign_demo_workers() -> void:
@@ -574,11 +617,9 @@ func _rebuild_world() -> void:
 
 
 func _refresh() -> void:
-	for entry in _recipe_buttons:
-		var recipe_id := String(entry["recipe"])
-		var button: Button = entry["button"]
-		button.text = "%s\n%s" % [entry["label"], farm.recipe_cost_line(recipe_id)]
-		button.disabled = not farm.can_queue_recipe(recipe_id)
+	if _recipe_panel != null and _recipe_panel.visible:
+		_recipe_panel.set_recipes(farm.recipe_rows())
+		_bump_panel_fonts(_recipe_panel)
 	if _eggs_button != null:
 		var waiting := 0
 		for hen in farm.hens:

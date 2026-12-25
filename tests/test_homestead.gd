@@ -9,6 +9,7 @@ const FarmScene = preload("res://homestead.gd")
 const Chatter = preload("res://src/chatter.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Ambience = preload("res://src/ambience.gd")
+const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 
 var fails := 0
 var passes := 0
@@ -209,20 +210,64 @@ func _init() -> void:
 	pantry.inventory["turnip"] = 2
 	check("stocked pantry can queue stew", pantry.can_queue_recipe("turnip_stew"))
 	check("queue spends through the same gate", pantry.queue_recipe("turnip_stew") and pantry.count("turnip") == 0)
-	# Scene buttons print cost, disable unpaid, workers name state.
-	var stew_btn: Button = null
-	for entry in scene._recipe_buttons:
-		if String(entry["recipe"]) == "turnip_stew":
-			stew_btn = entry["button"]
-	check("farm stew button prints its cost", stew_btn != null and stew_btn.text == "Stew\n2 Turnip")
-	check("farm stew button disabled with empty pantry", stew_btn != null and stew_btn.disabled == (not scene.farm.can_queue_recipe("turnip_stew")))
+	# Kitchen rows tell the truth before any tap spends: chain
+	# order, have against need, whose favorite, flour is no meal.
+	var rows: Array = pantry.recipe_rows()
+	check("kitchen lists every recipe, flour first",
+		rows.size() == 7 and rows[0]["id"] == "flour"
+		and rows[1]["id"] == "bread")
+	var stew_row: Dictionary = {}
+	for row in rows:
+		if row["id"] == "turnip_stew":
+			stew_row = row
+	check("stew row names Briar and the bond",
+		String(stew_row["description"]).contains("Briar favorite"))
+	check("flour row says it is not a meal",
+		String(rows[0]["description"]).contains("Not a meal"))
+	check("row have-counts read the pantry",
+		int(stew_row["inputs"][0]["have"]) == 0
+		and int(stew_row["inputs"][0]["need"]) == 2
+		and not bool(stew_row["can_craft"]))
+	pantry.inventory["turnip"] = 2
+	pantry.queue_recipe("turnip_stew")
+	var queued_row: Dictionary = {}
+	for row in pantry.recipe_rows():
+		if row["id"] == "turnip_stew":
+			queued_row = row
+	check("queued work is named in the output line",
+		String(queued_row["output_label"]).contains("2 queued"))
+	# Scene kitchen: one door, panel hidden until opened, a
+	# craft tap queues through the core gate and rows refresh.
+	check("kitchen door stands, panel hidden",
+		scene._kitchen_button.text == "Kitchen"
+		and not scene._recipe_panel.visible)
+	scene.farm.inventory["turnip"] = 2
+	scene._open_kitchen()
+	check("kitchen opens on all seven recipes",
+		scene._recipe_panel.visible
+		and scene._recipe_panel.recipe_count() == 7)
+	check("panel craft gate matches the pantry",
+		RecipePanel.can_craft_recipe(
+			scene._recipe_panel.find_recipe("turnip_stew"))
+		and not RecipePanel.can_craft_recipe(
+			scene._recipe_panel.find_recipe("bread")))
+	check("kitchen craft tap queues and spends",
+		scene._recipe_panel.request_craft("turnip_stew")
+		and scene.farm.station_queue("oven") == 1
+		and scene.farm.count("turnip") == 0)
+	check("rows refresh after queueing, stew now missing",
+		not RecipePanel.can_craft_recipe(
+			scene._recipe_panel.find_recipe("turnip_stew")))
+	scene._recipe_panel.close()
+	check("kitchen closes", not scene._recipe_panel.visible)
 	check("eggs button disabled with none waiting", scene._eggs_button.disabled)
 	check("workers button names the next state", scene._workers_button.text == "Assign\nworkers")
 	# Layout truth (audit 18 remainder): farm rows ride the
 	# bottom and right edges, the night report centers, words
 	# wrap inside the frame on a taller or wider phone.
 	check("farm station rows anchor to the bottom",
-		stew_btn.anchor_top == 1.0 and stew_btn.offset_top == -390.0
+		scene._kitchen_button.anchor_top == 1.0
+		and scene._kitchen_button.offset_top == -390.0
 		and scene._eggs_button.anchor_left == 1.0
 		and scene._eggs_button.anchor_top == 1.0)
 	check("farm night report centers on any frame",

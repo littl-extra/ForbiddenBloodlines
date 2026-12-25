@@ -190,6 +190,52 @@ func station_queue(station: String) -> int:
 	return stations.get(station, {}).get("queue", []).size()
 
 
+## Kitchen rows for the recipe panel, in chain order: flour
+## first because bread needs it, then every meal. One builder
+## owns the words so the panel cannot lie: have-counts read the
+## pantry, can_craft is the same gate queue_recipe spends on,
+## and the description names whose favorite a meal is (a
+## favorite builds bond at night) or says plainly that flour
+## is not a meal. Queued work is named in the output line.
+func recipe_rows() -> Array:
+	var rows: Array = []
+	for recipe_id in RECIPES:
+		var recipe: Dictionary = RECIPES[recipe_id]
+		var inputs: Array = []
+		for item in recipe["inputs"]:
+			inputs.append({
+				"label": Bloodlines.display_name(item),
+				"have": count(item),
+				"need": int(recipe["inputs"][item]),
+			})
+		var description := ""
+		if recipe_id == "flour":
+			description = "Not a meal. Bake flour into bread."
+		else:
+			for bloodline in Bloodlines.FAVORITE_MEAL:
+				if Bloodlines.FAVORITE_MEAL[bloodline] == recipe_id:
+					description = "%s favorite. A favorite meal builds bond at night." % Bloodlines.display_name(bloodline)
+		var output := "1 %s, have %d" % [
+			Bloodlines.display_name(recipe_id), count(recipe_id)]
+		var queued := 0
+		for waiting in stations[recipe["station"]]["queue"]:
+			if waiting == recipe_id:
+				queued += 1
+		if queued > 0:
+			output += ", %d queued" % queued
+		rows.append({
+			"id": recipe_id,
+			"title": Bloodlines.display_name(recipe_id),
+			"description": description,
+			"inputs": inputs,
+			"output_label": output,
+			"station": "Mill" if recipe["station"] == "mill" else "Oven",
+			"time": float(recipe["seconds"]),
+			"can_craft": can_queue_recipe(recipe_id),
+		})
+	return rows
+
+
 # --- hens ----------------------------------------------------------
 
 func collect_eggs() -> int:

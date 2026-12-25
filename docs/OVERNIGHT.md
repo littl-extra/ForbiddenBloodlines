@@ -608,6 +608,23 @@ hashes reported. Still working at wake is the sign.
   rebuilt. Phone verdict owed: part tones and lab chime
   under the new envelope, triangle parts softer.
 
+- Kitchen recipe panel (addon audit 8): recipe_panel copied
+  verbatim from the toolbox. Seven cost-only station buttons
+  become one Kitchen door: the panel lists flour first (the
+  chain bread needs), then every meal, with have against
+  need, missing in red, station and time, queued work named
+  in the output line, and whose favorite each meal is, so
+  the bond rule is read before the tap, not learned at
+  night. Flour says plainly it is not a meal. One pure
+  recipe_rows builder in the homestead core owns the words;
+  can_craft is the same gate queue_recipe spends on, and a
+  craft tap refreshes rows in place so a spent pantry
+  disables itself. Host theme lifts the addon's desktop
+  fonts to phone size; the addon stays untouched. Suites
+  605 exact (homestead 100), CI floor raised, index rebuilt
+  (99 files, 540 functions). Phone verdict owed: panel
+  height and list width on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -615,8 +632,8 @@ hashes reported. Still working at wake is the sign.
    Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-   Next unlanded in audit order: recipe_panel,
-   ui_scale, pause_toolkit, countdown_ring.
+   Next unlanded in audit order: ui_scale,
+   pause_toolkit, countdown_ring.
 3. Animation depth: map/farm creature life.
 4. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).
