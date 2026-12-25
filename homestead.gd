@@ -28,6 +28,9 @@ const PlayerAvatar = preload("res://src/player_avatar.gd")
 const FarmLife = preload("res://src/farm_life.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const FarmYard = preload("res://src/farm_yard.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
@@ -59,6 +62,9 @@ var _recipe_panel = null
 var _workers_button: Button
 var _eggs_button: Button
 var _menu_panel: Panel
+var _pause = PauseToolkit.new()
+var _settings_panel: Control
+var _settings_res: Resource
 ## Farm life, rebuilt with the world: worker bodies working
 ## their chores, hens pecking, the mill wheel turning while
 ## grain waits, oven smoke while something cooks. Entries
@@ -123,9 +129,8 @@ func _ready() -> void:
 	_rebuild_world()
 
 
-## Android Back: close panel, then title. Farm is home.
-func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
 		return
 	if _recipe_panel != null and _recipe_panel.visible:
 		_recipe_panel.visible = false
@@ -567,6 +572,10 @@ func _build_ui() -> void:
 	var map_button := _kit_button("Map")
 	map_button.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	var settings_button := _kit_button("Settings")
+	settings_button.pressed.connect(func() -> void:
+		_pause.open_from("menu", func() -> void:
+			_pause.open_settings(_settings_res)))
 	_report_panel = Panel.new()
 	place(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -340, 310, 340)
 	var report_style := StyleBoxFlat.new()
@@ -655,7 +664,7 @@ func _build_ui() -> void:
 	var _gs = get_node_or_null("/root/GameState")
 	lab_button.visible = _gs != null and _gs.expedition != null and _gs.roster().size() >= 3
 	var menu_rows := [_workers_button, hour_button, end_button,
-		lab_button, map_button]
+		lab_button, map_button, settings_button]
 	# Hidden doors leave no gap: rows pack from the top
 	# and the panel height follows the visible count.
 	menu_rows = menu_rows.filter(func(b: Button) -> bool:
@@ -696,9 +705,25 @@ func _build_ui() -> void:
 	IconSet.on_button(end_button, "icon_ui_end_day", 36)
 	IconSet.on_button(lab_button, "icon_action_head_strike", 36)
 	IconSet.on_button(map_button, "icon_ui_march", 36)
+	IconSet.on_button(settings_button, "icon_ui_settings", 36)
 	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
 	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)
+	# The one Settings surface (TODO 1), same as title
+	# and battle pause: farm Menu is where the player
+	# lives, so the door lives here too. Close returns
+	# to the Menu it opened from and reapplies camera.
+	var built: Dictionary = SettingsPanel.build(
+		self, layer, _pause,
+		func() -> void:
+			_apply_camera()
+			if _pause.take_origin() == "menu":
+				_menu_panel.visible = true,
+		func() -> void:
+			get_tree().change_scene_to_file(
+				"res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 
 func _fire_dawn() -> void:
@@ -835,6 +860,8 @@ func _rng() -> RandomNumberGenerator:
 ## a short tap walks or tends. Only what no button
 ## or panel took reaches here.
 func _unhandled_input(event: InputEvent) -> void:
+	if _settings_panel != null and _settings_panel.visible:
+		return
 	var live = preload("res://src/settings_live.gd")
 	if event is InputEventScreenTouch:
 		if event.pressed:

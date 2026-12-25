@@ -21,6 +21,9 @@ const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -44,6 +47,9 @@ var _report_panel: Panel
 var _report_label: Label
 var _fight_button: Button
 var _menu_panel: Panel
+var _pause = PauseToolkit.new()
+var _settings_panel: Control
+var _settings_res: Resource
 # The real controls that eat a tap (buttons, bars, panels).
 # A march tap anywhere else marches, even low on the map:
 # the old fixed bottom dead zone ate lower hexes silently
@@ -106,6 +112,9 @@ func _ready() -> void:
 ## to the title, saving on the way.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
 		return
 	if _popup != null and _popup.visible:
 		_popup.visible = false
@@ -262,7 +271,7 @@ func _build_ui() -> void:
 	_menu_panel.anchor_right = 1.0
 	_menu_panel.anchor_bottom = 1.0
 	_menu_panel.offset_left = -344
-	_menu_panel.offset_top = -112 - 5 * 76 - 16
+	_menu_panel.offset_top = -112 - 5 * 76 - 16  # refit below
 	_menu_panel.offset_right = -24
 	_menu_panel.offset_bottom = -112
 	var menu_style := StyleBoxFlat.new()
@@ -286,7 +295,13 @@ func _build_ui() -> void:
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
 			_refresh_ui()],
+		["Settings", func() -> void:
+			_menu_panel.visible = false
+			_pause.open_from("menu", func() -> void:
+				_pause.open_settings(_settings_res))],
 	]
+	_menu_panel.offset_top = -112 \
+		- menu_rows.size() * 76 - 16
 	for i in range(menu_rows.size()):
 		var row: Array = menu_rows[i]
 		var row_button := _button(layer, String(row[0]),
@@ -305,7 +320,8 @@ func _build_ui() -> void:
 		var row_icons := {"Farm": IconSet.node_icon("homestead"),
 			"Fusion Lab": "icon_action_head_strike",
 			"Creatures": "icon_ui_keep",
-			"Craft Net": IconSet.resource_icon("net")}
+			"Craft Net": IconSet.resource_icon("net"),
+		"Settings": "icon_ui_settings"}
 		if row_icons.has(String(row[0])):
 			IconSet.on_button(row_button,
 				String(row_icons[String(row[0])]), 40)
@@ -396,6 +412,21 @@ func _build_ui() -> void:
 	# Installed last so the banner draws over the map; every
 	# hud_kit surface ignores the mouse, taps march through it.
 	_hud = Hud.install(layer)
+	# The one Settings surface (TODO 1), same as title,
+	# farm Menu, and battle pause. Close returns to the
+	# Menu it opened from and reapplies camera.
+	var built: Dictionary = SettingsPanel.build(
+		self, layer, _pause,
+		func() -> void:
+			_apply_camera()
+			if _pause.take_origin() == "menu":
+				_menu_panel.visible = true,
+		func() -> void:
+			get_tree().change_scene_to_file(
+				"res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
+	_tap_blockers.append(_settings_panel)
 
 
 ## Fire the queued dawn banner once, then forget it: a second
@@ -731,6 +762,8 @@ func _place_warband() -> void:
 
 ## Mouse only: touch arrives emulated as mouse.
 func _unhandled_input(event: InputEvent) -> void:
+	if _settings_panel != null and _settings_panel.visible:
+		return
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
 		_cam_zoom /= preload("res://src/settings_live.gd") \

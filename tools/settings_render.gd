@@ -1,6 +1,7 @@
 extends SceneTree
-## Eyes-on Settings surface from both hosts: title and
-## battle pause, one orientation per run. Usage under xvfb:
+## Eyes-on Settings surface from every host: title,
+## farm Menu, map Menu, battle pause, one orientation
+## per run. Usage under xvfb:
 ## godot --path . --resolution 720x1280 \
 ##   -s tools/settings_render.gd -- portrait
 ## godot --path . --resolution 1280x720 \
@@ -23,9 +24,11 @@ func _run() -> void:
 	if orientation == "landscape":
 		size = Vector2i(1280, 720)
 	root.size = size
-	for scene_name in ["title", "battle"]:
+	for scene_name in ["title", "farm", "map", "battle"]:
 		var packed: PackedScene = load(
 			"res://title.tscn" if scene_name == "title"
+			else "res://homestead.tscn" if scene_name == "farm"
+			else "res://expedition.tscn" if scene_name == "map"
 			else "res://main.tscn")
 		var scene = packed.instantiate()
 		root.add_child(scene)
@@ -37,6 +40,8 @@ func _run() -> void:
 			scene._pause_panel.visible = false
 		if scene_name == "title":
 			scene._dim.visible = true
+			scene._pause.open_settings(scene._settings_res)
+		elif scene_name in ["farm", "map"]:
 			scene._pause.open_settings(scene._settings_res)
 		else:
 			scene._pause_toolkit.open_settings(
@@ -53,7 +58,9 @@ func _run() -> void:
 			" panel=", scene._settings_panel.visible)
 		root.remove_child(scene)
 		scene.queue_free()
-		await process_frame
-		await process_frame
+		# Freed scenes ghost into the next shot for a
+		# few frames; wait them out, eyes stay honest.
+		for i in 12:
+			await process_frame
 	print("SETTINGS_RENDER_DONE ", orientation)
 	quit(0)

@@ -202,6 +202,25 @@ func _init() -> void:
 	await process_frame
 	check("homestead scene builds", scene.farm != null and scene.farm.plots.size() == 16)
 	check("homestead scene is 3D", scene is Node3D)
+	# Settings door in farm Menu (TODO 1): same surface,
+	# Close returns to the Menu it opened from.
+	var farm_settings: Button = null
+	for control in scene._menu_panel.get_children():
+		if control is Button and control.text == "Settings":
+			farm_settings = control
+	check("farm menu carries Settings, panel hidden",
+		farm_settings != null
+		and not scene._settings_panel.visible)
+	scene._menu_panel.visible = true
+	farm_settings.pressed.emit()
+	check("farm Settings opens the one surface",
+		scene._settings_panel.visible
+		and not scene._menu_panel.visible)
+	scene._settings_panel.close()
+	check("farm Settings close returns to Menu",
+		not scene._settings_panel.visible
+		and scene._menu_panel.visible)
+	scene._menu_panel.visible = false
 	# Recipe truth: cost in words, can_queue matches the pantry.
 	var pantry = Homestead.new(7)
 	check("stew cost names 2 turnip", pantry.recipe_cost_line("turnip_stew") == "2 Turnip")

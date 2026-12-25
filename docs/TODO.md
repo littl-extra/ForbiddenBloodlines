@@ -80,6 +80,20 @@ does not ship. Introduce the consumers.
   hosts both orientations, every row plus Close
   visible. LANDED-HEADLESS, main front pipes, phone
   verdict closes item 1.
+- Settings doors 2026-12-25 (watchdog): the one
+  surface lived only on title and battle pause; farm
+  and map Menus had no door, so the player at home
+  could not reach it. Both Menus now carry Settings
+  through the same factory, Close returns to the
+  Menu it opened from, Back closes the panel first,
+  camera reapplies on close, taps and pinch refuse
+  behind the panel. Pins in test_homestead and
+  test_expedition; render tool covers all four
+  hosts. All 18 suites green, zero script errors
+  (2,163 PASS), scene boots clean; eyes farm and
+  map both orientations, every row plus Close
+  visible. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 

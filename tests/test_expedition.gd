@@ -279,8 +279,27 @@ func _init() -> void:
 			farm_door = control
 	check("map doors live in the Menu dropdown",
 		farm_door != null and not scene._menu_panel.visible
-		and scene._menu_panel.get_child_count() == 4
+		and scene._menu_panel.get_child_count() == 5
 		and scene._fight_button.anchor_left == 0.0)
+	# Settings door in map Menu (TODO 1): same surface,
+	# Close returns to the Menu it opened from.
+	var map_settings: Button = null
+	for control in scene._menu_panel.get_children():
+		if control is Button and control.text == "Settings":
+			map_settings = control
+	check("map menu carries Settings, panel hidden",
+		map_settings != null
+		and not scene._settings_panel.visible)
+	scene._menu_panel.visible = true
+	map_settings.pressed.emit()
+	check("map Settings opens the one surface",
+		scene._settings_panel.visible
+		and not scene._menu_panel.visible)
+	scene._settings_panel.close()
+	check("map Settings close returns to Menu",
+		not scene._settings_panel.visible
+		and scene._menu_panel.visible)
+	scene._menu_panel.visible = false
 	scene._ask_march(Vector2i(18, 88))
 	check("march popup carries the node preview",
 		scene._popup.visible
