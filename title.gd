@@ -74,13 +74,13 @@ func _build_stage() -> void:
 	# Six bloodlines stand in an arc, alive and breathing.
 	var bloodlines := ["kiln", "briar", "shell", "fang", "gale", "mire"]
 	for i in range(bloodlines.size()):
-		var angle := deg_to_rad(-62.5 + 25.0 * float(i))
+		var angle := deg_to_rad(-50.0 + 20.0 * float(i))
 		var creature := Creatures.starter(bloodlines[i], Vector2i.ZERO, "title_%s" % bloodlines[i])
 		creature["species"] = String(Creatures.SPECIES[bloodlines[i]][0]["name"])
-		var body := CreatureBody.build(creature)
-		body.position = Vector3(sin(angle) * 3.1, 0.05, cos(angle) * 1.1 - 0.4)
+		var body := CreatureBody.build(creature, true)
+		body.position = Vector3(sin(angle) * 2.55, 0.05, cos(angle) * 0.9 - 0.9)
 		body.rotation.y = -angle * 0.6
-		body.scale = Vector3.ONE * 1.05
+		body.scale = Vector3.ONE * 0.82
 		add_child(body)
 
 

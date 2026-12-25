@@ -78,7 +78,7 @@ static func _cone(parent: Node3D, pos: Vector3, radius: float, height: float,
 
 
 ## Build a body for a creature dictionary. Facing is +X local.
-static func build(creature: Dictionary) -> Node3D:
+static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	var root := Node3D.new()
 	root.set_script(Rig)
 	root.name = "Body_%s" % creature.get("id", "creature")
@@ -316,6 +316,7 @@ static func build(creature: Dictionary) -> Node3D:
 	label.render_priority = 10
 	label.modulate = Color.WHITE
 	label.outline_size = 12
+	label.visible = not hide_plate
 	root.add_child(label)
 	return root
 

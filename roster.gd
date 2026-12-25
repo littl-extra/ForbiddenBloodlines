@@ -53,7 +53,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.7, 5.2)
+	camera.position = Vector3(0, 2.0, 6.4)
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.85, 0), Vector3.UP)
 	# Painted backdrop disc and plinth.
@@ -84,6 +84,7 @@ func _build_stage() -> void:
 	ring.material_override = ring_mat
 	add_child(ring)
 	_portrait_root = Node3D.new()
+	_portrait_root.position = Vector3(0, 1.05, 0)
 	add_child(_portrait_root)
 
 
@@ -174,8 +175,8 @@ func _refresh() -> void:
 		return
 	_index = wrapi(_index, 0, roster.size())
 	var c: Dictionary = roster[_index]
-	var body := CreatureBody.build(c)
-	body.scale = Vector3.ONE * 1.9
+	var body := CreatureBody.build(c, true)
+	body.scale = Vector3.ONE * 1.35
 	body.rotation.y = -0.6
 	_portrait_root.add_child(body)
 	var dominant := String(c.get("dominant", ""))
@@ -236,5 +237,5 @@ func _refresh() -> void:
 	var trait_text := "Trait: %s" % Bloodlines.TRAITS.get(trait_id, "none yet")
 	var gambits: Array = c.get("gambits", [])
 	trait_text += "   Gambits: %d lines" % gambits.size()
-	_label(layer, trait_text, Vector2(64, y + 132), 27, Color(1.0, 0.90, 0.65))
+	_label(layer, trait_text, Vector2(64, y + 175), 27, Color(1.0, 0.90, 0.65))
 	_label(layer, "%d / %d" % [_index + 1, roster.size()], Vector2(320, 500), 30, Color(0.85, 0.85, 0.95))

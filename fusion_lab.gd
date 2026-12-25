@@ -41,7 +41,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 3.4, 6.6)
+	camera.position = Vector3(0, 3.6, 8.6)
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
@@ -243,15 +243,15 @@ func _rebuild() -> void:
 		_roster_label.text = "\n".join(lines)
 	else:
 		_roster_label.text = "Stored\n%s\n%s" % [_parents[0]["name"], _parents[1]["name"]]
-	var spots := [Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0)]
+	var spots := [Vector3(-2.1, 0, 0), Vector3(2.1, 0, 0)]
 	for i in range(2):
-		var body := CreatureBody.build(_parents[i])
+		var body := CreatureBody.build(_parents[i], true)
 		body.scale = Vector3.ONE * 1.35
 		body.position = spots[i]
 		body.rotation.y = -0.5 if i == 0 else PI + 0.5
 		_world.add_child(body)
 	if bool(_result.get("ok", false)):
-		var child_body := CreatureBody.build(_result["child"])
+		var child_body := CreatureBody.build(_result["child"], true)
 		child_body.position = Vector3(0, 0.15, 0.9)
 		child_body.scale = Vector3.ONE * 1.65
 		_world.add_child(child_body)

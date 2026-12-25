@@ -111,9 +111,11 @@ func _build_ui() -> void:
 	_resource_bar = Label.new()
 	_resource_bar.anchor_top = 1.0
 	_resource_bar.anchor_bottom = 1.0
-	_resource_bar.offset_left = 24
-	_resource_bar.offset_top = -204
-	_resource_bar.add_theme_font_size_override("font_size", 30)
+	_resource_bar.offset_left = 18
+	_resource_bar.size = Vector2(330, 60)
+	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_resource_bar.offset_top = -210
+	_resource_bar.add_theme_font_size_override("font_size", 26)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
 	layer.add_child(_resource_bar)
 	_button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
@@ -132,9 +134,9 @@ func _build_ui() -> void:
 		_rebuild())
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Lab", Vector2(540, -230), func() -> void:
+	_button(layer, "Lab", Vector2(540, -318), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	_button(layer, "Cards", Vector2(370, -230), func() -> void:
+	_button(layer, "Cards", Vector2(370, -318), func() -> void:
 		get_tree().change_scene_to_file("res://roster.tscn"))
 	# March confirmation popup.
 	_popup = Panel.new()
@@ -559,7 +561,7 @@ func _rebuild() -> void:
 		_objective.text = gs.objective()
 		summary = gs.roster_summary()
 	_status.text = "%s\n%s" % [summary, _message]
-	_resource_bar.text = "Wood %d   Fiber %d   Stone %d   Nets %d   Cores %d   Catalysts %d   Day %d" % [
+	_resource_bar.text = "Wood %d  Fiber %d  Stone %d\nNets %d  Cores %d  Catalysts %d" % [
 		world.inventory["wood"], world.inventory["fiber"], world.inventory["stone"],
 		world.inventory["net"], world.inventory["heirloom_core"],
 		world.inventory["pristine_catalyst"], world.day]

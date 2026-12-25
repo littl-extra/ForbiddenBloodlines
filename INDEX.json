@@ -1,7 +1,13 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 46,
+ "file_count": 55,
  "files": [
+  {
+   "path": "INDEX.json",
+   "kind": "json",
+   "lines": 2252,
+   "bytes": 55428
+  },
   {
    "path": "README.md",
    "kind": "md",
@@ -17,88 +23,93 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 508,
-   "bytes": 18440,
+   "lines": 565,
+   "bytes": 20468,
    "functions": [
     {
      "name": "_ready",
-     "line": 31,
+     "line": 33,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 40,
+     "line": 42,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 62,
+     "line": 64,
      "args": ""
     },
     {
+     "name": "_show_report",
+     "line": 215,
+     "args": "text: String"
+    },
+    {
      "name": "_button",
-     "line": 177,
+     "line": 224,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 193,
+     "line": 240,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 201,
+     "line": 248,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 214,
+     "line": 261,
      "args": "event: InputEvent"
     },
     {
      "name": "_march_to",
-     "line": 261,
+     "line": 308,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 282,
+     "line": 329,
      "args": "cell: Vector2i"
     },
     {
      "name": "_confirm_march",
-     "line": 300,
+     "line": 347,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 315,
+     "line": 362,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 339,
+     "line": 394,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 351,
+     "line": 406,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 366,
+     "line": 421,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 373,
+     "line": 428,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 402,
+     "line": 457,
      "args": ""
     }
    ],
@@ -131,57 +142,62 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 239,
-   "bytes": 9255,
+   "lines": 275,
+   "bytes": 10698,
    "functions": [
     {
      "name": "_ready",
-     "line": 19,
+     "line": 22,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 26,
+     "line": 29,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 48,
+     "line": 51,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 86,
+     "line": 95,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_favorite_meals",
-     "line": 97,
-     "args": ""
-    },
-    {
-     "name": "_feed",
      "line": 106,
      "args": ""
     },
     {
+     "name": "_cycle_parent",
+     "line": 115,
+     "args": "slot: int"
+    },
+    {
+     "name": "_feed",
+     "line": 131,
+     "args": ""
+    },
+    {
      "name": "_reset_parents",
-     "line": 126,
+     "line": 153,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 143,
+     "line": 170,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 155,
+     "line": 182,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 177,
+     "line": 209,
      "args": ""
     }
    ],
@@ -214,57 +230,62 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 295,
-   "bytes": 11499,
+   "lines": 360,
+   "bytes": 14256,
    "functions": [
     {
      "name": "_ready",
-     "line": 20,
+     "line": 24,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 29,
+     "line": 33,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 51,
+     "line": 55,
      "args": ""
     },
     {
+     "name": "_show_report",
+     "line": 151,
+     "args": "text: String"
+    },
+    {
      "name": "_button",
-     "line": 107,
+     "line": 156,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_assign_demo_workers",
-     "line": 118,
+     "line": 167,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 148,
+     "line": 213,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 154,
+     "line": 219,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 182,
+     "line": 247,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 211,
+     "line": 276,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 289,
+     "line": 354,
      "args": ""
     }
    ],
@@ -295,154 +316,166 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 827,
-   "bytes": 29658,
+   "lines": 916,
+   "bytes": 34088,
    "functions": [
     {
      "name": "_ready",
-     "line": 46,
+     "line": 53,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 52,
+     "line": 63,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 74,
+     "line": 85,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 170,
+     "line": 201,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 178,
+     "line": 209,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 185,
+     "line": 216,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 192,
+     "line": 223,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 208,
+     "line": 239,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 286,
+     "line": 317,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 311,
-     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+     "line": 342,
+     "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 323,
+     "line": 354,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 350,
+     "line": 381,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 361,
+     "line": 392,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 386,
+     "line": 417,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 394,
+     "line": 425,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 407,
+     "line": 438,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 436,
+     "line": 467,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 457,
+     "line": 488,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 477,
+     "line": 508,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 489,
+     "line": 523,
      "args": "kind: String"
     },
     {
      "name": "_tone",
-     "line": 498,
+     "line": 538,
      "args": "freq: float, dur: float, slide: float = 0.0"
     },
     {
      "name": "_floater",
-     "line": 522,
+     "line": 562,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "_animate_result",
-     "line": 541,
+     "line": 581,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 584,
+     "line": 627,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 592,
+     "line": 635,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 608,
+     "line": 651,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 618,
+     "line": 661,
      "args": ""
     },
     {
+     "name": "_part_name",
+     "line": 758,
+     "args": "unit: Dictionary, slot: String"
+    },
+    {
+     "name": "_refresh_orders",
+     "line": 767,
+     "args": "",
+     "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
+    },
+    {
      "name": "_refresh",
-     "line": 715,
+     "line": 800,
      "args": ""
     }
    ],
    "signals": [],
    "consts": [
     "Battle",
+    "Bloodlines",
     "Creatures",
     "CreatureBody",
     "UiKit"
@@ -451,6 +484,7 @@
    "refs": [
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
+    "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd"
    ],
@@ -467,10 +501,83 @@
    ]
   },
   {
+   "path": "roster.gd",
+   "kind": "gd",
+   "lines": 240,
+   "bytes": 8661,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 18,
+     "args": ""
+    },
+    {
+     "name": "_process",
+     "line": 24,
+     "args": "delta: float"
+    },
+    {
+     "name": "_roster",
+     "line": 29,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 36,
+     "args": ""
+    },
+    {
+     "name": "_label",
+     "line": 90,
+     "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
+    },
+    {
+     "name": "_build_ui",
+     "line": 105,
+     "args": ""
+    },
+    {
+     "name": "_toggle_assignment",
+     "line": 150,
+     "args": ""
+    },
+    {
+     "name": "_refresh",
+     "line": 164,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "GameState",
+    "CreatureBody",
+    "UiKit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/game_state.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster."
+  },
+  {
+   "path": "roster.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 182,
+   "refs": [
+    "res://roster.gd"
+   ]
+  },
+  {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 182,
-   "bytes": 7435,
+   "lines": 205,
+   "bytes": 8379,
    "functions": [
     {
      "name": "_ready",
@@ -489,12 +596,12 @@
     },
     {
      "name": "_panel",
-     "line": 168,
+     "line": 191,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 177,
+     "line": 200,
      "args": ""
     }
    ],
@@ -521,6 +628,59 @@
    "refs": [
     "res://title.gd"
    ]
+  },
+  {
+   "path": "docs/ADDON_AUDIT.md",
+   "kind": "md",
+   "lines": 239,
+   "bytes": 20133,
+   "headings": [
+    "Addon audit: Hero3D toolbox into ForbiddenBloodlines",
+    "Headline",
+    "Already in",
+    "Priority order",
+    "Screen by screen",
+    "Title",
+    "Expedition map",
+    "Battle",
+    "Homestead / farm",
+    "Fusion lab",
+    "Plumbing worth taking",
+    "Do not import as rule owners",
+    "Dev-only: use, never ship",
+    "Rejected for this game",
+    "Suggested overnight sequence"
+   ],
+   "doc": "Date: 2026-12-24. Scope: title, expedition map, battle, homestead/farm, fusion lab. Toolbox: `hero3d/addons` in GodotSpike, 109 addons. Game already carries `ui_kit`, `fat_slider`, `fat_scrollbar`."
+  },
+  {
+   "path": "docs/ART.md",
+   "kind": "md",
+   "lines": 463,
+   "bytes": 21655,
+   "headings": [
+    "Forbidden Bloodlines art direction",
+    "Painted style rules",
+    "The one-sentence look",
+    "How painted is built here, no external art",
+    "Light",
+    "Silhouette law",
+    "Palette per bloodline",
+    "Materials per surface",
+    "The 24 parts: visual spec",
+    "Heads (attack, 100 CT)",
+    "Limbs (movement)",
+    "Hides (passive)",
+    "Tails (quick, 50 CT)",
+    "Species skins: 18",
+    "Monster card anatomy",
+    "Icon set",
+    "Menu and UI language",
+    "The farm: walkable, size and shape",
+    "Animation list",
+    "Overnight build order"
+   ],
+   "doc": "Drafted 2026-12-24 on Micheal's word: painted properly, monster cards with stats and abilities and parts, all parts sexy with eyes on, utilize the robust character creator, menus, icon, UIs, character screens, a farm he can move in with size and shape, animals and all the skins. This doc is the spec the overnight build works from. Nothing here closes on a suite; eyes on screenshots from Micheal's "
   },
   {
    "path": "docs/BATTLE_AUDIT.md",
@@ -589,6 +749,20 @@
    "doc": "*v2 \u00b7 December 24, 2026. Numbers are starting values and haven\u2019t been playtested.*"
   },
   {
+   "path": "docs/FUSION_LOOK.md",
+   "kind": "md",
+   "lines": 79,
+   "bytes": 3639,
+   "headings": [
+    "Fusion look genome",
+    "What Jade Cocoon actually does (researched 2026-12-24)",
+    "Our translation",
+    "Combination count, honest math",
+    "Build order"
+   ],
+   "doc": "Micheal, 2026-12-24: fusions change the look as well as stats and abilities. Tons of unique combinations. Work through it as we may. Reference: Jade Cocoon."
+  },
+  {
    "path": "docs/GAMBITS.md",
    "kind": "md",
    "lines": 318,
@@ -616,6 +790,65 @@
     "Editor notes **[draft]**"
    ],
    "doc": "Drafted 2026-12-24. Doctrine from `docs/DECISIONS.md`: manual first, automation earned, gambits are progression like Final Fantasy XII, and we build the ceiling first, then ration it. This file is the ceiling: the full endgame catalog. Progression gates are removals from this whole, never promises."
+  },
+  {
+   "path": "docs/MENU_AUDIT.md",
+   "kind": "md",
+   "lines": 612,
+   "bytes": 31397,
+   "headings": [
+    "Menu and overlay audit",
+    "Headline",
+    "Navigation graph and dead ends",
+    "Per-scene inventory",
+    "Title (`title.gd`, ui_kit buttons)",
+    "Expedition map (`expedition.gd`, ui_kit buttons, hand panels)",
+    "Battle (`main.gd`, ui_kit buttons, hand panels)",
+    "Homestead / farm (`homestead.gd`, all hand-rolled)",
+    "Fusion lab (`fusion_lab.gd`, all hand-rolled)",
+    "Roster / monster cards (`roster.gd`, ui_kit buttons, hand card)",
+    "Cross-cutting findings",
+    "Overlaps, ranked",
+    "Touch sizes",
+    "Portrait / landscape",
+    "Language consistency",
+    "Consistency of construction",
+    "Toolbox mapping: what should power each surface",
+    "Integration order",
+    "BUILD FROM SCRATCH",
+    "Render walk: eyes-on checklist"
+   ],
+   "doc": "Date: 2026-12-24. Scope: `title.gd`, `expedition.gd`, `main.gd` (battle), `homestead.gd`, `fusion_lab.gd`, `roster.gd`, against `docs/ADDON_AUDIT.md`, the menu section of `docs/ART.md`, and the Hero3D toolbox at `hero3d/addons` (109 addons). Game tree already carries `ui_kit`, `fat_slider`, `fat_scrollbar`."
+  },
+  {
+   "path": "docs/NEW_PLAYER_AUDIT.md",
+   "kind": "md",
+   "lines": 233,
+   "bytes": 12640,
+   "headings": [
+    "New Player Audit: Minute 1 to First Night",
+    "The path as built",
+    "P0: traps and dead ends",
+    "P1: objective guide lies and stalls",
+    "P1: first battle readability",
+    "P1: farm and lab confusion",
+    "P2: title and polish",
+    "Suggested fix order"
+   ],
+   "doc": "Static trace of the shipped flow: title -> New Game -> march -> fight -> capture -> claim -> End Day -> feed -> fuse. No playtest was run; every finding is read off code, with file references. Priorities: P0 blocks or traps a new player, P1 confuses or misleads, P2 polish."
+  },
+  {
+   "path": "docs/OVERNIGHT.md",
+   "kind": "md",
+   "lines": 56,
+   "bytes": 2638,
+   "headings": [
+    "Overnight polish queue",
+    "Landed",
+    "Queue",
+    "Rules"
+   ],
+   "doc": "Micheal plays Christmas Day like a new player. Watchdog every 30 minutes, one verified slice per run, suites before pipe, hashes reported. Still working at wake is the sign."
   },
   {
    "path": "docs/REFERENCE.md",
@@ -650,8 +883,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1237,
-   "bytes": 43922,
+   "lines": 1247,
+   "bytes": 44274,
    "functions": [
     {
      "name": "_init",
@@ -906,49 +1139,55 @@
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
+     "name": "net_ready_foe",
+     "line": 887,
+     "args": "",
+     "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
+    },
+    {
      "name": "throw_net",
-     "line": 886,
+     "line": 897,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 914,
+     "line": 925,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 938,
+     "line": 949,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_gambit_target",
-     "line": 957,
+     "line": 968,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1041,
+     "line": 1052,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1192,
+     "line": 1202,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1228,
+     "line": 1238,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1232,
+     "line": 1242,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1236,
+     "line": 1246,
      "args": ""
     }
    ],
@@ -1084,8 +1323,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 297,
-   "bytes": 11919,
+   "lines": 327,
+   "bytes": 13662,
    "functions": [
     {
      "name": "_pivot",
@@ -1100,12 +1339,12 @@
     {
      "name": "build",
      "line": 81,
-     "args": "creature: Dictionary",
+     "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 294,
+     "line": 324,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1216,8 +1455,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 330,
-   "bytes": 11667,
+   "lines": 337,
+   "bytes": 11896,
    "functions": [
     {
      "name": "_init",
@@ -1311,7 +1550,7 @@
     },
     {
      "name": "_log",
-     "line": 329,
+     "line": 336,
      "args": "line: String"
     }
    ],
@@ -1334,8 +1573,8 @@
   {
    "path": "src/fusion.gd",
    "kind": "gd",
-   "lines": 241,
-   "bytes": 9686,
+   "lines": 257,
+   "bytes": 10448,
    "functions": [
     {
      "name": "_stats_of",
@@ -1355,7 +1594,7 @@
     },
     {
      "name": "confirm",
-     "line": 221,
+     "line": 237,
      "args": "roster: Array, inventory: Dictionary, result: Dictionary",
      "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
     }
@@ -1377,8 +1616,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 235,
-   "bytes": 7822,
+   "lines": 340,
+   "bytes": 11989,
    "functions": [
     {
      "name": "_ready",
@@ -1398,50 +1637,73 @@
     },
     {
      "name": "roster",
-     "line": 71,
+     "line": 81,
      "args": ""
     },
     {
+     "name": "state_word",
+     "line": 88,
+     "args": "creature: Dictionary",
+     "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
+    },
+    {
+     "name": "roster_summary",
+     "line": 103,
+     "args": "",
+     "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
+    },
+    {
      "name": "assign_to_work",
-     "line": 77,
+     "line": 133,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working."
     },
     {
      "name": "assign_to_squad",
-     "line": 84,
+     "line": 140,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 95,
+     "line": 151,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
+     "name": "night_report",
+     "line": 165,
+     "args": "exp: Dictionary, feeding: Dictionary",
+     "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
+    },
+    {
+     "name": "_node_name",
+     "line": 202,
+     "args": "node_id: String"
+    },
+    {
      "name": "fuse",
-     "line": 106,
+     "line": 211,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_encode",
-     "line": 140,
+     "line": 245,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 156,
+     "line": 261,
      "args": "value: Variant"
     },
     {
      "name": "save_game",
-     "line": 173,
+     "line": 278,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 202,
+     "line": 307,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -1466,124 +1728,124 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 392,
-   "bytes": 12652,
+   "lines": 393,
+   "bytes": 12744,
    "functions": [
     {
      "name": "_init",
-     "line": 55,
+     "line": 56,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "count",
-     "line": 70,
+     "line": 71,
      "args": "item: String"
     },
     {
      "name": "_add",
-     "line": 74,
+     "line": 75,
      "args": "item: String, amount: int"
     },
     {
      "name": "_log",
-     "line": 78,
+     "line": 79,
      "args": "text: String"
     },
     {
      "name": "till",
-     "line": 84,
+     "line": 85,
      "args": "index: int"
     },
     {
      "name": "sow",
-     "line": 91,
+     "line": 92,
      "args": "index: int, crop: String"
     },
     {
      "name": "water",
-     "line": 107,
+     "line": 108,
      "args": "index: int"
     },
     {
      "name": "tend",
-     "line": 116,
+     "line": 117,
      "args": "index: int, crop: String = \"wheat\"",
      "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
     },
     {
      "name": "harvest",
-     "line": 133,
+     "line": 134,
      "args": "index: int"
     },
     {
      "name": "queue_recipe",
-     "line": 154,
+     "line": 155,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 167,
+     "line": 168,
      "args": "station: String"
     },
     {
      "name": "collect_eggs",
-     "line": 173,
+     "line": 174,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 190,
+     "line": 191,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 206,
+     "line": 207,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 216,
+     "line": 217,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 224,
+     "line": 225,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 249,
+     "line": 250,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 260,
+     "line": 261,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 277,
+     "line": 278,
      "args": "creature_id: String"
     },
     {
      "name": "_plot_coverage",
-     "line": 286,
+     "line": 287,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 293,
+     "line": 294,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 357,
+     "line": 358,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 368,
+     "line": 369,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list."
     }
@@ -1612,8 +1874,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 397,
-   "bytes": 18405,
+   "lines": 431,
+   "bytes": 20175,
    "functions": [
     {
      "name": "check",
@@ -1657,8 +1919,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 79,
-   "bytes": 3286,
+   "lines": 123,
+   "bytes": 5233,
    "functions": [
     {
      "name": "check",
@@ -1823,8 +2085,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 55,
-   "bytes": 2263
+   "lines": 61,
+   "bytes": 2762
   },
   {
    "path": "addons/ui_kit/README.md",
