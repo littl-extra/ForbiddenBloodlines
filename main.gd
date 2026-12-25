@@ -2535,8 +2535,12 @@ func _refresh_orders() -> void:
 	_keep_button.disabled = not selected_wild
 	_keep_button.text = "Unkeep" if selected_wild and bool(selected["keep"]) else "Keep"
 	if not actor.is_empty() and actor["team"] == "player":
-		_head_button.text = "Head\n%s" % _part_name(actor, "head")
-		_tail_button.text = "Tail\n%s" % _part_name(actor, "tail")
+		if bool(actor.get("player_avatar", false)):
+			_head_button.text = "Strike"
+			_tail_button.text = "Shove"
+		else:
+			_head_button.text = "Head\n%s" % _part_name(actor, "head")
+			_tail_button.text = "Tail\n%s" % _part_name(actor, "tail")
 		IconSet.on_button(_head_button, IconSet.part_icon(
 			String(actor["parts"].get("head", "")), "head"), 20, true)
 		IconSet.on_button(_tail_button, IconSet.part_icon(
