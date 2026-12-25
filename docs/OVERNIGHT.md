@@ -70,6 +70,17 @@ hashes reported. Still working at wake is the sign.
   creature; nameplate status flags read SMOKE VEIL, not raw
   ids. Suites 294 exact (battle 95), CI floor raised.
 
+- Limbs + high ground truth (battle audit diverges): Wings
+  fly over enemy briar and bog (still cannot land in enemy
+  thorns, they land to end a turn); Burrow passes under bog
+  at normal cost; ground limbs still pay both. The
+  high_ground_in_reach gambit condition now names a real
+  tile: reachable, higher than here, within head reach of a
+  foe, so flat fields fall through to the plain fallback
+  instead of firing take_ground every turn. take_ground
+  picks the highest tile that still reaches. Suites 302
+  exact (battle 103), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

@@ -445,6 +445,56 @@ func _init() -> void:
 		and (shell.material_override as StandardMaterial3D).albedo_color.a < 0.6)
 	main_scene.queue_free()
 	await process_frame
+	# Limbs truth: Wings fly over anything, Burrow under bog.
+	# Enemy briar wall across the whole field.
+	var briar_wall = Battle.new()
+	briar_wall.setup([
+		Creatures.starter("gale", Vector2i(1, 2), "flyer"),
+		Creatures.starter("kiln", Vector2i(1, 4), "walker"),
+		Creatures.wild("briar", Vector2i(7, 2), _fixed_rng(), "thorn"),
+	], 8, 6)
+	for row in range(6):
+		briar_wall._briar[Vector2i(2, row)] = {"turns": 2, "maker": "thorn", "team": "wild"}
+	var fly_reach: Dictionary = briar_wall.reachable(briar_wall.unit("flyer"))
+	check("wings cross enemy briar", fly_reach.has(Vector2i(3, 2)))
+	check("wings do not land in enemy briar", not fly_reach.has(Vector2i(2, 2)))
+	check("ground limbs stopped by briar wall",
+		not briar_wall.reachable(briar_wall.unit("walker")).has(Vector2i(3, 4)))
+	# Bog columns: doubled cost on the ground, free above/below.
+	var bog_field = Battle.new()
+	bog_field.setup([
+		Creatures.starter("gale", Vector2i(1, 1), "flyer"),
+		Creatures.starter("shell", Vector2i(1, 3), "digger"),
+		Creatures.starter("kiln", Vector2i(1, 5), "walker"),
+		Creatures.wild("mire", Vector2i(7, 2), _fixed_rng(), "swamp"),
+	], 8, 6)
+	for col in [2, 3]:
+		for row in range(6):
+			bog_field._bog[Vector2i(col, row)] = {"turns": 2, "maker": "swamp"}
+	check("wings ignore bog cost",
+		int(bog_field.reachable(bog_field.unit("flyer")).get(Vector2i(4, 1), 99)) == 3)
+	check("burrow ignores bog cost",
+		int(bog_field.reachable(bog_field.unit("digger")).get(Vector2i(4, 3), 99)) == 3)
+	check("ground limbs pay bog cost",
+		not bog_field.reachable(bog_field.unit("walker")).has(Vector2i(4, 5)))
+	# High ground truth: the condition names a real tile.
+	var flat_field = Battle.new()
+	flat_field.setup([
+		Creatures.starter("shell", Vector2i(3, 2), "att"),
+		Creatures.wild("fang", Vector2i(5, 2), _fixed_rng(), "def"),
+	], 8, 6)
+	check("high ground does not fire on a flat field",
+		flat_field._gambit_target(flat_field.unit("att"), flat_field.foes_of(flat_field.unit("att")),
+			"high_ground_in_reach", "shell").is_empty())
+	var raised = Battle.new()
+	raised.setup([
+		Creatures.starter("shell", Vector2i(3, 2), "att"),
+		Creatures.wild("fang", Vector2i(5, 2), _fixed_rng(), "def"),
+	], 8, 6, {Vector2i(4, 2): 2})
+	raised.unit("att")["gambits"] = [{"if": "high_ground_in_reach", "do": "take_ground"}]
+	var took: Dictionary = raised.act("att")
+	check("take ground climbs and heads",
+		raised.unit("att")["pos"] == Vector2i(4, 2) and took["kind"] == "head")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

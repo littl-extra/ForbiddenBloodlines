@@ -404,7 +404,11 @@ func _passable(u: Dictionary, pos: Vector2i, landing: bool) -> bool:
 	if not in_bounds(pos):
 		return false
 	if _briar.has(pos) and String(_briar[pos]["team"]) != String(u["team"]):
-		return false # briar stops enemies
+		# Briar stops enemies on the ground. Wings fly over
+		# anything, but they land to end a turn, and nobody
+		# lands in enemy thorns.
+		if not (u["parts"].get("limbs", "") == "wings" and not landing):
+			return false
 	var occ := occupant(pos)
 	if not occ.is_empty() and occ["id"] != u["id"]:
 		if landing:
@@ -414,7 +418,8 @@ func _passable(u: Dictionary, pos: Vector2i, landing: bool) -> bool:
 	return true
 
 
-## Dijkstra over the grid. Bog doubles entry cost.
+## Dijkstra over the grid. Bog doubles entry cost, except
+## Wings fly over it and Burrow passes under it.
 func reachable(u: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	if u["statuses"].has("root"):
@@ -428,7 +433,8 @@ func reachable(u: Dictionary) -> Dictionary:
 		var pos: Vector2i = cell[0]
 		var cost: int = cell[1]
 		for next in neighbors(pos):
-			var step := 2 if _bog.has(next) else 1
+			var step := 2 if _bog.has(next) and not (
+				u["parts"].get("limbs", "") in ["wings", "burrow"]) else 1
 			var total := cost + step
 			if total > budget:
 				continue
@@ -954,7 +960,11 @@ func _move_toward(u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_h
 		var d := dist(pos, target_pos)
 		var score := float(maxi(0, d - want_reach)) * 10.0 + float(d)
 		if prefer_high:
-			score -= float(level_at(pos)) * 3.0
+			# Taking ground means the highest tile that still
+			# reaches, not a nudge toward any slope, and never
+			# a cliff so far off the head cannot land.
+			score = float(maxi(0, d - want_reach)) * 100.0 \
+				- float(level_at(pos)) * 10.0 + float(d)
 		if score < best_score:
 			best_score = score
 			best = pos
@@ -1022,7 +1032,17 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 				if dist(u["pos"], foe["pos"]) <= 1:
 					return foe
 		"high_ground_in_reach":
-			return _preferred_foe(u, foes)
+			# The name is the rule: a reachable tile higher
+			# than this one, close enough to hit a foe from.
+			# Flat fields and far cliffs do not fire it.
+			var reach := Bloodlines.head_reach(
+				String(u["parts"].get("head", "")))
+			var here := level_at(u["pos"])
+			for foe in foes:
+				for pos in reachable(u):
+					if level_at(pos) > here and dist(pos, foe["pos"]) <= reach:
+						return foe
+			return {}
 		"foe_marked":
 			for foe in foes:
 				if foe["statuses"].has("mark"):
