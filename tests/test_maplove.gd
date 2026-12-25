@@ -277,7 +277,7 @@ func _run() -> void:
 	# Juice motion, pure: beacon bobs and spins, path
 	# preview dots space evenly to destination, compass
 	# arrow angles read screen directions.
-	var Scene = load("res://src/expedition.gd")
+	var Scene = load("res://expedition.gd")
 	var pose_a: Dictionary = Scene.beacon_pose(0.0)
 	var pose_b: Dictionary = Scene.beacon_pose(0.5)
 	check("objective beacon bobs",
