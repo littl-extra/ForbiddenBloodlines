@@ -1217,11 +1217,10 @@ func _refresh() -> void:
 		_workers_button.text = "Recall creatures" if working > 0 else "Put creatures to work"
 		_workers_button.add_theme_font_size_override("font_size", 25)
 	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
-	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [
-		farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),
-		farm.count("bread"), farm.count("egg"), farm.meals_available(),
-		farm.station_queue("mill"), farm.station_queue("oven"),
-		farm.workers.size(), _message]
+	_status.text = "Seed %d · Bread %d · Meals %d
+%s" % [
+		farm.count("wheat_seed"), farm.count("bread"),
+		farm.meals_available(), _message]
 
 
 ## Play one ambience note (and its answer, when it has one).
