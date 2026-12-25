@@ -55,6 +55,14 @@ var _amb_step := 0
 # End Day, fired when the night report is dismissed.
 var _hud = null
 var _pending_dawn: Dictionary = {}
+# Walkable farm (Micheal, 2026-12-25): you are an actor
+# on the ground. Tap ground to walk, tap a plot and he
+# walks to it and does the chore on arrival.
+var _avatar: Node3D
+var _avatar_target := Vector3(2.0, 0, 5.2)
+var _avatar_leg_l: MeshInstance3D
+var _avatar_leg_r: MeshInstance3D
+var _pending_plot := -1
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -126,6 +134,38 @@ static func hen_pose(time: float, phase: float) -> Dictionary:
 ## really queued, stillness means it is not.
 func _process(delta: float) -> void:
 	_life_t += delta
+	if _avatar != null:
+		var to_target := _avatar_target - _avatar.position
+		to_target.y = 0.0
+		var dist := to_target.length()
+		if dist > 0.08:
+			var step := minf(dist, delta * 2.6)
+			_avatar.position += to_target.normalized() * step
+			_avatar.rotation.y = atan2(to_target.x, to_target.z)
+			var swing := sin(_life_t * 10.0) * 0.5
+			if _avatar_leg_l != null:
+				_avatar_leg_l.rotation.x = swing
+				_avatar_leg_r.rotation.x = -swing
+			_avatar.position.y = absf(sin(_life_t * 10.0)) * 0.05
+		else:
+			_avatar.position.y = 0.0
+			if _avatar_leg_l != null:
+				_avatar_leg_l.rotation.x = 0.0
+				_avatar_leg_r.rotation.x = 0.0
+			if _pending_plot >= 0:
+				var index := _pending_plot
+				_pending_plot = -1
+				var did: String = farm.tend(index, _sow_crop)
+				_message = "Plot %d: %s." % [index + 1, did] \
+					if did != "" else \
+					"Plot %d needs time or seed." % (index + 1)
+				_rebuild_world()
+		# Camera follows the actor, yard stays framed.
+		var cam_goal := _avatar.position + Vector3(7.2, 8.4, 7.2)
+		_camera.position = _camera.position.lerp(cam_goal,
+			clampf(delta * 2.5, 0.0, 1.0))
+		_camera.look_at(_avatar.position + Vector3(-0.6, 0, -0.6),
+			Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
 	# schedule is pure (src/ambience); the farm feeds it
@@ -206,6 +246,28 @@ func _process(delta: float) -> void:
 			mat.albedo_color.a = 0.55 * (1.0 - k)
 
 
+func _build_avatar() -> void:
+	_avatar = Node3D.new()
+	_avatar.position = _avatar_target
+	add_child(_avatar)
+	_box(_avatar, Vector3(0, 0.78, 0), Vector3(0.42, 0.62, 0.30),
+		Color(0.30, 0.42, 0.68))
+	_sphere(_avatar, Vector3(0, 1.28, 0), 0.21,
+		Color(0.92, 0.72, 0.55))
+	_box(_avatar, Vector3(0, 1.46, 0), Vector3(0.58, 0.07, 0.58),
+		Color(0.85, 0.68, 0.30))
+	_box(_avatar, Vector3(0, 1.56, 0), Vector3(0.34, 0.16, 0.34),
+		Color(0.85, 0.68, 0.30))
+	_box(_avatar, Vector3(-0.30, 0.82, 0), Vector3(0.14, 0.52, 0.14),
+		Color(0.30, 0.42, 0.68))
+	_box(_avatar, Vector3(0.30, 0.82, 0), Vector3(0.14, 0.52, 0.14),
+		Color(0.30, 0.42, 0.68))
+	_avatar_leg_l = _box(_avatar, Vector3(-0.12, 0.26, 0),
+		Vector3(0.16, 0.52, 0.16), Color(0.36, 0.28, 0.20))
+	_avatar_leg_r = _box(_avatar, Vector3(0.12, 0.26, 0),
+		Vector3(0.16, 0.52, 0.16), Color(0.36, 0.28, 0.20))
+
+
 func _build_stage() -> void:
 	Backdrop.install(self, "farm")
 	var sun := DirectionalLight3D.new()
@@ -227,13 +289,24 @@ func _build_stage() -> void:
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
+	# Ground continues past the yard, no slab edge.
+	var ground := MeshInstance3D.new()
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(90, 90)
+	ground.mesh = ground_mesh
+	ground.position = Vector3(2.5, -0.36, 2.5)
+	var ground_mat := StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.26, 0.42, 0.22)
+	ground.material_override = ground_mat
+	add_child(ground)
+	_build_avatar()
 
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	place(_title, 0.0, 0.0, 1.0, 0.0, 190, 24, -190, 84)
+	place(_title, 0.0, 0.0, 1.0, 0.0, 30, 20, -30, 76)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 36)
 	_title.add_theme_color_override("font_color", Color.WHITE)
@@ -242,7 +315,7 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_status = Label.new()
-	place(_status, 0.0, 0.0, 1.0, 0.0, 30, 120, -30, 290)
+	place(_status, 0.0, 0.0, 1.0, 0.0, 30, 84, -30, 200)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -262,11 +335,11 @@ func _build_ui() -> void:
 	_eggs_button = _button(layer, "Eggs", Vector2(370, 890), func() -> void:
 		_message = "Collected %d eggs." % farm.collect_eggs()
 		_refresh())
-	_button(layer, "+1 hour", Vector2(540, 890), func() -> void:
+	var hour_button := _button(layer, "+1 hour", Vector2(540, 890), func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
-	_button(layer, "End day", Vector2(30, 980), func() -> void:
+	var end_button := _button(layer, "End day", Vector2(30, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -286,15 +359,15 @@ func _build_ui() -> void:
 	_workers_button = _button(layer, "Assign\nworkers", Vector2(200, 980), func() -> void:
 		_assign_demo_workers())
 	_workers_button.add_theme_font_size_override("font_size", 20)
-	_button(layer, "Lab", Vector2(370, 980), func() -> void:
+	var lab_button := _button(layer, "Lab", Vector2(370, 980), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	_button(layer, "Map", Vector2(540, 24), func() -> void:
+	var map_button := _button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	# The farm teaches standing still: this hint never gets
 	# overwritten by the last action's message.
 	var hint := Label.new()
-	hint.text = "Tap a plot: till, sow, water, harvest.\nKitchen queues the mill and oven. End day feeds everyone."
-	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -120, -190, -40)
+	hint.text = "Tap ground to walk. Tap a plot and he works it.\nKitchen queues the mill and oven. End day feeds everyone."
+	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -190, -30, -110)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 25)
 	hint.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
@@ -303,7 +376,7 @@ func _build_ui() -> void:
 	hint.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(hint, 0, 1, 0, 1, 30, -130, 560, -24)
 	layer.add_child(hint)
-	_button(layer, "Title", Vector2(540, 980), func() -> void:
+	var title_button := _button(layer, "Title", Vector2(540, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null:
 			gs.return_to_title(get_tree())
@@ -351,17 +424,44 @@ func _build_ui() -> void:
 	_recipe_panel.add_theme_stylebox_override("panel", kitchen_style)
 	_recipe_panel.visible = false
 	Screen.fit(_recipe_panel)
-	# Landscape: the farm's buttons stack on the right edge.
-	var spots := {_kitchen_button: Rect2(-400, -430, 390, 84),
-		_eggs_button: Rect2(-400, -334, 190, 84), _workers_button: Rect2(-200, -238, 190, 84)}
-	var named := {"+1 hour": Rect2(-200, -334, 190, 84), "End day": Rect2(-400, -238, 190, 84),
-		"Lab": Rect2(-400, -108, 190, 84), "Title": Rect2(-200, -108, 190, 84)}
-	for b in layer.get_children():
-		if b is Button and named.has(b.text):
-			spots[b] = named[b.text]
-	for b in spots:
-		var r: Rect2 = spots[b]
-		Screen.wide(b, 1, 1, 1, 1, r.position.x, r.position.y, r.end.x, r.end.y)
+	# One bar, Menu dropdown (Micheal, 2026-12-25): same
+	# shape as map and fight. Bar: Sow, Kitchen, Eggs,
+	# Menu. Menu: Workers, +1 hour, End Day, Lab, Map,
+	# Title. Nothing scattered, title unclipped.
+	var menu_panel := Panel.new()
+	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -330, -640, -18, -116)
+	var menu_style := StyleBoxFlat.new()
+	menu_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	menu_style.border_color = Color(0.72, 0.58, 0.28)
+	menu_style.set_border_width_all(3)
+	menu_style.set_corner_radius_all(14)
+	menu_panel.add_theme_stylebox_override("panel", menu_style)
+	menu_panel.visible = false
+	Screen.wide(menu_panel, 1, 1, 1, 1, -330, -640, -18, -116)
+	layer.add_child(menu_panel)
+	var menu_button := _kit_button("Menu")
+	menu_button.pressed.connect(func() -> void:
+		menu_panel.visible = not menu_panel.visible)
+	layer.add_child(menu_button)
+	var bar := [_sow_button, _kitchen_button, _eggs_button, menu_button]
+	for i in range(bar.size()):
+		var b: Button = bar[i]
+		place(b, 0.0, 1.0, 0.0, 1.0, 16 + i * 172, -96,
+			16 + i * 172 + 164, -8)
+		b.add_theme_font_size_override("font_size", 24)
+		b.clip_text = true
+		b.custom_minimum_size = Vector2.ZERO
+		Screen.wide(b, 0, 1, 0, 1, 16 + i * 312, -96,
+			16 + i * 312 + 300, -8)
+	var menu_rows := [_workers_button, hour_button, end_button,
+		lab_button, map_button, title_button]
+	_workers_button.text = "Workers"
+	for i in range(menu_rows.size()):
+		var b: Button = menu_rows[i]
+		b.reparent(menu_panel)
+		place(b, 0.0, 0.0, 1.0, 0.0, 14, 14 + i * 84, -14, 14 + i * 84 + 76)
+		b.add_theme_font_size_override("font_size", 26)
+		b.pressed.connect(func() -> void: menu_panel.visible = false)
 	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
 	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)
@@ -507,10 +607,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var hit := origin + direction * t
 	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
-		var index := cell.y * 4 + cell.x
-		var did: String = farm.tend(index, _sow_crop)
-		_message = "Plot %d: %s." % [index + 1, did] if did != "" else "Plot %d needs time or seed." % (index + 1)
-		_rebuild_world()
+		_pending_plot = cell.y * 4 + cell.x
+		_avatar_target = Vector3(cell.x, 0, cell.y + 0.85)
+	else:
+		_pending_plot = -1
+		_avatar_target = Vector3(
+			clampf(hit.x, -3.0, 9.0), 0, clampf(hit.z, -3.0, 9.0))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -550,6 +652,42 @@ func _rebuild_world() -> void:
 	_smoke_puffs.clear()
 	_mill_wheel = null
 	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(12.0, 0.4, 12.0), Color(0.32, 0.48, 0.24))
+	# Dirt path gate to plots to stations, farmhouse north,
+	# pond east: the yard reads as a place, not a slab.
+	_box(_world, Vector3(2.0, -0.10, 5.6), Vector3(1.1, 0.06, 3.4),
+		Color(0.55, 0.44, 0.30))
+	_box(_world, Vector3(4.2, -0.10, 4.35), Vector3(5.4, 0.06, 1.0),
+		Color(0.55, 0.44, 0.30))
+	_box(_world, Vector3(1.5, 0.75, -2.6), Vector3(3.4, 1.5, 1.8),
+		Color(0.78, 0.68, 0.52))
+	var roof := MeshInstance3D.new()
+	var roof_mesh := CylinderMesh.new()
+	roof_mesh.top_radius = 0.0
+	roof_mesh.bottom_radius = 2.2
+	roof_mesh.height = 1.1
+	roof_mesh.radial_segments = 4
+	roof.mesh = roof_mesh
+	roof.position = Vector3(1.5, 2.05, -2.6)
+	roof.rotation.y = PI / 4.0
+	roof.scale = Vector3(1.15, 1.0, 0.62)
+	var roof_mat := StandardMaterial3D.new()
+	roof_mat.albedo_color = Color(0.62, 0.30, 0.22)
+	roof.material_override = roof_mat
+	_world.add_child(roof)
+	_box(_world, Vector3(1.5, 0.55, -1.68), Vector3(0.7, 1.1, 0.08),
+		Color(0.40, 0.28, 0.18))
+	var pond := MeshInstance3D.new()
+	var pond_mesh := CylinderMesh.new()
+	pond_mesh.top_radius = 1.15
+	pond_mesh.bottom_radius = 1.15
+	pond_mesh.height = 0.08
+	pond_mesh.radial_segments = 20
+	pond.mesh = pond_mesh
+	pond.position = Vector3(7.6, -0.08, 5.8)
+	var pond_mat := StandardMaterial3D.new()
+	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
+	pond.material_override = pond_mat
+	_world.add_child(pond)
 	for fx in range(-1, 8):
 		_box(_world, Vector3(fx, 0.25, -1.2), Vector3(0.12, 0.5, 0.12), Color(0.45, 0.33, 0.22))
 	_box(_world, Vector3(3.0, 0.38, -1.2), Vector3(9.0, 0.08, 0.08), Color(0.50, 0.38, 0.25))
@@ -675,7 +813,7 @@ func _refresh() -> void:
 			for creature in gs.roster():
 				if String(creature.get("assignment", "squad")) != "squad":
 					working += 1
-		_workers_button.text = "Recall\nworkers" if working > 0 else "Assign\nworkers"
+		_workers_button.text = "Recall workers" if working > 0 else "Workers"
 		_workers_button.add_theme_font_size_override("font_size", 25)
 	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
 	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [

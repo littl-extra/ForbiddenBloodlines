@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5865,
-   "bytes": 180811
+   "lines": 5910,
+   "bytes": 181783
   },
   {
    "path": "README.md",
@@ -423,114 +423,119 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 710,
-   "bytes": 27238,
+   "lines": 848,
+   "bytes": 32477,
    "functions": [
     {
      "name": "_ready",
-     "line": 81,
+     "line": 89,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 92,
+     "line": 100,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the map."
     },
     {
      "name": "hen_pose",
-     "line": 109,
+     "line": 117,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 127,
+     "line": 135,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
+     "name": "_build_avatar",
+     "line": 249,
+     "args": ""
+    },
+    {
      "name": "_build_stage",
-     "line": 209,
+     "line": 271,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 232,
+     "line": 305,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 370,
+     "line": 470,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 379,
+     "line": 479,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 384,
+     "line": 484,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 392,
+     "line": 492,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 406,
+     "line": 506,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 414,
+     "line": 514,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 426,
+     "line": 526,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 438,
+     "line": 538,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 484,
+     "line": 584,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 492,
+     "line": 592,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 516,
+     "line": 618,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 545,
+     "line": 647,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 660,
+     "line": 798,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 690,
+     "line": 828,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -3488,7 +3493,7 @@
    "path": "tests/test_homestead.gd",
    "kind": "gd",
    "lines": 508,
-   "bytes": 21748,
+   "bytes": 21719,
    "functions": [
     {
      "name": "check",

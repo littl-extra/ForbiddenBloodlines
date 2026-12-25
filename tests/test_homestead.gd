@@ -261,15 +261,15 @@ func _init() -> void:
 	scene._recipe_panel.close()
 	check("kitchen closes", not scene._recipe_panel.visible)
 	check("eggs button disabled with none waiting", scene._eggs_button.disabled)
-	check("workers button names the next state", scene._workers_button.text == "Assign\nworkers")
+	check("workers button in menu", scene._workers_button.text == "Workers")
 	# Layout truth (audit 18 remainder): farm rows ride the
 	# bottom and right edges, the night report centers, words
 	# wrap inside the frame on a taller or wider phone.
-	check("farm station rows anchor to the bottom",
+	check("farm bar anchors to the bottom",
 		scene._kitchen_button.anchor_top == 1.0
-		and scene._kitchen_button.offset_top == -390.0
-		and scene._eggs_button.anchor_left == 1.0
-		and scene._eggs_button.anchor_top == 1.0)
+		and scene._kitchen_button.offset_top == -96.0
+		and scene._eggs_button.anchor_top == 1.0
+		and scene._eggs_button.offset_top == -96.0)
 	check("farm night report centers on any frame",
 		scene._report_panel.anchor_left == 0.5
 		and scene._report_panel.anchor_top == 0.5
