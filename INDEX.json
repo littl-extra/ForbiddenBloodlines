@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2675,
-   "bytes": 70246
+   "lines": 2750,
+   "bytes": 74597
   },
   {
    "path": "README.md",
@@ -23,98 +23,120 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 648,
-   "bytes": 23990,
+   "lines": 755,
+   "bytes": 27454,
    "functions": [
     {
      "name": "_ready",
-     "line": 36,
+     "line": 47,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 45,
+     "line": 56,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 67,
+     "line": 80,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 237,
+     "line": 250,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 246,
+     "line": 259,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 265,
+     "line": 278,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 273,
+     "line": 286,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 286,
+     "line": 299,
      "args": "delta: float"
     },
     {
+     "name": "_marching_roster",
+     "line": 314,
+     "args": "",
+     "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
+    },
+    {
+     "name": "_sync_warband",
+     "line": 325,
+     "args": ""
+    },
+    {
+     "name": "_march_sample",
+     "line": 354,
+     "args": "s: float",
+     "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
+    },
+    {
+     "name": "_place_warband",
+     "line": 375,
+     "args": ""
+    },
+    {
      "name": "_input",
-     "line": 293,
+     "line": 386,
      "args": "event: InputEvent"
     },
     {
      "name": "_march_to",
-     "line": 340,
+     "line": 433,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 361,
+     "line": 456,
      "args": "cell: Vector2i"
     },
     {
      "name": "_confirm_march",
-     "line": 379,
+     "line": 474,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 394,
+     "line": 501,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 426,
+     "line": 537,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 438,
+     "line": 549,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 453,
+     "line": 564,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 460,
+     "line": 571,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 489,
+     "line": 600,
      "args": ""
     }
    ],
@@ -1645,8 +1667,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 355,
-   "bytes": 12583,
+   "lines": 380,
+   "bytes": 13237,
    "functions": [
     {
      "name": "_init",
@@ -1679,79 +1701,85 @@
      "args": "pos: Vector2i"
     },
     {
-     "name": "path_cost",
-     "line": 99,
+     "name": "path_to",
+     "line": 101,
      "args": "target: Vector2i",
-     "doc": "Cheapest path cost, breadth first over terrain costs."
+     "doc": "Cheapest path, start tile first, target last. One search owns both the price and the road the warband walks, so the march the player watches is the march they paid for."
+    },
+    {
+     "name": "path_cost",
+     "line": 129,
+     "args": "target: Vector2i",
+     "doc": "Cheapest path cost over terrain costs."
     },
     {
      "name": "move_to",
-     "line": 117,
+     "line": 139,
      "args": "target: Vector2i"
     },
     {
      "name": "reveal",
-     "line": 132,
+     "line": 157,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 140,
+     "line": 165,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 144,
+     "line": 169,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 151,
+     "line": 176,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 188,
+     "line": 213,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 214,
+     "line": 239,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 224,
+     "line": 249,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
      "name": "resolve_battle",
-     "line": 259,
+     "line": 284,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time."
     },
     {
      "name": "craft_net",
-     "line": 304,
+     "line": 329,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 314,
+     "line": 339,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "end_day",
-     "line": 321,
+     "line": 346,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 354,
+     "line": 379,
      "args": "line: String"
     }
    ],
@@ -2183,8 +2211,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 188,
-   "bytes": 7797,
+   "lines": 220,
+   "bytes": 9331,
    "functions": [
     {
      "name": "check",

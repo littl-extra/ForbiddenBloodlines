@@ -31,6 +31,17 @@ var _report_label: Label
 var _fight_button: Button
 var _objective_ring: MeshInstance3D
 var _pulse := 0.0
+# The warband lives outside _world so a map rebuild (fog,
+# objective, resources) never teleports or respawns it. On a
+# march the lead walks the paid-for path and the squad follows
+# in file behind it; idle, they stand in that same file.
+var _warband_layer: Node3D
+var _warband_bodies: Array = []
+var _warband_signature := ""
+var _march_points: Array = []
+var _march_s := 0.0
+var _march_total := 0.0
+var _marching := false
 
 
 func _ready() -> void:
@@ -62,6 +73,8 @@ func _build_stage() -> void:
 	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
+	_warband_layer = Node3D.new()
+	add_child(_warband_layer)
 
 
 func _build_ui() -> void:
@@ -288,6 +301,86 @@ func _process(delta: float) -> void:
 	if _objective_ring != null and is_instance_valid(_objective_ring):
 		var breathe := 1.0 + 0.07 * sin(_pulse * 3.0)
 		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
+	if _marching:
+		_march_s += delta * 1.9
+		if _march_s >= _march_total:
+			_march_s = _march_total
+			_marching = false
+		_place_warband()
+
+
+## Who is actually marching: squad assignment, awake. Workers
+## and the knocked out stay off the map, same gate Fight uses.
+func _marching_roster() -> Array:
+	var out: Array = []
+	for creature in world.roster:
+		if String(creature.get("assignment", "squad")) == "squad" \
+				and int(creature.get("ko_days", 0)) <= 0:
+			out.append(creature)
+	if out.is_empty() and not world.roster.is_empty():
+		out.append(world.roster[0])
+	return out.slice(0, 6)
+
+
+func _sync_warband() -> void:
+	var roster := _marching_roster()
+	var signature := ""
+	for creature in roster:
+		signature += "%s;" % String(creature.get("id", ""))
+	if signature != _warband_signature:
+		_warband_signature = signature
+		for body in _warband_bodies:
+			body.queue_free()
+		_warband_bodies = []
+		for i in range(roster.size()):
+			var body := CreatureBody.build(roster[i])
+			body.scale = Vector3.ONE * (0.68 if i == 0 else 0.60)
+			if i == 0:
+				body.get_node("Nameplate").pixel_size = 0.0026
+			else:
+				body.get_node("Nameplate").visible = false
+			_warband_layer.add_child(body)
+			_warband_bodies.append(body)
+	if not _marching:
+		_march_points = [hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)]
+		_march_total = 0.0
+		_march_s = 0.0
+		_place_warband()
+
+
+## Position and heading at arc length s along the march path.
+## Negative s trails behind the start, which is where the file
+## stands before the first step and at rest.
+func _march_sample(s: float) -> Array:
+	var back := Vector3(-0.94, 0, 0.34).normalized()
+	if _march_points.size() < 2:
+		return [_march_points[0] - back * s, -back]
+	var remaining := s
+	for i in range(1, _march_points.size()):
+		var a: Vector3 = _march_points[i - 1]
+		var b: Vector3 = _march_points[i]
+		var seg := a.distance_to(b)
+		if remaining <= seg:
+			var dir := (b - a) / seg if seg > 0.0 else -back
+			if remaining < 0.0:
+				return [a + dir * remaining, dir]
+			return [a.lerp(b, remaining / seg if seg > 0.0 else 0.0), dir]
+		remaining -= seg
+	var last: Vector3 = _march_points[_march_points.size() - 1]
+	var prev: Vector3 = _march_points[_march_points.size() - 2]
+	var dir := (last - prev).normalized()
+	return [last + dir * remaining, dir]
+
+
+func _place_warband() -> void:
+	if _march_points.is_empty():
+		return
+	for i in range(_warband_bodies.size()):
+		var sample := _march_sample(_march_s - float(i) * 0.62)
+		var body: Node3D = _warband_bodies[i]
+		body.position = sample[0]
+		var dir: Vector3 = sample[1]
+		body.rotation.y = -atan2(dir.z, dir.x)
 
 
 func _input(event: InputEvent) -> void:
@@ -338,6 +431,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _march_to(at: Vector2) -> void:
+	if _marching:
+		return
 	var origin := _camera.project_ray_origin(at)
 	var direction := _camera.project_ray_normal(at)
 	if absf(direction.y) < 0.0001:
@@ -377,7 +472,7 @@ func _ask_march(cell: Vector2i) -> void:
 
 
 func _confirm_march() -> void:
-	if _pending_cell.x < 0:
+	if _pending_cell.x < 0 or _marching:
 		return
 	var cell := _pending_cell
 	_pending_cell = Vector2i(-1, -1)
@@ -386,12 +481,28 @@ func _confirm_march() -> void:
 	if bool(result["ok"]):
 		var node: Dictionary = world.node_at(cell)
 		_message = "Marched. %s" % (node["name"] if not node.is_empty() else "Open ground.")
+		_rebuild()
+		# Walk the road that was paid for, hex by hex. The map
+		# already shows the destination; the squad earns it.
+		_march_points = []
+		for step in result.get("path", []):
+			_march_points.append(hex_to_world(step) + Vector3(0, 0.03, 0))
+		_march_total = 0.0
+		for i in range(1, _march_points.size()):
+			_march_total += _march_points[i - 1].distance_to(_march_points[i])
+		_march_s = 0.0
+		_marching = _march_total > 0.0
+		_place_warband()
 	else:
 		_message = "Cannot march: %s." % result["reason"]
-	_rebuild()
+		_rebuild()
 
 
 func _fight() -> void:
+	if _marching:
+		_message = "The warband is still marching."
+		_rebuild()
+		return
 	var node: Dictionary = world.node_at(world.warband_pos)
 	var gate: Dictionary = world.can_fight(node)
 	if not bool(gate["ok"]):
@@ -604,13 +715,9 @@ func _rebuild() -> void:
 		marker_mat.albedo_color = Color(1.0, 0.82, 0.25)
 		marker.material_override = marker_mat
 		_world.add_child(marker)
-	# Warband marker: your lead creature, standing on its tile.
-	if not world.roster.is_empty():
-		var lead := CreatureBody.build(world.roster[0])
-		lead.scale = Vector3.ONE * 0.68
-		lead.position = hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)
-		lead.get_node("Nameplate").pixel_size = 0.0026
-		_world.add_child(lead)
+	# Warband: the marching squad in file, on its own layer so
+	# this rebuild cannot teleport it mid-march.
+	_sync_warband()
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
 	var gs = get_node_or_null("/root/GameState")
 	var summary := ""

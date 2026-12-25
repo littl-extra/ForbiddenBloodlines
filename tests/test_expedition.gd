@@ -33,6 +33,25 @@ func _init() -> void:
 	var too_far := world.move_to(Vector2i(9, 4))
 	check("march beyond movement refused", not bool(too_far["ok"]))
 
+	# The road walked is the road paid for: one search owns
+	# both the price and the path the warband animates along.
+	var road: Array = world.path_to(Vector2i(3, 6))
+	var road_cost := 0
+	var road_adjacent := road.size() >= 2
+	for i in range(1, road.size()):
+		road_cost += world.terrain_cost(road[i])
+		if absi(road[i].x - road[i - 1].x) + absi(road[i].y - road[i - 1].y) != 1:
+			road_adjacent = false
+	check("path starts here and ends there",
+		road[0] == world.warband_pos and road[road.size() - 1] == Vector2i(3, 6))
+	check("path steps are adjacent", road_adjacent)
+	check("path terrain sum is the quoted cost", road_cost == bog_cost)
+	check("move returns the walked path",
+		march.get("path", []).size() == 3
+		and march["path"][0] == Vector2i(1, 4)
+		and march["path"][2] == Vector2i(3, 4))
+	check("off-map path is empty", world.path_to(Vector2i(99, 99)).is_empty())
+
 	# Den battle roster flags a Keep target.
 	world.move_left = 6
 	world.move_to(Vector2i(3, 2))
@@ -163,6 +182,19 @@ func _init() -> void:
 	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(3, 4))
 	scene._confirm_march()
 	check("confirm marches", scene.world.warband_pos == Vector2i(3, 4) and not scene._popup.visible)
+	# The squad walks it instead of teleporting: lead starts on
+	# the old tile, the file trails behind, arrival is exact.
+	check("march animates instead of teleporting",
+		scene._marching and scene._warband_bodies.size() >= 2
+		and scene._warband_bodies[0].position.distance_to(
+			scene.hex_to_world(Vector2i(3, 4))) > 0.5)
+	check("squad follows in file behind the lead",
+		scene._warband_bodies[1].position.x < scene._warband_bodies[0].position.x)
+	scene._process(10.0)
+	check("march arrives on the destination hex",
+		not scene._marching
+		and scene._warband_bodies[0].position.distance_to(
+			scene.hex_to_world(Vector2i(3, 4)) + Vector3(0, 0.03, 0)) < 0.01)
 	# Layout truth (audit 18 remainder): map words stretch
 	# with the frame and right-hand doors ride the right edge.
 	check("map objective and status stretch with the frame",

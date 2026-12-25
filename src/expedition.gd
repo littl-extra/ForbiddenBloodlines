@@ -95,11 +95,14 @@ func in_bounds(pos: Vector2i) -> bool:
 	return pos.x >= 0 and pos.x < MAP_W and pos.y >= 0 and pos.y < MAP_H
 
 
-## Cheapest path cost, breadth first over terrain costs.
-func path_cost(target: Vector2i) -> int:
+## Cheapest path, start tile first, target last. One search
+## owns both the price and the road the warband walks, so the
+## march the player watches is the march they paid for.
+func path_to(target: Vector2i) -> Array:
 	if not in_bounds(target):
-		return -1
+		return []
 	var dist := {warband_pos: 0}
+	var parent := {}
 	var frontier: Array = [warband_pos]
 	while not frontier.is_empty():
 		var current: Vector2i = frontier.pop_front()
@@ -110,20 +113,42 @@ func path_cost(target: Vector2i) -> int:
 			var cost := int(dist[current]) + terrain_cost(next)
 			if not dist.has(next) or cost < int(dist[next]):
 				dist[next] = cost
+				parent[next] = current
 				frontier.append(next)
-	return int(dist.get(target, -1))
+	if not dist.has(target):
+		return []
+	var path: Array = [target]
+	var cursor := target
+	while cursor != warband_pos:
+		cursor = parent[cursor]
+		path.push_front(cursor)
+	return path
+
+
+## Cheapest path cost over terrain costs.
+func path_cost(target: Vector2i) -> int:
+	var path := path_to(target)
+	if path.is_empty():
+		return -1
+	var cost := 0
+	for i in range(1, path.size()):
+		cost += terrain_cost(path[i])
+	return cost
 
 
 func move_to(target: Vector2i) -> Dictionary:
-	var cost := path_cost(target)
-	if cost < 0:
+	var path := path_to(target)
+	if path.is_empty():
 		return {"ok": false, "reason": "off the map"}
+	var cost := 0
+	for i in range(1, path.size()):
+		cost += terrain_cost(path[i])
 	if cost > move_left:
 		return {"ok": false, "reason": "not enough movement today", "cost": cost}
 	move_left -= cost
 	warband_pos = target
 	reveal(target, 2)
-	return {"ok": true, "cost": cost, "move_left": move_left}
+	return {"ok": true, "cost": cost, "move_left": move_left, "path": path}
 
 
 ## Fog of war: marching reveals the land around the warband.

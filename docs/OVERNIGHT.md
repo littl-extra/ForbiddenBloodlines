@@ -217,13 +217,23 @@ hashes reported. Still working at wake is the sign.
   chimes. Conditional signatures that never fired stay
   silent. Suites 374 exact (signatures 38), CI floor raised.
 
+- Map warband march (animation queue): the squad no longer
+  teleports. Core path_to owns both the quoted cost and the
+  road; move_to returns that path. The scene keeps the
+  marching squad (squad assignment, awake, Fight's own gate)
+  on a layer map rebuilds cannot respawn, lead walks the
+  paid-for hexes facing travel, the file trails behind at
+  fixed spacing and stands in that file at rest. Taps and
+  Fight wait out the march. Suites 382 exact
+  (expedition 50), CI floor raised, index rebuilt
+  (56 files, 337 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-3. Animation depth: capture net arc, KO/stun transitions,
-   signature tells, per-tail animation, map warband march.
+3. Animation depth: KO/stun transitions, per-tail animation.
 4. Sound depth: per-part one-shots, UI clicks, map ambience.
 5. Auto-farm patrol ceiling, then progression rationing.
 
