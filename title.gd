@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 340.0 if i == 0 and has_save else 300.0
+		var w := 340.0
 		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
 		bottom -= h + 10.0
 		layer.add_child(b)
@@ -183,7 +183,7 @@ func _build_ui() -> void:
 	for i in range(menu.size()):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 340.0 if i == 0 and has_save else 300.0
+		var w := 340.0
 		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
 		top += h + 10.0
 	# Compliance footer inside the frame, Scavenger

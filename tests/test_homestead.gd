@@ -268,9 +268,9 @@ func _init() -> void:
 	# wrap inside the frame on a taller or wider phone.
 	check("farm bar anchors to the bottom",
 		scene._kitchen_button.anchor_top == 1.0
-		and scene._kitchen_button.offset_top == -96.0
+		and scene._kitchen_button.offset_top == -72.0
 		and scene._eggs_button.anchor_top == 1.0
-		and scene._eggs_button.offset_top == -96.0)
+		and scene._eggs_button.offset_top == -72.0)
 	check("farm night report centers on any frame",
 		scene._report_panel.anchor_left == 0.5
 		and scene._report_panel.anchor_top == 0.5

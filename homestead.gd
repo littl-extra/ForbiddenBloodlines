@@ -501,7 +501,7 @@ func _build_ui() -> void:
 		IconSet.on_button(_sow_button, IconSet.meal_icon(
 			{"wheat": "wheat", "turnip": "turnip_stew",
 			"ember_pepper": "ember_pepper_skewer"}.get(
-				_sow_crop, "wheat")), 24, true))
+				_sow_crop, "wheat")), 32, true))
 	# One Kitchen door instead of seven cost-only buttons: the
 	# recipe panel shows have against need, whose favorite a
 	# meal is, and what is already queued, before any tap spends.
@@ -597,7 +597,7 @@ func _build_ui() -> void:
 	# Menu. Menu: Workers, +1 hour, End Day, Lab, Map,
 	# Title. Nothing scattered, title unclipped.
 	var menu_panel := Panel.new()
-	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -330, -640, -18, -116)
+	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -378, -420, -18, -76)
 	var menu_style := StyleBoxFlat.new()
 	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
 	menu_style.border_color = Palette.GOLD
@@ -605,7 +605,7 @@ func _build_ui() -> void:
 	menu_style.set_corner_radius_all(14)
 	menu_panel.add_theme_stylebox_override("panel", menu_style)
 	menu_panel.visible = false
-	Screen.wide(menu_panel, 1, 1, 1, 1, -330, -640, -18, -116)
+	Screen.wide(menu_panel, 1, 1, 1, 1, -378, -420, -18, -76)
 	layer.add_child(menu_panel)
 	var menu_button := _kit_button("Menu")
 	menu_button.pressed.connect(func() -> void:
@@ -614,30 +614,30 @@ func _build_ui() -> void:
 	var bar := [_sow_button, _kitchen_button, _eggs_button, menu_button]
 	for i in range(bar.size()):
 		var b: Button = bar[i]
-		place(b, 0.0, 1.0, 0.0, 1.0, 16 + i * 172, -96,
+		place(b, 0.0, 1.0, 0.0, 1.0, 16 + i * 172, -72,
 			16 + i * 172 + 164, -8)
-		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_font_size_override("font_size", 20)
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
-		Screen.wide(b, 0, 1, 0, 1, 16 + i * 312, -96,
-			16 + i * 312 + 300, -8)
+		Screen.wide(b, 0, 1, 0, 1, 16 + i * 264, -72,
+			16 + i * 264 + 252, -8)
 	var menu_rows := [_workers_button, hour_button, end_button,
 		lab_button, map_button]
 	_workers_button.text = "Put creatures to work"
 	for i in range(menu_rows.size()):
 		var b: Button = menu_rows[i]
 		b.reparent(menu_panel)
-		place(b, 0.0, 0.0, 1.0, 0.0, 14, 14 + i * 84, -14, 14 + i * 84 + 76)
-		b.add_theme_font_size_override("font_size", 26)
+		place(b, 0.0, 0.0, 1.0, 0.0, 14, 14 + i * 64, -14, 14 + i * 64 + 56)
+		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(func() -> void: menu_panel.visible = false)
 	# Painted door and station faces beside the plain
 	# words: sow crop, oven, creatures, and the menu rows
 	# wear the job they open. No world sprites on the
 	# farm; station faces already read, clutter law.
-	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"), 24, true)
-	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"), 24, true)
-	IconSet.on_button(_eggs_button, "icon_ui_keep", 24, true)
-	IconSet.on_button(menu_button, "icon_ui_settings", 24, true)
+	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"), 32, true)
+	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"), 32, true)
+	IconSet.on_button(_eggs_button, "icon_ui_keep", 32, true)
+	IconSet.on_button(menu_button, "icon_ui_settings", 32, true)
 	IconSet.on_button(_workers_button, IconSet.job_icon("haul"), 36)
 	IconSet.on_button(hour_button, IconSet.action_icon("wait"), 36)
 	IconSet.on_button(end_button, "icon_ui_end_day", 36)
