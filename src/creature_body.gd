@@ -5,6 +5,8 @@ extends RefCounted
 ## models; silhouettes differ per part so a chimera reads at a
 ## glance before any art pass.
 
+const Rig = preload("res://src/creature_rig.gd")
+
 const COLORS := {
 	"kiln": Color(0.85, 0.35, 0.15),
 	"briar": Color(0.30, 0.65, 0.30),
@@ -70,7 +72,17 @@ static func _cone(parent: Node3D, pos: Vector3, radius: float, height: float,
 ## Build a body for a creature dictionary. Facing is +X local.
 static func build(creature: Dictionary) -> Node3D:
 	var root := Node3D.new()
+	root.set_script(Rig)
 	root.name = "Body_%s" % creature.get("id", "creature")
+	var rig := Node3D.new()
+	rig.name = "Rig"
+	root.add_child(rig)
+	var sockets := {}
+	for socket_name in ["Torso", "Hide", "Head", "Limbs", "Tail"]:
+		var socket := Node3D.new()
+		socket.name = socket_name
+		rig.add_child(socket)
+		sockets[socket_name] = socket
 	var dominant := String(creature.get("dominant", "kiln"))
 	var second := String(creature.get("second", ""))
 	var body_color: Color = COLORS.get(dominant, Color.WHITE)
@@ -81,114 +93,114 @@ static func build(creature: Dictionary) -> Node3D:
 
 	# Torso. Slither stretches long and low; everyone else stands.
 	if slither:
-		_sphere(root, Vector3(0, 0.28, 0), 0.42, body_color, Vector3(1.7, 0.65, 0.8))
+		_sphere(sockets["Torso"], Vector3(0, 0.28, 0), 0.42, body_color, Vector3(1.7, 0.65, 0.8))
 	else:
-		_sphere(root, Vector3(0, 0.62, 0), 0.42, body_color, Vector3(1.25, 0.95, 0.85))
+		_sphere(sockets["Torso"], Vector3(0, 0.62, 0), 0.42, body_color, Vector3(1.25, 0.95, 0.85))
 
 	# Hide: the passive worn on the back.
 	match String(parts.get("hide", "")):
 		"plating":
-			_sphere(root, Vector3(-0.05, 0.82, 0), 0.44, accent.darkened(0.15), Vector3(1.2, 0.55, 0.95))
+			_sphere(sockets["Hide"], Vector3(-0.05, 0.82, 0), 0.44, accent.darkened(0.15), Vector3(1.2, 0.55, 0.95))
 		"char_skin":
-			_sphere(root, Vector3(-0.05, 0.80, 0), 0.43, Color(0.16, 0.13, 0.12), Vector3(1.2, 0.6, 0.9))
+			_sphere(sockets["Hide"], Vector3(-0.05, 0.80, 0), 0.43, Color(0.16, 0.13, 0.12), Vector3(1.2, 0.6, 0.9))
 			for offset in [Vector3(0.15, 0.98, 0.15), Vector3(-0.25, 0.95, -0.12), Vector3(0.0, 1.02, -0.2)]:
-				_sphere(root, offset, 0.07, Color(1.0, 0.45, 0.10))
+				_sphere(sockets["Hide"], offset, 0.07, Color(1.0, 0.45, 0.10))
 		"sap_skin":
-			_sphere(root, Vector3(-0.05, 0.84, 0), 0.40, accent.lightened(0.2), Vector3(1.15, 0.5, 0.9))
+			_sphere(sockets["Hide"], Vector3(-0.05, 0.84, 0), 0.40, accent.lightened(0.2), Vector3(1.15, 0.5, 0.9))
 		"blood_scent":
 			for i in range(4):
-				_cone(root, Vector3(0.28 - 0.18 * i, 1.02, 0), 0.09, 0.34, Color(0.65, 0.12, 0.18),
+				_cone(sockets["Hide"], Vector3(0.28 - 0.18 * i, 1.02, 0), 0.09, 0.34, Color(0.65, 0.12, 0.18),
 					Vector3(0, 0, -0.5))
 		"slipstream":
 			for side in [-1.0, 1.0]:
-				_box(root, Vector3(-0.1, 0.85, 0.34 * side), Vector3(0.55, 0.05, 0.22), accent,
+				_box(sockets["Hide"], Vector3(-0.1, 0.85, 0.34 * side), Vector3(0.55, 0.05, 0.22), accent,
 					Vector3(0.5 * side, 0, 0.25))
 		"ooze":
-			_sphere(root, Vector3(-0.05, 0.78, 0), 0.44, accent.lightened(0.25), Vector3(1.25, 0.6, 0.95))
+			_sphere(sockets["Hide"], Vector3(-0.05, 0.78, 0), 0.44, accent.lightened(0.25), Vector3(1.25, 0.6, 0.95))
 
 	# Head, forward and up, shaped by the head part.
 	var head_pos := Vector3(0.55, 0.95, 0) if not slither else Vector3(0.72, 0.48, 0)
-	_sphere(root, head_pos, 0.27, body_color.lightened(0.12))
+	_sphere(sockets["Head"], head_pos, 0.27, body_color.lightened(0.12))
 	match String(parts.get("head", "")):
 		"ember_lob":
-			_cone(root, head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42, Color(1.0, 0.5, 0.12))
+			_cone(sockets["Head"], head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42, Color(1.0, 0.5, 0.12))
 		"vine_lash":
-			_cylinder(root, head_pos + Vector3(0.35, 0.05, 0), 0.045, 0.7, accent,
+			_cylinder(sockets["Head"], head_pos + Vector3(0.35, 0.05, 0), 0.045, 0.7, accent,
 				Vector3(0, 0, PI / 2.3))
 		"ram":
-			_box(root, head_pos + Vector3(0.22, 0.05, 0), Vector3(0.34, 0.34, 0.42), accent.darkened(0.1))
+			_box(sockets["Head"], head_pos + Vector3(0.22, 0.05, 0), Vector3(0.34, 0.34, 0.42), accent.darkened(0.1))
 			for side in [-1.0, 1.0]:
-				_cone(root, head_pos + Vector3(0.02, 0.22, 0.26 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
+				_cone(sockets["Head"], head_pos + Vector3(0.02, 0.22, 0.26 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
 					Vector3(0.9 * side, 0, 0))
 		"rend":
 			for side in [-1.0, 1.0]:
-				_cone(root, head_pos + Vector3(0.24, -0.14, 0.12 * side), 0.05, 0.3, Color.WHITE,
+				_cone(sockets["Head"], head_pos + Vector3(0.24, -0.14, 0.12 * side), 0.05, 0.3, Color.WHITE,
 					Vector3(0, 0, PI))
 		"arc_beak":
-			_cone(root, head_pos + Vector3(0.42, 0.0, 0), 0.13, 0.5, Color(0.95, 0.8, 0.25),
+			_cone(sockets["Head"], head_pos + Vector3(0.42, 0.0, 0), 0.13, 0.5, Color(0.95, 0.8, 0.25),
 				Vector3(0, 0, -PI / 2.0))
 		"bile_spit":
-			_sphere(root, head_pos + Vector3(0.26, -0.12, 0), 0.16, accent.lightened(0.3))
+			_sphere(sockets["Head"], head_pos + Vector3(0.26, -0.12, 0), 0.16, accent.lightened(0.3))
 	# Eyes.
 	for side in [-1.0, 1.0]:
-		_sphere(root, head_pos + Vector3(0.2, 0.08, 0.17 * side), 0.045, Color(0.05, 0.05, 0.05))
+		_sphere(sockets["Head"], head_pos + Vector3(0.2, 0.08, 0.17 * side), 0.045, Color(0.05, 0.05, 0.05))
 
 	# Limbs: how it moves, worn where it moves.
 	match limbs:
 		"wings":
 			for side in [-1.0, 1.0]:
-				_box(root, Vector3(-0.08, 0.92, 0.42 * side), Vector3(0.58, 0.035, 0.46), accent,
+				_box(sockets["Limbs"], Vector3(-0.08, 0.92, 0.42 * side), Vector3(0.58, 0.035, 0.46), accent,
 					Vector3(0.38 * side, 0.18 * side, 0.12))
-				_box(root, Vector3(-0.22, 1.02, 0.72 * side), Vector3(0.42, 0.03, 0.34), accent.lightened(0.18),
+				_box(sockets["Limbs"], Vector3(-0.22, 1.02, 0.72 * side), Vector3(0.42, 0.03, 0.34), accent.lightened(0.18),
 					Vector3(0.55 * side, 0.30 * side, 0.22))
-			_legs(root, body_color.darkened(0.2), 0.34)
+			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.34)
 		"blast_hop":
-			_legs(root, body_color.darkened(0.2), 0.55)
+			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.55)
 		"burrow":
-			_legs(root, body_color.darkened(0.25), 0.26)
+			_legs(sockets["Limbs"], body_color.darkened(0.25), 0.26)
 			for side in [-1.0, 1.0]:
-				_cone(root, Vector3(0.42, 0.18, 0.3 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
+				_cone(sockets["Limbs"], Vector3(0.42, 0.18, 0.3 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
 					Vector3(0, 0, -PI / 2.2))
 		"rootstride":
 			for x in [0.3, -0.3]:
 				for side in [-1.0, 1.0]:
-					_cylinder(root, Vector3(x, 0.25, 0.26 * side), 0.07, 0.55, accent.darkened(0.2),
+					_cylinder(sockets["Limbs"], Vector3(x, 0.25, 0.26 * side), 0.07, 0.55, accent.darkened(0.2),
 						Vector3(0.25 * side, 0, 0.18 * signf(x)))
 		"pounce":
-			_legs(root, body_color.darkened(0.2), 0.44)
+			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.44)
 		"slither":
 			pass # no legs, that is the point
 		_:
-			_legs(root, body_color.darkened(0.2), 0.4)
+			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.4)
 
 	# Tail: the quick skill, worn behind.
 	var tail_base := Vector3(-0.55, 0.72, 0) if not slither else Vector3(-0.75, 0.35, 0)
 	match String(parts.get("tail", "")):
 		"smoke_veil":
-			_sphere(root, tail_base + Vector3(-0.25, 0.25, 0), 0.3, Color(0.55, 0.55, 0.58, 0.85))
-			_sphere(root, tail_base + Vector3(-0.5, 0.45, 0.12), 0.22, Color(0.65, 0.65, 0.68, 0.8))
+			_sphere(sockets["Tail"], tail_base + Vector3(-0.25, 0.25, 0), 0.3, Color(0.55, 0.55, 0.58, 0.85))
+			_sphere(sockets["Tail"], tail_base + Vector3(-0.5, 0.45, 0.12), 0.22, Color(0.65, 0.65, 0.68, 0.8))
 		"pollen_puff":
-			_cylinder(root, tail_base + Vector3(-0.18, 0.12, 0), 0.05, 0.5, accent,
+			_cylinder(sockets["Tail"], tail_base + Vector3(-0.18, 0.12, 0), 0.05, 0.5, accent,
 				Vector3(0, 0, PI / 3.0))
-			_sphere(root, tail_base + Vector3(-0.42, 0.38, 0), 0.17, Color(0.95, 0.75, 0.85))
+			_sphere(sockets["Tail"], tail_base + Vector3(-0.42, 0.38, 0), 0.17, Color(0.95, 0.75, 0.85))
 		"upheave":
-			_cylinder(root, tail_base + Vector3(-0.25, 0.1, 0), 0.09, 0.6, body_color.darkened(0.15),
+			_cylinder(sockets["Tail"], tail_base + Vector3(-0.25, 0.1, 0), 0.09, 0.6, body_color.darkened(0.15),
 				Vector3(0, 0, PI / 2.6))
-			_box(root, tail_base + Vector3(-0.55, 0.32, 0), Vector3(0.34, 0.34, 0.34), accent.darkened(0.1))
+			_box(sockets["Tail"], tail_base + Vector3(-0.55, 0.32, 0), Vector3(0.34, 0.34, 0.34), accent.darkened(0.1))
 		"mark":
-			_cylinder(root, tail_base + Vector3(-0.25, 0.15, 0), 0.05, 0.65, body_color.darkened(0.15),
+			_cylinder(sockets["Tail"], tail_base + Vector3(-0.25, 0.15, 0), 0.05, 0.65, body_color.darkened(0.15),
 				Vector3(0, 0, PI / 3.0))
-			_cone(root, tail_base + Vector3(-0.55, 0.48, 0), 0.1, 0.3, Color(0.85, 0.15, 0.2))
+			_cone(sockets["Tail"], tail_base + Vector3(-0.55, 0.48, 0), 0.1, 0.3, Color(0.85, 0.15, 0.2))
 		"tailwind":
 			for i in range(3):
-				_box(root, tail_base + Vector3(-0.35, 0.12 + 0.1 * i, (i - 1) * 0.16),
+				_box(sockets["Tail"], tail_base + Vector3(-0.35, 0.12 + 0.1 * i, (i - 1) * 0.16),
 					Vector3(0.6, 0.04, 0.16), accent, Vector3(0, (i - 1) * 0.35, 0.3))
 		"siphon":
-			_cylinder(root, tail_base + Vector3(-0.3, 0.2, 0), 0.06, 0.75, accent,
+			_cylinder(sockets["Tail"], tail_base + Vector3(-0.3, 0.2, 0), 0.06, 0.75, accent,
 				Vector3(0, 0, PI / 3.2))
-			_sphere(root, tail_base + Vector3(-0.62, 0.52, 0), 0.12, accent.lightened(0.3))
+			_sphere(sockets["Tail"], tail_base + Vector3(-0.62, 0.52, 0), 0.12, accent.lightened(0.3))
 		_:
-			_cylinder(root, tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55, body_color.darkened(0.15),
+			_cylinder(sockets["Tail"], tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55, body_color.darkened(0.15),
 				Vector3(0, 0, PI / 3.0))
 
 	# Nameplate.

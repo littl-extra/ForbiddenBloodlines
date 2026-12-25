@@ -359,6 +359,11 @@ func _init() -> void:
 	check("gambit editor builds", main_scene._editor.get_child_count() > 3)
 	main_scene._endgame()
 	check("endgame watch mode", main_scene.auto_mode and main_scene._player_units()[0]["gambits"].size() == 6)
+	var rig_body: Node3D = main_scene._bodies.values()[0]
+	check("creature rig sockets", rig_body.get_node_or_null("Rig/Head") != null and rig_body.get_node_or_null("Rig/Tail") != null and rig_body.has_method("play_attack"))
+	rig_body.set_state("stun")
+	check("rig states", rig_body.state == "stun")
+	rig_body.set_state("idle")
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()

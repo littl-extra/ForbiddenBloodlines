@@ -1,0 +1,82 @@
+extends Node3D
+## Procedural life for a creature body. No keyframes: breathing,
+## head bob, tail wag, wing flap, squash, all math with a per-
+## creature phase so a squad never moves in lockstep. States:
+## idle, stun, ko. Impulses: attack lunge, hit shake.
+
+var state := "idle"
+var _phase := 0.0
+var _time := 0.0
+var _attack_t := 0.0
+var _hit_t := 0.0
+
+
+func _ready() -> void:
+	_phase = float(absi(name.hash()) % 628) / 100.0
+
+
+func set_state(next: String) -> void:
+	state = next
+
+
+func play_attack() -> void:
+	_attack_t = 0.38
+
+
+func play_hit() -> void:
+	_hit_t = 0.32
+
+
+func _socket(socket_name: String) -> Node3D:
+	return get_node_or_null("Rig/" + socket_name) as Node3D
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var rig := get_node_or_null("Rig") as Node3D
+	if rig == null:
+		return
+	var t := _time * 2.2 + _phase
+	if state == "ko":
+		rig.rotation.z = lerpf(rig.rotation.z, PI / 2.2, delta * 6.0)
+		rig.position.y = lerpf(rig.position.y, 0.05, delta * 6.0)
+		return
+	rig.rotation.z = lerpf(rig.rotation.z, 0.0, delta * 8.0)
+	# Breathing bob and squash: alive, never still.
+	var breathe := sin(t)
+	rig.position.y = 0.03 + 0.035 * breathe
+	rig.scale = Vector3(1.0 - 0.02 * breathe, 1.0 + 0.03 * breathe, 1.0 - 0.02 * breathe)
+	var head := _socket("Head")
+	if head:
+		head.rotation.z = 0.07 * sin(t * 1.4)
+		head.rotation.y = 0.10 * sin(t * 0.6)
+	var tail := _socket("Tail")
+	if tail:
+		tail.rotation.y = 0.28 * sin(t * 2.6)
+		tail.rotation.z = 0.08 * sin(t * 2.6 + 1.2)
+	var limbs := _socket("Limbs")
+	if limbs:
+		# Wings flap, legs shift weight; same socket, one rhythm.
+		limbs.rotation.x = 0.10 * sin(t * 3.4)
+		limbs.rotation.z = 0.03 * sin(t)
+	var hide := _socket("Hide")
+	if hide:
+		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
+	if state == "stun":
+		rig.rotation.z = 0.16 * sin(_time * 7.0 + _phase)
+		if head:
+			head.rotation.z = -0.35 + 0.12 * sin(_time * 5.0)
+	if _attack_t > 0.0:
+		_attack_t -= delta
+		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
+		rig.position.x = 0.34 * k
+		rig.rotation.z -= 0.22 * k
+	else:
+		rig.position.x = lerpf(rig.position.x, 0.0, delta * 10.0)
+	if _hit_t > 0.0:
+		_hit_t -= delta
+		var k := _hit_t / 0.32
+		rig.position.x -= 0.16 * k
+		rig.rotation.y = 0.25 * sin(_time * 40.0) * k
+	else:
+		rig.rotation.y = lerpf(rig.rotation.y, 0.0, delta * 10.0)

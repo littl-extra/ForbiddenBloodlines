@@ -31,6 +31,7 @@ var _editor: Panel
 var _editor_idx := 0
 var _world: Node3D
 var _bodies: Dictionary = {}
+var _body_targets: Dictionary = {}
 
 
 func _ready() -> void:
@@ -381,6 +382,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# Bodies glide between hexes; nobody teleports.
+	for id in _bodies:
+		var body: Node3D = _bodies[id]
+		if _body_targets.has(id):
+			body.position = body.position.lerp(_body_targets[id], clampf(delta * 5.0, 0.0, 1.0))
 	if battle.winner() != "":
 		_resolve_pending()
 		return
@@ -400,14 +406,26 @@ func _order(kind: String) -> void:
 	var actor := battle.next_actor()
 	if actor == "" or battle.unit(actor)["team"] != "player":
 		return
-	battle.act(actor, kind)
+	var result: Dictionary = battle.act(actor, kind)
+	_animate_result(actor, result)
 	_refresh()
+
+
+func _animate_result(actor: String, result: Dictionary) -> void:
+	var body: Node3D = _bodies.get(actor)
+	if body and body.has_method("play_attack") and String(result.get("kind", "")) in ["head", "tail", "net"]:
+		body.play_attack()
+	var target_id := String(result.get("target", ""))
+	var target_body: Node3D = _bodies.get(target_id)
+	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
+		target_body.play_hit()
 
 
 func _step() -> void:
 	var actor := battle.next_actor()
 	if actor != "":
-		battle.act(actor)
+		var result: Dictionary = battle.act(actor)
+		_animate_result(actor, result)
 	_refresh()
 
 
@@ -583,13 +601,13 @@ func _refresh() -> void:
 			continue
 		body.visible = not bool(u["captured"])
 		var level := battle.level_at(u["pos"])
-		body.position = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
+		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
+		if body.position == Vector3.ZERO:
+			body.position = _body_targets[u["id"]]
 		var facing: Vector2i = u["facing"]
 		body.rotation.y = -atan2(float(facing.y), float(facing.x))
-		if u["ko"] or u["dead"]:
-			body.rotation.z = PI / 2.2
-		else:
-			body.rotation.z = 0.0
+		if body.has_method("set_state"):
+			body.set_state("ko" if (u["ko"] or u["dead"]) else ("stun" if int(u["stun_turns"]) > 0 else "idle"))
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
 			var flags := ""
