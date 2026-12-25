@@ -145,7 +145,7 @@ func _ready() -> void:
 ## Android Back goes up a screen: to the map.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file("res://expedition.tscn")
+		get_tree().change_scene_to_file("res://homestead.tscn")
 
 
 func _process(delta: float) -> void:
@@ -363,7 +363,7 @@ func _build_ui() -> void:
 	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
 	back.add_theme_font_size_override("font_size", 32)
 	back.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://expedition.tscn"))
+		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_wide(back, "map")
 	layer.add_child(back)
 	_toggle = ButtonStyle.apply(kit.button("Squad / Work", {"variant": "primary"}))

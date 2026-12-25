@@ -126,7 +126,7 @@ func _ready() -> void:
 ## Android Back goes up a screen: to the map.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file("res://expedition.tscn")
+		get_tree().change_scene_to_file("res://homestead.tscn")
 
 
 func _build_stage() -> void:
@@ -191,7 +191,7 @@ func _build_ui() -> void:
 	_button(layer, "Farm", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
-		get_tree().change_scene_to_file("res://expedition.tscn"))
+		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
 	# Preview sockets: the child's four parts as painted

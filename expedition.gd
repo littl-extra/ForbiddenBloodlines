@@ -115,7 +115,8 @@ func _notification(what: int) -> void:
 		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null:
-		gs.return_to_title(get_tree())
+		gs.save_game()
+		get_tree().change_scene_to_file("res://homestead.tscn")
 	else:
 		get_tree().change_scene_to_file("res://title.tscn")
 
