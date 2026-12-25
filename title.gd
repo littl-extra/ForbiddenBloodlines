@@ -141,24 +141,16 @@ func _build_ui() -> void:
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _show_panel(_how_panel))
 	menu.append(how)
-	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
-	watch.add_theme_font_size_override("font_size", 27)
-	watch.pressed.connect(func() -> void:
-		var gs2 = get_node_or_null("/root/GameState")
-		if gs2 != null:
-			gs2.set_meta("watch_endgame", true)
-			gs2.pending_battle = {}
-		get_tree().change_scene_to_file("res://main.tscn"))
-	menu.append(watch)
 	# One stack, both orientations. Portrait rides the
 	# bottom center; landscape rides the left under the
-	# title. Last button is the small ghost, sized down.
-	var heights := [84.0, 84.0, 76.0, 60.0]
+	# title. Watch Endgame came off the door by Micheal's
+	# word, 2026-12-25; the demo stays in code, unlisted.
+	var heights := [84.0, 84.0, 76.0]
 	var bottom := -80.0
 	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 300.0 if i == menu.size() - 1 else 440.0
+		var w := 440.0
 		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
 		bottom -= h + 16.0
 		layer.add_child(b)
@@ -166,7 +158,7 @@ func _build_ui() -> void:
 	for i in range(menu.size()):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 300.0 if i == menu.size() - 1 else 430.0
+		var w := 430.0
 		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
 		top += h + 14.0
 	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
