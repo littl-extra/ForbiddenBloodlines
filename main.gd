@@ -749,6 +749,7 @@ func _rebuild_world() -> void:
 			var cliff_mat := StandardMaterial3D.new()
 			cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
 			cliff.material_override = cliff_mat
+			cliff.name = "Cliff_%d_%d" % [x, y]
 			_world.add_child(cliff)
 			var tile := MeshInstance3D.new()
 			var mesh := CylinderMesh.new()
@@ -877,7 +878,9 @@ func _refresh() -> void:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
-	# Terrain state recolors in place: fire, briar, bog all visible.
+	# Terrain state shows in place: fire, briar, bog recolor, and
+	# a raised hex (Upheave) grows its cliff and tile to the new
+	# level instead of lying flat under a floating creature.
 	for y in range(battle.grid_h):
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)
@@ -892,11 +895,21 @@ func _refresh() -> void:
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = color
 			tile.material_override = mat
+			var top := hex_to_world(pos, battle.level_at(pos))
+			tile.position = Vector3(top.x, top.y - 0.02, top.z)
+			var cliff := _world.get_node_or_null("Cliff_%d_%d" % [x, y]) as MeshInstance3D
+			if cliff != null and cliff.mesh is CylinderMesh:
+				var cliff_mesh := cliff.mesh as CylinderMesh
+				cliff_mesh.height = 0.30 + 0.34 * float(battle.level_at(pos))
+				cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
 	for u in battle.units:
 		var body: Node3D = _bodies.get(u["id"])
 		if body == null:
 			continue
 		body.visible = not bool(u["captured"])
+		var smoke := body.get_node_or_null("SmokeShell")
+		if smoke != null:
+			smoke.visible = u["statuses"].has("smoke_veil")
 		var level := battle.level_at(u["pos"])
 		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:
@@ -915,7 +928,7 @@ func _refresh() -> void:
 			if u["ko"]:
 				flags += " KO"
 			for status in u["statuses"].keys():
-				flags += " " + String(status).to_upper()
+				flags += " " + String(status).replace("_", " ").to_upper()
 			var poise_frac := clampf(float(u["poise"]) / maxf(float(u["poise_max"]), 1.0), 0.0, 1.0)
 			var filled := int(roundf(poise_frac * 5.0))
 			var bar := ""

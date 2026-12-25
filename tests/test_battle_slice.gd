@@ -424,6 +424,25 @@ func _init() -> void:
 	check("order buttons name the real parts",
 		main_scene._head_button.text == "Head\n" + main_scene._part_name(acting, "head")
 		and main_scene._tail_button.text == "Tail\n" + main_scene._part_name(acting, "tail"))
+	# Terrain truth: Upheave raises data, the hex mesh must grow.
+	var raise_pos := Vector2i(2, 2)
+	main_scene.battle.levels[raise_pos] = 3
+	main_scene._refresh()
+	var cliff = main_scene._world.get_node_or_null("Cliff_2_2")
+	var tile = main_scene._world.get_node_or_null("Tile_2_2")
+	check("raised hex grows its cliff and tile",
+		cliff != null and tile != null
+		and absf((cliff.mesh as CylinderMesh).height - 1.32) < 0.01
+		and absf(tile.position.y - (0.34 * 3.0 - 0.02)) < 0.01)
+	# Smoke truth: veil status shows a translucent shell.
+	var veiled: Dictionary = main_scene.battle.units[0]
+	veiled["statuses"]["smoke_veil"] = 2
+	main_scene._refresh()
+	var shell = main_scene._bodies[veiled["id"]].get_node_or_null("SmokeShell")
+	check("smoke veil shows a translucent shell",
+		shell != null and shell.visible
+		and (shell.material_override as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		and (shell.material_override as StandardMaterial3D).albedo_color.a < 0.6)
 	main_scene.queue_free()
 	await process_frame
 

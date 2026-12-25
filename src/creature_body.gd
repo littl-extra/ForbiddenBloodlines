@@ -28,6 +28,8 @@ static func _pivot(socket: Node3D, joint: Vector3) -> void:
 static func _mat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	if color.a < 0.999:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.roughness = 0.85
 	return material
 
@@ -303,6 +305,13 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	_pivot(sockets["Limbs"], Vector3(0, 0.45, 0))
 	_pivot(sockets["Tail"], Vector3(-0.5, 0.65, 0))
 	_pivot(sockets["Hide"], Vector3(0, 0.75, 0))
+
+	# Smoke Veil shell: hidden until the status is on, then the
+	# veiled creature visibly sits inside translucent smoke.
+	var shell := _sphere(root, Vector3(0, 0.78, 0), 0.80,
+		Color(0.62, 0.62, 0.66, 0.34), Vector3(1.0, 1.08, 1.0))
+	shell.name = "SmokeShell"
+	shell.visible = false
 
 	# Nameplate.
 	var label := Label3D.new()

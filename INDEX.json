@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2514,
-   "bytes": 63455
+   "lines": 2576,
+   "bytes": 65443
   },
   {
    "path": "README.md",
@@ -147,62 +147,62 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 275,
-   "bytes": 10698,
+   "lines": 293,
+   "bytes": 11568,
    "functions": [
     {
      "name": "_ready",
-     "line": 22,
+     "line": 23,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 29,
+     "line": 30,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 51,
+     "line": 52,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 95,
+     "line": 98,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_favorite_meals",
-     "line": 106,
+     "line": 109,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 115,
+     "line": 118,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 131,
+     "line": 134,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 153,
+     "line": 159,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 170,
+     "line": 176,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 182,
+     "line": 188,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 209,
+     "line": 215,
      "args": ""
     }
    ],
@@ -321,8 +321,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 960,
-   "bytes": 36249,
+   "lines": 973,
+   "bytes": 36979,
    "functions": [
     {
      "name": "_ready",
@@ -467,18 +467,18 @@
     },
     {
      "name": "_part_name",
-     "line": 798,
+     "line": 799,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 807,
+     "line": 808,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 844,
+     "line": 845,
      "args": ""
     }
    ],
@@ -671,13 +671,13 @@
   {
    "path": "docs/ART.md",
    "kind": "md",
-   "lines": 463,
-   "bytes": 21655,
+   "lines": 469,
+   "bytes": 21916,
    "headings": [
     "Forbidden Bloodlines art direction",
     "Painted style rules",
     "The one-sentence look",
-    "How painted is built here, no external art",
+    "How painted is built here",
     "Light",
     "Silhouette law",
     "Palette per bloodline",
@@ -879,8 +879,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 76,
-   "bytes": 4174,
+   "lines": 86,
+   "bytes": 4681,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1252,54 +1252,66 @@
   {
    "path": "src/bloodlines.gd",
    "kind": "gd",
-   "lines": 195,
-   "bytes": 7673,
+   "lines": 262,
+   "bytes": 9677,
    "functions": [
     {
      "name": "is_bloodline",
-     "line": 133,
+     "line": 175,
      "args": "id: String"
     },
     {
      "name": "matchup",
-     "line": 138,
+     "line": 180,
      "args": "attack_type: String, defender_dominant: String",
      "doc": "1 strong, -1 weak, 0 even. Attacker part type vs defender dominant."
     },
     {
      "name": "damage_mult",
-     "line": 151,
+     "line": 193,
      "args": "attack_type: String, defender_dominant: String"
     },
     {
      "name": "poise_mult",
-     "line": 161,
+     "line": 203,
      "args": "attack_type: String, defender_dominant: String"
     },
     {
      "name": "signature_for",
-     "line": 171,
+     "line": 213,
      "args": "dominant: String, second: String"
     },
     {
      "name": "immunity_for",
-     "line": 179,
+     "line": 221,
      "args": "second: String"
     },
     {
      "name": "part",
-     "line": 183,
+     "line": 225,
      "args": "id: String"
     },
     {
      "name": "head_reach",
-     "line": 187,
+     "line": 229,
      "args": "part_id: String"
     },
     {
      "name": "tail_reach",
-     "line": 191,
+     "line": 233,
      "args": "part_id: String, trait_id: String = \"\""
+    },
+    {
+     "name": "display_name",
+     "line": 243,
+     "args": "id: String",
+     "doc": "The words for an id, wherever the player reads it. Known ids come from the tables; anything else is title-cased so a new id degrades to plain words, never raw snake_case."
+    },
+    {
+     "name": "trait_line",
+     "line": 259,
+     "args": "trait_id: String",
+     "doc": "\"Quickblood (+1 Speed)\", or \"no trait\" when there is none."
     }
    ],
    "signals": [],
@@ -1315,6 +1327,11 @@
     "PART_TAGS",
     "SYNERGIES",
     "TRAITS",
+    "MEAL_NAMES",
+    "TRAIT_NAMES",
+    "IMMUNITY_NAMES",
+    "JOB_NAMES",
+    "ITEM_NAMES",
     "BASE_STATS"
    ],
    "exports": [],
@@ -1363,8 +1380,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 327,
-   "bytes": 13662,
+   "lines": 336,
+   "bytes": 14026,
    "functions": [
     {
      "name": "_pivot",
@@ -1378,13 +1395,13 @@
     },
     {
      "name": "build",
-     "line": 81,
+     "line": 83,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 324,
+     "line": 333,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1625,7 +1642,7 @@
    "path": "src/fusion.gd",
    "kind": "gd",
    "lines": 257,
-   "bytes": 10448,
+   "bytes": 10523,
    "functions": [
     {
      "name": "_stats_of",
@@ -1936,8 +1953,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 431,
-   "bytes": 20175,
+   "lines": 450,
+   "bytes": 21161,
    "functions": [
     {
      "name": "check",
@@ -2042,33 +2059,35 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 159,
-   "bytes": 7418,
+   "lines": 184,
+   "bytes": 8801,
    "functions": [
     {
      "name": "check",
-     "line": 13,
+     "line": 14,
      "args": "label: String, ok: bool"
     },
     {
      "name": "bonded",
-     "line": 21,
+     "line": 22,
      "args": "bloodline: String, id: String, tier: int = 1, second: String = \"\""
     },
     {
      "name": "_init",
-     "line": 29,
+     "line": 30,
      "args": ""
     }
    ],
    "signals": [],
    "consts": [
     "Fusion",
-    "Creatures"
+    "Creatures",
+    "Bloodlines"
    ],
    "exports": [],
    "refs": [
     "res://fusion_lab.tscn",
+    "res://src/bloodlines.gd",
     "res://src/creatures.gd",
     "res://src/fusion.gd"
    ],

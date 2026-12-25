@@ -63,6 +63,13 @@ hashes reported. Still working at wake is the sign.
   outcome (fed what, full bond, missing favorite and where to
   cook it). Suites 292 exact (fusion 39), CI floor raised.
 
+- Terrain + smoke truth (battle audit 2 remainder): Upheave
+  now grows the hex cliff and tile in place on refresh (was
+  data-only, creature floated); body materials honor alpha,
+  Smoke Veil status shows a translucent shell on the veiled
+  creature; nameplate status flags read SMOKE VEIL, not raw
+  ids. Suites 294 exact (battle 95), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
