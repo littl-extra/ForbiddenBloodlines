@@ -22,7 +22,7 @@ var _status: Label
 var _message := "Tap a hex to march."
 var _resource_bar: Label
 var _cam_target := Vector3(0, 0, -0.2)
-var _cam_offset := Vector3(4.4, 6.0, 4.6)
+var _cam_offset := Vector3(4.0, 5.4, 4.2)
 var _cam_zoom := 1.0
 var _dragging := false
 var _press_at := Vector2.ZERO
@@ -377,9 +377,9 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 
 
 func _apply_camera() -> void:
-	_cam_target.x = clampf(_cam_target.x, -8.0, 8.0)
-	_cam_target.z = clampf(_cam_target.z, -5.5, 5.5)
-	_cam_zoom = clampf(_cam_zoom, 0.55, 1.7)
+	_cam_target.x = clampf(_cam_target.x, -7.0, 7.0)
+	_cam_target.z = clampf(_cam_target.z, -4.5, 4.5)
+	_cam_zoom = clampf(_cam_zoom, 0.5, 1.25)
 	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 
@@ -882,7 +882,7 @@ func _build_static() -> void:
 	ground.mesh = plane
 	ground.position = Vector3(0, -0.18, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.16, 0.20, 0.30)
+	ground_mat.albedo_color = Color(0.40, 0.48, 0.70)
 	ground.material_override = ground_mat
 	_world.add_child(ground)
 	for ay in range(-8, Expedition.MAP_H + 8):
@@ -890,7 +890,7 @@ func _build_static() -> void:
 			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
 				continue
 			_hex_tile(Vector2i(ax, ay), 0,
-				Color(0.20, 0.26, 0.34).darkened(0.06 * float(absi(ax + ay) % 3)))
+				Color(0.44, 0.52, 0.74).darkened(0.05 * float(absi(ax + ay) % 3)))
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
 			_hex_tile(Vector2i(x, y), 0, Color(0.36, 0.56, 0.29))
