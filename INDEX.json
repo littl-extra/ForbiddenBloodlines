@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 56,
+ "file_count": 57,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2838,
-   "bytes": 77855
+   "lines": 2875,
+   "bytes": 79211
   },
   {
    "path": "README.md",
@@ -1023,8 +1023,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 284,
-   "bytes": 15064,
+   "lines": 298,
+   "bytes": 15778,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2225,6 +2225,63 @@
    "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math from the doc: 8 wheat plots and 4 hens, one mill and one oven, give 8 to 12 bread a day (10 average). Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so the field sustains itself. One oven tops out at 12 bread a day: a bake takes 60 game seconds and a day holds twelve of them."
   },
   {
+   "path": "src/ui_sound.gd",
+   "kind": "gd",
+   "lines": 131,
+   "bytes": 3928,
+   "functions": [
+    {
+     "name": "click_kind",
+     "line": 26,
+     "args": "text: String",
+     "doc": "Pure: which click a button label earns."
+    },
+    {
+     "name": "click_tone",
+     "line": 35,
+     "args": "kind: String",
+     "doc": "Pure: one tone table owns both clicks."
+    },
+    {
+     "name": "ambience_note",
+     "line": 45,
+     "args": "step: int",
+     "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
+    },
+    {
+     "name": "_ready",
+     "line": 54,
+     "args": ""
+    },
+    {
+     "name": "_hook_tree",
+     "line": 64,
+     "args": "node: Node"
+    },
+    {
+     "name": "_hook",
+     "line": 70,
+     "args": "node: Node"
+    },
+    {
+     "name": "_on_button_pressed",
+     "line": 78,
+     "args": "button: Button"
+    },
+    {
+     "name": "_process",
+     "line": 85,
+     "args": "delta: float"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "Node",
+   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here. Pure: which click a button label earns."
+  },
+  {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
    "lines": 884,
@@ -2277,30 +2334,32 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 195,
-   "bytes": 8392,
+   "lines": 226,
+   "bytes": 9536,
    "functions": [
     {
      "name": "check",
-     "line": 21,
+     "line": 22,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 29,
+     "line": 30,
      "args": ""
     }
    ],
    "signals": [],
    "consts": [
     "GameState",
-    "Creatures"
+    "Creatures",
+    "UiSound"
    ],
    "exports": [],
    "refs": [
     "res://roster.tscn",
     "res://src/creatures.gd",
-    "res://src/game_state.gd"
+    "res://src/game_state.gd",
+    "res://src/ui_sound.gd"
    ],
    "extends": "SceneTree",
    "doc": "Empire state gates: one roster and pantry across map, farm and lab; capture to worker to fusion; save and load round trip. Run: godot --headless --fixed-fps 60 -s tests/test_empire.gd"

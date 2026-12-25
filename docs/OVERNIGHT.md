@@ -278,13 +278,25 @@ hashes reported. Still working at wake is the sign.
   (fusion 49), CI floor raised, index rebuilt
   (56 files, 353 functions).
 
+- UI sound + map ambience (queue 4): one UiSound autoload
+  hooks every Button as it enters the tree, so no scene
+  wires its own click and no new button ships silent;
+  disabled buttons stay quiet on their own. Backing-out
+  words (Cancel/Back/Close/Retreat) click lower than
+  moving-forward words. The expedition map breathes with
+  sparse deterministic bird chirps under play; battle, lab
+  and farm keep their own voices. Pure click_kind/
+  click_tone/ambience_note tables, one press one click
+  pinned. Suites 411 exact (empire 52), CI floor raised,
+  index rebuilt.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.
-4. Sound depth: UI clicks, map ambience.
+4. Sound depth: farm/lab ambience if it earns it.
 5. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules

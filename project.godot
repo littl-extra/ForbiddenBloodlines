@@ -14,6 +14,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 GameState="*res://src/game_state.gd"
+UiSound="*res://src/ui_sound.gd"
 
 [display]
 

@@ -5,6 +5,7 @@ extends SceneTree
 
 const GameState = preload("res://src/game_state.gd")
 const Creatures = preload("res://src/creatures.gd")
+const UiSound = preload("res://src/ui_sound.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -189,6 +190,36 @@ func _init() -> void:
 		card_words_inside = card_words_inside and (entry.get_parent() == cards._card or entry.name == "Counter")
 	check("card words live inside the card", card_words_inside)
 	cards.queue_free()
+	await process_frame
+
+	# UI sound (queue 4): every button clicks, backing out
+	# clicks lower, the map chirps sparse and deterministic.
+	check("back words click back",
+		UiSound.click_kind("Cancel") == "back"
+		and UiSound.click_kind("Retreat") == "back")
+	check("forward words click tap",
+		UiSound.click_kind("March") == "tap"
+		and UiSound.click_kind("New Game") == "tap")
+	check("back click sits lower than tap",
+		float(UiSound.click_tone("back")["freq"])
+			< float(UiSound.click_tone("tap")["freq"]))
+	check("map ambience is sparse and deterministic",
+		UiSound.ambience_note(0).is_empty()
+		and UiSound.ambience_note(1).is_empty()
+		and not UiSound.ambience_note(2).is_empty()
+		and UiSound.ambience_note(2) == UiSound.ambience_note(2))
+	var ui_sound = UiSound.new()
+	root.add_child(ui_sound)
+	await process_frame
+	var probe := Button.new()
+	probe.text = "March"
+	root.add_child(probe)
+	await process_frame
+	ui_sound._hook(probe) # second hook must not double-click
+	probe.pressed.emit()
+	check("one press is one click", ui_sound._clicks == 1)
+	probe.queue_free()
+	ui_sound.queue_free()
 	await process_frame
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
