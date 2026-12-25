@@ -88,6 +88,12 @@ static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, i
 static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictionary:
 	var species_list: Array = SPECIES.get(bloodline, [])
 	var species_name := String(species_list[0]["name"]) if not species_list.is_empty() else String(WILD_NAMES.get(bloodline, bloodline))
+	# Species identity from minute one: Ember hits, Crag
+	# guards, Squall runs. Same lean wilds carry.
+	var stats: Dictionary = Bloodlines.BASE_STATS.duplicate()
+	if not species_list.is_empty():
+		var lean := String(species_list[0]["lean"])
+		stats[lean] = maxi(1, int(roundf(float(stats[lean]) * 1.12)))
 	return {
 		"id": id if id != "" else "starter_%s" % bloodline,
 		"name": species_name,
@@ -99,7 +105,7 @@ static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictio
 		"second": "",
 		"parts": Bloodlines.OWN_PARTS[bloodline].duplicate(),
 		"pos": pos,
-		"stats": Bloodlines.BASE_STATS.duplicate(),
+		"stats": stats,
 		"lineage": [],
 		"assignment": "squad",
 	}

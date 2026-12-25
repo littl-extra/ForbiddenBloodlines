@@ -95,11 +95,11 @@ func _init() -> void:
 	check("weak head breaks poise in 5", broke_at == 5)
 	check("weak attacker did not kill first", int(weak["def"]["hp"]) >= 1)
 
-	# Damage: power 24, guard 10. Neutral 14, strong 20, weak 8.
+	# Damage: Ember power lean 27, guard 10. Neutral 17, strong 23, weak 8.
 	var dmg_neutral := duel("kiln", "fang")
-	check("neutral damage 14", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 14)
+	check("neutral damage 17", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 17)
 	var dmg_strong := duel("kiln", "briar")
-	check("strong damage 20", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 20)
+	check("strong damage 21", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 21)
 	var dmg_weak := duel("gale", "fang")
 	check("weak damage 8", dmg_weak["battle"].damage_preview(dmg_weak["att"], dmg_weak["def"]) == 8)
 	var dmg_plating := duel("gale", "shell")
@@ -1152,8 +1152,10 @@ func _init() -> void:
 		Creatures.starter("kiln", Vector2i.ZERO)["name"] == "Ember Pup"
 		and Creatures.starter("shell", Vector2i.ZERO)["name"] == "Crag Turtle"
 		and Creatures.starter("gale", Vector2i.ZERO)["name"] == "Squall Jay")
-	check("starter stats stay the even baseline",
-		Creatures.starter("kiln", Vector2i.ZERO)["stats"] == Bloodlines.BASE_STATS)
+	check("starters carry species identity, not one stat block",
+		int(Creatures.starter("kiln", Vector2i.ZERO)["stats"]["power"]) > 24
+		and int(Creatures.starter("shell", Vector2i.ZERO)["stats"]["guard"]) > 10
+		and int(Creatures.starter("gale", Vector2i.ZERO)["stats"]["speed"]) > 10)
 
 	# Locomotion is per limbs part, not one glide for all six:
 	# wings hover at rest, ground limbs are still at rest,
