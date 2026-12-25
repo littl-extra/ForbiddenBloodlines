@@ -606,7 +606,7 @@ func _build_ui() -> void:
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * 264, -72,
 			16 + i * 264 + 252, -8)
 	var _gs = get_node_or_null("/root/GameState")
-	lab_button.visible = _gs != null and _gs.roster().size() >= 3
+	lab_button.visible = _gs != null and _gs.expedition != null and _gs.roster().size() >= 3
 	var menu_rows := [_workers_button, hour_button, end_button,
 		lab_button, map_button]
 	_workers_button.text = "Put creatures to work"
