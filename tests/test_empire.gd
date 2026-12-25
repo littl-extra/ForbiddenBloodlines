@@ -175,6 +175,48 @@ func _init() -> void:
 		gs7.load_game("user://test_title_save.json") and gs7.expedition.day == 7)
 	DirAccess.remove_absolute("user://test_title_save.json")
 
+	# Save hardening (addon audit): atomic write leaves no
+	# temp file, a torn save refuses without touching live
+	# state, and junk fields fall back to playable defaults
+	# instead of script-erroring Continue.
+	var gs8 = GameState.new()
+	gs8.new_game(31)
+	gs8.expedition.day = 9
+	check("atomic save writes", gs8.save_game("user://test_hard_save.json"))
+	check("atomic save leaves no temp file",
+		not FileAccess.file_exists("user://test_hard_save.json.tmp"))
+	var torn := FileAccess.open("user://test_torn_save.json", FileAccess.WRITE)
+	torn.store_string("{\"version\": 1, \"expedition\": {\"day\":")
+	torn.close()
+	check("torn save refuses", not gs8.load_game("user://test_torn_save.json"))
+	check("refused load keeps live state", gs8.expedition.day == 9)
+	var junk := FileAccess.open("user://test_junk_save.json", FileAccess.WRITE)
+	junk.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"net": 3, "wood": "lots", "evil": {"x": 1}},
+		"codex": "nope",
+		"expedition": {"day": "x", "move_left": 9999,
+			"warband_pos": {"__v2i": "bad"}, "roster": [42, "junk"],
+			"nodes": [], "ascension_wins": -5,
+			"explored": {"1,2": true, "3,4": "yes"}},
+		"homestead": {"plots": null, "day": {}, "seconds_into_day": 99999},
+	}))
+	junk.close()
+	var gs9 = GameState.new()
+	check("junk save still loads playable", gs9.load_game("user://test_junk_save.json"))
+	check("junk inventory keeps only real counts",
+		int(gs9.inventory.get("net", 0)) == 3 and not gs9.inventory.has("wood"))
+	check("junk day and march fall back clamped",
+		gs9.expedition.day == 1 and gs9.expedition.move_left == 99)
+	check("junk roster keeps the starters", gs9.roster().size() == 3)
+	check("junk explored keeps only true cells",
+		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
+	check("junk farm clock clamps into the day",
+		gs9.homestead.clock.seconds_into_day == 720.0)
+	DirAccess.remove_absolute("user://test_hard_save.json")
+	DirAccess.remove_absolute("user://test_torn_save.json")
+	DirAccess.remove_absolute("user://test_junk_save.json")
+
 	# Layout truth (audit 18 remainder): the monster card
 	# rides the bottom edge full width and its words live
 	# inside it, so a taller phone grows portrait room, not

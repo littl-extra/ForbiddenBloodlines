@@ -303,6 +303,16 @@ hashes reported. Still working at wake is the sign.
   Suites 415 exact (battle 161), CI floor raised, index
   rebuilt (57 files, 361 functions).
 
+- Save hardening (addon audit 6+7): atomic_json and
+  save_clean copied in from the toolbox. Saves write via
+  temp file plus rename, so a crash mid-save leaves the old
+  empire or the new one, never a torn file. Load parses
+  safely and refuses torn or foreign saves without touching
+  live state; junk fields (wrong-typed day, roster, inventory,
+  explored, farm clock) fall back to fresh playable defaults
+  or clamp, stations read as the name-to-record map they are.
+  Suites 425 exact (empire 62), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 57,
+ "file_count": 65,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
    "lines": 2934,
-   "bytes": 81113
+   "bytes": 81433
   },
   {
    "path": "README.md",
@@ -1023,8 +1023,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 310,
-   "bytes": 16361,
+   "lines": 333,
+   "bytes": 17574,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1940,111 +1940,111 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 414,
-   "bytes": 14058,
+   "lines": 466,
+   "bytes": 16195,
    "functions": [
     {
      "name": "_ready",
-     "line": 22,
+     "line": 24,
      "args": ""
     },
     {
      "name": "new_game",
-     "line": 27,
+     "line": 29,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "_objective_stage",
-     "line": 46,
+     "line": 48,
      "args": "",
      "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync. One stage read for both the objective words and the map marker, so the gold ring can never point somewhere the text does not mean."
     },
     {
      "name": "objective",
-     "line": 82,
+     "line": 84,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 113,
+     "line": 115,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 145,
+     "line": 147,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 152,
+     "line": 154,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 167,
+     "line": 169,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 197,
+     "line": 199,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working."
     },
     {
      "name": "assign_to_squad",
-     "line": 204,
+     "line": 206,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 215,
+     "line": 217,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 229,
+     "line": 231,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 266,
+     "line": 268,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 275,
+     "line": 277,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_encode",
-     "line": 309,
+     "line": 311,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 325,
+     "line": 327,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 344,
+     "line": 349,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 350,
+     "line": 355,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 380,
+     "line": 401,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -2054,10 +2054,14 @@
     "Homestead",
     "Fusion",
     "Bloodlines",
+    "AtomicJson",
+    "SaveClean",
     "SAVE_PATH"
    ],
    "exports": [],
    "refs": [
+    "res://addons/atomic_json/atomic_json.gd",
+    "res://addons/save_clean/save_clean.gd",
     "res://src/bloodlines.gd",
     "res://src/expedition.gd",
     "res://src/fusion.gd",
@@ -2334,8 +2338,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 226,
-   "bytes": 9536,
+   "lines": 268,
+   "bytes": 11592,
    "functions": [
     {
      "name": "check",
@@ -2929,6 +2933,127 @@
    "exports": [],
    "refs": [],
    "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/atomic_json/README.md",
+   "kind": "md",
+   "lines": 30,
+   "bytes": 1555,
+   "headings": [
+    "atomic_json"
+   ],
+   "doc": "Leaf addon, zero dependencies. Static JSON persistence that survives a crash mid-write:"
+  },
+  {
+   "path": "addons/atomic_json/atomic_json.gd",
+   "kind": "gd",
+   "lines": 119,
+   "bytes": 4167,
+   "functions": [
+    {
+     "name": "_json_safe",
+     "line": 38,
+     "args": "value: Variant, depth: int",
+     "doc": "True only for values JSON can represent without loss or invention. Depth caps cycles: a self-referential structure walks down to the cap and is refused, never recursed forever."
+    },
+    {
+     "name": "_clean",
+     "line": 70,
+     "args": "value: Variant, depth: int",
+     "doc": "Non-finite floats from a hand-edited file read as null, the same value JSON itself gives an unrepresentable number."
+    },
+    {
+     "name": "write",
+     "line": 87,
+     "args": "path: String, data: Dictionary, indent := \"\""
+    },
+    {
+     "name": "read",
+     "line": 112,
+     "args": "path: String"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "MAX_DEPTH",
+    "MAX_INDENT"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "JSON write via temp file then rename, so a crash mid-write leaves the old file or the new one, not a torn one, as far as the rename is atomic. The temp file is flushed before the rename and removed when the rename fails, so a failed write never leaves a stray .tmp behind or reports success for bytes that never reached the file. Missing parent directories are created. Safe parse returns {} on any failure.  Junk data is refused, never silently mangled: NAN/INF, objects, engine value types (Vector2, Color, ...), non-string keys, and cyclic or absurdly deep structures make write() return false with the old file untouched, instead of stringifying to null, 1e99999, an instance-id string, or \"{...}\" and reporting success. Packed numeric and string arrays are JSON-safe and round-trip as arrays. read() likewise replaces any non-finite float a hand-edited file smuggled in (1e99999) with null, so a poisoned file cannot hand INF to its consumers.  Leaf addon, zero dependencies. This lived in addons/save/; it moved here so save, procgen, input, localization and services can all persist through it without coupling to the whole save folder (and without the save<->procgen cycle: save/quality prelo"
+  },
+  {
+   "path": "addons/atomic_json/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 200
+  },
+  {
+   "path": "addons/atomic_json/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/save_clean/README.md",
+   "kind": "md",
+   "lines": 42,
+   "bytes": 1746,
+   "headings": [
+    "save_clean"
+   ],
+   "doc": "One seam for untrusted save data. JSON can hand back any type in any field, and `int()` on a dict or array is a script error, not a fallback, so every save container routes through here on load."
+  },
+  {
+   "path": "addons/save_clean/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 239
+  },
+  {
+   "path": "addons/save_clean/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/save_clean/save_clean.gd",
+   "kind": "gd",
+   "lines": 287,
+   "bytes": 8451,
+   "functions": [
+    {
+     "name": "scalar_dict",
+     "line": 116,
+     "args": "raw: Variant",
+     "doc": "Shallow scalar dict: string keys, bool, finite number, or capped-string values only. Nested containers drop, so a tampered record can neither crash a typed reader nor bloat the next save."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "MAX_COUNT",
+    "MAX_KEYS",
+    "MAX_KEY_LEN",
+    "MAX_TEXT_LEN"
+   ],
+   "exports": [],
+   "refs": [],
+   "class_name": "SaveCleanToolkit",
+   "extends": "RefCounted",
+   "doc": "Save tamper cleaning: one seam for untrusted save data. JSON can hand back any type in any field, and int() on a dict or array is a script error, not a fallback, so every save container routes through here on load. Data in, bounded correctly typed data out: wrong types fall back, counts clamp, bloat caps, nested junk drops. Install: one preload line. Numeric save field or fallback: JSON numbers only, never NaN/inf, never int(dict) errors. Short clean string: only real strings survive, capped. str(dict) would launder junk into a plausible id. id -> count stock map. Keys are short strings, values positive clamped counts; zero, negative, and wrong-typed rows drop. allowed, when non-empty, is the known-id list. id -> int map where zero is a real value (timestamps, tiers, days). Values clamp [lo, hi]. Deduped short-string list, capped. allowed, when non-empty, is the known-id list. Shallow scalar dict: string keys, bool, finite number, or capped-string values only. Nested containers drop, so a tampered record can neither crash a typed reader nor bloat the next save."
   }
  ]
 }

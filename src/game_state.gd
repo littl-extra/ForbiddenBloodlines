@@ -9,6 +9,8 @@ const Expedition = preload("res://src/expedition.gd")
 const Homestead = preload("res://src/homestead.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const AtomicJson = preload("res://addons/atomic_json/atomic_json.gd")
+const SaveClean = preload("res://addons/save_clean/save_clean.gd")
 
 const SAVE_PATH := "user://forbidden_bloodlines_save.json"
 
@@ -325,8 +327,11 @@ func _encode(value: Variant) -> Variant:
 func _decode(value: Variant) -> Variant:
 	if value is Dictionary:
 		if value.has("__v2i"):
-			var pair: Array = value["__v2i"]
-			return Vector2i(int(pair[0]), int(pair[1]))
+			var pair: Variant = value["__v2i"]
+			if pair is Array and pair.size() >= 2:
+				return Vector2i(SaveClean.integer(pair[0]),
+					SaveClean.integer(pair[1]))
+			return Vector2i.ZERO
 		var out := {}
 		for key in value:
 			out[key] = _decode(value[key])
@@ -369,43 +374,90 @@ func save_game(path: String = SAVE_PATH) -> bool:
 			"seconds_into_day": homestead.clock.seconds_into_day,
 		},
 	}
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(data))
-	file.close()
-	return true
+	# Atomic write: a crash mid-save leaves the old empire or
+	# the new one, never a torn file Continue cannot read.
+	return AtomicJson.write(path, data)
+
+
+## A list of record dicts from the save, or the fresh-game
+## fallback when the field is missing, the wrong type, or
+## holds no real records. Junk rows drop; positions of real
+## rows never shift into a crash.
+func _clean_records(raw: Variant, fallback: Array,
+		allow_empty: bool = false) -> Array:
+	if not raw is Array:
+		return fallback
+	var out: Array = []
+	for row in raw:
+		if out.size() >= 256:
+			break
+		if row is Dictionary:
+			out.append(_decode(row))
+	if out.is_empty() and not allow_empty:
+		return fallback
+	return out
 
 
 func load_game(path: String = SAVE_PATH) -> bool:
-	if not FileAccess.file_exists(path):
+	# Safe parse first, mutate nothing until the save proves
+	# its shape: a torn or foreign file refuses cleanly and
+	# the caller starts fresh, instead of half-loading.
+	var parsed: Dictionary = AtomicJson.read(path)
+	if parsed.is_empty() \
+			or SaveClean.integer(parsed.get("version", 0)) != 1:
 		return false
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
+	var saved_exp: Variant = parsed.get("expedition")
+	var saved_farm: Variant = parsed.get("homestead")
+	if not saved_exp is Dictionary or not saved_farm is Dictionary:
 		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != 1:
-		return false
+	# Fresh defaults underneath: any field the save mangled
+	# falls back to a playable value, never a script error.
 	new_game()
-	inventory = parsed["inventory"]
+	inventory = SaveClean.int_map(parsed.get("inventory"), 0, 999999)
 	homestead.inventory = inventory
 	expedition.inventory = inventory
-	codex = _decode(parsed["codex"])
-	var saved_exp: Dictionary = parsed["expedition"]
-	expedition.day = int(saved_exp["day"])
-	expedition.warband_pos = _decode(saved_exp["warband_pos"])
-	expedition.move_left = int(saved_exp["move_left"])
-	expedition.roster = _decode(saved_exp["roster"])
-	expedition.nodes = _decode(saved_exp["nodes"])
-	expedition.ascension_wins = int(saved_exp["ascension_wins"])
-	expedition.explored = saved_exp.get("explored", {})
-	var saved_farm: Dictionary = parsed["homestead"]
-	homestead.plots = _decode(saved_farm["plots"])
-	homestead.hens = _decode(saved_farm["hens"])
-	homestead.stations = _decode(saved_farm["stations"])
-	homestead.clock.day = int(saved_farm["day"])
-	homestead.clock.seconds_into_day = float(saved_farm["seconds_into_day"])
+	codex = _clean_records(parsed.get("codex"), [], true)
+	expedition.day = SaveClean.clamped_int(
+		saved_exp.get("day"), 1, 9999, expedition.day)
+	var pos: Variant = _decode(saved_exp.get("warband_pos"))
+	if pos is Vector2i:
+		expedition.warband_pos = pos
+	expedition.move_left = SaveClean.clamped_int(
+		saved_exp.get("move_left"), 0, 99, expedition.move_left)
+	expedition.roster = _clean_records(
+		saved_exp.get("roster"), expedition.roster)
+	expedition.nodes = _clean_records(
+		saved_exp.get("nodes"), expedition.nodes)
+	expedition.ascension_wins = SaveClean.clamped_int(
+		saved_exp.get("ascension_wins"), 0, 999, 0)
+	var explored: Dictionary = {}
+	var raw_explored: Variant = saved_exp.get("explored")
+	if raw_explored is Dictionary:
+		for key in raw_explored:
+			var cell := SaveClean.text(key, 16)
+			if cell != "" and SaveClean.bool_field(
+					raw_explored, key):
+				explored[cell] = true
+	expedition.explored = explored
+	homestead.plots = _clean_records(
+		saved_farm.get("plots"), homestead.plots)
+	homestead.hens = _clean_records(
+		saved_farm.get("hens"), homestead.hens)
+	# Stations are a name -> record map, not a list.
+	var raw_stations: Variant = saved_farm.get("stations")
+	if raw_stations is Dictionary and not raw_stations.is_empty():
+		var stations: Dictionary = {}
+		for key in raw_stations:
+			var station_id := SaveClean.text(key, 32)
+			if station_id != "" and raw_stations[key] is Dictionary:
+				stations[station_id] = _decode(raw_stations[key])
+		if not stations.is_empty():
+			homestead.stations = stations
+	homestead.clock.day = SaveClean.clamped_int(
+		saved_farm.get("day"), 1, 9999, homestead.clock.day)
+	homestead.clock.seconds_into_day = clampf(
+		SaveClean.number(saved_farm.get("seconds_into_day"),
+			homestead.clock.seconds_into_day), 0.0, 720.0)
 	# Workers rejoin their posts from roster assignments.
 	homestead.workers = []
 	for creature in roster():
