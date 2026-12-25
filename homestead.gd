@@ -129,20 +129,6 @@ func _ready() -> void:
 	_rebuild_world()
 
 
-	if _settings_panel != null and _settings_panel.visible:
-		_settings_panel.close()
-		return
-	if _recipe_panel != null and _recipe_panel.visible:
-		_recipe_panel.visible = false
-		return
-	if _report_panel != null and _report_panel.visible:
-		_report_panel.visible = false
-		return
-	if _menu_panel != null and _menu_panel.visible:
-		_menu_panel.visible = false
-		return
-	get_tree().change_scene_to_file("res://title.tscn")
-
 
 ## A hen at her day: peck, peck, look around, shuffle a
 ## little circle. Pure math, pinned by the suite. peck is
