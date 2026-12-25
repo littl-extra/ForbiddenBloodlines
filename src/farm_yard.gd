@@ -36,20 +36,65 @@ const CANOPY_DARK := Color(0.196, 0.396, 0.243)
 ## Yard footprint. Ground past the fence is a narrow
 ## hedge strip only, never a field of empty green.
 const YARD_HALF := Vector2(10.5, 9.5)
-const GROUND_SIZE := Vector2(24.5, 22.5)
+const GROUND_SIZE := Vector2(31.0, 30.5)
 
-## Fixed snap framing per orientation: the whole yard
-## readable, ground filling the frame below the plate
-## horizon. Zoom is a multiplier on the camera offset;
-## pinch scales it, drag pans inside the clamp.
+## Camera mechanism (Micheal, 2026-12-25: shallow,
+## floating, cannot zoom, not locked, background land
+## offscreen unreachable, water is not blue). Root
+## cause was a unit mismatch: the scene scales the
+## world by WORLD_SCALE, but camera target, offset,
+## and pan clamp were authored in yard-local units
+## and applied raw, so the camera sat three times too
+## close and pan could only reach a third of the yard.
+## Now every camera value here is yard-local and the
+## scene converts once through WORLD_SCALE. One
+## source of truth, no second scale hiding anywhere.
+const WORLD_SCALE := 3.0
+
+## Deeper three-quarter view: elevation about 41
+## degrees, azimuth about 12 degrees, so house,
+## stations, coop, and avatar show faces and depth
+## instead of flat roofs from above. Default framing
+## holds house NW, plots west, stations east, pond
+## SE, and the avatar on the path in both
+## orientations, with the painted plate a thin strip
+## at the top, never a third of the frame.
 const CAMERA := {
-	"portrait": {"zoom": 2.20, "target": Vector3(0, 0, 1.0), "fov": 88.0},
-	"landscape": {"zoom": 1.70, "target": Vector3(0, 0, 0.0), "fov": 75.0},
+	"portrait": {"zoom": 1.44, "target": Vector3(0.6, 0, 1.6), "fov": 62.0},
+	"landscape": {"zoom": 1.04, "target": Vector3(0.4, 0, 2.0), "fov": 52.0},
 }
-const CAM_OFFSET := Vector3(0.8, 13.0, 14.5)
-const PAN_CLAMP := Vector2(9.0, 8.0)
-const ZOOM_MIN := 0.45
-const ZOOM_MAX := 1.35
+const CAM_OFFSET := Vector3(3.4, 13.4, 15.2)
+## Zoom is a distance multiplier on the snap. Close
+## end puts the avatar and one zone big on screen,
+## far end holds the whole fenced yard. The range is
+## wide enough that a pinch visibly travels.
+const ZOOM_MIN := 0.34
+const ZOOM_MAX := 1.28
+## Pan bounds in yard-local units at the close end,
+## shrinking as the player zooms out so the camera
+## target can never wander off the farm and strand
+## land offscreen. At close zoom the bounds reach
+## every zone center; at far zoom the whole yard is
+## already in frame, so less pan is honest.
+const PAN_CLOSE := Vector2(8.4, 7.4)
+const PAN_FAR := Vector2(2.8, 2.4)
+## Pond truth in yard-local units, one source for
+## the water disc, its bank, and the tests.
+const POND_CENTER := Vector2(8.2, 7.4)
+const POND_RADIUS := 1.5
+## Named zone centers the camera must reach by pan
+## or hold in the default frame. Reachability is
+## pinned in tests against these exact points.
+const ZONES := {
+	"house": Vector2(-6.0, -7.0),
+	"rest_meadow": Vector2(5.7, -7.0),
+	"plots": Vector2(-5.1, 1.0),
+	"stations": Vector2(5.8, -1.9),
+	"coop": Vector2(6.2, 4.6),
+	"pond": POND_CENTER,
+	"gate": Vector2(0.0, 9.2),
+	"expansion": Vector2(-5.7, 8.6),
+}
 
 ## One bottom bar, standard heights (docs/STANDARDS.md:
 ## same type, same height, plain words). The hint
@@ -70,6 +115,61 @@ static func camera_spec(wide: bool) -> Dictionary:
 	return CAMERA["landscape" if wide else "portrait"]
 
 
+## Pure: camera elevation over the yard in degrees.
+## The depth law: three-quarter, never top-down.
+static func elevation_deg() -> float:
+	var ground := Vector2(CAM_OFFSET.x, CAM_OFFSET.z).length()
+	return rad_to_deg(atan2(CAM_OFFSET.y, ground))
+
+
+## Pure: pan half-bounds at a zoom. Close zoom pans
+## to every corner zone, far zoom stays near center
+## because the whole yard is already visible.
+static func pan_bounds(zoom: float) -> Vector2:
+	var t := clampf((zoom - ZOOM_MIN)
+		/ (ZOOM_MAX - ZOOM_MIN), 0.0, 1.0)
+	return PAN_CLOSE.lerp(PAN_FAR, t)
+
+
+## Pure: locked camera target. The target can never
+## leave the farm, at any zoom, in either axis.
+static func clamp_target(target: Vector3,
+		zoom: float) -> Vector3:
+	var bounds := pan_bounds(zoom)
+	return Vector3(
+		clampf(target.x, -bounds.x, bounds.x), 0.0,
+		clampf(target.z, -bounds.y, bounds.y))
+
+
+## Pure: drag pixels to yard-local pan, rotated to
+## the camera azimuth so the ground follows the
+## finger instead of sliding on world axes. Drag
+## right moves the world right, drag down moves the
+## world down; the target answers opposite.
+static func pan_delta(relative: Vector2, zoom: float,
+		sensitivity: float) -> Vector3:
+	var forward := Vector3(-CAM_OFFSET.x, 0,
+		-CAM_OFFSET.z).normalized()
+	var right := Vector3(-forward.z, 0, forward.x)
+	var scale := 0.032 * clampf(zoom, ZOOM_MIN, ZOOM_MAX) \
+		* clampf(sensitivity, 0.2, 3.0)
+	return (-right * relative.x + forward * relative.y) \
+		* scale
+
+
+## Pure: pinch distance ratio to a new zoom. Fingers
+## spread (ratio above 1) move the camera closer,
+## fingers close move it farther, clamped to the
+## authored range. Junk ratios change nothing.
+static func pinch_zoom(zoom: float, ratio: float,
+		sensitivity: float) -> float:
+	if not is_finite(ratio) or ratio <= 0.0:
+		return clampf(zoom, ZOOM_MIN, ZOOM_MAX)
+	var factor := pow(ratio,
+		clampf(sensitivity, 0.2, 3.0))
+	return clampf(zoom / factor, ZOOM_MIN, ZOOM_MAX)
+
+
 static func _p(name: String, purpose: String, kind: String,
 		pos: Vector3, size: Vector3, color: Color,
 		rot := Vector3.ZERO, tex := "") -> Dictionary:
@@ -86,8 +186,8 @@ static func pieces() -> Array:
 	# next at the path or a zone seam.
 	out.append(_p("ground_strip",
 		"narrow strip past fence carries hedge to plate",
-		"box", Vector3(0, -0.34, 1.5),
-		Vector3(GROUND_SIZE.x, 0.24, 26.5),
+		"box", Vector3(0, -0.34, 1.0),
+		Vector3(GROUND_SIZE.x, 0.24, GROUND_SIZE.y),
 		Palette.MEADOW_DEEP, Vector3.ZERO, "grass"))
 	out.append(_p("house_yard",
 		"packed house yard grounds house porch and door",
@@ -135,7 +235,7 @@ static func pieces() -> Array:
 		Color(0.50, 0.40, 0.27), Vector3.ZERO, "dirt"))
 	out.append(_p("pond_bank",
 		"sandy bank rings the pond water",
-		"cyl", Vector3(8.2, -0.02, 7.4),
+		"cyl", Vector3(8.2, -0.09, 7.4),
 		Vector3(3.9, 0.10, 3.9),
 		Color(0.62, 0.54, 0.38), Vector3.ZERO, "sand"))
 	out.append(_p("main_path",
@@ -301,6 +401,45 @@ static func pieces() -> Array:
 		"cyl", Vector3(5.8, 0.92, -0.6),
 		Vector3(1.78, 0.22, 1.78),
 		Color(0.58, 0.34, 0.26)))
+	# Backdrop place, not dead green: the arrival path
+	# runs south past the gate to the frame edge,
+	# flower tufts dress the south meadow, and tree
+	# rows east, west, and north carry the ground to
+	# the painted plate as forest edge. The fence is
+	# still the farm; this is the place it sits in.
+	out.append(_p("arrival_path",
+		"arrival path carries the gate road south",
+		"box", Vector3(0, -0.06, 13.4),
+		Vector3(1.8, 0.10, 8.0), Palette.PATH_EARTH,
+		Vector3.ZERO, "dirt"))
+	for tx in range(-13, 14, 2):
+		if absi(tx) < 2:
+			continue
+		out.append(_p("south_tuft",
+			"flower tuft dresses the south meadow",
+			"cone", Vector3(tx + 0.4, 0.10, 12.6),
+			Vector3(0.55, 0.26, 0.55),
+			Palette.DRY_GRASS if tx % 4 == 0
+			else Palette.REED))
+		out.append(_p("south_tuft",
+			"flower tuft dresses the south meadow",
+			"cone", Vector3(tx - 0.3, 0.10, 15.2),
+			Vector3(0.55, 0.26, 0.55),
+			Palette.REED if tx % 4 == 0
+			else Palette.DRY_GRASS))
+	for tz in range(-12, 14, 4):
+		for sx in [-14.2, 14.2]:
+			out.append(_p("side_tree",
+				"forest edge tree carries ground to plate",
+				"cone", Vector3(sx, 1.7, tz),
+				Vector3(3.0, 3.8, 3.0),
+				Color(0.170, 0.320, 0.240)))
+	for tx in range(-15, 16, 3):
+		out.append(_p("north_tree",
+			"forest edge tree carries ground to plate",
+			"cone", Vector3(tx, 1.9, -14.6),
+			Vector3(3.2, 4.2, 3.2),
+			Color(0.155, 0.300, 0.225)))
 	# Locked land tufts live in the gaps south and west
 	# of the locked block, never on a plot: dry grass
 	# waiting to be cleared, read at a glance.
@@ -322,7 +461,7 @@ static func pieces() -> Array:
 const GROUND_NAMES := ["ground_strip", "house_yard",
 	"rest_meadow", "field_bed", "expansion_field",
 	"expansion_furrow", "station_apron",
-	"coop_run_dirt", "pond_bank", "main_path",
+	"coop_run_dirt", "pond_bank", "main_path", "arrival_path",
 	"main_path_worn", "cross_path", "house_terrace"]
 
 

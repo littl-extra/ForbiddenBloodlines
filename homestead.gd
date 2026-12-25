@@ -38,6 +38,13 @@ var _cam_target := Vector3(0, 0, 2.0)
 var _cam_wide := false
 var _dragging := false
 var _drag_dist := 0.0
+## Live touch points by index, for two-finger pinch.
+## Magnify gestures alone never reached the phone
+## (Micheal: cannot zoom), so pinch is tracked from
+## raw touches here; magnify and wheel stay as
+## desktop paths into the same zoom.
+var _touches := {}
+var _pinch_dist := 0.0
 var _world: Node3D
 var _weather = null
 var _title: Label
@@ -82,7 +89,7 @@ var _pending_dawn: Dictionary = {}
 # on the ground. Tap ground to walk, tap a plot and he
 # walks to it and does the chore on arrival.
 var _avatar: Node3D
-var _avatar_target := Vector3(0, 0, 17.0)
+var _avatar_target := Vector3(0, 0, 12.6)
 var _pending_plot := -1
 
 ## Reference portrait frame. Stretch aspect is expand, so a
@@ -406,10 +413,12 @@ func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
 				drop.visible = spray > 0.08
 
 
-## Fixed snap framing (src/farm_yard.gd CAMERA): the
-## whole yard readable, ground filling the frame, in
-## both orientations. Pinch scales the snap, drag pans
-## inside the yard clamp, orientation flip re-snaps.
+## Camera mechanism (src/farm_yard.gd owns the spec):
+## target, offset, and pan are yard-local; the world
+## node is scaled by FarmYard.WORLD_SCALE, so the
+## conversion happens exactly once, here. Deeper
+## three-quarter angle, pinch zoom over a wide
+## range, pan locked to the farm at every zoom.
 func _apply_camera() -> void:
 	if _camera == null:
 		return
@@ -420,17 +429,18 @@ func _apply_camera() -> void:
 		_cam_target = FarmYard.camera_spec(wide)["target"]
 	_cam_zoom = clampf(_cam_zoom, FarmYard.ZOOM_MIN,
 		FarmYard.ZOOM_MAX)
-	_cam_target.x = clampf(_cam_target.x,
-		-FarmYard.PAN_CLAMP.x, FarmYard.PAN_CLAMP.x)
-	_cam_target.z = clampf(_cam_target.z,
-		-FarmYard.PAN_CLAMP.y, FarmYard.PAN_CLAMP.y)
+	_cam_target = FarmYard.clamp_target(_cam_target,
+		_cam_zoom)
 	var zoom := float(FarmYard.camera_spec(wide)["zoom"]) \
 		* _cam_zoom \
 		* preload("res://src/settings_live.gd").camera_factor()
 	_camera.fov = float(FarmYard.camera_spec(wide).get(
-		"fov", 75.0))
-	_camera.position = _cam_target + FarmYard.CAM_OFFSET * zoom
-	_camera.look_at(_cam_target, Vector3.UP)
+		"fov", 60.0))
+	_camera.position = (_cam_target
+		+ FarmYard.CAM_OFFSET * zoom) \
+		* FarmYard.WORLD_SCALE
+	_camera.look_at(_cam_target * FarmYard.WORLD_SCALE,
+		Vector3.UP)
 
 
 func _build_avatar() -> void:
@@ -460,7 +470,7 @@ func _build_stage() -> void:
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
-	_world.scale = Vector3.ONE * 3.0
+	_world.scale = Vector3.ONE * FarmYard.WORLD_SCALE
 	add_child(_world)
 	# Phase air over pond, fields, and stations. Nothing
 	# sits on a plot; air drifts above the yard only.
@@ -818,29 +828,81 @@ func _rng() -> RandomNumberGenerator:
 	return rng
 
 
-## Mouse only (touch arrives emulated), and only what no
-## button or panel took: one tap tends one plot once.
+## Camera input, one mechanism per gesture, tap
+## never fights camera: two raw touches pinch zoom
+## (the phone path), magnify and wheel zoom on
+## desktop, one-finger drag pans locked to the farm,
+## a short tap walks or tends. Only what no button
+## or panel took reaches here.
 func _unhandled_input(event: InputEvent) -> void:
+	var live = preload("res://src/settings_live.gd")
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+		if _touches.size() >= 2:
+			_dragging = false
+			_drag_dist = 999.0
+			var pts: Array = _touches.values()
+			_pinch_dist = (pts[0] as Vector2).distance_to(
+				pts[1])
+		else:
+			_pinch_dist = 0.0
+		return
+	if event is InputEventScreenDrag:
+		if _touches.has(event.index):
+			_touches[event.index] = event.position
+		if _touches.size() >= 2 and _pinch_dist > 0.0:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2) \
+				.distance_to(pts[1])
+			if dist > 0.0:
+				_cam_zoom = FarmYard.pinch_zoom(
+					_cam_zoom, dist / _pinch_dist,
+					live.sensitivity())
+				_pinch_dist = dist
+				_apply_camera()
+			return
+		# One finger: touch also arrives as emulated
+		# mouse, which owns pan and tap below.
+		return
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
-		_cam_zoom = clampf(_cam_zoom / event.factor, FarmYard.ZOOM_MIN, FarmYard.ZOOM_MAX)
+		_cam_zoom = FarmYard.pinch_zoom(_cam_zoom,
+			event.factor, live.sensitivity())
+		_apply_camera()
+		return
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index in [
+				MOUSE_BUTTON_WHEEL_UP,
+				MOUSE_BUTTON_WHEEL_DOWN]:
+		var step := 1.12 if event.button_index \
+			== MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12
+		_cam_zoom = FarmYard.pinch_zoom(_cam_zoom, step,
+			live.sensitivity())
+		_apply_camera()
 		return
 	if event is InputEventMouseMotion and _dragging:
+		if _touches.size() >= 2:
+			return
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
-			_cam_target.x -= event.relative.x * 0.045 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
-			_cam_target.z -= event.relative.y * 0.045 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
+			_cam_target += FarmYard.pan_delta(
+				event.relative, _cam_zoom,
+				live.sensitivity())
 			_apply_camera()
 		return
 	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if event.pressed:
-		_dragging = true
-		_drag_dist = 0.0
+		_dragging = _touches.size() < 2
+		if _dragging:
+			_drag_dist = 0.0
 		return
 	_dragging = false
-	if _drag_dist > 48.0:
+	if _drag_dist > 48.0 or _touches.size() >= 2:
 		return
 	if _report_panel.visible or _recipe_panel.visible:
 		return
@@ -854,11 +916,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var local := hit / 3.0
+	var local := hit / FarmYard.WORLD_SCALE
 	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.45) * 3.0
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.45) * FarmYard.WORLD_SCALE
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
@@ -934,14 +996,20 @@ func _rebuild_world() -> void:
 		Color(0.40, 0.28, 0.18))
 	var pond := MeshInstance3D.new()
 	var pond_mesh := CylinderMesh.new()
-	pond_mesh.top_radius = 1.5
-	pond_mesh.bottom_radius = 1.5
+	pond_mesh.top_radius = FarmYard.POND_RADIUS
+	pond_mesh.bottom_radius = FarmYard.POND_RADIUS
 	pond_mesh.height = 0.08
 	pond_mesh.radial_segments = 20
 	pond.mesh = pond_mesh
-	pond.position = Vector3(8.2, -0.08, 7.4)
+	pond.position = Vector3(FarmYard.POND_CENTER.x, 0.0, FarmYard.POND_CENTER.y)
 	var pond_mat := StandardMaterial3D.new()
 	pond_mat.albedo_color = Palette.POND_WATER
+	pond_mat.roughness = 0.22
+	# A breath of emission so the blue reads as water
+	# in shade and at distance, never grey-green.
+	pond_mat.emission_enabled = true
+	pond_mat.emission = Palette.POND_WATER
+	pond_mat.emission_energy_multiplier = 0.38
 	pond.material_override = pond_mat
 	_world.add_child(pond)
 	# Pond ripples: three rings born at the center,
@@ -1300,4 +1368,5 @@ func _tone(freq: float, dur: float, slide: float,
 		volume_db := 0.0) -> void:
 	var sound = get_node_or_null("/root/UiSound")
 	if sound:
-		sound.play_tone(freq, dur, slide, "sine", volume_db)
+		sound.play_tone(freq, dur, slide, "sine", volume_db,
+			0.244, true) # farm ambience is music

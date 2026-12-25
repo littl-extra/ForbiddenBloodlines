@@ -534,3 +534,30 @@ portrait field of view, farm fills the frame both
 orientations. Silo, net workbench, and feeding bowls
 joined the station and rest zones per the layout above.
 Phone verdict closes it.
+
+## Camera mechanism correction, 2026-12-25
+
+Micheal, on the true rebuild: shallow, floating,
+cannot zoom, not locked, background land offscreen
+unreachable, water is not blue. Root causes, all
+mechanism, no bandaid: the world node is scaled by
+3 while camera target, offset, and pan clamp were
+authored in yard-local units and applied raw, so the
+camera sat three times too close and pan reached a
+third of the yard; pinch relied on magnify gestures
+alone; the pond disc sat below its solid bank disc,
+so the water was buried; the pond swatch was
+indigo-teal. Now src/farm_yard.gd owns one camera
+spec in yard-local units (three-quarter elevation
+about 41 degrees, azimuth about 12, zoom distance
+multiplier 0.34 to 1.28, pan bounds that shrink as
+zoom opens so the target can never leave the farm),
+homestead.gd converts through WORLD_SCALE exactly
+once, two raw touches pinch on the phone with
+magnify and wheel as desktop paths, every named
+zone is reachable by locked pan, the bank sits
+below clear blue water visible in the default frame
+both orientations, and backdrop ground is dressed
+place (arrival path, south meadow tufts, forest
+edge trees) carrying the farm to a thin plate strip.
+Phone verdict closes it.

@@ -108,7 +108,8 @@ func _init() -> void:
 	check("fog carries alpha", Palette.FOG_INDIGO.a < 0.6)
 
 	# Farm ground family: locked palest, wet darkest,
-	# pond indigo-led, yard meadow kin, no neon left.
+	# pond clear blue (Micheal: water is not blue),
+	# yard meadow kin, no neon left.
 	check("locked grass palest in field",
 		Palette.LOCKED_GRASS.get_luminance()
 		> Palette.YARD_GRASS.get_luminance() + 0.05
@@ -118,10 +119,11 @@ func _init() -> void:
 		< Palette.PLOT_TILLED.get_luminance()
 		and Palette.PLOT_TILLED.get_luminance()
 		< Palette.PLOT_DRY.get_luminance())
-	check("pond is dawn indigo water",
-		Palette.POND_WATER.b > Palette.POND_WATER.g
-		and Palette.POND_WATER.g > Palette.POND_WATER.r
-		and Palette.POND_WATER.b < 0.55)
+	check("pond water reads blue",
+		Palette.POND_WATER.b > 0.65
+		and Palette.POND_WATER.b
+		> Palette.POND_WATER.g + 0.25
+		and Palette.POND_WATER.g > Palette.POND_WATER.r)
 	check("yard grass meadow kin not neon",
 		Palette.YARD_GRASS.g > Palette.YARD_GRASS.r
 		and Palette.YARD_GRASS.g < 0.50
