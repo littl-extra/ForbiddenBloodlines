@@ -7,6 +7,7 @@ extends Node3D
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const Haptics = preload("res://addons/haptics/haptics.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -47,6 +48,7 @@ var _march_points: Array = []
 var _march_s := 0.0
 var _march_total := 0.0
 var _marching := false
+var _haptics: Node
 
 
 func _ready() -> void:
@@ -499,6 +501,20 @@ func _ask_march(cell: Vector2i) -> void:
 	_rebuild()
 
 
+## A confirmed march answers in the hand with one short buzz
+## through the toolbox haptics addon; a refused march stays
+## silent, so the buzz means the road was really paid for.
+static func march_haptic_ms() -> int:
+	return 30
+
+
+func _buzz_march() -> void:
+	if _haptics == null:
+		_haptics = Haptics.new()
+		add_child(_haptics)
+	_haptics.pulse(march_haptic_ms())
+
+
 func _confirm_march() -> void:
 	if _pending_cell.x < 0 or _marching:
 		return
@@ -507,6 +523,7 @@ func _confirm_march() -> void:
 	_popup.visible = false
 	var result: Dictionary = world.move_to(cell)
 	if bool(result["ok"]):
+		_buzz_march()
 		var node: Dictionary = world.node_at(cell)
 		_message = "Marched. %s" % (node["name"] if not node.is_empty() else "Open ground.")
 		_rebuild()

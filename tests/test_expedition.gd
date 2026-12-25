@@ -234,6 +234,10 @@ func _init() -> void:
 	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(3, 4))
 	scene._confirm_march()
 	check("confirm marches", scene.world.warband_pos == Vector2i(3, 4) and not scene._popup.visible)
+	check("confirmed march buzzes through toolbox haptics",
+		scene._haptics != null
+		and scene._haptics.get_parent() == scene
+		and scene.march_haptic_ms() == 30)
 	# The squad walks it instead of teleporting: lead starts on
 	# the old tile, the file trails behind, arrival is exact.
 	check("march animates instead of teleporting",

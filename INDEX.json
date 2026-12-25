@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 65,
+ "file_count": 73,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3216,
-   "bytes": 95275
+   "lines": 3217,
+   "bytes": 95295
   },
   {
    "path": "README.md",
@@ -23,131 +23,142 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 783,
-   "bytes": 28388,
+   "lines": 800,
+   "bytes": 28849,
    "functions": [
     {
      "name": "_ready",
-     "line": 52,
+     "line": 54,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 61,
+     "line": 63,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 85,
+     "line": 87,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 258,
+     "line": 260,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 267,
+     "line": 269,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 287,
+     "line": 289,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 295,
+     "line": 297,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 308,
+     "line": 310,
      "args": "delta: float"
     },
     {
      "name": "_marching_roster",
-     "line": 323,
+     "line": 325,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 334,
+     "line": 336,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 363,
+     "line": 365,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 384,
+     "line": 386,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 395,
+     "line": 397,
      "args": "event: InputEvent"
     },
     {
      "name": "point_blocked",
-     "line": 444,
+     "line": 446,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 451,
+     "line": 453,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 459,
+     "line": 461,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 482,
+     "line": 484,
      "args": "cell: Vector2i"
     },
     {
+     "name": "march_haptic_ms",
+     "line": 507,
+     "args": "",
+     "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
+    },
+    {
+     "name": "_buzz_march",
+     "line": 511,
+     "args": ""
+    },
+    {
      "name": "_confirm_march",
-     "line": 502,
+     "line": 518,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 529,
+     "line": 546,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 565,
+     "line": 582,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 577,
+     "line": 594,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 592,
+     "line": 609,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 599,
+     "line": 616,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 628,
+     "line": 645,
      "args": ""
     }
    ],
@@ -156,10 +167,12 @@
     "Expedition",
     "Battle",
     "CreatureBody",
+    "Haptics",
     "UiKit"
    ],
    "exports": [],
    "refs": [
+    "res://addons/haptics/haptics.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
     "res://src/creature_body.gd",
@@ -424,240 +437,251 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1738,
-   "bytes": 66759,
+   "lines": 1779,
+   "bytes": 67913,
    "functions": [
     {
      "name": "_ready",
-     "line": 83,
+     "line": 85,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 93,
+     "line": 95,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 115,
+     "line": 117,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 270,
+     "line": 272,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 278,
+     "line": 280,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 285,
+     "line": 287,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 292,
+     "line": 294,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 308,
+     "line": 310,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 465,
+     "line": 467,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 493,
+     "line": 495,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 499,
+     "line": 501,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 511,
+     "line": 513,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 538,
+     "line": 540,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 549,
+     "line": 551,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 559,
+     "line": 561,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 584,
+     "line": 586,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 592,
+     "line": 594,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 605,
+     "line": 607,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 634,
+     "line": 636,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 682,
+     "line": 684,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 702,
+     "line": 704,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 725,
+     "line": 727,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 746,
+     "line": 748,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 778,
+     "line": 780,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
      "name": "state_tone",
-     "line": 794,
+     "line": 796,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 815,
+     "line": 817,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 849,
+     "line": 851,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
+     "name": "haptic_ms",
+     "line": 873,
+     "args": "event: String",
+     "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
+    },
+    {
+     "name": "_buzz",
+     "line": 888,
+     "args": "event: String"
+    },
+    {
      "name": "_state_sound",
-     "line": 864,
+     "line": 898,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 879,
+     "line": 913,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 918,
+     "line": 952,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 939,
+     "line": 973,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 947,
+     "line": 981,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 999,
+     "line": 1033,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1036,
+     "line": 1070,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1183,
+     "line": 1217,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1215,
+     "line": 1249,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1311,
+     "line": 1352,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1319,
+     "line": 1360,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1335,
+     "line": 1376,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1345,
+     "line": 1386,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1443,
+     "line": 1484,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1452,
+     "line": 1493,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1494,
+     "line": 1535,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1560,
+     "line": 1601,
      "args": ""
     }
    ],
@@ -667,12 +691,14 @@
     "Bloodlines",
     "Creatures",
     "CreatureBody",
+    "Haptics",
     "REF_W",
     "REF_H",
     "UiKit"
    ],
    "exports": [],
    "refs": [
+    "res://addons/haptics/haptics.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
@@ -769,37 +795,37 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 250,
-   "bytes": 10728,
+   "lines": 269,
+   "bytes": 11573,
    "functions": [
     {
      "name": "_ready",
-     "line": 42,
+     "line": 43,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 47,
+     "line": 48,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 126,
+     "line": 127,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 229,
+     "line": 248,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_panel",
-     "line": 235,
+     "line": 254,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 245,
+     "line": 264,
      "args": ""
     }
    ],
@@ -809,11 +835,13 @@
     "CreatureBody",
     "Creatures",
     "UiKit",
+    "TitleBorder",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
@@ -1066,8 +1094,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 517,
-   "bytes": 27229,
+   "lines": 529,
+   "bytes": 27868,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2442,8 +2470,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1466,
-   "bytes": 70197,
+   "lines": 1497,
+   "bytes": 71425,
    "functions": [
     {
      "name": "check",
@@ -2525,8 +2553,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 288,
-   "bytes": 12697,
+   "lines": 292,
+   "bytes": 12859,
    "functions": [
     {
      "name": "check",
@@ -3212,6 +3240,170 @@
    "class_name": "SaveCleanToolkit",
    "extends": "RefCounted",
    "doc": "Save tamper cleaning: one seam for untrusted save data. JSON can hand back any type in any field, and int() on a dict or array is a script error, not a fallback, so every save container routes through here on load. Data in, bounded correctly typed data out: wrong types fall back, counts clamp, bloat caps, nested junk drops. Install: one preload line. Numeric save field or fallback: JSON numbers only, never NaN/inf, never int(dict) errors. Short clean string: only real strings survive, capped. str(dict) would launder junk into a plausible id. id -> count stock map. Keys are short strings, values positive clamped counts; zero, negative, and wrong-typed rows drop. allowed, when non-empty, is the known-id list. id -> int map where zero is a real value (timestamps, tiers, days). Values clamp [lo, hi]. Deduped short-string list, capped. allowed, when non-empty, is the known-id list. Shallow scalar dict: string keys, bool, finite number, or capped-string values only. Nested containers drop, so a tampered record can neither crash a typed reader nor bloat the next save."
+  },
+  {
+   "path": "addons/title_border/README.md",
+   "kind": "md",
+   "lines": 17,
+   "bytes": 615,
+   "headings": [
+    "title_border"
+   ],
+   "doc": "Overlay frame for a title/first screen: gold vine work, green leaves, purple gems by default. Pure draw, no input, scales to any aspect."
+  },
+  {
+   "path": "addons/title_border/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 249
+  },
+  {
+   "path": "addons/title_border/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/title_border/title_border.gd",
+   "kind": "gd",
+   "lines": 161,
+   "bytes": 5770,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 24,
+     "args": ""
+    },
+    {
+     "name": "_draw",
+     "line": 29,
+     "args": ""
+    },
+    {
+     "name": "_vine_edge",
+     "line": 64,
+     "args": "a: Vector2, b: Vector2, side: float",
+     "doc": "One wavy green vine hugging an edge, leaves alternating sides, gold tendril curls at intervals."
+    },
+    {
+     "name": "_leaf",
+     "line": 88,
+     "args": "base: Vector2, dir: Vector2, length: float"
+    },
+    {
+     "name": "_corner",
+     "line": 119,
+     "args": "corner: Vector2, r: Rect2",
+     "doc": "Corner flourish: gold curls, leaf cluster, big gem."
+    },
+    {
+     "name": "_gem",
+     "line": 143,
+     "args": "center: Vector2, radius: float",
+     "doc": "Faceted gem in the palette colors: dark body, lit upper facet, white sparkle."
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "class_name": "TitleBorderToolkit",
+   "extends": "Control",
+   "doc": "Title border: overlay frame for a first screen, gold vine work, green leaves, purple gems by default. Pure draw, no input, scales to any aspect. Caller adds it full-rect over the art, keeps layout inside inset, and may recolor the palette vars to match its own logo. Install: one preload line; delete the line and the node to uninstall. No game state."
+  },
+  {
+   "path": "addons/haptics/README.md",
+   "kind": "md",
+   "lines": 13,
+   "bytes": 683,
+   "headings": [
+    "Haptics"
+   ],
+   "doc": "One node, one call. It is not an autoload or a `class_name`: preload `addons/haptics/haptics.gd`, instantiate it, add it to the tree, and call `pulse(ms)` on the instance (default 50 ms). It wraps `Input.vibrate_handheld`, a no-op where the device has no vibrator, so call it anywhere, including headless tests."
+  },
+  {
+   "path": "addons/haptics/haptics.gd",
+   "kind": "gd",
+   "lines": 86,
+   "bytes": 2734,
+   "functions": [
+    {
+     "name": "pulse",
+     "line": 7,
+     "args": "ms := 50"
+    },
+    {
+     "name": "_key",
+     "line": 39,
+     "args": "name: String",
+     "doc": "Pattern names are a vocabulary, not a password: case and stray whitespace normalize instead of silently missing."
+    },
+    {
+     "name": "pattern",
+     "line": 42,
+     "args": "name: String"
+    },
+    {
+     "name": "last_pattern",
+     "line": 45,
+     "args": ""
+    },
+    {
+     "name": "play_count",
+     "line": 48,
+     "args": ""
+    },
+    {
+     "name": "reset",
+     "line": 51,
+     "args": ""
+    },
+    {
+     "name": "play",
+     "line": 61,
+     "args": "name: String, strength: float = 1.0",
+     "doc": "Play a named pattern. Throttled globally so chain procs and auto-farm cannot buzz constantly; \"damaged\" always gets through. Returns true when the pattern fired (or would fire on mobile). Junk strength (NAN, INF, zero, negative) is inert: it neither fires nor burns the throttle window or the play co"
+    },
+    {
+     "name": "monk_feedback",
+     "line": 83,
+     "args": "hit_any: bool",
+     "doc": "Monk whiff rule in one place: contact buzzes, whiff never does."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "PATTERNS",
+    "THROTTLE_MS"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "Node",
+   "doc": "One call for a buzz. Input.vibrate_handheld is a no-op where the device has no vibrator. Junk durations cannot buzz forever: ms clamps to 0..1000 and a zero or negative pulse is inert. Headless and desktop behaviour is assumed, not verified here."
+  },
+  {
+   "path": "addons/haptics/plugin.cfg",
+   "kind": "cfg",
+   "lines": 6,
+   "bytes": 138
+  },
+  {
+   "path": "addons/haptics/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
   }
  ]
 }

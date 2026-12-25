@@ -7,6 +7,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+const TitleBorder = preload("res://addons/title_border/title_border.gd")
 
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
@@ -127,6 +128,24 @@ func _build_ui() -> void:
 	var kit := UiKit.new({"preset": "dark"})
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	# Toolbox title_border frames the front door: gold vine and
+	# indigo gems over the arc, under every control and modal.
+	# Pure draw, eats no taps; layout already lives inside it.
+	var border = TitleBorder.new()
+	border.name = "TitleBorder"
+	border.set_anchors_preset(Control.PRESET_FULL_RECT)
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	border.inset = 16.0
+	border.gold = Color(0.95, 0.78, 0.35)
+	border.gold_dark = Color(0.55, 0.40, 0.14)
+	border.gold_light = Color(0.98, 0.88, 0.55)
+	border.leaf = Color(0.22, 0.52, 0.42)
+	border.leaf_dark = Color(0.10, 0.30, 0.26)
+	border.leaf_light = Color(0.45, 0.78, 0.62)
+	border.gem = Color(0.42, 0.36, 0.92)
+	border.gem_dark = Color(0.24, 0.20, 0.58)
+	border.gem_light = Color(0.72, 0.68, 1.0)
+	layer.add_child(border)
 	var title := kit.label("FORBIDDEN\nBLOODLINES", {"size": "title"})
 	place(title, 0.0, 0.0, 1.0, 0.0, 40, 70, -40, 260)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

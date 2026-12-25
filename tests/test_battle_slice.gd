@@ -494,6 +494,25 @@ func _init() -> void:
 		and not main_scene.pulse_note(3, true).is_empty()
 		and main_scene.pulse_note(3, true)["freq"]
 			> main_scene.pulse_note(0, true)["freq"])
+	# Haptics: the big beats buzz in a climbing ladder, capture
+	# longest, ordinary and unknown events never buzz.
+	check("haptic ladder climbs to the netted capture",
+		main_scene.haptic_ms("crit") > 0
+		and main_scene.haptic_ms("crit")
+		< main_scene.haptic_ms("poise_broken")
+		and main_scene.haptic_ms("poise_broken")
+		< main_scene.haptic_ms("down")
+		and main_scene.haptic_ms("down")
+		< main_scene.haptic_ms("netted")
+		and main_scene.haptic_ms("net_failed")
+		< main_scene.haptic_ms("netted"))
+	check("unknown haptic events stay silent",
+		main_scene.haptic_ms("head") == 0
+		and main_scene.haptic_ms("") == 0)
+	main_scene._buzz("crit")
+	check("buzz rides the toolbox haptics node",
+		main_scene._haptics != null
+		and main_scene._haptics.get_parent() == main_scene)
 	# Steps counted are hexes really walked this act: a far
 	# advance reports them, a wait reports none even after an
 	# earlier direct move left a count on the unit.
@@ -643,6 +662,18 @@ func _init() -> void:
 					gift_anchored = control.anchor_top == 1.0
 	check("title menu buttons center and ride the bottom",
 		menu_anchored and gift_anchored)
+	var border = null
+	for child in title_scene.get_children():
+		if child is CanvasLayer:
+			border = child.get_node_or_null("TitleBorder")
+	check("title border frames the door and eats no taps",
+		border != null
+		and border.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and border.anchor_right == 1.0
+		and border.anchor_bottom == 1.0
+		and border.inset > 0.0 and border.inset < 40.0
+		and border.gem.b > border.gem.r
+		and border.gold.r > border.gold.b)
 	title_scene.queue_free()
 	# Terrain truth: Upheave raises data, the hex mesh must grow.
 	var raise_pos := Vector2i(2, 2)

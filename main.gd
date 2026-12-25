@@ -8,6 +8,7 @@ const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const Haptics = preload("res://addons/haptics/haptics.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -58,6 +59,7 @@ var _body_states: Dictionary = {}
 ## Captured prey stays on the field fighting the net until its
 ## struggle settles; id -> seconds left on the field.
 var _capture_pending: Dictionary = {}
+var _haptics: Node
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -861,6 +863,38 @@ static func pulse_note(step: int, tense: bool) -> Dictionary:
 	return {}
 
 
+## The phone answers the big beats in the hand, not only on
+## screen: a crit ticks, a poise break thumps, a knockout
+## lands heavier, and a netted capture is the longest buzz
+## in the game. Ordinary hits and orders stay silent, so the
+## buzz still means something. Pure table, pinned; unknown
+## events never buzz. Toolbox haptics addon does the buzzing
+## and is a no-op with no vibrator.
+static func haptic_ms(event: String) -> int:
+	match event:
+		"crit":
+			return 25
+		"net_failed":
+			return 30
+		"poise_broken":
+			return 55
+		"down":
+			return 70
+		"netted":
+			return 85
+	return 0
+
+
+func _buzz(event: String) -> void:
+	var ms := haptic_ms(event)
+	if ms <= 0:
+		return
+	if _haptics == null:
+		_haptics = Haptics.new()
+		add_child(_haptics)
+	_haptics.pulse(ms)
+
+
 func _state_sound(from_state: String, to_state: String) -> void:
 	var tone := state_tone(from_state, to_state)
 	if tone.is_empty():
@@ -1290,15 +1324,22 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			Color(0.6, 1.0, 0.7) if caught else Color(1.0, 0.6, 0.4)))
 		land.tween_callback(_tone.bind(1320.0 if caught else 320.0, 0.25,
 			600.0 if caught else -300.0))
+		# The buzz lands with the verdict, not at the throw.
+		land.tween_callback(_buzz.bind("netted" if caught else "net_failed"))
+	# Buzz order climbs crit, break, down, so when one hit does
+	# all three the longest pulse is the one the hand keeps.
 	if target_body and bool(result.get("crit", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
+		_buzz("crit")
 	if target_body and bool(result.get("broke", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
 		_tone(300.0, 0.35, 900.0)
+		_buzz("poise_broken")
 	if target_body and bool(result.get("target_down", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
 		_tone(140.0, 0.45, -200.0)
+		_buzz("down")
 	if target_body and int(result.get("healed", 0)) > 0:
 		_floater(target_body.position, "+%d" % int(result["healed"]), Color(0.6, 1.0, 0.6))
 		_tone(660.0, 0.25, 500.0)

@@ -494,6 +494,18 @@ hashes reported. Still working at wake is the sign.
   built unasked. Suites 546 exact (battle 246), CI floor
   raised, all six scenes boot clean.
 
+- Title border + haptics (addon audit sequence 1-2):
+  title_border and haptics copied verbatim from the Hero3D
+  toolbox. The front door wears a gold vine frame with indigo
+  gems over the arc, under every control and modal, eating no
+  taps. The phone answers the big beats in the hand: crit
+  ticks, poise break thumps, knockout lands heavier, netted
+  capture is the longest buzz and lands with the verdict, not
+  the throw; a confirmed march buzzes once, a refused march
+  and ordinary hits stay silent. One pure haptic_ms ladder
+  owns the durations. Suites 551 exact (battle 250,
+  expedition 69), CI floors raised, index rebuilt.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
