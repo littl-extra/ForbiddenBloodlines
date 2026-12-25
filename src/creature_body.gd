@@ -238,6 +238,28 @@ static func build(creature: Dictionary) -> Node3D:
 			_cylinder(sockets["Tail"], tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55, body_color.darkened(0.15),
 				Vector3(0, 0, PI / 3.0))
 
+	# Tier reads in size; signature reads as an aura ring in the
+	# second bloodline's color. Forbidden pairs wear a gold crown.
+	var tier := int(creature.get("tier", 1))
+	rig.scale = Vector3.ONE * (1.0 + 0.13 * float(tier - 1))
+	if second != "":
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.52
+		torus.outer_radius = 0.60
+		ring.mesh = torus
+		ring.position = Vector3(0, 0.06, 0)
+		ring.material_override = _mat(accent)
+		ring.name = "SignatureRing"
+		root.add_child(ring)
+		var pair := [dominant, second]
+		pair.sort()
+		if pair in [["fang", "kiln"], ["briar", "gale"], ["mire", "shell"]]:
+			for i in range(5):
+				var angle := TAU * float(i) / 5.0
+				_cone(sockets["Head"], Vector3(0.55 + 0.16 * cos(angle), 1.32, 0.16 * sin(angle)),
+					0.05, 0.28, Color(1.0, 0.84, 0.25))
+
 	# True joint pivots: move socket origin to the joint, shift
 	# children back, so rig rotations bend at neck, shoulder,
 	# hip and tail base instead of the ground.

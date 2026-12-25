@@ -723,7 +723,9 @@ func _refresh() -> void:
 			var bar := ""
 			for i in range(5):
 				bar += "▰" if i < filled else "▱"
-			plate.text = "%s %d/%d %s%s" % [u["name"], u["hp"], u["max_hp"], bar, flags]
+			var sig := battle.signature_name(u)
+			plate.text = "%s %d/%d %s%s%s" % [u["name"], u["hp"], u["max_hp"], bar, flags,
+				"\n" + sig if sig != "" else ""]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
