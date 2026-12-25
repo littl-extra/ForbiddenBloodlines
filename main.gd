@@ -185,6 +185,22 @@ func _cycle(catalog: Array, id: String) -> String:
 	return catalog[0]["id"]
 
 
+func _close_editor() -> void:
+	_editor.visible = false
+	# Programs persist: write edited gambits back to the roster
+	# creature and save, so editor work survives the session.
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition == null:
+		return
+	for u in battle.units:
+		if u["team"] != "player":
+			continue
+		for creature in gs.expedition.roster:
+			if String(creature.get("id", "")) == String(u["id"]):
+				creature["gambits"] = (u["gambits"] as Array).duplicate(true)
+	gs.save_game()
+
+
 func _refresh_editor() -> void:
 	if _editor == null:
 		return
