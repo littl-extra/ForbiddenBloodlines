@@ -322,6 +322,9 @@ func _init() -> void:
 	for child in main_scene.get_children():
 		if child is Camera3D:
 			battle_cam = child
+	var hex_tile: Node3D = main_scene._world.get_node_or_null("Tile_4_5")
+	check("hex tiles unrotated, gapless pointy-top",
+		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()

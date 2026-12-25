@@ -232,10 +232,13 @@ func _tile_color(level: int, fire: bool) -> Color:
 
 ## Odd-r hex to world: odd rows shift half a hex east.
 static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
+	# Pointy-top hex, radius 0.56: width sqrt(3)*R, row pitch 1.5*R.
+	# No mesh rotation; Godot's cylinder already points north-south,
+	# flat sides meet, zero gaps.
 	return Vector3(
-		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.95 - 4.0,
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 4.12,
 		0.34 * float(level),
-		float(pos.y) * 0.82 - 4.5)
+		float(pos.y) * 0.84 - 4.62)
 
 
 func _rebuild_world() -> void:
@@ -264,7 +267,6 @@ func _rebuild_world() -> void:
 			cliff_mesh.height = 0.30 + 0.34 * float(level)
 			cliff_mesh.radial_segments = 6
 			cliff.mesh = cliff_mesh
-			cliff.rotation.y = PI / 6.0
 			cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
 			var cliff_mat := StandardMaterial3D.new()
 			cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
@@ -277,7 +279,6 @@ func _rebuild_world() -> void:
 			mesh.height = 0.09
 			mesh.radial_segments = 6
 			tile.mesh = mesh
-			tile.rotation.y = PI / 6.0
 			tile.position = Vector3(top.x, top.y - 0.02, top.z)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos))
@@ -346,7 +347,6 @@ func _refresh() -> void:
 			mesh.height = 0.07
 			mesh.radial_segments = 6
 			tile.mesh = mesh
-			tile.rotation.y = PI / 6.0
 			tile.position = hex_to_world(pos, battle.level_at(pos)) + Vector3(0, 0.05, 0)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = Color(0.30, 0.65, 1.0, 0.38)
