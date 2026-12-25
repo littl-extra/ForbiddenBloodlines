@@ -2503,8 +2503,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 627,
-   "bytes": 22391,
+   "lines": 660,
+   "bytes": 23368,
    "functions": [
     {
      "name": "_init",
@@ -2565,107 +2565,113 @@
      "doc": "Cheapest path cost over terrain costs."
     },
     {
+     "name": "cache_at",
+     "line": 231,
+     "args": "pos: Vector2i",
+     "doc": "Finds in the country: deterministic caches, roughly one per 90 hexes, collected by marching onto them. Reason to explore beyond the road."
+    },
+    {
      "name": "move_to",
-     "line": 228,
+     "line": 245,
      "args": "target: Vector2i"
     },
     {
      "name": "reveal",
-     "line": 246,
+     "line": 272,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 254,
+     "line": 287,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 258,
+     "line": 291,
      "args": ""
     },
     {
      "name": "node_preview",
-     "line": 270,
+     "line": 303,
      "args": "pos: Vector2i",
      "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and the Keep, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
     },
     {
      "name": "_defenders_line",
-     "line": 326,
+     "line": 359,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the first name is the Keep the battle flags."
     },
     {
      "name": "_yield_line",
-     "line": 342,
+     "line": 375,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 353,
+     "line": 386,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 360,
+     "line": 393,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 397,
+     "line": 430,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 423,
+     "line": 456,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 433,
+     "line": 466,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
      "name": "award_xp",
-     "line": 474,
+     "line": 507,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 493,
+     "line": 526,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 546,
+     "line": 579,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 556,
+     "line": 589,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 569,
+     "line": 602,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 593,
+     "line": 626,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 626,
+     "line": 659,
      "args": "line: String"
     }
    ],

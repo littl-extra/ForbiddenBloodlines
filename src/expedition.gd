@@ -16,7 +16,7 @@ const Creatures = preload("res://src/creatures.gd")
 const MAP_W := 200
 const MAP_H := 200
 const MOVE_PER_DAY := 30
-const REVEAL_RADIUS := 7
+const REVEAL_RADIUS := 3
 
 var day := 1
 var warband_pos := Vector2i(8, 100)
@@ -225,6 +225,23 @@ func path_cost(target: Vector2i) -> int:
 	return cost
 
 
+## Finds in the country: deterministic caches, roughly
+## one per 90 hexes, collected by marching onto them.
+## Reason to explore beyond the road.
+static func cache_at(pos: Vector2i) -> String:
+	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 90
+	if h == 0:
+		return "wood"
+	if h == 30:
+		return "fiber"
+	if h == 60:
+		return "stone"
+	return ""
+
+
+var caches_taken: Dictionary = {}
+
+
 func move_to(target: Vector2i) -> Dictionary:
 	var path := path_to(target)
 	if path.is_empty():
@@ -237,17 +254,33 @@ func move_to(target: Vector2i) -> Dictionary:
 	move_left -= cost
 	warband_pos = target
 	reveal(target, REVEAL_RADIUS)
-	return {"ok": true, "cost": cost, "move_left": move_left, "path": path}
+	var found := ""
+	var cache := cache_at(target)
+	var cache_key := "%d,%d" % [target.x, target.y]
+	if cache != "" and not caches_taken.has(cache_key):
+		caches_taken[cache_key] = true
+		inventory[cache] = int(inventory.get(cache, 0)) + 2
+		found = cache
+		_log("Found a cache: +2 %s." % cache)
+	return {"ok": true, "cost": cost, "move_left": move_left,
+		"path": path, "found": found}
 
 
 ## Fog of war: marching reveals the land around the warband.
 ## Claimed nodes and the objective always show through, so the
 ## player is never lost, only curious.
 func reveal(center: Vector2i, radius: int) -> void:
-	for y in range(center.y - radius, center.y + radius + 1):
-		for x in range(center.x - radius, center.x + radius + 1):
+	# Tight fog (Micheal, 2026-12-25): radius 3, ragged
+	# edge by hash so reveal reads as mist thinning,
+	# not a clean circle stamped on the country.
+	for y in range(center.y - radius - 1, center.y + radius + 2):
+		for x in range(center.x - radius - 1, center.x + radius + 2):
 			var pos := Vector2i(x, y)
-			if in_bounds(pos) and absi(x - center.x) + absi(y - center.y) <= radius + 1:
+			if not in_bounds(pos):
+				continue
+			var dist := _hex_distance(center, pos)
+			var ragged := float(absi(x * 31 + y * 17) % 5) / 5.0
+			if dist <= radius or (dist == radius + 1 and ragged < 0.45):
 				explored["%d,%d" % [x, y]] = true
 
 
