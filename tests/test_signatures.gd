@@ -248,5 +248,49 @@ func _init() -> void:
 	check("raptor without a break does not move again",
 		b.unit("rp")["pos"] == Vector2i(2, 2))
 
+	# Signature tells: a signature that did something reports
+	# itself for the burst and name floater; a conditional one
+	# that never fired stays silent. Drain clears the slate.
+	b = Battle.new()
+	b.setup([hybrid("eb", "kiln", "kiln", "player", Vector2i(2, 2)),
+		plain("foe", "briar", "wild", Vector2i(4, 2))])
+	b.unit("eb")["parts"]["head"] = "ember_lob"
+	b.head_attack("eb", "foe", {"no_crit": true})
+	var events: Array = b.drain_signature_events()
+	check("fired signature reports itself",
+		events.size() == 1 and String(events[0]["name"]) == "Everburn"
+		and String(events[0]["unit"]) == "eb")
+	check("drain clears signature events",
+		b.drain_signature_events().is_empty())
+	b = Battle.new()
+	b.setup([hybrid("mg", "kiln", "mire", "player", Vector2i(2, 2)),
+		plain("foe", "briar", "wild", Vector2i(3, 2))])
+	b.head_attack("mg", "foe", {"no_crit": true})
+	check("unfired conditional signature stays silent",
+		b.drain_signature_events().is_empty())
+	b.apply_status(b.unit("foe"), "poison", 3, "mg")
+	b.head_attack("mg", "foe", {"no_crit": true})
+	events = b.drain_signature_events()
+	check("marsh gas reports when it detonates",
+		events.size() == 1 and String(events[0]["name"]) == "Marsh Gas")
+	# act() carries the events to the scene, end-of-turn
+	# signatures included, one per creature.
+	b = Battle.new()
+	b.setup([hybrid("wr", "briar", "briar", "player", Vector2i(2, 2)),
+		plain("foe", "kiln", "wild", Vector2i(6, 6))])
+	b.unit("wr")["ct"] = 100.0
+	var wr_result: Dictionary = b.act("wr", "wait")
+	var wr_events: Array = wr_result.get("signature_events", [])
+	check("act carries end-of-turn signature events",
+		wr_events.size() == 1
+		and String(wr_events[0]["name"]) == "World-Root")
+	# A plain creature never reports a signature.
+	b = Battle.new()
+	b.setup([plain("p1", "kiln", "player", Vector2i(2, 2)),
+		plain("foe", "briar", "wild", Vector2i(3, 2))])
+	b.head_attack("p1", "foe", {"no_crit": true})
+	check("plain creature reports no signature",
+		b.drain_signature_events().is_empty())
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

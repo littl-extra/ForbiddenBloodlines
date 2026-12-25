@@ -781,6 +781,43 @@ func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
 	flight.tween_callback(net.queue_free)
 
 
+## A signature that fired gets a moment: an expanding ring in
+## the second bloodline's color around the creature, its name
+## floating above the damage numbers, and a rising chime. The
+## core only reports signatures that actually did something,
+## so this never celebrates a plain hit.
+func _signature_tell(unit_id: String, sig_name: String) -> void:
+	var body: Node3D = _bodies.get(unit_id)
+	if body == null:
+		return
+	var unit := battle.unit(unit_id)
+	var color: Color = CreatureBody.COLORS.get(
+		String(unit.get("second", "")), Color(1.0, 0.85, 0.35))
+	color = color.lightened(0.35)
+	var ring := MeshInstance3D.new()
+	ring.name = "SignatureBurst"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.55
+	torus.outer_radius = 0.66
+	ring.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(color, 0.95)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = mat
+	ring.position = body.position + Vector3(0, 0.55, 0)
+	ring.scale = Vector3.ONE * 0.5
+	_world.add_child(ring)
+	var burst := create_tween()
+	burst.set_parallel(true)
+	burst.tween_property(ring, "scale", Vector3.ONE * 1.9, 0.55)
+	burst.tween_property(ring, "position:y", ring.position.y + 0.9, 0.55)
+	burst.tween_property(mat, "albedo_color:a", 0.0, 0.55)
+	burst.chain().tween_callback(ring.queue_free)
+	_floater(body.position + Vector3(0, 0.85, 0), sig_name, color)
+	_tone(990.0, 0.28, 660.0, "triangle")
+
+
 func _animate_result(actor: String, result: Dictionary) -> void:
 	var actor_unit := battle.unit(actor)
 	var line := int(result.get("gambit_line", -1))
@@ -832,6 +869,8 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	if target_body and int(result.get("healed", 0)) > 0:
 		_floater(target_body.position, "+%d" % int(result["healed"]), Color(0.6, 1.0, 0.6))
 		_tone(660.0, 0.25, 500.0)
+	for event in result.get("signature_events", []):
+		_signature_tell(String(event["unit"]), String(event["name"]))
 
 
 func _step() -> void:

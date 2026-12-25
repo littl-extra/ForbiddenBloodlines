@@ -204,6 +204,19 @@ hashes reported. Still working at wake is the sign.
   (homestead 65, fusion 41, expedition 42, empire 47),
   CI floors raised.
 
+- Signature tells (battle audit 5/6, queue 3): a signature
+  that actually did something now announces itself. Core
+  records one event per creature per drain at every real
+  trigger site (riders only when their condition lands,
+  Heat Sink stack and spend, Meteor from height, Immovable
+  front block, Raptor break, Counterbite, Seedstorm move,
+  World-Root/Ironroot/Tar Pit end of turn, Plaguebearer
+  spread); act() carries signature_events to the scene,
+  which bursts an expanding ring in the second bloodline
+  color, floats the signature name above the damage, and
+  chimes. Conditional signatures that never fired stay
+  silent. Suites 374 exact (signatures 38), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

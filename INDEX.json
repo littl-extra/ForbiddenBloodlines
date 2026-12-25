@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2663,
-   "bytes": 69635
+   "lines": 2675,
+   "bytes": 70246
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 629,
-   "bytes": 23383,
+   "lines": 648,
+   "bytes": 23990,
    "functions": [
     {
      "name": "_ready",
@@ -43,78 +43,78 @@
     },
     {
      "name": "_show_report",
-     "line": 221,
+     "line": 237,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 230,
+     "line": 246,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 246,
+     "line": 265,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 254,
+     "line": 273,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 267,
+     "line": 286,
      "args": "delta: float"
     },
     {
      "name": "_input",
-     "line": 274,
+     "line": 293,
      "args": "event: InputEvent"
     },
     {
      "name": "_march_to",
-     "line": 321,
+     "line": 340,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 342,
+     "line": 361,
      "args": "cell: Vector2i"
     },
     {
      "name": "_confirm_march",
-     "line": 360,
+     "line": 379,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 375,
+     "line": 394,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 407,
+     "line": 426,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 419,
+     "line": 438,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 434,
+     "line": 453,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 441,
+     "line": 460,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 470,
+     "line": 489,
      "args": ""
     }
    ],
@@ -147,62 +147,62 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 293,
-   "bytes": 11568,
+   "lines": 324,
+   "bytes": 12822,
    "functions": [
     {
      "name": "_ready",
-     "line": 23,
+     "line": 46,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 30,
+     "line": 53,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 52,
+     "line": 75,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 98,
-     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+     "line": 123,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 109,
+     "line": 140,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 118,
+     "line": 149,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 134,
+     "line": 165,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 159,
+     "line": 190,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 176,
+     "line": 207,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 188,
+     "line": 219,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 215,
+     "line": 246,
      "args": ""
     }
    ],
@@ -211,17 +211,21 @@
     "Fusion",
     "Creatures",
     "CreatureBody",
-    "Bloodlines"
+    "Bloodlines",
+    "UiKit",
+    "REF_W",
+    "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd",
     "res://src/fusion.gd"
    ],
    "extends": "Node3D",
-   "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes."
+   "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "fusion_lab.tscn",
@@ -235,62 +239,73 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 360,
-   "bytes": 14256,
+   "lines": 427,
+   "bytes": 17164,
    "functions": [
     {
      "name": "_ready",
-     "line": 24,
+     "line": 50,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 33,
+     "line": 59,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 55,
+     "line": 81,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 151,
+     "line": 177,
+     "args": "text: String"
+    },
+    {
+     "name": "_kit_button",
+     "line": 182,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 156,
+     "line": 190,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
-     "name": "_assign_demo_workers",
-     "line": 167,
-     "args": ""
+     "name": "_recipe_button",
+     "line": 204,
+     "args": "layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String",
+     "doc": "A station button that prints its cost and disables when the pantry cannot pay. The cost line is the reason, read at a glance."
     },
     {
-     "name": "_rng",
+     "name": "_assign_demo_workers",
      "line": 213,
      "args": ""
     },
     {
+     "name": "_rng",
+     "line": 259,
+     "args": ""
+    },
+    {
      "name": "_input",
-     "line": 219,
+     "line": 265,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 247,
+     "line": 293,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 276,
+     "line": 322,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 354,
+     "line": 400,
      "args": ""
     }
    ],
@@ -298,16 +313,20 @@
    "consts": [
     "Homestead",
     "CreatureBody",
-    "Creatures"
+    "Creatures",
+    "UiKit",
+    "REF_W",
+    "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd",
     "res://src/homestead.gd"
    ],
    "extends": "Node3D",
-   "doc": "Homestead in 3D. Everything is 3D: plots, crops, hens, mill, oven, and worker bodies standing at their chores. Tap a plot to do its next chore by hand: till, sow wheat, water, harvest. Assign the demo crew and watch chores leave your hands. Seasons stay off for v1."
+   "doc": "Homestead in 3D. Everything is 3D: plots, crops, hens, mill, oven, and worker bodies standing at their chores. Tap a plot to do its next chore by hand: till, sow wheat, water, harvest. Assign the demo crew and watch chores leave your hands. Seasons stay off for v1. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "homestead.tscn",
@@ -321,188 +340,200 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1105,
-   "bytes": 42252,
+   "lines": 1186,
+   "bytes": 45744,
    "functions": [
     {
      "name": "_ready",
-     "line": 56,
+     "line": 76,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 66,
+     "line": 86,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 88,
+     "line": 108,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 231,
+     "line": 263,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 239,
+     "line": 271,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 246,
+     "line": 278,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 253,
+     "line": 285,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 269,
+     "line": 301,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 347,
+     "line": 379,
      "args": ""
     },
     {
+     "name": "_anchor_bottom",
+     "line": 406,
+     "args": "button: Button",
+     "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
+    },
+    {
      "name": "_button",
-     "line": 372,
+     "line": 412,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 384,
+     "line": 424,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 411,
+     "line": 451,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 422,
+     "line": 462,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 432,
+     "line": 472,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 457,
+     "line": 497,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 465,
+     "line": 505,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 478,
+     "line": 518,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 507,
+     "line": 547,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 528,
+     "line": 568,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 548,
+     "line": 588,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 571,
+     "line": 611,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 592,
+     "line": 632,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 624,
+     "line": 664,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
      "name": "_play_part_tone",
-     "line": 636,
+     "line": 676,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 674,
+     "line": 714,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 695,
+     "line": 735,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 703,
+     "line": 743,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
+     "name": "_signature_tell",
+     "line": 789,
+     "args": "unit_id: String, sig_name: String",
+     "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
+    },
+    {
      "name": "_animate_result",
-     "line": 744,
+     "line": 821,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 797,
+     "line": 876,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 805,
+     "line": 884,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 821,
+     "line": 900,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 831,
+     "line": 910,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 929,
+     "line": 1008,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 938,
+     "line": 1017,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 975,
+     "line": 1054,
      "args": ""
     }
    ],
@@ -512,6 +543,8 @@
     "Bloodlines",
     "Creatures",
     "CreatureBody",
+    "REF_W",
+    "REF_H",
     "UiKit"
    ],
    "exports": [],
@@ -523,7 +556,7 @@
     "res://src/creatures.gd"
    ],
    "extends": "Node3D",
-   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm."
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "main.tscn",
@@ -537,47 +570,47 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 241,
-   "bytes": 8708,
+   "lines": 271,
+   "bytes": 10054,
    "functions": [
     {
      "name": "_ready",
-     "line": 18,
+     "line": 39,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 24,
+     "line": 45,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 29,
+     "line": 50,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 36,
+     "line": 57,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 91,
+     "line": 112,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_build_ui",
-     "line": 106,
+     "line": 127,
      "args": ""
     },
     {
      "name": "_toggle_assignment",
-     "line": 151,
+     "line": 177,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 165,
+     "line": 191,
      "args": ""
     }
    ],
@@ -586,7 +619,9 @@
     "Bloodlines",
     "GameState",
     "CreatureBody",
-    "UiKit"
+    "UiKit",
+    "REF_W",
+    "REF_H"
    ],
    "exports": [],
    "refs": [
@@ -596,7 +631,7 @@
     "res://src/game_state.gd"
    ],
    "extends": "Node3D",
-   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster."
+   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "roster.tscn",
@@ -610,54 +645,58 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 218,
-   "bytes": 8985,
+   "lines": 250,
+   "bytes": 10341,
    "functions": [
     {
      "name": "_ready",
-     "line": 15,
+     "line": 42,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 20,
+     "line": 47,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 88,
+     "line": 126,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 198,
+     "line": 229,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_panel",
-     "line": 204,
+     "line": 235,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 213,
+     "line": 245,
      "args": ""
     }
    ],
    "signals": [],
    "consts": [
+    "Bloodlines",
     "CreatureBody",
     "Creatures",
-    "UiKit"
+    "UiKit",
+    "REF_W",
+    "REF_H"
    ],
    "exports": [],
    "refs": [
     "res://addons/ui_kit/ui_kit.gd",
+    "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd"
    ],
    "extends": "Node3D",
-   "doc": "The front door. A new player walks in here: title, three creatures waiting, New Game or Continue. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else."
+   "doc": "The front door. A new player walks in here: title, three creatures waiting, New Game or Continue. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else. Reference portrait frame; stretch aspect is expand, so the canvas can grow past 720x1280. Title controls anchor to their edges and center, identical at the reference size. A menu button centered sideways, riding the bottom edge."
   },
   {
    "path": "title.tscn",
@@ -903,8 +942,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 160,
-   "bytes": 8469,
+   "lines": 238,
+   "bytes": 12692,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -947,366 +986,378 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1426,
-   "bytes": 50778,
+   "lines": 1485,
+   "bytes": 52970,
    "functions": [
     {
      "name": "_init",
-     "line": 36,
+     "line": 37,
      "args": ""
     },
     {
      "name": "set_seed",
-     "line": 40,
+     "line": 41,
      "args": "s: int"
     },
     {
      "name": "setup",
-     "line": 44,
+     "line": 45,
      "args": "p_units: Array, w: int = 9, h: int = 12, p_levels: Dictionary = {}"
     },
     {
      "name": "add_unit",
-     "line": 61,
+     "line": 63,
      "args": "u: Dictionary",
      "doc": "Fill defaults from the design doc's data shape. Wild creatures have second = \"\" and empty lineage."
     },
     {
      "name": "default_gambits",
-     "line": 155,
+     "line": 157,
      "args": "unit: Dictionary",
      "doc": "Tier + 1 gambit lines, read top down. Fusion makes smarter fighters because higher tiers read more lines. The plain head-nearest fallback always sits under the lines."
     },
     {
      "name": "unit",
-     "line": 166,
+     "line": 168,
      "args": "id: String"
     },
     {
      "name": "alive",
-     "line": 173,
+     "line": 175,
      "args": "u: Dictionary"
     },
     {
      "name": "foes_of",
-     "line": 177,
+     "line": 179,
      "args": "u: Dictionary"
     },
     {
      "name": "allies_of",
-     "line": 185,
+     "line": 187,
      "args": "u: Dictionary"
     },
     {
      "name": "generate_levels",
-     "line": 196,
+     "line": 198,
      "args": "seed_value: int, w: int = 9, h: int = 12",
      "doc": "Procedural terrain: seeded value noise smoothed into broad plateau tiers 0-3. Spawn columns stay low so nobody starts on a cliff; the middle rises. Same seed, same field, always."
     },
     {
      "name": "level_at",
-     "line": 228,
+     "line": 230,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 232,
+     "line": 234,
      "args": "pos: Vector2i"
     },
     {
      "name": "occupant",
-     "line": 236,
+     "line": 238,
      "args": "pos: Vector2i"
     },
     {
      "name": "_axial",
-     "line": 245,
+     "line": 247,
      "args": "pos: Vector2i",
      "doc": "Hex grid, odd-r offset coordinates: x is column, y is row, odd rows shift half a hex east. Distance converts to axial."
     },
     {
      "name": "dist",
-     "line": 249,
+     "line": 251,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "neighbors",
-     "line": 257,
+     "line": 259,
      "args": "pos: Vector2i"
     },
     {
      "name": "step_toward",
-     "line": 270,
+     "line": 272,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "One hex step from `from` that gets closest to `to`."
     },
     {
      "name": "facing_cartesian",
-     "line": 293,
+     "line": 295,
      "args": "axial: Vector2i",
      "doc": "Axial delta to pointy-top cartesian (x east, y south in rows). Every hex direction has the same length here, so plain dot products compare directions honestly."
     },
     {
      "name": "hex_direction",
-     "line": 300,
+     "line": 302,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "The hex direction from one hex toward another, snapped to the nearest of the six. ZERO when from == to."
     },
     {
      "name": "_log",
-     "line": 315,
+     "line": 317,
      "args": "text: String"
     },
     {
      "name": "synergy_count",
-     "line": 321,
+     "line": 323,
      "args": "team: String, tag: String"
     },
     {
      "name": "synergy_active",
-     "line": 333,
+     "line": 335,
      "args": "team: String, tag: String"
     },
     {
      "name": "_heal",
-     "line": 343,
+     "line": 345,
      "args": "target: Dictionary, amount: int, source_team: String",
      "doc": "Every heal in battle goes through here, so Grove's \"healing +25%\" means all of it: Pollen Puff, Sap Skin, Siphon drain, World-Root ring, Ironroot regen. The source team is whose synergy counts. Returns the amount healed before the max-HP cap, for logs."
     },
     {
      "name": "_apply_burn",
-     "line": 354,
+     "line": 356,
      "args": "target: Dictionary, source_team: String",
      "doc": "Every burn in battle goes through here, so Blaze's \"burn lasts 1 turn longer\" means all of it: Ember Lob, Char Skin, Firestorm, Blood Furnace, and standing in a fire tile a Blaze squad laid. Returns whether it stuck."
     },
     {
      "name": "signature_name",
-     "line": 361,
+     "line": 363,
      "args": "u: Dictionary",
      "doc": "The pair of bloodlines sets the signature. Looked up, never stored, so a balance change updates every creature."
     },
     {
+     "name": "_note_signature",
+     "line": 375,
+     "args": "u: Dictionary",
+     "doc": "A signature that actually did something announces itself. The scene keys its burst, name floater, and tone off this stream, so a conditional signature that never fired (Marsh Gas on a clean foe) stays silent instead of celebrating a plain hit. One event per creature per drain: a signature with two h"
+    },
+    {
+     "name": "drain_signature_events",
+     "line": 387,
+     "args": "",
+     "doc": "Hand the scene every signature that fired since the last drain, and clear the slate."
+    },
+    {
      "name": "_adjacent",
-     "line": 367,
+     "line": 393,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_neighbor",
-     "line": 371,
+     "line": 397,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_apply_opening_synergies",
-     "line": 375,
+     "line": 401,
      "args": ""
     },
     {
      "name": "shift_ct",
-     "line": 385,
+     "line": 411,
      "args": "id: String, amount: float"
     },
     {
      "name": "_ready_unit",
-     "line": 393,
+     "line": 419,
      "args": ""
     },
     {
      "name": "next_actor",
-     "line": 405,
+     "line": 431,
      "args": "",
      "doc": "Advance counters to the next actor. A stunned creature loses that turn here, which is the capture window closing; after the stun it gets one normal turn before its poise can fill again."
     },
     {
      "name": "winner",
-     "line": 437,
+     "line": 463,
      "args": ""
     },
     {
      "name": "move_points",
-     "line": 451,
+     "line": 477,
      "args": "u: Dictionary"
     },
     {
      "name": "_airborne",
-     "line": 462,
+     "line": 488,
      "args": "u: Dictionary",
      "doc": "Limbs that leave the ground mid-move: Wings fly, Pounce leaps. Both cross bodies and enemy briar, neither lands on a body or in enemy thorns. Burrow passes under bodies but briar roots still stop it."
     },
     {
      "name": "_step_cost",
-     "line": 468,
+     "line": 494,
      "args": "u: Dictionary, next: Vector2i",
      "doc": "Bog entry cost: doubled on the ground, normal for limbs that fly, leap, or burrow past it."
     },
     {
      "name": "_passable",
-     "line": 475,
+     "line": 501,
      "args": "u: Dictionary, pos: Vector2i, landing: bool"
     },
     {
      "name": "_reachable_all",
-     "line": 499,
+     "line": 525,
      "args": "u: Dictionary",
      "doc": "Dijkstra over the grid. Bog doubles entry cost, except Wings fly over it and Burrow passes under it. This raw map includes pass-through tiles; reachable() below keeps only tiles a creature may end its move on, and move_unit walks the raw map to paint the trail it actually crossed."
     },
     {
      "name": "reachable",
-     "line": 528,
+     "line": 554,
      "args": "u: Dictionary",
      "doc": "Tiles a creature may end its move on. Passing through a body is fine for Wings/Burrow; landing on one is not, and nobody lands in enemy thorns."
     },
     {
      "name": "_path",
-     "line": 540,
+     "line": 566,
      "args": "u: Dictionary, to: Vector2i",
      "doc": "The hexes a move crosses, start to landing, rebuilt from the Dijkstra costs: each step back goes to a neighbor whose cost plus the entry step equals this tile's cost."
     },
     {
      "name": "move_unit",
-     "line": 562,
+     "line": 588,
      "args": "id: String, to: Vector2i"
     },
     {
      "name": "signi",
-     "line": 603,
+     "line": 630,
      "args": "v: int"
     },
     {
      "name": "apply_status",
-     "line": 609,
+     "line": 636,
      "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
     },
     {
      "name": "_tick_statuses",
-     "line": 627,
+     "line": 654,
      "args": "u: Dictionary"
     },
     {
      "name": "_status_damage",
-     "line": 655,
+     "line": 682,
      "args": "u: Dictionary, amount: float, verb: String"
     },
     {
      "name": "_check_down",
-     "line": 665,
+     "line": 692,
      "args": "u: Dictionary"
     },
     {
      "name": "recover_next_day",
-     "line": 687,
+     "line": 715,
      "args": "",
      "doc": "Next day: knocked-out creatures wake at half HP."
     },
     {
      "name": "_facing_bonus",
-     "line": 700,
+     "line": 728,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "damage_preview",
-     "line": 710,
+     "line": 738,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
     },
     {
      "name": "poise_preview",
-     "line": 736,
+     "line": 764,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "head_attack",
-     "line": 754,
+     "line": 782,
      "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
      "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
     },
     {
      "name": "_signature_riders",
-     "line": 867,
+     "line": 908,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
     },
     {
      "name": "_shock",
-     "line": 924,
+     "line": 975,
      "args": "attacker: Dictionary, target: Dictionary",
      "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 935,
+     "line": 986,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 946,
+     "line": 998,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 956,
+     "line": 1009,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 964,
+     "line": 1017,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 1020,
+     "line": 1073,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 1030,
+     "line": 1083,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1059,
+     "line": 1112,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1083,
+     "line": 1136,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_raptor_move",
-     "line": 1108,
+     "line": 1161,
      "args": "u: Dictionary",
      "doc": "Raptor's second move after a poise break: reposition to the highest reachable tile, closest to the nearest living foe among equals, because its other half strikes from above. Stays put when no tile is higher or closer; Root and bleed apply as on any move. Returns the landing tile."
     },
     {
      "name": "_gambit_target",
-     "line": 1133,
+     "line": 1186,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1227,
+     "line": 1280,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1379,
+     "line": 1435,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1417,
+     "line": 1476,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1421,
+     "line": 1480,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1425,
+     "line": 1484,
      "args": ""
     }
    ],
@@ -1333,7 +1384,7 @@
    "path": "src/bloodlines.gd",
    "kind": "gd",
    "lines": 262,
-   "bytes": 9677,
+   "bytes": 9690,
    "functions": [
     {
      "name": "is_bloodline",
@@ -1460,28 +1511,28 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 336,
-   "bytes": 14026,
+   "lines": 419,
+   "bytes": 17054,
    "functions": [
     {
      "name": "_pivot",
-     "line": 21,
+     "line": 46,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 28,
+     "line": 53,
      "args": "color: Color"
     },
     {
      "name": "build",
-     "line": 83,
+     "line": 108,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 333,
+     "line": 416,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1489,6 +1540,7 @@
    "consts": [
     "Creatures",
     "Rig",
+    "STATUS_TELLS",
     "COLORS"
    ],
    "exports": [],
@@ -1497,13 +1549,13 @@
     "res://src/creatures.gd"
    ],
    "extends": "RefCounted",
-   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass."
+   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Show exactly the tells the unit's real state earns."
   },
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 135,
-   "bytes": 4212,
+   "lines": 151,
+   "bytes": 4980,
    "functions": [
     {
      "name": "_ready",
@@ -1556,8 +1608,8 @@
   {
    "path": "src/creatures.gd",
    "kind": "gd",
-   "lines": 118,
-   "bytes": 4543,
+   "lines": 125,
+   "bytes": 4943,
    "functions": [
     {
      "name": "wild",
@@ -1566,12 +1618,13 @@
     },
     {
      "name": "starter",
-     "line": 84,
-     "args": "bloodline: String, pos: Vector2i, id: String = \"\""
+     "line": 88,
+     "args": "bloodline: String, pos: Vector2i, id: String = \"\"",
+     "doc": "A starter is a real creature of its bloodline's first species, named like a wild one, body plan included. Stats stay at the even base: the species lean is a wild-spawn roll, and the opening squad is the fair baseline."
     },
     {
      "name": "demo_squad",
-     "line": 103,
+     "line": 110,
      "args": "seed_value: int = 20261224",
      "doc": "Slice 1 demo: Kiln, Shell and Gale against their own wheel, one wild flagged Keep so the Net comes out."
     }
@@ -1764,8 +1817,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 406,
-   "bytes": 13783,
+   "lines": 414,
+   "bytes": 14058,
    "functions": [
     {
      "name": "_ready",
@@ -1856,13 +1909,19 @@
      "args": "value: Variant"
     },
     {
+     "name": "return_to_title",
+     "line": 344,
+     "args": "tree, path: String = SAVE_PATH",
+     "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
+    },
+    {
      "name": "save_game",
-     "line": 342,
+     "line": 350,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 372,
+     "line": 380,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -1887,8 +1946,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 393,
-   "bytes": 12744,
+   "lines": 414,
+   "bytes": 13504,
    "functions": [
     {
      "name": "_init",
@@ -1937,74 +1996,86 @@
      "args": "index: int"
     },
     {
+     "name": "recipe_cost_line",
+     "line": 157,
+     "args": "recipe_id: String",
+     "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
+    },
+    {
+     "name": "can_queue_recipe",
+     "line": 170,
+     "args": "recipe_id: String",
+     "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
+    },
+    {
      "name": "queue_recipe",
-     "line": 155,
+     "line": 179,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 168,
+     "line": 189,
      "args": "station: String"
     },
     {
      "name": "collect_eggs",
-     "line": 174,
+     "line": 195,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 191,
+     "line": 212,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 207,
+     "line": 228,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 217,
+     "line": 238,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 225,
+     "line": 246,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 250,
+     "line": 271,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 261,
+     "line": 282,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 278,
+     "line": 299,
      "args": "creature_id: String"
     },
     {
      "name": "_plot_coverage",
-     "line": 287,
+     "line": 308,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 294,
+     "line": 315,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 358,
+     "line": 379,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 369,
+     "line": 390,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list."
     }
@@ -2033,27 +2104,27 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 688,
-   "bytes": 32346,
+   "lines": 773,
+   "bytes": 36417,
    "functions": [
     {
      "name": "check",
-     "line": 17,
+     "line": 18,
      "args": "label: String, ok: bool"
     },
     {
      "name": "duel",
-     "line": 25,
+     "line": 26,
      "args": "attacker: String, defender: String"
     },
     {
      "name": "_fixed_rng",
-     "line": 40,
+     "line": 41,
      "args": ""
     },
     {
      "name": "_init",
-     "line": 46,
+     "line": 47,
      "args": ""
     }
    ],
@@ -2062,7 +2133,8 @@
     "Bloodlines",
     "Battle",
     "Creatures",
-    "Clock"
+    "Clock",
+    "CreatureBody"
    ],
    "exports": [],
    "refs": [
@@ -2070,7 +2142,9 @@
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
     "res://src/clock.gd",
-    "res://src/creatures.gd"
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd",
+    "res://title.tscn"
    ],
    "extends": "SceneTree",
    "doc": "Slice 1 gates: matchup wheel, poise math, capture window, gambits, lock limits, knockout, clock. Numbers are the design doc's starting values, pinned so a balance change is a decision, not an accident. Run: godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd"
@@ -2078,17 +2152,17 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 157,
-   "bytes": 6915,
+   "lines": 195,
+   "bytes": 8392,
    "functions": [
     {
      "name": "check",
-     "line": 13,
+     "line": 21,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 21,
+     "line": 29,
      "args": ""
     }
    ],
@@ -2099,6 +2173,7 @@
    ],
    "exports": [],
    "refs": [
+    "res://roster.tscn",
     "res://src/creatures.gd",
     "res://src/game_state.gd"
    ],
@@ -2108,8 +2183,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 172,
-   "bytes": 7098,
+   "lines": 188,
+   "bytes": 7797,
    "functions": [
     {
      "name": "check",
@@ -2139,8 +2214,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 184,
-   "bytes": 8801,
+   "lines": 197,
+   "bytes": 9402,
    "functions": [
     {
      "name": "check",
@@ -2177,8 +2252,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 204,
-   "bytes": 8912,
+   "lines": 236,
+   "bytes": 10961,
    "functions": [
     {
      "name": "check",
@@ -2206,8 +2281,8 @@
   {
    "path": "tests/test_signatures.gd",
    "kind": "gd",
-   "lines": 252,
-   "bytes": 10578,
+   "lines": 296,
+   "bytes": 12583,
    "functions": [
     {
      "name": "check",
