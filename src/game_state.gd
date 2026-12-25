@@ -351,6 +351,7 @@ func save_game(path: String = SAVE_PATH) -> bool:
 			"roster": _encode(expedition.roster),
 			"nodes": _encode(expedition.nodes),
 			"ascension_wins": expedition.ascension_wins,
+			"explored": expedition.explored,
 		},
 		"homestead": {
 			"plots": _encode(homestead.plots),
@@ -390,6 +391,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.roster = _decode(saved_exp["roster"])
 	expedition.nodes = _decode(saved_exp["nodes"])
 	expedition.ascension_wins = int(saved_exp["ascension_wins"])
+	expedition.explored = saved_exp.get("explored", {})
 	var saved_farm: Dictionary = parsed["homestead"]
 	homestead.plots = _decode(saved_farm["plots"])
 	homestead.hens = _decode(saved_farm["hens"])

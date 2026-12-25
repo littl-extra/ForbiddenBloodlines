@@ -22,6 +22,7 @@ var inventory: Dictionary = {"net": 3, "wood": 0, "stone": 0, "fiber": 0,
 var nodes: Array = []
 var log_lines: Array = []
 var ascension_wins := 0
+var explored: Dictionary = {} # "x,y" -> true, fog of war
 var _rng := RandomNumberGenerator.new()
 var _capture_serial := 0
 
@@ -36,6 +37,7 @@ func _init(seed_value: int = 20261224) -> void:
 	for creature in roster:
 		creature["bond"] = 0
 	_build_map()
+	reveal(warband_pos, 2)
 
 
 func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
@@ -120,7 +122,23 @@ func move_to(target: Vector2i) -> Dictionary:
 		return {"ok": false, "reason": "not enough movement today", "cost": cost}
 	move_left -= cost
 	warband_pos = target
+	reveal(target, 2)
 	return {"ok": true, "cost": cost, "move_left": move_left}
+
+
+## Fog of war: marching reveals the land around the warband.
+## Claimed nodes and the objective always show through, so the
+## player is never lost, only curious.
+func reveal(center: Vector2i, radius: int) -> void:
+	for y in range(center.y - radius, center.y + radius + 1):
+		for x in range(center.x - radius, center.x + radius + 1):
+			var pos := Vector2i(x, y)
+			if in_bounds(pos) and absi(x - center.x) + absi(y - center.y) <= radius + 1:
+				explored["%d,%d" % [x, y]] = true
+
+
+func is_explored(pos: Vector2i) -> bool:
+	return bool(explored.get("%d,%d" % [pos.x, pos.y], false))
 
 
 func spire_unlocked() -> bool:

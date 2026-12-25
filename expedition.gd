@@ -115,10 +115,10 @@ func _build_ui() -> void:
 	_resource_bar.anchor_top = 1.0
 	_resource_bar.anchor_bottom = 1.0
 	_resource_bar.offset_left = 18
-	_resource_bar.size = Vector2(330, 60)
+	_resource_bar.size = Vector2(690, 56)
 	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resource_bar.offset_top = -210
-	_resource_bar.add_theme_font_size_override("font_size", 26)
+	_resource_bar.add_theme_font_size_override("font_size", 24)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
 	layer.add_child(_resource_bar)
 	_fight_button = _button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
@@ -490,6 +490,8 @@ func _rebuild() -> void:
 				color = Color(0.64, 0.52, 0.35)
 			elif (x + y) % 2 == 0:
 				color = color.lightened(0.05)
+			if not world.is_explored(pos):
+				color = Color(0.13, 0.15, 0.24).lightened(0.03 * float((x + y) % 2))
 			_hex_tile(pos, 0, color)
 	# Forest clumps and mountains on their hexes.
 	for spot in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(5, 0), Vector2i(7, 0), Vector2i(0, 2), Vector2i(9, 2), Vector2i(5, 6), Vector2i(9, 6)]:
@@ -506,6 +508,8 @@ func _rebuild() -> void:
 	_objective_ring = null
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
+		if not world.is_explored(pos) and not bool(node["claimed"]) and String(node["id"]) != objective_id:
+			continue
 		var base: Vector3 = hex_to_world(pos)
 		var claimed := bool(node["claimed"])
 		var raided := bool(node["raided"])
