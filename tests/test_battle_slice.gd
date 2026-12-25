@@ -1081,6 +1081,38 @@ func _init() -> void:
 	check("spent state hides its tells again",
 		not heat_tell.visible
 		and not tell_body.get_node("ShieldTell").visible)
+	# Poise pips are real geometry, not font glyphs: the
+	# block characters rendered as tofu, hiding the capture
+	# meter. Hidden until battle, five pips, count honest.
+	var poise_tell = tell_body.get_node_or_null("PoiseTell")
+	check("poise pip row built hidden with five pips",
+		poise_tell != null and not poise_tell.visible
+		and poise_tell.get_child_count() == CreatureBody.POISE_PIPS
+		and CreatureBody.POISE_PIPS == 5)
+	check("poise pip count tracks the real fraction",
+		CreatureBody.poise_filled(0.0, 40.0) == 0
+		and CreatureBody.poise_filled(20.0, 40.0) == 3
+		and CreatureBody.poise_filled(40.0, 40.0) == 5
+		and CreatureBody.poise_filled(99.0, 40.0) == 5)
+	check("junk poise invents no pips",
+		CreatureBody.poise_filled(-5.0, 40.0) == 0
+		and CreatureBody.poise_filled(10.0, 0.0) == 0
+		and CreatureBody.poise_filled(NAN, 40.0) == 0
+		and CreatureBody.poise_filled(10.0, NAN) == 0)
+	CreatureBody.apply_poise_tell(tell_body, 16.0, 40.0, false)
+	var pip0 = poise_tell.get_child(0)
+	var pip4 = poise_tell.get_child(4)
+	check("applied pips show filled tall, empty flat",
+		poise_tell.visible
+		and pip0.scale.y > pip4.scale.y
+		and pip0.material_override.albedo_color
+			!= pip4.material_override.albedo_color)
+	CreatureBody.apply_poise_tell(tell_body, 0.0, 40.0, true)
+	check("stunned pips turn green for the capture window",
+		pip4.material_override.albedo_color.g
+			> pip4.material_override.albedo_color.r
+		and CreatureBody.poise_pip_spec(0, 5, true)["color"].g
+			> CreatureBody.poise_pip_spec(0, 5, false)["color"].g)
 	tell_body.free()
 
 	# Starter identity: every bloodline's starter is its first

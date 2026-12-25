@@ -663,6 +663,21 @@ hashes reported. Still working at wake is the sign.
   rebuilt (108 files, 581 functions). Phone verdict
   owed: rotation stays portrait on device.
 
+- Poise pips are geometry (queue 3 closed): the plate's
+  block glyphs rendered as tofu under the default font, so
+  the capture meter was invisible. Five real 3D pips now
+  sit under the plate, filled tall and gold, empty flat
+  and dark, green while stunned so the capture window
+  reads at a glance; the plate keeps the word poise above
+  them and How to Play teaches the row. Battle
+  counter-rotates the row to the camera, so facing never
+  turns it edge-on; other scenes never show it. Eyes-on
+  render caught the first row hiding under the plate text,
+  resized and lowered before shipping. Suites 626 exact
+  (battle 266), CI floor raised, index rebuilt
+  (108 files, 582 functions). Phone verdict owed: pip
+  size at default zoom on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -673,12 +688,8 @@ hashes reported. Still working at wake is the sign.
    Next unlanded in audit order: countdown_ring
    (needs an honest timer to feed; battle is CT turns,
    farm is day-based, so it waits for a real clock).
-3. Poise pip glyphs: nameplate bar uses block glyphs
-   that render as tofu boxes under the default font
-   in an xvfb render (2026-12-25). Phone verdict owed;
-   if tofu there too, swap to font-safe pips.
-4. Animation depth: map/farm creature life.
-5. Auto-farm patrol ceiling, then progression rationing
+3. Animation depth: map/farm creature life.
+4. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).
 
 ## Rules

@@ -111,6 +111,64 @@ static func apply_state_tells(root: Node3D, heat_stacks: int,
 			poison.get_child(i).visible = i < bubbles
 
 
+## Poise reads as five real pips over the head, not font
+## glyphs: the block characters the plate used to print
+## render as tofu boxes under the default font, so the
+## capture meter was invisible exactly where a new player
+## needs it. Filled pips stand tall and gold; empty ones
+## lie flat and dark, so shape carries it, not color alone.
+## A stunned creature's pips turn green: the capture window
+## is open, whatever the count says. The plate keeps the
+## word poise above them, so the row is labeled.
+const POISE_PIPS := 5
+
+
+## How many pips a poise value earns. Junk reads empty:
+## no max, a negative, or a NaN never invents progress.
+static func poise_filled(poise: float, poise_max: float) -> int:
+	if poise_max <= 0.0 or is_nan(poise) or is_nan(poise_max):
+		return 0
+	var frac := clampf(poise / poise_max, 0.0, 1.0)
+	return int(roundf(frac * float(POISE_PIPS)))
+
+
+## One pip's look: color and height scale for its state.
+static func poise_pip_spec(index: int, filled: int,
+		stunned: bool) -> Dictionary:
+	var is_filled := index < filled
+	if stunned:
+		return {"color": Color(0.35, 0.95, 0.45) if is_filled
+			else Color(0.16, 0.38, 0.20),
+			"height": 1.0 if is_filled else 0.45}
+	return {"color": Color(1.0, 0.82, 0.25) if is_filled
+		else Color(0.20, 0.20, 0.26),
+		"height": 1.0 if is_filled else 0.45}
+
+
+## Show the poise row with the unit's real count. Only
+## battle calls this; every other scene leaves it hidden,
+## so the map and farm never wear a capture meter.
+static func apply_poise_tell(root: Node3D, poise: float,
+		poise_max: float, stunned: bool) -> void:
+	var tell := root.get_node_or_null("PoiseTell")
+	if tell == null:
+		return
+	tell.visible = true
+	var filled := poise_filled(poise, poise_max)
+	for i in range(tell.get_child_count()):
+		var pip := tell.get_child(i) as MeshInstance3D
+		if pip == null:
+			continue
+		var spec := poise_pip_spec(i, filled, stunned)
+		pip.scale = Vector3(1.0, float(spec["height"]), 1.0)
+		var mat := pip.material_override as StandardMaterial3D
+		if mat != null:
+			mat.albedo_color = spec["color"]
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA \
+				if spec["color"].a < 0.999 \
+				else BaseMaterial3D.TRANSPARENCY_DISABLED
+
+
 const COLORS := {
 	"kiln": Color(0.85, 0.35, 0.15),
 	"briar": Color(0.30, 0.65, 0.30),
@@ -655,6 +713,23 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 				1.52 + 0.20 * sin(crescent_angle), 0.30),
 			0.075, Color(0.95, 0.92, 0.75))
 	apply_trait_tell(root, String(creature.get("trait", "")))
+
+	# Poise pips, hidden until battle earns them. Outside
+	# the rig like the status tells, so a KO fall never
+	# buries them; battle counter-rotates the row to the
+	# camera, since facing turns the body under it.
+	var poise_tell := Node3D.new()
+	poise_tell.name = "PoiseTell"
+	poise_tell.visible = false
+	root.add_child(poise_tell)
+	for i in range(POISE_PIPS):
+		var pip := _box(poise_tell,
+			Vector3(-0.34 + 0.17 * float(i), 1.18, 0),
+			Vector3(0.13, 0.12, 0.04), Color(0.20, 0.20, 0.26))
+		var pip_mat := pip.material_override as StandardMaterial3D
+		pip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pip_mat.no_depth_test = true
+		pip_mat.render_priority = 9
 
 	# Nameplate.
 	var label := Label3D.new()

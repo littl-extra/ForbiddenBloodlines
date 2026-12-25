@@ -1851,17 +1851,24 @@ func _refresh() -> void:
 			if trait_id != "":
 				flags += " " + Bloodlines.display_name(
 					trait_id).to_upper()
-			var poise_frac := clampf(float(u["poise"]) / maxf(float(u["poise_max"]), 1.0), 0.0, 1.0)
-			var filled := int(roundf(poise_frac * 5.0))
-			var bar := ""
-			for i in range(5):
-				bar += "▰" if i < filled else "▱"
 			var sig := battle.signature_name(u)
-			# The blocks are labeled poise, the capture meter,
-			# so a first battle never has to guess at them.
-			plate.text = "%s %d/%d%s\npoise %s%s" % [u["name"], u["hp"], u["max_hp"], flags,
-				bar, ("\n" + sig) if sig != "" else ""]
+			# The word poise labels the pip row under the
+			# plate, the capture meter, so a first battle
+			# never has to guess at it. The pips themselves
+			# are 3D, not glyphs: block characters render as
+			# tofu under the default font.
+			plate.text = "%s %d/%d%s\npoise%s" % [u["name"], u["hp"], u["max_hp"], flags,
+				("\n" + sig) if sig != "" else ""]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
+		CreatureBody.apply_poise_tell(body, float(u["poise"]),
+			float(u["poise_max"]), int(u["stun_turns"]) > 0)
+		# Facing turns the body; the pip row answers to the
+		# camera instead, which only pans and zooms, so one
+		# fixed yaw keeps the row readable from every facing.
+		var poise_tell := body.get_node_or_null("PoiseTell") as Node3D
+		if poise_tell:
+			poise_tell.global_rotation.y = atan2(_cam_offset.x,
+				_cam_offset.z)
 	if _selected_target != "":
 		var sel := battle.unit(_selected_target)
 		if sel.is_empty() or not battle.alive(sel):

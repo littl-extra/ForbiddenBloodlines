@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4801,
-   "bytes": 144244
+   "lines": 4897,
+   "bytes": 148319
   },
   {
    "path": "README.md",
@@ -493,8 +493,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1939,
-   "bytes": 73969,
+   "lines": 1946,
+   "bytes": 74300,
    "functions": [
     {
      "name": "_ready",
@@ -903,7 +903,7 @@
    "path": "title.gd",
    "kind": "gd",
    "lines": 333,
-   "bytes": 13990,
+   "bytes": 14036,
    "functions": [
     {
      "name": "_ready",
@@ -1223,8 +1223,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 669,
-   "bytes": 35058,
+   "lines": 692,
+   "bytes": 36254,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1912,8 +1912,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 679,
-   "bytes": 27172,
+   "lines": 754,
+   "bytes": 30051,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -1928,24 +1928,30 @@
      "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
     },
     {
+     "name": "poise_filled",
+     "line": 128,
+     "args": "poise: float, poise_max: float",
+     "doc": "How many pips a poise value earns. Junk reads empty: no max, a negative, or a NaN never invents progress."
+    },
+    {
      "name": "_pivot",
-     "line": 161,
+     "line": 219,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 168,
+     "line": 226,
      "args": "color: Color"
     },
     {
      "name": "build",
-     "line": 223,
+     "line": 281,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 676,
+     "line": 751,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1956,6 +1962,7 @@
     "STATUS_TELLS",
     "TRAIT_TELLS",
     "HIDE_TELLS",
+    "POISE_PIPS",
     "COLORS",
     "TORSO_SCALES"
    ],
@@ -2885,8 +2892,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1592,
-   "bytes": 75716,
+   "lines": 1624,
+   "bytes": 77248,
    "functions": [
     {
      "name": "check",
