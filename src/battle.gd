@@ -168,6 +168,21 @@ const GAMBIT_ACTIONS := [
 	{"id": "hold", "label": "Hold ground", "tier": 1},
 ]
 
+## Lines a creature can actually read: tier + 1, plus one at
+## full bond (3, the fusion threshold). Written lines past the
+## cap are kept, never deleted; they grey out in the editor and
+## do not fire until tier or bond earns them back.
+const FULL_BOND := 3
+const MAX_GAMBIT_LINES := 6
+
+
+static func gambit_line_cap(unit: Dictionary) -> int:
+	var cap := int(unit.get("tier", 1)) + 1
+	if int(unit.get("bond", 0)) >= FULL_BOND:
+		cap += 1
+	return mini(cap, MAX_GAMBIT_LINES)
+
+
 ## Tier + 1 gambit lines, read top down. Fusion makes smarter
 ## fighters because higher tiers read more lines. The plain
 ## head-nearest fallback always sits under the lines.
@@ -1548,7 +1563,10 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				action = "wait"
 	var fired_line := -1
 	var fired_cond := ""
-	for line_idx in range(u["gambits"].size()):
+	# Only earned lines read. Lines past the tier/bond cap stay
+	# written but locked; the editor greys them the same way.
+	for line_idx in range(mini(u["gambits"].size(),
+			gambit_line_cap(u))):
 		var line: Dictionary = u["gambits"][line_idx]
 		if action != "":
 			break

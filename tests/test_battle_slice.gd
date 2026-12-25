@@ -172,6 +172,28 @@ func _init() -> void:
 	var gambit_battle3 = Battle.new()
 	gambit_battle3.setup([tier3], 8, 6)
 	check("tier 3 reads 4 gambit lines", gambit_battle3.unit("t3")["gambits"].size() == 4)
+	# Line cap: tier + 1, full bond adds one, ceiling 6. Lines
+	# past the cap stay written but never fire.
+	check("cap tier 1 no bond", Battle.gambit_line_cap(
+		{"tier": 1, "bond": 0}) == 2)
+	check("cap tier 1 full bond", Battle.gambit_line_cap(
+		{"tier": 1, "bond": 3}) == 3)
+	check("cap tier 4 full bond is ceiling", Battle.gambit_line_cap(
+		{"tier": 4, "bond": 3}) == 6)
+	var capped = duel("kiln", "briar")
+	capped["att"]["gambits"] = [
+		{"if": "foe_stunned", "do": "wait"},
+		{"if": "foe_stunned", "do": "wait"},
+		{"if": "always_nearest", "do": "wait"},
+	]
+	var capped_result: Dictionary = capped["battle"].act("att")
+	check("locked line past cap does not fire",
+		int(capped_result.get("gambit_line", -1)) == -1
+		and String(capped_result.get("kind", "")) != "wait")
+	capped["att"]["bond"] = 3
+	var bonded_result: Dictionary = capped["battle"].act("att")
+	check("full bond line fires",
+		int(bonded_result.get("gambit_line", -1)) == 2)
 
 	var keep_battle = Battle.new()
 	var keep_wild = Creatures.wild("shell", Vector2i(4, 2), _fixed_rng(), "keep_foe")

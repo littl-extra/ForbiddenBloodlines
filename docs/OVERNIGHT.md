@@ -413,14 +413,30 @@ hashes reported. Still working at wake is the sign.
   is the skipped meal, not speed immunity. Suites 508 exact
   (battle 210, homestead 80, empire 63), CI floors raised.
 
+- Gambit line cap truth (GAMBITS.md table vs editor): the
+  editor let any creature write 6 lines while the design
+  table says tier + 1, full bond +1. One core read
+  (Battle.gambit_line_cap) now owns it: battle reads only
+  earned lines, written lines past the cap stay, grey out
+  locked in the editor, and do not fire; Add stops at the
+  cap; the editor names the goal (full bond, fusion tier).
+  Endgame demo carries full bond so its 6-line ceiling
+  program is legal. Unlock ladder gates stay draft for
+  Micheal to lock. Suites 513 exact (battle 215), CI floor
+  raised.
+
 ## Queue
 
-1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
+1. Battle audit remainder: BATTLE_AUDIT.md is largely stale
+   against code (root, bleed, siphon poise, venom, trails,
+   synergy scope, squad cap, shield/heat tells all landed);
+   reconcile the doc or find the divergences still real.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.
 4. Sound depth: farm/lab ambience if it earns it.
-5. Auto-farm patrol ceiling, then progression rationing.
+5. Auto-farm patrol ceiling, then progression rationing
+   (unlock ladder gates are Micheal's to lock).
 
 ## Rules
 

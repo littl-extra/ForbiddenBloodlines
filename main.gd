@@ -329,10 +329,14 @@ func _refresh_editor() -> void:
 		_refresh_editor())
 	_editor.add_child(next_btn)
 	var lines: Array = u["gambits"]
+	var cap: int = Battle.gambit_line_cap(u)
 	for i in range(lines.size()):
 		var line: Dictionary = lines[i]
+		var locked := i >= cap
 		var cond_btn := Button.new()
-		cond_btn.text = "%d. If %s" % [i + 1, _label_for(Battle.GAMBIT_CONDITIONS, String(line["if"]))]
+		cond_btn.text = "%d. If %s%s" % [i + 1, _label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
+			"  (locked)" if locked else ""]
+		cond_btn.disabled = locked
 		cond_btn.position = Vector2(20, 72 + i * 64)
 		cond_btn.size = Vector2(380, 56)
 		cond_btn.add_theme_font_size_override("font_size", 24)
@@ -344,6 +348,7 @@ func _refresh_editor() -> void:
 		_editor.add_child(cond_btn)
 		var act_btn := Button.new()
 		act_btn.text = _label_for(Battle.GAMBIT_ACTIONS, String(line["do"]))
+		act_btn.disabled = locked
 		act_btn.position = Vector2(412, 72 + i * 64)
 		act_btn.size = Vector2(228, 56)
 		act_btn.add_theme_font_size_override("font_size", 24)
@@ -355,7 +360,16 @@ func _refresh_editor() -> void:
 	# Lines that cannot fire as written say so here, in the
 	# core's own words, instead of failing silently in battle.
 	var warnings: Array = []
-	for i in range(lines.size()):
+	# The cap is a goal, not missing UI: name what earns more.
+	if int(u.get("bond", 0)) < Battle.FULL_BOND:
+		warnings.append("%s reads %d lines (tier %d + 1). Full bond adds one; fusion raises tier." % [
+			u["name"], cap, int(u.get("tier", 1))])
+	else:
+		warnings.append("%s reads %d lines (tier %d + 1, full bond +1). Fusion raises tier." % [
+			u["name"], cap, int(u.get("tier", 1))])
+	if lines.size() > cap:
+		warnings.append("Lines past %d are locked, kept as written, and do not fire." % cap)
+	for i in range(mini(lines.size(), cap)):
 		var warning := battle.gambit_line_warning(u, lines[i])
 		if warning != "":
 			warnings.append("Line %d: %s" % [i + 1, warning])
@@ -373,7 +387,7 @@ func _refresh_editor() -> void:
 	add_btn.position = Vector2(20, 72 + lines.size() * 64)
 	add_btn.size = Vector2(180, 56)
 	add_btn.add_theme_font_size_override("font_size", 26)
-	add_btn.disabled = lines.size() >= 6
+	add_btn.disabled = lines.size() >= cap
 	add_btn.pressed.connect(func() -> void:
 		_player_units()[_editor_idx]["gambits"].append({"if": "always_nearest", "do": "head"})
 		_refresh_editor())
@@ -409,6 +423,7 @@ func _endgame() -> void:
 	]
 	for u in _player_units():
 		u["tier"] = 4
+		u["bond"] = Battle.FULL_BOND # ceiling: 5 + bond line = 6
 		u["gambits"] = program.duplicate(true)
 		u["max_hp"] = int(u["max_hp"]) * 2
 		u["hp"] = u["max_hp"]

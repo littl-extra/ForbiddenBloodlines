@@ -53,10 +53,12 @@ Base lines come from tier, per the design doc: tier + 1
 | Tier 3 fusion | 4 | 5 | Needs Pristine Catalyst to make. |
 | Tier 4 Apex/forbidden | 5 | 6 | Endgame program. Two tier 4s cannot fuse. |
 
-Bond bonus **[draft]**: full bond (3, the fusion threshold)
-adds one line. The creature trusts you with one more standing
-order. Losing bond never deletes a written line; it greys out
-until bond returns, same as locked lines in the editor.
+Bond bonus **[code: `Battle.gambit_line_cap`]**: full bond
+(3, the fusion threshold) adds one line. The creature trusts
+you with one more standing order. Losing bond never deletes a
+written line; it greys out in the editor and does not fire
+until bond returns. The editor stops adding at the cap and
+names what earns more: full bond, then fusion tier.
 
 Squad size grows 4 to 6 (design doc), so an endgame team runs
 up to 36 lines of standing orders. That is the program.
@@ -312,8 +314,9 @@ the gameplay; the fusion grind is how you earn the lines.
 
 ## Editor notes **[draft]**
 
-- Locked lines, conditions, and actions show greyed with their
-  earn source named. Goals, not missing UI.
+- Locked lines show greyed with their earn source named
+  **[code]**; locked conditions and actions wait on the
+  unlock ladder above. Goals, not missing UI.
 - One screen per creature: lines top down, drag to reorder,
   tap a line to change condition, action, or target rule.
 - A "watch it think" replay: step a finished battle and see
