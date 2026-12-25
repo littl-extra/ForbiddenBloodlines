@@ -547,11 +547,19 @@ func _tap_select(screen_pos: Vector2) -> void:
 
 func _toggle_keep_selected() -> void:
 	if _selected_target == "":
+		if _think_label:
+			_think_label.text = "Tap a wild creature first, then Keep flags it for capture."
+		_tone(160.0, 0.12, -120.0, "square")
 		return
 	var u := battle.unit(_selected_target)
 	if u.is_empty() or not bool(u["wild"]):
+		if _think_label:
+			_think_label.text = "Keep only flags wild creatures. Your own squad is already yours."
+		_tone(160.0, 0.12, -120.0, "square")
 		return
 	u["keep"] = not bool(u["keep"])
+	_tone(1180.0 if u["keep"] else 620.0, 0.14,
+		500.0 if u["keep"] else -300.0)
 	if _think_label:
 		_think_label.text = ("%s flagged KEEP. Stun it and the squad stops hurting it; then Net." % u["name"]) \
 			if u["keep"] else "%s: Keep cleared." % u["name"]
@@ -565,18 +573,79 @@ func _order(kind: String) -> void:
 	if actor == "" or battle.unit(actor)["team"] != "player":
 		if _think_label:
 			_think_label.text = "Not your turn yet. Watch the CT strip: your creature acts when it leads."
+		_tone(160.0, 0.12, -120.0, "square")
 		return
 	if kind == "net" and battle.net_ready_foe().is_empty():
 		if _think_label:
 			_think_label.text = "Net needs a stunned foe flagged KEEP. Fill its poise bar first."
+		_tone(160.0, 0.12, -120.0, "square")
 		return
 	var result: Dictionary = battle.act(actor, kind, _selected_target)
 	_animate_result(actor, result)
 	_refresh()
 
 
-func _tone(freq: float, dur: float, slide: float = 0.0) -> void:
-	var key := "%d_%d" % [int(freq), int(dur * 100)]
+## Every head and tail part sounds like itself: pitch, length,
+## slide and wave shape per part, so a Ram thud, a Vine whip and
+## an Arc Beak zap are told apart with eyes closed. Pure table,
+## pinned by the suite: all twelve parts distinct.
+static func part_tone(part_id: String) -> Dictionary:
+	match part_id:
+		"ember_lob":
+			return {"freq": 300.0, "dur": 0.28, "slide": 650.0, "wave": "sine"}
+		"vine_lash":
+			return {"freq": 950.0, "dur": 0.14, "slide": -2600.0, "wave": "square"}
+		"ram":
+			return {"freq": 110.0, "dur": 0.24, "slide": -240.0, "wave": "triangle"}
+		"rend":
+			return {"freq": 1500.0, "dur": 0.16, "slide": -3400.0, "wave": "noise"}
+		"arc_beak":
+			return {"freq": 1900.0, "dur": 0.12, "slide": -1100.0, "wave": "square"}
+		"bile_spit":
+			return {"freq": 430.0, "dur": 0.26, "slide": -750.0, "wave": "sine"}
+		"smoke_veil":
+			return {"freq": 520.0, "dur": 0.36, "slide": -320.0, "wave": "noise"}
+		"pollen_puff":
+			return {"freq": 760.0, "dur": 0.30, "slide": 520.0, "wave": "sine"}
+		"upheave":
+			return {"freq": 85.0, "dur": 0.42, "slide": 190.0, "wave": "triangle"}
+		"mark":
+			return {"freq": 1560.0, "dur": 0.10, "slide": 0.0, "wave": "sine"}
+		"tailwind":
+			return {"freq": 600.0, "dur": 0.30, "slide": 1150.0, "wave": "sine"}
+		"siphon":
+			return {"freq": 980.0, "dur": 0.34, "slide": -1150.0, "wave": "triangle"}
+	return {"freq": 440.0, "dur": 0.16, "slide": 0.0, "wave": "sine"}
+
+
+## One sample of a wave shape at a phase. Noise is a fixed hash
+## of the frame index, so a slash sounds the same every throw
+## and the suite can pin it. Always within -1..1.
+static func tone_sample(wave: String, phase: float, frame: int) -> float:
+	match wave:
+		"square":
+			return 0.55 if sin(phase) >= 0.0 else -0.55
+		"triangle":
+			return clampf(2.0 / PI * asin(sin(phase)), -1.0, 1.0)
+		"noise":
+			var h := (frame * 1103515245 + 12345) & 0x7fffffff
+			return float(h % 2000) / 1000.0 - 1.0
+	return sin(phase)
+
+
+func _play_part_tone(part_id: String) -> void:
+	var tone := part_tone(part_id)
+	_tone(float(tone["freq"]), float(tone["dur"]),
+		float(tone["slide"]), String(tone["wave"]))
+
+
+func _tone(freq: float, dur: float, slide: float = 0.0,
+		wave: String = "sine") -> void:
+	# The cache key carries slide and wave too: same pitch and
+	# length with a different slide is a different sound, and
+	# keying on pitch alone used to replay the first one cached.
+	var key := "%d_%d_%d_%s" % [int(freq), int(dur * 100),
+		int(slide), wave]
 	if not _tone_cache.has(key):
 		var rate := 22050
 		var frames := int(rate * dur)
@@ -586,13 +655,16 @@ func _tone(freq: float, dur: float, slide: float = 0.0) -> void:
 			var t := float(i) / rate
 			var f := freq + slide * t
 			var env := 1.0 - float(i) / frames
-			var sample := int(sin(TAU * f * t) * 9000.0 * env)
+			var sample := int(tone_sample(wave, TAU * f * t, i)
+				* 9000.0 * env)
 			data.encode_s16(i * 2, sample)
 		var stream := AudioStreamWAV.new()
 		stream.format = AudioStreamWAV.FORMAT_16_BITS
 		stream.mix_rate = rate
 		stream.data = data
 		_tone_cache[key] = stream
+	if _audio_pool.is_empty():
+		return
 	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
 	_audio_next += 1
 	player.stream = _tone_cache[key]
@@ -680,9 +752,9 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		_think_label.text = "%s: your order" % actor_unit["name"]
 	match String(result.get("kind", "")):
 		"head":
-			_tone(180.0, 0.16, -500.0)
+			_play_part_tone(String(actor_unit["parts"].get("head", "")))
 		"tail":
-			_tone(520.0, 0.18, 700.0)
+			_play_part_tone(String(actor_unit["parts"].get("tail", "")))
 		"net":
 			_tone(880.0, 0.30, 500.0)
 	var body: Node3D = _bodies.get(actor)

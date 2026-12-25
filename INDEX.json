@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2651,
-   "bytes": 69082
+   "lines": 2663,
+   "bytes": 69635
   },
   {
    "path": "README.md",
@@ -321,8 +321,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1033,
-   "bytes": 39327,
+   "lines": 1105,
+   "bytes": 42252,
    "functions": [
     {
      "name": "_ready",
@@ -426,71 +426,83 @@
     },
     {
      "name": "_order",
-     "line": 563,
+     "line": 571,
      "args": "kind: String"
     },
     {
-     "name": "_tone",
-     "line": 578,
-     "args": "freq: float, dur: float, slide: float = 0.0"
+     "name": "part_tone",
+     "line": 592,
+     "args": "part_id: String",
+     "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
+    },
+    {
+     "name": "tone_sample",
+     "line": 624,
+     "args": "wave: String, phase: float, frame: int",
+     "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
+    },
+    {
+     "name": "_play_part_tone",
+     "line": 636,
+     "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 602,
+     "line": 674,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 623,
+     "line": 695,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 631,
+     "line": 703,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "_animate_result",
-     "line": 672,
+     "line": 744,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 725,
+     "line": 797,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 733,
+     "line": 805,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 749,
+     "line": 821,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 759,
+     "line": 831,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 857,
+     "line": 929,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 866,
+     "line": 938,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 903,
+     "line": 975,
      "args": ""
     }
    ],
@@ -891,8 +903,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 150,
-   "bytes": 7915,
+   "lines": 160,
+   "bytes": 8469,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2021,8 +2033,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 662,
-   "bytes": 31088,
+   "lines": 688,
+   "bytes": 32346,
    "functions": [
     {
      "name": "check",

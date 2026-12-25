@@ -497,6 +497,32 @@ func _init() -> void:
 	var net_node = main_scene._world.get_node_or_null("NetArc")
 	check("thrown net enters the world with ring and cords",
 		net_node != null and net_node.get_child_count() == 4)
+	# Sound truth: every head and tail part sounds like itself,
+	# no two share a pitch/length/slide/wave, all playable.
+	var heard := {}
+	var parts_heard := 0
+	for part_id in Bloodlines.PARTS:
+		if Bloodlines.PARTS[part_id]["slot"] in ["head", "tail"]:
+			var tone: Dictionary = main_scene.part_tone(part_id)
+			heard["%s_%s_%s_%s" % [tone["freq"], tone["dur"],
+				tone["slide"], tone["wave"]]] = part_id
+			parts_heard += 1
+	check("all twelve head and tail parts sound distinct",
+		parts_heard == 12 and heard.size() == 12)
+	check("unknown part falls back to a plain tone",
+		float(main_scene.part_tone("nope")["freq"]) == 440.0)
+	check("wave samples stay bounded and noise is deterministic",
+		absf(main_scene.tone_sample("square", 1.0, 3)) <= 1.0
+		and absf(main_scene.tone_sample("triangle", 1.0, 3)) <= 1.0
+		and main_scene.tone_sample("noise", 0.0, 42)
+			== main_scene.tone_sample("noise", 9.0, 42))
+	# Cache truth: same pitch and length, different slide, is a
+	# different cached sound, not a replay of the first.
+	var cache_before: int = main_scene._tone_cache.size()
+	main_scene._tone(440.0, 0.10, 900.0)
+	main_scene._tone(440.0, 0.10, -900.0)
+	check("tone cache keys on slide, not pitch alone",
+		main_scene._tone_cache.size() == cache_before + 2)
 	main_scene.queue_free()
 	await process_frame
 	# Limbs truth: Wings fly over anything, Burrow under bog.

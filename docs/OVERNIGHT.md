@@ -127,6 +127,16 @@ hashes reported. Still working at wake is the sign.
   of firing at the throw. Suites 330 exact (battle 125), CI
   floor raised to match.
 
+- Per-part sound identity (sound queue): all twelve head and
+  tail parts have their own pitch, length, slide and wave
+  shape (Ram thud, Vine whip, Arc Beak zap, Rend noise slash,
+  Smoke Veil hiss, Mark ping, Upheave rumble, Siphon drain),
+  wired from the acting creature's real parts. Tone cache key
+  now carries slide and wave; keying on pitch alone replayed
+  the first cached slide. Denied orders buzz and Keep explains
+  itself with a ping on flag, lower tone on clear, instead of
+  silent taps. Suites 334 exact (battle 129), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
