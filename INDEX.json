@@ -1,0 +1,2252 @@
+{
+ "root": "/home/hatch/workspace/forbidden-bloodlines",
+ "file_count": 46,
+ "files": [
+  {
+   "path": "README.md",
+   "kind": "md",
+   "lines": 100,
+   "bytes": 4811,
+   "headings": [
+    "Forbidden Bloodlines",
+    "State",
+    "Run"
+   ],
+   "doc": "Six bloodlines, four body slots, 21 fusion signatures. Break a beast's poise and net it, put workers on the farm chores, fuse parents through cooked meals, and take counter-squads up the Spire."
+  },
+  {
+   "path": "expedition.gd",
+   "kind": "gd",
+   "lines": 508,
+   "bytes": 18440,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 31,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 40,
+     "args": ""
+    },
+    {
+     "name": "_build_ui",
+     "line": 62,
+     "args": ""
+    },
+    {
+     "name": "_button",
+     "line": 177,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+    },
+    {
+     "name": "_apply_camera",
+     "line": 193,
+     "args": ""
+    },
+    {
+     "name": "_pan",
+     "line": 201,
+     "args": "relative: Vector2"
+    },
+    {
+     "name": "_input",
+     "line": 214,
+     "args": "event: InputEvent"
+    },
+    {
+     "name": "_march_to",
+     "line": 261,
+     "args": "at: Vector2"
+    },
+    {
+     "name": "_ask_march",
+     "line": 282,
+     "args": "cell: Vector2i"
+    },
+    {
+     "name": "_confirm_march",
+     "line": 300,
+     "args": ""
+    },
+    {
+     "name": "_fight",
+     "line": 315,
+     "args": ""
+    },
+    {
+     "name": "_box",
+     "line": 339,
+     "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
+    },
+    {
+     "name": "_cone",
+     "line": 351,
+     "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
+    },
+    {
+     "name": "hex_to_world",
+     "line": 366,
+     "args": "pos: Vector2i, level: int = 0",
+     "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
+    },
+    {
+     "name": "_hex_tile",
+     "line": 373,
+     "args": "pos: Vector2i, level: int, cap_color: Color"
+    },
+    {
+     "name": "_rebuild",
+     "line": 402,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Expedition",
+    "Battle",
+    "CreatureBody",
+    "UiKit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
+    "res://src/battle.gd",
+    "res://src/creature_body.gd",
+    "res://src/expedition.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "Expedition map in 3D. Tap a tile to march the warband, stand on a node and Fight: the battle core runs the gambits, captures join the roster, wins claim nodes. End Day pays node yields, respawns dens, and risks raids on unguarded nodes."
+  },
+  {
+   "path": "expedition.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 205,
+   "refs": [
+    "res://expedition.gd"
+   ]
+  },
+  {
+   "path": "fusion_lab.gd",
+   "kind": "gd",
+   "lines": 239,
+   "bytes": 9255,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 19,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 26,
+     "args": ""
+    },
+    {
+     "name": "_build_ui",
+     "line": 48,
+     "args": ""
+    },
+    {
+     "name": "_button",
+     "line": 86,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+    },
+    {
+     "name": "_favorite_meals",
+     "line": 97,
+     "args": ""
+    },
+    {
+     "name": "_feed",
+     "line": 106,
+     "args": ""
+    },
+    {
+     "name": "_reset_parents",
+     "line": 126,
+     "args": ""
+    },
+    {
+     "name": "_preview",
+     "line": 143,
+     "args": ""
+    },
+    {
+     "name": "_fuse",
+     "line": 155,
+     "args": ""
+    },
+    {
+     "name": "_rebuild",
+     "line": 177,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Fusion",
+    "Creatures",
+    "CreatureBody",
+    "Bloodlines"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd",
+    "res://src/fusion.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes."
+  },
+  {
+   "path": "fusion_lab.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 197,
+   "refs": [
+    "res://fusion_lab.gd"
+   ]
+  },
+  {
+   "path": "homestead.gd",
+   "kind": "gd",
+   "lines": 295,
+   "bytes": 11499,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 20,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 29,
+     "args": ""
+    },
+    {
+     "name": "_build_ui",
+     "line": 51,
+     "args": ""
+    },
+    {
+     "name": "_button",
+     "line": 107,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+    },
+    {
+     "name": "_assign_demo_workers",
+     "line": 118,
+     "args": ""
+    },
+    {
+     "name": "_rng",
+     "line": 148,
+     "args": ""
+    },
+    {
+     "name": "_input",
+     "line": 154,
+     "args": "event: InputEvent"
+    },
+    {
+     "name": "_box",
+     "line": 182,
+     "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
+    },
+    {
+     "name": "_rebuild_world",
+     "line": 211,
+     "args": ""
+    },
+    {
+     "name": "_refresh",
+     "line": 289,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Homestead",
+    "CreatureBody",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd",
+    "res://src/homestead.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "Homestead in 3D. Everything is 3D: plots, crops, hens, mill, oven, and worker bodies standing at their chores. Tap a plot to do its next chore by hand: till, sow wheat, water, harvest. Assign the demo crew and watch chores leave your hands. Seasons stay off for v1."
+  },
+  {
+   "path": "homestead.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 197,
+   "refs": [
+    "res://homestead.gd"
+   ]
+  },
+  {
+   "path": "main.gd",
+   "kind": "gd",
+   "lines": 827,
+   "bytes": 29658,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 46,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 52,
+     "args": ""
+    },
+    {
+     "name": "_build_ui",
+     "line": 74,
+     "args": ""
+    },
+    {
+     "name": "_player_units",
+     "line": 170,
+     "args": ""
+    },
+    {
+     "name": "_label_for",
+     "line": 178,
+     "args": "catalog: Array, id: String"
+    },
+    {
+     "name": "_cycle",
+     "line": 185,
+     "args": "catalog: Array, id: String"
+    },
+    {
+     "name": "_close_editor",
+     "line": 192,
+     "args": ""
+    },
+    {
+     "name": "_refresh_editor",
+     "line": 208,
+     "args": ""
+    },
+    {
+     "name": "_endgame",
+     "line": 286,
+     "args": ""
+    },
+    {
+     "name": "_button",
+     "line": 311,
+     "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
+    },
+    {
+     "name": "_restart",
+     "line": 323,
+     "args": ""
+    },
+    {
+     "name": "_toggle_keep",
+     "line": 350,
+     "args": ""
+    },
+    {
+     "name": "_resolve_pending",
+     "line": 361,
+     "args": ""
+    },
+    {
+     "name": "_apply_camera",
+     "line": 386,
+     "args": ""
+    },
+    {
+     "name": "_pan",
+     "line": 394,
+     "args": "relative: Vector2"
+    },
+    {
+     "name": "_input",
+     "line": 407,
+     "args": "event: InputEvent"
+    },
+    {
+     "name": "_process",
+     "line": 436,
+     "args": "delta: float"
+    },
+    {
+     "name": "_tap_select",
+     "line": 457,
+     "args": "screen_pos: Vector2"
+    },
+    {
+     "name": "_toggle_keep_selected",
+     "line": 477,
+     "args": ""
+    },
+    {
+     "name": "_order",
+     "line": 489,
+     "args": "kind: String"
+    },
+    {
+     "name": "_tone",
+     "line": 498,
+     "args": "freq: float, dur: float, slide: float = 0.0"
+    },
+    {
+     "name": "_floater",
+     "line": 522,
+     "args": "at: Vector3, text: String, color: Color"
+    },
+    {
+     "name": "_animate_result",
+     "line": 541,
+     "args": "actor: String, result: Dictionary"
+    },
+    {
+     "name": "_step",
+     "line": 584,
+     "args": ""
+    },
+    {
+     "name": "_tile_color",
+     "line": 592,
+     "args": "level: int, fire: bool"
+    },
+    {
+     "name": "hex_to_world",
+     "line": 608,
+     "args": "pos: Vector2i, level: int = 0",
+     "doc": "Odd-r hex to world: odd rows shift half a hex east."
+    },
+    {
+     "name": "_rebuild_world",
+     "line": 618,
+     "args": ""
+    },
+    {
+     "name": "_refresh",
+     "line": 715,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Battle",
+    "Creatures",
+    "CreatureBody",
+    "UiKit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
+    "res://src/battle.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm."
+  },
+  {
+   "path": "main.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 187,
+   "refs": [
+    "res://main.gd"
+   ]
+  },
+  {
+   "path": "title.gd",
+   "kind": "gd",
+   "lines": 182,
+   "bytes": 7435,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_build_stage",
+     "line": 19,
+     "args": ""
+    },
+    {
+     "name": "_build_ui",
+     "line": 87,
+     "args": ""
+    },
+    {
+     "name": "_panel",
+     "line": 168,
+     "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
+    },
+    {
+     "name": "_start_new",
+     "line": 177,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "CreatureBody",
+    "Creatures",
+    "UiKit"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/ui_kit/ui_kit.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "Node3D",
+   "doc": "The front door. A new player walks in here: title, three creatures waiting, New Game or Continue. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else."
+  },
+  {
+   "path": "title.tscn",
+   "kind": "tscn",
+   "lines": 6,
+   "bytes": 153,
+   "refs": [
+    "res://title.gd"
+   ]
+  },
+  {
+   "path": "docs/BATTLE_AUDIT.md",
+   "kind": "md",
+   "lines": 387,
+   "bytes": 19259,
+   "headings": [
+    "Forbidden Bloodlines: battle and creature audit",
+    "1. Schema promises vs code",
+    "Verified as promised [code]",
+    "Broken or inert [bug]",
+    "Diverges from doc [diverges]",
+    "Promised, not built [doc]",
+    "2. Creatures and parts gaps",
+    "3. Signatures and statuses",
+    "4. Terrain",
+    "5. Art and animation needs, per part",
+    "6. Sound needs, per action",
+    "7. Prioritized build order"
+   ],
+   "doc": "Audited 2026-12-24 against `docs/DESIGN.md` (schema v2), `docs/DECISIONS.md`, `docs/GAMBITS.md`, `src/battle.gd`, `src/bloodlines.gd`, `src/creatures.gd`, `src/creature_body.gd`, `src/creature_rig.gd`, with `main.gd` checked only where art, animation, and sound live. Farm, fusion internals, and expedition were out of scope except where battle touches them."
+  },
+  {
+   "path": "docs/DECISIONS.md",
+   "kind": "md",
+   "lines": 73,
+   "bytes": 3619,
+   "headings": [
+    "Forbidden Bloodlines: locked calls",
+    "Portrait, hexes, and scale (2026-12-24, Micheal)",
+    "Gambits are progression (2026-12-24, Micheal)",
+    "Manual first, automation earned (2026-12-24, Micheal)",
+    "Build the ceiling, then ration it (2026-12-24, Micheal)"
+   ],
+   "doc": "Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion Schema v2, 2026-12-24, from Micheal's phone folder)."
+  },
+  {
+   "path": "docs/DESIGN.md",
+   "kind": "md",
+   "lines": 323,
+   "bytes": 18020,
+   "headings": [
+    "Creature Empire: Bloodline & Fusion Schema",
+    "The loop",
+    "What changed from the last draft",
+    "Getting around and the clock",
+    "Bloodlines",
+    "Matchups",
+    "Parts",
+    "Battle rules",
+    "Capture",
+    "Auto-Battle",
+    "Squad synergies",
+    "Wild creatures and rare traits",
+    "Fusion signatures",
+    "Permanent fusion",
+    "A breeding tree",
+    "Farm, workers and food",
+    "Warlords and end game",
+    "Stress test",
+    "What the addons really do",
+    "Build order",
+    "Data shape",
+    "Your call"
+   ],
+   "doc": "*v2 \u00b7 December 24, 2026. Numbers are starting values and haven\u2019t been playtested.*"
+  },
+  {
+   "path": "docs/GAMBITS.md",
+   "kind": "md",
+   "lines": 318,
+   "bytes": 12448,
+   "headings": [
+    "Forbidden Bloodlines: gambit catalog",
+    "How a gambit reads",
+    "Line counts: tier and bond",
+    "Unlock ladder: manual to full program",
+    "Stage 0: Hands (game start)",
+    "Stage 1: First standing order (first capture)",
+    "Stage 2: Focus (first node claimed)",
+    "Stage 3: Care (first worker assigned / first fusion)",
+    "Stage 4: Status play (first stronghold claimed)",
+    "Stage 5: Poise and capture craft (both strongholds / Spire open)",
+    "Stage 6: Terrain and tempo (first Warlord beaten)",
+    "Stage 7: Full program (Ascension)",
+    "Condition catalog",
+    "Action catalog",
+    "Default program today",
+    "Example endgame programs",
+    "Capture team (net the rare one, hurt nothing you keep)",
+    "Farming team (patrol, unwatched)",
+    "Warlord counter team (the puzzle fight)",
+    "Editor notes **[draft]**"
+   ],
+   "doc": "Drafted 2026-12-24. Doctrine from `docs/DECISIONS.md`: manual first, automation earned, gambits are progression like Final Fantasy XII, and we build the ceiling first, then ration it. This file is the ceiling: the full endgame catalog. Progression gates are removals from this whole, never promises."
+  },
+  {
+   "path": "docs/REFERENCE.md",
+   "kind": "md",
+   "lines": 38,
+   "bytes": 1570,
+   "headings": [
+    "Visual reference",
+    "Jade Cocoon (most important)",
+    "Final Fantasy Tactics",
+    "Heroes of Might and Magic"
+   ],
+   "doc": "Micheal pointed at three games on 2026-12-24. What each one teaches the presentation, in our own build:"
+  },
+  {
+   "path": "docs/VISION.md",
+   "kind": "md",
+   "lines": 78,
+   "bytes": 3427,
+   "headings": [
+    "Forbidden Bloodlines: the goal",
+    "The three hooks",
+    "Reverse-engineered loop, end game to Minute 1",
+    "Stage 4: The Astral Spire and Endless Ascension",
+    "Stage 3: The Fusion and Feeding Engine",
+    "Stage 2: Conquest and Worker Automation",
+    "Stage 1: Minute 1, Expedition and Poise-Break Capture",
+    "Where the slices stand against the stages"
+   ],
+   "doc": "Micheal's original idea, stated 2026-12-24. This is the north star. Every slice is wires toward this, judged by whether it feeds the obsession."
+  },
+  {
+   "path": "src/battle.gd",
+   "kind": "gd",
+   "lines": 1237,
+   "bytes": 43922,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 36,
+     "args": ""
+    },
+    {
+     "name": "set_seed",
+     "line": 40,
+     "args": "s: int"
+    },
+    {
+     "name": "setup",
+     "line": 44,
+     "args": "p_units: Array, w: int = 9, h: int = 12, p_levels: Dictionary = {}"
+    },
+    {
+     "name": "add_unit",
+     "line": 61,
+     "args": "u: Dictionary",
+     "doc": "Fill defaults from the design doc's data shape. Wild creatures have second = \"\" and empty lineage."
+    },
+    {
+     "name": "default_gambits",
+     "line": 155,
+     "args": "unit: Dictionary",
+     "doc": "Tier + 1 gambit lines, read top down. Fusion makes smarter fighters because higher tiers read more lines. The plain head-nearest fallback always sits under the lines."
+    },
+    {
+     "name": "unit",
+     "line": 166,
+     "args": "id: String"
+    },
+    {
+     "name": "alive",
+     "line": 173,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "foes_of",
+     "line": 177,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "allies_of",
+     "line": 185,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "generate_levels",
+     "line": 196,
+     "args": "seed_value: int, w: int = 9, h: int = 12",
+     "doc": "Procedural terrain: seeded value noise smoothed into broad plateau tiers 0-3. Spawn columns stay low so nobody starts on a cliff; the middle rises. Same seed, same field, always."
+    },
+    {
+     "name": "level_at",
+     "line": 228,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "in_bounds",
+     "line": 232,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "occupant",
+     "line": 236,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "_axial",
+     "line": 245,
+     "args": "pos: Vector2i",
+     "doc": "Hex grid, odd-r offset coordinates: x is column, y is row, odd rows shift half a hex east. Distance converts to axial."
+    },
+    {
+     "name": "dist",
+     "line": 249,
+     "args": "a: Vector2i, b: Vector2i"
+    },
+    {
+     "name": "neighbors",
+     "line": 257,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "step_toward",
+     "line": 270,
+     "args": "from: Vector2i, to: Vector2i",
+     "doc": "One hex step from `from` that gets closest to `to`."
+    },
+    {
+     "name": "_log",
+     "line": 281,
+     "args": "text: String"
+    },
+    {
+     "name": "synergy_count",
+     "line": 287,
+     "args": "team: String, tag: String"
+    },
+    {
+     "name": "synergy_active",
+     "line": 299,
+     "args": "team: String, tag: String"
+    },
+    {
+     "name": "signature_name",
+     "line": 306,
+     "args": "u: Dictionary",
+     "doc": "The pair of bloodlines sets the signature. Looked up, never stored, so a balance change updates every creature."
+    },
+    {
+     "name": "_adjacent",
+     "line": 312,
+     "args": "a: Vector2i, b: Vector2i"
+    },
+    {
+     "name": "_neighbor",
+     "line": 316,
+     "args": "a: Vector2i, b: Vector2i"
+    },
+    {
+     "name": "_apply_opening_synergies",
+     "line": 320,
+     "args": ""
+    },
+    {
+     "name": "shift_ct",
+     "line": 330,
+     "args": "id: String, amount: float"
+    },
+    {
+     "name": "_ready_unit",
+     "line": 338,
+     "args": ""
+    },
+    {
+     "name": "next_actor",
+     "line": 350,
+     "args": "",
+     "doc": "Advance counters to the next actor. A stunned creature loses that turn here, which is the capture window closing; after the stun it gets one normal turn before its poise can fill again."
+    },
+    {
+     "name": "winner",
+     "line": 382,
+     "args": ""
+    },
+    {
+     "name": "move_points",
+     "line": 396,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "_passable",
+     "line": 403,
+     "args": "u: Dictionary, pos: Vector2i, landing: bool"
+    },
+    {
+     "name": "reachable",
+     "line": 418,
+     "args": "u: Dictionary",
+     "doc": "Dijkstra over the grid. Bog doubles entry cost."
+    },
+    {
+     "name": "move_unit",
+     "line": 449,
+     "args": "id: String, to: Vector2i"
+    },
+    {
+     "name": "signi",
+     "line": 483,
+     "args": "v: int"
+    },
+    {
+     "name": "apply_status",
+     "line": 489,
+     "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
+    },
+    {
+     "name": "_tick_statuses",
+     "line": 507,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "_status_damage",
+     "line": 535,
+     "args": "u: Dictionary, amount: float, verb: String"
+    },
+    {
+     "name": "_check_down",
+     "line": 545,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "recover_next_day",
+     "line": 567,
+     "args": "",
+     "doc": "Next day: knocked-out creatures wake at half HP."
+    },
+    {
+     "name": "_facing_bonus",
+     "line": 580,
+     "args": "attacker: Dictionary, target: Dictionary"
+    },
+    {
+     "name": "damage_preview",
+     "line": 587,
+     "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
+    },
+    {
+     "name": "poise_preview",
+     "line": 613,
+     "args": "attacker: Dictionary, target: Dictionary"
+    },
+    {
+     "name": "head_attack",
+     "line": 631,
+     "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
+     "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
+    },
+    {
+     "name": "_signature_riders",
+     "line": 741,
+     "args": "attacker: Dictionary, target: Dictionary, crit: bool",
+     "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
+    },
+    {
+     "name": "_shock",
+     "line": 792,
+     "args": "attacker: Dictionary, target: Dictionary"
+    },
+    {
+     "name": "_push",
+     "line": 802,
+     "args": "attacker: Dictionary, target: Dictionary"
+    },
+    {
+     "name": "_pull",
+     "line": 813,
+     "args": "attacker: Dictionary, target: Dictionary"
+    },
+    {
+     "name": "_face_toward",
+     "line": 823,
+     "args": "u: Dictionary, pos: Vector2i"
+    },
+    {
+     "name": "tail_skill",
+     "line": 831,
+     "args": "actor_id: String, target_id: String",
+     "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
+    },
+    {
+     "name": "throw_net",
+     "line": 886,
+     "args": "actor_id: String, target_id: String",
+     "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
+    },
+    {
+     "name": "_preferred_foe",
+     "line": 914,
+     "args": "u: Dictionary, candidates: Array"
+    },
+    {
+     "name": "_move_toward",
+     "line": 938,
+     "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
+    },
+    {
+     "name": "_gambit_target",
+     "line": 957,
+     "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
+    },
+    {
+     "name": "act",
+     "line": 1041,
+     "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
+    },
+    {
+     "name": "_end_turn_tiles",
+     "line": 1192,
+     "args": "u: Dictionary"
+    },
+    {
+     "name": "fire_tiles",
+     "line": 1228,
+     "args": ""
+    },
+    {
+     "name": "briar_tiles",
+     "line": 1232,
+     "args": ""
+    },
+    {
+     "name": "bog_tiles",
+     "line": 1236,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "CT_READY",
+    "CT_FLOOR",
+    "COST_HEAD",
+    "COST_QUICK",
+    "NET_REACH",
+    "GAMBIT_CONDITIONS",
+    "GAMBIT_ACTIONS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Battle slice core: grid, charge-time turns, poise, Net capture, gambits. Pure data, no nodes; the main scene only draws this. Rules from docs/DESIGN.md, calls from docs/DECISIONS.md: gambits drive, knockout for a day is the sting, no permadeath.  CT notes the design doc asked to check: shift_ct() moves the counter directly and it may go negative (floored at -50), so a Shock or Tar Pit penalty right after a full turn still lands in full instead of vanishing into a zero floor. No action gives any one creature as much CT as the action cost (Tailwind +25 on a 50-cost tail is the shape of it)."
+  },
+  {
+   "path": "src/bloodlines.gd",
+   "kind": "gd",
+   "lines": 195,
+   "bytes": 7673,
+   "functions": [
+    {
+     "name": "is_bloodline",
+     "line": 133,
+     "args": "id: String"
+    },
+    {
+     "name": "matchup",
+     "line": 138,
+     "args": "attack_type: String, defender_dominant: String",
+     "doc": "1 strong, -1 weak, 0 even. Attacker part type vs defender dominant."
+    },
+    {
+     "name": "damage_mult",
+     "line": 151,
+     "args": "attack_type: String, defender_dominant: String"
+    },
+    {
+     "name": "poise_mult",
+     "line": 161,
+     "args": "attack_type: String, defender_dominant: String"
+    },
+    {
+     "name": "signature_for",
+     "line": 171,
+     "args": "dominant: String, second: String"
+    },
+    {
+     "name": "immunity_for",
+     "line": 179,
+     "args": "second: String"
+    },
+    {
+     "name": "part",
+     "line": 183,
+     "args": "id: String"
+    },
+    {
+     "name": "head_reach",
+     "line": 187,
+     "args": "part_id: String"
+    },
+    {
+     "name": "tail_reach",
+     "line": 191,
+     "args": "part_id: String, trait_id: String = \"\""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "WHEEL",
+    "NAMES",
+    "PARTS",
+    "OWN_PARTS",
+    "IMMUNITY",
+    "JOBS",
+    "FAVORITE_MEAL",
+    "SIGNATURES",
+    "PART_TAGS",
+    "SYNERGIES",
+    "TRAITS",
+    "BASE_STATS"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Bloodline tables from docs/DESIGN.md. One set of tables drives the farm, the fights and the fusion lab. Signature, immunity, jobs and tags are looked up from a creature's fields, never stored on it, so a balance change updates every creature."
+  },
+  {
+   "path": "src/clock.gd",
+   "kind": "gd",
+   "lines": 45,
+   "bytes": 1155,
+   "functions": [
+    {
+     "name": "season",
+     "line": 18,
+     "args": ""
+    },
+    {
+     "name": "advance",
+     "line": 23,
+     "args": "seconds: float",
+     "doc": "Advance world time. Returns whole days crossed."
+    },
+    {
+     "name": "end_day",
+     "line": 39,
+     "args": ""
+    },
+    {
+     "name": "fraction",
+     "line": 44,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "DAY_SECONDS",
+    "STEP_SECONDS"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "World clock. One day is 720 game seconds, so wheat takes a day and a grown hen lays three eggs. Fights take no world time. Seasons are OFF for v1 (docs/DECISIONS.md): the day clock runs, no season layer touches crops or spawns yet.  Skipped days run in 30-second steps. One big jump yields a single batch, because nobody replants or empties the stations."
+  },
+  {
+   "path": "src/creature_body.gd",
+   "kind": "gd",
+   "lines": 297,
+   "bytes": 11919,
+   "functions": [
+    {
+     "name": "_pivot",
+     "line": 21,
+     "args": "socket: Node3D, joint: Vector3"
+    },
+    {
+     "name": "_mat",
+     "line": 28,
+     "args": "color: Color"
+    },
+    {
+     "name": "build",
+     "line": 81,
+     "args": "creature: Dictionary",
+     "doc": "Build a body for a creature dictionary. Facing is +X local."
+    },
+    {
+     "name": "_legs",
+     "line": 294,
+     "args": "root: Node3D, color: Color, height: float"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Creatures",
+    "Rig",
+    "COLORS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/creature_rig.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass."
+  },
+  {
+   "path": "src/creature_rig.gd",
+   "kind": "gd",
+   "lines": 135,
+   "bytes": 4212,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 17,
+     "args": ""
+    },
+    {
+     "name": "set_state",
+     "line": 21,
+     "args": "next: String"
+    },
+    {
+     "name": "play_attack",
+     "line": 25,
+     "args": "style: String = \"\""
+    },
+    {
+     "name": "play_hit",
+     "line": 30,
+     "args": ""
+    },
+    {
+     "name": "_flash",
+     "line": 35,
+     "args": "dur: float"
+    },
+    {
+     "name": "_collect_meshes",
+     "line": 51,
+     "args": "node: Node, out: Array"
+    },
+    {
+     "name": "_socket",
+     "line": 58,
+     "args": "socket_name: String"
+    },
+    {
+     "name": "_process",
+     "line": 62,
+     "args": "delta: float"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "Node3D",
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake."
+  },
+  {
+   "path": "src/creatures.gd",
+   "kind": "gd",
+   "lines": 118,
+   "bytes": 4543,
+   "functions": [
+    {
+     "name": "wild",
+     "line": 52,
+     "args": "bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, id: String = \"\""
+    },
+    {
+     "name": "starter",
+     "line": 84,
+     "args": "bloodline: String, pos: Vector2i, id: String = \"\""
+    },
+    {
+     "name": "demo_squad",
+     "line": 103,
+     "args": "seed_value: int = 20261224",
+     "doc": "Slice 1 demo: Kiln, Shell and Gale against their own wheel, one wild flagged Keep so the Net comes out."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "WILD_NAMES",
+    "SPECIES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Creature factory. A wild creature is tier 1: one bloodline, that bloodline's four parts, no second, no signature, one job at rank 1. Stats roll \u00b115% on wild spawns. About 1 in 20 shows a rare trait. Speed rolls too, and never scales with tier, so a fast wild is worth hunting. Three species per bloodline: a stat lean and a body plan. Hunting a fast Squall Jay species is a real decision because Speed never scales with tier."
+  },
+  {
+   "path": "src/expedition.gd",
+   "kind": "gd",
+   "lines": 330,
+   "bytes": 11667,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 29,
+     "args": "seed_value: int = 20261224"
+    },
+    {
+     "name": "_build_map",
+     "line": 51,
+     "args": ""
+    },
+    {
+     "name": "node_at",
+     "line": 71,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "node_by_id",
+     "line": 78,
+     "args": "id: String"
+    },
+    {
+     "name": "terrain_cost",
+     "line": 85,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "in_bounds",
+     "line": 92,
+     "args": "pos: Vector2i"
+    },
+    {
+     "name": "path_cost",
+     "line": 97,
+     "args": "target: Vector2i",
+     "doc": "Cheapest path cost, breadth first over terrain costs."
+    },
+    {
+     "name": "move_to",
+     "line": 115,
+     "args": "target: Vector2i"
+    },
+    {
+     "name": "spire_unlocked",
+     "line": 126,
+     "args": ""
+    },
+    {
+     "name": "can_fight",
+     "line": 133,
+     "args": "node: Dictionary"
+    },
+    {
+     "name": "warlord_squad",
+     "line": 170,
+     "args": "kind: String"
+    },
+    {
+     "name": "squad_cap",
+     "line": 196,
+     "args": "",
+     "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
+    },
+    {
+     "name": "battle_roster",
+     "line": 206,
+     "args": "node: Dictionary",
+     "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
+    },
+    {
+     "name": "resolve_battle",
+     "line": 241,
+     "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
+     "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time."
+    },
+    {
+     "name": "craft_net",
+     "line": 286,
+     "args": ""
+    },
+    {
+     "name": "set_guard",
+     "line": 296,
+     "args": "node: Dictionary, guarded: bool"
+    },
+    {
+     "name": "end_day",
+     "line": 303,
+     "args": "",
+     "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
+    },
+    {
+     "name": "_log",
+     "line": 329,
+     "args": "line: String"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "Creatures",
+    "MAP_W",
+    "MAP_H",
+    "MOVE_PER_DAY"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Expedition map, HoMM style: move a warband, claim nodes, press End Day. Fights drop in where you met and take no world time. Claimed nodes stay yours and pay out daily; an unguarded node can be raided and stops producing until you win it back. Dens respawn wild species. Strongholds gate the Astral Spire, and Warlords pay the items that break fusion limits."
+  },
+  {
+   "path": "src/fusion.gd",
+   "kind": "gd",
+   "lines": 241,
+   "bytes": 9686,
+   "functions": [
+    {
+     "name": "_stats_of",
+     "line": 17,
+     "args": "creature: Dictionary"
+    },
+    {
+     "name": "signature_of",
+     "line": 31,
+     "args": "creature: Dictionary"
+    },
+    {
+     "name": "preview",
+     "line": 40,
+     "args": "a: Dictionary, b: Dictionary, opts: Dictionary = {}",
+     "doc": "Preview a fusion. opts: meal, dominant_id, second, parts, trait, stat_take, roster_size, inventory, staffed_jobs, child_id. Returns {ok, errors, warnings, child, costs, dominant_id}."
+    },
+    {
+     "name": "confirm",
+     "line": 221,
+     "args": "roster: Array, inventory: Dictionary, result: Dictionary",
+     "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "FULL_BOND",
+    "TIER_CAP",
+    "SLOTS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Permanent fusion, exact preview, no dice. Rules from docs/DESIGN.md: both parents full bond, the fusion meal picks who leads at same tier, the higher tier always leads a graft, parts and trait are chosen, stats are shown before confirming. Forbidden pairs cost an Heirloom Core, two tier 3s cost a Pristine Catalyst, tier 4 is the cap. Parents stay in the lineage codex. Fusion locks when you own only two creatures."
+  },
+  {
+   "path": "src/game_state.gd",
+   "kind": "gd",
+   "lines": 235,
+   "bytes": 7822,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 22,
+     "args": ""
+    },
+    {
+     "name": "new_game",
+     "line": 27,
+     "args": "seed_value: int = 20261224"
+    },
+    {
+     "name": "objective",
+     "line": 43,
+     "args": "",
+     "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync."
+    },
+    {
+     "name": "roster",
+     "line": 71,
+     "args": ""
+    },
+    {
+     "name": "assign_to_work",
+     "line": 77,
+     "args": "creature_id: String, job: String = \"\"",
+     "doc": "Assign a roster creature to work. A creature is either marching or working."
+    },
+    {
+     "name": "assign_to_squad",
+     "line": 84,
+     "args": "creature_id: String"
+    },
+    {
+     "name": "end_day",
+     "line": 95,
+     "args": "",
+     "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
+    },
+    {
+     "name": "fuse",
+     "line": 106,
+     "args": "a_id: String, b_id: String, opts: Dictionary = {}",
+     "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
+    },
+    {
+     "name": "_encode",
+     "line": 140,
+     "args": "value: Variant"
+    },
+    {
+     "name": "_decode",
+     "line": 156,
+     "args": "value: Variant"
+    },
+    {
+     "name": "save_game",
+     "line": 173,
+     "args": "path: String = SAVE_PATH"
+    },
+    {
+     "name": "load_game",
+     "line": 202,
+     "args": "path: String = SAVE_PATH"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Expedition",
+    "Homestead",
+    "Fusion",
+    "Bloodlines",
+    "SAVE_PATH"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/expedition.gd",
+    "res://src/fusion.gd",
+    "res://src/homestead.gd"
+   ],
+   "extends": "Node",
+   "doc": "The empire in one place: one roster, one inventory, one day. Expedition, homestead and fusion lab all read and write this state, so a capture on the map can work the farm that evening and fuse when its bond is full. Saved as JSON; Vector2i values travel as [x, y] pairs."
+  },
+  {
+   "path": "src/homestead.gd",
+   "kind": "gd",
+   "lines": 392,
+   "bytes": 12652,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 55,
+     "args": "seed_value: int = 20261224"
+    },
+    {
+     "name": "count",
+     "line": 70,
+     "args": "item: String"
+    },
+    {
+     "name": "_add",
+     "line": 74,
+     "args": "item: String, amount: int"
+    },
+    {
+     "name": "_log",
+     "line": 78,
+     "args": "text: String"
+    },
+    {
+     "name": "till",
+     "line": 84,
+     "args": "index: int"
+    },
+    {
+     "name": "sow",
+     "line": 91,
+     "args": "index: int, crop: String"
+    },
+    {
+     "name": "water",
+     "line": 107,
+     "args": "index: int"
+    },
+    {
+     "name": "tend",
+     "line": 116,
+     "args": "index: int, crop: String = \"wheat\"",
+     "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
+    },
+    {
+     "name": "harvest",
+     "line": 133,
+     "args": "index: int"
+    },
+    {
+     "name": "queue_recipe",
+     "line": 154,
+     "args": "recipe_id: String"
+    },
+    {
+     "name": "station_queue",
+     "line": 167,
+     "args": "station: String"
+    },
+    {
+     "name": "collect_eggs",
+     "line": 173,
+     "args": ""
+    },
+    {
+     "name": "advance",
+     "line": 190,
+     "args": "seconds: float",
+     "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
+    },
+    {
+     "name": "_step_plots",
+     "line": 206,
+     "args": "step: float"
+    },
+    {
+     "name": "_step_hens",
+     "line": 216,
+     "args": "step: float"
+    },
+    {
+     "name": "_step_stations",
+     "line": 224,
+     "args": "step: float"
+    },
+    {
+     "name": "job_rank",
+     "line": 249,
+     "args": "creature: Dictionary, job: String"
+    },
+    {
+     "name": "assign_worker",
+     "line": 260,
+     "args": "creature: Dictionary, job: String = \"\""
+    },
+    {
+     "name": "unassign_worker",
+     "line": 277,
+     "args": "creature_id: String"
+    },
+    {
+     "name": "_plot_coverage",
+     "line": 286,
+     "args": "creature: Dictionary, rank: int"
+    },
+    {
+     "name": "_step_workers",
+     "line": 293,
+     "args": "step: float"
+    },
+    {
+     "name": "meals_available",
+     "line": 357,
+     "args": ""
+    },
+    {
+     "name": "feed_day",
+     "line": 368,
+     "args": "roster: Array",
+     "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Clock",
+    "Bloodlines",
+    "PLOT_COUNT",
+    "HEN_COUNT",
+    "BAKE_SECONDS",
+    "MILL_SECONDS",
+    "EGG_SECONDS",
+    "CROPS",
+    "RECIPES",
+    "MEALS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/clock.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math from the doc: 8 wheat plots and 4 hens, one mill and one oven, give 8 to 12 bread a day (10 average). Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so the field sustains itself. One oven tops out at 12 bread a day: a bake takes 60 game seconds and a day holds twelve of them."
+  },
+  {
+   "path": "tests/test_battle_slice.gd",
+   "kind": "gd",
+   "lines": 397,
+   "bytes": 18405,
+   "functions": [
+    {
+     "name": "check",
+     "line": 17,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "duel",
+     "line": 25,
+     "args": "attacker: String, defender: String"
+    },
+    {
+     "name": "_fixed_rng",
+     "line": 40,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 46,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Bloodlines",
+    "Battle",
+    "Creatures",
+    "Clock"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn",
+    "res://src/battle.gd",
+    "res://src/bloodlines.gd",
+    "res://src/clock.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Slice 1 gates: matchup wheel, poise math, capture window, gambits, lock limits, knockout, clock. Numbers are the design doc's starting values, pinned so a balance change is a decision, not an accident. Run: godot --headless --fixed-fps 60 -s tests/test_battle_slice.gd"
+  },
+  {
+   "path": "tests/test_empire.gd",
+   "kind": "gd",
+   "lines": 79,
+   "bytes": 3286,
+   "functions": [
+    {
+     "name": "check",
+     "line": 13,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 21,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "GameState",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/creatures.gd",
+    "res://src/game_state.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Empire state gates: one roster and pantry across map, farm and lab; capture to worker to fusion; save and load round trip. Run: godot --headless --fixed-fps 60 -s tests/test_empire.gd"
+  },
+  {
+   "path": "tests/test_expedition.gd",
+   "kind": "gd",
+   "lines": 172,
+   "bytes": 7098,
+   "functions": [
+    {
+     "name": "check",
+     "line": 14,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 22,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Expedition",
+    "Battle"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/battle.gd",
+    "res://src/expedition.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Expedition gates: marching, claiming, yields, raids, respawn, stronghold rewards, Spire gate, Warlord squads that cannot be netted. Rules from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_expedition.gd"
+  },
+  {
+   "path": "tests/test_fusion.gd",
+   "kind": "gd",
+   "lines": 159,
+   "bytes": 7418,
+   "functions": [
+    {
+     "name": "check",
+     "line": 13,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "bonded",
+     "line": 21,
+     "args": "bloodline: String, id: String, tier: int = 1, second: String = \"\""
+    },
+    {
+     "name": "_init",
+     "line": 29,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Fusion",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://fusion_lab.tscn",
+    "res://src/creatures.gd",
+    "res://src/fusion.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fusion gates: meal dominance, grafts, parts, stats, costs, lineage. Exact preview, no dice. Rules from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_fusion.gd"
+  },
+  {
+   "path": "tests/test_homestead.gd",
+   "kind": "gd",
+   "lines": 204,
+   "bytes": 8912,
+   "functions": [
+    {
+     "name": "check",
+     "line": 12,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 20,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Homestead"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/homestead.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Homestead gates: starter math, seed sustainability, station throughput, hens, meals and bond. Numbers from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd"
+  },
+  {
+   "path": "tests/test_signatures.gd",
+   "kind": "gd",
+   "lines": 204,
+   "bytes": 8557,
+   "functions": [
+    {
+     "name": "check",
+     "line": 13,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "hybrid",
+     "line": 21,
+     "args": "id: String, dominant: String, second: String, team: String, pos: Vector2i"
+    },
+    {
+     "name": "plain",
+     "line": 31,
+     "args": "id: String, dominant: String, team: String, pos: Vector2i"
+    },
+    {
+     "name": "_init",
+     "line": 35,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Battle",
+    "Bloodlines"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/battle.gd",
+    "res://src/bloodlines.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Signature gates: the 21 fusion signatures do what the design doc says. Each supplies its own effect, no part required. Run: godot --headless --fixed-fps 60 -s tests/test_signatures.gd"
+  },
+  {
+   "path": ".github/workflows/tests.yml",
+   "kind": "yml",
+   "lines": 55,
+   "bytes": 2263
+  },
+  {
+   "path": "addons/ui_kit/README.md",
+   "kind": "md",
+   "lines": 87,
+   "bytes": 3510,
+   "headings": [
+    "UI Kit",
+    "Gap analysis",
+    "Use",
+    "Tests"
+   ],
+   "doc": "Standardized buttons, panels, scrolling and the difficult stuff, automatic. One theme, one factory set, one scroll behavior, one focus rule."
+  },
+  {
+   "path": "addons/ui_kit/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 239
+  },
+  {
+   "path": "addons/ui_kit/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/ui_kit/ui_kit.gd",
+   "kind": "gd",
+   "lines": 1193,
+   "bytes": 38018,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 225,
+     "args": "config: Dictionary = {}"
+    },
+    {
+     "name": "apply_preset",
+     "line": 234,
+     "args": "preset: String"
+    },
+    {
+     "name": "set_token",
+     "line": 243,
+     "args": "key: String, value: Variant"
+    },
+    {
+     "name": "token",
+     "line": 247,
+     "args": "key: String"
+    },
+    {
+     "name": "color",
+     "line": 251,
+     "args": "key: String"
+    },
+    {
+     "name": "font_size",
+     "line": 256,
+     "args": "kind: String = \"body\""
+    },
+    {
+     "name": "touch_height",
+     "line": 265,
+     "args": ""
+    },
+    {
+     "name": "_style_button",
+     "line": 293,
+     "args": "b: Button, variant: String"
+    },
+    {
+     "name": "_style_tabs",
+     "line": 332,
+     "args": "t: TabContainer"
+    },
+    {
+     "name": "_focus_box",
+     "line": 363,
+     "args": ""
+    },
+    {
+     "name": "_style_toggle",
+     "line": 371,
+     "args": "c: CheckBox"
+    },
+    {
+     "name": "_style_text_field",
+     "line": 401,
+     "args": "e: LineEdit"
+    },
+    {
+     "name": "_style_progress",
+     "line": 427,
+     "args": "p: ProgressBar"
+    },
+    {
+     "name": "_style_slider",
+     "line": 439,
+     "args": "s: HSlider"
+    },
+    {
+     "name": "_style_dropdown",
+     "line": 452,
+     "args": "o: OptionButton"
+    },
+    {
+     "name": "_style_badge",
+     "line": 473,
+     "args": "l: Label"
+    },
+    {
+     "name": "_badge_font",
+     "line": 484,
+     "args": "bg: Color"
+    },
+    {
+     "name": "_style_scroll",
+     "line": 500,
+     "args": "s: ScrollContainer"
+    },
+    {
+     "name": "apply_theme",
+     "line": 511,
+     "args": "root: Control"
+    },
+    {
+     "name": "label",
+     "line": 554,
+     "args": "text: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "button",
+     "line": 573,
+     "args": "text: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "icon_button",
+     "line": 590,
+     "args": "glyph: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "toggle",
+     "line": 599,
+     "args": "text: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "_range_bounds",
+     "line": 614,
+     "args": "opts: Dictionary"
+    },
+    {
+     "name": "slider",
+     "line": 622,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "_format_value",
+     "line": 656,
+     "args": "v: float, opts: Dictionary"
+    },
+    {
+     "name": "dropdown",
+     "line": 662,
+     "args": "options: Array, opts: Dictionary = {}"
+    },
+    {
+     "name": "text_field",
+     "line": 679,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "progress",
+     "line": 695,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "badge",
+     "line": 711,
+     "args": "text: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "panel",
+     "line": 723,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "column",
+     "line": 732,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "row",
+     "line": 742,
+     "args": "opts: Dictionary = {}"
+    },
+    {
+     "name": "grid",
+     "line": 752,
+     "args": "columns: int, opts: Dictionary = {}"
+    },
+    {
+     "name": "spacer",
+     "line": 764,
+     "args": "height: float = -1.0"
+    },
+    {
+     "name": "tabs",
+     "line": 772,
+     "args": "pages: Dictionary, opts: Dictionary = {}"
+    },
+    {
+     "name": "dim_layer",
+     "line": 836,
+     "args": "alpha: float = 0.55"
+    },
+    {
+     "name": "toast",
+     "line": 843,
+     "args": "text: String, opts: Dictionary = {}"
+    },
+    {
+     "name": "tooltip",
+     "line": 869,
+     "args": "control: Control, text: String"
+    },
+    {
+     "name": "breakpoint_for",
+     "line": 878,
+     "args": "viewport: Vector2"
+    },
+    {
+     "name": "scale_for",
+     "line": 898,
+     "args": "viewport: Vector2"
+    },
+    {
+     "name": "focusable_controls",
+     "line": 924,
+     "args": "root: Control"
+    },
+    {
+     "name": "_collect_focusable",
+     "line": 930,
+     "args": "node: Node, out: Array, ancestor_visible: bool = true"
+    },
+    {
+     "name": "wire_focus",
+     "line": 944,
+     "args": "root: Control, wrap: bool = true"
+    },
+    {
+     "name": "focus_first",
+     "line": 966,
+     "args": "root: Control"
+    },
+    {
+     "name": "luminance",
+     "line": 979,
+     "args": "c: Color"
+    },
+    {
+     "name": "contrast",
+     "line": 987,
+     "args": "a: Color, b: Color"
+    },
+    {
+     "name": "validate_theme",
+     "line": 993,
+     "args": "min_ratio: float = 4.5"
+    },
+    {
+     "name": "build_screen",
+     "line": 1022,
+     "args": "spec: Dictionary"
+    },
+    {
+     "name": "_add_children",
+     "line": 1087,
+     "args": "parent: Control, spec: Dictionary"
+    },
+    {
+     "name": "_finish",
+     "line": 1093,
+     "args": "control: Control, spec: Dictionary"
+    },
+    {
+     "name": "gallery_spec",
+     "line": 1104,
+     "args": ""
+    },
+    {
+     "name": "build_gallery",
+     "line": 1146,
+     "args": ""
+    },
+    {
+     "name": "attach_to_game_config",
+     "line": 1156,
+     "args": "cfg: Variant"
+    },
+    {
+     "name": "attach_to_dev_portal",
+     "line": 1184,
+     "args": "portal: Variant"
+    }
+   ],
+   "signals": [
+    "gallery_requested"
+   ],
+   "consts": [
+    "FatSlider",
+    "FatScrollbar",
+    "MIN_TOUCH",
+    "PRESETS",
+    "DEFAULT_TOKENS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/fat_scrollbar/fat_scrollbar.gd",
+    "res://addons/fat_slider/fat_slider.gd"
+   ],
+   "class_name": "UiKit",
+   "extends": "RefCounted",
+   "doc": "UI Kit: standardized buttons, panels, scrolling and the difficult stuff, automatic. Theme tokens + factories + auto-layout + fat-scrollbar scroll areas + focus chains + responsive safe-area scaling + declarative screens.  var kit = UiKit.new({\"preset\": \"dark\"}) var screen = kit.build_screen({ \"type\": \"column\", \"children\": [ {\"type\": \"label\", \"text\": \"Settings\", \"size\": \"title\"}, {\"type\": \"toggle\", \"id\": \"music\", \"text\": \"Music\"}, {\"type\": \"slider\", \"id\": \"volume\", \"min\": 0, \"max\": 1}, {\"type\": \"button\", \"text\": \"Play\", \"variant\": \"primary\", \"on_pressed\": func(): start()}]}) kit.wire_focus(screen)  What already existed and is NOT duplicated here: hotbar, HUD, menus, menu_stack navigation state, touch_controls gameplay buttons, panel_readability panel alpha rules, UiScale portrait/landscape factor. This kit is the missing layer under all of them: one theme, one factory set, one scroll behavior, one focus rule, so screens stop hand-rolling StyleBoxFlat blocks with slightly different radii forever.  Accessibility is tokens, not afterthoughts: minimum 44px touch targets, text scale, reduced motion, high-contrast and colorblind-safe presets, contrast validation of the token pairs text ac"
+  },
+  {
+   "path": "addons/fat_slider/README.md",
+   "kind": "md",
+   "lines": 19,
+   "bytes": 790,
+   "headings": [
+    "fat_slider"
+   ],
+   "doc": "Fat-finger slider: thumb-sized grabber (44px disc, 52px highlighted), thick track, 56px minimum height on every slider it touches. Engine default grabber is a fingernail target."
+  },
+  {
+   "path": "addons/fat_slider/fat_slider.gd",
+   "kind": "gd",
+   "lines": 95,
+   "bytes": 3112,
+   "functions": [],
+   "signals": [],
+   "consts": [
+    "HEIGHT",
+    "GRABBER"
+   ],
+   "exports": [],
+   "refs": [],
+   "class_name": "FatSliderToolkit",
+   "extends": "RefCounted",
+   "doc": "Fat-finger slider toolkit: every slider in the UI gets a thumb-sized grabber and a thick track. Engine default grabber is a fingernail target. One helper so every screen matches. Colors and sizes are caller config (opts) with tuned defaults. No singleton. Install: one preload line, FatSliderToolkit.apply(slider). Style a slider fat. opts keys (all optional): grabber (px), fill, rim, hot_fill, hot_rim, track, area, area_hot (Colors), corner (px), track_margin (px). Default colors reuse cached grabber textures; custom colors build fresh ones."
+  },
+  {
+   "path": "addons/fat_slider/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 234
+  },
+  {
+   "path": "addons/fat_slider/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/fat_scrollbar/README.md",
+   "kind": "md",
+   "lines": 22,
+   "bytes": 921,
+   "headings": [
+    "fat_scrollbar"
+   ],
+   "doc": "Fat-finger scrollbar: 48px wide bar, bright grabber, dark track, pressed state distinct, on every settings scroll it touches. Engine default is a thin fingernail target."
+  },
+  {
+   "path": "addons/fat_scrollbar/fat_scrollbar.gd",
+   "kind": "gd",
+   "lines": 82,
+   "bytes": 2636,
+   "functions": [],
+   "signals": [],
+   "consts": [
+    "WIDTH",
+    "GUTTER"
+   ],
+   "exports": [],
+   "refs": [],
+   "class_name": "FatScrollbarToolkit",
+   "extends": "RefCounted",
+   "doc": "Fat-finger scrollbar toolkit: every settings scroll gets a thumb-sized bar. Engine default is a thin fingernail target a thumb cannot reliably grab. One helper so every screen matches: 48px wide, bright grabber, dark track, pressed state distinct. Width and colors are caller config (opts) with tuned defaults. No singleton. Install: one preload line, FatScrollbarToolkit.apply(scroll). Style a scroll container's vertical bar fat and return the bar. opts keys (all optional): track, grabber, grabber_highlight, grabber_pressed (Colors), corner (px), margin (px). Fat bar + always shown + reserved gutter inside the scroll, so rows never run under the bar or reflow mid-tap when content grows. Content must not be parented yet; wrap owns adding it. Returns false on null input, true once wrapped."
+  },
+  {
+   "path": "addons/fat_scrollbar/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 259
+  },
+  {
+   "path": "addons/fat_scrollbar/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  }
+ ]
+}
