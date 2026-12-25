@@ -30,7 +30,7 @@ const StageEdges = preload("res://src/stage_edges.gd")
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
 var _camera: Camera3D
-var _cam_zoom := 0.75 * preload("res://src/settings_live.gd").camera_factor()
+var _cam_zoom := 1.25 * preload("res://src/settings_live.gd").camera_factor()
 var _cam_target := Vector3(-0.5, 0, -0.5)
 var _dragging := false
 var _drag_dist := 0.0
