@@ -425,12 +425,31 @@ hashes reported. Still working at wake is the sign.
   Micheal to lock. Suites 513 exact (battle 215), CI floor
   raised.
 
+- Trait tells + filling-hit truth (battle audit remainder):
+  a rare trait was invisible until the card after capture;
+  now each of the six reads on the body at all times (swept
+  fins, stone belly plates, gold stride bands, voice rings,
+  back sprout, pale crescent; shape and place differ), the
+  battle plate names it, How to Play teaches the hunt. One
+  apply_trait_tell gate; air-hung tells drift in the rig.
+  Also a lying capture rule: Septic pop and Marsh blast
+  rider damage could kill on the poise-filling hit, which
+  DESIGN promises cannot kill. Riders now take a nonlethal
+  gate on that hit (prey left at 1 HP, Marsh neighbors still
+  take theirs). Marsh/Septic/Ironroot/Plaguebearer/Smoke
+  Veil exact numbers recorded in DESIGN; BATTLE_AUDIT.md
+  carries a reconciliation banner naming what landed and
+  the still-open remainder (cleanse, compound gambits,
+  endgame teeth, battle music/movement sound, torso blend).
+  Suites 519 exact (battle 219, signatures 40), CI floors
+  raised, index rebuilt (65 files, 385 functions).
+
 ## Queue
 
-1. Battle audit remainder: BATTLE_AUDIT.md is largely stale
-   against code (root, bleed, siphon poise, venom, trails,
-   synergy scope, squad cap, shield/heat tells all landed);
-   reconcile the doc or find the divergences still real.
+1. Battle audit still-open remainder (see banner in
+   BATTLE_AUDIT.md): cleanse tail, compound AND/NOT gambit
+   lines, endgame teeth, battle music/movement sound,
+   second-bloodline torso blend.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.

@@ -26,6 +26,29 @@ const STATUS_TELLS := {
 ## decides when it is earned (battle.hide_passive_active), so
 ## Slipstream shows only inside its window and Blood Scent
 ## only while a foe is wounded enough to matter.
+## A rare trait is identity, not state: it reads on the body
+## at all times, so a 1-in-20 wild is worth spotting before
+## the Net, not only on its card after capture. Shape and
+## place differ per trait, so color is never the only signal.
+const TRAIT_TELLS := {
+	"quickblood": "QuickbloodTell",
+	"stonebelly": "StonebellyTell",
+	"longstride": "LongstrideTell",
+	"far_voice": "FarVoiceTell",
+	"green_thumb": "GreenThumbTell",
+	"tireless": "TirelessTell",
+}
+
+
+## Show this creature's trait tell and no other trait's.
+## No trait, or an unknown one, shows nothing.
+static func apply_trait_tell(root: Node3D, trait_id: String) -> void:
+	for trait_name in TRAIT_TELLS:
+		var tell := root.get_node_or_null(TRAIT_TELLS[trait_name])
+		if tell != null:
+			tell.visible = trait_name == trait_id
+
+
 const HIDE_TELLS := {
 	"char_skin": "CharTell",
 	"sap_skin": "SapTell",
@@ -532,6 +555,72 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 			char_tell, sap_tell, plating_tell, scent_tell,
 			slip_tell, ooze_tell]:
 		tell.visible = false
+
+	# Trait tells, one per rare trait, shown only for the trait
+	# this creature actually holds: swept fins for Quickblood,
+	# stone plates low on the belly for Stonebelly, gold stride
+	# bands at the feet for Longstride, voice rings ahead of the
+	# head for Far Voice, a sprout on the back for Green Thumb,
+	# a pale crescent over the shoulder for Tireless.
+	var quick_tell := Node3D.new()
+	quick_tell.name = "QuickbloodTell"
+	root.add_child(quick_tell)
+	for i in range(3):
+		_cone(quick_tell, Vector3(0.28 - 0.30 * i, 1.04, 0),
+			0.09, 0.46, Color(0.55, 0.90, 1.0, 0.9),
+			Vector3(0, 0, 1.15))
+	var stone_tell := Node3D.new()
+	stone_tell.name = "StonebellyTell"
+	root.add_child(stone_tell)
+	for i in range(3):
+		_box(stone_tell, Vector3(0.34 - 0.34 * i, 0.34, 0),
+			Vector3(0.30, 0.34, 0.72), Color(0.62, 0.58, 0.50),
+			Vector3(0, 0, (i - 1) * 0.18))
+	var stride_tell := Node3D.new()
+	stride_tell.name = "LongstrideTell"
+	root.add_child(stride_tell)
+	for x in [0.32, -0.32]:
+		for side in [-1.0, 1.0]:
+			var band := MeshInstance3D.new()
+			var band_mesh := TorusMesh.new()
+			band_mesh.inner_radius = 0.11
+			band_mesh.outer_radius = 0.16
+			band.mesh = band_mesh
+			band.position = Vector3(x, 0.10, 0.26 * side)
+			band.material_override = _mat(Color(1.0, 0.84, 0.25))
+			stride_tell.add_child(band)
+	var voice_tell := Node3D.new()
+	voice_tell.name = "FarVoiceTell"
+	root.add_child(voice_tell)
+	for i in range(2):
+		var voice_ring := MeshInstance3D.new()
+		var voice_mesh := TorusMesh.new()
+		voice_mesh.inner_radius = 0.16 + 0.13 * i
+		voice_mesh.outer_radius = 0.21 + 0.13 * i
+		voice_ring.mesh = voice_mesh
+		voice_ring.position = Vector3(0.92 + 0.24 * i, 1.02, 0)
+		voice_ring.rotation = Vector3(0, PI / 2.0, 0)
+		voice_ring.material_override = _mat(
+			Color(0.85, 0.70, 1.0, 0.85 - 0.3 * i))
+		voice_tell.add_child(voice_ring)
+	var thumb_tell := Node3D.new()
+	thumb_tell.name = "GreenThumbTell"
+	root.add_child(thumb_tell)
+	_cylinder(thumb_tell, Vector3(-0.05, 1.16, 0), 0.035, 0.34,
+		Color(0.25, 0.60, 0.25))
+	for side in [-1.0, 1.0]:
+		_sphere(thumb_tell, Vector3(-0.05, 1.38, 0.14 * side),
+			0.13, Color(0.40, 0.85, 0.35), Vector3(0.7, 0.35, 1.4))
+	var tireless_tell := Node3D.new()
+	tireless_tell.name = "TirelessTell"
+	root.add_child(tireless_tell)
+	for i in range(5):
+		var crescent_angle := -1.1 + 0.55 * i
+		_sphere(tireless_tell,
+			Vector3(0.42 + 0.20 * cos(crescent_angle),
+				1.52 + 0.20 * sin(crescent_angle), 0.30),
+			0.075, Color(0.95, 0.92, 0.75))
+	apply_trait_tell(root, String(creature.get("trait", "")))
 
 	# Nameplate.
 	var label := Label3D.new()

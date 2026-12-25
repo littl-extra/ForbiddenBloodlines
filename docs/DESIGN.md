@@ -66,7 +66,7 @@ Why it reads: Kiln burns Briar and cooks Shell. Briar roots split Shell and snar
 
 |  | Head (attack, 100 CT) | Limbs (movement) | Hide (passive) | Tail (quick, 50 CT) |
 | --- | --- | --- | --- | --- |
-| **Kiln** | Ember Lob: arc shot, Burn | Blast Hop: leap, leaves fire | Char Skin: burns melee attackers | Smoke Veil: blocks ranged shots |
+| **Kiln** | Ember Lob: arc shot, Burn | Blast Hop: leap, leaves fire | Char Skin: burns melee attackers | Smoke Veil: the veiled creature cannot be hit by ranged heads for 2 turns |
 | **Briar** | Vine Lash: pull 1, Root | Rootstride: leaves briar | Sap Skin: regen | Pollen Puff: heal an ally |
 | **Shell** | Ram: heavy poise, push 1 | Burrow: passes under units | Plating: less frontal damage | Upheave: raise a tile 1 level |
 | **Fang** | Rend: Bleed, high crit | Pounce: leap onto a foe | Blood Scent: hurts wounded foes more | Mark: squad focuses target |
@@ -118,7 +118,7 @@ Status damage ignores matchups and stops at 1 HP on wild creatures. Ooze halves 
 
 ## Capture
 
-1. Fill a wild creature’s poise bar. The hit that fills it can’t kill.
+1. Fill a wild creature’s poise bar. The hit that fills it can’t kill, signature rider damage included (a Septic pop or Marsh blast on that hit leaves the prey at 1 HP; Marsh neighbors still take theirs).
 2. It loses its next turn. That’s your window (two turns with 2 hunter).
 3. Throw a Net (a quick turn, range 3) for a sure capture, or keep hitting for meat and loot.
 
@@ -150,7 +150,7 @@ The squad starts at 4 and grows to 6. Tags count creatures, not parts.
 
 A wild creature is tier 1: one bloodline, that bloodline’s four parts, no second, no signature, one job at rank 1.
 
-About 1 in 20 shows a rare trait. A creature holds one, and a child may keep one from either parent. Speed never scales with tier, so a fast wild is worth hunting too.
+About 1 in 20 shows a rare trait. A creature holds one, and a child may keep one from either parent. Speed never scales with tier, so a fast wild is worth hunting too. The trait reads on the body at all times and names itself on the battle plate, so the hunt is a decision before the Net: swept fins (Quickblood), stone belly plates (Stonebelly), gold stride bands (Longstride), voice rings (Far Voice), a back sprout (Green Thumb), a pale crescent (Tireless).
 
 | Trait | Effect |
 | --- | --- |
@@ -174,18 +174,18 @@ The pair of bloodlines sets the signature, and the same one twice makes an Apex.
 | Shell Apex | Immovable | No knockback or frontal poise damage |
 | Fang Apex | Alpha | Its kills give adjacent allies +20 CT |
 | Gale Apex | Thunderhead | Its head attacks Shock, and its Shock hits adjacent foes |
-| Mire Apex | Plaguebearer | Poison spreads when the victim dies |
+| Mire Apex | Plaguebearer | When a creature poisoned by it goes down, for any reason, its poison spreads to adjacent foes |
 | Kiln + Briar | Wildfire | Its head attacks leave burning briar |
 | Kiln + Shell | Heat Sink | Each hit taken adds 20% to its next attack, up to 3 times |
 | Kiln + Gale | Firestorm | Its head attacks Burn and shove 1 tile |
-| Kiln + Mire | Marsh Gas | Fire detonates Poison in a blast |
-| Briar + Shell | Ironroot | Holding still: regen and shield neighbors |
+| Kiln + Mire | Marsh Gas | Its head hit detonates the target's Poison: blast of 10% max HP per stack on the target and adjacent foes, poison consumed |
+| Briar + Shell | Ironroot | Holding still: heals 5% max HP and shields adjacent allies for 10 |
 | Briar + Fang | Snare Hunter | +50% poise damage on Rooted foes |
 | Briar + Mire | Overgrowth | Its head attacks leave poison briar |
 | Shell + Fang | Counterbite | Strikes back when a neighbor is hit, once a round |
 | Shell + Gale | Meteor | Doubles its height bonus |
 | Fang + Gale | Raptor | From above, ignores Char Skin and Counterbite; after a poise break it moves again at once, to the highest reachable tile nearest a foe (no CT refund) |
-| Fang + Mire | Septic Bite | Crits pop all Poison at once |
+| Fang + Mire | Septic Bite | Crits pop all Poison at once: 8% max HP per stack, poison consumed |
 | Gale + Mire | Miasma | Shock spreads the target’s Poison |
 | ★ Kiln + Fang | Blood Furnace | Bleeding foes also Burn; a kill refunds 40 CT |
 | ★ Briar + Gale | Seedstorm | Every tile it crosses sprouts briar |

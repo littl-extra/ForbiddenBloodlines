@@ -95,6 +95,38 @@ func _init() -> void:
 	check("marsh gas clears poison", not b.unit("foe")["statuses"].has("poison"))
 	check("marsh gas blasts neighbor", int(b.unit("foe2")["hp"]) < neighbor_hp)
 
+	# The filling hit cannot kill, riders included: a Septic
+	# pop or Marsh blast on the breaking hit leaves the prey
+	# at 1 HP, stunned, nettable. Neighbors still take theirs.
+	b = Battle.new()
+	b.setup([hybrid("sb", "fang", "mire", "player", Vector2i(2, 2)),
+		plain("foe", "gale", "wild", Vector2i(3, 2))])
+	b.apply_status(b.unit("foe"), "poison", 3, "sb")
+	b.apply_status(b.unit("foe"), "poison", 3, "sb")
+	b.apply_status(b.unit("foe"), "poison", 3, "sb")
+	b.unit("foe")["hp"] = 3
+	b.unit("foe")["poise"] = float(b.unit("foe")["poise_max"]) - 1.0
+	b.head_attack("sb", "foe", {"force_crit": true})
+	check("septic pop cannot kill on the breaking hit",
+		int(b.unit("foe")["hp"]) == 1
+		and int(b.unit("foe")["stun_turns"]) > 0
+		and not bool(b.unit("foe")["dead"]))
+	b = Battle.new()
+	b.setup([hybrid("mg", "kiln", "mire", "player", Vector2i(2, 2)),
+		plain("foe", "briar", "wild", Vector2i(3, 2)),
+		plain("foe2", "briar", "wild", Vector2i(3, 3))])
+	b.apply_status(b.unit("foe"), "poison", 3, "mg")
+	b.apply_status(b.unit("foe"), "poison", 3, "mg")
+	b.apply_status(b.unit("foe"), "poison", 3, "mg")
+	b.unit("foe")["hp"] = 3
+	b.unit("foe")["poise"] = float(b.unit("foe")["poise_max"]) - 1.0
+	b.unit("foe2")["hp"] = 3
+	b.head_attack("mg", "foe", {"no_crit": true})
+	check("marsh blast spares the breaking prey, not neighbors",
+		int(b.unit("foe")["hp"]) == 1
+		and int(b.unit("foe")["stun_turns"]) > 0
+		and bool(b.unit("foe2")["dead"]))
+
 	# Blood Furnace: bleeding foes burn, kill refunds CT.
 	b = Battle.new()
 	b.setup([hybrid("bf", "kiln", "fang", "player", Vector2i(2, 2)),

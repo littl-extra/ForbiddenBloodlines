@@ -1525,6 +1525,12 @@ func _refresh() -> void:
 				flags += " SHIELD %d" % int(u["shield"])
 			if int(u.get("heat_stacks", 0)) > 0:
 				flags += " HEAT x%d" % int(u["heat_stacks"])
+			# A rare trait names itself on the plate, so the
+			# 1-in-20 wild reads before the Net, not after.
+			var trait_id := String(u.get("trait", ""))
+			if trait_id != "":
+				flags += " " + Bloodlines.display_name(
+					trait_id).to_upper()
 			var poise_frac := clampf(float(u["poise"]) / maxf(float(u["poise_max"]), 1.0), 0.0, 1.0)
 			var filled := int(roundf(poise_frac * 5.0))
 			var bar := ""

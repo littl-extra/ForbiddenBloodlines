@@ -1,5 +1,31 @@
 # Forbidden Bloodlines: battle and creature audit
 
+> Status 2026-12-25 (overnight reconciliation): most of this
+> audit has landed since it was written. Root, bleed,
+> foe_poised, Siphon poise, Slipstream flag, manual Tail side,
+> and venom synergy are fixed with tests. Miasma, Raptor,
+> trails, Wings/Burrow/Pounce, Grove/Blaze scope, high
+> ground, and hex facing now match DESIGN, and the exact
+> rules live there. Briar/bog/fire tiles render with owner
+> rings, pips, and the Everburn crown; Upheave grows the hex.
+> Status, hide, heat/shield/poison, and rare-trait tells read
+> on the body; signature triggers announce themselves. Three
+> species per bloodline carry a stat lean and body plan; tier
+> scales the body. Squad cap, hungry speed, gambit catalog
+> (37 conditions, 8 actions) and the tier+bond line cap are
+> in. Per-part sound and effect geometry, locomotion per
+> limbs, capture/KO/stun arcs are in. Marsh Gas, Septic Bite,
+> Ironroot, Plaguebearer, and Smoke Veil exact rules are now
+> recorded in DESIGN instead of hiding in code.
+>
+> Still open from this audit: no cleanse exists (ally_statused
+> lines wait for a cleanse tail), no compound AND/NOT gambit
+> lines, endgame teeth (adaptive counters, territory defense,
+> Spire mutators) are candidate text only, battle music and
+> movement sounds are absent, and the second-bloodline blend
+> is pattern and accents rather than a full torso blend.
+> Everything below is the original audit, kept as evidence.
+
 Audited 2026-12-24 against `docs/DESIGN.md` (schema v2),
 `docs/DECISIONS.md`, `docs/GAMBITS.md`, `src/battle.gd`,
 `src/bloodlines.gd`, `src/creatures.gd`, `src/creature_body.gd`,

@@ -903,7 +903,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 			shocked = _shock(attacker, target)
 		"bile_spit":
 			apply_status(target, "poison", 3, attacker_id)
-	_signature_riders(attacker, target, crit, shocked)
+	_signature_riders(attacker, target, crit, shocked, will_break)
 	var raptor_above := signature_name(attacker) == "Raptor" and level_at(attacker["pos"]) > level_at(target["pos"])
 	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker) and not raptor_above:
 		if _apply_burn(attacker, String(target["team"])):
@@ -959,7 +959,10 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 
 ## Signature riders on a head hit. Each signature supplies its
 ## own effect; none needs a specific part to work.
-func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false) -> void:
+## nonlethal: this hit fills the poise bar, so no rider damage
+## may finish the target either. The filling hit cannot kill,
+## riders included; the capture window is the promise.
+func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false, nonlethal: bool = false) -> void:
 	match signature_name(attacker):
 		"Everburn":
 			var permanent := 0
@@ -987,7 +990,11 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, sho
 				for victim in [target] + foes_of(attacker):
 					if victim["id"] == target["id"] or _adjacent(target["pos"], victim["pos"]):
 						if alive(victim):
-							victim["hp"] = int(victim["hp"]) - blast
+							var dealt := blast
+							if nonlethal and victim["id"] == target["id"]:
+								dealt = mini(dealt,
+									maxi(0, int(victim["hp"]) - 1))
+							victim["hp"] = int(victim["hp"]) - dealt
 							_log("Marsh gas detonates on %s for %d." % [victim["name"], blast])
 							_check_down(victim)
 		"Overgrowth":
@@ -1008,6 +1015,8 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, sho
 				var stacks := int(target["statuses"]["poison"]["stacks"])
 				target["statuses"].erase("poison")
 				var pop := int(roundf(0.08 * float(stacks) * float(target["max_hp"])))
+				if nonlethal:
+					pop = mini(pop, maxi(0, int(target["hp"]) - 1))
 				target["hp"] = int(target["hp"]) - pop
 				_log("Septic bite pops poison on %s for %d." % [target["name"], pop])
 		"Miasma":

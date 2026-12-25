@@ -1002,6 +1002,38 @@ func _init() -> void:
 		not hide_body.get_node("CharTell").visible
 		and not hide_body.get_node("OozeTell").visible)
 	hide_body.free()
+	# Trait tell truth: a rare trait reads on the body at all
+	# times, one shape per trait, and only the held trait shows.
+	var trait_tells_ok := CreatureBody.TRAIT_TELLS.size() == 6
+	for trait_id in CreatureBody.TRAIT_TELLS:
+		var trait_creature := Creatures.starter(
+			"kiln", Vector2i(0, 0), "trait_" + trait_id)
+		trait_creature["trait"] = trait_id
+		var trait_body := CreatureBody.build(trait_creature)
+		for other in CreatureBody.TRAIT_TELLS:
+			var ttell = trait_body.get_node_or_null(
+				CreatureBody.TRAIT_TELLS[other])
+			trait_tells_ok = trait_tells_ok and ttell != null \
+				and ttell.visible == (other == trait_id) \
+				and ttell.get_child_count() >= 2
+		trait_body.free()
+	check("every rare trait shows only its own body tell",
+		trait_tells_ok)
+	var plain_body := CreatureBody.build(
+		Creatures.starter("kiln", Vector2i(0, 0), "plain"))
+	var plain_dark := true
+	for trait_id in CreatureBody.TRAIT_TELLS:
+		plain_dark = plain_dark and not plain_body.get_node(
+			CreatureBody.TRAIT_TELLS[trait_id]).visible
+	check("no trait, no trait tell", plain_dark)
+	CreatureBody.apply_trait_tell(plain_body, "tireless")
+	check("trait gate lights exactly the named trait",
+		plain_body.get_node("TirelessTell").visible
+		and not plain_body.get_node("QuickbloodTell").visible)
+	CreatureBody.apply_trait_tell(plain_body, "no_such_trait")
+	check("unknown trait shows nothing",
+		not plain_body.get_node("TirelessTell").visible)
+	plain_body.free()
 	var scent := duel("fang", "kiln")
 	check("blood scent dark while foe is healthy",
 		not scent["battle"].hide_passive_active(scent["att"]))

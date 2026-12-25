@@ -404,6 +404,23 @@ func _process(delta: float) -> void:
 		ooze_tell.position.y = -0.08 * (0.5 + 0.5 * sin(_time * 1.4 + _phase))
 		ooze_tell.scale = Vector3(1.0,
 			1.0 + 0.25 * sin(_time * 1.4 + _phase), 1.0)
+	# Trait tells that hang in the air drift gently; the ones
+	# worn on the body (belly plates, stride bands) stay put.
+	var voice_tell := get_node_or_null("FarVoiceTell") as Node3D
+	if voice_tell and voice_tell.visible:
+		voice_tell.position.x = 0.06 * sin(_time * 3.0 + _phase)
+		voice_tell.scale = Vector3.ONE \
+			* (1.0 + 0.08 * sin(_time * 3.0 + _phase))
+	var thumb_tell := get_node_or_null("GreenThumbTell") as Node3D
+	if thumb_tell and thumb_tell.visible:
+		thumb_tell.rotation.z = 0.10 * sin(_time * 1.6 + _phase)
+	var tireless_tell := get_node_or_null("TirelessTell") as Node3D
+	if tireless_tell and tireless_tell.visible:
+		tireless_tell.position.y = 0.05 * sin(_time * 1.2 + _phase)
+	var quick_tell := get_node_or_null("QuickbloodTell") as Node3D
+	if quick_tell and quick_tell.visible:
+		quick_tell.scale = Vector3(
+			1.0 + 0.10 * sin(_time * 7.0 + _phase), 1.0, 1.0)
 	var pose := transition_pose(_from_state, state, _state_t)
 	if state == "ko":
 		# Down, not dead: the fall arc, then slow shallow
