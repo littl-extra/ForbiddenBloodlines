@@ -34,9 +34,9 @@ var _range_overlay: Node3D
 var _tile_tell_layer: Node3D
 var _pending_node_id := ""
 var _camera: Camera3D
-var _cam_target := Vector3(0, 0, -0.3)
+var _cam_target := Vector3(-2.5, 0, 0)
 var _cam_offset := Vector3(5.7, 6.8, 6.0)
-var _cam_zoom := 2.35
+var _cam_zoom := 1.55
 var _dragging := false
 var _resolved := false
 var auto_mode := false
