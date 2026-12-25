@@ -95,6 +95,16 @@ func _init() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 25)
 	box.add_child(note)
+	var title_door := ButtonStyle.apply(kit.button("Title Screen", {}))
+	title_door.custom_minimum_size = Vector2(480, 76)
+	title_door.add_theme_font_size_override("font_size", 32)
+	title_door.pressed.connect(func() -> void:
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null and gs.empire_live:
+			gs.return_to_title(get_tree())
+		else:
+			get_tree().change_scene_to_file("res://title.tscn"))
+	box.add_child(title_door)
 	var close := ButtonStyle.apply(kit.button("Close", {"variant": "primary"}))
 	close.custom_minimum_size = Vector2(480, 76)
 	close.add_theme_font_size_override("font_size", 32)

@@ -56,12 +56,12 @@ const SPECIES := {
 ## around one flat block. Fusion inherits the dominant
 ## parent's identity (fusion.gd), so identity compounds.
 const BLOODLINE_BASE := {
-	"kiln": {"hp": 0.98, "power": 1.04, "guard": 0.97, "speed": 1.0, "poise": 0.98},
-	"briar": {"hp": 1.03, "power": 0.98, "guard": 1.0, "speed": 1.0, "poise": 1.02},
-	"shell": {"hp": 1.03, "power": 0.97, "guard": 1.08, "speed": 1.0, "poise": 1.02},
-	"fang": {"hp": 0.97, "power": 1.04, "guard": 0.96, "speed": 1.0, "poise": 0.97},
-	"gale": {"hp": 0.97, "power": 1.0, "guard": 0.96, "speed": 1.0, "poise": 0.98},
-	"mire": {"hp": 1.04, "power": 0.98, "guard": 1.02, "speed": 1.0, "poise": 1.03},
+	"kiln": {"hp": 0.90, "power": 1.25, "guard": 0.85, "speed": 1.0, "poise": 0.90},
+	"briar": {"hp": 1.20, "power": 0.90, "guard": 1.0, "speed": 1.0, "poise": 1.20},
+	"shell": {"hp": 1.15, "power": 0.80, "guard": 1.40, "speed": 1.0, "poise": 1.20},
+	"fang": {"hp": 0.85, "power": 1.20, "guard": 0.80, "speed": 1.0, "poise": 0.85},
+	"gale": {"hp": 0.85, "power": 0.95, "guard": 0.80, "speed": 1.0, "poise": 0.90},
+	"mire": {"hp": 1.25, "power": 0.90, "guard": 1.10, "speed": 1.0, "poise": 1.30},
 }
 
 
@@ -83,7 +83,7 @@ static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, i
 	# trait third, so seeded dens stay the dens they were.
 	var rolls := {}
 	for key in Bloodlines.BASE_STATS:
-		rolls[key] = rng.randf_range(0.85, 1.15)
+		rolls[key] = rng.randf_range(0.90, 1.10)
 	var species_list: Array = SPECIES.get(bloodline, [])
 	var species_index := rng.randi_range(0, species_list.size() - 1) if not species_list.is_empty() else -1
 	var species: Dictionary = species_list[species_index] if species_index >= 0 else {}
@@ -146,7 +146,7 @@ static func demo_squad(seed_value: int = 20261224) -> Array:
 	var keep_wild := wild("shell", Vector2i(20, 10), rng, "wild_shell")
 	keep_wild["keep"] = true
 	# Base stats on the Keep target so the demo capture reads clean.
-	keep_wild["stats"] = Bloodlines.BASE_STATS.duplicate()
+	keep_wild["stats"] = species_base("shell", 0)
 	keep_wild["trait"] = ""
 	return [
 		starter("kiln", Vector2i(1, 7), "p_kiln"),

@@ -132,7 +132,7 @@ func _build_ui() -> void:
 		var cont := ButtonStyle.apply(kit.button(cont_label, {"variant": "primary"}))
 		cont.add_theme_font_size_override("font_size", 29)
 		cont.pressed.connect(func() -> void:
-			get_tree().change_scene_to_file("res://expedition.tscn"))
+			get_tree().change_scene_to_file("res://homestead.tscn"))
 		menu.append(cont)
 	var new_game := ButtonStyle.apply(kit.button("New Game", {"variant": "primary" if not has_save else "default"}))
 	new_game.add_theme_font_size_override("font_size", 34)
@@ -244,4 +244,30 @@ func _start_new() -> void:
 	if gs != null:
 		gs.new_game()
 		gs.save_game()
-	get_tree().change_scene_to_file("res://expedition.tscn")
+	_show_intro()
+
+
+## New game begins at the farm, with the loop explained
+## before the map means anything (Micheal, 2026-12-25).
+func _show_intro() -> void:
+	_dim.visible = true
+	var panel := _panel(UiKit.new(Palette.kit_config()),
+		_dim.get_parent(), Vector2(60, 200), Vector2(600, 860))
+	Screen.fit(panel)
+	Screen.wide(panel, .5, .5, .5, .5, -320, -330, 320, 330)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 24)
+	panel.add_child(box)
+	var kit := UiKit.new(Palette.kit_config())
+	var text := kit.label("Your empire starts at the farm.\n\nThree creatures, four plots, a house. Tend the field, feed everyone, end the day.\n\nWhen the farm can spare you, take the Menu to the Map. March the fog, fight wild dens by hand, fill their poise, net what you stun.\n\nCaptured creatures work the farm, guard your nodes, and fuse into new bloodlines. Automation is earned. Hands first.", {})
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_font_size_override("font_size", 30)
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(text)
+	var go := ButtonStyle.apply(kit.button("To the Farm", {"variant": "primary"}))
+	go.custom_minimum_size = Vector2(340, 80)
+	go.add_theme_font_size_override("font_size", 34)
+	go.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://homestead.tscn"))
+	box.add_child(go)
+	panel.visible = true

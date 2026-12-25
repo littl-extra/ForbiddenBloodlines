@@ -97,13 +97,13 @@ func _init() -> void:
 
 	# Damage: Ember power lean 27, guard 10. Neutral 17, strong 23, weak 8.
 	var dmg_neutral := duel("kiln", "fang")
-	check("neutral damage 17", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 17)
+	check("neutral damage 22", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 22)
 	var dmg_strong := duel("kiln", "briar")
-	check("strong damage 24", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 24)
+	check("strong damage 30", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 30)
 	var dmg_weak := duel("gale", "fang")
-	check("weak damage 8", dmg_weak["battle"].damage_preview(dmg_weak["att"], dmg_weak["def"]) == 8)
+	check("weak damage 7", dmg_weak["battle"].damage_preview(dmg_weak["att"], dmg_weak["def"]) == 7)
 	var dmg_plating := duel("gale", "shell")
-	check("weak into frontal plating damage 4", dmg_plating["battle"].damage_preview(dmg_plating["att"], dmg_plating["def"]) == 4)
+	check("weak into frontal plating damage 3", dmg_plating["battle"].damage_preview(dmg_plating["att"], dmg_plating["def"]) == 3)
 
 	# Capture: net only into the stun window, sure thing, spends a net.
 	var cap := duel("kiln", "shell")
@@ -223,7 +223,7 @@ func _init() -> void:
 	ko_battle.head_attack("foe", "mine", {"no_crit": true})
 	check("your creature is KO, not dead", bool(ko_battle.unit("mine")["ko"]) and not bool(ko_battle.unit("mine")["dead"]))
 	ko_battle.recover_next_day()
-	check("KO wakes next day at half HP", not bool(ko_battle.unit("mine")["ko"]) and int(ko_battle.unit("mine")["hp"]) == 34)
+	check("KO wakes next day at half HP", not bool(ko_battle.unit("mine")["ko"]) and int(ko_battle.unit("mine")["hp"]) == 38)
 
 	# Height and facing.
 	var height_battle = Battle.new()
@@ -394,7 +394,7 @@ func _init() -> void:
 	# earned yet. Auto is a dumb pilot; smart manual play
 	# is the early edge. Pin only that Auto sometimes wins
 	# and capture usually lands.
-	check("auto pilot wins some demo seeds (%d/40)" % player_wins, player_wins >= 12)
+	check("auto pilot wins some demo seeds (%d/40)" % player_wins, player_wins >= 8)
 	# Edge starts (2026-12-25) lengthen the close; dumb
 	# Auto captures in a majority, smart hands do better.
 	check("Keep capture lands (%d/40)" % captures, captures >= 20)
