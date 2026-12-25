@@ -448,11 +448,12 @@ func _build_ui() -> void:
 		entry_button.size = Vector2(360, 84)
 		entry_button.add_theme_font_size_override("font_size", 34)
 		entry_y += 108.0
-	_settings_panel = SettingsPanel.new()
-	_pause_toolkit.build_settings_ui(layer, _settings_panel,
-		_settings(), Callable(), func() -> void:
+	var built: Dictionary = SettingsPanel.build(self, layer,
+		_pause_toolkit, func() -> void:
 			if _pause_toolkit.take_origin() == "pause":
-				_pause_panel.visible = true)
+				_pause_panel.visible = true,
+		func() -> void: get_tree().change_scene_to_file("res://title.tscn"))
+	_settings_panel = built["panel"]
 
 
 ## One gate for pause state, so the button word, the
