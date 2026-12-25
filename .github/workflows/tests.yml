@@ -51,5 +51,11 @@ jobs:
               red=1
             fi
           done
+          for scene in title.tscn expedition.tscn main.tscn homestead.tscn fusion_lab.tscn; do
+            XDG_DATA_HOME=$(mktemp -d) timeout 60 ./Godot_v${GODOT_VERSION}_linux.x86_64 --headless --fixed-fps 60 --quit-after 5 $scene > /tmp/scene.log 2>&1 || true
+            errors=$(grep -c 'SCRIPT ERROR' /tmp/scene.log || true)
+            echo "$scene boot: ${errors} script errors"
+            if [ "$errors" -ne 0 ]; then cat /tmp/scene.log; red=1; fi
+          done
           if [ "$red" -ne 0 ]; then exit 1; fi
-          echo "CI GREEN: every suite passed its exact gate."
+          echo "CI GREEN: every suite and scene boot passed its exact gate."
