@@ -43,7 +43,11 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		CreatureBody.repin_quality()
 		var sound = host.get_node_or_null("/root/UiSound")
 		if sound != null and sound.settings != null:
-			sound.settings.set_volume(res.sfx_volume),
+			sound.settings.set_volume(res.sfx_volume)
+		# Air row and Reduce motion cap apply live: the
+		# scene's air rebuilds under the new saved mode
+		# on Save/Close, not next scene entry.
+		_refresh_air(host),
 		on_closed)
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
@@ -63,7 +67,8 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	air.pressed.connect(func() -> void:
 		var own = _own(host)
 		own.cycle_weather_air()
-		air.text = own.weather_word())
+		air.text = own.weather_word()
+		_refresh_air(host))
 	air.text = _own(host).weather_word()
 	panel.add_extra_row(air)
 	var title_door := ButtonStyle.apply(
@@ -73,6 +78,15 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	title_door.pressed.connect(on_title_door)
 	panel.add_extra_row(title_door)
 	return {"panel": panel, "res": res}
+
+
+## Rebuild every live air node under the host with the
+## saved mode. Locked explicit modes refuse inside.
+static func _refresh_air(host: Node) -> void:
+	for node in host.find_children("WeatherAir", "Node3D",
+			true, false):
+		if node.has_method("refresh_saved_mode"):
+			node.refresh_saved_mode()
 
 
 ## The UiSound/air settings: UiSound's own resource, so

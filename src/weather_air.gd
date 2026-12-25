@@ -16,6 +16,7 @@ extends Node3D
 
 const Palette = preload("res://src/palette.gd")
 const Settings = preload("res://src/settings.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 # Readability caps are law, not defaults. Alpha peaks and
 # sizes pin in the suite; if air is invisible at the caps,
@@ -158,6 +159,7 @@ var _fraction := 0.78
 var _day := 1
 var _seed_value := 20261224
 var _mode := "full"
+var _mode_locked := false
 var _force_kind := ""
 var _center := Vector3.ZERO
 var _extents := Vector3(6.0, 1.6, 6.0)
@@ -380,10 +382,16 @@ static func _emitter_spec(kind: String, base_count: int,
 
 ## The player's air setting, read once per configure. Junk
 ## reads full through Settings.clean, never a crash.
-static func saved_mode() -> String:
+## Reduce motion caps full air at reduced: the setting
+## means less motion everywhere, air included.
+static func saved_mode(path: String = "") -> String:
 	var settings = Settings.new()
+	if path != "":
+		settings.path = path
 	settings.load_settings()
-	return clean_mode(String(settings.weather_air))
+	return SettingsLive.air_mode_for(
+		clean_mode(String(settings.weather_air)),
+		SettingsLive.reduce_motion())
 
 
 ## Scene half: configure and build. Center and extents hug
@@ -398,12 +406,28 @@ func configure(scene_name: String, bloodline: String,
 	_fraction = clean_fraction(fraction)
 	_day = maxi(day, 1)
 	_seed_value = seed_value
-	_mode = clean_mode(mode) if mode != "" else saved_mode()
+	_mode_locked = mode != ""
+	_mode = clean_mode(mode) if _mode_locked else saved_mode()
 	_force_kind = force_kind
 	_center = center
 	_extents = Vector3(maxf(extents.x, 0.1),
 		maxf(extents.y, 0.1), maxf(extents.z, 0.1))
 	_rebuild()
+
+
+## Settings edited the Air row or Reduce motion: rebuild
+## under the new saved mode now, not next scene entry.
+## An explicit configure mode (render tools, tests) is
+## locked and never second-guessed. True when rebuilt.
+func refresh_saved_mode(path: String = "") -> bool:
+	if _mode_locked:
+		return false
+	var next := saved_mode(path)
+	if next == _mode:
+		return false
+	_mode = next
+	_rebuild()
+	return true
 
 
 ## Live clock answer: phase changes rebuild the spec and

@@ -70,6 +70,17 @@ does not ship. Introduce the consumers.
   every row plus Close visible. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Air live 2026-12-25 (watchdog): Air row and the
+  Reduce motion air cap only applied next scene entry
+  (weather read its mode once at configure). Now the
+  panel refreshes live air on Air press and on
+  Save/Close apply; explicit configure modes (render
+  tools, tests) stay locked. Pins in test_weather.
+  All 18 suites green, zero script errors; eyes both
+  hosts both orientations, every row plus Close
+  visible. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

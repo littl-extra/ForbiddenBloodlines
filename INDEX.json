@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 8891,
-   "bytes": 275113
+   "lines": 8901,
+   "bytes": 275301
   },
   {
    "path": "README.md",
@@ -4025,8 +4025,8 @@
   {
    "path": "src/settings.gd",
    "kind": "gd",
-   "lines": 113,
-   "bytes": 3501,
+   "lines": 114,
+   "bytes": 3556,
    "functions": [
     {
      "name": "clean",
@@ -4091,9 +4091,9 @@
     },
     {
      "name": "cycle_weather_air",
-     "line": 109,
+     "line": 110,
      "args": "",
-     "doc": "Cycle full to reduced to off and back, persist at once. Takes effect next scene entry, where air rebuilds."
+     "doc": "Cycle full to reduced to off and back, persist at once. The panel refreshes live air on the press; scenes that read the saved mode rebuild under the new word."
     }
    ],
    "signals": [],
@@ -4188,12 +4188,18 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 87,
-   "bytes": 3531,
+   "lines": 101,
+   "bytes": 4015,
    "functions": [
     {
+     "name": "_refresh_air",
+     "line": 85,
+     "args": "host: Node",
+     "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
+    },
+    {
      "name": "_own",
-     "line": 81,
+     "line": 95,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4223,7 +4229,7 @@
     "res://src/settings_live.gd"
    ],
    "extends": "RefCounted",
-   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
+   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
   },
   {
    "path": "src/skin_data.gd",
@@ -4478,102 +4484,108 @@
   {
    "path": "src/weather_air.gd",
    "kind": "gd",
-   "lines": 545,
-   "bytes": 18192,
+   "lines": 564,
+   "bytes": 18715,
    "functions": [
     {
      "name": "_init",
-     "line": 170,
+     "line": 171,
      "args": ""
     },
     {
      "name": "clean_fraction",
-     "line": 176,
+     "line": 177,
      "args": "fraction: float",
      "doc": "Pure: junk fraction reads golden, the authored default that agrees with the banked horizon plates."
     },
     {
      "name": "phase_at",
-     "line": 182,
+     "line": 183,
      "args": "fraction: float"
     },
     {
      "name": "clean_mode",
-     "line": 190,
+     "line": 191,
      "args": "mode: String"
     },
     {
      "name": "clean_bloodline",
-     "line": 195,
+     "line": 196,
      "args": "bloodline: String"
     },
     {
      "name": "scene_cap",
-     "line": 200,
+     "line": 201,
      "args": "scene_name: String"
     },
     {
      "name": "palette_at",
-     "line": 206,
+     "line": 207,
      "args": "fraction: float",
      "doc": "Pure: phase palette, smoothstep blended between anchors in the biome_sky shape. Endpoints exact, never steps."
     },
     {
      "name": "kind_spec",
-     "line": 273,
+     "line": 274,
      "args": "kind: String",
      "doc": "Pure: one kind row, alpha already inside its family cap."
     },
     {
      "name": "saved_mode",
-     "line": 386,
-     "args": "",
+     "line": 387,
+     "args": "path: String = \"\"",
      "doc": "The player's air setting, read once per configure. Junk reads full through Settings.clean, never a crash. Reduce motion caps full air at reduced: the setting means less motion everywhere, air included."
     },
     {
+     "name": "refresh_saved_mode",
+     "line": 422,
+     "args": "path: String = \"\"",
+     "doc": "Settings edited the Air row or Reduce motion: rebuild under the new saved mode now, not next scene entry. An explicit configure mode (render tools, tests) is locked and never second-guessed. True when rebuilt."
+    },
+    {
      "name": "set_fraction",
-     "line": 416,
+     "line": 435,
      "args": "fraction: float, day: int = -1",
      "doc": "Live clock answer: phase changes rebuild the spec and fade in, so air never pops on a phase boundary."
     },
     {
      "name": "set_center",
-     "line": 429,
+     "line": 448,
      "args": "center: Vector3"
     },
     {
      "name": "spec",
-     "line": 434,
+     "line": 453,
      "args": ""
     },
     {
      "name": "emitter_count",
-     "line": 438,
+     "line": 457,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 442,
+     "line": 461,
      "args": "delta: float"
     },
     {
      "name": "_rebuild",
-     "line": 449,
+     "line": 468,
      "args": ""
     },
     {
      "name": "_build_emitter",
-     "line": 466,
+     "line": 485,
      "args": "row: Dictionary"
     },
     {
      "name": "_draw_mesh",
-     "line": 502,
+     "line": 521,
      "args": "row: Dictionary"
     },
     {
      "name": "_soft_puff",
-     "line": 530,
+     "line": 549,
      "args": "",
      "doc": "Soft radial puff generated in code, edge_smoke recipe: no texture ships, falloff does the softness."
     }
@@ -5312,8 +5324,8 @@
   {
    "path": "tests/test_weather.gd",
    "kind": "gd",
-   "lines": 252,
-   "bytes": 8768,
+   "lines": 280,
+   "bytes": 9783,
    "functions": [
     {
      "name": "check",

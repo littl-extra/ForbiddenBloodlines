@@ -231,6 +231,34 @@ func _init() -> void:
 		weather.emitter_count() == 0)
 	weather.free()
 
+	# Live air: Settings edits rebuild saved-mode air now,
+	# not next scene entry. Explicit modes stay locked.
+	var live = WeatherAir.new()
+	live.configure("fight", "kiln", 0.79, 3, 20261224,
+		Vector3.ZERO, Vector3(6, 1.5, 5), "", "ember")
+	settings.weather_air = "off"
+	settings.save_settings()
+	check("air off refresh rebuilds live",
+		live.refresh_saved_mode(settings.path)
+			and live.emitter_count() == 0)
+	check("air refresh no change refuses",
+		not live.refresh_saved_mode(settings.path))
+	settings.weather_air = "full"
+	settings.save_settings()
+	check("air full refresh rebuilds live",
+		live.refresh_saved_mode(settings.path)
+			and live.emitter_count() > 0)
+	live.free()
+	var locked = WeatherAir.new()
+	locked.configure("fight", "kiln", 0.79, 3, 20261224,
+		Vector3.ZERO, Vector3(6, 1.5, 5), "full", "ember")
+	settings.weather_air = "off"
+	settings.save_settings()
+	check("explicit air mode stays locked",
+		not locked.refresh_saved_mode(settings.path)
+			and locked.emitter_count() == 2)
+	locked.free()
+
 	# Sim identical: air in every mode touches no core state.
 	var world = Expedition.new(20261224)
 	var farm = Homestead.new(20261224)
