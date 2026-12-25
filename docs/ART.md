@@ -25,7 +25,13 @@ warm key light, indigo shadow, saturated bloodline color worn
 like heraldry, every surface carrying a procedural painted
 texture so nothing reads as bare plastic.
 
-### How painted is built here, no external art
+### How painted is built here
+
+Generated images are in scope since Micheal opened the Art
+channel 2026-12-24: backgrounds, plates, and painted assets
+render and review there, hand to main front confident, main
+front lands and pipes. Procedural construction below remains
+the creature and surface foundation.
 
 - Surfaces come from the Hero3D skins addon textures
   (`addons/skins/textures.gd`): fur, scale, cloth, bark, leaf,
