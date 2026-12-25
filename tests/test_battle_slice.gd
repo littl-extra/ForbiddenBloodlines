@@ -713,5 +713,24 @@ func _init() -> void:
 		and tell_body.get_node("MarkTell").get_child_count() == 3)
 	tell_body.free()
 
+	# Starter identity: every bloodline's starter is its first
+	# species by name, species field set for the body plan, and
+	# no player ever meets a creature called a starter.
+	var starters_named := true
+	for bloodline in Creatures.SPECIES:
+		var s = Creatures.starter(bloodline, Vector2i(0, 0))
+		starters_named = starters_named \
+			and String(s["name"]) == String(Creatures.SPECIES[bloodline][0]["name"]) \
+			and String(s["species"]) == String(s["name"]) \
+			and not String(s["name"]).to_lower().contains("starter")
+	check("starters carry species names, never the word starter",
+		starters_named)
+	check("opening squad reads as creatures, not placeholders",
+		Creatures.starter("kiln", Vector2i.ZERO)["name"] == "Ember Pup"
+		and Creatures.starter("shell", Vector2i.ZERO)["name"] == "Crag Turtle"
+		and Creatures.starter("gale", Vector2i.ZERO)["name"] == "Squall Jay")
+	check("starter stats stay the even baseline",
+		Creatures.starter("kiln", Vector2i.ZERO)["stats"] == Bloodlines.BASE_STATS)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

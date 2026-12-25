@@ -3,6 +3,7 @@ extends Node3D
 ## creatures waiting, New Game or Continue. Buttons come from
 ## the Hero3D ui_kit addon, same toolbox as everything else.
 
+const Bloodlines = preload("res://src/bloodlines.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
@@ -77,12 +78,23 @@ func _build_stage() -> void:
 	for i in range(bloodlines.size()):
 		var angle := deg_to_rad(-50.0 + 20.0 * float(i))
 		var creature := Creatures.starter(bloodlines[i], Vector2i.ZERO, "title_%s" % bloodlines[i])
-		creature["species"] = String(Creatures.SPECIES[bloodlines[i]][0]["name"])
 		var body := CreatureBody.build(creature, true)
 		body.position = Vector3(sin(angle) * 2.55, 0.05, cos(angle) * 0.9 - 0.9)
 		body.rotation.y = -angle * 0.6
 		body.scale = Vector3.ONE * 0.82
 		add_child(body)
+		# Name the bloodline under its creature, so the arc
+		# teaches the six before the first battle does.
+		var label := Label3D.new()
+		label.text = String(Bloodlines.NAMES.get(bloodlines[i], bloodlines[i]))
+		label.font_size = 64
+		label.pixel_size = 0.004
+		label.modulate = Color(0.98, 0.88, 0.55)
+		label.outline_size = 12
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.position = body.position + Vector3(0, -0.28, 0.25)
+		add_child(label)
 
 
 func _build_ui() -> void:
@@ -165,7 +177,7 @@ func _build_ui() -> void:
 	var how_box := VBoxContainer.new()
 	how_box.add_theme_constant_override("separation", 24)
 	_how_panel.add_child(how_box)
-	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a hex, confirm March, then tap Fight. Marching spends move; End Day refills it.\n2. In battle, your turn waits for you. Tap a foe, give Head or Tail orders.\n3. Fill a wild creature's poise bar (the blocks over its head) to stun it, then throw a Net. Captured creatures join you.\n4. Claim the farmstead, sawmill and mine. They pay every day.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
+	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a hex, confirm March, then tap Fight. Marching spends move; End Day refills it.\n2. In battle, the turn order strip shows who acts next; faster creatures come up sooner. Your turn waits for you. Tap a foe, give Head or Tail orders.\n3. Fill a wild creature's poise bar (the labeled blocks over its head) to stun it, then Keep it and throw a Net. Captured creatures join you.\n4. Claim the farmstead, sawmill and mine. They pay every day.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
 	how_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how_text.add_theme_font_size_override("font_size", 29)
 	how_text.size_flags_vertical = Control.SIZE_EXPAND_FILL

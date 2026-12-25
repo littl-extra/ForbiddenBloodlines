@@ -81,10 +81,17 @@ static func wild(bloodline: String, pos: Vector2i, rng: RandomNumberGenerator, i
 	}
 
 
+## A starter is a real creature of its bloodline's first
+## species, named like a wild one, body plan included. Stats
+## stay at the even base: the species lean is a wild-spawn
+## roll, and the opening squad is the fair baseline.
 static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictionary:
+	var species_list: Array = SPECIES.get(bloodline, [])
+	var species_name := String(species_list[0]["name"]) if not species_list.is_empty() else String(WILD_NAMES.get(bloodline, bloodline))
 	return {
 		"id": id if id != "" else "starter_%s" % bloodline,
-		"name": "%s starter" % Bloodlines.NAMES.get(bloodline, bloodline),
+		"name": species_name,
+		"species": species_name,
 		"team": "player",
 		"wild": false,
 		"tier": 1,

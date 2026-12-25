@@ -108,7 +108,7 @@ const PART_TAGS := {
 
 const SYNERGIES := {
 	"heavy": {"need": 2, "effect": "25% less poise damage taken"},
-	"aerial": {"need": 3, "effect": "open battle with +25 CT"},
+	"aerial": {"need": 3, "effect": "open battle closer to the first turn"},
 	"venom": {"need": 3, "effect": "poison ticks twice"},
 	"hunter": {"need": 2, "effect": "capture window lasts 1 turn longer"},
 	"blaze": {"need": 2, "effect": "burn lasts 1 turn longer"},

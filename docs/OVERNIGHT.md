@@ -148,6 +148,17 @@ hashes reported. Still working at wake is the sign.
   never buries the stars. Suites 338 exact (battle 133), CI
   floor raised to match.
 
+- Starter identity + jargon truth (audit 17+25): starters are
+  their bloodline's first species by name with species/body
+  plan set (Ember Pup, Crag Turtle, Squall Jay open the game;
+  stats stay the even baseline, lean is a wild roll); title arc
+  labels all six bloodlines under their creatures; battle strip
+  reads Turn order with names only, unit card says Acts next,
+  nameplate blocks labeled poise, log and synergy text say
+  hurries/delays next turn instead of CT, How to Play teaches
+  the turn order strip and Keep before Net. Suites 341 exact
+  (battle 136), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

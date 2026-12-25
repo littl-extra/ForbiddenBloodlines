@@ -842,7 +842,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	if was_alive and not alive(target):
 		if signature_name(attacker) == "Blood Furnace":
 			shift_ct(attacker_id, 40.0)
-			_log("Blood Furnace refunds 40 CT.")
+			_log("Blood Furnace hurries its next turn.")
 		if signature_name(attacker) == "Alpha":
 			for ally in allies_of(attacker):
 				if _adjacent(attacker["pos"], ally["pos"]) and alive(ally):
@@ -928,7 +928,7 @@ func _shock(attacker: Dictionary, target: Dictionary) -> bool:
 		return false # lock limit: once between the victim's turns
 	target["shocked_since_turn"] = true
 	shift_ct(String(target["id"]), -20.0)
-	_log("Shock knocks 20 CT off %s." % target["name"])
+	_log("Shock delays %s's next turn." % target["name"])
 	return true
 
 
@@ -991,7 +991,7 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 			_log("%s marks %s. Squad, focus." % [actor["name"], target["name"]])
 		"tailwind":
 			shift_ct(target_id, 25.0)
-			_log("%s gives %s +25 CT." % [actor["name"], target["name"]])
+			_log("%s hurries %s's next turn." % [actor["name"], target["name"]])
 		"siphon":
 			if not target["statuses"].has("poison"):
 				result["reason"] = "target not poisoned"
@@ -1403,7 +1403,7 @@ func _end_turn_tiles(u: Dictionary) -> void:
 			if signature_name(foe) == "Tar Pit" and _adjacent(u["pos"], foe["pos"]):
 				u["tarred_since_turn"] = true
 				shift_ct(String(u["id"]), -25.0)
-				_log("Tar Pit drags 25 CT off %s." % u["name"])
+				_log("Tar Pit delays %s's next turn." % u["name"])
 				break
 	# Tiles last two of their maker's turns.
 	for tiles in [_fire, _briar, _bog]:

@@ -572,7 +572,7 @@ func _order(kind: String) -> void:
 	var actor := battle.next_actor()
 	if actor == "" or battle.unit(actor)["team"] != "player":
 		if _think_label:
-			_think_label.text = "Not your turn yet. Watch the CT strip: your creature acts when it leads."
+			_think_label.text = "Not your turn yet. Watch the turn order strip: your creature acts when it leads."
 		_tone(160.0, 0.12, -120.0, "square")
 		return
 	if kind == "net" and battle.net_ready_foe().is_empty():
@@ -973,21 +973,22 @@ func _refresh_orders() -> void:
 
 
 func _refresh() -> void:
-	# FFT readouts: CT timeline strip and blue move-range tiles
-	# for whoever acts next.
+	# FFT readouts: turn order strip and blue move-range tiles
+	# for whoever acts next. The strip speaks plainly: names in
+	# acting order, no charge numbers to decode.
 	var order: Array = battle.units.filter(func(u): return battle.alive(u))
 	order.sort_custom(func(a, b): return float(a["ct"]) > float(b["ct"]))
 	var names: Array = []
 	for u in order:
-		names.append("%s %d" % [u["name"], int(u["ct"])])
-	_timeline.text = "CT  " + "  >  ".join(names)
+		names.append(String(u["name"]))
+	_timeline.text = "Turn order:  " + "  >  ".join(names)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
-		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
+		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  Acts next" % [
 			actor_card["name"], String(actor_card["dominant"]).capitalize(),
 			("/" + String(actor_card["second"]).capitalize()) if String(actor_card.get("second", "")) != "" else "",
 			battle.level_at(actor_card["pos"]),
-			actor_card["hp"], actor_card["max_hp"], int(actor_card["ct"])]
+			actor_card["hp"], actor_card["max_hp"]]
 	if _range_overlay != null:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
@@ -1066,8 +1067,10 @@ func _refresh() -> void:
 			for i in range(5):
 				bar += "▰" if i < filled else "▱"
 			var sig := battle.signature_name(u)
-			plate.text = "%s %d/%d %s%s%s" % [u["name"], u["hp"], u["max_hp"], bar, flags,
-				"\n" + sig if sig != "" else ""]
+			# The blocks are labeled poise, the capture meter,
+			# so a first battle never has to guess at them.
+			plate.text = "%s %d/%d%s\npoise %s%s" % [u["name"], u["hp"], u["max_hp"], flags,
+				bar, ("\n" + sig) if sig != "" else ""]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	if _selected_target != "":
 		var sel := battle.unit(_selected_target)
