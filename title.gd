@@ -12,6 +12,7 @@ const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
 const Settings = preload("res://src/settings.gd")
+const CreatureBody = preload("res://src/creature_body.gd")
 
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
@@ -40,12 +41,17 @@ static func place(c: Control, anchor_l: float, anchor_t: float,
 
 
 func _ready() -> void:
+	CreatureBody.warm_skins()
 	_build_stage()
 	_build_ui()
 
 
 ## Android Back: close the open panel first; at the root
 ## it saves and quits, the way the platform expects.
+func _process(_delta: float) -> void:
+	CreatureBody.poll_skins()
+
+
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return

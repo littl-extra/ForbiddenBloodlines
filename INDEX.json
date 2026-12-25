@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 114,
+ "file_count": 119,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5296,
-   "bytes": 161510
+   "lines": 5295,
+   "bytes": 161135
   },
   {
    "path": "README.md",
@@ -1015,49 +1015,54 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 263,
-   "bytes": 11629,
+   "lines": 269,
+   "bytes": 11782,
    "functions": [
     {
      "name": "_ready",
-     "line": 42,
+     "line": 43,
      "args": ""
     },
     {
-     "name": "_notification",
-     "line": 49,
-     "args": "what: int",
+     "name": "_process",
+     "line": 51,
+     "args": "_delta: float",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
+     "name": "_notification",
+     "line": 55,
+     "args": "what: int"
+    },
+    {
      "name": "_build_stage",
-     "line": 63,
+     "line": 69,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 77,
+     "line": 83,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 228,
+     "line": 234,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_settings",
-     "line": 239,
+     "line": 245,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 248,
+     "line": 254,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 258,
+     "line": 264,
      "args": ""
     }
    ],
@@ -1070,6 +1075,7 @@
     "PauseToolkit",
     "SettingsPanel",
     "Settings",
+    "CreatureBody",
     "REF_W",
     "REF_H"
    ],
@@ -1080,6 +1086,7 @@
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/title_logo.webp",
     "res://src/backdrop.gd",
+    "res://src/creature_body.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
     "res://src/settings_panel.gd"
@@ -2075,67 +2082,112 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 763,
-   "bytes": 30441,
+   "lines": 1627,
+   "bytes": 61049,
    "functions": [
     {
      "name": "apply_trait_tell",
-     "line": 45,
+     "line": 49,
      "args": "root: Node3D, trait_id: String",
      "doc": "Show this creature's trait tell and no other trait's. No trait, or an unknown one, shows nothing."
     },
     {
      "name": "shield_scale",
-     "line": 90,
+     "line": 94,
      "args": "shield: int",
      "doc": "Persistent state the nameplate alone used to carry, or nobody carried: Heat Sink stacks, the Ironroot shield pool, and poison stacks. Counts read as counts on the body: one ember pip per heat stack, one bubble per poison stack, a gold dome whose size tracks the shield pool. Clamped to what the core "
     },
     {
      "name": "poise_filled",
-     "line": 128,
+     "line": 132,
      "args": "poise: float, poise_max: float",
      "doc": "How many pips a poise value earns. Junk reads empty: no max, a negative, or a NaN never invents progress."
     },
     {
+     "name": "ensure_quality",
+     "line": 232,
+     "args": ""
+    },
+    {
+     "name": "warm_skins",
+     "line": 241,
+     "args": "",
+     "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
+    },
+    {
+     "name": "poll_skins",
+     "line": 246,
+     "args": ""
+    },
+    {
      "name": "_pivot",
-     "line": 219,
+     "line": 287,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 226,
+     "line": 294,
      "args": "color: Color"
     },
     {
-     "name": "build",
-     "line": 281,
-     "args": "creature: Dictionary, hide_plate: bool = false",
-     "doc": "Build a body for a creature dictionary. Facing is +X local."
+     "name": "pupil_scale",
+     "line": 511,
+     "args": "head_part: String",
+     "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
+    },
+    {
+     "name": "pattern_mark_count",
+     "line": 529,
+     "args": "ratio: float",
+     "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
+    },
+    {
+     "name": "_mark_offsets",
+     "line": 536,
+     "args": "count: int, slither: bool",
+     "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_legs",
-     "line": 760,
-     "args": "root: Node3D, color: Color, height: float"
+     "line": 1621,
+     "args": "root: Node3D, mat: Material, height: float"
     }
    ],
    "signals": [],
    "consts": [
     "Creatures",
     "Rig",
+    "Bloodlines",
+    "SkinData",
+    "Textures",
+    "ArtQuality",
     "STATUS_TELLS",
     "TRAIT_TELLS",
     "HIDE_TELLS",
     "POISE_PIPS",
     "COLORS",
+    "LIT",
+    "RIM_COLORS",
+    "RIM_AMOUNTS",
+    "BODY_KINDS",
+    "HIDE_KINDS",
+    "CREATURE_KINDS",
+    "GOLD",
+    "BONE",
+    "TINT_LIFT",
     "TORSO_SCALES"
    ],
    "exports": [],
    "refs": [
+    "res://addons/skins/art_quality.gd",
+    "res://addons/skins/textures.gd",
+    "res://src/bloodlines.gd",
     "res://src/creature_rig.gd",
-    "res://src/creatures.gd"
+    "res://src/creatures.gd",
+    "res://src/skin_data.gd"
    ],
    "extends": "RefCounted",
-   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, colored by its dominant bloodline with accents from its second. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance before any art pass. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Every hide passive reads on the body while it is live, not only in the damage math. One tell per hide part; the core decides when it is earned (battle.hide_passive_active), so Slipstream shows only inside its window and Blood Scent only while a foe is wounded enough to matter. A rare trait is identity, not state: it reads on the body at all times, so a 1-in-20 wild is worth spotting before the Net, not only on its card after capture. Shape and place differ per trait, so color is never the only signal. Show this creature's trait tell and no other trait's. No trait, or an unknown one, shows nothing."
+   "doc": "3D creature composer. Everything is 3D: a creature visibly wears its four parts, each part in its own bloodline painted material, species coat under the second bloodline bleed. Primitive-built on purpose, no external models; silhouettes differ per part so a chimera reads at a glance. Every status the battle core can lay has a body tell, so state reads on the creature, not only on the nameplate. Smoke veil keeps its shell; stun and KO share orbiting stars. Every hide passive reads on the body while it is live, not only in the damage math. One tell per hide part; the core decides when it is earned (battle.hide_passive_active), so Slipstream shows only inside its window and Blood Scent only while a foe is wounded enough to matter. A rare trait is identity, not state: it reads on the body at all times, so a 1-in-20 wild is worth spotting before the Net, not only on its card after capture. Shape and place differ per trait, so color is never the only signal. Show this creature's trait tell and no other trait's. No trait, or an unknown one, shows nothing."
   },
   {
    "path": "src/creature_rig.gd",
@@ -3090,6 +3142,27 @@
    "doc": "The sound panel, one surface for every scene that offers it (title door, battle pause). PauseToolkit hosts it: bind(settings) before open, closed when the player backs out, and the host returns to wherever the panel was opened from.  The panel owns no rules. It writes through the settings resource, which persists at once, and UiSound reads the same resource on every tone, so a change is heard in the scene you are standing in, not after a restart. Dragging the slider previews on release, not on every tick: a thumb scrubbing volume should not machine-gun tones."
   },
   {
+   "path": "src/skin_data.gd",
+   "kind": "gd",
+   "lines": 113,
+   "bytes": 3990,
+   "functions": [
+    {
+     "name": "skin_for",
+     "line": 112,
+     "args": "species_name: String"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "SKINS"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Species skin table: coat pattern, coat color shift and the signature feature each of the 18 species wears, per docs/ART.md. Keyed by species name so creatures.gd (main front data) is never edited for art. creature_body.gd owns the geometry builders named by \"feature\" and \"ear\"; this file is data only.  coat: pattern kind worn over the dominant body material (freckle, dapple, stripe, gradient, plain). coat_color: the coat and feature tint. coat_blend: how far the torso tint shifts toward coat_color (Ash Fox and Cloud Bat wear their coat as the body color; everyone else takes a light shift so bloodline still reads). feature: signature feature builder id in creature_body.gd. ear: ear shape id, worn where the feature is not the ears."
+  },
+  {
    "path": "src/ui_sound.gd",
    "kind": "gd",
    "lines": 203,
@@ -3497,10 +3570,79 @@
    "doc": "Signature gates: the 21 fusion signatures do what the design doc says. Each supplies its own effect, no part required. Run: godot --headless --fixed-fps 60 -s tests/test_signatures.gd"
   },
   {
+   "path": "tests/test_skins.gd",
+   "kind": "gd",
+   "lines": 398,
+   "bytes": 15978,
+   "functions": [
+    {
+     "name": "check",
+     "line": 18,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "pure",
+     "line": 45,
+     "args": "id: String, bloodline: String, species: String = \"\""
+    },
+    {
+     "name": "find_named",
+     "line": 53,
+     "args": "node: Node, node_name: String"
+    },
+    {
+     "name": "count_named",
+     "line": 63,
+     "args": "node: Node, prefix: String"
+    },
+    {
+     "name": "mesh_mat",
+     "line": 70,
+     "args": "body: Node, node_name: String"
+    },
+    {
+     "name": "visible_meshes",
+     "line": 77,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "emissive_roles",
+     "line": 87,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "color_close",
+     "line": 104,
+     "args": "a: Color, b: Color, tol: float = 0.08"
+    },
+    {
+     "name": "_init",
+     "line": 109,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "SkinData"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd",
+    "res://src/skin_data.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Painted skin gates: textured materials with rim, parts in their own bloodline, pattern bleed shaped and counted by ratio, forbidden gold from the signature table, species coats for all 18, eyes named, flash isolation, and every tell still building and toggling under the new surface. Run: godot --headless --fixed-fps 60 -s tests/test_skins.gd"
+  },
+  {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 63,
-   "bytes": 2871
+   "lines": 64,
+   "bytes": 2921
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -5259,6 +5401,217 @@
    "doc": "One rule for every screen: portrait is 1x, landscape is 2x. Buttons and menus read this so a phone held sideways gets controls big enough to hit. A phone in portrait is already fine at 1x.  Leaf module (gap closure row 5): no dependencies, copy this folder alone. Addons outside ui preload this file directly instead of coupling to the whole ui addon for one rule.  Junk sizes read as portrait, never as landscape or NAN: a NAN, INF, zero, or negative dimension is not a screen. Junk tuning likewise falls back to the shipped defaults instead of handing the UI a NAN or negative scale."
   },
   {
+   "path": "addons/skins/art_quality.gd",
+   "kind": "gd",
+   "lines": 84,
+   "bytes": 3473,
+   "functions": [
+    {
+     "name": "tier_size",
+     "line": 57,
+     "args": "tier: String"
+    },
+    {
+     "name": "highest_feasible",
+     "line": 68,
+     "args": "budget_mb: float",
+     "doc": "Highest tier whose memory fits a budget."
+    },
+    {
+     "name": "phone_default",
+     "line": 75,
+     "args": ""
+    },
+    {
+     "name": "held_memory_mb",
+     "line": 80,
+     "args": "tier: String",
+     "doc": "Memory if every tier up to `tier` is held (cache keyed by quality; release_stale keeps current + ultra only)."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Textures",
+    "TIERS",
+    "TIER_ORDER",
+    "PHONE_DEFAULT_BUDGET_MB",
+    "RECOMMENDED"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/skins/textures.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Art quality audit as data + pure helpers: tier costs measured 2026-12-15 (tests/art_audit.gd contact sheets + detail metric, tests/art_shot.gd in-game screenshot under xvfb), and the highest-feasible-phone recommendation for schema to wire.  Measured on VM, all 17 kinds synchronous warm, stone detail = mean neighbour difference: normal 128px 335ms detail 0.0283 best   256px 1176ms detail 0.0524 ultra  512px 15183ms detail 0.0530 maximum 1024px hot-loads behind ultra stand-in, never blocks Detail saturates at best; ultra/maximum buy resolution at grazing angles and close-ups, not new pattern. Memory all kinds + normals + mipmaps: 1.7 / 6.8 / 27 / 108 MB.  Screenshot verify (ultra, act 1): brick/stone structures, grass ground with paths, trees, shrine read clean; ground texture is subtle at distance by design. Contact sheets: every kind tiles, patterns distinct, no flat/blank kind.  GAP: shipped default is best textures + best platform + best weapons (main.gd pins). Ultra dressing (scatter 150 vs 90ish, extra structure detail) and ultra textures never show without --texture-quality, and that arg only flips textures, not platform/weapon tiers. Sexy-by-default needs all three. FARM TOO"
+  },
+  {
+   "path": "addons/skins/textures.gd",
+   "kind": "gd",
+   "lines": 1286,
+   "bytes": 44932,
+   "functions": [
+    {
+     "name": "set_quality",
+     "line": 76,
+     "args": "q: String",
+     "doc": "Settings toggle seam. Anything unrecognised means normal, so a stale settings value can never break material creation."
+    },
+    {
+     "name": "_make_image",
+     "line": 82,
+     "args": "name: String, q: String",
+     "doc": "One dispatch for every generation site, so a tier can never be wired in one place and forgotten in another."
+    },
+    {
+     "name": "warm",
+     "line": 97,
+     "args": "kinds: Array = KINDS",
+     "doc": "Build textures (and normals) for the current tier ahead of use. Best-tier generation is hundreds of milliseconds per kind in GDScript, so a toggle flip or world load should warm the kinds it needs behind a load screen rather than hitch on first sight."
+    },
+    {
+     "name": "release_stale",
+     "line": 112,
+     "args": "",
+     "doc": "Queue every kind for parallel generation on worker threads. Best warm is seconds of pixel work single-threaded; spread over cores it lands during the menu/countdown instead of the opening frames (Micheal, 2026-12-13: opening lag on best). Demand for a kind still generating waits for that kind only. "
+    },
+    {
+     "name": "warm_async",
+     "line": 129,
+     "args": "kinds: Array = KINDS"
+    },
+    {
+     "name": "_cached_image",
+     "line": 155,
+     "args": "name: String, q: String, normal: bool"
+    },
+    {
+     "name": "_store_image",
+     "line": 165,
+     "args": "name: String, q: String, normal: bool, img: Image"
+    },
+    {
+     "name": "_generate_async",
+     "line": 170,
+     "args": "name: String, q: String"
+    },
+    {
+     "name": "poll_async",
+     "line": 199,
+     "args": "",
+     "doc": "Convert finished async images to textures on the main thread. Returns how many kinds are still generating."
+    },
+    {
+     "name": "_take_async",
+     "line": 247,
+     "args": "key: String",
+     "doc": "Take a finished async image for key, waiting for its task if it is still running. Null when nothing was queued."
+    },
+    {
+     "name": "material",
+     "line": 269,
+     "args": "kind: String, color: Color, scale: float = 0.5, world: bool = true"
+    },
+    {
+     "name": "_maximum_ready",
+     "line": 304,
+     "args": "name: String",
+     "doc": "Hot load: maximum never blocks demand. Until a maximum texture is generated and cached, ultra stands in and the warm runs behind the game; the next world build picks maximum up. Boot hung on the splash without this (2026-12-14)."
+    },
+    {
+     "name": "texture",
+     "line": 315,
+     "args": "kind: String"
+    },
+    {
+     "name": "_make_normal_image",
+     "line": 340,
+     "args": "name: String",
+     "doc": "The frozen normal tier. This body is the shipped generator; best work must not edit it, only sit beside it."
+    },
+    {
+     "name": "normal_texture",
+     "line": 374,
+     "args": "kind: String",
+     "doc": "Normal map from the pattern's own height (its luminance), Sobel derivative with wrapped edges so the normal tiles with the albedo. Returns null for soft kinds, which deliberately have none."
+    },
+    {
+     "name": "_normal_image",
+     "line": 398,
+     "args": "src_img: Image, q: String"
+    },
+    {
+     "name": "_make_best_image",
+     "line": 440,
+     "args": "name: String",
+     "doc": "The best tier: the normal pattern at 256px, bilinearly refined so features keep their world scale, plus a micro-detail pass per kind. Building on the normal pixels (instead of a second pattern generator) is what guarantees best reads as the same material, only finer, and normal stays frozen."
+    },
+    {
+     "name": "_make_ultra_image",
+     "line": 513,
+     "args": "name: String",
+     "doc": "The ultra tier: the best pattern at 512px, bilinearly refined so features keep their world scale, plus a finer detail pass per kind. Same construction as best over normal, one rung up, which is what guarantees ultra reads as the same material, only finer, and both lower tiers stay frozen."
+    },
+    {
+     "name": "_make_maximum_image",
+     "line": 582,
+     "args": "name: String",
+     "doc": "The maximum tier: the ultra pattern at 1024px, bilinearly refined so features keep their world scale, plus a finer detail pass per kind. Same construction as ultra over best, one rung up, which is what guarantees maximum reads as the same material, only finer, and every lower tier stays frozen."
+    },
+    {
+     "name": "_canonical",
+     "line": 948,
+     "args": "kind: String"
+    },
+    {
+     "name": "_seed",
+     "line": 954,
+     "args": "kind: String",
+     "doc": "Own string hash, not String.hash(), so the seed is pinned to this file and cannot drift with engine internals."
+    },
+    {
+     "name": "_hash2",
+     "line": 964,
+     "args": "ix: int, iy: int, seed: int",
+     "doc": "Integer lattice hash to 0..1. Inputs are small (wrapped cell ids), and every multiply is masked back to 32 bits, so the result is identical on every platform and run."
+    },
+    {
+     "name": "_layer",
+     "line": 976,
+     "args": "cells_x: int, cells_y: int, seed: int, octaves: int, size: int = SIZE",
+     "doc": "One tileable value-noise layer over the whole image. Lattice indices wrap modulo the cell count, which is what makes the layer seamless; each octave doubles the cells. Stretched cell counts (32x4, 4x32) give the directional streaks fur, bark and brushed metal need."
+    },
+    {
+     "name": "_stone",
+     "line": 1223,
+     "args": "x: int, y: int, seed: int, coarse: float, fine: float",
+     "doc": "Irregular ashlar: each course splits into uneven widths from a fixed template (every row sums to SIZE, so it tiles), shifted per row so joints never line up into a grid."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "SIZE",
+    "SIZE_BEST",
+    "SIZE_ULTRA",
+    "SIZE_MAXIMUM",
+    "KINDS",
+    "NORMAL_KINDS",
+    "ROUGHNESS",
+    "NORMAL_STRENGTH",
+    "NORMAL_SCALE",
+    "NORMAL_SCALE_BEST",
+    "NORMAL_STRENGTH_BEST",
+    "NORMAL_SCALE_ULTRA",
+    "NORMAL_STRENGTH_ULTRA",
+    "NORMAL_SCALE_MAXIMUM",
+    "NORMAL_STRENGTH_MAXIMUM",
+    "CACHE_DIR"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Greyscale patterns made in code, tinted by albedo. No image files. Same kind, same pixels, every run: grain is deterministic tileable value noise (wrapped hash lattice), never a shared RNG stream, so call order cannot change a pattern and mipmaps settle instead of shimmering the way per-pixel white noise did. Every pattern is built from modulo coordinates and periodic noise, so it tiles seamlessly in both axes. Unknown kinds fall back to ground rather than crashing a caller with a typo.  Four quality tiers. \"normal\" is the shipped 128px set and is frozen: its pixels do not change when higher work lands. \"best\" is 256px, the same patterns refined with micro-detail, and is frozen too. \"ultra\" is 512px, the best pattern refined once more. \"maximum\" is 1024px, the ultra pattern refined once more, behind set_quality() for a settings toggle. Caches are keyed by quality, so flipping back returns the exact objects from before; the cost is holding every built tier (about 1.7 MB normal, about 6.8 MB best, about 27 MB ultra, about 108 MB maximum, all kinds and normals, mipmaps included). Structural kinds get a normal map; soft kinds would just look embossed, so they stay flat and cheaper. Bas"
+  },
+  {
    "path": "tools/render_walk.gd",
    "kind": "gd",
    "lines": 49,
@@ -5284,6 +5637,54 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Eyes-on render walk: title, battle, lab, farm at one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/render_walk.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/render_walk.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/skins_render.gd",
+   "kind": "gd",
+   "lines": 195,
+   "bytes": 7106,
+   "functions": [
+    {
+     "name": "_species_creature",
+     "line": 30,
+     "args": "bloodline: String, species: String"
+    },
+    {
+     "name": "_shots",
+     "line": 35,
+     "args": ""
+    },
+    {
+     "name": "_stage",
+     "line": 80,
+     "args": "items: Array, columns: int, size: Vector2i"
+    },
+    {
+     "name": "_init",
+     "line": 156,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 160,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on skin renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../skins_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
   },
   {
    "path": "assets/manifest.json",

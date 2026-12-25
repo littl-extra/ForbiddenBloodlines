@@ -1,0 +1,398 @@
+extends SceneTree
+## Painted skin gates: textured materials with rim, parts in
+## their own bloodline, pattern bleed shaped and counted by
+## ratio, forbidden gold from the signature table, species
+## coats for all 18, eyes named, flash isolation, and every
+## tell still building and toggling under the new surface.
+## Run: godot --headless --fixed-fps 60 -s tests/test_skins.gd
+
+const Body = preload("res://src/creature_body.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
+const Creatures = preload("res://src/creatures.gd")
+const SkinData = preload("res://src/skin_data.gd")
+
+var fails := 0
+var passes := 0
+
+
+func check(label: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if ok:
+		passes += 1
+	else:
+		fails += 1
+
+
+func creature(id: String, dominant: String, second: String,
+		species: String, parts: Dictionary,
+		ratio: float = 0.34, trait_id: String = "") -> Dictionary:
+	var c := {
+		"id": id, "name": species if species != "" else id,
+		"species": species, "team": "player", "wild": false,
+		"tier": 2, "dominant": dominant, "second": second,
+		"parts": parts, "trait": trait_id,
+		"stats": Bloodlines.BASE_STATS.duplicate(),
+		"lineage": [], "assignment": "squad",
+	}
+	if second != "":
+		c["look"] = {"pattern": second, "pattern_ratio": ratio,
+			"iris": second,
+			"forbidden_vein": bool(Bloodlines.signature_for(
+				dominant, second).get("forbidden", false))}
+	return c
+
+
+func pure(id: String, bloodline: String, species: String = "") -> Dictionary:
+	var name := species
+	if name == "":
+		name = String(Creatures.SPECIES[bloodline][0]["name"])
+	return creature(id, bloodline, "", name,
+		Bloodlines.OWN_PARTS[bloodline].duplicate())
+
+
+func find_named(node: Node, node_name: String) -> Node:
+	if node.name == node_name:
+		return node
+	for child in node.get_children():
+		var found := find_named(child, node_name)
+		if found != null:
+			return found
+	return null
+
+
+func count_named(node: Node, prefix: String) -> int:
+	var total := 1 if String(node.name).begins_with(prefix) else 0
+	for child in node.get_children():
+		total += count_named(child, prefix)
+	return total
+
+
+func mesh_mat(body: Node, node_name: String) -> StandardMaterial3D:
+	var mesh := find_named(body, node_name) as MeshInstance3D
+	if mesh == null:
+		return null
+	return mesh.material_override as StandardMaterial3D
+
+
+func visible_meshes(node: Node, parent_visible: bool = true) -> int:
+	var here := parent_visible
+	if node is Node3D:
+		here = here and (node as Node3D).visible
+	var total := 1 if here and node is MeshInstance3D else 0
+	for child in node.get_children():
+		total += visible_meshes(child, here)
+	return total
+
+
+func emissive_roles(node: Node, parent_visible: bool = true) -> Dictionary:
+	var here := parent_visible
+	if node is Node3D:
+		here = here and (node as Node3D).visible
+	var roles := {}
+	if here and node is MeshInstance3D:
+		var mat := (node as MeshInstance3D).material_override \
+			as StandardMaterial3D
+		if mat != null and mat.emission_enabled \
+				and mat.has_meta("emissive_role"):
+			roles[String(mat.get_meta("emissive_role"))] = true
+	for child in node.get_children():
+		for role in emissive_roles(child, here):
+			roles[role] = true
+	return roles
+
+
+func color_close(a: Color, b: Color, tol: float = 0.08) -> bool:
+	return absf(a.r - b.r) < tol and absf(a.g - b.g) < tol \
+		and absf(a.b - b.b) < tol
+
+
+func _init() -> void:
+	# Every bloodline builds textured with rim, kind per spec,
+	# pattern locked to the body (never world triplanar).
+	for bloodline in Bloodlines.WHEEL:
+		var body := Body.build(pure("p_" + bloodline, bloodline), true)
+		var mat := mesh_mat(body, "TorsoMesh")
+		check(bloodline + " torso textured", mat != null
+			and mat.albedo_texture != null)
+		check(bloodline + " torso kind " + String(Body.BODY_KINDS[bloodline]),
+			mat != null and String(mat.get_meta("skin_kind", ""))
+			== String(Body.BODY_KINDS[bloodline]))
+		check(bloodline + " torso rim on", mat != null
+			and mat.rim_enabled and mat.rim > 0.0)
+		check(bloodline + " pattern rides the body", mat != null
+			and mat.uv1_triplanar and not mat.uv1_world_triplanar)
+		check(bloodline + " pure has no ring or marks",
+			find_named(body, "SignatureRing") == null
+			and count_named(body, "PatternMark") == 0
+			and find_named(body, "ForbiddenCrown") == null)
+		check(bloodline + " visible meshes sane",
+			visible_meshes(body) <= 40)
+		check(bloodline + " emissive ration held",
+			emissive_roles(body).size() <= 2)
+		body.free()
+
+	# Surface overrides: fang fur sheen, shell matte, briar sap
+	# clearcoat, mire ooze clearcoat, kiln charcoal hide.
+	var fang := Body.build(pure("fang1", "fang"), true)
+	check("fang fur roughness override 0.55",
+		absf(mesh_mat(fang, "TorsoMesh").roughness - 0.55) < 0.01)
+	fang.free()
+	var shell := Body.build(pure("shell1", "shell"), true)
+	check("shell stone matte 0.9",
+		absf(mesh_mat(shell, "TorsoMesh").roughness - 0.9) < 0.01)
+	check("shell hide is stone", String(mesh_mat(shell, "HideMesh")
+		.get_meta("skin_kind", "")) == "stone")
+	shell.free()
+	var briar := Body.build(pure("briar1", "briar"), true)
+	var sap := mesh_mat(briar, "HideMesh")
+	check("briar sap leaf clearcoat glossy",
+		String(sap.get_meta("skin_kind", "")) == "leaf"
+		and sap.clearcoat_enabled and sap.clearcoat > 0.5
+		and sap.roughness < 0.45)
+	briar.free()
+	var mire := Body.build(pure("mire1", "mire"), true)
+	var ooze := mesh_mat(mire, "HideMesh")
+	check("mire ooze clearcoat gloss",
+		ooze.clearcoat_enabled and ooze.clearcoat > 0.9
+		and ooze.roughness < 0.35)
+	mire.free()
+	var kiln := Body.build(pure("kiln1", "kiln"), true)
+	var char_mat := mesh_mat(kiln, "HideMesh")
+	check("kiln hide charcoal scale",
+		String(char_mat.get_meta("skin_kind", "")) == "scale"
+		and char_mat.albedo_color.r < 0.45
+		and char_mat.albedo_color.g < 0.4)
+	kiln.free()
+
+	# Chimera parts wear their own bloodline kind and color:
+	# kiln body, briar head and hide, gale limbs and tail.
+	var chimera := Body.build(creature("chim", "kiln", "gale",
+		"Ember Pup", {"head": "vine_lash", "limbs": "wings",
+		"hide": "sap_skin", "tail": "tailwind"}), true)
+	var head_mat := mesh_mat(chimera, "HeadPartMesh")
+	check("chimera head part is briar bark",
+		String(head_mat.get_meta("skin_bloodline", "")) == "briar"
+		and String(head_mat.get_meta("skin_kind", "")) == "bark")
+	check("chimera head part wears briar color",
+		color_close(head_mat.albedo_color,
+			Body.COLORS["briar"].lightened(Body.TINT_LIFT), 0.12))
+	var hide_mat := mesh_mat(chimera, "HideMesh")
+	check("chimera hide kind follows hide part bloodline",
+		String(hide_mat.get_meta("skin_bloodline", "")) == "briar"
+		and String(hide_mat.get_meta("skin_kind", "")) == "leaf")
+	var wing_mat := mesh_mat(chimera, "LimbsMesh")
+	check("chimera wings are gale cloth",
+		String(wing_mat.get_meta("skin_bloodline", "")) == "gale"
+		and String(wing_mat.get_meta("skin_kind", "")) == "cloth")
+	var tail_mat := mesh_mat(chimera, "TailMesh")
+	check("chimera tail is gale cloth",
+		String(tail_mat.get_meta("skin_bloodline", "")) == "gale"
+		and String(tail_mat.get_meta("skin_kind", "")) == "cloth")
+	check("chimera rim color is second bloodline",
+		color_close(mesh_mat(chimera, "TorsoMesh").get_meta("rim_color"),
+			Body.RIM_COLORS["gale"], 0.01))
+	# Gale second bleeds as lightening: gradient, no spot marks.
+	check("gale second has no spot marks",
+		count_named(chimera, "PatternMark") == 0
+		and find_named(chimera, "PatternGradient") != null)
+	check("gale second still has ring and tips",
+		find_named(chimera, "SignatureRing") != null
+		and count_named(chimera, "PatternTip") == 2
+		and find_named(chimera, "PatternTailTip") != null)
+	chimera.free()
+
+	# Pattern count follows ratio; marks shaped per second.
+	var low := Body.build(creature("low", "shell", "fang",
+		"Crag Turtle", Bloodlines.OWN_PARTS["shell"].duplicate(),
+		0.1), true)
+	var mid := Body.build(creature("mid", "shell", "fang",
+		"Crag Turtle", Bloodlines.OWN_PARTS["shell"].duplicate(),
+		0.34), true)
+	var high := Body.build(creature("high", "shell", "fang",
+		"Crag Turtle", Bloodlines.OWN_PARTS["shell"].duplicate(),
+		0.75), true)
+	check("pattern marks follow ratio",
+		count_named(low, "PatternMark") == 2
+		and count_named(mid, "PatternMark") == 5
+		and count_named(high, "PatternMark") == 8)
+	check("fang bleed marks are scar stripes in fang fur",
+		String(mesh_mat(mid, "PatternMark0").get_meta("skin_kind", ""))
+		== "fur")
+	check("pattern belly and tips present",
+		find_named(mid, "PatternBelly") != null
+		and count_named(mid, "PatternTip") == 2)
+	low.free()
+	mid.free()
+	high.free()
+	var shell_second := Body.build(creature("ss", "fang", "shell",
+		"Dusk Cat", Bloodlines.OWN_PARTS["fang"].duplicate()), true)
+	check("shell bleed marks are stone plates",
+		String(mesh_mat(shell_second, "PatternMark0")
+			.get_meta("skin_kind", "")) == "stone")
+	shell_second.free()
+
+	# Forbidden from the signature table: gold ring, crown,
+	# veins threading marks, gold rim.
+	var forbidden := Body.build(creature("fb", "fang", "kiln",
+		"Dusk Cat", {"head": "rend", "limbs": "blast_hop",
+		"hide": "char_skin", "tail": "mark"}), true)
+	var ring_mat := mesh_mat(forbidden, "SignatureRing")
+	check("forbidden ring is gold and glints",
+		color_close(ring_mat.albedo_color, Body.GOLD, 0.05)
+		and ring_mat.emission_enabled
+		and absf(ring_mat.emission_energy_multiplier - 0.35) < 0.01)
+	check("forbidden crown and veins present",
+		find_named(forbidden, "ForbiddenCrown") != null
+		and find_named(forbidden, "GoldVeins") != null
+		and count_named(forbidden, "PatternMark") == 5)
+	check("forbidden rim is gold at 0.65",
+		color_close(mesh_mat(forbidden, "TorsoMesh")
+			.get_meta("rim_color"), Body.GOLD, 0.01)
+		and absf(mesh_mat(forbidden, "TorsoMesh").rim - 0.65) < 0.01)
+	check("forbidden emissive ration held",
+		emissive_roles(forbidden).size() <= 2)
+	check("forbidden visible meshes sane",
+		visible_meshes(forbidden) <= 46)
+	forbidden.free()
+	# A non-forbidden chimera gets no crown or veins.
+	var plain_chimera := Body.build(creature("pc", "fang", "briar",
+		"Dusk Cat", Bloodlines.OWN_PARTS["fang"].duplicate()), true)
+	check("plain chimera no crown no veins",
+		find_named(plain_chimera, "ForbiddenCrown") == null
+		and find_named(plain_chimera, "GoldVeins") == null)
+	plain_chimera.free()
+	# Apex: double ring, own-lit marks at double density.
+	var apex := Body.build(creature("apex", "kiln", "kiln",
+		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate()), true)
+	check("apex double ring and dense marks",
+		find_named(apex, "SignatureRing") != null
+		and find_named(apex, "SignatureRing2") != null
+		and count_named(apex, "PatternMark") == 8)
+	apex.free()
+
+	# Eyes: exactly two named pivots, pupil shapes per head.
+	var eyes := Body.build(pure("eyes", "fang"), true)
+	check("exactly two eye pivots",
+		count_named(eyes, "EyeL") == 1
+		and count_named(eyes, "EyeR") == 1)
+	var pupil := find_named(eyes, "Pupil") as MeshInstance3D
+	check("rend pupil is a vertical slit",
+		pupil != null and pupil.scale.z < pupil.scale.y)
+	eyes.free()
+	var ram := Body.build(pure("ram1", "shell"), true)
+	var ram_pupil := find_named(ram, "Pupil") as MeshInstance3D
+	check("ram pupil is a horizontal bar",
+		ram_pupil != null and ram_pupil.scale.z > ram_pupil.scale.y)
+	ram.free()
+	check("pupil shapes differ by head part",
+		Body.pupil_scale("arc_beak").x > Body.pupil_scale("rend").x
+		and Body.pupil_scale("bile_spit").z
+		> Body.pupil_scale("vine_lash").z)
+
+	# Base scale: tier times species plan, stored on the rig
+	# root so breathing multiplies it instead of replacing it.
+	var scaled := Body.build(pure("scaled", "shell", "Bastion Crab"), true)
+	var rig := scaled.get_node("Rig") as Node3D
+	var expected: Vector3 = Vector3.ONE * 1.13 \
+		* Creatures.SPECIES["shell"][1]["plan"]
+	check("base_scale is tier times plan",
+		rig.scale.is_equal_approx(expected)
+		and (scaled.get("base_scale") as Vector3)
+			.is_equal_approx(expected))
+	scaled.free()
+
+	# Flash isolation: duplicated templates per creature, the
+	# cached template never mutated.
+	var one := Body.build(pure("one", "kiln"), true)
+	var two := Body.build(pure("two", "kiln"), true)
+	var mat_one := mesh_mat(one, "TorsoMesh")
+	var mat_two := mesh_mat(two, "TorsoMesh")
+	check("same skin, separate materials", mat_one != mat_two
+		and mat_one.albedo_texture == mat_two.albedo_texture)
+	var before := mat_two.albedo_color
+	mat_one.albedo_color = mat_one.albedo_color.lightened(0.75)
+	check("flash on one does not lighten the other",
+		mat_two.albedo_color == before)
+	var three := Body.build(pure("three", "kiln"), true)
+	check("cached template unmutated by flash",
+		mesh_mat(three, "TorsoMesh").albedo_color == before)
+	one.free()
+	two.free()
+	three.free()
+
+	# Species coats: table complete, starters and all 18 build
+	# a coat and a signature feature with real geometry.
+	check("skin table holds 18 species", SkinData.SKINS.size() == 18)
+	for bloodline in Bloodlines.WHEEL:
+		for entry in Creatures.SPECIES[bloodline]:
+			var species_name := String(entry["name"])
+			check("skin entry for " + species_name,
+				SkinData.SKINS.has(species_name))
+			var body := Body.build(pure("sp", bloodline,
+				species_name), true)
+			var coat := find_named(body, "SpeciesCoat")
+			var feature := find_named(body, "SpeciesFeature")
+			check(species_name + " coat and feature build",
+				coat != null and feature != null
+				and visible_meshes(feature) >= 2)
+			body.free()
+	for bloodline in Bloodlines.WHEEL:
+		var starter := Body.build(Creatures.starter(bloodline,
+			Vector2i.ZERO), true)
+		check("starter " + String(Creatures.WILD_NAMES[bloodline])
+			+ " wears species coat",
+			find_named(starter, "SpeciesFeature") != null
+			and visible_meshes(find_named(starter,
+				"SpeciesFeature")) >= 2)
+		starter.free()
+
+	# Tells still build and toggle exactly as before.
+	var told := Body.build(creature("told", "kiln", "",
+		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate(),
+		0.34, "quickblood"), true)
+	for tell_name in ["BurnTell", "PoisonTell", "BleedTell",
+			"RootTell", "MarkTell", "SmokeShell", "StunTell",
+			"HeatTell", "ShieldTell", "PoiseTell", "CharTell",
+			"SapTell", "PlatingTell", "BloodScentTell",
+			"SlipstreamTell", "OozeTell", "QuickbloodTell",
+			"StonebellyTell", "LongstrideTell", "FarVoiceTell",
+			"GreenThumbTell", "TirelessTell"]:
+		check("tell builds " + tell_name,
+			find_named(told, tell_name) != null)
+	check("trait tell shows only its own",
+		(find_named(told, "QuickbloodTell") as Node3D).visible
+		and not (find_named(told, "StonebellyTell") as Node3D).visible)
+	Body.apply_status_tells(told, {"burn": true,
+		"smoke_veil": true}, true)
+	check("status tells toggle",
+		(find_named(told, "BurnTell") as Node3D).visible
+		and (find_named(told, "SmokeShell") as Node3D).visible
+		and (find_named(told, "StunTell") as Node3D).visible
+		and not (find_named(told, "PoisonTell") as Node3D).visible)
+	Body.apply_state_tells(told, 2, 10, 1)
+	check("state tells toggle",
+		(find_named(told, "HeatTell") as Node3D).visible
+		and (find_named(told, "ShieldTell") as Node3D).visible)
+	Body.apply_hide_tell(told, "char_skin", true)
+	check("hide tell toggles only its own",
+		(find_named(told, "CharTell") as Node3D).visible
+		and not (find_named(told, "SapTell") as Node3D).visible)
+	Body.apply_poise_tell(told, 21.0, 42.0, false)
+	check("poise tell shows",
+		(find_named(told, "PoiseTell") as Node3D).visible
+		and find_named(told, "PoiseTell").get_child_count() == 5)
+	Body.apply_trait_tell(told, "tireless")
+	check("trait tell retoggles",
+		(find_named(told, "TirelessTell") as Node3D).visible
+		and not (find_named(told, "QuickbloodTell") as Node3D).visible)
+	told.free()
+
+	# Quality argument: portrait builds, phone stays default,
+	# existing two-argument callers compile unchanged above.
+	var portrait := Body.build(pure("port", "gale"), true, "portrait")
+	check("portrait quality builds with body clearcoat",
+		mesh_mat(portrait, "TorsoMesh").clearcoat_enabled)
+	portrait.free()
+
+	print("RESULT %d PASS, %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)

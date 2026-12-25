@@ -1,12 +1,16 @@
 extends RefCounted
 ## 3D creature composer. Everything is 3D: a creature visibly
-## wears its four parts, colored by its dominant bloodline with
-## accents from its second. Primitive-built on purpose, no external
-## models; silhouettes differ per part so a chimera reads at a
-## glance before any art pass.
+## wears its four parts, each part in its own bloodline painted
+## material, species coat under the second bloodline bleed.
+## Primitive-built on purpose, no external models; silhouettes
+## differ per part so a chimera reads at a glance.
 
 const Creatures = preload("res://src/creatures.gd")
 const Rig = preload("res://src/creature_rig.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
+const SkinData = preload("res://src/skin_data.gd")
+const Textures = preload("res://addons/skins/textures.gd")
+const ArtQuality = preload("res://addons/skins/art_quality.gd")
 
 ## Every status the battle core can lay has a body tell, so
 ## state reads on the creature, not only on the nameplate.
@@ -179,6 +183,70 @@ const COLORS := {
 }
 
 
+## Painted skin tables (docs/ART.md palette, SKINS_BLENDS spec).
+## Lit is the rim and highlight family, accent the signature
+## trim. Body and hide kinds are the procedural texture each
+## bloodline wears; a part wears its own bloodline kind, the
+## hide wears the hide part bloodline kind.
+const LIT := {
+	"kiln": Color(1.0, 0.72, 0.25),
+	"briar": Color(0.62, 0.88, 0.35),
+	"shell": Color(0.85, 0.76, 0.58),
+	"fang": Color(0.78, 0.52, 0.92),
+	"gale": Color(0.88, 0.94, 1.0),
+	"mire": Color(0.62, 0.85, 0.35),
+}
+const RIM_COLORS := {
+	"kiln": Color(1.0, 0.72, 0.25),
+	"briar": Color(0.96, 0.62, 0.78),
+	"shell": Color(0.85, 0.76, 0.58),
+	"fang": Color(0.82, 0.55, 0.95),
+	"gale": Color(1.0, 0.90, 0.30),
+	"mire": Color(0.72, 0.95, 0.30),
+}
+const RIM_AMOUNTS := {
+	"kiln": 0.5, "briar": 0.35, "shell": 0.3,
+	"fang": 0.55, "gale": 0.6, "mire": 0.45,
+}
+const BODY_KINDS := {
+	"kiln": "scale", "briar": "bark", "shell": "stone",
+	"fang": "fur", "gale": "cloth", "mire": "scale",
+}
+const HIDE_KINDS := {
+	"kiln": "scale", "briar": "leaf", "shell": "stone",
+	"fang": "fur", "gale": "cloth", "mire": "scale",
+}
+const CREATURE_KINDS := ["scale", "bark", "leaf", "stone",
+	"fur", "cloth", "metal"]
+const GOLD := Color(1.0, 0.82, 0.30)
+const BONE := Color(0.88, 0.82, 0.70)
+## Greyscale pattern multiplies albedo, so tints lift about
+## this far or bodies render muddier than the flat seed.
+const TINT_LIFT := 0.12
+## One quality pin for the whole game, owned here. Best tier
+## is the phone default (detail saturates there per
+## art_quality measurements); no scene pins its own tier.
+static var _quality_pinned := false
+
+
+static func ensure_quality() -> void:
+	if not _quality_pinned:
+		Textures.set_quality("best")
+		_quality_pinned = true
+
+
+## Title entry warm: queue the seven creature kinds on worker
+## threads, poll from the title process loop. A missed warm is
+## a synchronous hitch on first build, never a crash.
+static func warm_skins() -> void:
+	ensure_quality()
+	Textures.warm_async(CREATURE_KINDS)
+
+
+static func poll_skins() -> int:
+	return Textures.poll_async()
+
+
 ## Torso proportions per bloodline: the animal's build before
 ## any crest. A chimera's torso blends from its dominant
 ## build toward its second at the look genome ratio (about a
@@ -277,8 +345,544 @@ static func _cone(parent: Node3D, pos: Vector3, radius: float, height: float,
 	return _mesh(parent, mesh, pos, color, Vector3.ONE, rotation_v)
 
 
+## Painted material factory. Starts from the cached skins
+## template for the bloodline kind, duplicates it per creature
+## (textures stay shared, where the memory lives) so the rig
+## hit flash mutating albedo can never flash a squadmate, then
+## applies role overrides. world=false always: world triplanar
+## would fix the pattern in space and swim over a moving body.
+## The cached template itself is never mutated.
+##
+## Roles: body, hide, part, bone, eye, glow. opts may carry
+## kind, scale, roughness, clearcoat, rim_amount, rim_color,
+## emissive (Color), emissive_energy, emissive_role, lift,
+## alpha. Rim note: StandardMaterial3D rim has amount and
+## tint but no color channel, so the intended rim color rides
+## in material meta and the hue carries through the albedo
+## blend toward the second bloodline (gold rim on forbidden
+## reads through the gold ring, crown and veins beside it).
+static func _skin_mat(role: String, bloodline: String,
+		color: Color, opts: Dictionary = {}) -> StandardMaterial3D:
+	ensure_quality()
+	var kind := String(opts.get("kind", ""))
+	if kind == "":
+		match role:
+			"hide":
+				kind = String(HIDE_KINDS.get(bloodline, "fur"))
+			"bone":
+				kind = "cloth"
+			"eye", "glow":
+				kind = ""
+			_:
+				kind = String(BODY_KINDS.get(bloodline, "fur"))
+	var lift := float(opts.get("lift", TINT_LIFT))
+	var tint := color.lightened(lift) if kind != "" else color
+	if opts.has("alpha"):
+		tint.a = float(opts["alpha"])
+	var mat: StandardMaterial3D
+	if kind != "":
+		var tex_scale := float(opts.get("scale",
+			1.6 if role in ["body", "hide"] else 2.4))
+		mat = Textures.material(kind, tint, tex_scale, false).duplicate()
+	else:
+		mat = StandardMaterial3D.new()
+		mat.albedo_color = tint
+	if tint.a < 0.999:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Surface overrides per bloodline and role.
+	if opts.has("roughness"):
+		mat.roughness = float(opts["roughness"])
+	elif role == "bone":
+		mat.roughness = 0.6
+	elif role == "eye":
+		mat.roughness = 0.22
+	elif bloodline == "fang" and kind == "fur":
+		mat.roughness = 0.55 # wet sheen, fur table says 1.0
+	elif bloodline == "shell" and kind == "stone":
+		mat.roughness = 0.9
+	var clearcoat := float(opts.get("clearcoat", 0.0))
+	if clearcoat <= 0.0 and role == "hide":
+		if bloodline == "briar":
+			clearcoat = 0.6
+			if not opts.has("roughness"):
+				mat.roughness = 0.35 # glossy sap over leaf
+		elif bloodline == "mire":
+			clearcoat = 1.0
+			if not opts.has("roughness"):
+				mat.roughness = 0.25 # ooze gloss, never alpha
+	if clearcoat > 0.0:
+		mat.clearcoat_enabled = true
+		mat.clearcoat = clearcoat
+		mat.clearcoat_roughness = 0.35
+	# Rim on every creature surface; eyes and glow skip it.
+	if role in ["body", "hide", "part", "bone"]:
+		var rim_amount := float(opts.get("rim_amount",
+			RIM_AMOUNTS.get(bloodline, 0.4)))
+		if rim_amount > 0.0:
+			mat.rim_enabled = true
+			mat.rim = rim_amount
+			mat.rim_tint = 0.6
+	# Emissive is rationed by the caller: at most two roles
+	# per creature, energies on the spec table.
+	if opts.has("emissive"):
+		mat.emission_enabled = true
+		mat.emission = opts["emissive"]
+		mat.emission_energy_multiplier = float(
+			opts.get("emissive_energy", 0.4))
+		mat.set_meta("emissive_role",
+			String(opts.get("emissive_role", "glow")))
+	mat.set_meta("skin_kind", kind)
+	mat.set_meta("skin_bloodline", bloodline)
+	mat.set_meta("skin_role", role)
+	mat.set_meta("rim_color", opts.get("rim_color",
+		RIM_COLORS.get(bloodline, Color.WHITE)))
+	return mat
+
+
+## The bloodline a part belongs to, from the one table that
+## knows. Unknown parts wear the dominant so a stray id
+## degrades to body color, never a crash.
+static func part_bloodline(part_id: String,
+		fallback: String) -> String:
+	var entry := Bloodlines.part(part_id)
+	return String(entry.get("bloodline", fallback))
+
+
+static func _part_mat(part_id: String, fallback: String,
+		rim_color: Color, opts: Dictionary = {}) -> StandardMaterial3D:
+	var bloodline := part_bloodline(part_id, fallback)
+	var merged := {"rim_color": rim_color}
+	for key in opts:
+		merged[key] = opts[key]
+	return _skin_mat("part", bloodline,
+		COLORS.get(bloodline, Color.WHITE), merged)
+
+
+static func _mesh_mat(parent: Node3D, mesh: Mesh, pos: Vector3,
+		mat: Material, scale_v: Vector3 = Vector3.ONE,
+		rotation_v: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = pos
+	instance.scale = scale_v
+	instance.rotation = rotation_v
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+
+static func _sphere_mat(parent: Node3D, pos: Vector3, radius: float,
+		mat: Material, scale_v: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	return _mesh_mat(parent, mesh, pos, mat, scale_v)
+
+
+static func _box_mat(parent: Node3D, pos: Vector3, size: Vector3,
+		mat: Material, rotation_v: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return _mesh_mat(parent, mesh, pos, mat, Vector3.ONE, rotation_v)
+
+
+static func _cylinder_mat(parent: Node3D, pos: Vector3, radius: float,
+		height: float, mat: Material,
+		rotation_v: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	return _mesh_mat(parent, mesh, pos, mat, Vector3.ONE, rotation_v)
+
+
+static func _cone_mat(parent: Node3D, pos: Vector3, radius: float,
+		height: float, mat: Material,
+		rotation_v: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = radius
+	mesh.height = height
+	return _mesh_mat(parent, mesh, pos, mat, Vector3.ONE, rotation_v)
+
+
+## Pupil shape by head part: scale only, no new geometry.
+## Facing is +X, so the face plane is Y up and Z across.
+static func pupil_scale(head_part: String) -> Vector3:
+	match head_part:
+		"rend":
+			return Vector3(0.7, 1.35, 0.4) # vertical slit
+		"ram":
+			return Vector3(0.7, 0.4, 1.5) # horizontal bar
+		"arc_beak":
+			return Vector3(1.35, 1.35, 1.35) # round and large
+		"vine_lash":
+			return Vector3(0.7, 1.25, 0.7) # oval tall
+		"bile_spit":
+			return Vector3(0.7, 0.75, 1.35) # wide oval
+	return Vector3.ONE # ember_lob and default: round
+
+
+## Pattern mark count from the look genome ratio: a 75/25
+## grandchild visibly carries less of the second bloodline
+## than a half. Ratio 0.34 lands five marks plus belly.
+static func pattern_mark_count(ratio: float) -> int:
+	return clampi(int(roundf(clampf(ratio, 0.0, 1.0) * 15.0)), 1, 8)
+
+
+## Mark seats on the torso surface, spine first, alternating
+## flanks. Slither bodies stretch long and low, so seats run
+## along the long axis instead of floating at standing height.
+static func _mark_offsets(count: int, slither: bool) -> Array:
+	var standing := [
+		Vector3(0.28, 0.86, 0.24), Vector3(-0.05, 0.95, -0.22),
+		Vector3(-0.38, 0.78, 0.24), Vector3(0.08, 0.62, 0.36),
+		Vector3(-0.22, 0.60, -0.36), Vector3(0.38, 0.70, -0.28),
+		Vector3(-0.48, 0.88, -0.10), Vector3(0.18, 0.98, 0.05),
+	]
+	var slithering := [
+		Vector3(0.45, 0.42, 0.18), Vector3(0.05, 0.48, -0.16),
+		Vector3(-0.35, 0.42, 0.18), Vector3(-0.62, 0.36, -0.14),
+		Vector3(0.25, 0.34, 0.26), Vector3(-0.15, 0.34, -0.26),
+		Vector3(0.62, 0.36, -0.12), Vector3(-0.05, 0.52, 0.02),
+	]
+	var seats: Array = slithering if slither else standing
+	return seats.slice(0, clampi(count, 0, seats.size()))
+
+
+## Second-bloodline pattern bleed over the species coat,
+## shaped by which bloodline is bleeding in. Returns the mark
+## seats so forbidden gold veins can thread the marks instead
+## of running as a separate row. Gale bleeds as lightening:
+## gradient belly and pale tips, no spot marks at all.
+static func _pattern_bleed(torso: Node3D, limbs_socket: Node3D,
+		tail_socket: Node3D, bleed: String, ratio: float,
+		rim_color: Color, slither: bool, apex: bool,
+		tail_base: Vector3) -> Array:
+	var count := pattern_mark_count(ratio)
+	if apex:
+		count = mini(8, count * 2) # purity turned up
+	var seats := _mark_offsets(count, slither)
+	var mark_color: Color = LIT.get(bleed, Color.WHITE) if apex \
+		else COLORS.get(bleed, Color.WHITE)
+	var mark_mat := _skin_mat("part", bleed, mark_color,
+		{"rim_color": rim_color})
+	var glow_mat: StandardMaterial3D = null
+	if bleed == "kiln" and not apex:
+		glow_mat = _skin_mat("glow", bleed, Color(1.0, 0.5, 0.12),
+			{"emissive": Color(1.0, 0.45, 0.10),
+			"emissive_energy": 0.5, "emissive_role": "kiln"})
+	elif bleed == "mire" and not apex:
+		glow_mat = _skin_mat("glow", bleed, Color(0.85, 0.95, 0.80),
+			{"emissive": Color(0.70, 0.95, 0.55),
+			"emissive_energy": 0.25, "emissive_role": "mire"})
+	var placed: Array = []
+	if bleed == "gale" and not apex:
+		var belly := _sphere_mat(torso,
+			Vector3(0.05, 0.30, 0) if slither else Vector3(0.05, 0.38, 0),
+			0.34, _skin_mat("part", bleed, Color(0.92, 0.96, 1.0),
+				{"rim_color": rim_color}),
+			Vector3(1.15, 0.55, 0.75))
+		belly.name = "PatternGradient"
+	else:
+		for i in range(seats.size()):
+			var seat: Vector3 = seats[i]
+			var use_glow := glow_mat != null and i < 2
+			var mat: Material = glow_mat if use_glow else mark_mat
+			var mark: MeshInstance3D
+			match bleed:
+				"kiln": # ember freckles, small, spine clustered
+					mark = _sphere_mat(torso, seat, 0.065, mat,
+						Vector3(1.0, 0.5, 0.45))
+				"briar": # leaf dapple, larger, asymmetric
+					mark = _sphere_mat(torso, seat, 0.13, mat,
+						Vector3(1.15, 0.65, 0.5))
+				"shell": # plate patches aligned to the spine
+					mark = _box_mat(torso,
+						Vector3(seat.x, seat.y + 0.06, seat.z * 0.45),
+						Vector3(0.26, 0.07, 0.30), mat,
+						Vector3(0, 0, 0.08 * signf(seat.x)))
+				"fang": # scar stripes angled across the flank
+					mark = _box_mat(torso, seat,
+						Vector3(0.30, 0.045, 0.06), mat,
+						Vector3(0, 0.5 * signf(seat.z), -0.55))
+				"mire": # bubble spots, round and pearl topped
+					mark = _sphere_mat(torso, seat, 0.10,
+						glow_mat if glow_mat != null else mat,
+						Vector3(1.0, 0.85, 0.7))
+				_: # gale apex marks in own lit cloth
+					mark = _sphere_mat(torso, seat, 0.10, mat,
+						Vector3(1.1, 0.6, 0.5))
+			mark.name = "PatternMark%d" % i
+			placed.append(mark.position)
+		var belly := _sphere_mat(torso,
+			Vector3(0.05, 0.24, 0) if slither else Vector3(0.05, 0.38, 0),
+			0.34, _skin_mat("part", bleed,
+				mark_color.lightened(0.45), {"rim_color": rim_color}),
+			Vector3(1.15, 0.55, 0.75))
+		belly.name = "PatternBelly"
+	# Limb tips and tail tip carry the bleed to the extremities.
+	var tip_color: Color = Color(0.92, 0.96, 1.0) \
+		if bleed == "gale" and not apex else mark_color
+	var tip_mat := _skin_mat("part", bleed, tip_color,
+		{"rim_color": rim_color})
+	var tip_seats: Array = []
+	if slither:
+		tip_seats = [Vector3(0.55, 0.16, 0.24),
+			Vector3(-0.55, 0.16, -0.24)]
+	else:
+		tip_seats = [Vector3(0.32, 0.09, 0.26),
+			Vector3(0.32, 0.09, -0.26)]
+	for i in range(tip_seats.size()):
+		var tip := _sphere_mat(limbs_socket, tip_seats[i], 0.095,
+			tip_mat, Vector3(1.0, 0.75, 1.0))
+		tip.name = "PatternTip%d" % i
+	var tail_tip := _sphere_mat(tail_socket,
+		tail_base + Vector3(-0.52, 0.42, 0), 0.10, tip_mat)
+	tail_tip.name = "PatternTailTip"
+	return placed
+
+
+## Species coat and signature feature, worn under the bleed:
+## wild spawns wear this pure, fused children keep the
+## dominant parent coat with the second bleeding over it.
+## Geometry is small on purpose; silhouette and one feature
+## carry the species read at battle distance.
+static func _species_coat(torso: Node3D, head_socket: Node3D,
+		skin: Dictionary, dominant: String, rim_color: Color,
+		head_pos: Vector3, slither: bool) -> void:
+	if skin.is_empty():
+		return
+	var coat_color: Color = skin.get("coat_color", Color.WHITE)
+	var coat_mat := _skin_mat("part", dominant, coat_color,
+		{"rim_color": rim_color})
+	var coat := Node3D.new()
+	coat.name = "SpeciesCoat"
+	torso.add_child(coat)
+	match String(skin.get("coat", "plain")):
+		"freckle":
+			for seat in _mark_offsets(4, slither):
+				_sphere_mat(coat, seat, 0.07, coat_mat,
+					Vector3(1.0, 0.7, 0.55))
+		"dapple":
+			for seat in _mark_offsets(4, slither):
+				_sphere_mat(coat, seat, 0.12, coat_mat,
+					Vector3(1.15, 0.65, 0.5))
+		"stripe":
+			for i in range(3):
+				_box_mat(coat, Vector3(0.30 - 0.30 * i,
+					0.42 if slither else 0.92, 0),
+					Vector3(0.16, 0.06, 0.52), coat_mat,
+					Vector3(0, 0, 0.12))
+		"gradient":
+			_sphere_mat(coat,
+				Vector3(0.05, 0.26, 0) if slither
+				else Vector3(0.05, 0.40, 0),
+				0.33, coat_mat, Vector3(1.15, 0.55, 0.75))
+	var feature := Node3D.new()
+	feature.name = "SpeciesFeature"
+	var bone_mat := _skin_mat("bone", dominant, BONE,
+		{"rim_color": rim_color})
+	var dark_mat := _skin_mat("part", dominant,
+		coat_color.darkened(0.45), {"rim_color": rim_color})
+	match String(skin.get("feature", "")):
+		"flame_ears":
+			head_socket.add_child(feature)
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, head_pos
+					+ Vector3(-0.05, 0.34, 0.16 * side),
+					0.10, 0.36, coat_mat, Vector3(0.25 * side, 0, 0.2))
+		"ash_bristles_tusks":
+			torso.add_child(feature)
+			_sphere_mat(feature, Vector3(-0.05, 0.88, 0), 0.40,
+				_skin_mat("part", dominant, coat_color,
+					{"kind": "fur", "rim_color": rim_color}),
+				Vector3(1.2, 0.55, 0.9))
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, Vector3(0.78, 0.80, 0.16 * side),
+					0.05, 0.30, bone_mat, Vector3(0, 0, -0.7))
+		"ember_socks":
+			torso.add_child(feature)
+			var ember_mat := _skin_mat("part", dominant,
+				Color(0.92, 0.42, 0.14), {"rim_color": rim_color})
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, Vector3(0.50, 1.28, 0.15 * side),
+					0.09, 0.38, coat_mat, Vector3(0.2 * side, 0, 0.1))
+				_sphere_mat(feature, Vector3(0.32, 0.10, 0.26 * side),
+					0.10, ember_mat, Vector3(1.0, 0.8, 1.0))
+			_sphere_mat(feature, Vector3(-0.95, 1.05, 0), 0.12,
+				ember_mat)
+		"thorn_ears":
+			head_socket.add_child(feature)
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, head_pos
+					+ Vector3(-0.08, 0.42, 0.14 * side),
+					0.07, 0.62, coat_mat, Vector3(0.3 * side, 0, 0.25))
+		"moss_blanket_antlers":
+			torso.add_child(feature)
+			_sphere_mat(feature, Vector3(-0.08, 0.90, 0), 0.42,
+				_skin_mat("part", dominant, coat_color,
+					{"kind": "leaf", "rim_color": rim_color}),
+				Vector3(1.2, 0.5, 0.92))
+			var bark_mat := _skin_mat("part", dominant,
+				Color(0.42, 0.32, 0.20), {"rim_color": rim_color})
+			for side in [-1.0, 1.0]:
+				_cylinder_mat(feature, Vector3(0.48, 1.42, 0.20 * side),
+					0.035, 0.55, bark_mat, Vector3(0.65 * side, 0, -0.35))
+				_sphere_mat(feature, Vector3(0.36, 1.62, 0.34 * side),
+					0.07, coat_mat, Vector3(0.8, 1.3, 0.8))
+		"spine_stripe":
+			torso.add_child(feature)
+			_box_mat(feature, Vector3(-0.05, 0.98, 0),
+				Vector3(0.85, 0.10, 0.18), dark_mat)
+			for i in range(3):
+				_cone_mat(feature, Vector3(0.28 - 0.28 * i, 1.08, 0),
+					0.06, 0.22, coat_mat, Vector3(0, 0, -0.3))
+		"peak_dome":
+			torso.add_child(feature)
+			_sphere_mat(feature, Vector3(-0.05, 0.82, 0), 0.46,
+				coat_mat, Vector3(1.2, 0.62, 1.0))
+			_cone_mat(feature, Vector3(-0.10, 1.22, 0), 0.18, 0.42,
+				dark_mat)
+		"crenellated_wall_claws":
+			torso.add_child(feature)
+			for i in range(5):
+				var angle := -0.9 + 0.45 * i
+				_box_mat(feature, Vector3(-0.05 + 0.42 * sin(angle),
+					1.02, 0.42 * cos(angle)),
+					Vector3(0.14, 0.20, 0.14), coat_mat,
+					Vector3(0, angle, 0))
+			for side in [-1.0, 1.0]:
+				_box_mat(feature, Vector3(0.52, 0.42, 0.44 * side),
+					Vector3(0.16, 0.52, 0.34), dark_mat,
+					Vector3(0, 0.35 * side, 0))
+		"pebble_cluster":
+			torso.add_child(feature)
+			var pebbles := [Vector3(0.22, 0.98, 0.14),
+				Vector3(-0.05, 1.04, -0.10), Vector3(-0.32, 0.96, 0.16),
+				Vector3(0.02, 0.94, 0.28), Vector3(-0.18, 1.10, 0.02)]
+			for i in range(pebbles.size()):
+				_sphere_mat(feature, pebbles[i],
+					0.09 + 0.02 * float(i % 3),
+					coat_mat if i % 2 == 0 else dark_mat)
+		"crescent_ears":
+			head_socket.add_child(feature)
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, head_pos
+					+ Vector3(-0.06, 0.32, 0.17 * side),
+					0.10, 0.34, dark_mat, Vector3(0.25 * side, 0, 0.15))
+				_sphere_mat(feature, head_pos
+					+ Vector3(0.02, 0.38, 0.20 * side),
+					0.05, coat_mat, Vector3(0.6, 1.2, 0.6))
+		"grey_mane_scar":
+			head_socket.add_child(feature)
+			_sphere_mat(feature, head_pos + Vector3(-0.20, 0.02, 0),
+				0.32, _skin_mat("part", dominant, coat_color,
+					{"kind": "fur", "rim_color": rim_color}),
+				Vector3(0.7, 1.05, 1.05))
+			for i in range(2):
+				_box_mat(feature, head_pos
+					+ Vector3(0.24, -0.02 - 0.09 * i, 0.14),
+					Vector3(0.16, 0.03, 0.04), coat_mat,
+					Vector3(0, 0.4, -0.5))
+		"mask_band":
+			head_socket.add_child(feature)
+			_box_mat(feature, head_pos + Vector3(0.16, 0.07, 0),
+				Vector3(0.20, 0.18, 0.50), dark_mat)
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, head_pos
+					+ Vector3(-0.08, 0.28, 0.16 * side),
+					0.07, 0.20, dark_mat, Vector3(0.3 * side, 0, 0.1))
+		"white_belly_cheek":
+			torso.add_child(feature)
+			_sphere_mat(feature, Vector3(0.10, 0.42, 0), 0.34,
+				coat_mat, Vector3(1.1, 0.6, 0.72))
+			for side in [-1.0, 1.0]:
+				_sphere_mat(feature, Vector3(0.62, 0.92, 0.24 * side),
+					0.08, _skin_mat("part", dominant,
+						Color(1.0, 0.88, 0.30),
+						{"rim_color": rim_color}),
+					Vector3(0.8, 0.8, 0.5))
+		"lightning_streaks":
+			torso.add_child(feature)
+			for side in [-1.0, 1.0]:
+				_box_mat(feature, Vector3(-0.05, 0.92, 0.38 * side),
+					Vector3(0.42, 0.05, 0.07), coat_mat,
+					Vector3(0, 0.3 * side, -0.45))
+				_box_mat(feature, Vector3(-0.28, 0.76, 0.40 * side),
+					Vector3(0.30, 0.05, 0.07), coat_mat,
+					Vector3(0, 0.3 * side, 0.55))
+		"cloud_fluff_big_ears":
+			torso.add_child(feature)
+			for offset in [Vector3(0.18, 0.82, 0.20),
+					Vector3(-0.25, 0.86, -0.15),
+					Vector3(-0.02, 0.66, 0.30)]:
+				_sphere_mat(feature, offset, 0.24, coat_mat)
+			for side in [-1.0, 1.0]:
+				_cone_mat(feature, Vector3(0.50, 1.30, 0.18 * side),
+					0.12, 0.42, coat_mat, Vector3(0.3 * side, 0, 0.1))
+		"lily_pad_warts":
+			torso.add_child(feature)
+			_cylinder_mat(feature, Vector3(-0.08, 0.98, 0), 0.26,
+				0.05, _skin_mat("part", dominant, coat_color,
+					{"kind": "leaf", "rim_color": rim_color}))
+			var wart_mat := _skin_mat("glow", dominant,
+				Color(0.85, 0.95, 0.80),
+				{"emissive": Color(0.70, 0.95, 0.55),
+				"emissive_energy": 0.25, "emissive_role": "mire"})
+			for offset in [Vector3(0.28, 0.88, 0.26),
+					Vector3(-0.38, 0.84, -0.22),
+					Vector3(0.05, 0.78, 0.38)]:
+				_sphere_mat(feature, offset, 0.09, wart_mat)
+		"gradient_fin_frill":
+			torso.add_child(feature)
+			for i in range(3):
+				_sphere_mat(feature, Vector3(0.40 - 0.40 * i,
+					0.40, 0), 0.26,
+					_skin_mat("part", dominant,
+						coat_color.lightened(0.12 * i),
+						{"rim_color": rim_color}),
+					Vector3(1.1, 0.6, 0.75))
+				_box_mat(feature, Vector3(0.40 - 0.40 * i,
+					0.60, 0), Vector3(0.22, 0.22, 0.04),
+					coat_mat, Vector3(0, 0, 0.3))
+		"spiral_shell_eyestalks":
+			torso.add_child(feature)
+			for i in range(3):
+				var ring := MeshInstance3D.new()
+				var torus := TorusMesh.new()
+				torus.inner_radius = 0.30 - 0.09 * i
+				torus.outer_radius = 0.40 - 0.09 * i
+				ring.mesh = torus
+				ring.position = Vector3(-0.12 + 0.05 * i,
+					0.92 + 0.10 * i, 0)
+				ring.rotation = Vector3(PI / 2.0, 0, 0)
+				ring.material_override = coat_mat if i % 2 == 0 \
+					else dark_mat
+				feature.add_child(ring)
+			for side in [-1.0, 1.0]:
+				_cylinder_mat(feature, Vector3(0.62, 0.95, 0.14 * side),
+					0.035, 0.42, coat_mat, Vector3(0.2 * side, 0, -0.25))
+				_sphere_mat(feature, Vector3(0.72, 1.18, 0.18 * side),
+					0.06, dark_mat)
+		_:
+			torso.add_child(feature)
+	if slither and String(skin.get("feature", "")) in [
+			"lily_pad_warts", "spiral_shell_eyestalks"]:
+		feature.position.y -= 0.30
+
+
 ## Build a body for a creature dictionary. Facing is +X local.
-static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
+## Application order: plan, dominant material, species coat,
+## hide, parts in their own bloodline colors, pattern bleed
+## over the coat, forbidden or apex marks, trait tells, eyes
+## last. quality "phone" is the default every existing caller
+## gets; "portrait" adds body clearcoat and iris glint for
+## title, lab and roster cards without flipping the one
+## global texture pin.
+static func build(creature: Dictionary, hide_plate: bool = false,
+		quality: String = "phone") -> Node3D:
+	ensure_quality()
 	var root := Node3D.new()
 	root.set_script(Rig)
 	root.name = "Body_%s" % creature.get("id", "creature")
@@ -296,204 +900,461 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	var look: Dictionary = creature.get("look", {})
 	var blend_ratio := float(look.get("pattern_ratio", 0.34)) \
 		if second != "" else 0.0
+	var signature := Bloodlines.signature_for(dominant, second)
+	var forbidden := bool(signature.get("forbidden", false))
+	var apex := second != "" and second == dominant
+	var species_name := String(creature.get("species", ""))
+	var skin := SkinData.skin_for(species_name)
 	var body_color: Color = body_tint(dominant, second, blend_ratio)
-	var accent: Color = COLORS.get(second, body_color.lightened(0.35))
+	if not skin.is_empty():
+		body_color = body_color.lerp(skin["coat_color"],
+			float(skin.get("coat_blend", 0.0)))
+	# Rim color: second bloodline on a chimera so rim and ring
+	# agree, own lit when pure, gold when forbidden.
+	var rim_color: Color = GOLD if forbidden else \
+		RIM_COLORS.get(second, RIM_COLORS.get(dominant, Color.WHITE)) \
+		if second != "" and not apex else \
+		RIM_COLORS.get(dominant, Color.WHITE)
+	var rim_amount := 0.65 if forbidden else float(
+		RIM_AMOUNTS.get(dominant, 0.4))
+	var body_opts := {"rim_color": rim_color,
+		"rim_amount": rim_amount}
+	if quality == "portrait":
+		body_opts["clearcoat"] = 0.35
+	var body_mat := _skin_mat("body", dominant, body_color, body_opts)
 	var parts: Dictionary = creature.get("parts", {})
 	var limbs := String(parts.get("limbs", ""))
 	root.set("limbs_part", limbs)
 	var slither := limbs == "slither"
+	var torso: Node3D = sockets["Torso"]
 
 	# Torso. Slither stretches long and low; everyone else stands.
+	var torso_mesh: MeshInstance3D
 	if slither:
-		_sphere(sockets["Torso"], Vector3(0, 0.28, 0), 0.42, body_color, Vector3(1.7, 0.65, 0.8))
+		torso_mesh = _sphere_mat(torso, Vector3(0, 0.28, 0), 0.42,
+			body_mat, Vector3(1.7, 0.65, 0.8))
 	else:
-		_sphere(sockets["Torso"], Vector3(0, 0.62, 0), 0.42, body_color, Vector3(1.25, 0.95, 0.85))
+		torso_mesh = _sphere_mat(torso, Vector3(0, 0.62, 0), 0.42,
+			body_mat, Vector3(1.25, 0.95, 0.85))
+	torso_mesh.name = "TorsoMesh"
 
 	# Dominant bloodline silhouette: read the animal before the
 	# nameplate. Proportions blend toward the second bloodline;
-	# the crest is the dominant's alone.
-	var torso: Node3D = sockets["Torso"]
+	# the crest is the dominant's alone, in dominant material.
 	torso.scale = torso_scale(dominant, second, blend_ratio)
+	var crest_mat := _skin_mat("part", dominant,
+		COLORS.get(dominant, Color.WHITE).lerp(
+			LIT.get(dominant, Color.WHITE), 0.25),
+		{"rim_color": rim_color})
 	match dominant:
 		"kiln":
-			_cone(torso, Vector3(-0.1, 1.22, 0), 0.14, 0.5, Color(1.0, 0.5, 0.12))
+			_cone_mat(torso, Vector3(-0.1, 1.22, 0), 0.14, 0.5,
+				_skin_mat("glow", dominant, Color(1.0, 0.5, 0.12),
+					{"emissive": Color(1.0, 0.45, 0.10),
+					"emissive_energy": 0.5,
+					"emissive_role": "kiln"}))
 		"briar":
+			var bark_mat := _skin_mat("part", dominant,
+				Color(0.42, 0.32, 0.20), {"rim_color": rim_color})
 			for side in [-1.0, 1.0]:
-				_cylinder(torso, Vector3(0.45, 1.3, 0.22 * side), 0.035, 0.55, Color(0.4, 0.3, 0.18),
-					Vector3(0.7 * side, 0, -0.4))
+				_cylinder_mat(torso, Vector3(0.45, 1.3, 0.22 * side),
+					0.035, 0.55, bark_mat, Vector3(0.7 * side, 0, -0.4))
 		"fang":
 			for i in range(3):
-				_cone(torso, Vector3(0.25 - 0.25 * i, 1.08, 0), 0.08, 0.36, accent,
-					Vector3(0, 0, -0.45))
+				_cone_mat(torso, Vector3(0.25 - 0.25 * i, 1.08, 0),
+					0.08, 0.36, crest_mat, Vector3(0, 0, -0.45))
 		"gale":
-			_box(torso, Vector3(-0.15, 1.18, 0), Vector3(0.6, 0.34, 0.05), accent,
+			_box_mat(torso, Vector3(-0.15, 1.14, 0),
+				Vector3(0.52, 0.26, 0.05), crest_mat,
 				Vector3(0, 0, 0.35))
 		"mire":
-			for offset in [Vector3(0.2, 1.0, 0.2), Vector3(-0.3, 0.95, -0.15)]:
-				_sphere(torso, offset, 0.13, accent.lightened(0.35))
+			var bubble_mat := _skin_mat("glow", dominant,
+				Color(0.85, 0.95, 0.80),
+				{"emissive": Color(0.70, 0.95, 0.55),
+				"emissive_energy": 0.25, "emissive_role": "mire"})
+			for offset in [Vector3(0.2, 1.0, 0.2),
+					Vector3(-0.3, 0.95, -0.15)]:
+				_sphere_mat(torso, offset, 0.13, bubble_mat)
 
-	# Look genome pattern bleed: second bloodline spots and
-	# belly, forbidden gold veining. Pure creatures skip it.
-	if second != "":
-		var pattern_color: Color = COLORS.get(String(look.get("pattern", second)), accent)
-		for offset in [Vector3(0.28, 0.78, 0.30), Vector3(-0.05, 0.92, -0.32),
-				Vector3(-0.38, 0.70, 0.28), Vector3(0.05, 0.55, 0.36)]:
-			_sphere(sockets["Torso"], offset, 0.11, pattern_color.lightened(0.1),
-				Vector3(1.0, 0.7, 0.55))
-		_sphere(sockets["Torso"], Vector3(0.05, 0.38, 0), 0.34,
-			pattern_color.lightened(0.45), Vector3(1.15, 0.55, 0.75))
-		if bool(look.get("forbidden_vein", false)):
-			for i in range(4):
-				_box(sockets["Torso"], Vector3(0.35 - 0.22 * i, 0.98 - 0.05 * i, 0.30),
-					Vector3(0.16, 0.035, 0.035), Color(1.0, 0.82, 0.30),
-					Vector3(0, 0.4, -0.5))
-				_box(sockets["Torso"], Vector3(0.35 - 0.22 * i, 0.98 - 0.05 * i, -0.30),
-					Vector3(0.16, 0.035, 0.035), Color(1.0, 0.82, 0.30),
-					Vector3(0, -0.4, -0.5))
+	# Species coat and signature feature, under everything the
+	# second bloodline will bleed over it.
+	var head_pos := Vector3(0.55, 0.95, 0) if not slither \
+		else Vector3(0.72, 0.48, 0)
+	var tail_base := Vector3(-0.55, 0.72, 0) if not slither \
+		else Vector3(-0.75, 0.35, 0)
+	var coat_skin := skin.duplicate()
+	if second != "" and String(coat_skin.get("coat", "")) == "gradient":
+		coat_skin["coat"] = "plain" # pattern belly covers it
+	_species_coat(torso, sockets["Head"], coat_skin, dominant,
+		rim_color, head_pos, slither)
 
-	# Hide: the passive worn on the back.
-	match String(parts.get("hide", "")):
+	# Hide: the passive worn on the back, in the hide part's
+	# own bloodline kind and color. Sap skin on a Shell body is
+	# glossy leaf over stone; that is the recipe showing.
+	var hide_id := String(parts.get("hide", ""))
+	var hide_bloodline := part_bloodline(hide_id, dominant)
+	var hide_color: Color = COLORS.get(hide_bloodline, body_color)
+	match hide_id:
 		"plating":
-			_sphere(sockets["Hide"], Vector3(-0.05, 0.82, 0), 0.44, accent.darkened(0.15), Vector3(1.2, 0.55, 0.95))
+			var plate := _sphere_mat(sockets["Hide"],
+				Vector3(-0.05, 0.82, 0), 0.44,
+				_skin_mat("hide", hide_bloodline,
+					hide_color.darkened(0.15),
+					{"rim_color": rim_color}),
+				Vector3(1.2, 0.55, 0.95))
+			plate.name = "HideMesh"
+			var rivet_mat := _skin_mat("part", hide_bloodline,
+				Color(0.72, 0.52, 0.28),
+				{"kind": "metal", "rim_color": rim_color})
+			for offset in [Vector3(0.28, 0.98, 0.24),
+					Vector3(-0.38, 0.98, -0.24)]:
+				_sphere_mat(sockets["Hide"], offset, 0.045, rivet_mat)
 		"char_skin":
-			_sphere(sockets["Hide"], Vector3(-0.05, 0.80, 0), 0.43, Color(0.16, 0.13, 0.12), Vector3(1.2, 0.6, 0.9))
-			for offset in [Vector3(0.15, 0.98, 0.15), Vector3(-0.25, 0.95, -0.12), Vector3(0.0, 1.02, -0.2)]:
-				_sphere(sockets["Hide"], offset, 0.07, Color(1.0, 0.45, 0.10))
+			var char := _sphere_mat(sockets["Hide"],
+				Vector3(-0.05, 0.80, 0), 0.43,
+				_skin_mat("hide", hide_bloodline,
+					Color(0.30, 0.21, 0.28),
+					{"rim_color": rim_color, "lift": 0.12}),
+				Vector3(1.2, 0.6, 0.9))
+			char.name = "HideMesh"
+			var crack_mat := _skin_mat("glow", hide_bloodline,
+				Color(1.0, 0.45, 0.10),
+				{"emissive": Color(1.0, 0.42, 0.08),
+				"emissive_energy": 0.6, "emissive_role": "kiln"})
+			for offset in [Vector3(0.15, 0.98, 0.15),
+					Vector3(-0.25, 0.95, -0.12)]:
+				_sphere_mat(sockets["Hide"], offset, 0.07, crack_mat)
 		"sap_skin":
-			_sphere(sockets["Hide"], Vector3(-0.05, 0.84, 0), 0.40, accent.lightened(0.2), Vector3(1.15, 0.5, 0.9))
+			var sap := _sphere_mat(sockets["Hide"],
+				Vector3(-0.05, 0.84, 0), 0.40,
+				_skin_mat("hide", hide_bloodline,
+					Color(0.55, 0.72, 0.28).lerp(
+						LIT.get(hide_bloodline, Color.WHITE), 0.35),
+					{"rim_color": rim_color}),
+				Vector3(1.15, 0.5, 0.9))
+			sap.name = "HideMesh"
 		"blood_scent":
+			var spike_mat := _skin_mat("hide", hide_bloodline,
+				Color(0.65, 0.12, 0.18), {"rim_color": rim_color})
 			for i in range(4):
-				_cone(sockets["Hide"], Vector3(0.28 - 0.18 * i, 1.02, 0), 0.09, 0.34, Color(0.65, 0.12, 0.18),
-					Vector3(0, 0, -0.5))
+				var spike := _cone_mat(sockets["Hide"],
+					Vector3(0.28 - 0.18 * i, 1.02, 0), 0.09, 0.34,
+					spike_mat, Vector3(0, 0, -0.5))
+				if i == 0:
+					spike.name = "HideMesh"
 		"slipstream":
+			var fin_mat := _skin_mat("hide", hide_bloodline,
+				hide_color, {"rim_color": rim_color})
 			for side in [-1.0, 1.0]:
-				_box(sockets["Hide"], Vector3(-0.1, 0.85, 0.34 * side), Vector3(0.55, 0.05, 0.22), accent,
+				var fin := _box_mat(sockets["Hide"],
+					Vector3(-0.1, 0.85, 0.34 * side),
+					Vector3(0.48, 0.04, 0.18), fin_mat,
 					Vector3(0.5 * side, 0, 0.25))
+				if side < 0.0:
+					fin.name = "HideMesh"
 		"ooze":
-			_sphere(sockets["Hide"], Vector3(-0.05, 0.78, 0), 0.44, accent.lightened(0.25), Vector3(1.25, 0.6, 0.95))
+			var ooze := _sphere_mat(sockets["Hide"],
+				Vector3(-0.05, 0.78, 0), 0.44,
+				_skin_mat("hide", hide_bloodline,
+					hide_color.lightened(0.12),
+					{"rim_color": rim_color}),
+				Vector3(1.15, 0.5, 0.85))
+			ooze.name = "HideMesh"
+			var ooze_bubble := _skin_mat("glow", hide_bloodline,
+				Color(0.85, 0.95, 0.80),
+				{"emissive": Color(0.70, 0.95, 0.55),
+				"emissive_energy": 0.25, "emissive_role": "mire"})
+			for offset in [Vector3(0.18, 0.98, 0.18),
+					Vector3(-0.30, 0.95, -0.15)]:
+				_sphere_mat(sockets["Hide"], offset, 0.08, ooze_bubble)
 
-	# Head, forward and up, shaped by the head part.
-	var head_pos := Vector3(0.55, 0.95, 0) if not slither else Vector3(0.72, 0.48, 0)
-	_sphere(sockets["Head"], head_pos, 0.27, body_color.lightened(0.12))
-	# Eyes, glossy and alive: white, iris in the second
-	# bloodline (or dominant), dark pupil, catchlight. Each
-	# eye hangs on its own named pivot so the rig can blink
-	# it (scale y) without moving where it sits.
-	var iris_color: Color = COLORS.get(String(look.get("iris", second if second != "" else dominant)), accent)
-	for side in [-1.0, 1.0]:
-		var eye := Node3D.new()
-		eye.name = "EyeL" if side < 0.0 else "EyeR"
-		eye.position = head_pos + Vector3(0.20, 0.08, 0.16 * side)
-		sockets["Head"].add_child(eye)
-		_sphere(eye, Vector3.ZERO, 0.075, Color(0.97, 0.97, 0.95))
-		_sphere(eye, Vector3(0.045, 0.0, 0.02 * side), 0.048, iris_color.darkened(0.1))
-		_sphere(eye, Vector3(0.075, 0.0, 0.03 * side), 0.026, Color(0.05, 0.05, 0.08))
-		_sphere(eye, Vector3(0.085, 0.035, 0.045 * side), 0.014, Color.WHITE)
-	match String(parts.get("head", "")):
+	if slither:
+		for hide_child in sockets["Hide"].get_children():
+			if hide_child is Node3D:
+				hide_child.position.y -= 0.30
+
+	# Head, forward and up, shaped by the head part in its own
+	# bloodline material. The skull itself is dominant skin.
+	var head_mesh := _sphere_mat(sockets["Head"], head_pos, 0.27,
+		_skin_mat("body", dominant, body_color.lightened(0.12),
+			body_opts))
+	head_mesh.name = "HeadMesh"
+	var head_id := String(parts.get("head", ""))
+	var head_mat := _part_mat(head_id, dominant, rim_color)
+	var bone_mat := _skin_mat("bone", dominant, BONE,
+		{"rim_color": rim_color})
+	match head_id:
 		"ember_lob":
-			_cone(sockets["Head"], head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42, Color(1.0, 0.5, 0.12))
+			var coal := _cone_mat(sockets["Head"],
+				head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42,
+				_skin_mat("glow", part_bloodline(head_id, dominant),
+					Color(1.0, 0.5, 0.12),
+					{"emissive": Color(1.0, 0.45, 0.10),
+					"emissive_energy": 0.5,
+					"emissive_role": "kiln"}))
+			coal.name = "HeadPartMesh"
 		"vine_lash":
-			_cylinder(sockets["Head"], head_pos + Vector3(0.35, 0.05, 0), 0.045, 0.7, accent,
-				Vector3(0, 0, PI / 2.3))
+			var vine := _cylinder_mat(sockets["Head"],
+				head_pos + Vector3(0.35, 0.05, 0), 0.045, 0.7,
+				head_mat, Vector3(0, 0, PI / 2.3))
+			vine.name = "HeadPartMesh"
 		"ram":
-			_box(sockets["Head"], head_pos + Vector3(0.22, 0.05, 0), Vector3(0.34, 0.34, 0.42), accent.darkened(0.1))
+			var brow := _box_mat(sockets["Head"],
+				head_pos + Vector3(0.22, 0.05, 0),
+				Vector3(0.34, 0.34, 0.42),
+				_part_mat(head_id, dominant, rim_color,
+					{"rim_color": rim_color}))
+			brow.name = "HeadPartMesh"
 			for side in [-1.0, 1.0]:
-				_cone(sockets["Head"], head_pos + Vector3(0.02, 0.22, 0.26 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
-					Vector3(0.9 * side, 0, 0))
+				_cone_mat(sockets["Head"],
+					head_pos + Vector3(0.02, 0.22, 0.26 * side),
+					0.09, 0.34, bone_mat, Vector3(0.9 * side, 0, 0))
 		"rend":
 			for side in [-1.0, 1.0]:
-				_cone(sockets["Head"], head_pos + Vector3(0.24, -0.14, 0.12 * side), 0.05, 0.3, Color.WHITE,
-					Vector3(0, 0, PI))
+				var fang := _cone_mat(sockets["Head"],
+					head_pos + Vector3(0.24, -0.14, 0.12 * side),
+					0.05, 0.3, bone_mat, Vector3(0, 0, PI))
+				if side < 0.0:
+					fang.name = "HeadPartMesh"
 		"arc_beak":
-			_cone(sockets["Head"], head_pos + Vector3(0.42, 0.0, 0), 0.13, 0.5, Color(0.95, 0.8, 0.25),
+			var beak := _cone_mat(sockets["Head"],
+				head_pos + Vector3(0.42, 0.0, 0), 0.13, 0.5,
+				_skin_mat("bone", part_bloodline(head_id, dominant),
+					Color(0.95, 0.78, 0.28),
+					{"rim_color": rim_color}),
 				Vector3(0, 0, -PI / 2.0))
+			beak.name = "HeadPartMesh"
+			_sphere_mat(sockets["Head"],
+				head_pos + Vector3(0.38, 0.10, 0), 0.035,
+				_skin_mat("glow", part_bloodline(head_id, dominant),
+					Color(1.0, 0.90, 0.30),
+					{"emissive": Color(1.0, 0.88, 0.25),
+					"emissive_energy": 0.5,
+					"emissive_role": "gale"}))
 		"bile_spit":
-			_sphere(sockets["Head"], head_pos + Vector3(0.26, -0.12, 0), 0.16, accent.lightened(0.3))
-	# Limbs: how it moves, worn where it moves.
+			var sac := _sphere_mat(sockets["Head"],
+				head_pos + Vector3(0.26, -0.12, 0), 0.16,
+				_part_mat(head_id, dominant, rim_color,
+					{"clearcoat": 0.8, "roughness": 0.3}))
+			sac.name = "HeadPartMesh"
+
+	# Limbs: how it moves, worn where it moves, in the limbs
+	# part bloodline. Legs darken that color, never the body's.
+	var limbs_bloodline := part_bloodline(limbs, dominant)
+	var leg_mat := _skin_mat("part", limbs_bloodline,
+		COLORS.get(limbs_bloodline, body_color).darkened(0.2),
+		{"rim_color": rim_color})
 	match limbs:
 		"wings":
+			var wing_mat := _part_mat(limbs, dominant, rim_color)
+			var wing_tip_mat := _skin_mat("part", limbs_bloodline,
+				COLORS.get(limbs_bloodline, body_color).lightened(0.18),
+				{"rim_color": rim_color})
 			for side in [-1.0, 1.0]:
-				_box(sockets["Limbs"], Vector3(-0.08, 0.92, 0.42 * side), Vector3(0.58, 0.035, 0.46), accent,
+				var wing := _box_mat(sockets["Limbs"],
+					Vector3(-0.08, 0.92, 0.42 * side),
+					Vector3(0.58, 0.035, 0.46), wing_mat,
 					Vector3(0.38 * side, 0.18 * side, 0.12))
-				_box(sockets["Limbs"], Vector3(-0.22, 1.02, 0.72 * side), Vector3(0.42, 0.03, 0.34), accent.lightened(0.18),
+				if side < 0.0:
+					wing.name = "LimbsMesh"
+				_box_mat(sockets["Limbs"],
+					Vector3(-0.22, 1.02, 0.72 * side),
+					Vector3(0.42, 0.03, 0.34), wing_tip_mat,
 					Vector3(0.55 * side, 0.30 * side, 0.22))
-			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.34)
+			_legs(sockets["Limbs"], leg_mat, 0.34)
 		"blast_hop":
-			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.55)
+			_legs(sockets["Limbs"], leg_mat, 0.55)
 		"burrow":
-			_legs(sockets["Limbs"], body_color.darkened(0.25), 0.26)
+			_legs(sockets["Limbs"], leg_mat, 0.26)
 			for side in [-1.0, 1.0]:
-				_cone(sockets["Limbs"], Vector3(0.42, 0.18, 0.3 * side), 0.09, 0.34, Color(0.85, 0.8, 0.7),
-					Vector3(0, 0, -PI / 2.2))
+				_cone_mat(sockets["Limbs"],
+					Vector3(0.42, 0.18, 0.3 * side), 0.09, 0.34,
+					bone_mat, Vector3(0, 0, -PI / 2.2))
 		"rootstride":
+			var root_mat := _skin_mat("part", limbs_bloodline,
+				Color(0.42, 0.32, 0.20).lerp(
+					COLORS.get(limbs_bloodline, body_color), 0.35),
+				{"rim_color": rim_color})
 			for x in [0.3, -0.3]:
 				for side in [-1.0, 1.0]:
-					_cylinder(sockets["Limbs"], Vector3(x, 0.25, 0.26 * side), 0.07, 0.55, accent.darkened(0.2),
-						Vector3(0.25 * side, 0, 0.18 * signf(x)))
+					var root_leg := _cylinder_mat(sockets["Limbs"],
+						Vector3(x, 0.25, 0.26 * side), 0.07, 0.55,
+						root_mat, Vector3(0.25 * side, 0,
+							0.18 * signf(x)))
+					if x > 0.0 and side < 0.0:
+						root_leg.name = "LimbsMesh"
 		"pounce":
-			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.44)
+			_legs(sockets["Limbs"], leg_mat, 0.44)
 		"slither":
 			pass # no legs, that is the point
 		_:
-			_legs(sockets["Limbs"], body_color.darkened(0.2), 0.4)
+			_legs(sockets["Limbs"], leg_mat, 0.4)
 
-	# Tail: the quick skill, worn behind.
-	var tail_base := Vector3(-0.55, 0.72, 0) if not slither else Vector3(-0.75, 0.35, 0)
-	match String(parts.get("tail", "")):
+	# Tail: the quick skill, worn behind, own bloodline again.
+	var tail_id := String(parts.get("tail", ""))
+	var tail_bloodline := part_bloodline(tail_id, dominant)
+	var tail_mat := _part_mat(tail_id, dominant, rim_color)
+	var tail_lit_mat := _skin_mat("part", tail_bloodline,
+		LIT.get(tail_bloodline, Color.WHITE),
+		{"rim_color": rim_color})
+	match tail_id:
 		"smoke_veil":
-			_sphere(sockets["Tail"], tail_base + Vector3(-0.25, 0.25, 0), 0.3, Color(0.55, 0.55, 0.58, 0.85))
-			_sphere(sockets["Tail"], tail_base + Vector3(-0.5, 0.45, 0.12), 0.22, Color(0.65, 0.65, 0.68, 0.8))
+			var smoke := _sphere_mat(sockets["Tail"],
+				tail_base + Vector3(-0.25, 0.25, 0), 0.3,
+				_skin_mat("part", tail_bloodline,
+					Color(0.55, 0.55, 0.58),
+					{"alpha": 0.85, "rim_color": rim_color}))
+			smoke.name = "TailMesh"
+			_sphere_mat(sockets["Tail"],
+				tail_base + Vector3(-0.5, 0.45, 0.12), 0.22,
+				_skin_mat("part", tail_bloodline,
+					Color(0.65, 0.65, 0.68),
+					{"alpha": 0.8, "rim_color": rim_color}))
 		"pollen_puff":
-			_cylinder(sockets["Tail"], tail_base + Vector3(-0.18, 0.12, 0), 0.05, 0.5, accent,
-				Vector3(0, 0, PI / 3.0))
-			_sphere(sockets["Tail"], tail_base + Vector3(-0.42, 0.38, 0), 0.17, Color(0.95, 0.75, 0.85))
+			var stem := _cylinder_mat(sockets["Tail"],
+				tail_base + Vector3(-0.18, 0.12, 0), 0.05, 0.5,
+				tail_mat, Vector3(0, 0, PI / 3.0))
+			stem.name = "TailMesh"
+			_sphere_mat(sockets["Tail"],
+				tail_base + Vector3(-0.42, 0.38, 0), 0.17,
+				_skin_mat("part", tail_bloodline,
+					Color(0.95, 0.75, 0.85),
+					{"kind": "leaf", "rim_color": rim_color}))
 		"upheave":
-			_cylinder(sockets["Tail"], tail_base + Vector3(-0.25, 0.1, 0), 0.09, 0.6, body_color.darkened(0.15),
-				Vector3(0, 0, PI / 2.6))
-			_box(sockets["Tail"], tail_base + Vector3(-0.55, 0.32, 0), Vector3(0.34, 0.34, 0.34), accent.darkened(0.1))
+			var club := _cylinder_mat(sockets["Tail"],
+				tail_base + Vector3(-0.25, 0.1, 0), 0.09, 0.6,
+				tail_mat, Vector3(0, 0, PI / 2.6))
+			club.name = "TailMesh"
+			_box_mat(sockets["Tail"],
+				tail_base + Vector3(-0.55, 0.32, 0),
+				Vector3(0.34, 0.34, 0.34), tail_mat)
 		"mark":
-			_cylinder(sockets["Tail"], tail_base + Vector3(-0.25, 0.15, 0), 0.05, 0.65, body_color.darkened(0.15),
-				Vector3(0, 0, PI / 3.0))
-			_cone(sockets["Tail"], tail_base + Vector3(-0.55, 0.48, 0), 0.1, 0.3, Color(0.85, 0.15, 0.2))
+			var mark_tail := _cylinder_mat(sockets["Tail"],
+				tail_base + Vector3(-0.25, 0.15, 0), 0.05, 0.65,
+				tail_mat, Vector3(0, 0, PI / 3.0))
+			mark_tail.name = "TailMesh"
+			_cone_mat(sockets["Tail"],
+				tail_base + Vector3(-0.55, 0.48, 0), 0.1, 0.3,
+				_skin_mat("part", tail_bloodline,
+					Color(0.85, 0.15, 0.2), {"rim_color": rim_color}))
 		"tailwind":
 			for i in range(3):
-				_box(sockets["Tail"], tail_base + Vector3(-0.35, 0.12 + 0.1 * i, (i - 1) * 0.16),
-					Vector3(0.6, 0.04, 0.16), accent, Vector3(0, (i - 1) * 0.35, 0.3))
+				var vane := _box_mat(sockets["Tail"],
+					tail_base + Vector3(-0.35, 0.12 + 0.1 * i,
+						(i - 1) * 0.16),
+					Vector3(0.6, 0.04, 0.16), tail_mat,
+					Vector3(0, (i - 1) * 0.35, 0.3))
+				if i == 1:
+					vane.name = "TailMesh"
 		"siphon":
-			_cylinder(sockets["Tail"], tail_base + Vector3(-0.3, 0.2, 0), 0.06, 0.75, accent,
-				Vector3(0, 0, PI / 3.2))
-			_sphere(sockets["Tail"], tail_base + Vector3(-0.62, 0.52, 0), 0.12, accent.lightened(0.3))
+			var tube := _cylinder_mat(sockets["Tail"],
+				tail_base + Vector3(-0.3, 0.2, 0), 0.06, 0.75,
+				tail_mat, Vector3(0, 0, PI / 3.2))
+			tube.name = "TailMesh"
+			_sphere_mat(sockets["Tail"],
+				tail_base + Vector3(-0.62, 0.52, 0), 0.12,
+				tail_lit_mat)
 		_:
-			_cylinder(sockets["Tail"], tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55, body_color.darkened(0.15),
-				Vector3(0, 0, PI / 3.0))
+			var plain_tail := _cylinder_mat(sockets["Tail"],
+				tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55,
+				tail_mat, Vector3(0, 0, PI / 3.0))
+			plain_tail.name = "TailMesh"
+
+	# Pattern bleed over the coat, shaped per second bloodline.
+	# Forbidden gold veins thread the marks; the signature
+	# table, not a hardcoded pair list, says what is forbidden.
+	var mark_seats: Array = []
+	if second != "":
+		mark_seats = _pattern_bleed(torso, sockets["Limbs"],
+			sockets["Tail"], second, blend_ratio, rim_color,
+			slither, apex, tail_base)
+	if forbidden:
+		var veins := Node3D.new()
+		veins.name = "GoldVeins"
+		torso.add_child(veins)
+		var vein_mat := _skin_mat("glow", dominant, GOLD,
+			{"emissive": GOLD, "emissive_energy": 0.4,
+			"emissive_role": "forbidden"})
+		var vein_seats: Array = mark_seats.slice(0, 3) \
+			if not mark_seats.is_empty() else _mark_offsets(3, slither)
+		for seat in vein_seats:
+			_box_mat(veins, seat + Vector3(0, 0.05, 0),
+				Vector3(0.20, 0.035, 0.035), vein_mat,
+				Vector3(0, 0.4 * signf(seat.z), -0.5))
 
 	# Tier reads in size; signature reads as an aura ring in the
-	# second bloodline's color. Forbidden pairs wear a gold crown.
+	# second bloodline color, gold when forbidden, doubled and
+	# own-lit when apex. Forbidden pairs wear a gold crown.
 	var tier := int(creature.get("tier", 1))
 	rig.scale = Vector3.ONE * (1.0 + 0.13 * float(tier - 1))
-	var species_name := String(creature.get("species", ""))
 	if species_name != "":
 		for entry in Creatures.SPECIES.get(dominant, []):
 			if String(entry["name"]) == species_name:
 				rig.scale *= entry["plan"]
 				break
+	root.set("base_scale", rig.scale)
 	if second != "":
-		var ring := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.52
-		torus.outer_radius = 0.60
-		ring.mesh = torus
-		ring.position = Vector3(0, 0.06, 0)
-		ring.material_override = _mat(accent)
-		ring.name = "SignatureRing"
-		root.add_child(ring)
-		var pair := [dominant, second]
-		pair.sort()
-		if pair in [["fang", "kiln"], ["briar", "gale"], ["mire", "shell"]]:
+		var ring_color: Color = GOLD if forbidden else \
+			LIT.get(dominant, Color.WHITE) if apex else \
+			COLORS.get(second, Color.WHITE)
+		var ring_role := "forbidden" if forbidden else "signature"
+		for ring_index in range(2 if apex else 1):
+			var ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.52 + 0.10 * ring_index
+			torus.outer_radius = 0.60 + 0.10 * ring_index
+			ring.mesh = torus
+			ring.position = Vector3(0, 0.06 + 0.05 * ring_index, 0)
+			ring.material_override = _skin_mat("glow",
+				dominant if apex else second, ring_color,
+				{"emissive": ring_color, "emissive_energy": 0.35,
+				"emissive_role": ring_role})
+			ring.name = "SignatureRing" if ring_index == 0 \
+				else "SignatureRing2"
+			root.add_child(ring)
+		if forbidden:
+			var crown := Node3D.new()
+			crown.name = "ForbiddenCrown"
+			sockets["Head"].add_child(crown)
+			var crown_mat := _skin_mat("part", dominant, GOLD,
+				{"kind": "metal", "emissive": GOLD,
+				"emissive_energy": 0.4,
+				"emissive_role": "forbidden",
+				"rim_color": GOLD})
 			for i in range(5):
 				var angle := TAU * float(i) / 5.0
-				_cone(sockets["Head"], Vector3(0.55 + 0.16 * cos(angle), 1.32, 0.16 * sin(angle)),
-					0.05, 0.28, Color(1.0, 0.84, 0.25))
+				_cone_mat(crown, Vector3(
+					head_pos.x + 0.16 * cos(angle), 1.32,
+					0.16 * sin(angle)), 0.05, 0.28, crown_mat)
+
+	# Eyes last, on top of everything: white, iris in the
+	# second bloodline (or dominant), pupil shaped by the head
+	# part, catchlight. Each eye hangs on its own named pivot
+	# so the rig can blink it (scale y) without moving it.
+	var iris_color: Color = COLORS.get(String(look.get("iris",
+		second if second != "" else dominant)), body_color)
+	for side in [-1.0, 1.0]:
+		var eye := Node3D.new()
+		eye.name = "EyeL" if side < 0.0 else "EyeR"
+		eye.position = head_pos + Vector3(0.20, 0.08, 0.16 * side)
+		sockets["Head"].add_child(eye)
+		_sphere_mat(eye, Vector3.ZERO, 0.075,
+			_skin_mat("eye", dominant, Color(0.97, 0.96, 0.92)))
+		var iris_opts := {}
+		if quality == "portrait":
+			iris_opts = {"emissive": iris_color,
+				"emissive_energy": 0.2, "emissive_role": "iris"}
+		_sphere_mat(eye, Vector3(0.045, 0.0, 0.02 * side), 0.048,
+			_skin_mat("eye", dominant, iris_color.darkened(0.1),
+				iris_opts))
+		var pupil := _sphere_mat(eye,
+			Vector3(0.075, 0.0, 0.03 * side), 0.026,
+			_skin_mat("eye", dominant, Color(0.05, 0.05, 0.08)),
+			pupil_scale(head_id))
+		pupil.name = "Pupil"
+		_sphere_mat(eye, Vector3(0.085, 0.035, 0.045 * side),
+			0.014, _skin_mat("eye", dominant,
+				Color(0.99, 0.99, 0.97)))
 
 	# True joint pivots: move socket origin to the joint, shift
 	# children back, so rig rotations bend at neck, shoulder,
@@ -757,7 +1618,10 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	return root
 
 
-static func _legs(root: Node3D, color: Color, height: float) -> void:
+static func _legs(root: Node3D, mat: Material, height: float) -> void:
 	for x in [0.32, -0.32]:
 		for side in [-1.0, 1.0]:
-			_cylinder(root, Vector3(x, height / 2.0, 0.26 * side), 0.08, height, color)
+			var leg := _cylinder_mat(root,
+				Vector3(x, height / 2.0, 0.26 * side), 0.08, height, mat)
+			if x > 0.0 and side < 0.0:
+				leg.name = "LimbsMesh"
