@@ -199,6 +199,8 @@ static func build(creature: Dictionary) -> Node3D:
 	label.font_size = 48
 	label.pixel_size = 0.0042
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 10
 	label.modulate = Color.WHITE
 	label.outline_size = 12
 	root.add_child(label)
