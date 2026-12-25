@@ -767,8 +767,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _dragging:
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
-			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom, -9.0, 9.0)
-			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom, -8.0, 8.0)
+			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -9.0, 9.0)
+			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -8.0, 8.0)
 		return
 	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):

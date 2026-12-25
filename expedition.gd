@@ -466,7 +466,7 @@ func _pan(relative: Vector2) -> void:
 	var forward := -_camera.global_transform.basis.z
 	forward.y = 0
 	forward = forward.normalized()
-	var k := 0.012 * _cam_zoom
+	var k := 0.012 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
 	_cam_target -= right * relative.x * k
 	_cam_target += forward * relative.y * k
 	_apply_camera()

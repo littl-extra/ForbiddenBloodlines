@@ -52,6 +52,7 @@ static func place(c: Control, anchor_l: float, anchor_t: float,
 
 
 func _ready() -> void:
+	SettingsRes.load_and_apply()
 	CreatureBody.warm_skins()
 	_build_stage()
 	_build_ui()
@@ -242,6 +243,7 @@ func _build_ui() -> void:
 	_pause.build_settings_ui(layer, _settings_panel,
 		res, func() -> void:
 			res.apply()
+			preload("res://src/settings_live.gd").refresh()
 			var sound = get_node_or_null("/root/UiSound")
 			if sound != null and sound.settings != null:
 				sound.settings.set_volume(res.sfx_volume),

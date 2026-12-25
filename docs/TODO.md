@@ -1,0 +1,131 @@
+# Forbidden Bloodlines: production todo
+
+Micheal, 2026-12-25: stay on one thing until it is
+production ready, then the next. Bouncing around
+confuses everyone and makes mistakes and drift.
+Introduce consumers, do not hide rows.
+
+Order is the loop a player lives, Minute 1 to endgame.
+Each item closes only when: core truth pinned, live
+caller wired, page reads plain, render eyes-on both
+orientations, suites green zero script errors, pushed,
+phone verdict. Standards in docs/STANDARDS.md.
+Vision in docs/VISION.md, design docs/DESIGN.md,
+progression docs/PROGRESSION.md.
+
+## 1. Settings consumers (current)
+
+Every Settings row drives something real or the row
+does not ship. Introduce the consumers.
+
+- SFX volume: UiSound gain. Done, verify phone.
+- Music volume: music bus / ambience gain consumer.
+- Frame cap 30/60/Max: Engine.max_fps apply at boot
+  and on change. Verify.
+- Reduce motion: ui_motion and weather_air read it,
+  motion settles instead of bouncing.
+- Sensitivity: map/farm camera pan and pinch speed.
+- Camera distance: default zoom offset map/farm/fight.
+- Quality: art_quality tier for skins/textures.
+- Air full/reduced/off: weather_air, already consumer,
+  row joins Settings extra rows.
+- Title Screen door joins Settings. Privacy summary
+  row present.
+- Settings reachable same surface from title and
+  pause, origin returns where opened.
+
+## 2. Title and first minute
+
+- Title standard composition, footer doors, build
+  number. Phone verdict both orientations.
+- New Game intro explains loop, lands farm. Continue
+  lands farm. Confirm replace empire.
+- Farm first minute: three creatures visible, four
+  plots, plain bar Sow/Kitchen/Creatures/Menu,
+  objective one line, no unexplained words.
+
+## 3. Farm by hand (Stage 0)
+
+- Walk actor tap ground, tap plot tends on arrival.
+  Pinch zoom, drag pan, tap never fights camera.
+- Till, sow, water, harvest readable states. Locked
+  plots clear with wood, core truth.
+- Kitchen recipes have/need, queue, collect eggs.
+- Sleep: new day feeds everyone, report plain.
+- Farm growth gates: coop/hens, mill, oven earned
+  with wood/stone, empty pads purposeful. Starter
+  food math honest at each stage.
+
+## 4. Map and exploration (Stage 0-1)
+
+- 200x200 filled then fogged, reveal tight radius 3
+  ragged, nothing unexplored shows.
+- March by hand, move points, terrain cost, path
+  preview plain. Drag looks, tap marches, pinch
+  never marches.
+- Goodies worth finding: caches glint explored,
+  richer finds HoMM style, density tuned by play.
+- Nodes readable: den, farmstead, sawmill, mine,
+  stronghold, Spire destination visible horizon.
+
+## 5. Fight by hand (Stage 1)
+
+- Edge starts, 22x20 field, terrain height matters,
+  blue move red attack, single CT bar.
+- Move then Act, Head/Tail/Keep/Net/Wait plain.
+  Poise break stuns, filling hit cannot kill, Net
+  sure capture. Not meant to win them all.
+- Bold stat identity, species base, wild roll.
+  Damage, poise, matchup numbers readable card.
+- No gambits, no Auto before first capture.
+
+## 6. First capture, workers, gambits (Stage 1)
+
+- Capture joins roster, gambits and Auto unlock.
+  FFXII lines ON/OFF reorder, compound AND/NOT.
+  Catalog earn ladder: Micheal lock pending.
+- Workers by bloodline job, honest spots, hungry
+  half work never die, recall plain.
+- Claimed nodes pay daily, raids, Fang guarding.
+- Bond feeding favorites, XP levels 1-10.
+
+## 7. Fusion and feeding engine (Stage 2-3)
+
+- Lab parents to result preview exact, meal picks
+  dominant, part picker, cost have/need.
+- Look genome: parts, pattern bleed, forbidden gold,
+  signature aura. Card lineage.
+- Tier up stats identity, signatures all 21 fight
+  truth, forbidden cores gate first obtain.
+- Squad cap grows strongholds.
+
+## 8. Conquest and automation (Stage 2-3)
+
+- Strongholds, Warlord squads distinct synergy,
+  Spire gate both strongholds.
+- Patrol auto-farm ceiling then ration: march, fight
+  unwatched, report resources/kills/captures, stop
+  rules KO/nets/food. Earn point Micheal lock.
+- Empire runs itself while campaigning: pantry full
+  on return is the test.
+
+## 9. Endgame (Stage 4)
+
+- Astral Spire gauntlet, Endless Ascension,
+  Pristine Catalysts and Heirloom Cores break limits.
+- Endgame teeth Micheal lock: adaptive Warlords,
+  territory defense, forbidden mechanics, mutators.
+  Real gameplay, not vanity.
+- Credits, Dev News updates, privacy hosted before
+  any service wires. Release signing, AAB, listing
+  claims only shipped truth.
+
+## Standing, every slice
+
+- Toolbox first: catalog, repo index, existing addon
+  before new code. Shared addons tweaked per game.
+- Art single channel, failure log alignment, main
+  sole pusher. Drift check staging against HEAD
+  before landing, every time.
+- Phone verdict closes. Nothing visual or audio
+  closes headless alone.

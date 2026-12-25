@@ -16,6 +16,8 @@ const FEED_TIME := 0.9
 ## t is seconds since release (or press); scale never strays
 ## past a whisper, the button reads pressed, not bouncing.
 static func press_pose(t: float) -> Dictionary:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"scale": 1.0, "sink": 0.0}
 	if t < 0.0 or t >= PRESS_TIME:
 		return {"scale": 1.0, "sink": 0.0}
 	var k := t / PRESS_TIME
@@ -27,6 +29,8 @@ static func press_pose(t: float) -> Dictionary:
 ## Panel stamp: arrives oversized, lands a hair under, rests.
 ## Alpha only fades in, never out, so words stay readable.
 static func stamp_pose(t: float) -> Dictionary:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"scale": 1.0, "alpha": 1.0, "tilt": 0.0}
 	if t < 0.0:
 		return {"scale": 1.18, "alpha": 0.0, "tilt": -0.035}
 	if t >= STAMP_TIME:

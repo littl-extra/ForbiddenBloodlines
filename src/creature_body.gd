@@ -278,7 +278,7 @@ static var _quality_pinned := false
 
 static func ensure_quality() -> void:
 	if not _quality_pinned:
-		Textures.set_quality("best")
+		Textures.set_quality(preload("res://src/settings_live.gd").quality_name())
 		_quality_pinned = true
 
 

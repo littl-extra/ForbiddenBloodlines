@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 156,
+ "file_count": 158,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 7435,
-   "bytes": 228735
+   "lines": 7620,
+   "bytes": 234161
   },
   {
    "path": "README.md",
@@ -24,7 +24,7 @@
    "path": "expedition.gd",
    "kind": "gd",
    "lines": 1296,
-   "bytes": 45740,
+   "bytes": 45794,
    "functions": [
     {
      "name": "_ready",
@@ -263,6 +263,7 @@
     "res://src/expedition.gd",
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
+    "res://src/settings_live.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -460,7 +461,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 1248,
-   "bytes": 47634,
+   "bytes": 47742,
    "functions": [
     {
      "name": "_ready",
@@ -632,6 +633,7 @@
     "res://src/homestead.gd",
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
+    "res://src/settings_live.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -1154,8 +1156,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 349,
-   "bytes": 15046,
+   "lines": 351,
+   "bytes": 15127,
    "functions": [
     {
      "name": "_ready",
@@ -1164,54 +1166,54 @@
     },
     {
      "name": "_process",
-     "line": 62,
+     "line": 63,
      "args": "_delta: float",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
      "name": "_notification",
-     "line": 66,
+     "line": 67,
      "args": "what: int"
     },
     {
      "name": "_build_stage",
-     "line": 79,
+     "line": 80,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 98,
+     "line": 99,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 257,
+     "line": 259,
      "args": "panel: Control"
     },
     {
      "name": "_settings",
-     "line": 267,
+     "line": 269,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 276,
+     "line": 278,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 286,
+     "line": 288,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 294,
+     "line": 296,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 317,
+     "line": 319,
      "args": "key: String"
     }
    ],
@@ -1251,6 +1253,7 @@
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
+    "res://src/settings_live.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -1584,6 +1587,26 @@
     "This game, locked"
    ],
    "doc": "Read before building any page, panel, or system. Sources: Scavenger failure log (476 entries), repeat-offenders audit, Scavenger title/settings standard audited 2026-12-25. Use the 109-addon toolbox. Reinventing a solved thing is the failure, not a shortcut."
+  },
+  {
+   "path": "docs/TODO.md",
+   "kind": "md",
+   "lines": 131,
+   "bytes": 4800,
+   "headings": [
+    "Forbidden Bloodlines: production todo",
+    "1. Settings consumers (current)",
+    "2. Title and first minute",
+    "3. Farm by hand (Stage 0)",
+    "4. Map and exploration (Stage 0-1)",
+    "5. Fight by hand (Stage 1)",
+    "6. First capture, workers, gambits (Stage 1)",
+    "7. Fusion and feeding engine (Stage 2-3)",
+    "8. Conquest and automation (Stage 2-3)",
+    "9. Endgame (Stage 4)",
+    "Standing, every slice"
+   ],
+   "doc": "Micheal, 2026-12-25: stay on one thing until it is production ready, then the next. Bouncing around confuses everyone and makes mistakes and drift. Introduce consumers, do not hide rows."
   },
   {
    "path": "docs/VISION.md",
@@ -2337,7 +2360,7 @@
    "path": "src/creature_body.gd",
    "kind": "gd",
    "lines": 2563,
-   "bytes": 95632,
+   "bytes": 95678,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2462,6 +2485,7 @@
     "res://src/bloodlines.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
+    "res://src/settings_live.gd",
     "res://src/skin_data.gd"
    ],
    "extends": "RefCounted",
@@ -3696,6 +3720,54 @@
    "doc": "Player settings, kept apart from the empire save on purpose: starting a new empire must never unmute the phone. One small file, written through atomic_json and read through save_clean like every other save seam, so a torn or hand-edited file reads as defaults, never as a crash or a stuck silence nobody chose.  Sound is the first setting because the game found its voice before it found a volume knob: clicks, part tones, battle pulse, farm and lab ambience all ask UiSound, and UiSound asks gain() here. One gate, so mute means every scene, not the scene you muted in. Weather air presentation: full, reduced, or off. Air is never rules, so this lives with preferences, not the save. Where this instance persists. Tests point it at a scratch file; the game never moves it. Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
   },
   {
+   "path": "src/settings_live.gd",
+   "kind": "gd",
+   "lines": 36,
+   "bytes": 864,
+   "functions": [
+    {
+     "name": "res",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "refresh",
+     "line": 19,
+     "args": ""
+    },
+    {
+     "name": "sensitivity",
+     "line": 23,
+     "args": ""
+    },
+    {
+     "name": "camera_factor",
+     "line": 27,
+     "args": ""
+    },
+    {
+     "name": "reduce_motion",
+     "line": 31,
+     "args": ""
+    },
+    {
+     "name": "quality_name",
+     "line": 35,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "SettingsRes"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/save/settings.gd"
+   ],
+   "extends": "RefCounted",
+   "doc": "Live consumers for Settings rows. Every row drives something real: sensitivity pans cameras, camera distance offsets default zoom, quality pins texture tier, reduce motion flattens UI motion."
+  },
+  {
    "path": "src/settings_panel.gd",
    "kind": "gd",
    "lines": 166,
@@ -3777,8 +3849,8 @@
   {
    "path": "src/ui_motion.gd",
    "kind": "gd",
-   "lines": 126,
-   "bytes": 4594,
+   "lines": 130,
+   "bytes": 4800,
    "functions": [
     {
      "name": "press_pose",
@@ -3788,42 +3860,42 @@
     },
     {
      "name": "stamp_pose",
-     "line": 29,
+     "line": 31,
      "args": "t: float",
      "doc": "Panel stamp: arrives oversized, lands a hair under, rests. Alpha only fades in, never out, so words stay readable."
     },
     {
      "name": "card_pose",
-     "line": 46,
+     "line": 50,
      "args": "t: float, dir: int",
      "doc": "Card prev/next: slide in from the travel side while the face flips open. dir +1 next, -1 prev, 0 is a plain settle. scale_x bottoms at 0.72, never edge-on, so the painted frame and words never vanish mid gesture."
     },
     {
      "name": "feed_pose",
-     "line": 58,
+     "line": 62,
      "args": "t: float",
      "doc": "Bond feed beat: a pleased hop, hearts rise and fade. Pure; the lab dresses it with heart shapes over parents."
     },
     {
      "name": "merge_accent",
-     "line": 72,
+     "line": 76,
      "args": "forbidden: bool, apex: bool",
      "doc": "Merge ceremony accent: how hard the ring and crown answer at reveal, by what the child is. Forbidden golds hardest, apex double flares, plain signature still speaks. Pure."
     },
     {
      "name": "attach_press",
-     "line": 86,
+     "line": 90,
      "args": "button: Button",
      "doc": "Attach the press settle to a button. Pivot centers on the live size at press time, so anchored buttons of any size settle in place. Idempotent via meta flag."
     },
     {
      "name": "_settle",
-     "line": 96,
+     "line": 100,
      "args": "button: Button, down: bool"
     },
     {
      "name": "stamp",
-     "line": 111,
+     "line": 115,
      "args": "control: Control",
      "doc": "Stamp a control in: oversized to rest, alpha in, tiny tilt straightens. Non-blocking, mouse filter untouched."
     }
@@ -3836,7 +3908,9 @@
     "FEED_TIME"
    ],
    "exports": [],
-   "refs": [],
+   "refs": [
+    "res://src/settings_live.gd"
+   ],
    "extends": "RefCounted",
    "doc": "Homogenous UI motion, one easing language every scene. Pure pose math pinned by the animation suite, plus small Control helpers. Nothing here blocks input: buttons stay pressable mid settle, cards accept taps mid slide, panels stamp without stealing focus. Catalog note: unlock_reveal and draft_reveal are as-data pattern donors, no copy. Button press settle: sink and dip, small overshoot, rest. t is seconds since release (or press); scale never strays past a whisper, the button reads pressed, not bouncing."
   },
