@@ -413,18 +413,24 @@ func _build_ui() -> void:
 	popup_style.set_corner_radius_all(14)
 	_popup.add_theme_stylebox_override("panel", popup_style)
 	_popup.visible = false
-	Screen.wide(_popup, .5, 1, .5, 1, -320, -190, 320, -100)
+	Screen.wide(_popup, .5, 1, .5, 1, -320, -360, 320, -100)
 	layer.add_child(_popup)
 	_popup_label = Label.new()
-	_popup_label.position = Vector2(24, 16)
-	_popup_label.size = Vector2(620, 40)
+	# Anchored to the panel, tall enough for the node
+	# preview under the march line: a 40px label clipped
+	# it and the buttons sat on the second line.
+	_popup_label.anchor_right = 1.0
+	_popup_label.offset_left = 24
+	_popup_label.offset_top = 16
+	_popup_label.offset_right = -24
+	_popup_label.offset_bottom = 144
 	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_popup_label.add_theme_font_size_override("font_size", 27)
 	_popup_label.add_theme_color_override("font_color", Palette.CREAM)
 	_popup.add_child(_popup_label)
 	_march_button = Button.new()
 	_march_button.text = "March"
-	_march_button.position = Vector2(24, 48)
+	_march_button.position = Vector2(24, 168)
 	_march_button.size = Vector2(210, 68)
 	_march_button.add_theme_font_size_override("font_size", 30)
 	IconSet.on_button(_march_button, "icon_ui_march", 40)
@@ -432,7 +438,7 @@ func _build_ui() -> void:
 	_popup.add_child(_march_button)
 	var cancel := Button.new()
 	cancel.text = "Cancel"
-	cancel.position = Vector2(266, 48)
+	cancel.position = Vector2(266, 168)
 	cancel.size = Vector2(210, 68)
 	cancel.add_theme_font_size_override("font_size", 30)
 	cancel.pressed.connect(func() -> void:
@@ -625,7 +631,12 @@ func _layout_bar(wide: bool) -> void:
 
 ## Pure: objective beacon bob and spin. Fast readable
 ## juice, never a strobe: period about two seconds.
-static func beacon_pose(time: float) -> Dictionary:
+## Reduce motion (or a junk clock) settles it to rest,
+## same as the cache beacons.
+static func beacon_pose(time: float,
+		reduce: bool = false) -> Dictionary:
+	if reduce or not is_finite(time):
+		return {"y": 2.05, "rot": 0.0}
 	return {"y": 2.05 + 0.16 * sin(time * 3.1),
 		"rot": time * 1.4}
 
@@ -703,26 +714,30 @@ func _update_objective_arrow() -> void:
 
 func _process(delta: float) -> void:
 	_pulse += delta
+	# Reduce motion settles every marker pulse below:
+	# objective ring/beacon/beam, cache beacons, path
+	# dots, and the Fight button pop. World life (idle
+	# warband, fog drift, patrols) keeps breathing.
+	var reduce := SettingsLive.reduce_motion()
 	var view := get_viewport().get_visible_rect().size
 	var wide := 1 if view.x > view.y else 0
 	if wide != _bar_wide:
 		_bar_wide = wide
 		_layout_bar(wide == 1)
 	if _objective_ring != null and is_instance_valid(_objective_ring):
-		var breathe := 1.0 + 0.07 * sin(_pulse * 3.0)
+		var breathe := 1.0 if reduce else 1.0 + 0.07 * sin(_pulse * 3.0)
 		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
 	if _objective_beacon != null and is_instance_valid(_objective_beacon):
-		var pose := beacon_pose(_pulse)
+		var pose := beacon_pose(_pulse, reduce)
 		_objective_beacon.position.y = float(_objective_beacon.get_meta("base_y", 0.0)) + float(pose["y"]) - 2.05
 		_objective_beacon.rotation.y = float(pose["rot"])
 	if _objective_beam != null and is_instance_valid(_objective_beam):
 		var beam_mat := _objective_beam.material_override as StandardMaterial3D
 		if beam_mat != null:
-			beam_mat.albedo_color.a = 0.16 + 0.07 * sin(_pulse * 2.4)
+			beam_mat.albedo_color.a = 0.16 if reduce else 0.16 + 0.07 * sin(_pulse * 2.4)
 	# Cache beacons bob, spin, and pulse above the
 	# treeline; reduce motion settles them to rest.
 	# Pose math is pure in src/cache_beacon.gd.
-	var reduce := SettingsLive.reduce_motion()
 	for beacon in _cache_beacons:
 		var root_node: Node3D = beacon["root"]
 		if not is_instance_valid(root_node):
@@ -761,11 +776,11 @@ func _process(delta: float) -> void:
 	for i in range(_path_dots.size()):
 		var dot: MeshInstance3D = _path_dots[i]
 		if dot.visible:
-			var wave := 0.75 + 0.45 * maxf(0.0, sin(_pulse * 5.0 - float(i) * 0.55))
+			var wave := 1.0 if reduce else 0.75 + 0.45 * maxf(0.0, sin(_pulse * 5.0 - float(i) * 0.55))
 			dot.scale = Vector3.ONE * wave
 	if _fight_button != null:
 		if _fight_ready:
-			var pop := 1.0 + 0.035 * sin(_pulse * 4.2)
+			var pop := 1.0 if reduce else 1.0 + 0.035 * sin(_pulse * 4.2)
 			_fight_button.pivot_offset = _fight_button.size * 0.5
 			_fight_button.scale = Vector2(pop, pop)
 			_fight_button.modulate = Color(1.12, 1.08, 0.92)
@@ -1136,12 +1151,12 @@ func _ask_march(cell: Vector2i) -> void:
 	_pending_cell = cell
 	var node: Dictionary = world.node_at(cell)
 	var cache := Expedition.cache_at(cell) if world.explored.has(cell) else ""
-	var where := String(node["name"]) if not node.is_empty() else ("%s cache: collect %s" % [cache.capitalize(), cache] if cache != "" else "%s country: explore, reveal fog" % Expedition.terrain_kind(cell).capitalize())
+	var where := String(node["name"]) if not node.is_empty() else ("%s cache: collect %s" % [cache.capitalize(), cache] if cache != "" else Expedition.terrain_kind(cell).capitalize())
 	var cost: int = world.path_cost(cell)
 	var preview: String = world.node_preview(cell)
 	var body := ("\n" + preview) if preview != "" else ""
 	if cell == world.warband_pos:
-		_popup_label.text = "Already here: %s.%s" % [where, body]
+		_popup_label.text = where
 		_march_button.disabled = true
 	elif cost > world.move_left:
 		_popup_label.text = "%s · %d move (only %d left)" % [where, cost, world.move_left]
