@@ -9,7 +9,7 @@ extends SceneTree
 ## gate that only ever hides proves nothing.
 
 const Terrain = preload("res://src/map_terrain.gd")
-const Expedition = preload("res://src/expedition.gd")
+const Expedition = preload("res://expedition.gd")
 const Structures = preload("res://src/map_structures.gd")
 
 var passes := 0
