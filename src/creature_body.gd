@@ -8,6 +8,31 @@ extends RefCounted
 const Creatures = preload("res://src/creatures.gd")
 const Rig = preload("res://src/creature_rig.gd")
 
+## Every status the battle core can lay has a body tell, so
+## state reads on the creature, not only on the nameplate.
+## Smoke veil keeps its shell; stun and KO share orbiting stars.
+const STATUS_TELLS := {
+	"burn": "BurnTell",
+	"poison": "PoisonTell",
+	"bleed": "BleedTell",
+	"root": "RootTell",
+	"mark": "MarkTell",
+	"smoke_veil": "SmokeShell",
+}
+
+
+## Show exactly the tells the unit's real state earns.
+static func apply_status_tells(root: Node3D, statuses: Dictionary,
+		stunned: bool) -> void:
+	for status in STATUS_TELLS:
+		var tell := root.get_node_or_null(STATUS_TELLS[status])
+		if tell != null:
+			tell.visible = statuses.has(status)
+	var stars := root.get_node_or_null("StunTell")
+	if stars != null:
+		stars.visible = stunned
+
+
 const COLORS := {
 	"kiln": Color(0.85, 0.35, 0.15),
 	"briar": Color(0.30, 0.65, 0.30),
@@ -312,6 +337,64 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 		Color(0.62, 0.62, 0.66, 0.34), Vector3(1.0, 1.08, 1.0))
 	shell.name = "SmokeShell"
 	shell.visible = false
+
+	# Status tells, hidden until apply_status_tells earns them.
+	# Flames lick up the sides, poison bubbles at the shoulders,
+	# bleed drips low, roots grip the legs, a mark reticle hangs
+	# overhead, stun stars orbit the head. Shape and place
+	# differ per status, so color is never the only signal.
+	var burn_tell := Node3D.new()
+	burn_tell.name = "BurnTell"
+	root.add_child(burn_tell)
+	for i in range(5):
+		var angle := TAU * float(i) / 5.0
+		_cone(burn_tell, Vector3(0.45 * cos(angle), 0.55, 0.38 * sin(angle)),
+			0.11, 0.42, Color(1.0, 0.45, 0.10, 0.85))
+	var poison_tell := Node3D.new()
+	poison_tell.name = "PoisonTell"
+	root.add_child(poison_tell)
+	for offset in [Vector3(0.35, 1.05, 0.25), Vector3(-0.3, 1.15, -0.2),
+			Vector3(0.0, 1.3, 0.3)]:
+		_sphere(poison_tell, offset, 0.12, Color(0.45, 0.95, 0.35, 0.75))
+	var bleed_tell := Node3D.new()
+	bleed_tell.name = "BleedTell"
+	root.add_child(bleed_tell)
+	for i in range(3):
+		_cone(bleed_tell, Vector3(0.3 - 0.3 * i, 0.28, 0.34),
+			0.07, 0.26, Color(0.85, 0.12, 0.18), Vector3(PI, 0, 0))
+	var root_tell := Node3D.new()
+	root_tell.name = "RootTell"
+	root.add_child(root_tell)
+	for x in [0.32, -0.32]:
+		for side in [-1.0, 1.0]:
+			_cylinder(root_tell, Vector3(x, 0.22, 0.26 * side), 0.05, 0.5,
+				Color(0.20, 0.45, 0.18), Vector3(0.5 * side, 0, 0.4))
+	var mark_tell := Node3D.new()
+	mark_tell.name = "MarkTell"
+	mark_tell.position = Vector3(0, 1.45, 0)
+	root.add_child(mark_tell)
+	var reticle := MeshInstance3D.new()
+	var reticle_mesh := TorusMesh.new()
+	reticle_mesh.inner_radius = 0.26
+	reticle_mesh.outer_radius = 0.32
+	reticle.mesh = reticle_mesh
+	reticle.material_override = _mat(Color(0.95, 0.20, 0.25))
+	mark_tell.add_child(reticle)
+	_box(mark_tell, Vector3.ZERO, Vector3(0.72, 0.05, 0.05),
+		Color(0.95, 0.20, 0.25))
+	_box(mark_tell, Vector3.ZERO, Vector3(0.05, 0.05, 0.72),
+		Color(0.95, 0.20, 0.25))
+	var stun_tell := Node3D.new()
+	stun_tell.name = "StunTell"
+	stun_tell.position = Vector3(0, 1.35, 0)
+	root.add_child(stun_tell)
+	for i in range(3):
+		var star_angle := TAU * float(i) / 3.0
+		_cone(stun_tell, Vector3(0.34 * cos(star_angle), 0.0,
+			0.34 * sin(star_angle)), 0.09, 0.26, Color(1.0, 0.85, 0.25))
+	for tell in [burn_tell, poison_tell, bleed_tell, root_tell,
+			mark_tell, stun_tell]:
+		tell.visible = false
 
 	# Nameplate.
 	var label := Label3D.new()

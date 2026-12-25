@@ -9,6 +9,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const Battle = preload("res://src/battle.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Clock = preload("res://src/clock.gd")
+const CreatureBody = preload("res://src/creature_body.gd")
 
 var fails := 0
 var passes := 0
@@ -683,6 +684,34 @@ func _init() -> void:
 	firestorm.head_attack("firestorm", "prey", {"no_crit": true})
 	check("blaze lengthens firestorm burn",
 		int(firestorm.unit("prey")["statuses"].get("burn", 0)) == 3)
+
+	# Status tell truth: every status the core lays reads on
+	# the body, hidden until earned, stars for stun and KO.
+	var tell_body := CreatureBody.build(
+		Creatures.starter("kiln", Vector2i(0, 0), "tell"))
+	var tells_built := true
+	for status in CreatureBody.STATUS_TELLS:
+		var tell = tell_body.get_node_or_null(
+			CreatureBody.STATUS_TELLS[status])
+		tells_built = tells_built and tell != null and not tell.visible
+	check("every status has a hidden body tell", tells_built
+		and CreatureBody.STATUS_TELLS.size() == 6)
+	CreatureBody.apply_status_tells(tell_body,
+		{"burn": 2, "root": 1}, false)
+	check("active statuses show, inactive stay hidden",
+		tell_body.get_node("BurnTell").visible
+		and tell_body.get_node("RootTell").visible
+		and not tell_body.get_node("PoisonTell").visible
+		and not tell_body.get_node("MarkTell").visible
+		and not tell_body.get_node("StunTell").visible)
+	CreatureBody.apply_status_tells(tell_body, {}, true)
+	check("stun stars show and cleared statuses hide",
+		tell_body.get_node("StunTell").visible
+		and not tell_body.get_node("BurnTell").visible)
+	check("stun tell carries three orbiting stars",
+		tell_body.get_node("StunTell").get_child_count() == 3
+		and tell_body.get_node("MarkTell").get_child_count() == 3)
+	tell_body.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

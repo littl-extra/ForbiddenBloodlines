@@ -68,6 +68,22 @@ func _process(delta: float) -> void:
 	if rig == null:
 		return
 	var t := _time * 2.2 + _phase
+	# Status tells live on the root, outside the rig, so a KO
+	# fall never buries the stars. Each moves like its status.
+	var stars := get_node_or_null("StunTell") as Node3D
+	if stars and stars.visible:
+		stars.rotation.y = _time * 3.2 + _phase
+		stars.position.y = 1.35 + 0.06 * sin(_time * 5.0 + _phase)
+	var mark := get_node_or_null("MarkTell") as Node3D
+	if mark and mark.visible:
+		mark.rotation.y = -_time * 1.6
+		mark.position.y = 1.45 + 0.05 * sin(_time * 3.0 + _phase)
+	var burn := get_node_or_null("BurnTell") as Node3D
+	if burn and burn.visible:
+		burn.scale = Vector3.ONE * (1.0 + 0.16 * sin(_time * 11.0 + _phase))
+	var poison := get_node_or_null("PoisonTell") as Node3D
+	if poison and poison.visible:
+		poison.position.y = 0.08 * sin(_time * 2.4 + _phase)
 	if state == "ko":
 		rig.rotation.z = lerpf(rig.rotation.z, PI / 2.2, delta * 6.0)
 		rig.position.y = lerpf(rig.position.y, 0.05, delta * 6.0)

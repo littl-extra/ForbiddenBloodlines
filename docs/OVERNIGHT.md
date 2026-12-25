@@ -137,6 +137,17 @@ hashes reported. Still working at wake is the sign.
   itself with a ping on flag, lower tone on clear, instead of
   silent taps. Suites 334 exact (battle 129), CI floor raised.
 
+- Status body tells (battle audit 5/6 presentation): every
+  status reads on the creature, not only the nameplate. Burn
+  flames, poison bubbles, bleed drops, root vines on the legs,
+  a spinning mark reticle overhead, stun/KO stars orbiting the
+  head; shape and place differ so color is never the only
+  signal. One apply_status_tells gate in creature_body owns
+  the mapping (smoke shell included), rig animates each tell
+  like its status, tells sit outside the rig so a KO fall
+  never buries the stars. Suites 338 exact (battle 133), CI
+  floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

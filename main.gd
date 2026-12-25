@@ -1037,9 +1037,8 @@ func _refresh() -> void:
 		if body == null:
 			continue
 		body.visible = not bool(u["captured"])
-		var smoke := body.get_node_or_null("SmokeShell")
-		if smoke != null:
-			smoke.visible = u["statuses"].has("smoke_veil")
+		CreatureBody.apply_status_tells(body, u["statuses"],
+			int(u["stun_turns"]) > 0 or bool(u["ko"]))
 		var level := battle.level_at(u["pos"])
 		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:
