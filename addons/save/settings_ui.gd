@@ -33,15 +33,14 @@ func _ready() -> void:
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	add_child(_panel)
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
-	FatScrollbar.apply(scroll)
 	_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	_box = box
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(box)
+	# Reserved gutter: rows never run under the fat bar
+	# when it appears on a short screen (privacy text did).
+	FatScrollbar.wrap(scroll, box)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var header := HBoxContainer.new()
 	box.add_child(header)
 	var back := Button.new()
@@ -168,6 +167,9 @@ func bind(settings: Resource) -> void:
 func open() -> void:
 	visible = true
 	_refresh()
+	# Fit against real layout: while hidden, wrapped
+	# labels measure phantom heights and shrink every row.
+	_apply_scale()
 
 func close() -> void:
 	# Back/Close saves too: slider state is the player's intent,
@@ -182,7 +184,6 @@ func _slider(box: VBoxContainer, text: String, low: float, high: float, step: fl
 	var label := Label.new()
 	label.text = text
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = low
@@ -226,6 +227,11 @@ func _apply_scale() -> void:
 	# Settings only: landscape cap 1x. UiScale 2.0 flat made fonts
 	# 44, buttons 320x112, panel 1280 wide, the zoomed 3x look.
 	var f: float = minf(UiScale.factor(vp), maxf(1.0, vp.y / 720.0))
+	_apply_sizes(f)
+	_fit_panel.call_deferred(vp, f)
+
+
+func _apply_sizes(f: float) -> void:
 	for label in find_children("*", "Label", true, false):
 		var size := 32 if label.name == "Title" else 22
 		label.add_theme_font_size_override("font_size", int(size * f))
@@ -237,22 +243,51 @@ func _apply_scale() -> void:
 		check.add_theme_font_size_override("font_size", int(22 * f))
 	for slider in find_children("*", "HSlider", true, false):
 		slider.custom_minimum_size = Vector2(240 * f, 56 * f)
-	_fit_panel.call_deferred(vp, f)
 
-## Size the panel to the content, mostly clamped to the viewport (the
-## 120*f height floor can exceed a short viewport, and a narrow
-## viewport makes the width negative), after the fonts
-## and controls are set, so the measurement sees the new sizes. The panel
-## is centered; the ScrollContainer scrolls whatever does not fit.
+## Size the panel to the content, clamped to the viewport.
+## Short screens (landscape) shrink rows and fonts until
+## every row fits without scrolling: Close below the fold
+## is not a settings surface (TODO 1). Width keeps the
+## unshrunk scale so wrapped text does not re-inflate the
+## height it just saved. Floor 0.65: below that the fat
+## bar takes over and scrolls, gutter already reserved.
 func _fit_panel(vp: Vector2, f: float) -> void:
 	var w := minf(640.0 * f, vp.x - 24.0)
+	var style := _panel.get_theme_stylebox("panel")
+	var mx := style.get_content_margin(SIDE_LEFT) \
+		+ style.get_content_margin(SIDE_RIGHT)
+	var my := style.get_content_margin(SIDE_TOP) \
+		+ style.get_content_margin(SIDE_BOTTOM)
 	# Measure the list at the panel width, so wrapped labels do not inflate
 	# the height by measuring at their narrowest.
 	if _box:
-		_box.custom_minimum_size = Vector2(w - FatScrollbar.WIDTH, 0)
+		_box.custom_minimum_size = Vector2(
+			w - FatScrollbar.GUTTER - mx, 0)
+		# A wrapped label measures at its narrowest before
+		# first layout: pin direct-child labels to the box
+		# width or their phantom height shrinks every row.
+		for child in _box.get_children():
+			if child is Label and child.autowrap_mode \
+					!= TextServer.AUTOWRAP_OFF:
+				child.custom_minimum_size.x = \
+					w - FatScrollbar.GUTTER - mx
+	var avail := vp.y - 24.0 - my
 	var content := _box.get_combined_minimum_size() if _box else Vector2.ZERO
-	var h := minf(content.y, vp.y - 24.0)
-	h = maxf(h, 120.0 * f)
+	# Separations and wrapped lines do not scale with the
+	# rows, so one proportional shrink under-shoots:
+	# iterate against the measured height.
+	var cur := f
+	for i in 4:
+		if content.y <= avail or cur <= 0.65:
+			break
+		var shrunk := maxf(0.65, cur * avail / content.y * 0.99)
+		if shrunk >= cur:
+			break
+		cur = shrunk
+		_apply_sizes(cur)
+		content = _box.get_combined_minimum_size()
+	var h := minf(content.y + my, vp.y - 24.0)
+	h = maxf(h, minf(120.0 * f, avail))
 	_panel.offset_left = -w / 2.0
 	_panel.offset_right = w / 2.0
 	_panel.offset_top = -h / 2.0

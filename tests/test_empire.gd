@@ -8,6 +8,7 @@ const Creatures = preload("res://src/creatures.gd")
 const UiSound = preload("res://src/ui_sound.gd")
 const Settings = preload("res://src/settings.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const ScreenScale = preload("res://src/screen_scale.gd")
@@ -454,8 +455,51 @@ func _init() -> void:
 	(panel.find_child("TitleDoor", true, false) as Button) \
 		.pressed.emit()
 	check("title door reaches the host", bool(door_flag[0]))
+	# Landscape fit (TODO 1): every row on screen without
+	# scrolling, Close inside the viewport, both ways up.
+	surface_pause.open_settings(surface_res)
+	root.size = Vector2i(1280, 720)
+	for i in 4:
+		await process_frame
+	var close_btn := panel.find_child(
+		"Close", true, false) as Button
+	check("settings fits landscape, close on screen",
+		panel._box.get_combined_minimum_size().y
+			<= panel._panel.size.y + 1.0
+		and close_btn.get_global_rect().end.y <= 720.0)
+	root.size = Vector2i(720, 1280)
+	for i in 4:
+		await process_frame
+	check("settings fits portrait, close on screen",
+		panel._box.get_combined_minimum_size().y
+			<= panel._panel.size.y + 1.0
+		and close_btn.get_global_rect().end.y <= 1280.0)
+	panel.close()
 	Engine.max_fps = 30
 	layer.queue_free()
+	# Every Settings row has a consumer (TODO 1): music
+	# slider gains pulse/ambience at authored default 1,
+	# sensitivity scales pinch symmetrically, reduce
+	# motion caps full air. Pure helpers, positive and
+	# negative controls both.
+	check("music slider default is authored gain, zero silent",
+		absf(SettingsLive.music_gain_for(0.6) - 1.0) < 0.001
+		and SettingsLive.music_gain_for(0.0) == 0.0
+		and SettingsLive.music_gain_for(1.0) > 1.0
+		and SettingsLive.music_gain_for(NAN) == 1.0)
+	check("pinch sensitivity symmetric, junk is identity",
+		absf(SettingsLive.pinch_factor_for(1.2, 1.0) - 1.2) < 0.001
+		and SettingsLive.pinch_factor_for(1.2, 2.0) > 1.2
+		and absf(SettingsLive.pinch_factor_for(1.2, 2.0)
+			* SettingsLive.pinch_factor_for(1.0 / 1.2, 2.0)
+			- 1.0) < 0.001
+		and SettingsLive.pinch_factor_for(0.0, 2.0) == 1.0)
+	check("reduce motion caps full air only",
+		SettingsLive.air_mode_for("full", true) == "reduced"
+		and SettingsLive.air_mode_for("full", false) == "full"
+		and SettingsLive.air_mode_for("off", true) == "off"
+		and SettingsLive.air_mode_for("reduced", true)
+			== "reduced")
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

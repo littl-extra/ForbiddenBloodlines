@@ -36,7 +36,29 @@ does not ship. Introduce the consumers.
   headless 2026-12-25: one factory surface both
   hosts, dead Controls row hidden, quality re-pins
   on change, title-open wrong-resource bug closed.
-  Phone verdict closes item 1.
+  Phone verdict closes item 1. Eyes 2026-12-25:
+  portrait all rows plus Close visible; landscape
+  fit landed headless (watchdog): rows shrink to
+  viewport height, Close on screen, scrollbar gutter
+  reserved, refit on open against real layout (hidden
+  wrapped labels measured phantom heights). Eyes both
+  hosts both orientations, pins in test_empire.
+- Consumer audit 2026-12-25 (watchdog): music row
+  was dead (Music bus has no players; tones render
+  through UiSound), reduce motion never reached
+  weather air, sensitivity missed pinch and fight
+  pan. All three wired headless: music gain on
+  pulse/ambience at authored default, air capped
+  reduced under reduce motion, pinch scaled in
+  farm/map/fight. Pins in test_empire. Battle pause
+  also opened Settings with UiSound's resource, not
+  the panel's, and labeled it Sound; both fixed,
+  render tool battle host works again. Eyes both
+  hosts, both orientations.
+- Red at audit cleared 2026-12-25: all 18 suites
+  green, zero script errors (2,152 PASS at watchdog
+  run, farm_yard still landing). Main front sole
+  pusher pipes; phone verdict closes item 1.
 
 ## 2. Title and first minute
 
