@@ -255,6 +255,20 @@ func _build_ui() -> void:
 	privacy.text = ReleaseGate.PRIVACY_SUMMARY
 	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_panel.add_extra_row(privacy)
+	var air := ButtonStyle.apply(kit.button("Air: Full", {}))
+	air.custom_minimum_size = Vector2(300, 56)
+	air.pressed.connect(func() -> void:
+		var own = _settings()
+		own.cycle_weather_air()
+		air.text = own.weather_word())
+	air.text = _settings().weather_word()
+	_settings_panel.add_extra_row(air)
+	var title_door := ButtonStyle.apply(kit.button("Title Screen", {}))
+	title_door.custom_minimum_size = Vector2(300, 56)
+	title_door.pressed.connect(func() -> void:
+		_dim.visible = false
+		_settings_panel.visible = false)
+	_settings_panel.add_extra_row(title_door)
 
 func _show_panel(panel: Control) -> void:
 	_confirm_panel.visible = panel == _confirm_panel

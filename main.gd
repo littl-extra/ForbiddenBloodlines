@@ -37,7 +37,7 @@ var _pending_node_id := ""
 var _camera: Camera3D
 var _cam_target := Vector3(-2.5, 0, 0)
 var _cam_offset := Vector3(5.7, 6.8, 6.0)
-var _cam_zoom := 1.55
+var _cam_zoom := 1.55 * preload("res://src/settings_live.gd").camera_factor()
 var _dragging := false
 var _resolved := false
 var auto_mode := false

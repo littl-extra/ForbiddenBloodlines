@@ -27,7 +27,7 @@ var _message := "Tap a hex to march."
 var _resource_bar: Label
 var _cam_target := Vector3(0, 0, -0.2)
 var _cam_offset := Vector3(4.0, 5.4, 4.2)
-var _cam_zoom := 1.7
+var _cam_zoom := 1.7 * preload("res://src/settings_live.gd").camera_factor()
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
