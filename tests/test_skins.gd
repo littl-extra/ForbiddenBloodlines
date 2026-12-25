@@ -127,7 +127,7 @@ func _init() -> void:
 			and count_named(body, "PatternMark") == 0
 			and find_named(body, "ForbiddenCrown") == null)
 		check(bloodline + " visible meshes sane",
-			visible_meshes(body) <= 40)
+			visible_meshes(body) <= 46)
 		check(bloodline + " emissive ration held",
 			emissive_roles(body).size() <= 2)
 		body.free()
@@ -253,7 +253,7 @@ func _init() -> void:
 	check("forbidden emissive ration held",
 		emissive_roles(forbidden).size() <= 2)
 	check("forbidden visible meshes sane",
-		visible_meshes(forbidden) <= 46)
+		visible_meshes(forbidden) <= 54)
 	forbidden.free()
 	# A non-forbidden chimera gets no crown or veins.
 	var plain_chimera := Body.build(creature("pc", "fang", "briar",
@@ -432,7 +432,7 @@ func _init() -> void:
 			head_pupil != null and head_pupil.scale
 			.is_equal_approx(Body.pupil_scale(head_id)))
 		check(head_id + " chimera meshes sane",
-			visible_meshes(headed) <= 46)
+			visible_meshes(headed) <= 54)
 		root.remove_child(headed)
 		headed.free()
 
@@ -466,7 +466,7 @@ func _init() -> void:
 				- Body.head_crown_lift(head_ids[i])) < 0.05
 			and absf(crown_node.position.x
 				- skull.position.x) < 0.05
-			and visible_meshes(crowned) <= 46)
+			and visible_meshes(crowned) <= 58)
 		root.remove_child(crowned)
 		crowned.free()
 
@@ -484,6 +484,59 @@ func _init() -> void:
 	check("eye victory squints",
 		Rig.eye_open(0.0, 0.0, "victory") > 0.4
 		and Rig.eye_open(0.0, 0.0, "victory") < 0.7)
+
+
+	# Limb silhouettes: six shapes, foreign limbs on a Shell
+	# body wear their own bloodline, mesh budget per part,
+	# slither builds fin and trail with no legs, rig gait
+	# hooks still keyed by limbs part.
+	var limb_ids := ["blast_hop", "rootstride", "burrow",
+		"pounce", "wings", "slither"]
+	var limb_bloodlines := ["kiln", "briar", "shell", "fang",
+		"gale", "mire"]
+	for i in range(limb_ids.size()):
+		var lparts: Dictionary = \
+			Bloodlines.OWN_PARTS["shell"].duplicate()
+		lparts["limbs"] = limb_ids[i]
+		var second: String = limb_bloodlines[i]
+		var wearer := Body.build(creature("lw" + str(i),
+			"shell", "" if second == "shell" else second,
+			"Pebble Goat", lparts), true)
+		root.add_child(wearer)
+		var primary := mesh_mat(wearer, "LimbsMesh")
+		check(limb_ids[i] + " primary and tell shapes build",
+			primary != null
+			and find_named(wearer, "LimbsPartMesh") != null)
+		check(limb_ids[i] + " wears own bloodline on shell",
+			String(primary.get_meta("skin_bloodline", ""))
+			== limb_bloodlines[i])
+		var socket := find_named(wearer, "Limbs")
+		var limb_meshes := 0
+		for child in socket.get_children():
+			if child is MeshInstance3D and not String(
+					child.name).begins_with("PatternTip"):
+				limb_meshes += 1
+		check(limb_ids[i] + " mesh budget 7 to 16",
+			limb_meshes >= 7 and limb_meshes <= 16
+			and visible_meshes(wearer) <= 54)
+		root.remove_child(wearer)
+		wearer.free()
+	check("gait hooks keyed by limbs part",
+		Rig.locomotion_pose("wings", 1.0, 0.4, 0.0)["flap"]
+			!= Rig.locomotion_pose("slither", 1.0, 0.4, 0.0)["flap"]
+		and Rig.locomotion_pose("slither", 1.0, 0.4, 0.0)["lift"]
+			== 0.0)
+	check("blast hop gait swings socket",
+		absf(Rig.locomotion_pose("blast_hop", 1.0, 0.3,
+			0.0)["swing"]) > 0.05)
+	check("burrow gait never lifts",
+		Rig.locomotion_pose("burrow", 1.0, 0.3, 0.0)["lift"]
+			<= 0.0)
+	check("pounce gait crouches then arcs",
+		Rig.locomotion_pose("pounce", 1.0, 0.2, 0.0)["squash"]
+			< 1.0
+		and Rig.locomotion_pose("pounce", 1.0, 1.8, 0.0)["lift"]
+			> 0.0)
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1277,58 +1277,8 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 
 	# Limbs: how it moves, worn where it moves, in the limbs
 	# part bloodline. Legs darken that color, never the body's.
-	var bone_mat := _skin_mat("bone", dominant, BONE,
-		{"rim_color": rim_color})
-	var limbs_bloodline := part_bloodline(limbs, dominant)
-	var leg_mat := _skin_mat("part", limbs_bloodline,
-		COLORS.get(limbs_bloodline, body_color).darkened(0.2),
-		{"rim_color": rim_color})
-	match limbs:
-		"wings":
-			var wing_mat := _part_mat(limbs, dominant, rim_color)
-			var wing_tip_mat := _skin_mat("part", limbs_bloodline,
-				COLORS.get(limbs_bloodline, body_color).lightened(0.18),
-				{"rim_color": rim_color})
-			for side in [-1.0, 1.0]:
-				var wing := _box_mat(sockets["Limbs"],
-					Vector3(-0.08, 0.92, 0.42 * side),
-					Vector3(0.58, 0.035, 0.46), wing_mat,
-					Vector3(0.38 * side, 0.18 * side, 0.12))
-				if side < 0.0:
-					wing.name = "LimbsMesh"
-				_box_mat(sockets["Limbs"],
-					Vector3(-0.22, 1.02, 0.72 * side),
-					Vector3(0.42, 0.03, 0.34), wing_tip_mat,
-					Vector3(0.55 * side, 0.30 * side, 0.22))
-			_legs(sockets["Limbs"], leg_mat, 0.34)
-		"blast_hop":
-			_legs(sockets["Limbs"], leg_mat, 0.55)
-		"burrow":
-			_legs(sockets["Limbs"], leg_mat, 0.26)
-			for side in [-1.0, 1.0]:
-				_cone_mat(sockets["Limbs"],
-					Vector3(0.42, 0.18, 0.3 * side), 0.09, 0.34,
-					bone_mat, Vector3(0, 0, -PI / 2.2))
-		"rootstride":
-			var root_mat := _skin_mat("part", limbs_bloodline,
-				Color(0.42, 0.32, 0.20).lerp(
-					COLORS.get(limbs_bloodline, body_color), 0.35),
-				{"rim_color": rim_color})
-			for x in [0.3, -0.3]:
-				for side in [-1.0, 1.0]:
-					var root_leg := _cylinder_mat(sockets["Limbs"],
-						Vector3(x, 0.25, 0.26 * side), 0.07, 0.55,
-						root_mat, Vector3(0.25 * side, 0,
-							0.18 * signf(x)))
-					if x > 0.0 and side < 0.0:
-						root_leg.name = "LimbsMesh"
-		"pounce":
-			_legs(sockets["Limbs"], leg_mat, 0.44)
-		"slither":
-			pass # no legs, that is the point
-		_:
-			_legs(sockets["Limbs"], leg_mat, 0.4)
-
+	_build_limbs(sockets["Limbs"], limbs, dominant,
+		rim_color, body_color)
 	# Tail: the quick skill, worn behind, own bloodline again.
 	var tail_id := String(parts.get("tail", ""))
 	var tail_bloodline := part_bloodline(tail_id, dominant)
@@ -1773,6 +1723,199 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		root.set("state", "ko")
 		stun_tell.visible = true
 	return root
+
+
+## Six limb silhouettes per docs/ART.md, one per limbs part,
+## worn in the part own bloodline material so foreign limbs
+## read on any body. Facing is +X, feet land on y=0, the
+## Limbs socket pivot at hip height carries rig swing and
+## flap. Mesh budget: 7 to 16 per part, named LimbsMesh
+## (primary shape) and LimbsPartMesh (the tell shape).
+## Slither builds no legs: fin ridge and wet trail instead.
+static func _build_limbs(socket: Node3D, limbs: String,
+		dominant: String, rim_color: Color,
+		body_color: Color) -> void:
+	var bloodline := part_bloodline(limbs, dominant)
+	var base: Color = COLORS.get(bloodline, body_color)
+	var leg_mat := _skin_mat("part", bloodline,
+		base.darkened(0.2), {"rim_color": rim_color})
+	var lit_mat := _skin_mat("part", bloodline,
+		LIT.get(bloodline, base), {"rim_color": rim_color})
+	var dark_mat := _skin_mat("part", bloodline,
+		base.darkened(0.55), {"rim_color": rim_color})
+	var bone_mat := _skin_mat("bone", dominant, BONE,
+		{"rim_color": rim_color})
+	match limbs:
+		"blast_hop":
+			# Piston hind legs dwarf the front pair, ember
+			# vents glow at the heel, feet scorched dark.
+			var vent_mat := _skin_mat("glow", bloodline,
+				Color(1.0, 0.5, 0.12),
+				{"emissive": Color(1.0, 0.45, 0.10),
+				"emissive_energy": 0.55,
+				"emissive_role": "kiln"})
+			for side in [-1.0, 1.0]:
+				var thigh := _sphere_mat(socket,
+					Vector3(-0.36, 0.44, 0.28 * side), 0.20,
+					leg_mat, Vector3(1.25, 1.35, 0.8))
+				if side < 0.0:
+					thigh.name = "LimbsMesh"
+				_cylinder_mat(socket,
+					Vector3(-0.42, 0.20, 0.27 * side), 0.075,
+					0.42, lit_mat, Vector3(0, 0, 0.28))
+				_box_mat(socket,
+					Vector3(-0.30, 0.045, 0.27 * side),
+					Vector3(0.32, 0.09, 0.17), dark_mat)
+				var vent := _sphere_mat(socket,
+					Vector3(-0.56, 0.18, 0.28 * side), 0.075,
+					vent_mat)
+				if side < 0.0:
+					vent.name = "LimbsPartMesh"
+				_cylinder_mat(socket,
+					Vector3(0.32, 0.25, 0.24 * side), 0.07,
+					0.5, leg_mat)
+				_box_mat(socket,
+					Vector3(0.37, 0.04, 0.24 * side),
+					Vector3(0.24, 0.08, 0.15), dark_mat)
+		"rootstride":
+			# Tapered root legs, bark knees, toe tendrils
+			# gripping ahead of the front feet, leaf ankles.
+			var root_mat := _skin_mat("part", bloodline,
+				Color(0.42, 0.32, 0.20).lerp(base, 0.35),
+				{"rim_color": rim_color})
+			for x in [0.32, -0.32]:
+				for side in [-1.0, 1.0]:
+					var root_leg := _cone_mat(socket,
+						Vector3(x, 0.31, 0.27 * side), 0.125,
+						0.62, root_mat,
+						Vector3(PI + 0.16 * side, 0,
+							0.14 * signf(x)))
+					if x > 0.0 and side < 0.0:
+						root_leg.name = "LimbsMesh"
+					_sphere_mat(socket,
+						Vector3(x + 0.05 * signf(x), 0.36,
+							0.29 * side), 0.09, root_mat,
+						Vector3(1.0, 0.85, 1.0))
+			for side in [-1.0, 1.0]:
+				for toe in [-0.08, 0.0, 0.08]:
+					var tendril := _cone_mat(socket,
+						Vector3(0.50, 0.05,
+							0.27 * side + toe), 0.045, 0.30,
+						root_mat,
+						Vector3(0, toe * 2.0, -PI / 2.2))
+					if side < 0.0 and toe == 0.0:
+						tendril.name = "LimbsPartMesh"
+				_box_mat(socket,
+					Vector3(-0.34, 0.14, 0.32 * side),
+					Vector3(0.18, 0.03, 0.11), lit_mat,
+					Vector3(0.5 * side, 0.3 * side, 0.2))
+		"burrow":
+			# Low wide stance, shovel claws ahead, dirt
+			# skirt kicked up around the base.
+			var dirt_mat := _skin_mat("part", bloodline,
+				Color(0.40, 0.30, 0.20).lerp(base, 0.25),
+				{"rim_color": rim_color})
+			var skirt := _sphere_mat(socket,
+				Vector3(0, 0.04, 0), 0.55, dirt_mat,
+				Vector3(1.3, 0.16, 1.1))
+			skirt.name = "LimbsPartMesh"
+			for x in [0.32, -0.32]:
+				for side in [-1.0, 1.0]:
+					var leg := _cylinder_mat(socket,
+						Vector3(x, 0.17, 0.34 * side), 0.11,
+						0.34, leg_mat,
+						Vector3(0.38 * side, 0, 0))
+					if x > 0.0 and side < 0.0:
+						leg.name = "LimbsMesh"
+			for side in [-1.0, 1.0]:
+				_box_mat(socket,
+					Vector3(0.54, 0.07, 0.30 * side),
+					Vector3(0.36, 0.06, 0.25), bone_mat,
+					Vector3(0, 0.15 * side, -0.18))
+				_box_mat(socket,
+					Vector3(-0.40, 0.05, 0.34 * side),
+					Vector3(0.26, 0.08, 0.21), dark_mat)
+		"pounce":
+			# Digitigrade zigzag: upper leg rakes back,
+			# lower leg springs forward to the paw, hind
+			# dewclaw blades trail behind.
+			for x in [0.32, -0.32]:
+				for side in [-1.0, 1.0]:
+					var upper := _cylinder_mat(socket,
+						Vector3(x - 0.07, 0.42, 0.25 * side),
+						0.068, 0.40, leg_mat,
+						Vector3(0, 0, 0.55))
+					if x > 0.0 and side < 0.0:
+						upper.name = "LimbsMesh"
+					_cylinder_mat(socket,
+						Vector3(x + 0.07, 0.17, 0.25 * side),
+						0.05, 0.36, lit_mat,
+						Vector3(0, 0, -0.48))
+					_box_mat(socket,
+						Vector3(x + 0.17, 0.035, 0.25 * side),
+						Vector3(0.21, 0.07, 0.13), dark_mat)
+			for side in [-1.0, 1.0]:
+				var blade := _cone_mat(socket,
+					Vector3(-0.50, 0.24, 0.28 * side), 0.04,
+					0.22, bone_mat, Vector3(0, 0, 2.25))
+				if side < 0.0:
+					blade.name = "LimbsPartMesh"
+		"wings":
+			# Two-segment wings: inner arm segment, outer
+			# feather fan in accent gradient, strong chest,
+			# small legs that never carry the hover.
+			var chest := _sphere_mat(socket,
+				Vector3(0.26, 0.60, 0), 0.20, leg_mat,
+				Vector3(1.0, 0.95, 0.85))
+			chest.name = "LimbsPartMesh"
+			for side in [-1.0, 1.0]:
+				var inner := _box_mat(socket,
+					Vector3(-0.05, 0.98, 0.48 * side),
+					Vector3(0.52, 0.04, 0.50), leg_mat,
+					Vector3(0.45 * side, -0.15 * side, 0.15))
+				if side < 0.0:
+					inner.name = "LimbsMesh"
+				for i in range(3):
+					var feather_mat := _skin_mat("part",
+						bloodline,
+						base.lerp(LIT.get(bloodline, base),
+							0.10 + 0.22 * float(i)),
+						{"rim_color": rim_color})
+					_box_mat(socket,
+						Vector3(-0.26 - 0.06 * i,
+							1.08 + 0.05 * i,
+							(0.74 + 0.10 * i) * side),
+						Vector3(0.50, 0.035, 0.21), feather_mat,
+						Vector3(0.65 * side,
+							(-0.32 - 0.16 * i) * side, 0.28))
+			_legs(socket, leg_mat, 0.34)
+		"slither":
+			# No legs, that is the point: fin ridge down
+			# the long low back, side fins, wet trail gloss
+			# pooled under the body.
+			var trail_mat := _skin_mat("part", bloodline,
+				base.darkened(0.35),
+				{"alpha": 0.8, "rim_color": rim_color})
+			var trail := _sphere_mat(socket,
+				Vector3(0, 0.03, 0), 0.60, trail_mat,
+				Vector3(1.55, 0.07, 0.8))
+			trail.name = "LimbsPartMesh"
+			var ridge_x := [0.45, 0.15, -0.15, -0.45]
+			var ridge_y := [0.60, 0.66, 0.64, 0.56]
+			for i in range(4):
+				var fin := _box_mat(socket,
+					Vector3(ridge_x[i], ridge_y[i], 0),
+					Vector3(0.22, 0.36, 0.04), lit_mat,
+					Vector3(0, 0, -0.25))
+				if i == 1:
+					fin.name = "LimbsMesh"
+			for side in [-1.0, 1.0]:
+				_box_mat(socket,
+					Vector3(-0.05, 0.30, 0.42 * side),
+					Vector3(0.36, 0.03, 0.20), leg_mat,
+					Vector3(0.55 * side, 0, 0.15))
+		_:
+			_legs(socket, leg_mat, 0.4)
 
 
 static func _legs(root: Node3D, mat: Material, height: float) -> void:

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 120,
+ "file_count": 121,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
    "lines": 5769,
-   "bytes": 178426
+   "bytes": 178428
   },
   {
    "path": "README.md",
@@ -2090,8 +2090,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 1784,
-   "bytes": 66623,
+   "lines": 1927,
+   "bytes": 71619,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2169,7 +2169,7 @@
     },
     {
      "name": "_legs",
-     "line": 1778,
+     "line": 1921,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -3598,8 +3598,8 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 489,
-   "bytes": 19693,
+   "lines": 542,
+   "bytes": 21711,
    "functions": [
     {
      "name": "check",
@@ -5683,6 +5683,51 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on head silhouette renders: six pure heads, six foreign heads on one Shell body, six forbidden crowns on six different heads, six starters. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/heads_render.gd"
+  },
+  {
+   "path": "tools/limbs_render.gd",
+   "kind": "gd",
+   "lines": 176,
+   "bytes": 6302,
+   "functions": [
+    {
+     "name": "_visible_meshes",
+     "line": 32,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "_shots",
+     "line": 42,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 139,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 143,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR",
+    "LIMB_IDS",
+    "LIMB_NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on limb silhouette renders: six pure limbs, six foreign limbs on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/limbs_render.gd"
   },
   {
    "path": "tools/render_walk.gd",
