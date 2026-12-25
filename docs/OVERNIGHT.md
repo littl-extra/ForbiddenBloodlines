@@ -891,6 +891,19 @@ hashes reported. Still working at wake is the sign.
   Safe-area clamp intersects window with screen safe
   rect; desktop windows no longer drag buttons up.
 
+- Map page pass (Micheal page-by-page, 2026-12-25):
+  map 10x8 to 16x12, Ember and Crag dens added, east
+  is real road, marching walks hex adjacency (was
+  square steps). Camera starts on the warband, ground
+  plane fills every edge, no sky void. Slow pop-up
+  root: every tap rebuilt ~900 apron hexes plus
+  structures and bodies; static ground builds once,
+  fog repaints materials, dynamic layer rebuilds only
+  on state change, tap/cancel/craft refresh words
+  only. Pop-ups and night report dismiss on outside
+  tap. Text trimmed: Day/Move header, one-line status
+  and resources. Suites 781 exact, renders both modes.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

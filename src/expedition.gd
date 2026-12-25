@@ -9,8 +9,8 @@ extends RefCounted
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 
-const MAP_W := 10
-const MAP_H := 8
+const MAP_W := 16
+const MAP_H := 12
 const MOVE_PER_DAY := 6
 
 var day := 1
@@ -52,22 +52,27 @@ func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
 
 
 func _build_map() -> void:
+	# 16x12 since Micheal's map page (2026-12-25): the
+	# old 10x8 read tiny and explored in a day. Start and
+	# first dens keep their hexes; the east is real road.
 	nodes = [
 		_node("homestead", "homestead", Vector2i(1, 4), [], {}, "Homestead"),
 		_node("den_briar", "den", Vector2i(3, 2), ["briar", "briar", "gale"], {}, "Thorn Den"),
 		_node("den_mire", "den", Vector2i(3, 6), ["mire", "mire", "briar"], {}, "Bog Den"),
-		_node("den_fang", "den", Vector2i(6, 1), ["fang", "gale", "fang"], {}, "Dusk Den"),
-		_node("farmstead", "farmstead", Vector2i(4, 4), ["briar", "shell", "briar"],
+		_node("farmstead", "farmstead", Vector2i(5, 4), ["briar", "shell", "briar"],
 			{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"),
-		_node("sawmill", "sawmill", Vector2i(6, 5), ["gale", "briar", "gale"],
+		_node("den_fang", "den", Vector2i(8, 2), ["fang", "gale", "fang"], {}, "Dusk Den"),
+		_node("den_kiln", "den", Vector2i(6, 9), ["kiln", "kiln", "fang"], {}, "Ember Den"),
+		_node("sawmill", "sawmill", Vector2i(8, 7), ["gale", "briar", "gale"],
 			{"wood": 3}, "Sawmill"),
-		_node("mine", "mine", Vector2i(7, 3), ["shell", "kiln", "shell"],
+		_node("mine", "mine", Vector2i(10, 4), ["shell", "kiln", "shell"],
 			{"stone": 3}, "Crag Mine"),
-		_node("stronghold_swarm", "stronghold", Vector2i(8, 6), ["gale", "mire"],
+		_node("den_shell", "den", Vector2i(11, 8), ["shell", "shell", "mire"], {}, "Crag Den"),
+		_node("stronghold_swarm", "stronghold", Vector2i(12, 9), ["gale", "mire"],
 			{}, "Swarm Stronghold"),
-		_node("stronghold_wall", "stronghold", Vector2i(8, 1), ["shell", "kiln"],
+		_node("stronghold_wall", "stronghold", Vector2i(12, 1), ["shell", "kiln"],
 			{}, "Artillery Stronghold"),
-		_node("spire", "spire", Vector2i(9, 4), [], {}, "Astral Spire"),
+		_node("spire", "spire", Vector2i(14, 5), [], {}, "Astral Spire"),
 	]
 
 
@@ -87,7 +92,10 @@ func node_by_id(id: String) -> Dictionary:
 
 func terrain_cost(pos: Vector2i) -> int:
 	# Bog and thicket cost double; the map reads at a glance.
-	if pos in [Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 2), Vector2i(5, 3)]:
+	if pos in [Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6),
+			Vector2i(5, 2), Vector2i(5, 3), Vector2i(7, 8),
+			Vector2i(7, 9), Vector2i(9, 3), Vector2i(10, 8),
+			Vector2i(11, 8), Vector2i(13, 6), Vector2i(6, 10)]:
 		return 2
 	return 1
 
@@ -107,7 +115,14 @@ func path_to(target: Vector2i) -> Array:
 	var frontier: Array = [warband_pos]
 	while not frontier.is_empty():
 		var current: Vector2i = frontier.pop_front()
-		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		# Hex adjacency, same odd-r table as battle:
+		# marching walks the hexes it stands on.
+		var dirs: Array = [Vector2i(1, 0), Vector2i(1, -1),
+			Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1),
+			Vector2i(1, 1)] if (current.y & 1) == 1 else \
+			[Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1),
+			Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+		for step in dirs:
 			var next: Vector2i = current + step
 			if not in_bounds(next):
 				continue

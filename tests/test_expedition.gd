@@ -41,7 +41,13 @@ func _init() -> void:
 	var road_adjacent := road.size() >= 2
 	for i in range(1, road.size()):
 		road_cost += world.terrain_cost(road[i])
-		if absi(road[i].x - road[i - 1].x) + absi(road[i].y - road[i - 1].y) != 1:
+		var step: Vector2i = road[i] - road[i - 1]
+		var dirs: Array = [Vector2i(1, 0), Vector2i(1, -1),
+			Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1),
+			Vector2i(1, 1)] if (road[i - 1].y & 1) == 1 else \
+			[Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1),
+			Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+		if not dirs.has(step):
 			road_adjacent = false
 	check("path starts here and ends there",
 		road[0] == world.warband_pos and road[road.size() - 1] == Vector2i(3, 6))
@@ -171,20 +177,20 @@ func _init() -> void:
 	check("den preview names defenders and the Keep",
 		den_words.contains("2 Briar, 1 Gale")
 		and den_words.contains("The Briar is the Keep"))
-	var farm_words: String = scout.node_preview(Vector2i(4, 4))
+	var farm_words: String = scout.node_preview(Vector2i(5, 4))
 	check("resource preview names guards and daily yield",
 		farm_words.contains("Guarded by 2 Briar, 1 Shell")
 		and farm_words.contains("2 Fiber and 2 Wheat Seed"))
 	check("sawmill preview pays wood in words",
-		scout.node_preview(Vector2i(6, 5)).contains("3 Wood"))
+		scout.node_preview(Vector2i(8, 7)).contains("3 Wood"))
 	check("homestead preview says no fighting",
 		scout.node_preview(Vector2i(1, 4)).contains("No fighting"))
 	check("rough ground preview warns of double cost",
 		scout.node_preview(Vector2i(5, 2)).contains("costs 2 move")
 		and scout.node_preview(Vector2i(0, 0)) == "")
 	check("spire preview names its seal",
-		scout.node_preview(Vector2i(9, 4)).contains("both strongholds"))
-	var hold_words: String = scout.node_preview(Vector2i(8, 6))
+		scout.node_preview(Vector2i(14, 5)).contains("both strongholds"))
+	var hold_words: String = scout.node_preview(Vector2i(12, 9))
 	check("stronghold preview names warlords and prizes",
 		hold_words.contains("cannot be netted")
 		and hold_words.contains("squad grows by one")
@@ -199,28 +205,28 @@ func _init() -> void:
 	var scout_farm := scout.node_by_id("farmstead")
 	scout_farm["claimed"] = true
 	check("claimed preview pays and warns unguarded",
-		scout.node_preview(Vector2i(4, 4)).contains("Yours. Pays")
-		and scout.node_preview(Vector2i(4, 4)).contains("Unguarded"))
+		scout.node_preview(Vector2i(5, 4)).contains("Yours. Pays")
+		and scout.node_preview(Vector2i(5, 4)).contains("Unguarded"))
 	scout.set_guard(scout_farm, true)
 	check("guarded preview says safe from raids",
-		scout.node_preview(Vector2i(4, 4)).contains("safe from raids"))
+		scout.node_preview(Vector2i(5, 4)).contains("safe from raids"))
 	scout_farm["raided"] = true
 	check("raided preview says pays nothing until won back",
-		scout.node_preview(Vector2i(4, 4)).contains("Pays nothing"))
+		scout.node_preview(Vector2i(5, 4)).contains("Pays nothing"))
 	scout.node_by_id("stronghold_swarm")["claimed"] = true
 	check("claimed stronghold preview drops the prize pitch",
-		scout.node_preview(Vector2i(8, 6)).contains("widened")
-		and not scout.node_preview(Vector2i(8, 1))
+		scout.node_preview(Vector2i(12, 9)).contains("widened")
+		and not scout.node_preview(Vector2i(12, 1))
 			.contains("first Heirloom Core"))
 	scout.node_by_id("stronghold_wall")["claimed"] = true
 	check("open spire preview names its pay",
-		scout.node_preview(Vector2i(9, 4)).contains("Pristine Catalyst"))
+		scout.node_preview(Vector2i(14, 5)).contains("Pristine Catalyst"))
 
 	# Expedition scene loads in 3D.
 	var scene = load("res://expedition.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 10)
+	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 12)
 	check("expedition scene is 3D", scene is Node3D)
 	var hex_tile: Node3D = scene._world.get_node_or_null("Hex_4_4")
 	check("map hexes gapless unrotated",
@@ -414,9 +420,9 @@ func _init() -> void:
 		and bool(watch.node_by_id("farmstead")["guarded"])
 		and not bool(watch.node_by_id("sawmill")["guarded"]))
 	check("guarded preview names the guard",
-		watch.node_preview(Vector2i(4, 4)).contains("Guarded by Dusk Cat"))
+		watch.node_preview(Vector2i(5, 4)).contains("Guarded by Dusk Cat"))
 	check("unguarded preview teaches the Fang post",
-		watch.node_preview(Vector2i(6, 5)).contains("Guard and Hunt"))
+		watch.node_preview(Vector2i(8, 7)).contains("Guard and Hunt"))
 	covered = watch.apply_guard_coverage(
 		[{"name": "Dusk Cat", "rank": 2},
 		{"name": "Bog Toad", "rank": 1}])

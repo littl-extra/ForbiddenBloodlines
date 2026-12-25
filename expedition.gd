@@ -19,10 +19,10 @@ var _camera: Camera3D
 var _world: Node3D
 var _title: Label
 var _status: Label
-var _message := "Tap a tile to march. Stand on a den and Fight."
+var _message := "Tap a hex to march."
 var _resource_bar: Label
 var _cam_target := Vector3(0, 0, -0.2)
-var _cam_offset := Vector3(4.6, 6.4, 4.8)
+var _cam_offset := Vector3(4.4, 6.0, 4.6)
 var _cam_zoom := 1.0
 var _dragging := false
 var _press_at := Vector2.ZERO
@@ -66,6 +66,12 @@ var _haptics: Node
 # core's fight gate, so a creature on a hex means a fight
 # really waits there.
 var _defenders: Array = []
+# Static ground built once; dynamic structures rebuilt
+# only when state changes. A tap never rebuilds the map:
+# that was the slow pop-up (Micheal, 2026-12-25).
+var _dynamic: Node3D
+var _tile_mats: Dictionary = {}
+var _marker: MeshInstance3D
 # Dawn banner (hud_kit): queued at End Day, fired when the
 # night report is dismissed so it never hides behind it.
 var _hud = null
@@ -78,6 +84,7 @@ func _ready() -> void:
 		world = gs.expedition
 	_build_stage()
 	_build_ui()
+	_build_static()
 	_rebuild()
 
 
@@ -116,9 +123,12 @@ func _build_stage() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 50.0
 	add_child(_camera)
+	_cam_target = hex_to_world(world.warband_pos)
 	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
+	_dynamic = Node3D.new()
+	add_child(_dynamic)
 	_warband_layer = Node3D.new()
 	add_child(_warband_layer)
 
@@ -145,41 +155,41 @@ func _build_ui() -> void:
 	_objective.offset_right = -30
 	_objective.offset_bottom = 162
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.add_theme_font_size_override("font_size", 29)
+	_objective.add_theme_font_size_override("font_size", 26)
 	_objective.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
 	_objective.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	_objective.add_theme_constant_override("shadow_offset_x", 2)
 	_objective.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_objective, 0, 0, 0, 0, 30, 76, 500, 220)
+	Screen.wide(_objective, 0, 0, 0, 0, 30, 72, 470, 190)
 	layer.add_child(_objective)
 	_status = Label.new()
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
 	_status.offset_left = 30
-	_status.offset_top = -430
+	_status.offset_top = -386
 	_status.anchor_right = 1.0
 	_status.offset_right = -30
-	_status.offset_bottom = -200
+	_status.offset_bottom = -330
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 27)
+	_status.add_theme_font_size_override("font_size", 25)
 	_status.add_theme_color_override("font_color", Color.WHITE)
 	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_status, 0, 1, 0, 1, 30, -420, 430, -100)
+	Screen.wide(_status, 0, 1, 0, 1, 30, -176, 470, -104)
 	layer.add_child(_status)
 	var bar := Panel.new()
 	bar.anchor_top = 1.0
 	bar.anchor_right = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_top = -218
+	bar.offset_top = -210
 	bar.offset_bottom = -154
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
-	Screen.wide(bar, 0, 1, 0, 1, 18, -92, 620, -24)
+	Screen.wide(bar, 0, 1, 0, 1, 18, -88, 560, -24)
 	layer.add_child(bar)
 	_tap_blockers.append(bar)
 	_resource_bar = Label.new()
@@ -190,10 +200,10 @@ func _build_ui() -> void:
 	_resource_bar.offset_right = -12
 	_resource_bar.offset_bottom = -154
 	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_resource_bar.offset_top = -210
+	_resource_bar.offset_top = -202
 	_resource_bar.add_theme_font_size_override("font_size", 24)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
-	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -88, 610, -24)
+	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -80, 550, -24)
 	layer.add_child(_resource_bar)
 	_fight_button = _button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, -140), func() -> void:
@@ -215,8 +225,8 @@ func _build_ui() -> void:
 			_fire_dawn()
 		_rebuild())
 	var craft_button := _button(layer, "Net +1\nwood + fiber", Vector2(370, -140), func() -> void:
-		_message = "Crafted a net." if world.craft_net() else "Craft Net needs 1 wood and 1 fiber. Claim the Sawmill and Old Farmstead."
-		_rebuild())
+		_message = "Crafted a net." if world.craft_net() else "Needs 1 wood + 1 fiber."
+		_refresh_ui())
 	craft_button.add_theme_font_size_override("font_size", 20)
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
@@ -280,7 +290,7 @@ func _build_ui() -> void:
 	cancel.pressed.connect(func() -> void:
 		_pending_cell = Vector2i(-1, -1)
 		_popup.visible = false
-		_rebuild())
+		_sync_marker())
 	_popup.add_child(cancel)
 	_tap_blockers.append(_popup)
 	# Night report panel: consequences by name, dismissed by hand.
@@ -365,8 +375,8 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 
 
 func _apply_camera() -> void:
-	_cam_target.x = clampf(_cam_target.x, -4.5, 4.5)
-	_cam_target.z = clampf(_cam_target.z, -4.0, 4.0)
+	_cam_target.x = clampf(_cam_target.x, -8.0, 8.0)
+	_cam_target.z = clampf(_cam_target.z, -5.5, 5.5)
 	_cam_zoom = clampf(_cam_zoom, 0.55, 1.7)
 	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
@@ -635,6 +645,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dragging = false
 		if was_drag or _tap_blocked(at):
 			return
+		# Pop-ups leave on any outside tap; the next
+		# tap is a fresh order (Micheal, 2026-12-25).
+		if _popup.visible:
+			_pending_cell = Vector2i(-1, -1)
+			_popup.visible = false
+			_sync_marker()
+			return
+		if _report_panel.visible:
+			_report_panel.visible = false
+			_fire_dawn()
+			return
 		_march_to(at)
 
 
@@ -695,7 +716,7 @@ func _ask_march(cell: Vector2i) -> void:
 		_popup_label.text = "March to %s?%s\nCosts %d of %d move." % [where, body, cost, world.move_left]
 		_march_button.disabled = false
 	_popup.visible = true
-	_rebuild()
+	_sync_marker()
 
 
 ## A confirmed march answers in the hand with one short buzz
@@ -737,24 +758,24 @@ func _confirm_march() -> void:
 		_place_warband()
 	else:
 		_message = "Cannot march: %s." % result["reason"]
-		_rebuild()
+		_refresh_ui()
 
 
 func _fight() -> void:
 	if _marching:
 		_message = "The warband is still marching."
-		_rebuild()
+		_refresh_ui()
 		return
 	var node: Dictionary = world.node_at(world.warband_pos)
 	var gate: Dictionary = world.can_fight(node)
 	if not bool(gate["ok"]):
 		_message = gate["reason"] + "."
-		_rebuild()
+		_refresh_ui()
 		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs == null or gs.expedition != world:
 		_message = "No empire state to fight from."
-		_rebuild()
+		_refresh_ui()
 		return
 	var marching := 0
 	for creature in world.roster:
@@ -762,7 +783,7 @@ func _fight() -> void:
 			marching += 1
 	if marching == 0:
 		_message = "Nobody is marching. Recall workers on the Farm first."
-		_rebuild()
+		_refresh_ui()
 		return
 	var levels := Battle.generate_levels(
 		gs.expedition.day * 100003 + node["id"].hash(), 9, 12)
@@ -805,9 +826,9 @@ func _cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Co
 ## Odd-r pointy-top hex, same gapless tiling as battle.
 static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 	return Vector3(
-		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 4.85,
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 7.5,
 		0.30 * float(level),
-		float(pos.y) * 0.84 - 2.94)
+		float(pos.y) * 0.84 - 4.6)
 
 
 func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
@@ -837,43 +858,79 @@ func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
 	cap.material_override = cap_mat
 	cap.name = "Hex_%d_%d" % [pos.x, pos.y]
 	_world.add_child(cap)
+	if pos.x >= 0 and pos.y >= 0 and pos.x < Expedition.MAP_W \
+			and pos.y < Expedition.MAP_H:
+		_tile_mats[pos] = cap_mat
 
 
-func _rebuild() -> void:
-	_defenders = []
-	for child in _world.get_children():
-		child.queue_free()
-	# Apron first: hex terrain past the map to every screen edge.
-	for ay in range(-11, Expedition.MAP_H + 11):
-		for ax in range(-11, Expedition.MAP_W + 11):
+## Ground, apron, forest, mountains: built once. Fog
+## repaints tile materials in place; nothing here is
+## freed or recreated on a tap, march, or End Day.
+func _build_static() -> void:
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(90, 90)
+	ground.mesh = plane
+	ground.position = Vector3(0, -0.18, 0)
+	var ground_mat := StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.27, 0.43, 0.23)
+	ground.material_override = ground_mat
+	_world.add_child(ground)
+	for ay in range(-8, Expedition.MAP_H + 8):
+		for ax in range(-8, Expedition.MAP_W + 8):
 			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
 				continue
 			_hex_tile(Vector2i(ax, ay), 0,
 				Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3)))
-	# Playable map hexes: river south, road through the middle,
-	# bog and thicket dark, grass checker for read.
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
-			var pos := Vector2i(x, y)
-			var cost: int = world.terrain_cost(pos)
-			var color := Color(0.36, 0.56, 0.29) if cost == 1 else Color(0.26, 0.44, 0.34)
-			if y == 7:
-				color = Color(0.22, 0.45, 0.75)
-			elif y == 4:
-				color = Color(0.64, 0.52, 0.35)
-			elif (x + y) % 2 == 0:
-				color = color.lightened(0.05)
-			if not world.is_explored(pos):
-				color = Color(0.13, 0.15, 0.24).lightened(0.03 * float((x + y) % 2))
-			_hex_tile(pos, 0, color)
-	# Forest clumps and mountains on their hexes.
-	for spot in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(5, 0), Vector2i(7, 0), Vector2i(0, 2), Vector2i(9, 2), Vector2i(5, 6), Vector2i(9, 6)]:
+			_hex_tile(Vector2i(x, y), 0, Color(0.36, 0.56, 0.29))
+	for spot in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(5, 0), Vector2i(7, 0), Vector2i(0, 2), Vector2i(9, 2), Vector2i(5, 6), Vector2i(9, 6), Vector2i(13, 3), Vector2i(15, 7), Vector2i(4, 10), Vector2i(10, 10), Vector2i(14, 10), Vector2i(2, 9)]:
 		var base: Vector3 = hex_to_world(spot)
-		_cone(_world, base + Vector3(0, 0.55, 0), 0.40, 1.1, Color(0.20, 0.42, 0.22))
-		_box(_world, base + Vector3(0, 0.12, 0), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
-	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0)]:
+		_cone(_dynamic, base + Vector3(0, 0.55, 0), 0.40, 1.1, Color(0.20, 0.42, 0.22))
+		_box(_dynamic, base + Vector3(0, 0.12, 0), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
+	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0), Vector2i(13, 0), Vector2i(15, 3), Vector2i(7, 11)]:
 		var base: Vector3 = hex_to_world(spot)
-		_cone(_world, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
+		_cone(_dynamic, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
+	# Pending-march marker: one ring, moved, never rebuilt.
+	_marker = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.42
+	ring.outer_radius = 0.54
+	_marker.mesh = ring
+	var marker_mat := StandardMaterial3D.new()
+	marker_mat.albedo_color = Color(1.0, 0.82, 0.25)
+	marker_mat.emission_enabled = true
+	marker_mat.emission = Color(1.0, 0.75, 0.20)
+	marker_mat.emission_energy_multiplier = 0.6
+	_marker.material_override = marker_mat
+	_marker.visible = false
+	add_child(_marker)
+
+
+## Fog and terrain paint, in place on stored materials.
+func _paint_tiles() -> void:
+	for pos in _tile_mats:
+		var cost: int = world.terrain_cost(pos)
+		var color := Color(0.36, 0.56, 0.29) if cost == 1 else Color(0.26, 0.44, 0.34)
+		if pos.y == 11:
+			color = Color(0.22, 0.45, 0.75)
+		elif pos.y == 4:
+			color = Color(0.64, 0.52, 0.35)
+		elif (pos.x + pos.y) % 2 == 0:
+			color = color.lightened(0.05)
+		if not world.is_explored(pos):
+			color = Color(0.13, 0.15, 0.24).lightened(0.03 * float((pos.x + pos.y) % 2))
+		(_tile_mats[pos] as StandardMaterial3D).albedo_color = color
+
+
+## State changed: repaint fog, rebuild structures and
+## defenders, refresh words. Taps never call this.
+func _rebuild() -> void:
+	_paint_tiles()
+	_defenders = []
+	for child in _dynamic.get_children():
+		child.queue_free()
 	var gs_early = get_node_or_null("/root/GameState")
 	var objective_id := ""
 	if gs_early != null and gs_early.expedition == world:
@@ -891,24 +948,24 @@ func _rebuild() -> void:
 			tint = Color(0.75, 0.25, 0.20)
 		match String(node["kind"]):
 			"homestead":
-				_box(_world, base + Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), Color(0.65, 0.5, 0.35))
-				_cone(_world, base + Vector3(0, 0.95, 0), 0.55, 0.5, Color(0.55, 0.3, 0.2))
+				_box(_dynamic, base + Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), Color(0.65, 0.5, 0.35))
+				_cone(_dynamic, base + Vector3(0, 0.95, 0), 0.55, 0.5, Color(0.55, 0.3, 0.2))
 			"den":
-				_cone(_world, base + Vector3(0, 0.3, 0), 0.42, 0.6, tint.darkened(0.2))
+				_cone(_dynamic, base + Vector3(0, 0.3, 0), 0.42, 0.6, tint.darkened(0.2))
 			"farmstead":
-				_box(_world, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
-				_cone(_world, base + Vector3(0, 0.7, 0), 0.5, 0.4, Color(0.85, 0.7, 0.25))
+				_box(_dynamic, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
+				_cone(_dynamic, base + Vector3(0, 0.7, 0), 0.5, 0.4, Color(0.85, 0.7, 0.25))
 			"sawmill":
-				_box(_world, base + Vector3(0, 0.3, 0), Vector3(0.7, 0.6, 0.7), tint)
-				_cone(_world, base + Vector3(0, 0.85, 0), 0.4, 0.5, Color(0.3, 0.55, 0.3))
+				_box(_dynamic, base + Vector3(0, 0.3, 0), Vector3(0.7, 0.6, 0.7), tint)
+				_cone(_dynamic, base + Vector3(0, 0.85, 0), 0.4, 0.5, Color(0.3, 0.55, 0.3))
 			"mine":
-				_cone(_world, base + Vector3(0, 0.45, 0), 0.55, 0.9, tint.darkened(0.1))
+				_cone(_dynamic, base + Vector3(0, 0.45, 0), 0.55, 0.9, tint.darkened(0.1))
 			"stronghold":
-				_box(_world, base + Vector3(0, 0.42, 0), Vector3(0.68, 0.85, 0.68), tint)
-				_cone(_world, base + Vector3(0, 1.05, 0), 0.40, 0.45, Color(0.3, 0.28, 0.35))
+				_box(_dynamic, base + Vector3(0, 0.42, 0), Vector3(0.68, 0.85, 0.68), tint)
+				_cone(_dynamic, base + Vector3(0, 1.05, 0), 0.40, 0.45, Color(0.3, 0.28, 0.35))
 			"spire":
 				var spire_color := Color(0.75, 0.7, 0.95) if world.spire_unlocked() else Color(0.4, 0.4, 0.5)
-				_cone(_world, base + Vector3(0, 0.8, 0), 0.38, 1.6, spire_color)
+				_cone(_dynamic, base + Vector3(0, 0.8, 0), 0.38, 1.6, spire_color)
 		# The first defender paces its guard post in front of
 		# the building: the Keep a den fight would flag, the
 		# lead guard on a resource node, the first warlord
@@ -933,7 +990,7 @@ func _rebuild() -> void:
 			guard_body.position = post
 			guard_body.get_node("Nameplate").visible = false
 			guard_body.set("gait_floor", patrol_gait(kind))
-			_world.add_child(guard_body)
+			_dynamic.add_child(guard_body)
 			_defenders.append({"body": guard_body,
 				"base": post, "kind": kind,
 				"phase": float(pos.x * 7 + pos.y * 13) * 0.37})
@@ -954,7 +1011,7 @@ func _rebuild() -> void:
 			guard_mat.emission_energy_multiplier = 0.55
 			guard_ring.material_override = guard_mat
 			guard_ring.name = "GuardRing_%s" % node["id"]
-			_world.add_child(guard_ring)
+			_dynamic.add_child(guard_ring)
 		var label := Label3D.new()
 		label.text = node["name"]
 		label.position = base + Vector3(0, 1.62, 0)
@@ -965,7 +1022,7 @@ func _rebuild() -> void:
 		label.render_priority = 10
 		label.modulate = Color(1.0, 0.85, 0.35) if String(node["id"]) == objective_id else Color.WHITE
 		label.outline_size = 10
-		_world.add_child(label)
+		_dynamic.add_child(label)
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
 		if not target.is_empty():
@@ -982,27 +1039,28 @@ func _rebuild() -> void:
 			ring_mat.emission_energy_multiplier = 0.7
 			_objective_ring.material_override = ring_mat
 			_objective_ring.name = "ObjectiveRing"
-			_world.add_child(_objective_ring)
-	if _pending_cell.x >= 0:
-		var marker := MeshInstance3D.new()
-		var ring := TorusMesh.new()
-		ring.inner_radius = 0.42
-		ring.outer_radius = 0.54
-		marker.mesh = ring
-		marker.position = hex_to_world(_pending_cell) + Vector3(0, 0.10, 0)
-		var marker_mat := StandardMaterial3D.new()
-		marker_mat.albedo_color = Color(1.0, 0.82, 0.25)
-		marker.material_override = marker_mat
-		_world.add_child(marker)
+			_dynamic.add_child(_objective_ring)
+	_sync_marker()
 	# Warband: the marching squad in file, on its own layer so
 	# this rebuild cannot teleport it mid-march.
 	_sync_warband()
-	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
+	_refresh_ui()
+
+
+func _sync_marker() -> void:
+	if _marker == null:
+		return
+	_marker.visible = _pending_cell.x >= 0
+	if _marker.visible:
+		_marker.position = hex_to_world(_pending_cell) + Vector3(0, 0.10, 0)
+
+
+## Words and button gates only. Cheap enough for a tap.
+func _refresh_ui() -> void:
+	_title.text = "Day %d  ·  Move %d" % [world.day, world.move_left]
 	var gs = get_node_or_null("/root/GameState")
-	var summary := ""
 	if gs != null and gs.expedition == world:
 		_objective.text = gs.objective()
-		summary = gs.roster_summary()
 	# Fight only lights up where a fight can actually start,
 	# and the status line says why it waits.
 	var gate: Dictionary = world.can_fight(world.node_at(world.warband_pos))
@@ -1013,22 +1071,22 @@ func _rebuild() -> void:
 	var fight_ready := bool(gate["ok"]) and marching > 0
 	if _fight_button != null:
 		_fight_button.disabled = not fight_ready
-	var status_text := "%s\n%s" % [summary, _message]
-	if not fight_ready:
+	var status_text := _message
+	if not fight_ready and not world.node_at(world.warband_pos).is_empty():
 		var why := String(gate["reason"])
 		if marching == 0:
-			why = "nobody marching, recall workers on the Farm"
-		status_text += "\nFight waits: %s." % why
+			why = "nobody marching"
+		status_text += "  Fight waits: %s." % why
 	_status.text = status_text
 	# Late resources stay off the bar until first owned, so a
 	# day-one player reads only what the day can spend.
-	var top_parts: Array = ["Wood %d" % int(world.inventory["wood"]),
-		"Fiber %d" % int(world.inventory["fiber"])]
+	var parts: Array = ["Wood %d" % int(world.inventory["wood"]),
+		"Fiber %d" % int(world.inventory["fiber"]),
+		"Nets %d" % int(world.inventory["net"])]
 	if int(world.inventory["stone"]) > 0:
-		top_parts.append("Stone %d" % int(world.inventory["stone"]))
-	var bottom_parts: Array = ["Nets %d" % int(world.inventory["net"])]
+		parts.append("Stone %d" % int(world.inventory["stone"]))
 	if int(world.inventory["heirloom_core"]) > 0:
-		bottom_parts.append("Cores %d" % int(world.inventory["heirloom_core"]))
+		parts.append("Cores %d" % int(world.inventory["heirloom_core"]))
 	if int(world.inventory["pristine_catalyst"]) > 0:
-		bottom_parts.append("Catalysts %d" % int(world.inventory["pristine_catalyst"]))
-	_resource_bar.text = "  ".join(top_parts) + "\n" + "  ".join(bottom_parts)
+		parts.append("Catalysts %d" % int(world.inventory["pristine_catalyst"]))
+	_resource_bar.text = "   ".join(parts)

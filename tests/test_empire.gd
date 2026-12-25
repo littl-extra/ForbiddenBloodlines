@@ -188,7 +188,7 @@ func _init() -> void:
 		"craft a Net" in gs4b.objective())
 	gs4b.inventory["net"] = 1
 	gs4b.expedition.move_left = 6
-	for den_id in ["den_briar", "den_mire", "den_fang"]:
+	for den_id in ["den_briar", "den_mire", "den_fang", "den_kiln", "den_shell"]:
 		gs4b.expedition.node_by_id(den_id)["respawn_days"] = 1
 	check("empty dens say so instead of pointing at nothing",
 		"dens are empty" in gs4b.objective()
