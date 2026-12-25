@@ -51,6 +51,7 @@ var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
+var _body_states: Dictionary = {}
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -671,6 +672,41 @@ static func tone_sample(wave: String, phase: float, frame: int) -> float:
 			var h := (frame * 1103515245 + 12345) & 0x7fffffff
 			return float(h % 2000) / 1000.0 - 1.0
 	return sin(phase)
+
+
+## A state change sounds like what the body does: the KO thud
+## waits for the fall to land, a stun wobbles down, waking
+## rises, shaking a stun off is a short bright wiggle. Pure
+## table, pinned by the suite; delay is seconds before it plays.
+static func state_tone(from_state: String, to_state: String) -> Dictionary:
+	if to_state == "ko":
+		return {"freq": 95.0, "dur": 0.38, "slide": -120.0,
+			"wave": "triangle", "delay": 0.62}
+	if from_state == "ko":
+		return {"freq": 280.0, "dur": 0.32, "slide": 420.0,
+			"wave": "sine", "delay": 0.0}
+	if to_state == "stun":
+		return {"freq": 540.0, "dur": 0.34, "slide": -340.0,
+			"wave": "triangle", "delay": 0.0}
+	if from_state == "stun":
+		return {"freq": 720.0, "dur": 0.18, "slide": 500.0,
+			"wave": "sine", "delay": 0.0}
+	return {}
+
+
+func _state_sound(from_state: String, to_state: String) -> void:
+	var tone := state_tone(from_state, to_state)
+	if tone.is_empty():
+		return
+	var play := func() -> void:
+		_tone(float(tone["freq"]), float(tone["dur"]),
+			float(tone["slide"]), String(tone["wave"]))
+	if float(tone["delay"]) > 0.0:
+		var tween := create_tween()
+		tween.tween_interval(float(tone["delay"]))
+		tween.tween_callback(play)
+	else:
+		play.call()
 
 
 func _play_part_tone(part_id: String) -> void:
@@ -1318,7 +1354,12 @@ func _refresh() -> void:
 		var facing_cart: Vector2 = Battle.facing_cartesian(u["facing"])
 		body.rotation.y = -atan2(facing_cart.y, facing_cart.x)
 		if body.has_method("set_state"):
-			body.set_state("ko" if (u["ko"] or u["dead"]) else ("stun" if int(u["stun_turns"]) > 0 else "idle"))
+			var next_state := "ko" if (u["ko"] or u["dead"]) else ("stun" if int(u["stun_turns"]) > 0 else "idle")
+			var prev_state := String(_body_states.get(u["id"], ""))
+			if prev_state != "" and prev_state != next_state and body.visible:
+				_state_sound(prev_state, next_state)
+			_body_states[u["id"]] = next_state
+			body.set_state(next_state)
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
 			var flags := ""

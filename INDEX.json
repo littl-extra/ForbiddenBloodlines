@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2750,
-   "bytes": 74597
+   "lines": 2778,
+   "bytes": 75484
   },
   {
    "path": "README.md",
@@ -362,200 +362,222 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1186,
-   "bytes": 45744,
+   "lines": 1417,
+   "bytes": 53972,
    "functions": [
     {
      "name": "_ready",
-     "line": 76,
+     "line": 77,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 86,
+     "line": 87,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 108,
+     "line": 109,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 263,
+     "line": 264,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 271,
+     "line": 272,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 278,
+     "line": 279,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 285,
+     "line": 286,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 301,
+     "line": 302,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 379,
+     "line": 380,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 406,
+     "line": 407,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 412,
+     "line": 413,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 424,
+     "line": 425,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 451,
+     "line": 452,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 462,
+     "line": 463,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 472,
+     "line": 473,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 497,
+     "line": 498,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 505,
+     "line": 506,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 518,
+     "line": 519,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 547,
+     "line": 548,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 568,
+     "line": 569,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 588,
+     "line": 589,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 611,
+     "line": 612,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 632,
+     "line": 633,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 664,
+     "line": 665,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
+     "name": "state_tone",
+     "line": 681,
+     "args": "from_state: String, to_state: String",
+     "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
+    },
+    {
+     "name": "_state_sound",
+     "line": 697,
+     "args": "from_state: String, to_state: String"
+    },
+    {
      "name": "_play_part_tone",
-     "line": 676,
+     "line": 712,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 714,
+     "line": 750,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 735,
+     "line": 771,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 743,
+     "line": 779,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
+     "name": "part_effect",
+     "line": 824,
+     "args": "part_id: String",
+     "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
+    },
+    {
+     "name": "_effect_mat",
+     "line": 861,
+     "args": "color: Color, alpha: float"
+    },
+    {
      "name": "_signature_tell",
-     "line": 789,
+     "line": 1008,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 821,
+     "line": 1040,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 876,
+     "line": 1102,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 884,
+     "line": 1110,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 900,
+     "line": 1126,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 910,
+     "line": 1136,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1008,
+     "line": 1234,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1017,
+     "line": 1243,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 1054,
+     "line": 1280,
      "args": ""
     }
    ],
@@ -964,8 +986,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 238,
-   "bytes": 12692,
+   "lines": 260,
+   "bytes": 13805,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1576,47 +1598,58 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 151,
-   "bytes": 4980,
+   "lines": 272,
+   "bytes": 9430,
    "functions": [
     {
      "name": "_ready",
-     "line": 17,
+     "line": 19,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 21,
-     "args": "next: String"
+     "line": 26,
+     "args": "next: String",
+     "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
+    },
+    {
+     "name": "transitioning",
+     "line": 34,
+     "args": ""
+    },
+    {
+     "name": "transition_time",
+     "line": 38,
+     "args": "from_state: String, to_state: String"
     },
     {
      "name": "play_attack",
-     "line": 25,
+     "line": 103,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 30,
+     "line": 108,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 35,
+     "line": 113,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 51,
+     "line": 129,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 58,
+     "line": 136,
      "args": "socket_name: String"
     },
     {
      "name": "_process",
-     "line": 62,
+     "line": 140,
      "args": "delta: float"
     }
    ],
@@ -2132,27 +2165,27 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 773,
-   "bytes": 36417,
+   "lines": 846,
+   "bytes": 39962,
    "functions": [
     {
      "name": "check",
-     "line": 18,
+     "line": 19,
      "args": "label: String, ok: bool"
     },
     {
      "name": "duel",
-     "line": 26,
+     "line": 27,
      "args": "attacker: String, defender: String"
     },
     {
      "name": "_fixed_rng",
-     "line": 41,
+     "line": 42,
      "args": ""
     },
     {
      "name": "_init",
-     "line": 47,
+     "line": 48,
      "args": ""
     }
    ],
@@ -2162,7 +2195,8 @@
     "Battle",
     "Creatures",
     "Clock",
-    "CreatureBody"
+    "CreatureBody",
+    "CreatureRig"
    ],
    "exports": [],
    "refs": [
@@ -2171,6 +2205,7 @@
     "res://src/bloodlines.gd",
     "res://src/clock.gd",
     "res://src/creature_body.gd",
+    "res://src/creature_rig.gd",
     "res://src/creatures.gd",
     "res://title.tscn"
    ],

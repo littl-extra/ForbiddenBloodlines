@@ -5,6 +5,8 @@ extends Node3D
 ## idle, stun, ko. Impulses: attack lunge, hit shake.
 
 var state := "idle"
+var _from_state := "idle"
+var _state_t := 99.0
 var _phase := 0.0
 var _time := 0.0
 var _attack_t := 0.0
@@ -18,8 +20,84 @@ func _ready() -> void:
 	_phase = float(absi(name.hash()) % 628) / 100.0
 
 
+## State changes are transitions, not teleports. Re-asserting
+## the same state (the scene refreshes every frame of truth)
+## must never restart the clock.
 func set_state(next: String) -> void:
+	if next == state:
+		return
+	_from_state = state
 	state = next
+	_state_t = 0.0
+
+
+func transitioning() -> bool:
+	return _state_t < transition_time(_from_state, state)
+
+
+static func transition_time(from_state: String, to_state: String) -> float:
+	if to_state == "ko":
+		return 0.85
+	if from_state == "ko":
+		return 0.70
+	if to_state == "stun":
+		return 0.50
+	if from_state == "stun":
+		return 0.45
+	return 0.0
+
+
+## The pose of a state change at a moment in it. Pure math, so
+## the suite can pin the arc: a KO staggers back, falls faster
+## as it goes, and settles with a squash; waking pushes up and
+## overshoots a little; a stun lurches and dips; shaking a stun
+## off is a decaying wiggle. roll is rig rotation.z, lift rides
+## on rig y, squash scales rig y, shake is rig rotation.y,
+## upright 0..1 scales breathing so a falling body stops
+## idling before it lands.
+static func transition_pose(from_state: String, to_state: String,
+		elapsed: float) -> Dictionary:
+	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0,
+		"shake": 0.0, "upright": 1.0}
+	var total := transition_time(from_state, to_state)
+	if to_state == "ko":
+		var t := clampf(elapsed / total, 0.0, 1.0)
+		if t < 0.25:
+			# Stagger: sway back against the fall first.
+			var k := t / 0.25
+			pose["roll"] = -0.18 * sin(k * PI)
+			pose["lift"] = 0.04 * sin(k * PI)
+			pose["upright"] = 1.0 - 0.5 * k
+		else:
+			var k := (t - 0.25) / 0.75
+			var fall := pow(k, 1.7)
+			pose["roll"] = (PI / 2.2) * fall
+			if k > 0.85:
+				# Settle bounce, dying out as it lands.
+				pose["roll"] -= 0.06 * sin((k - 0.85) / 0.15 * PI) * (1.0 - k)
+			pose["lift"] = 0.10 * sin(k * PI) * (1.0 - k)
+			pose["squash"] = 1.0 - 0.22 * sin(clampf((k - 0.8) / 0.2, 0.0, 1.0) * PI)
+			pose["upright"] = 0.5 * (1.0 - k)
+		return pose
+	if from_state == "ko":
+		var t := clampf(elapsed / total, 0.0, 1.0)
+		pose["roll"] = (PI / 2.2) * pow(1.0 - t, 1.5) - 0.12 * sin(t * PI) * t
+		pose["lift"] = 0.14 * sin(t * PI)
+		pose["squash"] = 1.0 + 0.10 * sin(t * PI)
+		pose["upright"] = t
+		return pose
+	if to_state == "stun":
+		var t := clampf(elapsed / total, 0.0, 1.0)
+		pose["roll"] = 0.20 * sin(t * PI)
+		pose["squash"] = 1.0 - 0.22 * sin(minf(t * 1.6, 1.0) * PI * 0.5) * (1.0 - 0.5 * t)
+		pose["lift"] = -0.05 * sin(t * PI)
+		return pose
+	if from_state == "stun":
+		var t := clampf(elapsed / total, 0.0, 1.0)
+		pose["shake"] = 0.5 * sin(elapsed * 28.0) * (1.0 - t)
+		pose["squash"] = 1.0 + 0.08 * sin(t * PI * 2.0) * (1.0 - t)
+		return pose
+	return pose
 
 
 func play_attack(style: String = "") -> void:
@@ -61,6 +139,7 @@ func _socket(socket_name: String) -> Node3D:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_state_t += delta
 	if delta > 0.0:
 		_speed = lerpf(_speed, global_position.distance_to(_prev_pos) / delta, delta * 8.0)
 	_prev_pos = global_position
@@ -84,18 +163,33 @@ func _process(delta: float) -> void:
 	var poison := get_node_or_null("PoisonTell") as Node3D
 	if poison and poison.visible:
 		poison.position.y = 0.08 * sin(_time * 2.4 + _phase)
+	var pose := transition_pose(_from_state, state, _state_t)
 	if state == "ko":
-		rig.rotation.z = lerpf(rig.rotation.z, PI / 2.2, delta * 6.0)
-		rig.position.y = lerpf(rig.position.y, 0.05, delta * 6.0)
+		# Down, not dead: the fall arc, then slow shallow
+		# breathing on the ground, head and tail limp.
+		rig.rotation.z = float(pose["roll"])
+		rig.position.y = 0.05 + float(pose["lift"])
+		var slow := sin(_time * 1.1 + _phase)
+		rig.scale = Vector3(1.0, float(pose["squash"]) * (1.0 + 0.015 * slow), 1.0)
+		var ko_head := _socket("Head")
+		if ko_head:
+			ko_head.rotation.z = lerpf(ko_head.rotation.z, -0.45, delta * 5.0)
+			ko_head.rotation.y = lerpf(ko_head.rotation.y, 0.0, delta * 5.0)
+		var ko_tail := _socket("Tail")
+		if ko_tail:
+			ko_tail.rotation.y = lerpf(ko_tail.rotation.y, 0.0, delta * 4.0)
+			ko_tail.rotation.z = lerpf(ko_tail.rotation.z, -0.2, delta * 4.0)
 		return
-	rig.rotation.z = lerpf(rig.rotation.z, 0.0, delta * 8.0)
-	# Breathing bob and squash: alive, never still.
-	var breathe := sin(t)
+	rig.rotation.z = float(pose["roll"])
+	# Breathing bob and squash: alive, never still. Upright
+	# scales it, so a body still getting up does not idle yet.
+	var breathe := sin(t) * float(pose["upright"])
 	var moving := clampf(_speed / 2.5, 0.0, 1.0)
 	# Walk bob rides over breathing when the body glides hexes.
-	rig.position.y = 0.03 + 0.035 * breathe + moving * 0.07 * absf(sin(_time * 9.0 + _phase))
+	rig.position.y = 0.03 + 0.035 * breathe + moving * 0.07 * absf(sin(_time * 9.0 + _phase)) + float(pose["lift"])
 	rig.rotation.z += moving * 0.06 * sin(_time * 9.0 + _phase)
-	rig.scale = Vector3(1.0 - 0.02 * breathe, 1.0 + 0.03 * breathe, 1.0 - 0.02 * breathe)
+	rig.scale = Vector3(1.0 - 0.02 * breathe,
+		(1.0 + 0.03 * breathe) * float(pose["squash"]), 1.0 - 0.02 * breathe)
 	var head := _socket("Head")
 	if head:
 		head.rotation.z = 0.07 * sin(t * 1.4)
@@ -114,9 +208,13 @@ func _process(delta: float) -> void:
 	if hide:
 		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
 	if state == "stun":
-		rig.rotation.z = 0.16 * sin(_time * 7.0 + _phase)
+		# The entry lurch hands over to the standing wobble.
+		var wobble := clampf(_state_t / 0.5, 0.0, 1.0)
+		rig.rotation.z = float(pose["roll"]) * (1.0 - wobble) \
+			+ 0.16 * sin(_time * 7.0 + _phase) * wobble
 		if head:
 			head.rotation.z = -0.35 + 0.12 * sin(_time * 5.0)
+	rig.rotation.y = float(pose["shake"])
 	if _attack_t > 0.0:
 		_attack_t -= delta
 		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
@@ -170,4 +268,5 @@ func _process(delta: float) -> void:
 		rig.position.x -= 0.16 * k
 		rig.rotation.y = 0.25 * sin(_time * 40.0) * k
 	else:
-		rig.rotation.y = lerpf(rig.rotation.y, 0.0, delta * 10.0)
+		# Shaking a stun off lives here when nothing hit it.
+		rig.rotation.y = float(pose["shake"])

@@ -10,6 +10,7 @@ const Battle = preload("res://src/battle.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Clock = preload("res://src/clock.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const CreatureRig = preload("res://src/creature_rig.gd")
 
 var fails := 0
 var passes := 0
@@ -406,6 +407,43 @@ func _init() -> void:
 	rig_body.set_state("stun")
 	check("rig states", rig_body.state == "stun")
 	rig_body.set_state("idle")
+	# KO/stun transitions are arcs, not teleports: stagger back,
+	# fall accelerating, land squashed, wake overshooting, and
+	# re-asserting a state never restarts its clock.
+	var stagger: Dictionary = CreatureRig.transition_pose("idle", "ko", 0.1)
+	var mid_fall: Dictionary = CreatureRig.transition_pose("idle", "ko", 0.45)
+	var landed: Dictionary = CreatureRig.transition_pose("idle", "ko", 2.0)
+	check("ko staggers then falls then lands",
+		float(stagger["roll"]) < 0.0
+		and float(mid_fall["roll"]) > 0.0
+		and float(mid_fall["roll"]) < PI / 2.2
+		and absf(float(landed["roll"]) - PI / 2.2) < 0.001
+		and float(landed["upright"]) == 0.0)
+	var impact: Dictionary = CreatureRig.transition_pose("idle", "ko", 0.79)
+	check("ko impact squashes", float(impact["squash"]) < 0.9)
+	var waking: Dictionary = CreatureRig.transition_pose("ko", "idle", 0.35)
+	var awake: Dictionary = CreatureRig.transition_pose("ko", "idle", 2.0)
+	check("wake pushes up and settles upright",
+		float(waking["roll"]) > 0.0 and float(waking["roll"]) < PI / 2.2
+		and float(waking["lift"]) > 0.0
+		and absf(float(awake["roll"])) < 0.13
+		and float(awake["upright"]) == 1.0)
+	var lurch: Dictionary = CreatureRig.transition_pose("idle", "stun", 0.25)
+	var shake_off: Dictionary = CreatureRig.transition_pose("stun", "idle", 0.05)
+	check("stun lurches, shake-off wiggles",
+		float(lurch["roll"]) > 0.1 and float(lurch["squash"]) < 1.0
+		and absf(float(shake_off["shake"])) > 0.1)
+	rig_body.set_state("ko")
+	var clock_before: float = rig_body._state_t
+	rig_body.set_state("ko")
+	check("re-asserted state keeps its clock",
+		rig_body.transitioning() and rig_body._state_t == clock_before)
+	rig_body.set_state("idle")
+	check("state sounds match the body",
+		float(main_scene.state_tone("idle", "ko")["delay"]) > 0.5
+		and float(main_scene.state_tone("ko", "idle")["slide"]) > 0.0
+		and float(main_scene.state_tone("idle", "stun")["slide"]) < 0.0
+		and main_scene.state_tone("idle", "idle").is_empty())
 	var think_battle = Battle.new()
 	think_battle.set_seed(11)
 	think_battle.setup(Creatures.demo_squad(11), 9, 12, {})

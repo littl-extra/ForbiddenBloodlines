@@ -240,13 +240,26 @@ hashes reported. Still working at wake is the sign.
   pull) instead of the generic rear-up. Suites 388 exact
   (battle 147), CI floor raised to match.
 
+- KO/stun transitions (queue 3): state changes are arcs, not
+  teleports. One pure transition_pose in the rig owns them: KO
+  staggers back, falls accelerating, lands with a squash and
+  settle bounce, then slow shallow breathing with head and tail
+  limp (down, not dead); waking pushes up with lift and a
+  small overshoot; stun entry lurches and dips into the
+  standing wobble; shaking a stun off is a decaying wiggle.
+  Breathing scales with upright, re-asserting a state never
+  restarts its clock. Sounds match the body: KO thud delayed
+  to landing, stun wobble down, wake rise, shake-off ping, one
+  pure state_tone table. Suites 153 battle, CI floor raised,
+  index rebuilt (56 files, 343 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-3. Animation depth: KO/stun transitions, per-tail animation.
-4. Sound depth: per-part one-shots, UI clicks, map ambience.
+3. Animation depth: capture struggle in the net, victory hop.
+4. Sound depth: UI clicks, map ambience.
 5. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules
