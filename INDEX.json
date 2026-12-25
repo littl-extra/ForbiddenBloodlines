@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 168,
+ "file_count": 169,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 8062,
-   "bytes": 247724
+   "lines": 8132,
+   "bytes": 249228
   },
   {
    "path": "README.md",
@@ -294,7 +294,7 @@
    "path": "fusion_lab.gd",
    "kind": "gd",
    "lines": 875,
-   "bytes": 32583,
+   "bytes": 32596,
    "functions": [
     {
      "name": "reveal_pose",
@@ -672,7 +672,7 @@
    "path": "main.gd",
    "kind": "gd",
    "lines": 2997,
-   "bytes": 112892,
+   "bytes": 112941,
    "functions": [
     {
      "name": "_ready",
@@ -687,30 +687,24 @@
     },
     {
      "name": "_build_stage",
-     "line": 142,
+     "line": 140,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 168,
+     "line": 166,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 460,
+     "line": 470,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 471,
+     "line": 481,
      "args": ""
-    },
-    {
-     "name": "_settings",
-     "line": 482,
-     "args": "",
-     "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads."
     },
     {
      "name": "_player_units",
@@ -998,7 +992,6 @@
     "Hitstop",
     "PauseToolkit",
     "SettingsPanel",
-    "Settings",
     "REF_W",
     "REF_H",
     "UiKit"
@@ -1021,7 +1014,6 @@
     "res://src/icon_set.gd",
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
-    "res://src/settings.gd",
     "res://src/settings_live.gd",
     "res://src/settings_panel.gd",
     "res://src/stage_edges.gd",
@@ -1043,7 +1035,7 @@
    "path": "roster.gd",
    "kind": "gd",
    "lines": 590,
-   "bytes": 21481,
+   "bytes": 21485,
    "functions": [
     {
      "name": "wide_rect",
@@ -1180,8 +1172,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 385,
-   "bytes": 16228,
+   "lines": 352,
+   "bytes": 14926,
    "functions": [
     {
      "name": "_ready",
@@ -1211,33 +1203,27 @@
     },
     {
      "name": "_show_panel",
-     "line": 293,
+     "line": 271,
      "args": "panel: Control"
     },
     {
-     "name": "_settings",
-     "line": 303,
-     "args": "",
-     "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
-    },
-    {
      "name": "_panel",
-     "line": 312,
+     "line": 279,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 322,
+     "line": 289,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 330,
+     "line": 297,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 353,
+     "line": 320,
      "args": "key: String"
     }
    ],
@@ -1254,7 +1240,6 @@
     "PauseToolkit",
     "SettingsPanel",
     "SettingsRes",
-    "Settings",
     "CreatureBody",
     "UiMotion",
     "DevNews",
@@ -1269,7 +1254,6 @@
     "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/release_gate/release_gate.gd",
     "res://addons/save/settings.gd",
-    "res://addons/save/settings_ui.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/icons/emblem_%s.webp",
@@ -1279,8 +1263,7 @@
     "res://src/creature_body.gd",
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
-    "res://src/settings.gd",
-    "res://src/settings_live.gd",
+    "res://src/settings_panel.gd",
     "res://src/stage_edges.gd",
     "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
@@ -1620,8 +1603,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 131,
-   "bytes": 4836,
+   "lines": 135,
+   "bytes": 5133,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2388,8 +2371,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2583,
-   "bytes": 96577,
+   "lines": 2590,
+   "bytes": 96768,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2421,65 +2404,71 @@
      "args": ""
     },
     {
+     "name": "repin_quality",
+     "line": 288,
+     "args": "",
+     "doc": "Settings Quality changed: re-pin so the next body built wears the new tier, not the boot tier forever."
+    },
+    {
      "name": "warm_skins",
-     "line": 289,
+     "line": 296,
      "args": "",
      "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
     },
     {
      "name": "poll_skins",
-     "line": 294,
+     "line": 301,
      "args": ""
     },
     {
      "name": "_pivot",
-     "line": 335,
+     "line": 342,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 342,
+     "line": 349,
      "args": "color: Color"
     },
     {
      "name": "pupil_scale",
-     "line": 559,
+     "line": 566,
      "args": "head_part: String",
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
      "name": "head_eye_offset",
-     "line": 577,
+     "line": 584,
      "args": "head_part: String",
      "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
     },
     {
      "name": "head_crown_lift",
-     "line": 597,
+     "line": 604,
      "args": "head_part: String",
      "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
     },
     {
      "name": "pattern_mark_count",
-     "line": 804,
+     "line": 811,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 811,
+     "line": 818,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2501,
+     "line": 2508,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2577,
+     "line": 2584,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -3927,60 +3916,42 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 166,
-   "bytes": 5571,
+   "lines": 87,
+   "bytes": 3531,
    "functions": [
     {
-     "name": "_init",
-     "line": 30,
-     "args": ""
-    },
-    {
-     "name": "bind",
-     "line": 128,
-     "args": "res: Resource",
-     "doc": "PauseToolkit seam: the resource the panel edits."
-    },
-    {
-     "name": "open",
-     "line": 134,
-     "args": "",
-     "doc": "PauseToolkit seam: show saved truth, never stale."
-    },
-    {
-     "name": "_refresh",
-     "line": 142,
-     "args": ""
-    },
-    {
-     "name": "_refresh_word",
-     "line": 155,
-     "args": ""
-    },
-    {
-     "name": "_preview",
-     "line": 163,
-     "args": ""
+     "name": "_own",
+     "line": 81,
+     "args": "host: Node",
+     "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
    ],
-   "signals": [
-    "closed"
-   ],
+   "signals": [],
    "consts": [
-    "Settings",
+    "SettingsUi",
+    "SettingsRes",
+    "OwnSettings",
+    "SettingsLive",
+    "CreatureBody",
     "ButtonStyle",
     "Palette",
-    "UiKit"
+    "UiKit",
+    "ReleaseGate"
    ],
    "exports": [],
    "refs": [
+    "res://addons/release_gate/release_gate.gd",
+    "res://addons/save/settings.gd",
+    "res://addons/save/settings_ui.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/button_style.gd",
+    "res://src/creature_body.gd",
     "res://src/palette.gd",
-    "res://src/settings.gd"
+    "res://src/settings.gd",
+    "res://src/settings_live.gd"
    ],
-   "extends": "PanelContainer",
-   "doc": "The sound panel, one surface for every scene that offers it (title door, battle pause). PauseToolkit hosts it: bind(settings) before open, closed when the player backs out, and the host returns to wherever the panel was opened from.  The panel owns no rules. It writes through the settings resource, which persists at once, and UiSound reads the same resource on every tone, so a change is heard in the scene you are standing in, not after a restart. Dragging the slider previews on release, not on every tick: a thumb scrubbing volume should not machine-gun tones."
+   "extends": "RefCounted",
+   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
   },
   {
    "path": "src/skin_data.gd",
@@ -4454,8 +4425,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1723,
-   "bytes": 81710,
+   "lines": 1726,
+   "bytes": 81861,
    "functions": [
     {
      "name": "check",
@@ -4508,8 +4479,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 630,
-   "bytes": 26704,
+   "lines": 645,
+   "bytes": 27364,
    "functions": [
     {
      "name": "check",
@@ -7998,6 +7969,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on render of the roster monster card, one orientation per run, seeded with a fused creature so banner emblems, sockets, stats and signature all show. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roster_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/roster_render.gd -- landscape"
+  },
+  {
+   "path": "tools/settings_render.gd",
+   "kind": "gd",
+   "lines": 59,
+   "bytes": 1765,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://title.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on Settings surface from both hosts: title and battle pause, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/settings_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/settings_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
   },
   {
    "path": "tools/skins_render.gd",

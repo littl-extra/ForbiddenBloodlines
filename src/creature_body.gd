@@ -283,6 +283,13 @@ static func ensure_quality() -> void:
 		_quality_pinned = true
 
 
+## Settings Quality changed: re-pin so the next body
+## built wears the new tier, not the boot tier forever.
+static func repin_quality() -> void:
+	_quality_pinned = false
+	ensure_quality()
+
+
 ## Title entry warm: queue the seven creature kinds on worker
 ## threads, poll from the title process loop. A missed warm is
 ## a synchronous hitch on first build, never a crash.

@@ -32,7 +32,11 @@ does not ship. Introduce the consumers.
 - Title Screen door joins Settings. Privacy summary
   row present.
 - Settings reachable same surface from title and
-  pause, origin returns where opened.
+  pause, origin returns where opened. Landed
+  headless 2026-12-25: one factory surface both
+  hosts, dead Controls row hidden, quality re-pins
+  on change, title-open wrong-resource bug closed.
+  Phone verdict closes item 1.
 
 ## 2. Title and first minute
 

@@ -763,8 +763,11 @@ func _init() -> void:
 					# Title is art, not text (Micheal,
 					# 2026-12-25); the gift line retired
 					# the same morning.
-					logo_art = control.anchor_top == 0.0 \
-						and control.mouse_filter == Control.MOUSE_FILTER_IGNORE
+					# OR, never assign: starter medallions ride
+					# the bottom and would overwrite the logo
+					# verdict when their textures load.
+					logo_art = logo_art or (control.anchor_top == 0.0 \
+						and control.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	check("title menu buttons center and ride the bottom",
 		menu_anchored and logo_art and sound_cornered)
 	var border = null

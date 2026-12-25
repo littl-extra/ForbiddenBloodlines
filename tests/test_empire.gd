@@ -419,41 +419,56 @@ func _init() -> void:
 	check("unmuted tone renders at set volume",
 		quiet.cached_tones() == 1)
 	quiet.queue_free()
-	var panel = SettingsPanel.new()
-	root.add_child(panel)
-	await process_frame
-	panel.bind(reloaded)
-	panel.open()
-	check("sound panel opens on saved truth",
-		panel.visible and panel._word.text == "Sound: 25%")
-	panel._slider.value = 60.0
-	check("slider writes through and persists",
-		absf(reloaded.volume - 0.6) < 0.001
-		and panel._word.text == "Sound: 60%")
-	panel._mute_button.pressed.emit()
-	check("mute button flips and names itself",
-		reloaded.muted and panel._mute_button.text == "Unmute")
+	# The one Settings surface: title and pause build the
+	# same panel through the factory, extra rows included,
+	# and Close saves and applies live (frame cap proof).
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var surface_pause = PauseToolkit.new()
 	var closed_flag := [false]
-	panel.closed.connect(func() -> void: closed_flag[0] = true)
-	panel.open()
-	for panel_child in panel.get_child(0).get_children():
-		if panel_child is Button and panel_child.text == "Close":
-			panel_child.pressed.emit()
-	check("close hides and reports", not panel.visible
-		and bool(closed_flag[0]))
-	panel.queue_free()
+	var door_flag := [false]
+	var built: Dictionary = SettingsPanel.build(
+		root, layer, surface_pause,
+		func() -> void: closed_flag[0] = true,
+		func() -> void: door_flag[0] = true)
+	var panel = built["panel"]
+	var surface_res = built["res"]
+	await process_frame
+	check("settings surface builds hidden with its resource",
+		not panel.visible and surface_res != null
+		and surface_res.frame_cap in [30, 60, 0])
+	check("settings surface carries air, privacy, title door",
+		panel.find_child("AirRow", true, false) != null
+		and panel.find_child("PrivacySummary", true, false) != null
+		and panel.find_child("TitleDoor", true, false) != null)
+	surface_pause.open_settings(surface_res)
+	check("settings surface opens on saved truth",
+		panel.visible
+		and absf(panel._sfx.value - surface_res.sfx_volume) < 0.001)
+	panel._frames.selected = 1
+	panel.close()
+	check("close saves, applies frame cap, and reports",
+		not panel.visible and bool(closed_flag[0])
+		and surface_res.frame_cap == 60
+		and Engine.max_fps == 60)
+	(panel.find_child("TitleDoor", true, false) as Button) \
+		.pressed.emit()
+	check("title door reaches the host", bool(door_flag[0]))
+	Engine.max_fps = 30
+	layer.queue_free()
+	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]
 	var entries: Array = pause_kit.pause_entries({
 		"resume": func() -> void: pass,
 		"settings": func() -> void: opened[0] = true,
-	}, [{"label": "Sound", "key": "settings"}], [])
+	}, [{"label": "Settings", "key": "settings"}], [])
 	check("pause entries resume first, no dead exits",
 		entries.size() == 2
 		and String(entries[0][0]) == "Resume"
-		and String(entries[1][0]) == "Sound")
+		and String(entries[1][0]) == "Settings")
 	(entries[1][1] as Callable).call()
-	check("sound subpanel remembers pause origin",
+	check("settings subpanel remembers pause origin",
 		bool(opened[0])
 		and pause_kit.take_origin() == "pause"
 		and pause_kit.take_origin() == "")

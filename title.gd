@@ -14,9 +14,8 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
-const SettingsPanel = preload("res://addons/save/settings_ui.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 const SettingsRes = preload("res://addons/save/settings.gd")
-const Settings = preload("res://src/settings.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const DevNews = preload("res://addons/dev_news/dev_news.gd")
@@ -32,6 +31,7 @@ var _confirm_panel: PanelContainer
 var _dim: ColorRect
 var _pause = PauseToolkit.new()
 var _settings_panel: Control
+var _settings_res: Resource
 
 ## Reference portrait frame; stretch aspect is expand, so the
 ## canvas can grow past 720x1280. Title controls anchor to
@@ -157,7 +157,7 @@ func _build_ui() -> void:
 	settings_button.add_theme_font_size_override("font_size", 23)
 	settings_button.pressed.connect(func() -> void:
 		_pause.open_from("title", func() -> void:
-			_pause.open_settings(_settings())
+			_pause.open_settings(_settings_res)
 			_confirm_panel.visible = false
 			_dim.visible = true))
 	menu.append(settings_button)
@@ -255,40 +255,18 @@ func _build_ui() -> void:
 	cancel.add_theme_font_size_override("font_size", 34)
 	cancel.pressed.connect(func() -> void: _show_panel(null))
 	confirm_box.add_child(cancel)
-	# PauseToolkit hosts the sound panel: bind on open so
-	# it shows saved values, closed returns to the title.
-	_settings_panel = SettingsPanel.new()
-	var res = SettingsRes.new()
-	res.load_settings()
-	_pause.build_settings_ui(layer, _settings_panel,
-		res, func() -> void:
-			res.apply()
-			preload("res://src/settings_live.gd").refresh()
-			var sound = get_node_or_null("/root/UiSound")
-			if sound != null and sound.settings != null:
-				sound.settings.set_volume(res.sfx_volume),
+	# The one Settings surface, shared with battle pause.
+	# Closed returns to the title; the Title Screen door
+	# here just closes, the player is already home.
+	var built: Dictionary = SettingsPanel.build(
+		self, layer, _pause,
 		func() -> void:
 			_dim.visible = false
-			_pause.take_origin())
-	var privacy := Label.new()
-	privacy.name = "PrivacySummary"
-	privacy.text = ReleaseGate.PRIVACY_SUMMARY
-	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_settings_panel.add_extra_row(privacy)
-	var air := ButtonStyle.apply(kit.button("Air: Full", {}))
-	air.custom_minimum_size = Vector2(300, 56)
-	air.pressed.connect(func() -> void:
-		var own = _settings()
-		own.cycle_weather_air()
-		air.text = own.weather_word())
-	air.text = _settings().weather_word()
-	_settings_panel.add_extra_row(air)
-	var title_door := ButtonStyle.apply(kit.button("Title Screen", {}))
-	title_door.custom_minimum_size = Vector2(300, 56)
-	title_door.pressed.connect(func() -> void:
-		_dim.visible = false
-		_settings_panel.visible = false)
-	_settings_panel.add_extra_row(title_door)
+			_pause.take_origin(),
+		func() -> void:
+			_settings_panel.close())
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 func _show_panel(panel: Control) -> void:
 	_confirm_panel.visible = panel == _confirm_panel
@@ -296,17 +274,6 @@ func _show_panel(panel: Control) -> void:
 		_settings_panel.visible = panel == _settings_panel
 	_dim.visible = panel != null
 
-
-## The one settings resource: UiSound's, so the panel
-## edits what every tone reads. Fallback only if the
-## autoload is missing (headless scene probes).
-func _settings() -> Resource:
-	var sound = get_node_or_null("/root/UiSound")
-	if sound != null and sound.settings != null:
-		return sound.settings
-	var fresh = Settings.new()
-	fresh.load_settings()
-	return fresh
 
 
 func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:
