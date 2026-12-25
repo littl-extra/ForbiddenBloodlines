@@ -139,6 +139,23 @@ const GAMBIT_CONDITIONS := [
 	{"id": "self_poised", "label": "Self: poise over 70%", "tier": 3},
 	{"id": "ally_stunned", "label": "Ally: stunned", "tier": 3},
 	{"id": "foe_on_high_ground", "label": "Foe: on high ground", "tier": 4},
+	{"id": "ally_ko_risk", "label": "Ally: poise over 70%", "tier": 3},
+	{"id": "foe_unmarked", "label": "Foe: unmarked", "tier": 2},
+	{"id": "foe_unpoisoned", "label": "Foe: unpoisoned", "tier": 2},
+	{"id": "ally_statused", "label": "Ally: harmful status", "tier": 3},
+	{"id": "keep_foe_poised", "label": "Keep foe: poise over 70%", "tier": 3},
+	{"id": "keep_foe_healthy", "label": "Keep foe: HP over half", "tier": 3},
+	{"id": "no_nets_left", "label": "No nets left", "tier": 3},
+	{"id": "rare_trait_foe", "label": "Foe: rare trait", "tier": 3},
+	{"id": "foe_on_fire_tile", "label": "Foe: standing in fire", "tier": 4},
+	{"id": "foe_in_briar", "label": "Foe: standing in briar", "tier": 4},
+	{"id": "ally_next_turn_soon", "label": "Ally: acts soon", "tier": 4},
+	{"id": "foe_next_turn_soon", "label": "Foe: acts soon", "tier": 4},
+	{"id": "self_on_fire_tile", "label": "Self: standing in fire", "tier": 4},
+	{"id": "foe_is_warlord", "label": "Foe: warlord creature", "tier": 4},
+	{"id": "only_keep_left", "label": "Only the Keep foe left", "tier": 4},
+	{"id": "foes_outnumber_us", "label": "Foes outnumber us", "tier": 4},
+	{"id": "ally_count_down", "label": "An ally is down", "tier": 4},
 ]
 const GAMBIT_ACTIONS := [
 	{"id": "head", "label": "Head attack", "tier": 0},
@@ -1205,6 +1222,68 @@ func _raptor_move(u: Dictionary) -> Vector2i:
 ## One full gambit turn: read lines top down, move, act, spend CT.
 ## Direct orders bypass this and call the pieces plainly.
 
+## Which side a tail skill serves. Ally tails heal, hurry, or
+## veil their target; foe tails mark, drain, or raise ground
+## under theirs. One table, read by manual orders, gambit
+## validation, and the editor warning, so they cannot drift.
+static func tail_side(tail: String) -> String:
+	if tail in ["pollen_puff", "tailwind", "smoke_veil"]:
+		return "ally"
+	if tail in ["mark", "siphon", "upheave"]:
+		return "foe"
+	return ""
+
+
+## Which side a gambit condition hands its action. Self and
+## ally conditions name a friend; everything else names a foe,
+## including squad conditions, whose target is the preferred
+## foe to answer with.
+static func gambit_condition_side(cond: String) -> String:
+	if cond in ["self_under_half", "self_poised", "self_on_fire_tile"]:
+		return "self"
+	if cond in ["ally_under_half", "ally_under_quarter",
+			"ally_stunned", "ally_ko_risk", "ally_statused",
+			"ally_next_turn_soon"]:
+		return "ally"
+	return "foe"
+
+
+## Why a gambit line will not fire as written, in words the
+## editor can show. Empty means the line is sound. The editor
+## warns and keeps the line; act() skips it and reads on, so a
+## mismatched tail never heals a foe or marks an ally.
+func gambit_line_warning(u: Dictionary, line: Dictionary) -> String:
+	var cond := String(line.get("if", ""))
+	var action := String(line.get("do", ""))
+	var known_cond := false
+	for entry in GAMBIT_CONDITIONS:
+		if String(entry["id"]) == cond:
+			known_cond = true
+	var known_action := false
+	for entry in GAMBIT_ACTIONS:
+		if String(entry["id"]) == action:
+			known_action = true
+	if not known_cond:
+		return "Unknown condition: this line never fires."
+	if not known_action:
+		return "Unknown action: this line never fires."
+	if action == "net" and cond != "stunned_keep_foe":
+		return "Nets only fire on a stunned Keep foe."
+	if action == "tail":
+		var tail := String(u["parts"].get("tail", ""))
+		var side := tail_side(tail)
+		var want := gambit_condition_side(cond)
+		if side == "ally" and want == "foe":
+			return "Your tail helps allies, but this line names a foe."
+		if side == "foe" and want != "foe":
+			return "Your tail strikes foes, but this line names a friend."
+		if tail == "siphon" and cond != "foe_poisoned":
+			return "Siphon only drains a poisoned foe."
+		if tail == "mark" and cond == "foe_marked":
+			return "That foe is already marked."
+	return ""
+
+
 func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String) -> Dictionary:
 	match cond:
 		"always_nearest":
@@ -1223,9 +1302,11 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 				if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
 					return foe
 		"foe_stunned":
+			var stunned: Array = []
 			for foe in foes:
 				if int(foe["stun_turns"]) > 0:
-					return foe
+					stunned.append(foe)
+			return _preferred_foe(u, stunned)
 		"foe_weak_to_head":
 			var weak: Array = []
 			for foe in foes:
@@ -1235,28 +1316,42 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 				return _preferred_foe(u, weak)
 		"ally_under_half", "ally_under_quarter":
 			var denom := 2 if cond == "ally_under_half" else 4
+			var worst: Dictionary = {}
+			var worst_frac := 2.0
 			for ally in allies_of(u):
 				if int(ally["hp"]) * denom < int(ally["max_hp"]):
-					return ally
+					var frac := float(ally["hp"]) / float(ally["max_hp"])
+					if frac < worst_frac:
+						worst_frac = frac
+						worst = ally
+			return worst
 		"self_under_half":
 			if int(u["hp"]) * 2 < int(u["max_hp"]):
 				return u
 		"foe_poisoned":
+			var hits: Array = []
 			for foe in foes:
 				if foe["statuses"].has("poison"):
-					return foe
+					hits.append(foe)
+			return _preferred_foe(u, hits)
 		"foe_burning":
+			var hits: Array = []
 			for foe in foes:
 				if foe["statuses"].has("burn"):
-					return foe
+					hits.append(foe)
+			return _preferred_foe(u, hits)
 		"foe_rooted":
+			var hits: Array = []
 			for foe in foes:
 				if foe["statuses"].has("root"):
-					return foe
+					hits.append(foe)
+			return _preferred_foe(u, hits)
 		"foe_poised":
+			var poised: Array = []
 			for foe in foes:
 				if float(foe["poise"]) > 0.7 * float(foe["poise_max"]):
-					return foe
+					poised.append(foe)
+			return _preferred_foe(u, poised)
 		"foe_adjacent":
 			for foe in foes:
 				if dist(u["pos"], foe["pos"]) <= 1:
@@ -1274,13 +1369,17 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 						return foe
 			return {}
 		"foe_marked":
+			var hits: Array = []
 			for foe in foes:
 				if foe["statuses"].has("mark"):
-					return foe
+					hits.append(foe)
+			return _preferred_foe(u, hits)
 		"foe_bleeding":
+			var hits: Array = []
 			for foe in foes:
 				if foe["statuses"].has("bleed"):
-					return foe
+					hits.append(foe)
+			return _preferred_foe(u, hits)
 		"foe_strong_vs_me":
 			for foe in foes:
 				if Bloodlines.matchup(String(foe["dominant"]), String(u["dominant"])) == 1:
@@ -1296,6 +1395,103 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 			for foe in foes:
 				if level_at(foe["pos"]) > level_at(u["pos"]):
 					return foe
+		"ally_ko_risk":
+			var risk: Dictionary = {}
+			var risk_frac := 0.7
+			for ally in allies_of(u):
+				var frac := float(ally["poise"]) / float(ally["poise_max"])
+				if frac > risk_frac:
+					risk_frac = frac
+					risk = ally
+			return risk
+		"foe_unmarked":
+			var unmarked: Array = []
+			for foe in foes:
+				if not foe["statuses"].has("mark"):
+					unmarked.append(foe)
+			return _preferred_foe(u, unmarked)
+		"foe_unpoisoned":
+			var clean: Array = []
+			for foe in foes:
+				if not foe["statuses"].has("poison"):
+					clean.append(foe)
+			return _preferred_foe(u, clean)
+		"ally_statused":
+			var hurt: Dictionary = {}
+			var hurt_count := 0
+			for ally in allies_of(u):
+				var count := 0
+				for status in ["burn", "poison", "bleed", "root", "mark"]:
+					if ally["statuses"].has(status):
+						count += 1
+				if count > hurt_count:
+					hurt_count = count
+					hurt = ally
+			return hurt
+		"keep_foe_poised":
+			for foe in foes:
+				if bool(foe["keep"]) and float(foe["poise"]) > 0.7 * float(foe["poise_max"]):
+					return foe
+		"keep_foe_healthy":
+			for foe in foes:
+				if bool(foe["keep"]) and int(foe["hp"]) * 2 > int(foe["max_hp"]):
+					return foe
+		"no_nets_left":
+			if nets <= 0:
+				return _preferred_foe(u, foes)
+		"rare_trait_foe":
+			var rare: Array = []
+			for foe in foes:
+				if String(foe.get("trait", "")) != "":
+					rare.append(foe)
+			return _preferred_foe(u, rare)
+		"foe_on_fire_tile":
+			var burning: Array = []
+			for foe in foes:
+				if _fire.has(foe["pos"]):
+					burning.append(foe)
+			return _preferred_foe(u, burning)
+		"foe_in_briar":
+			var tangled: Array = []
+			for foe in foes:
+				if _briar.has(foe["pos"]):
+					tangled.append(foe)
+			return _preferred_foe(u, tangled)
+		"ally_next_turn_soon":
+			var soon_ally: Dictionary = {}
+			var soon_ct := CT_READY - 25.0
+			for ally in allies_of(u):
+				if String(ally["id"]) != String(u["id"]) and float(ally["ct"]) >= soon_ct:
+					soon_ct = float(ally["ct"]) + 0.001
+					soon_ally = ally
+			return soon_ally
+		"foe_next_turn_soon":
+			var soon_foe: Dictionary = {}
+			var foe_ct := CT_READY - 25.0
+			for foe in foes:
+				if float(foe["ct"]) >= foe_ct:
+					foe_ct = float(foe["ct"]) + 0.001
+					soon_foe = foe
+			return soon_foe
+		"self_on_fire_tile":
+			if _fire.has(u["pos"]):
+				return u
+		"foe_is_warlord":
+			var warlords: Array = []
+			for foe in foes:
+				if bool(foe.get("warlord", false)):
+					warlords.append(foe)
+			return _preferred_foe(u, warlords)
+		"only_keep_left":
+			if foes.size() == 1 and bool(foes[0]["keep"]):
+				return foes[0]
+		"foes_outnumber_us":
+			if foes.size() > allies_of(u).size():
+				return _preferred_foe(u, foes)
+		"ally_count_down":
+			for other in units:
+				if String(other["team"]) == String(u["team"]) and not alive(other) and not bool(other["captured"]):
+					return _preferred_foe(u, foes)
 	return {}
 
 
@@ -1332,7 +1528,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				target = _preferred_foe(u, foes)
 			"tail":
 				action = "tail"
-				if String(u["parts"].get("tail", "")) in ["pollen_puff", "tailwind", "smoke_veil"]:
+				if tail_side(String(u["parts"].get("tail", ""))) == "ally":
 					target = u
 					for ally in allies_of(u):
 						if float(ally["hp"]) / float(ally["max_hp"]) < float(target["hp"]) / float(target["max_hp"]):
@@ -1358,16 +1554,21 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		var found := _gambit_target(u, foes, cond, head_type)
 		if found.is_empty():
 			continue
-		action = String(line.get("do", "head"))
+		# A line that cannot fire as written (mismatched tail,
+		# net without a stunned Keep) is skipped, never half
+		# fired: the think label must name the line that acted.
+		if gambit_line_warning(u, line) != "":
+			continue
+		var line_action := String(line.get("do", "head"))
+		if line_action == "net" and not (bool(found.get("keep", false)) and int(found.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player" and bool(found.get("wild", false)) and not bool(found.get("warlord", false))):
+			continue
+		action = line_action
 		target = found
 		fired_line = line_idx
 		fired_cond = cond
 		if action == "take_ground":
 			_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
 			action = "head"
-		if action == "net" and not (bool(target.get("keep", false)) and int(target.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player"):
-			action = ""
-			target = {}
 	if order != "" and order_target != "":
 		var chosen := unit(order_target)
 		if not chosen.is_empty() and alive(chosen):
@@ -1415,13 +1616,23 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				result = {"ok": true, "kind": "advance", "target": target["id"]}
 				cost = COST_QUICK
 		"retreat":
+			# Away from every foe, not just the named target,
+			# and never trading one danger for a fire tile.
 			var reach_map := reachable(u)
 			var best: Vector2i = u["pos"]
-			var best_d := dist(u["pos"], target["pos"])
+			var best_score := -999.0
 			for pos in reach_map:
-				var d := dist(pos, target["pos"])
-				if d > best_d:
-					best_d = d
+				var nearest := 999
+				for foe in foes:
+					nearest = mini(nearest, dist(pos, foe["pos"]))
+				var score := float(nearest) * 10.0
+				if _fire.has(pos):
+					score -= 25.0
+				if _briar.has(pos) and String(_briar[pos].get("team", "")) != String(u["team"]):
+					score -= 5.0
+				score += float(level_at(pos))
+				if score > best_score:
+					best_score = score
 					best = pos
 			if best != u["pos"]:
 				move_unit(actor_id, best)

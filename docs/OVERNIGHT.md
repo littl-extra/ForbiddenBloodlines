@@ -363,6 +363,24 @@ hashes reported. Still working at wake is the sign.
   means real work. Suites 456 exact (homestead 75), CI
   floor raised to match.
 
+- Gambit catalog completion (battle audit 8): every drafted
+  stage 3-6 condition now names a real target (ally KO risk,
+  unmarked/unpoisoned, ally statused counting harm not the
+  veil, Keep poised/healthy, no nets, rare trait, fire/briar
+  tiles, acts-soon by turn counter, self on fire, warlord,
+  only-Keep-left, outnumbered, ally down); 37 conditions,
+  8 actions. Status and ally conditions pick the preferred
+  foe / worst ally, not the first in list order. One
+  tail_side table drives manual orders, gambit validation,
+  and the editor: a line that cannot fire as written
+  (mismatched tail, Siphon without poison, Net without a
+  stunned Keep or nets) is skipped and the next line reads,
+  think label stays honest, editor prints the warning under
+  the lines. Retreat moves away from every foe and off fire,
+  not just away from its named target. GAMBITS.md statuses
+  corrected to match. Suites 477 exact (battle 203), CI
+  floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

@@ -400,6 +400,8 @@ func _init() -> void:
 	check("gambit catalog drafted", Battle.GAMBIT_CONDITIONS.size() >= 14 and Battle.GAMBIT_ACTIONS.size() >= 5)
 	main_scene._refresh_editor()
 	check("gambit editor builds", main_scene._editor.get_child_count() > 3)
+	check("editor shows gambit warnings label",
+		main_scene._editor.get_node_or_null("GambitWarnings") != null)
 	main_scene._endgame()
 	check("endgame watch mode", main_scene.auto_mode and main_scene._player_units()[0]["gambits"].size() == 6)
 	var rig_body: Node3D = main_scene._bodies.values()[0]
@@ -1028,6 +1030,121 @@ func _init() -> void:
 		tb.tile_tells(Vector2i(2, 2))[0])
 	check("permanent fire wears a crown, not 999 pips",
 		bool(perm["crown"]) and int(perm["pips"]) == 0)
+
+
+	# Gambit catalog completion: every drafted stage 3-6
+	# condition names a real target, and a line that cannot
+	# fire as written is skipped, never half fired.
+	check("gambit catalog complete", Battle.GAMBIT_CONDITIONS.size() == 37
+		and Battle.GAMBIT_ACTIONS.size() == 8)
+	var gc = Battle.new()
+	gc.setup([
+		Creatures.starter("briar", Vector2i(2, 2), "healer"),
+		Creatures.starter("shell", Vector2i(2, 4), "ally"),
+		Creatures.wild("fang", Vector2i(5, 2), _fixed_rng(), "prey"),
+		Creatures.wild("mire", Vector2i(6, 4), _fixed_rng(), "other"),
+	], 9, 7)
+	var gc_healer: Dictionary = gc.unit("healer")
+	var gc_prey: Dictionary = gc.unit("prey")
+	var gc_other: Dictionary = gc.unit("other")
+	var gc_foes: Array = gc.foes_of(gc_healer)
+	gc.unit("ally")["poise"] = float(gc.unit("ally")["poise_max"]) * 0.9
+	check("ally_ko_risk names the poised ally",
+		String(gc._gambit_target(gc_healer, gc_foes, "ally_ko_risk", "briar").get("id", "")) == "ally")
+	gc.apply_status(gc_prey, "mark", 2)
+	check("foe_unmarked skips the marked foe",
+		String(gc._gambit_target(gc_healer, gc_foes, "foe_unmarked", "briar").get("id", "")) == "other")
+	gc.apply_status(gc_prey, "poison", 2)
+	check("foe_unpoisoned skips the poisoned foe",
+		String(gc._gambit_target(gc_healer, gc_foes, "foe_unpoisoned", "briar").get("id", "")) == "other")
+	gc.apply_status(gc.unit("ally"), "burn", 2)
+	gc.unit("ally")["statuses"]["smoke_veil"] = 2
+	check("ally_statused counts harm, not the veil",
+		String(gc._gambit_target(gc_healer, gc_foes, "ally_statused", "briar").get("id", "")) == "ally")
+	gc_prey["keep"] = true
+	gc_prey["poise"] = float(gc_prey["poise_max"]) * 0.9
+	check("keep conditions read the Keep foe",
+		String(gc._gambit_target(gc_healer, gc_foes, "keep_foe_poised", "briar").get("id", "")) == "prey"
+		and String(gc._gambit_target(gc_healer, gc_foes, "keep_foe_healthy", "briar").get("id", "")) == "prey")
+	check("no_nets_left waits while nets remain",
+		gc._gambit_target(gc_healer, gc_foes, "no_nets_left", "briar").is_empty())
+	gc.nets = 0
+	check("no_nets_left fires at zero nets",
+		not gc._gambit_target(gc_healer, gc_foes, "no_nets_left", "briar").is_empty())
+	gc_other["trait"] = "quickblood"
+	check("rare_trait_foe finds the trait",
+		String(gc._gambit_target(gc_healer, gc_foes, "rare_trait_foe", "briar").get("id", "")) == "other")
+	gc.fire_tiles()[gc_prey["pos"]] = {"turns": 2, "maker": "healer"}
+	gc.briar_tiles()[gc_other["pos"]] = {"turns": 2, "maker": "healer", "team": "player"}
+	check("tile conditions read painted hexes",
+		String(gc._gambit_target(gc_healer, gc_foes, "foe_on_fire_tile", "briar").get("id", "")) == "prey"
+		and String(gc._gambit_target(gc_healer, gc_foes, "foe_in_briar", "briar").get("id", "")) == "other")
+	gc.unit("ally")["ct"] = 80.0
+	gc_other["ct"] = 90.0
+	check("acts-soon conditions read the turn counter",
+		String(gc._gambit_target(gc_healer, gc_foes, "ally_next_turn_soon", "briar").get("id", "")) == "ally"
+		and String(gc._gambit_target(gc_healer, gc_foes, "foe_next_turn_soon", "briar").get("id", "")) == "other")
+	gc.fire_tiles()[gc_healer["pos"]] = {"turns": 2, "maker": "prey"}
+	check("self_on_fire_tile names self",
+		String(gc._gambit_target(gc_healer, gc_foes, "self_on_fire_tile", "briar").get("id", "")) == "healer")
+	gc_other["warlord"] = true
+	check("foe_is_warlord finds the warlord creature",
+		String(gc._gambit_target(gc_healer, gc_foes, "foe_is_warlord", "briar").get("id", "")) == "other")
+	check("squad conditions stay quiet while even",
+		gc._gambit_target(gc_healer, gc_foes, "only_keep_left", "briar").is_empty()
+		and gc._gambit_target(gc_healer, gc_foes, "foes_outnumber_us", "briar").is_empty()
+		and gc._gambit_target(gc_healer, gc_foes, "ally_count_down", "briar").is_empty())
+	gc.unit("ally")["ko"] = true
+	check("ally_count_down and outnumbered fire together",
+		not gc._gambit_target(gc_healer, gc_foes, "ally_count_down", "briar").is_empty()
+		and not gc._gambit_target(gc_healer, gc_foes, "foes_outnumber_us", "briar").is_empty())
+	gc_other["ko"] = true
+	check("only_keep_left when the Keep stands alone",
+		String(gc._gambit_target(gc_healer, gc.foes_of(gc_healer), "only_keep_left", "briar").get("id", "")) == "prey")
+	# Tail-side truth: gc_healer's Pollen Puff serves allies.
+	check("tail warning names the mismatch",
+		gc.gambit_line_warning(gc_healer, {"if": "foe_weakest", "do": "tail"}) != ""
+		and gc.gambit_line_warning(gc_healer, {"if": "ally_under_half", "do": "tail"}) == ""
+		and gc.gambit_line_warning(gc_healer, {"if": "foe_weakest", "do": "net"}) != "")
+	var skip = Battle.new()
+	skip.setup([
+		Creatures.starter("briar", Vector2i(2, 2), "healer"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+	], 8, 6)
+	skip.unit("healer")["gambits"] = [
+		{"if": "foe_weakest", "do": "tail"},
+		{"if": "always_nearest", "do": "head"},
+	]
+	var prey_hp: int = skip.unit("prey")["hp"]
+	var skipped: Dictionary = skip.act("healer")
+	check("mismatched tail line skipped, next line fires",
+		skipped["kind"] == "head" and int(skipped["gambit_line"]) == 1
+		and int(skip.unit("prey")["hp"]) < prey_hp)
+	var net_skip = Battle.new()
+	net_skip.setup([
+		Creatures.starter("shell", Vector2i(2, 2), "netter"),
+		Creatures.wild("fang", Vector2i(3, 2), _fixed_rng(), "prey"),
+	], 8, 6)
+	net_skip.unit("prey")["keep"] = true
+	net_skip.unit("netter")["gambits"] = [{"if": "stunned_keep_foe", "do": "net"}]
+	net_skip.unit("prey")["stun_turns"] = 1
+	net_skip.nets = 0
+	var netless: Dictionary = net_skip.act("netter")
+	check("net line without nets falls back, think label honest",
+		netless["kind"] == "wait" and int(netless["gambit_line"]) == -1)
+	# Retreat leaves fire and gains distance from every foe.
+	var flee = Battle.new()
+	flee.setup([
+		Creatures.starter("kiln", Vector2i(4, 3), "runner"),
+		Creatures.wild("fang", Vector2i(5, 3), _fixed_rng(), "chaser"),
+	], 9, 7)
+	flee.fire_tiles()[Vector2i(4, 3)] = {"turns": 2, "maker": "chaser"}
+	flee.unit("runner")["gambits"] = [{"if": "self_on_fire_tile", "do": "retreat"}]
+	var fled: Dictionary = flee.act("runner")
+	check("retreat off fire, away from the foe",
+		fled["kind"] == "retreat"
+		and not flee.fire_tiles().has(flee.unit("runner")["pos"])
+		and Battle.dist(flee.unit("runner")["pos"], flee.unit("chaser")["pos"]) > 1)
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

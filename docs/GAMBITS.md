@@ -90,44 +90,44 @@ wants, earned by doing one capture by hand.
 - `foe_weakest -> head` (focus fire) **[code]**
 - `foe_weak_to_head -> head` (matchup hunting) **[code]**
 - `foe_adjacent -> head/tail` (punish what reached you) **[code]**
-- Action: `retreat` (move away, then wait) **[draft]**
+- Action: `retreat` (move away, then wait) **[code]**
 
 ### Stage 3: Care (first worker assigned / first fusion)
 
 - `ally_under_half -> tail` (heal, tailwind, veil) **[code]**
 - `ally_under_quarter -> tail` **[code]**
-- `self_under_half -> tail/retreat` **[code condition, draft retreat]**
-- `ally_ko_risk -> tail` (ally poise near full) **[draft]**
+- `self_under_half -> tail/retreat` **[code]**
+- `ally_ko_risk -> tail` (ally poise near full) **[code]**
 
 ### Stage 4: Status play (first stronghold claimed)
 
 - `foe_poisoned -> head/tail` (Siphon feeds here) **[code]**
 - `foe_burning -> head` **[code]**
 - `foe_rooted -> head` **[code]**
-- `foe_bleeding -> head` **[draft]**
-- `foe_marked -> head` **[draft; Mark already wins target preference]**
-- `foe_unmarked -> tail` (Mark tail applies the focus) **[draft]**
-- `foe_unpoisoned -> head` (Bile Spit spreads instead of stacks) **[draft]**
-- `ally_statused -> tail` (cleanse lines, when a cleanse tail exists) **[draft]**
+- `foe_bleeding -> head` **[code]**
+- `foe_marked -> head` **[code]**
+- `foe_unmarked -> tail` (Mark tail applies the focus) **[code]**
+- `foe_unpoisoned -> head` (Bile Spit spreads instead of stacks) **[code]**
+- `ally_statused -> tail` (cleanse lines, when a cleanse tail exists) **[code]**
 
 ### Stage 5: Poise and capture craft (both strongholds / Spire open)
 
 - `foe_poised -> head` (poise over 70%, finish the break) **[code]**
 - `foe_stunned -> head` (punish a non-Keep stun) **[code]**
-- `keep_foe_poised -> tail/wait` (hold damage, let the breaker work) **[draft]**
-- `keep_foe_healthy -> head` (work the Keep only while it can take it) **[draft]**
-- `no_nets_left -> head` (stop holding back, take the meat) **[draft]**
-- `rare_trait_foe -> mark/head` (hunt the 1-in-20) **[draft]**
+- `keep_foe_poised -> tail/wait` (hold damage, let the breaker work) **[code]**
+- `keep_foe_healthy -> head` (work the Keep only while it can take it) **[code]**
+- `no_nets_left -> head` (stop holding back, take the meat) **[code]**
+- `rare_trait_foe -> mark/head` (hunt the 1-in-20) **[code]**
 
 ### Stage 6: Terrain and tempo (first Warlord beaten)
 
 - `high_ground_in_reach -> take_ground` **[code]**
-- `foe_above_me -> tail/retreat` (deny the height bonus) **[draft]**
-- `foe_on_fire_tile -> wait` (let the tile work) **[draft]**
-- `foe_in_briar -> head` (briar holds them, hit them) **[draft]**
-- `ally_next_turn_soon -> tail` (Tailwind into a combo) **[draft]**
-- `foe_next_turn_soon -> tail` (Shock/Mark before they act) **[draft]**
-- `self_on_fire_tile -> retreat` **[draft]**
+- `foe_on_high_ground -> tail/retreat` (deny the height bonus) **[code]**
+- `foe_on_fire_tile -> wait` (let the tile work) **[code]**
+- `foe_in_briar -> head` (briar holds them, hit them) **[code]**
+- `ally_next_turn_soon -> tail` (Tailwind into a combo) **[code]**
+- `foe_next_turn_soon -> tail` (Shock/Mark before they act) **[code]**
+- `self_on_fire_tile -> retreat` **[code]**
 
 ### Stage 7: Full program (Ascension)
 
@@ -135,9 +135,9 @@ wants, earned by doing one capture by hand.
   (`foe_poisoned AND foe_poised -> tail`) **[draft]**
 - Negation: `NOT foe_weak_to_head -> tail` **[draft]**
 - Named targets: a specific bloodline, signature, or role
-  (`foe_is_gale -> head`, `foe_is_warlord -> mark`) **[draft]**
+  (`foe_is_gale -> head`) **[draft]**; `foe_is_warlord` **[code]**
 - Squad conditions: `ally_count_down`, `foes_outnumber_us`,
-  `only_keep_left -> wait` **[draft]**
+  `only_keep_left -> wait` **[code]**
 - Patrol orders (map layer, same editor): auto-farm teams
   march, fight dens, net Keeps, and come home on low HP or
   full bags without being watched **[draft]**
@@ -154,30 +154,30 @@ wants, earned by doing one capture by hand.
 | `ally_under_half` | Ally below 50% HP | code | 3 |
 | `ally_under_quarter` | Ally below 25% HP | code | 3 |
 | `self_under_half` | I am below 50% HP | code | 3 |
-| `ally_ko_risk` | Ally poise over 70% | draft | 3 |
+| `ally_ko_risk` | Ally poise over 70% | code | 3 |
 | `foe_poisoned` | Foe has Poison | code | 4 |
 | `foe_burning` | Foe has Burn | code | 4 |
 | `foe_rooted` | Foe has Root | code | 4 |
-| `foe_bleeding` | Foe has Bleed | draft | 4 |
-| `foe_marked` | Foe has Mark | draft | 4 |
-| `foe_unmarked` | Foe without Mark | draft | 4 |
-| `foe_unpoisoned` | Foe without Poison | draft | 4 |
-| `ally_statused` | Ally carries a harmful status | draft | 4 |
+| `foe_bleeding` | Foe has Bleed | code | 4 |
+| `foe_marked` | Foe has Mark | code | 4 |
+| `foe_unmarked` | Foe without Mark | code | 4 |
+| `foe_unpoisoned` | Foe without Poison | code | 4 |
+| `ally_statused` | Ally carries a harmful status | code | 4 |
 | `foe_poised` | Foe poise over 70% | code | 5 |
 | `foe_stunned` | Any foe poise-broken | code | 5 |
-| `keep_foe_poised` | Keep foe poise over 70% | draft | 5 |
-| `keep_foe_healthy` | Keep foe above 50% HP | draft | 5 |
-| `no_nets_left` | Net count is zero | draft | 5 |
-| `rare_trait_foe` | Foe carries a rare trait | draft | 5 |
+| `keep_foe_poised` | Keep foe poise over 70% | code | 5 |
+| `keep_foe_healthy` | Keep foe above 50% HP | code | 5 |
+| `no_nets_left` | Net count is zero | code | 5 |
+| `rare_trait_foe` | Foe carries a rare trait | code | 5 |
 | `high_ground_in_reach` | Better tile reachable this move | code | 6 |
-| `foe_above_me` | Foe on a higher level than me | draft | 6 |
-| `foe_on_fire_tile` | Foe standing in fire | draft | 6 |
-| `foe_in_briar` | Foe standing in briar | draft | 6 |
-| `ally_next_turn_soon` | Ally acts within 25 CT | draft | 6 |
-| `foe_next_turn_soon` | Foe acts within 25 CT | draft | 6 |
-| `self_on_fire_tile` | I am standing in fire | draft | 6 |
+| `foe_on_high_ground` | Foe on a higher level than me | code | 6 |
+| `foe_on_fire_tile` | Foe standing in fire | code | 6 |
+| `foe_in_briar` | Foe standing in briar | code | 6 |
+| `ally_next_turn_soon` | Ally acts within 25 CT | code | 6 |
+| `foe_next_turn_soon` | Foe acts within 25 CT | code | 6 |
+| `self_on_fire_tile` | I am standing in fire | code | 6 |
 | compound / NOT / named | AND, negation, bloodline or role targets | draft | 7 |
-| squad conditions | Counts, outnumbered, only Keep left | draft | 7 |
+| squad conditions | Counts, outnumbered, only Keep left | code | 7 |
 
 ## Action catalog
 
@@ -188,18 +188,23 @@ wants, earned by doing one capture by hand.
 | `net` | Move to range 3, throw Net | 50 | code |
 | `take_ground` | Move preferring height, then head | as head | code |
 | `wait` | Hold position, quick turn | 50 | code |
-| `retreat` | Move away from foes, then wait | 50 | draft |
-| `hold` | Stay exactly here, wait (Ironroot stillness) | 50 | draft |
-| `advance` | Move toward target without attacking | 50 | draft (advance exists inside head) |
+| `retreat` | Move away from foes, then wait | 50 | code |
+| `hold` | Stay exactly here, wait (Ironroot stillness) | 50 | code |
+| `advance` | Move toward target without attacking | 50 | code |
 
 Tail skills by bloodline (design doc): Smoke Veil (Kiln),
 Pollen Puff heal (Briar), Upheave (Shell), Mark (Fang),
 Tailwind +25 CT (Gale), Siphon drain (Mire). A tail line only
 makes sense with the tail that serves it; the editor should
-warn, not block, when a line and a tail disagree. The current
-code already special-cases this: `ally_under_half` only fires
-for heal/veil/tailwind tails, and `foe_poisoned` routes to
-Siphon when the tail is Siphon **[code]**.
+warn, not block, when a line and a tail disagree. The editor
+shows the core's `gambit_line_warning` under the lines, and
+`act()` skips a line that cannot fire as written (mismatched
+tail side, Siphon without poison, Net without a stunned Keep)
+and reads on, so a bad line never heals a foe, marks an ally,
+or claims the think label for a fallback **[code]**. Compound
+AND, NOT, and patrol orders remain **[draft]**; named and squad
+conditions landed as `foe_is_warlord`, `only_keep_left`,
+`foes_outnumber_us`, and `ally_count_down` **[code]**.
 
 ## Default program today
 

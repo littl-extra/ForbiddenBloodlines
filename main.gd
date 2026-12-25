@@ -240,7 +240,7 @@ func _build_ui() -> void:
 	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void: _on_exit())
 	_return_button.size = Vector2(300, 84)
 	_editor = Panel.new()
-	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -440, 330, 120)
+	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -500, 330, 180)
 	var editor_style := StyleBoxFlat.new()
 	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
 	editor_style.border_color = Color(0.72, 0.58, 0.28)
@@ -352,6 +352,22 @@ func _refresh_editor() -> void:
 			unit["gambits"][idx]["do"] = _cycle(Battle.GAMBIT_ACTIONS, String(unit["gambits"][idx]["do"]))
 			_refresh_editor())
 		_editor.add_child(act_btn)
+	# Lines that cannot fire as written say so here, in the
+	# core's own words, instead of failing silently in battle.
+	var warnings: Array = []
+	for i in range(lines.size()):
+		var warning := battle.gambit_line_warning(u, lines[i])
+		if warning != "":
+			warnings.append("Line %d: %s" % [i + 1, warning])
+	var warn_label := Label.new()
+	warn_label.name = "GambitWarnings"
+	warn_label.text = "\n".join(warnings)
+	warn_label.position = Vector2(20, 140 + lines.size() * 64)
+	warn_label.size = Vector2(620, 120)
+	warn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warn_label.add_theme_font_size_override("font_size", 22)
+	warn_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.45))
+	_editor.add_child(warn_label)
 	var add_btn := Button.new()
 	add_btn.text = "+ Line"
 	add_btn.position = Vector2(20, 72 + lines.size() * 64)
