@@ -1362,29 +1362,29 @@ func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
 static func part_effect(part_id: String) -> Dictionary:
 	match part_id:
 		"ember_lob":
-			return {"kind": "arc", "color": Color(1.0, 0.45, 0.15), "dur": 0.42, "lift": 1.1}
+			return {"kind": "arc", "color": Color(1.0, 0.45, 0.15), "dur": 0.42, "lift": 1.1,"trail": 6, "impact": "burst"}
 		"vine_lash":
-			return {"kind": "beam", "color": Color(0.35, 0.85, 0.35), "dur": 0.30, "lift": 0.0}
+			return {"kind": "beam", "color": Color(0.35, 0.85, 0.35), "dur": 0.30, "lift": 0.0,"trail": 4, "impact": "slash"}
 		"ram":
-			return {"kind": "burst", "color": Color(0.85, 0.75, 0.55), "dur": 0.38, "lift": 0.0}
+			return {"kind": "burst", "color": Color(0.85, 0.75, 0.55), "dur": 0.38, "lift": 0.0,"trail": 0, "impact": "ring"}
 		"rend":
-			return {"kind": "slash", "color": Color(0.95, 0.95, 1.0), "dur": 0.26, "lift": 0.0}
+			return {"kind": "slash", "color": Color(0.95, 0.95, 1.0), "dur": 0.26, "lift": 0.0,"trail": 3, "impact": "slash"}
 		"arc_beak":
-			return {"kind": "beam", "color": Color(0.65, 0.85, 1.0), "dur": 0.18, "lift": 0.0}
+			return {"kind": "beam", "color": Color(0.65, 0.85, 1.0), "dur": 0.18, "lift": 0.0,"trail": 5, "impact": "burst"}
 		"bile_spit":
-			return {"kind": "arc", "color": Color(0.55, 0.9, 0.3), "dur": 0.36, "lift": 0.7}
+			return {"kind": "arc", "color": Color(0.55, 0.9, 0.3), "dur": 0.36, "lift": 0.7,"trail": 6, "impact": "splat"}
 		"smoke_veil":
-			return {"kind": "burst", "color": Color(0.7, 0.7, 0.75), "dur": 0.55, "lift": 0.0}
+			return {"kind": "burst", "color": Color(0.7, 0.7, 0.75), "dur": 0.55, "lift": 0.0,"trail": 0, "impact": "cloud"}
 		"pollen_puff":
-			return {"kind": "burst", "color": Color(1.0, 0.85, 0.4), "dur": 0.48, "lift": 0.0}
+			return {"kind": "burst", "color": Color(1.0, 0.85, 0.4), "dur": 0.48, "lift": 0.0,"trail": 5, "impact": "burst"}
 		"upheave":
-			return {"kind": "ring", "color": Color(0.8, 0.65, 0.4), "dur": 0.50, "lift": 0.0}
+			return {"kind": "ring", "color": Color(0.8, 0.65, 0.4), "dur": 0.50, "lift": 0.0,"trail": 0, "impact": "ring"}
 		"mark":
-			return {"kind": "ring", "color": Color(1.0, 0.3, 0.3), "dur": 0.34, "lift": 0.0}
+			return {"kind": "ring", "color": Color(1.0, 0.3, 0.3), "dur": 0.34, "lift": 0.0,"trail": 3, "impact": "ring"}
 		"tailwind":
-			return {"kind": "streaks", "color": Color(0.75, 0.95, 1.0), "dur": 0.40, "lift": 0.0}
+			return {"kind": "streaks", "color": Color(0.75, 0.95, 1.0), "dur": 0.40, "lift": 0.0,"trail": 4, "impact": "streaks"}
 		"siphon":
-			return {"kind": "beam", "color": Color(0.7, 0.4, 0.95), "dur": 0.46, "lift": 0.0}
+			return {"kind": "beam", "color": Color(0.7, 0.4, 0.95), "dur": 0.46, "lift": 0.0,"trail": 5, "impact": "burst"}
 	return {}
 
 
@@ -1402,6 +1402,135 @@ func _effect_mat(color: Color, alpha: float) -> StandardMaterial3D:
 	mat.albedo_color = Color(color, alpha)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return mat
+
+
+## Trail motes left along a projectile path: small fading
+## spheres dropped at fixed fractions of the flight, so a
+## lob reads as travel, not teleport. Bounded count.
+func _effect_trail(from: Vector3, to: Vector3, lift: float,
+		color: Color, count: int, dur: float) -> void:
+	for i in range(count):
+		var frac := float(i + 1) / float(count + 1)
+		var mote := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.07
+		sphere.height = 0.14
+		mote.mesh = sphere
+		var mat := _effect_mat(color, 0.55)
+		mote.material_override = mat
+		mote.position = effect_arc_point(from, to, frac, lift)
+		mote.scale = Vector3.ONE * 0.2
+		_world.add_child(mote, true)
+		var pop := create_tween()
+		pop.tween_interval(dur * frac)
+		pop.tween_property(mote, "scale", Vector3.ONE, 0.06)
+		pop.tween_property(mat, "albedo_color:a", 0.0, 0.30)
+		pop.parallel().tween_property(mote, "position:y",
+			mote.position.y - 0.18, 0.30)
+		pop.tween_callback(mote.queue_free)
+
+
+## Impact beat where the projectile lands: burst motes,
+## ground ring, slash cross, splat disc, or smoke cloud.
+## Shape differs per part, color never the only signal.
+func _effect_impact(kind: String, at: Vector3,
+		color: Color) -> void:
+	var root := Node3D.new()
+	root.name = "PartImpact"
+	_world.add_child(root, true)
+	var mat := _effect_mat(color, 0.9)
+	match kind:
+		"ring":
+			var ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.34
+			torus.outer_radius = 0.46
+			ring.mesh = torus
+			ring.material_override = mat
+			ring.position = at + Vector3(0, -0.45, 0)
+			ring.scale = Vector3.ONE * 0.5
+			root.add_child(ring)
+			var grow := create_tween()
+			grow.set_parallel(true)
+			grow.tween_property(ring, "scale",
+				Vector3.ONE * 1.7, 0.38)
+			grow.tween_property(mat, "albedo_color:a", 0.0, 0.38)
+			grow.chain().tween_callback(root.queue_free)
+		"splat":
+			var disc := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.42
+			cyl.bottom_radius = 0.48
+			cyl.height = 0.05
+			disc.mesh = cyl
+			disc.material_override = mat
+			disc.position = at + Vector3(0, -0.55, 0)
+			disc.scale = Vector3(0.4, 1.0, 0.4)
+			root.add_child(disc)
+			var spread := create_tween()
+			spread.set_parallel(true)
+			spread.tween_property(disc, "scale",
+				Vector3(1.25, 1.0, 1.25), 0.30)
+			spread.tween_property(mat, "albedo_color:a", 0.0, 0.55)
+			spread.chain().tween_callback(root.queue_free)
+		"cloud":
+			for i in range(5):
+				var puff := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				sphere.radius = 0.30
+				sphere.height = 0.60
+				puff.mesh = sphere
+				puff.material_override = mat
+				var angle := TAU * float(i) / 5.0
+				puff.position = at + Vector3(
+					cos(angle) * 0.30, 0.05 * float(i % 2),
+					sin(angle) * 0.30)
+				puff.scale = Vector3.ONE * 0.5
+				root.add_child(puff)
+				var billow := create_tween()
+				billow.set_parallel(true)
+				billow.tween_property(puff, "scale",
+					Vector3.ONE * 1.35, 0.55)
+				billow.tween_property(puff, "position:y",
+					puff.position.y + 0.35, 0.55)
+			var fade := create_tween()
+			fade.tween_property(mat, "albedo_color:a", 0.0, 0.65)
+			fade.tween_callback(root.queue_free)
+		"slash":
+			for i in range(2):
+				var cut := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.95, 0.06, 0.06)
+				cut.mesh = box
+				cut.material_override = mat
+				cut.position = at
+				cut.rotation.z = 0.7 if i == 0 else -0.7
+				root.add_child(cut)
+			var fade2 := create_tween()
+			fade2.tween_property(mat, "albedo_color:a", 0.0, 0.28)
+			fade2.tween_callback(root.queue_free)
+		_:
+			for i in range(8):
+				var mote := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				sphere.radius = 0.08
+				sphere.height = 0.16
+				mote.mesh = sphere
+				mote.material_override = mat
+				mote.position = at
+				root.add_child(mote)
+				var angle := TAU * float(i) / 8.0
+				var out := at + Vector3(cos(angle) * 0.62,
+					0.30 + 0.12 * float(i % 3),
+					sin(angle) * 0.62)
+				var fly := create_tween()
+				fly.set_parallel(true)
+				fly.tween_property(mote, "position", out, 0.36)
+				fly.tween_property(mote, "scale",
+					Vector3.ONE * 0.25, 0.36)
+			var fade3 := create_tween()
+			fade3.tween_property(mat, "albedo_color:a", 0.0, 0.40)
+			fade3.tween_callback(root.queue_free)
 
 
 ## The part's effect geometry, thrown from actor to target.
@@ -1422,6 +1551,11 @@ func _part_effect_visual(part_id: String, from: Vector3,
 	# must not collapse to an internal @Node3D@ name.
 	_world.add_child(root, true)
 	var mat := _effect_mat(color, 0.9)
+	if kind in ["burst", "ring", "slash", "streaks"]:
+		var land := create_tween()
+		land.tween_interval(dur * 0.75)
+		land.tween_callback(_effect_impact.bind(
+			String(fx.get("impact", "burst")), to, color))
 	match kind:
 		"arc":
 			var ball := MeshInstance3D.new()
@@ -1433,6 +1567,8 @@ func _part_effect_visual(part_id: String, from: Vector3,
 			ball.position = from
 			root.add_child(ball)
 			var lift := float(fx["lift"])
+			_effect_trail(from, to, lift, color,
+				int(fx.get("trail", 0)), dur)
 			var flight := create_tween()
 			flight.tween_method(
 				func(t: float) -> void:
@@ -1440,6 +1576,8 @@ func _part_effect_visual(part_id: String, from: Vector3,
 						ball.position = effect_arc_point(
 							from, to, t, lift),
 				0.0, 1.0, dur)
+			flight.tween_callback(_effect_impact.bind(
+				String(fx.get("impact", "burst")), to, color))
 			flight.tween_property(mat, "albedo_color:a", 0.0, 0.12)
 			flight.tween_callback(root.queue_free)
 		"beam":
@@ -1458,6 +1596,12 @@ func _part_effect_visual(part_id: String, from: Vector3,
 				beam.quaternion = Quaternion(Vector3.UP,
 					dir.normalized())
 			root.add_child(beam)
+			_effect_trail(a, b, 0.12, color,
+				int(fx.get("trail", 0)), dur)
+			var hit := create_tween()
+			hit.tween_interval(dur * 0.8)
+			hit.tween_callback(_effect_impact.bind(
+				String(fx.get("impact", "burst")), b, color))
 			var fade := create_tween()
 			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
 			fade.tween_callback(root.queue_free)
@@ -1611,10 +1755,18 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			steps.tween_interval(0.14)
 	var body: Node3D = _bodies.get(actor)
 	var act_kind := String(result.get("kind", ""))
-	if body and body.has_method("play_attack") and act_kind in ["head", "tail", "net"]:
+	if body and act_kind == "tail" and body.has_method("play_tail"):
+		var tail_style := String(actor_unit["parts"].get("tail", ""))
+		var tail_target_body: Node3D = _bodies.get(
+			String(result.get("target", "")))
+		var aim := Vector3.ZERO
+		if tail_target_body:
+			aim = body.to_local(tail_target_body.position)
+		body.play_tail(tail_style, aim)
+	elif body and body.has_method("play_attack") and act_kind in ["head", "net"]:
 		var style := ""
-		if act_kind in ["head", "tail"]:
-			style = String(actor_unit["parts"].get(act_kind, ""))
+		if act_kind == "head":
+			style = String(actor_unit["parts"].get("head", ""))
 		body.play_attack(style)
 	var target_id := String(result.get("target", ""))
 	var target_body: Node3D = _bodies.get(target_id)

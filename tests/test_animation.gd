@@ -289,5 +289,111 @@ func _run() -> void:
 		fast_phase > slow_phase * 1.4 and slow_phase > 0.5)
 	root.remove_child(traveller)
 	traveller.free()
+
+	# Slice 3: head tells, jaw, tail beats.
+	var head_parts := ["ember_lob", "vine_lash", "ram",
+		"rend", "arc_beak", "bile_spit"]
+	for part in head_parts:
+		var peak_pitch := 0.0
+		var peak_scale := 0.0
+		var peak_jaw := 0.0
+		for i in range(240):
+			var pose := Rig.head_tell_pose(part,
+				float(i) * 0.05, 0.7, 0.0)
+			peak_pitch = maxf(peak_pitch,
+				absf(float(pose["head_pitch"])))
+			peak_scale = maxf(peak_scale,
+				float(pose["tell_scale"]))
+			peak_jaw = maxf(peak_jaw, float(pose["jaw"]))
+		check(part + " idle tell clears stills floor",
+			peak_pitch > 0.14 or peak_scale > 1.24)
+		var strike := Rig.head_tell_pose(part, 0.4, 0.7, 1.0)
+		check(part + " strike tell bigger than idle",
+			float(strike["tell_scale"]) > peak_scale
+			or absf(float(strike["head_pitch"])) > peak_pitch)
+	check("ember throat swells and jaw opens",
+		float(Rig.head_tell_pose("ember_lob", 0.4, 0.0, 1.0)["tell_scale"]) > 1.6
+		and float(Rig.head_tell_pose("ember_lob", 0.4, 0.0, 1.0)["jaw"]) > 0.5)
+	check("bile sac inflates past floor",
+		float(Rig.head_tell_pose("bile_spit", 0.4, 0.0, 1.0)["tell_scale"]) > 1.5)
+	check("arc beak crackle spins",
+		absf(float(Rig.head_tell_pose("arc_beak", 0.4, 0.0, 1.0)["tell_spin"])) > 1.0)
+	check("junk head tell neutral",
+		float(Rig.head_tell_pose("nonsense", 1.0, 0.0, 1.0)["tell_scale"]) == 1.0)
+	var tail_parts := ["smoke_veil", "pollen_puff", "upheave",
+		"mark", "tailwind", "siphon"]
+	var tail_sigs := {}
+	for part in tail_parts:
+		check(part + " tail beat quicker than head",
+			Rig.tail_duration(part) < Rig.HEAD_TIME
+			and Rig.tail_duration(part) > 0.15)
+		var mid := Rig.tail_beat_pose(part, 0.5)
+		var sig := "%.2f/%.2f/%.2f/%.2f" % [
+			float(mid["lift"]), float(mid["lean"]),
+			float(mid["tail_yaw"]), float(mid["tip_scale"])]
+		tail_sigs[sig] = true
+		check(part + " tail peak clears floor",
+			absf(float(mid["lean"])) > 0.12
+			or absf(float(mid["tail_yaw"])) > 0.4
+			or float(mid["tip_scale"]) > 1.3)
+		var rest := Rig.tail_beat_pose(part, 0.0)
+		check(part + " tail beat starts and ends neutral",
+			absf(float(rest["lean"])) < 0.01
+			and absf(float(Rig.tail_beat_pose(part, 1.0)["tip_scale"]) - 1.0) < 0.35)
+	check("six tail beats all differ", tail_sigs.size() == 6)
+	check("smoke blooms biggest tip",
+		float(Rig.tail_beat_pose("smoke_veil", 0.5)["tip_scale"])
+			> float(Rig.tail_beat_pose("mark", 0.5)["tip_scale"]))
+	check("mark whip points hardest",
+		absf(float(Rig.tail_beat_pose("mark", 0.5)["tail_yaw"]))
+			> absf(float(Rig.tail_beat_pose("siphon", 0.5)["tail_yaw"])))
+	# Built bodies carry jaw and tell nodes where earned.
+	for bloodline in Bloodlines.WHEEL:
+		var body := Body.build(
+			Creatures.starter(bloodline, Vector2i.ZERO))
+		var head_part := String(
+			Bloodlines.OWN_PARTS[bloodline]["head"])
+		var tell_names := {"ember_lob": "ThroatGlow",
+			"vine_lash": "VineCoil", "ram": "HeadPartMesh",
+			"rend": "ScarL", "arc_beak": "ArcTell",
+			"bile_spit": "HeadPartMesh"}
+		check(bloodline + " head tell node built",
+			_find(body, String(tell_names[head_part])) != null)
+		check(bloodline + " tail tip built",
+			_find(body, "TailPartMesh") != null)
+		body.free()
+	for bloodline in ["kiln", "fang", "gale"]:
+		var jawed := Body.build(
+			Creatures.starter(bloodline, Vector2i.ZERO))
+		check(bloodline + " jaw joint built",
+			_find(jawed, "Jaw") != null)
+		jawed.free()
+	# Jaw actually opens on attack, tail beat moves the tail.
+	var striker := Body.build(Creatures.starter("kiln", Vector2i.ZERO))
+	root.add_child(striker)
+	striker.call("play_attack", "ember_lob")
+	var jaw_open := 0.0
+	for i in range(14):
+		striker.call("_process", 1.0 / 60.0)
+		var jaw := _find(striker, "Jaw") as Node3D
+		if jaw:
+			jaw_open = maxf(jaw_open, absf(jaw.rotation.z))
+	check("ember jaw opens on strike", jaw_open > 0.25)
+	root.remove_child(striker)
+	striker.free()
+	var whipper := Body.build(Creatures.starter("fang", Vector2i.ZERO))
+	root.add_child(whipper)
+	whipper.call("play_tail", "mark", Vector3(2, 0, 1))
+	var tail_swing := 0.0
+	for i in range(16):
+		whipper.call("_process", 1.0 / 60.0)
+		var tail_socket := whipper.get_node_or_null(
+			"Rig/Tail") as Node3D
+		if tail_socket:
+			tail_swing = maxf(tail_swing,
+				absf(tail_socket.rotation.y))
+	check("mark tail beat swings the whip", tail_swing > 0.5)
+	root.remove_child(whipper)
+	whipper.free()
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 130,
+ "file_count": 131,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6232,
-   "bytes": 192067
+   "lines": 6238,
+   "bytes": 192305
   },
   {
    "path": "README.md",
@@ -597,8 +597,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2336,
-   "bytes": 88882,
+   "lines": 2488,
+   "bytes": 94464,
    "functions": [
     {
      "name": "_ready",
@@ -840,56 +840,56 @@
     },
     {
      "name": "_signature_tell",
-     "line": 1546,
+     "line": 1690,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1578,
+     "line": 1722,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1684,
+     "line": 1836,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1692,
+     "line": 1844,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1708,
+     "line": 1860,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1718,
+     "line": 1870,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1907,
+     "line": 2059,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1916,
+     "line": 2068,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1958,
+     "line": 2110,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2024,
+     "line": 2176,
      "args": ""
     }
    ],
@@ -2174,8 +2174,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2322,
-   "bytes": 86363,
+   "lines": 2354,
+   "bytes": 87579,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2241,25 +2241,25 @@
     },
     {
      "name": "pattern_mark_count",
-     "line": 724,
+     "line": 756,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 731,
+     "line": 763,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2240,
+     "line": 2272,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2316,
+     "line": 2348,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -2302,140 +2302,170 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 968,
-   "bytes": 35258,
+   "lines": 1182,
+   "bytes": 42687,
    "functions": [
     {
      "name": "_ready",
-     "line": 56,
+     "line": 61,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 66,
+     "line": 71,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 74,
+     "line": 79,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 78,
+     "line": 83,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 146,
+     "line": 151,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 166,
+     "line": 171,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "moving_amount",
-     "line": 190,
+     "line": 195,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
      "name": "stride_length",
-     "line": 197,
+     "line": 202,
      "args": "limbs: String",
      "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
     },
     {
      "name": "move_speed",
-     "line": 218,
+     "line": 223,
      "args": "limbs: String",
      "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
     },
     {
      "name": "move_duration",
-     "line": 240,
+     "line": 245,
      "args": "limbs: String, distance: float",
      "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
     },
     {
      "name": "move_ease",
-     "line": 248,
+     "line": 253,
      "args": "t: float",
      "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
     },
     {
      "name": "cadence_hz",
-     "line": 255,
+     "line": 260,
      "args": "limbs: String, speed: float",
      "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
     },
     {
      "name": "hop_pose",
-     "line": 262,
+     "line": 267,
      "args": "cycle: float",
      "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
     },
     {
      "name": "configure",
-     "line": 319,
+     "line": 324,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "play_capture_struggle",
-     "line": 628,
+     "line": 633,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 632,
+     "line": 637,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 636,
+     "line": 641,
      "args": "style: String = \"\""
     },
     {
+     "name": "tail_duration",
+     "line": 648,
+     "args": "style: String",
+     "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
+    },
+    {
+     "name": "tail_beat_pose",
+     "line": 716,
+     "args": "style: String, k: float",
+     "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
+    },
+    {
+     "name": "play_tail",
+     "line": 762,
+     "args": "style: String, target_local: Vector3 = Vector3.ZERO",
+     "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
+    },
+    {
+     "name": "_head_tell",
+     "line": 770,
+     "args": "",
+     "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
+    },
+    {
+     "name": "_tell_rest",
+     "line": 791,
+     "args": "node: Node3D"
+    },
+    {
      "name": "play_hit",
-     "line": 641,
+     "line": 799,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 646,
+     "line": 804,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 662,
+     "line": 820,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 669,
+     "line": 827,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 679,
+     "line": 837,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 701,
+     "line": 859,
      "args": "delta: float"
     }
    ],
    "signals": [],
    "consts": [
     "CAPTURE_TIME",
+    "HEAD_TIME",
     "VICTORY_TIME"
    ],
    "exports": [],
@@ -3426,8 +3456,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 293,
-   "bytes": 11358,
+   "lines": 399,
+   "bytes": 15670,
    "functions": [
     {
      "name": "check",
@@ -3899,7 +3929,7 @@
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
    "lines": 66,
-   "bytes": 3028
+   "bytes": 3029
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -5910,6 +5940,56 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation slice 2 renders: six starters making a timed two-hex move in their own limbs cadence, departure splat behind, landing splat ahead, frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim2_render.gd"
+  },
+  {
+   "path": "tools/anim3_render.gd",
+   "kind": "gd",
+   "lines": 221,
+   "bytes": 7463,
+   "functions": [
+    {
+     "name": "_mat",
+     "line": 17,
+     "args": "color: Color, alpha: float"
+    },
+    {
+     "name": "_stage",
+     "line": 38,
+     "args": "columns: int, size: Vector2i"
+    },
+    {
+     "name": "_fire",
+     "line": 120,
+     "args": "stage: Node3D, actor: Dictionary, part: String"
+    },
+    {
+     "name": "_init",
+     "line": 170,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 174,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "Main",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.gd",
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on animation slice 3 renders: six starters firing their head part at a dummy with projectile, trail and impact from the real part_effect table, then six tail beats. Frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim3_render.gd"
   },
   {
    "path": "tools/anim_render.gd",

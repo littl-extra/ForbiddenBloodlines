@@ -39,6 +39,10 @@ var _hit_t := 0.0
 var _prev_pos := Vector3.ZERO
 var _speed := 0.0
 var _attack_style := ""
+var _tail_t := 0.0
+var _tail_style := ""
+var _tail_target := Vector3.ZERO
+var _tell_base := {}
 var _capture_t := 99.0
 var _victory_t := 99.0
 ## Distance-driven gait clock, radians. One full turn is one
@@ -50,6 +54,7 @@ var _gait_phase := 0.0
 ## victory hop's full arc. The scene hides a captured body only
 ## after CAPTURE_TIME, so the net never lands on an empty hex.
 const CAPTURE_TIME := 1.70
+const HEAD_TIME := 0.38
 const VICTORY_TIME := 1.25
 
 
@@ -635,7 +640,160 @@ func play_victory_hop(delay: float = 0.0) -> void:
 
 func play_attack(style: String = "") -> void:
 	_attack_style = style
-	_attack_t = 0.38
+	_attack_t = HEAD_TIME
+
+
+## Tail skills are quick: every tail beat runs shorter than
+## the head beat, matching 50 CT against 100. Pure, pinned.
+static func tail_duration(style: String) -> float:
+	match style:
+		"smoke_veil":
+			return 0.34
+		"pollen_puff":
+			return 0.30
+		"upheave":
+			return 0.34
+		"mark":
+			return 0.26
+		"tailwind":
+			return 0.28
+		"siphon":
+			return 0.32
+	return 0.30
+
+
+## Head wind-up tell per head part. Pure math, pinned.
+## attack_k is the strike envelope 0..1, zero at idle.
+## Throat brightens and swells, vine coils and tastes,
+## brow lowers, fangs bare with a weave, beak arcs crackle,
+## sac inflates. Amplitudes clear the stills floor: head
+## rotation past 0.15 rad or tell scale past 1.25 at peak.
+static func head_tell_pose(part: String, time: float,
+		phase: float, attack_k: float = 0.0) -> Dictionary:
+	var pose := {"head_pitch": 0.0, "head_yaw": 0.0,
+		"jaw": 0.0, "tell_scale": 1.0, "tell_spin": 0.0}
+	var t := time + phase
+	var k := clampf(attack_k, 0.0, 1.0)
+	match part:
+		"ember_lob":
+			var pulse := 0.5 + 0.5 * sin(t * 3.4)
+			pose["head_pitch"] = 0.16 * pulse + 0.30 * k
+			pose["jaw"] = 0.18 * pulse + 0.55 * k
+			pose["tell_scale"] = 1.0 + 0.35 * pulse + 0.65 * k
+		"vine_lash":
+			pose["head_yaw"] = 0.22 * sin(t * 1.7) + 0.18 * k
+			pose["head_pitch"] = -0.17 - 0.22 * k
+			pose["tell_scale"] = 1.0 + 0.32 * (0.5 + 0.5 * sin(t * 2.6)) + 0.45 * k
+			pose["tell_spin"] = 0.9 * sin(t * 1.3) + 2.2 * k
+		"ram":
+			var paw := pow(maxf(sin(t * 2.2), 0.0), 2.0)
+			pose["head_pitch"] = -0.18 - 0.14 * paw - 0.30 * k
+			pose["tell_scale"] = 1.0 + 0.10 * paw + 0.22 * k
+		"rend":
+			pose["head_yaw"] = 0.30 * sin(t * 2.9) * (1.0 - 0.6 * k)
+			pose["head_pitch"] = -0.16 - 0.18 * k
+			pose["jaw"] = 0.12 + 0.30 * (0.5 + 0.5 * sin(t * 2.9 + 1.2)) + 0.45 * k
+			pose["tell_scale"] = 1.12 + 0.16 * (0.5 + 0.5 * sin(t * 2.9)) + 0.30 * k
+		"arc_beak":
+			var crackle := pow(maxf(sin(t * 7.0), 0.0), 3.0)
+			pose["head_pitch"] = 0.10 * sin(t * 5.0) - 0.26 * k
+			pose["jaw"] = 0.10 * crackle + 0.35 * k
+			pose["tell_scale"] = 0.55 + 0.85 * crackle + 0.9 * k
+			pose["tell_spin"] = 1.4 * sin(t * 7.0) + 3.0 * k
+		"bile_spit":
+			var swell := 0.5 + 0.5 * sin(t * 2.0)
+			pose["head_pitch"] = 0.14 * swell + 0.24 * k
+			pose["jaw"] = 0.08 * swell + 0.30 * k
+			pose["tell_scale"] = 1.0 + 0.38 * swell + 0.55 * k
+	return pose
+
+
+## Tail skill beat at progress k 0..1. Pure math, pinned.
+## Smoke crouches and blooms, pollen rears and shakes,
+## club drags then slams, whip points and holds, vanes
+## beat once, bulb pulls and fills. No tail uses the
+## default rear-up; every peak clears the stills floor.
+static func tail_beat_pose(style: String, k: float) -> Dictionary:
+	var pose := {"lift": 0.0, "lean": 0.0, "yaw": 0.0,
+		"tail_yaw": 0.0, "tail_pitch": 0.0,
+		"tip_scale": 1.0, "squash": 1.0}
+	var e := sin(clampf(k, 0.0, 1.0) * PI)
+	match style:
+		"smoke_veil":
+			pose["lift"] = -0.14 * e
+			pose["squash"] = 1.0 - 0.16 * e
+			pose["tail_pitch"] = 0.45 * e
+			pose["tip_scale"] = 1.0 + 0.85 * e
+		"pollen_puff":
+			pose["lift"] = 0.13 * e
+			pose["lean"] = 0.20 * e
+			pose["tail_yaw"] = 0.55 * sin(k * PI * 4.0) * e
+			pose["tip_scale"] = 1.0 + 0.45 * e
+		"upheave":
+			var slam := sin(clampf(k, 0.0, 1.0) * PI * 0.5)
+			pose["lift"] = 0.24 * e - 0.10 * slam * slam
+			pose["lean"] = -0.34 * e
+			pose["tail_pitch"] = 0.85 * e - 0.55 * slam
+			pose["tip_scale"] = 1.0 + 0.30 * e
+			pose["squash"] = 1.0 - 0.12 * slam * e
+		"mark":
+			pose["lean"] = -0.14 * e
+			pose["yaw"] = 0.30 * e
+			pose["tail_yaw"] = 0.95 * e
+			pose["tail_pitch"] = -0.35 * e
+			pose["tip_scale"] = 1.0 + 0.40 * e
+		"tailwind":
+			pose["lift"] = 0.10 * e
+			pose["lean"] = -0.30 * e
+			pose["tail_pitch"] = 0.70 * sin(k * PI * 2.0) * e
+			pose["tip_scale"] = 1.0 + 0.35 * e
+		"siphon":
+			pose["lean"] = 0.32 * e
+			pose["tail_yaw"] = -0.45 * e
+			pose["tail_pitch"] = -0.40 * e
+			pose["tip_scale"] = 1.0 + 0.75 * e
+			pose["squash"] = 1.0 + 0.08 * e
+	return pose
+
+
+## A tail skill beat, distinct from the head attack.
+## target_local is the foe direction in body space; the
+## whip and vanes lean toward it. Presentation only.
+func play_tail(style: String, target_local: Vector3 = Vector3.ZERO) -> void:
+	_tail_style = style
+	_tail_target = target_local
+	_tail_t = tail_duration(style)
+
+
+## Named tell node for the worn head part, cached with its
+## rest transform so scale and spin never drift.
+func _head_tell() -> Node3D:
+	var head_socket := _socket("Head")
+	if head_socket == null:
+		return null
+	var tell_name := ""
+	match String(parts.get("head", "")):
+		"ember_lob":
+			tell_name = "ThroatGlow"
+		"vine_lash":
+			tell_name = "VineCoil"
+		"ram", "bile_spit":
+			tell_name = "HeadPartMesh"
+		"rend":
+			tell_name = "ScarL"
+		"arc_beak":
+			tell_name = "ArcTell"
+	if tell_name == "":
+		return null
+	return head_socket.get_node_or_null(tell_name) as Node3D
+
+
+func _tell_rest(node: Node3D) -> Dictionary:
+	var key := String(node.get_path())
+	if not _tell_base.has(key):
+		_tell_base[key] = {"scale": node.scale,
+			"rotation": node.rotation, "position": node.position}
+	return _tell_base[key]
 
 
 func play_hit() -> void:
@@ -854,6 +1012,41 @@ func _process(delta: float) -> void:
 			+ float(idle["head_pitch"]) * idle_weight
 		head.rotation.y = 0.10 * sin(t * 0.6) \
 			+ float(idle["head_yaw"]) * idle_weight
+	# Head tell: idle wind-up signature plus strike envelope.
+	# Jaw opens on the same clock; tell node swells or spins
+	# from its cached rest transform, never drifting.
+	var attack_k := 0.0
+	if _attack_t > 0.0:
+		attack_k = sin(clampf(1.0 - _attack_t / HEAD_TIME,
+			0.0, 1.0) * PI)
+	var head_part := String(parts.get("head", ""))
+	if head and head_part != "":
+		var tell := head_tell_pose(head_part, _time, _phase,
+			attack_k)
+		var tell_weight := maxf(idle_weight, attack_k)
+		head.rotation.z += float(tell["head_pitch"]) * tell_weight
+		head.rotation.y += float(tell["head_yaw"]) * tell_weight
+		var jaw := head.get_node_or_null("Jaw") as Node3D
+		if jaw:
+			jaw.rotation.z = -float(tell["jaw"]) * tell_weight
+		var tell_node := _head_tell()
+		if tell_node:
+			var rest := _tell_rest(tell_node)
+			var swell := lerpf(1.0, float(tell["tell_scale"]),
+				tell_weight)
+			tell_node.scale = (rest["scale"] as Vector3) * swell
+			tell_node.rotation = (rest["rotation"] as Vector3) \
+				+ Vector3(0, float(tell["tell_spin"]) * tell_weight, 0)
+			if head_part == "rend":
+				var scar_r := head.get_node_or_null("ScarR") as Node3D
+				if scar_r:
+					var rest_r := _tell_rest(scar_r)
+					scar_r.scale = (rest_r["scale"] as Vector3) * swell
+			if head_part == "arc_beak":
+				var arc_r := head.get_node_or_null("ArcTell2") as Node3D
+				if arc_r:
+					var rest_a := _tell_rest(arc_r)
+					arc_r.scale = (rest_a["scale"] as Vector3) * swell
 	var tail := _socket("Tail")
 	if tail:
 		tail.rotation.y = (0.28 + 0.30 * moving
@@ -893,7 +1086,7 @@ func _process(delta: float) -> void:
 		+ float(idle["sway"]) * idle_weight
 	if _attack_t > 0.0:
 		_attack_t -= delta
-		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
+		var k := sin(clampf(_attack_t / HEAD_TIME, 0.0, 1.0) * PI)
 		match _attack_style:
 			"ram": # full charge, head down
 				rig.position.x = 0.55 * k
@@ -909,7 +1102,7 @@ func _process(delta: float) -> void:
 				rig.position.x = 0.40 * k
 				rig.rotation.y += 0.7 * k
 			"arc_beak": # double peck
-				rig.position.x = 0.30 * absf(sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI * 2.0))
+				rig.position.x = 0.30 * absf(sin(clampf(_attack_t / HEAD_TIME, 0.0, 1.0) * PI * 2.0))
 				rig.rotation.z -= 0.30 * k
 			"smoke_veil": # crouch down into the smoke
 				rig.position.y -= 0.16 * k
@@ -938,6 +1131,27 @@ func _process(delta: float) -> void:
 				rig.rotation.z -= 0.22 * k
 	else:
 		rig.position.x = lerpf(rig.position.x, 0.0, delta * 10.0)
+	if _tail_t > 0.0:
+		_tail_t -= delta
+		var tail_dur := tail_duration(_tail_style)
+		var tk := clampf(1.0 - _tail_t / tail_dur, 0.0, 1.0)
+		var beat := tail_beat_pose(_tail_style, tk)
+		rig.position.y += float(beat["lift"])
+		rig.rotation.z += float(beat["lean"])
+		rig.rotation.y += float(beat["yaw"])
+		rig.scale.y *= float(beat["squash"])
+		if tail:
+			var aim := 0.0
+			if _tail_target.length() > 0.01:
+				aim = clampf(_tail_target.normalized().z,
+					-1.0, 1.0) * 0.35
+			tail.rotation.y += float(beat["tail_yaw"]) + aim
+			tail.rotation.z += float(beat["tail_pitch"])
+			var tip := tail.get_node_or_null("TailPartMesh") as Node3D
+			if tip:
+				var tip_rest := _tell_rest(tip)
+				tip.scale = (tip_rest["scale"] as Vector3) \
+					* float(beat["tip_scale"])
 	if _hit_t > 0.0:
 		_hit_t -= delta
 		var k := _hit_t / 0.32

@@ -596,18 +596,23 @@ static func _build_head(socket: Node3D, head_id: String,
 			var skull := _sphere_mat(socket, head_pos, 0.28,
 				skull_mat, Vector3(1.05, 0.9, 1.0))
 			skull.name = "HeadMesh"
-			var jaw := _box_mat(socket,
-				head_pos + Vector3(0.28, -0.26, 0),
+			var jaw_joint := Node3D.new()
+			jaw_joint.name = "Jaw"
+			jaw_joint.position = head_pos + Vector3(0.02, -0.16, 0)
+			socket.add_child(jaw_joint)
+			var jaw := _box_mat(jaw_joint,
+				Vector3(0.26, -0.10, 0),
 				Vector3(0.46, 0.10, 0.38), dark_mat,
 				Vector3(0, 0, -0.16))
 			jaw.name = "HeadPartMesh"
-			_sphere_mat(socket, head_pos + Vector3(0.30, -0.14, 0),
+			var throat := _sphere_mat(socket, head_pos + Vector3(0.30, -0.14, 0),
 				0.11, _skin_mat("glow", bloodline,
 					Color(1.0, 0.5, 0.12),
 					{"emissive": Color(1.0, 0.45, 0.10),
 					"emissive_energy": 0.9,
 					"emissive_role": "kiln"}),
 				Vector3(1.0, 0.7, 0.9))
+			throat.name = "ThroatGlow"
 			for crest in [[-0.02, 0.32, 0.0, 0.50],
 					[-0.16, 0.26, 0.14, 0.38],
 					[-0.16, 0.26, -0.14, 0.38]]:
@@ -628,8 +633,13 @@ static func _build_head(socket: Node3D, head_id: String,
 				frill.scale = Vector3(1.0, 1.0, 0.35)
 				if side < 0.0:
 					frill.name = "HeadPartMesh"
-			_cylinder_mat(socket, head_pos + Vector3(0.40, -0.10, 0),
+			var tongue := _cylinder_mat(socket, head_pos + Vector3(0.40, -0.10, 0),
 				0.04, 0.68, dark_mat, Vector3(0, 0, 1.12))
+			tongue.name = "VineTongue"
+			var coil := _torus_mat(socket,
+				head_pos + Vector3(0.28, -0.14, 0),
+				0.07, 0.13, lit_mat, Vector3(PI / 2.0, 0, 0))
+			coil.name = "VineCoil"
 			_cone_mat(socket, head_pos + Vector3(0.66, -0.28, 0),
 				0.06, 0.24, bone_mat, Vector3(0, 0, -2.25))
 		"ram":
@@ -655,19 +665,25 @@ static func _build_head(socket: Node3D, head_id: String,
 			var skull := _sphere_mat(socket, head_pos, 0.26,
 				skull_mat, Vector3(1.15, 0.85, 0.75))
 			skull.name = "HeadMesh"
-			var muzzle := _box_mat(socket,
-				head_pos + Vector3(0.38, -0.07, 0),
+			var jaw_joint := Node3D.new()
+			jaw_joint.name = "Jaw"
+			jaw_joint.position = head_pos + Vector3(0.10, -0.10, 0)
+			socket.add_child(jaw_joint)
+			var muzzle := _box_mat(jaw_joint,
+				Vector3(0.28, 0.03, 0),
 				Vector3(0.44, 0.20, 0.26), dark_mat,
 				Vector3(0, 0, -0.06))
 			muzzle.name = "HeadPartMesh"
 			for side in [-1.0, 1.0]:
-				_cone_mat(socket,
-					head_pos + Vector3(0.52, -0.28, 0.09 * side),
+				var fang := _cone_mat(jaw_joint,
+					Vector3(0.42, -0.18, 0.09 * side),
 					0.055, 0.40, bone_mat, Vector3(0, 0, PI))
-				_box_mat(socket,
+				fang.name = "FangL" if side < 0.0 else "FangR"
+				var scar := _box_mat(socket,
 					head_pos + Vector3(0.02, 0.06, 0.20 * side),
 					Vector3(0.30, 0.045, 0.02), lit_mat,
 					Vector3(0, 0, 0.6))
+				scar.name = "ScarL" if side < 0.0 else "ScarR"
 		"arc_beak":
 			# Round skull, hooked golden beak with a glowing
 			# groove dot, swept crest fin behind.
@@ -681,8 +697,23 @@ static func _build_head(socket: Node3D, head_id: String,
 				beak_mat, Vector3(0, 0, -PI / 2.0))
 			beak.scale = Vector3(1.0, 1.0, 0.65)
 			beak.name = "HeadPartMesh"
-			_cone_mat(socket, head_pos + Vector3(0.63, -0.13, 0),
+			var jaw_joint := Node3D.new()
+			jaw_joint.name = "Jaw"
+			jaw_joint.position = head_pos + Vector3(0.30, -0.06, 0)
+			socket.add_child(jaw_joint)
+			_cone_mat(jaw_joint, Vector3(0.33, -0.07, 0),
 				0.085, 0.30, beak_mat, Vector3(0, 0, PI - 0.25))
+			for side in [1.0]:
+				var arc_tell := _torus_mat(socket,
+					head_pos + Vector3(0.48, 0.16, 0.14 * side),
+					0.045, 0.075,
+					_skin_mat("glow", bloodline,
+						Color(0.75, 0.92, 1.0),
+						{"emissive": Color(0.55, 0.85, 1.0),
+						"emissive_energy": 0.8,
+						"emissive_role": "gale"}),
+					Vector3(PI / 2.0, 0, 0.4 * side))
+				arc_tell.name = "ArcTell"
 			_box_mat(socket, head_pos + Vector3(-0.10, 0.32, 0),
 				Vector3(0.40, 0.24, 0.045), skull_mat,
 				Vector3(0, 0, 0.45))
@@ -710,9 +741,10 @@ static func _build_head(socket: Node3D, head_id: String,
 				_sphere_mat(socket,
 					head_pos + Vector3(0.16, 0.17, 0.17 * side),
 					0.09, dark_mat)
-				_cone_mat(socket,
+				var drip := _cone_mat(socket,
 					head_pos + Vector3(0.34, -0.50, 0.10 * side),
 					0.045, 0.24, lit_mat, Vector3(0, 0, PI))
+				drip.name = "SacDripL" if side < 0.0 else "SacDripR"
 		_:
 			var skull := _sphere_mat(socket, head_pos, 0.27,
 				skull_mat)
