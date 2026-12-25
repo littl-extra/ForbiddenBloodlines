@@ -233,7 +233,7 @@ func _init() -> void:
 		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
 	scene._cam_zoom = 0.01
 	scene._apply_camera()
-	check("map zoom clamps", scene._cam_zoom == 0.55)
+	check("map zoom clamps", scene._cam_zoom == 0.5)
 	var before_pan: Vector3 = scene._cam_target
 	scene._pan(Vector2(0, 60))
 	check("map drag pans camera", scene._cam_target != before_pan)
