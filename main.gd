@@ -2484,5 +2484,5 @@ func _refresh() -> void:
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 1))
 	_log_label.text = "\n".join(lines)

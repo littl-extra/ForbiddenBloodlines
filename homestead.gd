@@ -382,7 +382,7 @@ func _build_ui() -> void:
 	# The farm teaches standing still: this hint never gets
 	# overwritten by the last action's message.
 	var hint := Label.new()
-	hint.text = "Tap ground to walk. Tap a plot and he works it.\nKitchen queues the mill and oven. End day feeds everyone."
+	hint.text = "Tap ground to walk, tap a plot to work it."
 	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -190, -30, -110)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 25)
