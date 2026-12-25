@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5910,
-   "bytes": 181783
+   "lines": 5915,
+   "bytes": 181861
   },
   {
    "path": "README.md",
@@ -423,8 +423,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 848,
-   "bytes": 32477,
+   "lines": 968,
+   "bytes": 37252,
    "functions": [
     {
      "name": "_ready",
@@ -530,12 +530,12 @@
     },
     {
      "name": "_refresh",
-     "line": 798,
+     "line": 918,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 828,
+     "line": 948,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }

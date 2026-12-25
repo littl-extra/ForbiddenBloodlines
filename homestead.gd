@@ -694,6 +694,126 @@ func _rebuild_world() -> void:
 	for spot in [Vector3(-1.6, 0, 2.0), Vector3(7.2, 0, 0.5), Vector3(7.0, 0, 4.6)]:
 		_sphere(_world, spot + Vector3(0, 1.15, 0), 0.62, Color(0.24, 0.48, 0.24))
 		_box(_world, spot + Vector3(0, 0.35, 0), Vector3(0.18, 0.7, 0.18), Color(0.40, 0.28, 0.18))
+	# Yard density (Micheal, 2026-12-25): no empty, no
+	# plain. Fences ring the yard, scatter breaks every
+	# flat stretch, props name each corner's job.
+	for fx in range(-2, 10):
+		_box(_world, Vector3(fx, 0.25, 7.4), Vector3(0.12, 0.5, 0.12),
+			Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(3.5, 0.38, 7.4), Vector3(12.0, 0.08, 0.08),
+		Color(0.50, 0.38, 0.25))
+	for fz in range(-1, 8):
+		_box(_world, Vector3(-2.2, 0.25, fz), Vector3(0.12, 0.5, 0.12),
+			Color(0.45, 0.33, 0.22))
+		_box(_world, Vector3(9.2, 0.25, fz), Vector3(0.12, 0.5, 0.12),
+			Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(-2.2, 0.38, 3.5), Vector3(0.08, 0.08, 9.0),
+		Color(0.50, 0.38, 0.25))
+	_box(_world, Vector3(9.2, 0.38, 3.5), Vector3(0.08, 0.08, 9.0),
+		Color(0.50, 0.38, 0.25))
+	var scatter := RandomNumberGenerator.new()
+	scatter.seed = 777
+	for i in range(90):
+		var sx := scatter.randf_range(-4.5, 11.5)
+		var sz := scatter.randf_range(-4.5, 10.5)
+		if sx > -0.8 and sx < 4.0 and sz > -0.8 and sz < 4.2:
+			continue
+		if sx > 4.2 and sx < 6.6 and sz > 0.8 and sz < 4.4:
+			continue
+		var roll := scatter.randf()
+		if roll < 0.35:
+			_sphere(_world, Vector3(sx, 0.22, sz),
+				scatter.randf_range(0.22, 0.42),
+				Color(0.22, 0.46, 0.22).darkened(scatter.randf() * 0.2))
+		elif roll < 0.55:
+			_sphere(_world, Vector3(sx, 0.12, sz),
+				scatter.randf_range(0.10, 0.20),
+				Color(0.55, 0.53, 0.50))
+		elif roll < 0.80:
+			var tuft := MeshInstance3D.new()
+			var tuft_mesh := CylinderMesh.new()
+			tuft_mesh.top_radius = 0.0
+			tuft_mesh.bottom_radius = 0.16
+			tuft_mesh.height = scatter.randf_range(0.3, 0.55)
+			tuft.mesh = tuft_mesh
+			tuft.position = Vector3(sx, 0.2, sz)
+			var tuft_mat := StandardMaterial3D.new()
+			tuft_mat.albedo_color = Color(0.30, 0.58, 0.26)
+			tuft.material_override = tuft_mat
+			_world.add_child(tuft)
+		else:
+			_sphere(_world, Vector3(sx, 0.16, sz), 0.09,
+				[Color(0.95, 0.55, 0.65), Color(0.98, 0.85, 0.35),
+				Color(0.75, 0.60, 0.95)][i % 3])
+	for spot in [Vector3(-1.8, 0, 6.4), Vector3(8.4, 0, -1.4),
+			Vector3(-3.4, 0, 1.0), Vector3(10.6, 0, 3.4),
+			Vector3(6.8, 0, 8.8), Vector3(-2.8, 0, -2.8)]:
+		_sphere(_world, spot + Vector3(0, 1.35, 0), 0.85,
+			Color(0.20, 0.44, 0.20))
+		_sphere(_world, spot + Vector3(0.45, 1.0, 0.2), 0.55,
+			Color(0.26, 0.52, 0.24))
+		_box(_world, spot + Vector3(0, 0.45, 0),
+			Vector3(0.24, 0.9, 0.24), Color(0.40, 0.28, 0.18))
+	# Well, coop, crates, barrels, hay, scarecrow.
+	var well := MeshInstance3D.new()
+	var well_mesh := CylinderMesh.new()
+	well_mesh.top_radius = 0.42
+	well_mesh.bottom_radius = 0.48
+	well_mesh.height = 0.55
+	well.mesh = well_mesh
+	well.position = Vector3(4.6, 0.28, 5.6)
+	var well_mat := StandardMaterial3D.new()
+	well_mat.albedo_color = Color(0.52, 0.50, 0.48)
+	well.material_override = well_mat
+	_world.add_child(well)
+	_box(_world, Vector3(4.6, 0.95, 5.6), Vector3(1.0, 0.08, 0.7),
+		Color(0.62, 0.30, 0.22))
+	_box(_world, Vector3(6.9, 0.45, -0.6), Vector3(1.5, 0.9, 1.1),
+		Color(0.66, 0.48, 0.30))
+	_box(_world, Vector3(6.9, 1.05, -0.6), Vector3(1.7, 0.14, 1.3),
+		Color(0.50, 0.32, 0.20))
+	_box(_world, Vector3(6.55, 0.32, 0.02), Vector3(0.5, 0.64, 0.08),
+		Color(0.30, 0.20, 0.12))
+	for crate_pos in [Vector3(3.9, 0.28, -1.5), Vector3(4.5, 0.28, -1.5),
+			Vector3(4.2, 0.82, -1.5), Vector3(-1.5, 0.28, 4.9)]:
+		_box(_world, crate_pos, Vector3(0.55, 0.55, 0.55),
+			Color(0.62, 0.48, 0.30))
+	for barrel_pos in [Vector3(5.2, 0.35, -1.4), Vector3(-1.6, 0.35, -0.9),
+			Vector3(7.8, 0.35, 2.2)]:
+		var barrel := MeshInstance3D.new()
+		var barrel_mesh := CylinderMesh.new()
+		barrel_mesh.top_radius = 0.26
+		barrel_mesh.bottom_radius = 0.26
+		barrel_mesh.height = 0.7
+		barrel.mesh = barrel_mesh
+		barrel.position = barrel_pos
+		var barrel_mat := StandardMaterial3D.new()
+		barrel_mat.albedo_color = Color(0.48, 0.34, 0.20)
+		barrel.material_override = barrel_mat
+		_world.add_child(barrel)
+	for hay_pos in [Vector3(-1.7, 0.32, 2.9), Vector3(8.2, 0.32, 6.6)]:
+		var hay := MeshInstance3D.new()
+		var hay_mesh := CylinderMesh.new()
+		hay_mesh.top_radius = 0.34
+		hay_mesh.bottom_radius = 0.34
+		hay_mesh.height = 0.8
+		hay.mesh = hay_mesh
+		hay.position = hay_pos
+		hay.rotation.z = PI / 2.0
+		var hay_mat := StandardMaterial3D.new()
+		hay_mat.albedo_color = Color(0.88, 0.72, 0.32)
+		hay.material_override = hay_mat
+		_world.add_child(hay)
+	_box(_world, Vector3(4.35, 0.75, 1.5), Vector3(0.10, 1.5, 0.10),
+		Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(4.35, 1.15, 1.5), Vector3(1.0, 0.09, 0.09),
+		Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(4.35, 1.02, 1.5), Vector3(0.44, 0.55, 0.26),
+		Color(0.55, 0.38, 0.55))
+	_sphere(_world, Vector3(4.35, 1.48, 1.5), 0.17,
+		Color(0.88, 0.74, 0.45))
+	_box(_world, Vector3(4.35, 1.62, 1.5), Vector3(0.5, 0.06, 0.5),
+		Color(0.85, 0.68, 0.30))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
