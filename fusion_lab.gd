@@ -21,6 +21,27 @@ var _parent_b_btn: Button
 var _meal_btn: Button
 var _kit = null
 
+## Reference portrait frame. Stretch aspect is expand, so a
+## taller or wider phone grows the canvas past 720x1280; every
+## control anchors to the edge it belongs to instead of
+## floating at fixed pixels with void below it (audit 18).
+const REF_W := 720.0
+const REF_H := 1280.0
+
+
+static func place(c: Control, anchor_l: float, anchor_t: float,
+		anchor_r: float, anchor_b: float, off_l: float,
+		off_t: float, off_r: float, off_b: float) -> void:
+	c.anchor_left = anchor_l
+	c.anchor_top = anchor_t
+	c.anchor_right = anchor_r
+	c.anchor_bottom = anchor_b
+	c.offset_left = off_l
+	c.offset_top = off_t
+	c.offset_right = off_r
+	c.offset_bottom = off_b
+
+
 
 func _ready() -> void:
 	_build_stage()
@@ -56,13 +77,13 @@ func _build_ui() -> void:
 	add_child(layer)
 	var title := Label.new()
 	title.text = "Fusion Lab"
-	title.position = Vector2(30, 24)
+	place(title, 0.0, 0.0, 1.0, 0.0, 30, 24, -540, 84)
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(title)
 	_roster_label = Label.new()
-	_roster_label.position = Vector2(30, 90)
-	_roster_label.size = Vector2(300, 300)
+	place(_roster_label, 0.0, 0.0, 1.0, 0.0, 30, 90, -30, 390)
+	_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_roster_label.add_theme_font_size_override("font_size", 26)
 	_roster_label.add_theme_color_override("font_color", Color(0.80, 0.90, 1.0))
 	_roster_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -70,8 +91,7 @@ func _build_ui() -> void:
 	_roster_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_roster_label)
 	_status = Label.new()
-	_status.position = Vector2(30, 830)
-	_status.size = Vector2(660, 195)
+	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -450, -30, -255)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -83,8 +103,7 @@ func _build_ui() -> void:
 		var favorites := _favorite_meals()
 		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
 		_fuse_armed = false
-		_rebuild())
-	_meal_btn.size = Vector2(320, 72)
+		_rebuild(), 320.0)
 	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
 	_button(layer, "Fuse", Vector2(540, 1140), func() -> void: _fuse())
 	_button(layer, "Title", Vector2(200, 24), func() -> void:
@@ -97,18 +116,21 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
-	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0))
-	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1))
-	_parent_a_btn.size = Vector2(320, 72)
-	_parent_b_btn.size = Vector2(320, 72)
+	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
+	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
 
 
-func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
+func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
 	var button: Button = _kit.button(text, {"variant": "primary"})
-	button.position = pos
-	button.size = Vector2(150, 72)
+	# The top row is a right-hand cluster beside the title;
+	# lower rows ride the bottom. Identical at 720x1280.
+	var ax := 1.0 if pos.x >= 200.0 else 0.0
+	var ay := 1.0 if pos.y > 800.0 else 0.0
+	place(button, ax, ay, ax, ay,
+		pos.x - ax * REF_W, pos.y - ay * REF_H,
+		pos.x + width - ax * REF_W, pos.y + 72.0 - ay * REF_H)
 	button.add_theme_font_size_override("font_size", 30)
 	button.pressed.connect(on_press)
 	layer.add_child(button)

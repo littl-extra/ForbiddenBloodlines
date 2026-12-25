@@ -189,6 +189,21 @@ hashes reported. Still working at wake is the sign.
   How to Play and confirm panels center. Identical layout at
   720x1280. Suites 359 exact (battle 141), CI floor raised.
 
+- Responsive farm/lab/cards (audit 18 remainder): homestead
+  station rows ride the bottom, right columns the right edge,
+  night report centers with its label and Morning button
+  anchored inside; lab orders and wide meal/parent buttons
+  ride the bottom against their edges, status rides above
+  them and wraps; monster card rides the bottom full width
+  with its words and stat bars living inside the card (bar
+  fill is a fraction of the track at any width), arrows and
+  Map/Title ride the right, toggle centers on the bottom.
+  Identical layout at 720x1280. Map title, objective, status and resource bar stretch with
+  the frame and its right doors ride the right edge too, so
+  no scene is left on fixed pixels. Suites 368 exact
+  (homestead 65, fusion 41, expedition 42, empire 47),
+  CI floors raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
@@ -197,9 +212,7 @@ hashes reported. Still working at wake is the sign.
 3. Animation depth: capture net arc, KO/stun transitions,
    signature tells, per-tail animation, map warband march.
 4. Sound depth: per-part one-shots, UI clicks, map ambience.
-5. Responsive farm/lab/cards layout (same fixed-pixel pattern
-   as audit 18, not yet anchored); farm teaching (audit 19).
-6. Auto-farm patrol ceiling, then progression rationing.
+5. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules
 

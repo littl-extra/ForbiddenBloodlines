@@ -25,6 +25,27 @@ var _recipe_buttons: Array = [] # {button, recipe, label}
 var _workers_button: Button
 var _eggs_button: Button
 
+## Reference portrait frame. Stretch aspect is expand, so a
+## taller or wider phone grows the canvas past 720x1280; every
+## control anchors to the edge it belongs to instead of
+## floating at fixed pixels with void below it (audit 18).
+const REF_W := 720.0
+const REF_H := 1280.0
+
+
+static func place(c: Control, anchor_l: float, anchor_t: float,
+		anchor_r: float, anchor_b: float, off_l: float,
+		off_t: float, off_r: float, off_b: float) -> void:
+	c.anchor_left = anchor_l
+	c.anchor_top = anchor_t
+	c.anchor_right = anchor_r
+	c.anchor_bottom = anchor_b
+	c.offset_left = off_l
+	c.offset_top = off_t
+	c.offset_right = off_r
+	c.offset_bottom = off_b
+
+
 
 func _ready() -> void:
 	var gs = get_node_or_null("/root/GameState")
@@ -61,7 +82,8 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(220, 24)
+	place(_title, 0.0, 0.0, 1.0, 0.0, 190, 24, -190, 84)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 36)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -69,8 +91,7 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_status = Label.new()
-	_status.position = Vector2(30, 120)
-	_status.size = Vector2(660, 170)
+	place(_status, 0.0, 0.0, 1.0, 0.0, 30, 120, -30, 290)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -116,8 +137,7 @@ func _build_ui() -> void:
 	# overwritten by the last action's message.
 	var hint := Label.new()
 	hint.text = "Tap a plot: till, sow, water, harvest.\nWorkers run the mill and oven. End day feeds everyone."
-	hint.position = Vector2(30, 1160)
-	hint.size = Vector2(490, 80)
+	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -120, -190, -40)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 25)
 	hint.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
@@ -132,8 +152,7 @@ func _build_ui() -> void:
 		else:
 			get_tree().change_scene_to_file("res://title.tscn"))
 	_report_panel = Panel.new()
-	_report_panel.position = Vector2(50, 300)
-	_report_panel.size = Vector2(620, 680)
+	place(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -340, 310, 340)
 	var report_style := StyleBoxFlat.new()
 	report_style.bg_color = Color(0.08, 0.10, 0.18, 0.97)
 	report_style.border_color = Color(0.72, 0.58, 0.28)
@@ -143,15 +162,13 @@ func _build_ui() -> void:
 	_report_panel.visible = false
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
-	_report_label.position = Vector2(32, 28)
-	_report_label.size = Vector2(556, 500)
+	place(_report_label, 0.0, 0.0, 1.0, 1.0, 32, 28, -32, -140)
 	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report_label.add_theme_font_size_override("font_size", 30)
 	_report_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	_report_panel.add_child(_report_label)
 	var ok_button := _kit_button("Morning")
-	ok_button.position = Vector2(180, 560)
-	ok_button.size = Vector2(260, 76)
+	place(ok_button, 0.5, 1.0, 0.5, 1.0, -130, -120, 130, -44)
 	ok_button.add_theme_font_size_override("font_size", 32)
 	ok_button.pressed.connect(func() -> void: _report_panel.visible = false)
 	_report_panel.add_child(ok_button)
@@ -172,8 +189,11 @@ func _kit_button(text: String) -> Button:
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	var button := _kit_button(text)
-	button.position = pos
-	button.size = Vector2(150, 72)
+	var ax := 1.0 if pos.x >= 370.0 else 0.0
+	var ay := 1.0 if pos.y > 800.0 else 0.0
+	place(button, ax, ay, ax, ay,
+		pos.x - ax * REF_W, pos.y - ay * REF_H,
+		pos.x + 150.0 - ax * REF_W, pos.y + 72.0 - ay * REF_H)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
 	return button

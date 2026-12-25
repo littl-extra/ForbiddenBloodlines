@@ -14,6 +14,27 @@ var _portrait_root: Node3D
 var _card: Panel
 var _labels: Array = []
 
+## Reference portrait frame. Stretch aspect is expand, so a
+## taller or wider phone grows the canvas past 720x1280; every
+## control anchors to the edge it belongs to instead of
+## floating at fixed pixels with void below it (audit 18).
+const REF_W := 720.0
+const REF_H := 1280.0
+
+
+static func place(c: Control, anchor_l: float, anchor_t: float,
+		anchor_r: float, anchor_b: float, off_l: float,
+		off_t: float, off_r: float, off_b: float) -> void:
+	c.anchor_left = anchor_l
+	c.anchor_top = anchor_t
+	c.anchor_right = anchor_r
+	c.anchor_bottom = anchor_b
+	c.offset_left = off_l
+	c.offset_top = off_t
+	c.offset_right = off_r
+	c.offset_bottom = off_b
+
+
 
 func _ready() -> void:
 	_build_stage()
@@ -91,8 +112,8 @@ func _build_stage() -> void:
 func _label(layer: Node, text: String, pos: Vector2, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.position = pos
-	label.size = Vector2(620, 60)
+	place(label, 0.0, 0.0, 1.0, 0.0, pos.x, pos.y, -28, pos.y + 60)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
@@ -108,8 +129,7 @@ func _build_ui() -> void:
 	add_child(layer)
 	var kit = UiKit.new({"preset": "dark"})
 	_card = Panel.new()
-	_card.position = Vector2(36, 560)
-	_card.size = Vector2(648, 640)
+	place(_card, 0.0, 1.0, 1.0, 1.0, 36, -720, -36, -80)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.09, 0.20, 0.96)
 	style.border_color = Color(0.95, 0.78, 0.35)
@@ -118,31 +138,27 @@ func _build_ui() -> void:
 	_card.add_theme_stylebox_override("panel", style)
 	layer.add_child(_card)
 	var prev := kit.button("<", {"variant": "primary"})
-	prev.position = Vector2(24, 300)
-	prev.size = Vector2(84, 110)
+	place(prev, 0.0, 0.0, 0.0, 0.0, 24, 300, 108, 410)
 	prev.add_theme_font_size_override("font_size", 52)
 	prev.pressed.connect(func() -> void:
 		_index -= 1
 		_refresh())
 	layer.add_child(prev)
 	var next := kit.button(">", {"variant": "primary"})
-	next.position = Vector2(612, 300)
-	next.size = Vector2(84, 110)
+	place(next, 1.0, 0.0, 1.0, 0.0, -108, 300, -24, 410)
 	next.add_theme_font_size_override("font_size", 52)
 	next.pressed.connect(func() -> void:
 		_index += 1
 		_refresh())
 	layer.add_child(next)
 	var back := kit.button("Map", {"variant": "primary"})
-	back.position = Vector2(540, 24)
-	back.size = Vector2(150, 72)
+	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
 	back.add_theme_font_size_override("font_size", 32)
 	back.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	layer.add_child(back)
 	var title_btn := kit.button("Title", {"variant": "primary"})
-	title_btn.position = Vector2(370, 24)
-	title_btn.size = Vector2(150, 72)
+	place(title_btn, 1.0, 0.0, 1.0, 0.0, -350, 24, -200, 96)
 	title_btn.add_theme_font_size_override("font_size", 32)
 	title_btn.pressed.connect(func() -> void:
 		var gs = get_node_or_null("/root/GameState")
@@ -152,8 +168,7 @@ func _build_ui() -> void:
 			get_tree().change_scene_to_file("res://title.tscn"))
 	layer.add_child(title_btn)
 	var toggle := kit.button("Squad / Work", {"variant": "primary"})
-	toggle.position = Vector2(190, 1210)
-	toggle.size = Vector2(340, 64)
+	place(toggle, 0.5, 1.0, 0.5, 1.0, -170, -70, 170, -6)
 	toggle.add_theme_font_size_override("font_size", 30)
 	toggle.pressed.connect(_toggle_assignment)
 	layer.add_child(toggle)
@@ -182,7 +197,7 @@ func _refresh() -> void:
 	var roster := _roster()
 	var layer := get_child(get_child_count() - 1)
 	if roster.is_empty():
-		_label(layer, "No creatures yet. Capture one.", Vector2(60, 620), 34, Color.WHITE)
+		_label(_card, "No creatures yet. Capture one.", Vector2(24, 60), 34, Color.WHITE)
 		return
 	_index = wrapi(_index, 0, roster.size())
 	var c: Dictionary = roster[_index]
@@ -196,7 +211,7 @@ func _refresh() -> void:
 	var style := _card.get_theme_stylebox("panel") as StyleBoxFlat
 	style.border_color = accent.lightened(0.35)
 	var title := "%s  T%d" % [c["name"], int(c.get("tier", 1))]
-	_label(layer, title, Vector2(64, 578), 46, Color(1.0, 0.95, 0.82))
+	_label(_card, title, Vector2(28, 18), 46, Color(1.0, 0.95, 0.82))
 	var blood: String = String(Bloodlines.NAMES.get(dominant, dominant))
 	if second != "":
 		blood += " / " + String(Bloodlines.NAMES.get(second, second))
@@ -208,31 +223,32 @@ func _refresh() -> void:
 		GameState.state_word(c)]
 	if not sig.is_empty():
 		sub += "   " + String(sig["name"]) + (" FORBIDDEN" if bool(sig.get("forbidden", false)) else "")
-	_label(layer, sub, Vector2(64, 634), 29, accent.lightened(0.45))
+	_label(_card, sub, Vector2(28, 74), 29, accent.lightened(0.45))
 	# Stat bars.
 	var stats: Dictionary = c.get("stats", {})
 	var caps := {"hp": 220, "power": 80, "guard": 40, "speed": 18, "poise": 140}
-	var y := 682.0
+	var y := 122.0
 	for key in ["hp", "power", "guard", "speed", "poise"]:
 		var value := int(stats.get(key, 0))
-		_label(layer, "%s %d" % [key.to_upper(), value], Vector2(64, y), 27, Color.WHITE)
+		_label(_card, "%s %d" % [key.to_upper(), value], Vector2(28, y), 27, Color.WHITE)
 		var bar_bg := Panel.new()
-		bar_bg.position = Vector2(220, y + 8)
-		bar_bg.size = Vector2(400, 20)
+		place(bar_bg, 0.0, 0.0, 1.0, 0.0, 184, y + 8, -28, y + 28)
 		var bg_style := StyleBoxFlat.new()
 		bg_style.bg_color = Color(0.16, 0.16, 0.28)
 		bg_style.set_corner_radius_all(8)
 		bar_bg.add_theme_stylebox_override("panel", bg_style)
-		layer.add_child(bar_bg)
+		_card.add_child(bar_bg)
 		_labels.append(bar_bg)
 		var bar := Panel.new()
-		bar.position = Vector2(220, y + 8)
-		bar.size = Vector2(400.0 * clampf(float(value) / float(caps[key]), 0.04, 1.0), 20)
+		var frac := clampf(float(value) / float(caps[key]), 0.04, 1.0)
+		# Fill fraction of the track at any card width: the right
+		# anchor carries the fraction, offsets keep the ends true.
+		place(bar, 0.0, 0.0, frac, 0.0, 184, y + 8, 184.0 - 212.0 * frac, y + 28)
 		var bar_style := StyleBoxFlat.new()
 		bar_style.bg_color = accent.lightened(0.15)
 		bar_style.set_corner_radius_all(8)
 		bar.add_theme_stylebox_override("panel", bar_style)
-		layer.add_child(bar)
+		_card.add_child(bar)
 		_labels.append(bar)
 		y += 40.0
 	# Parts in their own bloodline colors.
@@ -243,10 +259,13 @@ func _refresh() -> void:
 		var reach := " reach %d" % int(info["reach"]) if info.has("reach") else ""
 		part_lines.append("%s: %s (%s)%s" % [slot.capitalize(), info.get("name", "?"),
 			Bloodlines.NAMES.get(String(info.get("bloodline", "")), "?"), reach])
-	_label(layer, "\n".join(part_lines), Vector2(64, y + 6), 28, Color(0.88, 0.92, 1.0))
+	_label(_card, "\n".join(part_lines), Vector2(28, y + 6), 28, Color(0.88, 0.92, 1.0))
 	var trait_id := String(c.get("trait", ""))
 	var trait_text := "Trait: %s" % Bloodlines.TRAITS.get(trait_id, "none yet")
 	var gambits: Array = c.get("gambits", [])
 	trait_text += "   Gambits: %d lines" % gambits.size()
-	_label(layer, trait_text, Vector2(64, y + 175), 27, Color(1.0, 0.90, 0.65))
-	_label(layer, "%d / %d" % [_index + 1, roster.size()], Vector2(320, 500), 30, Color(0.85, 0.85, 0.95))
+	_label(_card, trait_text, Vector2(28, y + 175), 27, Color(1.0, 0.90, 0.65))
+	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()], Vector2(320, 500), 30, Color(0.85, 0.85, 0.95))
+	counter.name = "Counter"
+	place(counter, 0.5, 0.0, 0.5, 0.0, -60, 500, 60, 560)
+	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -163,6 +163,22 @@ func _init() -> void:
 	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(3, 4))
 	scene._confirm_march()
 	check("confirm marches", scene.world.warband_pos == Vector2i(3, 4) and not scene._popup.visible)
+	# Layout truth (audit 18 remainder): map words stretch
+	# with the frame and right-hand doors ride the right edge.
+	check("map objective and status stretch with the frame",
+		scene._objective.anchor_right == 1.0
+		and scene._status.anchor_right == 1.0
+		and scene._resource_bar.anchor_right == 1.0)
+	var farm_door: Button = null
+	for child in scene.get_children():
+		if child is CanvasLayer:
+			for control in child.get_children():
+				if control is Button and control.text == "Farm":
+					farm_door = control
+	check("map right doors anchor to the right edge",
+		farm_door != null and farm_door.anchor_left == 1.0
+		and farm_door.offset_right == -30.0
+		and scene._fight_button.anchor_left == 0.0)
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()

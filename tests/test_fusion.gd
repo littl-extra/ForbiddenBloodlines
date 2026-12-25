@@ -155,6 +155,19 @@ func _init() -> void:
 		lab_cam != null and -lab_cam.global_transform.basis.z.y < -0.3)
 	# Lab speaks in words, never ids (audit 21).
 	check("lab status has no snake_case", not scene._status.text.contains("_"))
+	# Layout truth (audit 18 remainder): lab orders ride the
+	# bottom, the wide meal and parent buttons keep their
+	# reference width against their edges.
+	check("lab orders anchor to the bottom",
+		scene._meal_btn.anchor_top == 1.0
+		and scene._meal_btn.offset_left == 30.0
+		and scene._meal_btn.offset_right == 350.0
+		and scene._parent_b_btn.anchor_left == 1.0
+		and scene._parent_b_btn.offset_right == -30.0)
+	check("lab status rides above the orders and wraps",
+		scene._status.anchor_top == 1.0
+		and scene._status.anchor_right == 1.0
+		and scene._status.autowrap_mode != TextServer.AUTOWRAP_OFF)
 	check("lab meal button names the meal",
 		scene._meal_btn.text.begins_with("Meal: ")
 		and not scene._meal_btn.text.contains("_"))

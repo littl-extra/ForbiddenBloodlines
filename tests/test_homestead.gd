@@ -213,6 +213,20 @@ func _init() -> void:
 	check("farm stew button disabled with empty pantry", stew_btn != null and stew_btn.disabled == (not scene.farm.can_queue_recipe("turnip_stew")))
 	check("eggs button disabled with none waiting", scene._eggs_button.disabled)
 	check("workers button names the next state", scene._workers_button.text == "Assign\nworkers")
+	# Layout truth (audit 18 remainder): farm rows ride the
+	# bottom and right edges, the night report centers, words
+	# wrap inside the frame on a taller or wider phone.
+	check("farm station rows anchor to the bottom",
+		stew_btn.anchor_top == 1.0 and stew_btn.offset_top == -390.0
+		and scene._eggs_button.anchor_left == 1.0
+		and scene._eggs_button.anchor_top == 1.0)
+	check("farm night report centers on any frame",
+		scene._report_panel.anchor_left == 0.5
+		and scene._report_panel.anchor_top == 0.5
+		and scene._report_label.anchor_right == 1.0)
+	check("farm status wraps inside the frame",
+		scene._status.anchor_right == 1.0
+		and scene._status.autowrap_mode != TextServer.AUTOWRAP_OFF)
 	check("homestead camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()

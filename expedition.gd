@@ -68,7 +68,11 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(30, 24)
+	_title.anchor_right = 1.0
+	_title.offset_left = 30
+	_title.offset_top = 24
+	_title.offset_right = -30
+	_title.offset_bottom = 84
 	_title.add_theme_font_size_override("font_size", 36)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -76,8 +80,11 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_objective = Label.new()
-	_objective.position = Vector2(30, 72)
-	_objective.size = Vector2(660, 90)
+	_objective.anchor_right = 1.0
+	_objective.offset_left = 30
+	_objective.offset_top = 72
+	_objective.offset_right = -30
+	_objective.offset_bottom = 162
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.add_theme_font_size_override("font_size", 29)
 	_objective.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
@@ -90,7 +97,8 @@ func _build_ui() -> void:
 	_status.anchor_bottom = 1.0
 	_status.offset_left = 30
 	_status.offset_top = -430
-	_status.offset_right = 690
+	_status.anchor_right = 1.0
+	_status.offset_right = -30
 	_status.offset_bottom = -200
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
@@ -113,9 +121,11 @@ func _build_ui() -> void:
 	layer.add_child(bar)
 	_resource_bar = Label.new()
 	_resource_bar.anchor_top = 1.0
+	_resource_bar.anchor_right = 1.0
 	_resource_bar.anchor_bottom = 1.0
 	_resource_bar.offset_left = 18
-	_resource_bar.size = Vector2(690, 56)
+	_resource_bar.offset_right = -12
+	_resource_bar.offset_bottom = -154
 	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resource_bar.offset_top = -210
 	_resource_bar.add_theme_font_size_override("font_size", 24)
@@ -237,11 +247,14 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
 	var button: Button = _kit.button(text, {"variant": "primary"})
+	var ax := 1.0 if pos.x >= 370.0 else 0.0
+	button.anchor_left = ax
 	button.anchor_top = 1.0
+	button.anchor_right = ax
 	button.anchor_bottom = 1.0
-	button.offset_left = pos.x
+	button.offset_left = pos.x - ax * 720.0
 	button.offset_top = pos.y
-	button.offset_right = pos.x + 150
+	button.offset_right = pos.x + 150.0 - ax * 720.0
 	button.offset_bottom = pos.y + 72
 	button.add_theme_font_size_override("font_size", 29)
 	button.pressed.connect(on_press)

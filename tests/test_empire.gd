@@ -174,5 +174,22 @@ func _init() -> void:
 		gs7.load_game("user://test_title_save.json") and gs7.expedition.day == 7)
 	DirAccess.remove_absolute("user://test_title_save.json")
 
+	# Layout truth (audit 18 remainder): the monster card
+	# rides the bottom edge full width and its words live
+	# inside it, so a taller phone grows portrait room, not
+	# void under a floating card.
+	var cards = load("res://roster.tscn").instantiate()
+	root.add_child(cards)
+	await process_frame
+	check("monster card anchors to the bottom full width",
+		cards._card.anchor_top == 1.0 and cards._card.anchor_right == 1.0
+		and cards._card.offset_top == -720.0)
+	var card_words_inside: bool = not cards._labels.is_empty()
+	for entry in cards._labels:
+		card_words_inside = card_words_inside and (entry.get_parent() == cards._card or entry.name == "Counter")
+	check("card words live inside the card", card_words_inside)
+	cards.queue_free()
+	await process_frame
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
