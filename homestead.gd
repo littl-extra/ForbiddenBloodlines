@@ -112,9 +112,8 @@ func _ready() -> void:
 	_rebuild_world()
 
 
-## Android Back: close the open panel first, then up
-## to the map.
 ## Android Back: close panel, then title. Farm is home.
+func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	if _recipe_panel != null and _recipe_panel.visible:
