@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 131,
+ "file_count": 134,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6238,
-   "bytes": 192305
+   "lines": 6318,
+   "bytes": 194641
   },
   {
    "path": "README.md",
@@ -427,119 +427,119 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 889,
-   "bytes": 34680,
+   "lines": 895,
+   "bytes": 34968,
    "functions": [
     {
      "name": "_ready",
-     "line": 90,
+     "line": 91,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 101,
+     "line": 102,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the map."
     },
     {
      "name": "hen_pose",
-     "line": 118,
+     "line": 119,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 136,
+     "line": 137,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_avatar",
-     "line": 264,
+     "line": 265,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 286,
+     "line": 287,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 320,
+     "line": 321,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 485,
+     "line": 486,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 494,
+     "line": 495,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 499,
+     "line": 500,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 507,
+     "line": 508,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 521,
+     "line": 522,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 529,
+     "line": 530,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 541,
+     "line": 542,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 553,
+     "line": 554,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 606,
+     "line": 607,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 614,
+     "line": 615,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 640,
+     "line": 641,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 669,
+     "line": 670,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 839,
+     "line": 845,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 869,
+     "line": 875,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -561,6 +561,7 @@
     "DawnBanner",
     "RecipePanel",
     "Bloodlines",
+    "FarmDressing",
     "REF_W",
     "REF_H"
    ],
@@ -579,6 +580,7 @@
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
     "res://src/dawn_banner.gd",
+    "res://src/farm_dressing.gd",
     "res://src/homestead.gd",
     "res://src/screen_scale.gd"
    ],
@@ -2723,6 +2725,47 @@
    "doc": "Expedition map, HoMM style: move a warband, claim nodes, press End Day. Fights drop in where you met and take no world time. Claimed nodes stay yours and pay out daily; an unguarded node can be raided and stops producing until you win it back. Dens respawn wild species. Strongholds gate the Astral Spire, and Warlords pay the items that break fusion limits."
   },
   {
+   "path": "src/farm_dressing.gd",
+   "kind": "gd",
+   "lines": 217,
+   "bytes": 8671,
+   "functions": [
+    {
+     "name": "pieces",
+     "line": 35,
+     "args": ""
+    },
+    {
+     "name": "plot_rects",
+     "line": 174,
+     "args": "",
+     "doc": "Plot rects the dressing must never touch: 16 plots, centers x -8.2 + col*2.1, z -2.2 + row*2.1, half 0.98."
+    },
+    {
+     "name": "build",
+     "line": 183,
+     "args": "parent: Node3D"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "WOOD",
+    "WOOD_DARK",
+    "ROOF",
+    "STONE",
+    "GLOW",
+    "EMBER",
+    "GOLD",
+    "DRY_GRASS",
+    "REED",
+    "CATTAIL"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Farm dressing, purposeful only (Micheal, 2026-12-25, clutter corrected five times): every piece earns its place by making a zone read. Nothing sits on a plot, locked grass stays readable as locked, stations read by their faces. Pure table first so tests can pin the law; build() only wears the table in 3D.  Coordinates match homestead.gd zones: house NW (-6,-7), fields west (plots x -8.2..-1.9, z -2.2..4.1), path center (x 0), stations east (5.8,-3.2 mill, 5.8,-0.6 oven), coop SE (6.2,4.6), pond SE (8.2,7.4), meadow tree NE (7,-7), gate south (z 9.2)."
+  },
+  {
    "path": "src/fusion.gd",
    "kind": "gd",
    "lines": 297,
@@ -3669,6 +3712,39 @@
    "doc": "Expedition gates: marching, claiming, yields, raids, respawn, stronghold rewards, Spire gate, Warlord squads that cannot be netted. Rules from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_expedition.gd"
   },
   {
+   "path": "tests/test_farm_dressing.gd",
+   "kind": "gd",
+   "lines": 85,
+   "bytes": 2741,
+   "functions": [
+    {
+     "name": "check",
+     "line": 13,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 22,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 26,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "FarmDressing"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/farm_dressing.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Farm dressing law: purposeful only, nothing on a plot, locked land readable, stations read by face. Pins the pure table in src/farm_dressing.gd so clutter cannot creep back in one prop at a time."
+  },
+  {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
    "lines": 307,
@@ -3928,8 +4004,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 66,
-   "bytes": 3029
+   "lines": 67,
+   "bytes": 3094
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -6024,6 +6100,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation renders: six starters idling in their bloodline signatures and travelling in their limb gaits, frame strips over time, portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim_render.gd"
+  },
+  {
+   "path": "tools/farm_render.gd",
+   "kind": "gd",
+   "lines": 34,
+   "bytes": 985,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 10,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 14,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Farm dressing render walk, one orientation per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/farm_render.gd -- portrait_before Suffix names the shot; size follows the suffix word."
   },
   {
    "path": "tools/heads_render.gd",

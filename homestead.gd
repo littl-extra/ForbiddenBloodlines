@@ -20,6 +20,7 @@ const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
 const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const FarmDressing = preload("res://src/farm_dressing.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -742,10 +743,10 @@ func _rebuild_world() -> void:
 				soil = Color(0.38, 0.28, 0.15)
 		if i >= 4 and not bool(plot.get("unlocked", false)):
 			# Start small (Micheal, 2026-12-25): locked
-			# land is grass with corner posts, room to
+			# land is pale grass inside a mow line, room to
 			# grow. Tap it with 2 wood to clear a plot.
 			_box(_world, pos + Vector3(0, 0.02, 0),
-				Vector3(1.95, 0.14, 1.95), Color(0.36, 0.52, 0.28))
+				Vector3(1.95, 0.14, 1.95), Color(0.50, 0.63, 0.30))
 			continue
 		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
 		if plot["state"] in ["growing", "ready"]:
@@ -833,6 +834,11 @@ func _rebuild_world() -> void:
 			"ko": int(worker.get("ko_days", 0)) > 0,
 			"phase": float(worker_i) * 2.3})
 		worker_i += 1
+	# Purposeful dressing only: windows, porch, coop
+	# ramp and perch, station faces, path stones,
+	# gate mark, meadow shade, pond reeds, locked
+	# mow line. Table and law in src/farm_dressing.gd.
+	FarmDressing.build(_world)
 	_refresh()
 
 
