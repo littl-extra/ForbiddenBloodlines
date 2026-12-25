@@ -218,9 +218,7 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
-		_camera.position = _camera.position.lerp(cam_goal,
-			clampf(delta * 6.0, 0.0, 1.0))
+		_camera.position = _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
 		_camera.look_at(_cam_target, Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
