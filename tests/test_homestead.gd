@@ -6,6 +6,8 @@ extends SceneTree
 const Homestead = preload("res://src/homestead.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
 const FarmScene = preload("res://homestead.gd")
+const Chatter = preload("res://src/chatter.gd")
+const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 
 var fails := 0
 var passes := 0
@@ -351,6 +353,40 @@ func _init() -> void:
 		shared_day["rested"] == ["t_three"]
 		and shared_day["fed"] == ["t_kin"]
 		and shared_day["hungry"].is_empty())
+
+	# Chatter: quiet longer than a bubble lives, one voice
+	# at a time, never the same twice running with company.
+	var chat_rng := RandomNumberGenerator.new()
+	chat_rng.seed = 99
+	var gaps_ok := true
+	for i in range(200):
+		var g := Chatter.gap(chat_rng)
+		if g < Chatter.GAP_MIN or g > Chatter.GAP_MAX \
+				or g <= TalkBubble.LIFE_SEC:
+			gaps_ok = false
+	check("chatter gaps bounded past bubble life", gaps_ok)
+	var picks_ok := true
+	var last := -1
+	for i in range(200):
+		var who := Chatter.pick(6, last, chat_rng)
+		if who < 0 or who >= 6 or who == last:
+			picks_ok = false
+		last = who
+	check("chatter never repeats a speaker with company",
+		picks_ok)
+	check("chatter silent with nobody there",
+		Chatter.pick(0, -1, chat_rng) == -1)
+	check("lone worker may mutter to itself",
+		Chatter.pick(1, 0, chat_rng) == 0)
+	var kinds_ok := true
+	for i in range(200):
+		var content: Dictionary = \
+			TalkBubble.roll_content(chat_rng)
+		if not TalkBubble.WEIGHTS.has(content["kind"]) \
+				or String(content["text"]).is_empty():
+			kinds_ok = false
+	check("bubble content always a known kind with text",
+		kinds_ok)
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

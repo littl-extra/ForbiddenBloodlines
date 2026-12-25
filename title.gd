@@ -8,7 +8,14 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
+const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
+const Chatter = preload("res://src/chatter.gd")
 
+var _bubbles: Array = []
+var _chatter_t := 0.0
+var _next_chatter := Chatter.FIRST_SEC
+var _last_speaker := -1
+var _rng := RandomNumberGenerator.new()
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
@@ -110,6 +117,7 @@ func _build_stage() -> void:
 		body.rotation.y = -angle * 0.6
 		body.scale = Vector3.ONE * 0.82
 		add_child(body)
+		_bubbles.append(TalkBubble.build(body, 2.35))
 		# Name the bloodline under its creature, so the arc
 		# teaches the six before the first battle does.
 		var label := Label3D.new()
@@ -122,6 +130,22 @@ func _build_stage() -> void:
 		label.no_depth_test = true
 		label.position = body.position + Vector3(0, -0.28, 0.25)
 		add_child(label)
+
+
+## The arc mutters to itself: one runic bubble at a time,
+## never the same voice twice running, quiet between.
+func _process(delta: float) -> void:
+	_chatter_t += delta
+	for bubble in _bubbles:
+		TalkBubble.tick(bubble, _chatter_t)
+	if _chatter_t < _next_chatter:
+		return
+	var who := Chatter.pick(_bubbles.size(), _last_speaker, _rng)
+	if who >= 0:
+		_last_speaker = who
+		TalkBubble.show_content(_bubbles[who],
+			TalkBubble.roll_content(_rng), _chatter_t)
+	_next_chatter = _chatter_t + Chatter.gap(_rng)
 
 
 func _build_ui() -> void:

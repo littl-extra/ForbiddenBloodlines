@@ -522,6 +522,17 @@ hashes reported. Still working at wake is the sign.
   exact (battle 257), CI floor raised, index rebuilt
   (78 files, 418 functions).
 
+- Talk bubbles (addon audit 9): talk_bubble copied verbatim
+  from the toolbox. The title arc and farm workers mutter
+  runes, question and exclaim clusters, and mood emoji:
+  nothing readable, so no floating words. One pure
+  src/chatter scheduler owns who speaks: first line at
+  1.2s, quiet of 3.5 to 7s between lines (always past a
+  bubble's 2.2s life, so two never overlap), never the
+  same voice twice running with company, a lone worker
+  may mutter to itself, nobody there stays silent.
+  Suites 563 exact (homestead 85), CI floor raised.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

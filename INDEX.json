@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 78,
+ "file_count": 83,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3409,
-   "bytes": 100809
+   "lines": 3520,
+   "bytes": 104961
   },
   {
    "path": "README.md",
@@ -322,85 +322,85 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 545,
-   "bytes": 21015,
+   "lines": 564,
+   "bytes": 21767,
    "functions": [
     {
      "name": "_ready",
-     "line": 62,
+     "line": 67,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 76,
+     "line": 81,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 94,
+     "line": 99,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_stage",
-     "line": 142,
+     "line": 160,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 164,
+     "line": 182,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 260,
+     "line": 278,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 265,
+     "line": 283,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 273,
+     "line": 291,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_recipe_button",
-     "line": 287,
+     "line": 305,
      "args": "layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String",
      "doc": "A station button that prints its cost and disables when the pantry cannot pay. The cost line is the reason, read at a glance."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 296,
+     "line": 314,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 342,
+     "line": 360,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 348,
+     "line": 366,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 376,
+     "line": 394,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 405,
+     "line": 423,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 518,
+     "line": 537,
      "args": ""
     }
    ],
@@ -411,12 +411,16 @@
     "CreatureRig",
     "Creatures",
     "UiKit",
+    "TalkBubble",
+    "Chatter",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
@@ -817,37 +821,43 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 269,
-   "bytes": 11573,
+   "lines": 293,
+   "bytes": 12399,
    "functions": [
     {
      "name": "_ready",
-     "line": 43,
+     "line": 50,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 48,
+     "line": 55,
      "args": ""
     },
     {
+     "name": "_process",
+     "line": 137,
+     "args": "delta: float",
+     "doc": "The arc mutters to itself: one runic bubble at a time, never the same voice twice running, quiet between."
+    },
+    {
      "name": "_build_ui",
-     "line": 127,
+     "line": 151,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 248,
+     "line": 272,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_panel",
-     "line": 254,
+     "line": 278,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 264,
+     "line": 288,
      "args": ""
     }
    ],
@@ -858,14 +868,18 @@
     "Creatures",
     "UiKit",
     "TitleBorder",
+    "TalkBubble",
+    "Chatter",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/bloodlines.gd",
+    "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd"
    ],
@@ -1116,8 +1130,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 544,
-   "bytes": 28667,
+   "lines": 556,
+   "bytes": 29245,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1716,6 +1730,30 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Bloodline tables from docs/DESIGN.md. One set of tables drives the farm, the fights and the fusion lab. Signature, immunity, jobs and tags are looked up from a creature's fields, never stored on it, so a balance change updates every creature."
+  },
+  {
+   "path": "src/chatter.gd",
+   "kind": "gd",
+   "lines": 32,
+   "bytes": 1032,
+   "functions": [
+    {
+     "name": "gap",
+     "line": 16,
+     "args": "rng: RandomNumberGenerator",
+     "doc": "Seconds of quiet before the next bubble. Always longer than a bubble lives (2.2s), so two never overlap."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "FIRST_SEC",
+    "GAP_MIN",
+    "GAP_MAX"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Who mutters next, and when. Pure scheduling for the talk_bubble addon: title arc and farm workers speak one at a time, never the same voice twice running when another stands nearby, with quiet between lines so the bubbles read as life, not spam. Content is the addon's runes; nothing here is readable, by design. Seconds of quiet before the next bubble. Always longer than a bubble lives (2.2s), so two never overlap."
   },
   {
    "path": "src/clock.gd",
@@ -2646,17 +2684,17 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 356,
-   "bytes": 16044,
+   "lines": 392,
+   "bytes": 17276,
    "functions": [
     {
      "name": "check",
-     "line": 14,
+     "line": 16,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 22,
+     "line": 24,
      "args": ""
     }
    ],
@@ -2664,12 +2702,16 @@
    "consts": [
     "Homestead",
     "CreatureRig",
-    "FarmScene"
+    "FarmScene",
+    "Chatter",
+    "TalkBubble"
    ],
    "exports": [],
    "refs": [
+    "res://addons/talk_bubble/talk_bubble.gd",
     "res://homestead.gd",
     "res://homestead.tscn",
+    "res://src/chatter.gd",
     "res://src/creature_rig.gd",
     "res://src/homestead.gd"
    ],
@@ -3515,6 +3557,78 @@
    "exports": [],
    "refs": [],
    "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/talk_bubble/README.md",
+   "kind": "md",
+   "lines": 20,
+   "bytes": 775,
+   "headings": [
+    "talk_bubble"
+   ],
+   "doc": "Speech bubbles for nearby non-fighting characters: runic and unintelligible, with noticeable ? and ! and mood emoji (surprise, confusion, laugh). No floating words; nothing inside is readable."
+  },
+  {
+   "path": "addons/talk_bubble/plugin.cfg",
+   "kind": "cfg",
+   "lines": 7,
+   "bytes": 246
+  },
+  {
+   "path": "addons/talk_bubble/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/talk_bubble/talk_bubble.gd",
+   "kind": "gd",
+   "lines": 248,
+   "bytes": 8091,
+   "functions": [
+    {
+     "name": "runic_line",
+     "line": 36,
+     "args": "rng: RandomNumberGenerator"
+    },
+    {
+     "name": "roll_content",
+     "line": 68,
+     "args": "rng: RandomNumberGenerator"
+    },
+    {
+     "name": "shape_texture",
+     "line": 107,
+     "args": ""
+    },
+    {
+     "name": "tick",
+     "line": 226,
+     "args": "bubble: Node3D, now: float",
+     "doc": "Pop in with a little overshoot, hold, fade out."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "LIFE_SEC",
+    "POP_SEC",
+    "FADE_SEC",
+    "RUNES",
+    "EMOJI",
+    "EMOJI_POOLS",
+    "WEIGHTS"
+   ],
+   "exports": [],
+   "refs": [],
+   "class_name": "TalkBubbleToolkit",
+   "extends": "RefCounted",
+   "doc": "Talk bubble: nearby non-fighting characters pop proper speech bubbles, runic and unintelligible, with noticeable ? and ! and a few emojis for surprise, confusion, laughing. No floating words: bubbles only, nothing readable inside. Caller: build(host) once, show_content(bubble, roll_content(rng), now), tick(bubble, now) per frame. Times are caller clock seconds. Install: one preload line. Emoji pools per mood: a few each, combos procedural so repeats stay rare. Lots of types, no canned sayings, fully random, no context. Roll weights shaping: runic talk most of the time, symbols and emoji moods noticeable, never spammy."
   }
  ]
 }

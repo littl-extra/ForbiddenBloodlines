@@ -10,6 +10,8 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
 const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
+const Chatter = preload("res://src/chatter.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -35,6 +37,9 @@ var _hens: Array = []
 var _mill_wheel: MeshInstance3D
 var _smoke_puffs: Array = []
 var _life_t := 0.0
+var _next_chatter := Chatter.FIRST_SEC
+var _last_speaker := -1
+var _chat_rng := RandomNumberGenerator.new()
 var _mill_spin := 0.0
 
 ## Reference portrait frame. Stretch aspect is expand, so a
@@ -105,6 +110,19 @@ func _process(delta: float) -> void:
 		body.rotation = Vector3(0.0,
 			-PI / 4.0 + float(pose["turn"]),
 			float(pose["lean"]))
+	for entry in _worker_bodies:
+		if is_instance_valid(entry["bubble"]):
+			TalkBubble.tick(entry["bubble"], _life_t)
+	if _life_t >= _next_chatter:
+		var who := Chatter.pick(_worker_bodies.size(),
+			_last_speaker, _chat_rng)
+		if who >= 0 and is_instance_valid(
+				_worker_bodies[who]["bubble"]):
+			_last_speaker = who
+			TalkBubble.show_content(
+				_worker_bodies[who]["bubble"],
+				TalkBubble.roll_content(_chat_rng), _life_t)
+		_next_chatter = _life_t + Chatter.gap(_chat_rng)
 	for entry in _hens:
 		var hen: Node3D = entry["body"]
 		if not is_instance_valid(hen):
@@ -509,6 +527,7 @@ func _rebuild_world() -> void:
 		body.rotation.y = -PI / 4.0
 		_world.add_child(body)
 		_worker_bodies.append({"body": body, "home": home,
+			"bubble": TalkBubble.build(body, 2.35),
 			"job": String(worker.get("assigned_job", "")),
 			"phase": float(worker_i) * 2.3})
 		worker_i += 1
