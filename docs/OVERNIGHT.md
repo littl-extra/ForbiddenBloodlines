@@ -745,6 +745,23 @@ hashes reported. Still working at wake is the sign.
   fusion 61), CI floors raised, index rebuilt. Phone
   verdict owed: KO portrait rest on the card.
 
+- Guard post truth (lying rule hunt): claimed nodes warned
+  "Unguarded" and raided at 20% a night, but nothing in the
+  game ever set guarded; only tests called set_guard, and
+  Fang's Guard and Hunt job only hunted meat. Now the post
+  is real: awake guard_hunt workers cover claimed, unraided
+  resource nodes, one per job rank in map order, so fusion
+  widens the watch; KO covers nothing, recall and fusion
+  uncover, load re-derives instead of trusting disk. Preview
+  names the guard or teaches the Fang post, How to Play step
+  4 teaches raids, a steel ring marks a guarded node. Eyes-on
+  render caught every map/lab/card torus ring standing on
+  edge as an arch (TorusMesh already lies flat); guard,
+  objective, pending, fusion, burst, and roster rings all
+  flattened and re-rendered. Suites 671 exact (expedition
+  99, empire 91), CI floors raised, index rebuilt.
+  Phone verdict owed: guard ring read at map zoom.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

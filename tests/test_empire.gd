@@ -435,5 +435,43 @@ func _init() -> void:
 			"is Tireless and needed no meal tonight")
 		and tireless_night["feeding"]["rested"].size() == 1)
 
+	# Guarding is a real post: a Fang on Guard and Hunt work
+	# covers claimed nodes, recall and KO uncover them.
+	var gs_guard = GameState.new()
+	gs_guard.new_game(42)
+	for nid in ["farmstead", "sawmill"]:
+		gs_guard.expedition.node_by_id(nid)["claimed"] = true
+	var fang_rng = RandomNumberGenerator.new()
+	fang_rng.seed = 11
+	var fang: Dictionary = Creatures.wild(
+		"fang", Vector2i(6, 2), fang_rng, "cap_fang")
+	gs_guard.expedition.resolve_battle(
+		gs_guard.expedition.node_by_id("den_fang"), true, [fang], 0)
+	check("claimed nodes start unguarded",
+		not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+	check("fang takes the guard post",
+		gs_guard.assign_to_work("cap_fang")
+		and String(gs_guard.roster()[3]["assigned_job"]) == "guard_hunt")
+	check("posted fang guards the first claimed node",
+		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"])
+		and not bool(gs_guard.expedition.node_by_id("sawmill")["guarded"]))
+	gs_guard.roster()[3]["ko_days"] = 1
+	gs_guard.refresh_guards()
+	check("knocked out guard covers nothing",
+		not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+	gs_guard.roster()[3]["ko_days"] = 0
+	gs_guard.refresh_guards()
+	check("woken guard stands watch again",
+		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+	var fiber_before := int(gs_guard.inventory.get("fiber", 0))
+	for d in range(30):
+		gs_guard.end_day()
+	check("guarded node is never raided across thirty nights",
+		not bool(gs_guard.expedition.node_by_id("farmstead")["raided"])
+		and int(gs_guard.inventory.get("fiber", 0)) > fiber_before)
+	check("recall uncovers the node",
+		gs_guard.assign_to_squad("cap_fang")
+		and not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

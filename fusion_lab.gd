@@ -349,7 +349,6 @@ func _rebuild() -> void:
 	torus.outer_radius = 1.1
 	_ring.mesh = torus
 	_ring.position = RING_POS
-	_ring.rotation.x = PI / 2.0
 	_ring_mat = StandardMaterial3D.new()
 	_ring_mat.albedo_color = Color(0.55, 0.85, 0.90)
 	_ring.material_override = _ring_mat
@@ -444,7 +443,6 @@ func _start_reveal(child: Dictionary) -> void:
 		torus.outer_radius = 1.0
 		burst.mesh = torus
 		burst.position = RING_POS + Vector3(0, 0.05 + 0.3 * i, 0)
-		burst.rotation.x = PI / 2.0
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(dominant if i == 0 else second, 0.0)

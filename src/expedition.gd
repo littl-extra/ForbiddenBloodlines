@@ -45,7 +45,8 @@ func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
 	return {
 		"id": id, "kind": kind, "pos": pos, "bloodlines": bloodlines,
 		"yield": yield_items, "name": name_text if name_text != "" else id,
-		"claimed": kind == "homestead", "guarded": false, "raided": false,
+		"claimed": kind == "homestead", "guarded": false,
+		"guard_name": "", "raided": false,
 		"respawn_days": 0, "cleared": false,
 	}
 
@@ -216,9 +217,15 @@ func node_preview(pos: Vector2i) -> String:
 				return "Raided. Pays nothing until you win it " \
 					+ "back, then %s every day." % _yield_line(node)
 			if bool(node["claimed"]):
-				var guard := "Guarded: safe from raids." \
-					if bool(node["guarded"]) else \
-					"Unguarded: a raid can stop it paying."
+				var guard_name := String(node.get("guard_name", ""))
+				var guard := ("Guarded by %s: safe from raids."
+					% guard_name) if bool(node["guarded"]) \
+					and guard_name != "" else \
+					("Guarded: safe from raids."
+					if bool(node["guarded"]) else
+					"Unguarded: a raid can stop it paying. "
+					+ "Put a Fang on Guard and Hunt work "
+					+ "at the Farm to guard it.")
 				return "Yours. Pays %s every day. %s" \
 					% [_yield_line(node), guard]
 			return "Guarded by %s. Win to claim it: pays %s " \
@@ -427,6 +434,36 @@ func craft_net() -> bool:
 
 func set_guard(node: Dictionary, guarded: bool) -> void:
 	node["guarded"] = guarded
+	if not guarded:
+		node["guard_name"] = ""
+
+
+## Guard coverage, derived never stored by hand: awake Fang
+## workers on Guard and Hunt work each cover one claimed,
+## unraided resource node per job rank, in map order, so a
+## tier 1 Fang holds the first node and fusion widens the
+## watch. Guards arrive as {name, rank} in assignment order.
+## Returns the covered node ids. Raided and unclaimed nodes
+## are never covered: win them first, then the watch stands.
+func apply_guard_coverage(guards: Array) -> Array:
+	var covered: Array = []
+	var slots: Array = []
+	for guard in guards:
+		for i in range(maxi(int(guard.get("rank", 0)), 0)):
+			slots.append(String(guard.get("name", "")))
+	for node in nodes:
+		node["guarded"] = false
+		node["guard_name"] = ""
+		if not String(node["kind"]) in ["farmstead", "sawmill", "mine"]:
+			continue
+		if not bool(node["claimed"]) or bool(node["raided"]):
+			continue
+		if covered.size() >= slots.size():
+			continue
+		node["guarded"] = true
+		node["guard_name"] = slots[covered.size()]
+		covered.append(String(node["id"]))
+	return covered
 
 
 ## End Day: movement refreshes, claimed nodes pay out, dens

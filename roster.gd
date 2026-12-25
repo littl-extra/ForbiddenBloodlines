@@ -101,7 +101,6 @@ func _build_stage() -> void:
 	torus.outer_radius = 2.62
 	ring.mesh = torus
 	ring.position = Vector3(0, 0.02, 0)
-	ring.rotation.x = PI / 2.0
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.albedo_color = Color(0.95, 0.78, 0.35)
 	ring_mat.metallic = 0.65

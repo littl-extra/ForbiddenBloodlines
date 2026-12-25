@@ -401,6 +401,16 @@ func _process(delta: float) -> void:
 ## stocked, resource nodes and strongholds until claimed,
 ## a raided node has its raiders back on it. Homestead
 ## and Spire never show one.
+## Pure: does the steel guard ring show on this node? Only a
+## claimed, unraided resource node with a real watch standing
+## wears it, so the ring and the raid roll read one flag.
+static func guard_ring_shown(node: Dictionary) -> bool:
+	return String(node.get("kind", "")) in ["farmstead",
+		"sawmill", "mine"] and bool(node.get("claimed", false)) \
+		and not bool(node.get("raided", false)) \
+		and bool(node.get("guarded", false))
+
+
 static func defender_shown(node: Dictionary) -> bool:
 	var kind := String(node.get("kind", ""))
 	if kind not in ["den", "farmstead", "sawmill", "mine",
@@ -900,6 +910,24 @@ func _rebuild() -> void:
 			_defenders.append({"body": guard_body,
 				"base": post, "kind": kind,
 				"phase": float(pos.x * 7 + pos.y * 13) * 0.37})
+		# A guarded node wears a steel ring at its feet, wider
+		# and lower than the gold objective ring, so safe reads
+		# at map zoom without opening the preview.
+		if guard_ring_shown(node):
+			var guard_ring := MeshInstance3D.new()
+			var guard_mesh := TorusMesh.new()
+			guard_mesh.inner_radius = 0.78
+			guard_mesh.outer_radius = 0.88
+			guard_ring.mesh = guard_mesh
+			guard_ring.position = base + Vector3(0, 0.06, 0)
+			var guard_mat := StandardMaterial3D.new()
+			guard_mat.albedo_color = Color(0.62, 0.78, 0.95)
+			guard_mat.emission_enabled = true
+			guard_mat.emission = Color(0.45, 0.65, 0.95)
+			guard_mat.emission_energy_multiplier = 0.55
+			guard_ring.material_override = guard_mat
+			guard_ring.name = "GuardRing_%s" % node["id"]
+			_world.add_child(guard_ring)
 		var label := Label3D.new()
 		label.text = node["name"]
 		label.position = base + Vector3(0, 1.62, 0)
@@ -920,7 +948,6 @@ func _rebuild() -> void:
 			ring_mesh.outer_radius = 0.72
 			_objective_ring.mesh = ring_mesh
 			_objective_ring.position = hex_to_world(target["pos"]) + Vector3(0, 0.12, 0)
-			_objective_ring.rotation.x = PI / 2.0
 			var ring_mat := StandardMaterial3D.new()
 			ring_mat.albedo_color = Color(1.0, 0.82, 0.25)
 			ring_mat.emission_enabled = true
@@ -936,7 +963,6 @@ func _rebuild() -> void:
 		ring.outer_radius = 0.54
 		marker.mesh = ring
 		marker.position = hex_to_world(_pending_cell) + Vector3(0, 0.10, 0)
-		marker.rotation.x = PI / 2.0
 		var marker_mat := StandardMaterial3D.new()
 		marker_mat.albedo_color = Color(1.0, 0.82, 0.25)
 		marker.material_override = marker_mat

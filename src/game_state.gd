@@ -199,8 +199,30 @@ func roster_summary() -> String:
 func assign_to_work(creature_id: String, job: String = "") -> bool:
 	for creature in roster():
 		if creature["id"] == creature_id:
-			return homestead.assign_worker(creature, job)
+			var ok: bool = homestead.assign_worker(creature, job)
+			refresh_guards()
+			return ok
 	return false
+
+
+## The watch on claimed nodes, read off real posts: awake
+## workers on Guard and Hunt work guard one node per job
+## rank. A knocked out guard keeps the post but covers
+## nothing until it wakes, same as every other chore.
+func refresh_guards() -> Array:
+	if expedition == null or homestead == null:
+		return []
+	var guards: Array = []
+	for worker in homestead.workers:
+		if String(worker.get("assigned_job", "")) != "guard_hunt":
+			continue
+		if int(worker.get("ko_days", 0)) > 0:
+			continue
+		guards.append({
+			"name": String(worker.get("name", worker.get("id", ""))),
+			"rank": homestead.job_rank(worker, "guard_hunt"),
+		})
+	return expedition.apply_guard_coverage(guards)
 
 
 func assign_to_squad(creature_id: String) -> bool:
@@ -208,14 +230,18 @@ func assign_to_squad(creature_id: String) -> bool:
 	for creature in roster():
 		if creature["id"] == creature_id:
 			creature["assignment"] = "squad"
+			refresh_guards()
 			return true
+	refresh_guards()
 	return false
 
 
 ## End of day across the empire: nodes pay, dens respawn, the
 ## farm runs its clock, everyone eats, bond grows on favorites.
 func end_day() -> Dictionary:
+	refresh_guards()
 	var expedition_result: Dictionary = expedition.end_day()
+	refresh_guards()
 	var left: float = 720.0 - homestead.clock.seconds_into_day
 	homestead.advance(left)
 	var feeding: Dictionary = homestead.feed_day(roster())
@@ -300,6 +326,7 @@ func fuse(a_id: String, b_id: String, opts: Dictionary = {}) -> Dictionary:
 	# Working parents leave their posts before confirming.
 	homestead.unassign_worker(a_id)
 	homestead.unassign_worker(b_id)
+	refresh_guards()
 	var done := Fusion.confirm(roster(), inventory, preview)
 	if bool(done["ok"]):
 		expedition.roster = done["roster"]
@@ -465,4 +492,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	for creature in roster():
 		if String(creature.get("assignment", "")) == "working":
 			homestead.assign_worker(creature, String(creature.get("assigned_job", "")))
+	# Guarded is derived from posts, never trusted from disk:
+	# a stale save cannot claim a watch nobody is standing.
+	refresh_guards()
 	return true

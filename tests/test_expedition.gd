@@ -402,6 +402,50 @@ func _init() -> void:
 	check("raided names are words, deduped, unknowns dropped",
 		DawnBanner.raided_names(world.nodes,
 			["sawmill", "sawmill", "no_such_node"]) == ["Sawmill"])
+	# Guard coverage: derived from Fang posts, one node per
+	# rank, map order, never on raided or unclaimed nodes.
+	var watch = Expedition.new(9)
+	for nid in ["farmstead", "sawmill", "mine"]:
+		watch.node_by_id(nid)["claimed"] = true
+	var covered: Array = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 1}])
+	check("rank one guard covers first claimed node only",
+		covered == ["farmstead"]
+		and bool(watch.node_by_id("farmstead")["guarded"])
+		and not bool(watch.node_by_id("sawmill")["guarded"]))
+	check("guarded preview names the guard",
+		watch.node_preview(Vector2i(4, 4)).contains("Guarded by Dusk Cat"))
+	check("unguarded preview teaches the Fang post",
+		watch.node_preview(Vector2i(6, 5)).contains("Guard and Hunt"))
+	covered = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 2},
+		{"name": "Bog Toad", "rank": 1}])
+	check("ranks add up across guards in order",
+		covered == ["farmstead", "sawmill", "mine"]
+		and String(watch.node_by_id("mine")["guard_name"]) == "Bog Toad")
+	watch.node_by_id("sawmill")["raided"] = true
+	covered = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 1}])
+	check("raided node takes no watch until won back",
+		covered == ["farmstead"]
+		and not bool(watch.node_by_id("sawmill")["guarded"]))
+	watch.node_by_id("mine")["claimed"] = false
+	covered = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 3}])
+	check("unclaimed node takes no watch",
+		not covered.has("mine")
+		and not bool(watch.node_by_id("mine")["guarded"]))
+	check("no guards clears every watch",
+		watch.apply_guard_coverage([]).is_empty()
+		and not bool(watch.node_by_id("farmstead")["guarded"]))
+	check("guard ring reads the same flag as the raid roll",
+		scene.guard_ring_shown({"kind": "mine", "claimed": true,
+			"raided": false, "guarded": true})
+		and not scene.guard_ring_shown({"kind": "mine",
+			"claimed": true, "raided": true, "guarded": true})
+		and not scene.guard_ring_shown({"kind": "den",
+			"claimed": true, "raided": false, "guarded": true}))
+
 	check("map hud installed for the dawn banner", scene._hud != null)
 	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: march")
 	scene._fire_dawn()

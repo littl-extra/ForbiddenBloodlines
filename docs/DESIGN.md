@@ -238,7 +238,7 @@ You need two Dusk Cats. The result has Septic Bite, its grandparent’s wings an
 - A creature is either marching or working.
 - Each job rank covers 4 plots (hens count) or 2 stations.
 - Every creature eats 1 meal a day. A hungry one does half the work (or fights at −2 Speed) and never dies.
-- An unguarded node can be raided, and stops producing until you win it back.
+- An unguarded node can be raided, and stops producing until you win it back. A Fang on Guard and Hunt work guards claimed resource nodes (farmstead, sawmill, mine), one node per job rank in map order, so fusion widens the watch; a knocked out guard covers nothing until it wakes, and a raided node must be won back before the watch stands on it again. A steel ring marks a guarded node on the map.
 
 **Starter math.** 8 wheat plots and 4 hens, with one mill and one oven, give 8 to 12 bread a day (10 on average). A squad of 4 plus 5 workers eats 9.
 
