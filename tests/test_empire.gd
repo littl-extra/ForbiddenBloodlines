@@ -152,7 +152,73 @@ func _init() -> void:
 	check("then ring on sawmill", gs4.objective_target() == "sawmill")
 	gs4.expedition.node_by_id("sawmill")["claimed"] = true
 	gs4.expedition.node_by_id("mine")["claimed"] = true
-	check("bond and fuse stage has no ring", gs4.objective_target() == "")
+	check("fused empire rings a stronghold, not the Lab",
+		gs4.objective_target() in ["stronghold_swarm", "stronghold_wall"])
+	check("fused words stop asking for a fuse",
+		"take a stronghold" in gs4.objective())
+
+	# Objective truth: words and ring read real state, not a
+	# count. Netless, raided, order-free claims, empty dens,
+	# and a full KO each name the step that can actually run.
+	var gs4b = GameState.new()
+	gs4b.new_game(31)
+	gs4b.inventory["net"] = 0
+	check("netless day one routes to fiber, not a bare craft",
+		"Old Farmstead" in gs4b.objective()
+		and gs4b.objective_target() == "farmstead")
+	gs4b.expedition.node_by_id("farmstead")["claimed"] = true
+	check("netless with fiber source routes to wood",
+		"Sawmill" in gs4b.objective()
+		and gs4b.objective_target() == "sawmill")
+	gs4b.expedition.node_by_id("sawmill")["claimed"] = true
+	check("netless with both sources waits for the pay",
+		"End Day" in gs4b.objective() and gs4b.objective_target() == "")
+	gs4b.inventory["wood"] = 1
+	gs4b.inventory["fiber"] = 1
+	gs4b.expedition.move_left = 0
+	check("craftable net outranks End Day, it costs no march",
+		"craft a Net" in gs4b.objective())
+	gs4b.inventory["net"] = 1
+	gs4b.expedition.move_left = 6
+	for den_id in ["den_briar", "den_mire", "den_fang"]:
+		gs4b.expedition.node_by_id(den_id)["respawn_days"] = 1
+	check("empty dens say so instead of pointing at nothing",
+		"dens are empty" in gs4b.objective()
+		and gs4b.objective_target() == "")
+	gs4b.expedition.node_by_id("den_briar")["respawn_days"] = 0
+	gs4b.codex.append({"id": "past"})
+	gs4b.expedition.node_by_id("farmstead")["raided"] = true
+	check("a raid outranks the next claim and rings itself",
+		"win back the Old Farmstead" in gs4b.objective()
+		and gs4b.objective_target() == "farmstead")
+	gs4b.expedition.node_by_id("farmstead")["raided"] = false
+	check("order-free claims name only what is missing",
+		"claim the Crag Mine" in gs4b.objective()
+		and "Sawmill" not in gs4b.objective()
+		and gs4b.objective_target() == "mine")
+	gs4b.expedition.node_by_id("mine")["claimed"] = true
+	check("already fused, objective is the stronghold",
+		"take a stronghold" in gs4b.objective())
+	var gs4c = GameState.new()
+	gs4c.new_game(37)
+	for creature in gs4c.roster():
+		creature["ko_days"] = 1
+	check("full KO says End Day, never recall nobody",
+		"knocked out" in gs4c.objective()
+		and "Recall" not in gs4c.objective())
+	gs4c.roster()[0]["ko_days"] = 0
+	gs4c.assign_to_work(String(gs4c.roster()[0]["id"]))
+	check("awake worker with nobody marching says recall",
+		"Recall workers" in gs4c.objective())
+	var gs4d = GameState.new()
+	gs4d.new_game(41)
+	gs4d.codex.append({"id": "past"})
+	for node_id in ["farmstead", "sawmill", "mine"]:
+		gs4d.expedition.node_by_id(node_id)["claimed"] = true
+	gs4d.expedition.node_by_id("stronghold_swarm")["claimed"] = true
+	check("last stronghold is named, ring agrees",
+		"Artillery Stronghold" in gs4d.objective()
+		and gs4d.objective_target() == "stronghold_wall")
 
 	# Retreat resolves as driven off: netted stay yours, the
 	# ground does not change hands, no claim is paid.

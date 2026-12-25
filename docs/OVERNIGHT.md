@@ -762,6 +762,24 @@ hashes reported. Still working at wake is the sign.
   99, empire 91), CI floors raised, index rebuilt.
   Phone verdict owed: guard ring read at map zoom.
 
+- Objective truth (new player priority 1): the guide counted
+  claims instead of reading state, so it lied in reachable
+  spots. Netless on day one it said capture or craft with no
+  wood or fiber in the game; now it routes to the node that
+  pays the missing half, then to End Day for the pay, and a
+  craftable net outranks End Day since crafting costs no
+  march. A raided node counted as claimed and the guide
+  walked past the regression; winning it back now outranks
+  the next claim and rings itself. Order-free claims name
+  only what is missing. Already fused, it stops asking for
+  a fuse and rings the nearest stronghold; a full-bond pair
+  is told to fuse in the Lab. Full KO says End Day, never
+  recall nobody; empty dens say so and point at the
+  farmstead meanwhile. Last stronghold is named. Suites
+  683 exact (empire 103), CI floor raised, index rebuilt
+  (108 files, 597 functions). Phone verdict owed: objective
+  line length on the map at device width.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

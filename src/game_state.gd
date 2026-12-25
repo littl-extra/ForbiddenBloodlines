@@ -45,32 +45,91 @@ func new_game(seed_value: int = 20261224) -> void:
 ## One stage read for both the objective words and the map
 ## marker, so the gold ring can never point somewhere the
 ## text does not mean.
+func _node_claimed(node_id: String) -> bool:
+	var node: Dictionary = expedition.node_by_id(node_id)
+	return not node.is_empty() and bool(node.get("claimed", false)) \
+		and not bool(node.get("raided", false))
+
+
+func _raided_node() -> Dictionary:
+	for node in expedition.nodes:
+		if String(node["kind"]) in ["farmstead", "sawmill", "mine"] \
+				and bool(node["claimed"]) and bool(node["raided"]):
+			return node
+	return {}
+
+
+func _capture_pending() -> bool:
+	return expedition.roster.size() <= 3 and codex.is_empty()
+
+
+func _can_craft_net() -> bool:
+	return int(inventory.get("wood", 0)) >= 1 \
+		and int(inventory.get("fiber", 0)) >= 1
+
+
+func _live_den() -> bool:
+	for node in expedition.nodes:
+		if String(node["kind"]) == "den" \
+				and int(node["respawn_days"]) <= 0:
+			return true
+	return false
+
+
+func _has_fused() -> bool:
+	if not codex.is_empty():
+		return true
+	for creature in expedition.roster:
+		if int(creature.get("tier", 1)) > 1:
+			return true
+	return false
+
+
+func _full_bond_pair() -> bool:
+	var ready := 0
+	for creature in expedition.roster:
+		if int(creature.get("bond", 0)) >= Fusion.FULL_BOND \
+				and int(creature.get("ko_days", 0)) <= 0:
+			ready += 1
+	return ready >= 2
+
+
 func _objective_stage() -> String:
 	if expedition == null:
 		return ""
-	var roster_size: int = expedition.roster.size()
-	var claimed := 0
 	var strongholds := 0
 	for node in expedition.nodes:
-		if node["kind"] in ["farmstead", "sawmill", "mine"] and bool(node["claimed"]):
-			claimed += 1
 		if node["kind"] == "stronghold" and bool(node["claimed"]):
 			strongholds += 1
 	var marching := 0
+	var awake_workers := 0
 	for creature in expedition.roster:
-		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
+		if int(creature.get("ko_days", 0)) > 0:
+			continue
+		if String(creature.get("assignment", "squad")) == "squad":
 			marching += 1
+		else:
+			awake_workers += 1
 	if marching == 0:
-		return "recall"
+		return "recall" if awake_workers > 0 else "recover"
+	# Crafting a net costs no march, so it outranks End Day:
+	# the player can do it right now, wherever they stand.
+	if _capture_pending() and int(inventory.get("net", 0)) <= 0 \
+			and _can_craft_net():
+		return "craft_net"
 	if expedition.move_left <= 0:
 		return "end_day"
-	if roster_size <= 3 and codex.is_empty() and int(inventory.get("net", 0)) <= 0 and expedition.day > 1:
+	if _capture_pending() and int(inventory.get("net", 0)) <= 0:
 		return "craft_net"
-	if roster_size <= 3 and codex.is_empty():
+	if _capture_pending():
 		return "capture"
-	if claimed == 0:
+	# A raid is a regression: production stopped. Winning the
+	# node back outranks claiming the next one or fusing.
+	if not _raided_node().is_empty():
+		return "reclaim"
+	if not _node_claimed("farmstead"):
 		return "claim_farmstead"
-	if claimed < 3:
+	if not _node_claimed("sawmill") or not _node_claimed("mine"):
 		return "claim_production"
 	if strongholds == 0:
 		return "bond_fuse"
@@ -81,25 +140,77 @@ func _objective_stage() -> String:
 	return "ascension"
 
 
+## The netless route in words and a ring target, read off the
+## pantry and the map: craft now if the pantry pays, claim the
+## node that pays the missing half, or End Day and collect.
+## A netless player told only to craft, with no wood or fiber
+## in the game yet, is at a dead end the words must not hide.
+func _net_route() -> Array:
+	if _can_craft_net():
+		return ["Objective: craft a Net (1 wood, 1 fiber), " \
+			+ "then capture a wild creature.", ""]
+	var missing: Array = []
+	if int(inventory.get("fiber", 0)) < 1:
+		missing.append(["fiber", "farmstead", "Old Farmstead"])
+	if int(inventory.get("wood", 0)) < 1:
+		missing.append(["wood", "sawmill", "Sawmill"])
+	for need in missing:
+		if not _node_claimed(String(need[1])):
+			return ["Objective: no nets left. Claim the %s " \
+				% String(need[2]) \
+				+ "for %s, then craft a Net (1 wood, 1 fiber)." \
+				% String(need[0]), String(need[1])]
+	var pays: Array = []
+	for need in missing:
+		pays.append(String(need[2]))
+	return ["Objective: no nets left. End Day: the %s pays " \
+		% " and ".join(pays) \
+		+ "what a Net costs (1 wood, 1 fiber).", ""]
+
+
 func objective() -> String:
 	match _objective_stage():
 		"recall":
 			return "Objective: nobody can march. Recall workers on the Farm, or End Day to recover."
+		"recover":
+			return "Objective: everyone is knocked out. End Day: they wake tomorrow."
 		"end_day":
 			return "Objective: out of march today. End Day: everyone eats, tomorrow you march."
 		"craft_net":
-			return "Objective: craft a Net (1 wood, 1 fiber), then capture a wild creature."
+			return String(_net_route()[0])
 		"capture":
+			if not _live_den():
+				if not _node_claimed("farmstead"):
+					return "Objective: the dens are empty until tomorrow. Claim the Old Farmstead meanwhile."
+				return "Objective: the dens are empty until tomorrow. End Day and hunt again."
 			if expedition.day == 1:
 				return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
 			return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
+		"reclaim":
+			return "Objective: win back the %s. It pays nothing while raided." \
+				% String(_raided_node()["name"])
 		"claim_farmstead":
 			return "Objective: claim the Old Farmstead. It pays fiber and seed every day."
 		"claim_production":
-			return "Objective: claim the Sawmill and Crag Mine. Production feeds fusion."
+			var missing: Array = []
+			if not _node_claimed("sawmill"):
+				missing.append("Sawmill")
+			if not _node_claimed("mine"):
+				missing.append("Crag Mine")
+			return "Objective: claim the %s. Production feeds fusion." \
+				% " and ".join(missing)
 		"bond_fuse":
+			if _has_fused():
+				return "Objective: take a stronghold. Your chimera is ready; the first Heirloom Core waits."
+			if _full_bond_pair():
+				return "Objective: two creatures hold full bond. Fuse them in the Lab, then take a stronghold."
 			return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
 		"stronghold_last":
+			for node in expedition.nodes:
+				if String(node["kind"]) == "stronghold" \
+						and not bool(node["claimed"]):
+					return "Objective: one stronghold left, the %s. Take it and the Spire opens." \
+						% String(node["name"])
 			return "Objective: one stronghold left. Take it and the Spire opens."
 		"spire":
 			return "Objective: the Astral Spire. Overthrow the Warlord."
@@ -114,7 +225,11 @@ func objective() -> String:
 ## Den in words, so the ring stands there too.
 func objective_target() -> String:
 	match _objective_stage():
-		"capture", "craft_net":
+		"craft_net":
+			return String(_net_route()[1])
+		"capture":
+			if not _live_den():
+				return "farmstead" if not _node_claimed("farmstead") else ""
 			var best := ""
 			var best_cost := 1 << 30
 			for node in expedition.nodes:
@@ -127,13 +242,29 @@ func objective_target() -> String:
 					best_cost = cost
 					best = String(node["id"])
 			return best
+		"reclaim":
+			return String(_raided_node()["id"])
 		"claim_farmstead":
 			return "farmstead"
 		"claim_production":
 			for node_id in ["sawmill", "mine"]:
-				if not bool(expedition.node_by_id(node_id)["claimed"]):
+				if not _node_claimed(node_id):
 					return node_id
 			return ""
+		"bond_fuse":
+			if not _has_fused():
+				return ""
+			var best := ""
+			var best_cost := 1 << 30
+			for node in expedition.nodes:
+				if String(node["kind"]) != "stronghold" \
+						or bool(node["claimed"]):
+					continue
+				var cost: int = expedition.path_cost(node["pos"])
+				if cost < best_cost:
+					best_cost = cost
+					best = String(node["id"])
+			return best
 		"stronghold_last":
 			for node in expedition.nodes:
 				if String(node["kind"]) == "stronghold" and not bool(node["claimed"]):

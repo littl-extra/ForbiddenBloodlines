@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4932,
-   "bytes": 150379
+   "lines": 4949,
+   "bytes": 151256
   },
   {
    "path": "README.md",
@@ -2364,8 +2364,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 498,
-   "bytes": 17275,
+   "lines": 629,
+   "bytes": 21484,
    "functions": [
     {
      "name": "_ready",
@@ -2378,103 +2378,144 @@
      "args": "seed_value: int = 20261224"
     },
     {
-     "name": "_objective_stage",
+     "name": "_node_claimed",
      "line": 48,
-     "args": "",
+     "args": "node_id: String",
      "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync. One stage read for both the objective words and the map marker, so the gold ring can never point somewhere the text does not mean."
     },
     {
+     "name": "_raided_node",
+     "line": 54,
+     "args": ""
+    },
+    {
+     "name": "_capture_pending",
+     "line": 62,
+     "args": ""
+    },
+    {
+     "name": "_can_craft_net",
+     "line": 66,
+     "args": ""
+    },
+    {
+     "name": "_live_den",
+     "line": 71,
+     "args": ""
+    },
+    {
+     "name": "_has_fused",
+     "line": 79,
+     "args": ""
+    },
+    {
+     "name": "_full_bond_pair",
+     "line": 88,
+     "args": ""
+    },
+    {
+     "name": "_objective_stage",
+     "line": 97,
+     "args": ""
+    },
+    {
+     "name": "_net_route",
+     "line": 148,
+     "args": "",
+     "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
+    },
+    {
      "name": "objective",
-     "line": 84,
+     "line": 171,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 115,
+     "line": 226,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 147,
+     "line": 278,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 154,
+     "line": 285,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 169,
+     "line": 300,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 199,
+     "line": 330,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working."
     },
     {
      "name": "refresh_guards",
-     "line": 212,
+     "line": 343,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore."
     },
     {
      "name": "assign_to_squad",
-     "line": 228,
+     "line": 359,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 241,
+     "line": 372,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 257,
+     "line": 388,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 296,
+     "line": 427,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 305,
+     "line": 436,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_encode",
-     "line": 340,
+     "line": 471,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 356,
+     "line": 487,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 378,
+     "line": 509,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 384,
+     "line": 515,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 430,
+     "line": 561,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -2991,8 +3032,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 477,
-   "bytes": 20360,
+   "lines": 543,
+   "bytes": 23257,
    "functions": [
     {
      "name": "check",
@@ -3187,7 +3228,7 @@
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
    "lines": 61,
-   "bytes": 2764
+   "bytes": 2765
   },
   {
    "path": "addons/ui_kit/README.md",
