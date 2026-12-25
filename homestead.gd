@@ -162,7 +162,7 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _avatar.position + Vector3(6.4, 5.4, 6.4)
+		var cam_goal := _avatar.position + Vector3(8.2, 7.6, 8.2)
 		_camera.position = _camera.position.lerp(cam_goal,
 			clampf(delta * 2.5, 0.0, 1.0))
 		_camera.look_at(_avatar.position + Vector3(-0.6, 0, -0.6),
@@ -613,14 +613,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var cell := Vector2i(floori(hit.x + 0.5), floori(hit.z + 0.5))
+	var cell := Vector2i(floori(hit.x / 1.9 + 0.5), floori(hit.z / 1.9 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(cell.x, 0, cell.y + 0.85)
+		_avatar_target = Vector3(cell.x * 1.9, 0, cell.y * 1.9 + 1.55)
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
-			clampf(hit.x, -3.0, 9.0), 0, clampf(hit.z, -3.0, 9.0))
+			clampf(hit.x, -4.0, 13.0), 0, clampf(hit.z, -4.0, 13.0))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -980,7 +980,7 @@ func _rebuild_world() -> void:
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
-		var pos := Vector3(i % 4, 0, i / 4)
+		var pos := Vector3(float(i % 4) * 1.9, 0, float(i / 4) * 1.9)
 		var soil := Color(0.42, 0.32, 0.20)
 		match String(plot["state"]):
 			"tilled":
@@ -989,16 +989,16 @@ func _rebuild_world() -> void:
 				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
 			"ready":
 				soil = Color(0.38, 0.28, 0.15)
-		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(0.92, 0.16, 0.92), soil)
+		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.78, 0.20, 1.78), soil)
 		if plot["state"] in ["growing", "ready"]:
 			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / 720.0, 0.08, 1.0)
 			var crop_color := Color(0.85, 0.70, 0.25) if plot["state"] == "ready" else Color(0.35, 0.65, 0.28)
-			for offset in [Vector3(-0.22, 0, -0.22), Vector3(0.22, 0, -0.2), Vector3(0, 0, 0.22), Vector3(-0.2, 0, 0.2)]:
+			for offset in [Vector3(-0.45, 0, -0.45), Vector3(0.45, 0, -0.4), Vector3(0, 0, 0.45), Vector3(-0.4, 0, 0.4), Vector3(0.45, 0, 0.45), Vector3(-0.45, 0, 0.05)]:
 				var stalk := MeshInstance3D.new()
 				var cone := CylinderMesh.new()
 				cone.top_radius = 0.0
-				cone.bottom_radius = 0.09
-				cone.height = 0.65 * frac
+				cone.bottom_radius = 0.16
+				cone.height = 1.05 * frac
 				stalk.mesh = cone
 				stalk.position = pos + offset + Vector3(0, 0.1 + 0.32 * frac, 0)
 				var mat := StandardMaterial3D.new()
