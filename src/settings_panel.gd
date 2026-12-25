@@ -23,6 +23,7 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 var _settings: Resource
 var _slider: HSlider
 var _mute_button: Button
+var _air_button: Button
 var _word: Label
 
 
@@ -35,9 +36,9 @@ func _init() -> void:
 	anchor_right = 0.5
 	anchor_bottom = 0.5
 	offset_left = -280
-	offset_top = -240
+	offset_top = -300
 	offset_right = 280
-	offset_bottom = 240
+	offset_bottom = 300
 	visible = false
 	var kit := UiKit.new(Palette.kit_config())
 	var box := VBoxContainer.new()
@@ -88,9 +89,18 @@ func _init() -> void:
 		if not _settings.muted:
 			_preview())
 	box.add_child(_mute_button)
+	_air_button = ButtonStyle.apply(kit.button("Air: Full", {}))
+	_air_button.custom_minimum_size = Vector2(480, 76)
+	_air_button.add_theme_font_size_override("font_size", 32)
+	_air_button.pressed.connect(func() -> void:
+		if _settings == null:
+			return
+		_settings.cycle_weather_air()
+		_refresh_word())
+	box.add_child(_air_button)
 	var note := kit.label(
 		"One knob for clicks, creatures, battle and farm. "
-		+ "It stays set when a new empire starts.", {})
+		+ "Air is weather you can see, never rules. " + "It stays set when a new empire starts.", {})
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 25)
@@ -147,6 +157,7 @@ func _refresh_word() -> void:
 		return
 	_word.text = _settings.sound_word()
 	_mute_button.text = "Unmute" if _settings.muted else "Mute"
+	_air_button.text = _settings.weather_word()
 
 
 func _preview() -> void:

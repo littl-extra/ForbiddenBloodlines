@@ -8,6 +8,7 @@ const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
 const PauseToolkit = preload(
@@ -78,6 +79,11 @@ func _build_stage() -> void:
 	add_child(env)
 	var camera := Camera3D.new()
 	add_child(camera)
+	# Night motes over the terrace, near-still, behind UI.
+	var weather = WeatherAir.new()
+	add_child(weather)
+	weather.configure("title", "", 0.97, 1, 20261224,
+		Vector3(0, 1.2, -3.0), Vector3(5.0, 1.8, 1.0))
 
 
 func _build_ui() -> void:
@@ -247,19 +253,16 @@ func _start_new() -> void:
 	_show_intro()
 
 
-## New game begins at the farm, with the loop explained
-## before the map means anything (Micheal, 2026-12-25).
 func _show_intro() -> void:
 	_dim.visible = true
-	var panel := _panel(UiKit.new(Palette.kit_config()),
-		_dim.get_parent(), Vector2(60, 200), Vector2(600, 860))
+	var kit := UiKit.new(Palette.kit_config())
+	var panel := _panel(kit, _dim.get_parent(), Vector2(60, 200), Vector2(600, 860))
 	Screen.fit(panel)
 	Screen.wide(panel, .5, .5, .5, .5, -320, -330, 320, 330)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 24)
 	panel.add_child(box)
-	var kit := UiKit.new(Palette.kit_config())
-	var text := kit.label("Your empire starts at the farm.\n\nThree creatures, four plots, a house. Tend the field, feed everyone, end the day.\n\nWhen the farm can spare you, take the Menu to the Map. March the fog, fight wild dens by hand, fill their poise, net what you stun.\n\nCaptured creatures work the farm, guard your nodes, and fuse into new bloodlines. Automation is earned. Hands first.", {})
+	var text := kit.label("Your empire starts at the farm.\n\nThree creatures, four plots, a house. Tend the field, feed everyone, sleep.\n\nWhen the farm can spare you, take the Menu to the Map. March the fog, fight wild dens by hand, fill their poise, net what you stun.\n\nCaptured creatures work the farm, guard your nodes, and fuse into new bloodlines. Automation is earned. Hands first.", {})
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_font_size_override("font_size", 30)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL

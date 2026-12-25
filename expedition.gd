@@ -16,6 +16,7 @@ const DawnBanner = preload("res://src/dawn_banner.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -51,6 +52,7 @@ var _pulse := 0.0
 # march the lead walks the paid-for path and the squad follows
 # in file behind it; idle, they stand in that same file.
 var _warband_layer: Node3D
+var _weather = null
 var _warband_bodies: Array = []
 var _warband_signature := ""
 var _march_points: Array = []
@@ -123,6 +125,10 @@ func _build_stage() -> void:
 	Backdrop.install(self, "map")
 	environment.background_mode = Environment.BG_CANVAS
 	Palette.apply_light("map", sun, environment)
+	# Phase light answers the farm clock; palette row is
+	# the fallback shape, weather anchors move it by phase.
+	WeatherAir.apply_light(sun, environment,
+		_clock_fraction())
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -136,6 +142,14 @@ func _build_stage() -> void:
 	add_child(_dynamic)
 	_warband_layer = Node3D.new()
 	add_child(_warband_layer)
+	# Explored-edge air only: the box hugs the warband
+	# reveal, so no particle ever spawns over fog.
+	_weather = WeatherAir.new()
+	add_child(_weather)
+	_weather.configure("map", "", _clock_fraction(),
+		world.day, 20261224,
+		hex_to_world(world.warband_pos) + Vector3(0, 0.9, 0),
+		Vector3(2.3, 0.9, 2.3))
 
 
 func _build_ui() -> void:
@@ -1097,7 +1111,18 @@ func _paint_tiles() -> void:
 
 ## State changed: repaint fog, rebuild structures and
 ## defenders, refresh words. Taps never call this.
+func _clock_fraction() -> float:
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.homestead != null:
+		return gs.homestead.clock.fraction()
+	return 0.35
+
+
 func _rebuild() -> void:
+	if _weather != null:
+		_weather.set_center(hex_to_world(world.warband_pos)
+			+ Vector3(0, 0.9, 0))
+		_weather.set_fraction(_clock_fraction(), world.day)
 	_paint_tiles()
 	_defenders = []
 	for child in _dynamic.get_children():

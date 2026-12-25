@@ -14,9 +14,12 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const Ambience = preload("res://src/ambience.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
+var _weather = null
+var _weather_line := "?"
 var _status: Label
 var _parents: Array = []
 var _result: Dictionary = {}
@@ -140,6 +143,8 @@ func _build_stage() -> void:
 	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
+	_weather = WeatherAir.new()
+	add_child(_weather)
 
 
 func _build_ui() -> void:
@@ -376,7 +381,21 @@ func _fuse() -> void:
 			done.get("errors", ["the ring refused"]))
 
 
+## Ceremony motes in the light pool, accent from the
+## first parent's bloodline. Rebuilds only on a line change.
+func _refresh_weather() -> void:
+	if _weather == null or _parents.is_empty():
+		return
+	var line := String(_parents[0].get("dominant", ""))
+	if line == _weather_line:
+		return
+	_weather_line = line
+	_weather.configure("lab", line, 0.92, 1, 20261224,
+		Vector3(0, 1.4, -0.5), Vector3(3.2, 1.6, 1.6))
+
+
 func _rebuild() -> void:
+	_refresh_weather()
 	if _stamp_panel != null:
 		_stamp_panel.visible = false
 	_feed_t = -1.0

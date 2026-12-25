@@ -7,6 +7,7 @@ extends Node3D
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const Backdrop = preload("res://src/backdrop.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -66,6 +67,7 @@ var _retreat_panel: Panel
 var _music_clock := 0.0
 var _music_step := 0
 var _world: Node3D
+var _weather = null
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
 ## Timed moves in flight: id -> {from, to, t, dur, bloodline,
@@ -156,6 +158,8 @@ func _build_stage() -> void:
 	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
+	_weather = WeatherAir.new()
+	add_child(_weather)
 
 
 func _build_ui() -> void:
@@ -741,6 +745,7 @@ func _restart() -> void:
 		battle.set_seed(1000 + gs.expedition.day * 131 + gs.roster().size() * 17)
 		battle.nets = int(gs.inventory["net"])
 		battle.setup(gs.pending_battle["units"], Battle.FIELD_W, Battle.FIELD_H, gs.pending_battle["levels"])
+		_refresh_weather()
 		_set_paused(false)
 		_resolved = false
 		_rebuild_world()
@@ -754,8 +759,31 @@ func _restart() -> void:
 	battle.nets = 3
 	var levels := Battle.generate_levels(seed_value)
 	battle.setup(Creatures.demo_squad(seed_value), Battle.FIELD_W, Battle.FIELD_H, levels)
+	_refresh_weather()
 	_set_paused(false)
 	_rebuild_world()
+
+
+## Bloodline air names whose country the fight is in: the
+## first wild foe's dominant line, frozen at fight start
+## because fights take no world time.
+func _refresh_weather() -> void:
+	if _weather == null:
+		return
+	var line := ""
+	for u in battle.units:
+		if bool(u.get("wild", false)):
+			line = String(u.get("dominant", ""))
+			break
+	var fraction := 0.78
+	var day := 1
+	var gs = get_node_or_null("/root/GameState")
+	if gs != null and gs.homestead != null:
+		fraction = gs.homestead.clock.fraction()
+		day = gs.expedition.day
+	_weather.configure("fight", line, fraction, day,
+		20261224, Vector3(-2.5, 1.1, 0),
+		Vector3(6.5, 1.5, 5.0))
 
 
 func _toggle_keep() -> void:

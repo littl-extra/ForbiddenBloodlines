@@ -23,6 +23,7 @@ const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
 const FarmLife = preload("res://src/farm_life.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -32,6 +33,7 @@ var _cam_target := Vector3(-0.5, 0, -0.5)
 var _dragging := false
 var _drag_dist := 0.0
 var _world: Node3D
+var _weather = null
 var _title: Label
 var _status: Label
 var _sow_crop := "wheat"
@@ -165,6 +167,9 @@ static func hen_pose(time: float, phase: float) -> Dictionary:
 ## really queued, stillness means it is not.
 func _process(delta: float) -> void:
 	_life_t += delta
+	if _weather != null:
+		_weather.set_fraction(farm.clock.fraction(),
+			farm.clock.day)
 	# Day-phase warmth: dawn and dusk run rose and low,
 	# midday is the palette farm row, late day deepens
 	# toward indigo. The clock is core truth; light only
@@ -445,10 +450,15 @@ func _build_stage() -> void:
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
-	# The yard itself is bigger (Micheal: no bandaids,
-	# not a zoom trick): zones scale 1.5x, 32x29 yard.
 	_world.scale = Vector3.ONE * 1.5
 	add_child(_world)
+	# Phase air over pond, fields, and stations. Nothing
+	# sits on a plot; air drifts above the yard only.
+	_weather = WeatherAir.new()
+	add_child(_weather)
+	_weather.configure("farm", "", farm.clock.fraction(),
+		farm.clock.day, 20261224, Vector3(0, 1.3, 0),
+		Vector3(7.0, 1.5, 6.0))
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
@@ -1207,9 +1217,11 @@ func _refresh() -> void:
 		_workers_button.text = "Recall creatures" if working > 0 else "Put creatures to work"
 		_workers_button.add_theme_font_size_override("font_size", 25)
 	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
-	_status.text = "Seed %d · Bread %d · Meals %d\n%s" % [
-		farm.count("wheat_seed"), farm.count("bread"),
-		farm.meals_available(), _message]
+	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [
+		farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),
+		farm.count("bread"), farm.count("egg"), farm.meals_available(),
+		farm.station_queue("mill"), farm.station_queue("oven"),
+		farm.workers.size(), _message]
 
 
 ## Play one ambience note (and its answer, when it has one).

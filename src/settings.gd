@@ -20,6 +20,9 @@ const DEFAULT_VOLUME := 1.0
 
 var volume := DEFAULT_VOLUME
 var muted := false
+## Weather air presentation: full, reduced, or off. Air is
+## never rules, so this lives with preferences, not the save.
+var weather_air := "full"
 ## Where this instance persists. Tests point it at a
 ## scratch file; the game never moves it.
 var path := PATH
@@ -33,7 +36,17 @@ static func clean(raw: Dictionary) -> Dictionary:
 		"volume": clampf(SaveClean.number(
 			raw.get("volume"), DEFAULT_VOLUME), 0.0, 1.0),
 		"muted": SaveClean.bool_field(raw, "muted", false),
+		"weather_air": clean_weather_air(
+			raw.get("weather_air")),
 	}
+
+
+## Pure: air mode junk reads full, the authored default.
+static func clean_weather_air(raw) -> String:
+	var mode := String(raw).strip_edges().to_lower() \
+		if raw is String else ""
+	return mode if mode in ["full", "reduced", "off"] \
+		else "full"
 
 
 ## Pure: the one multiplier every tone pays. Muted and
@@ -56,8 +69,13 @@ func sound_word() -> String:
 	return "Sound: %d%%" % int(round(volume * 100.0))
 
 
+func weather_word() -> String:
+	return "Air: " + weather_air.capitalize()
+
+
 func to_dict() -> Dictionary:
-	return {"volume": volume, "muted": muted}
+	return {"volume": volume, "muted": muted,
+		"weather_air": weather_air}
 
 
 ## PauseToolkit calls this before every open, so the
@@ -66,6 +84,7 @@ func load_settings() -> void:
 	var values := clean(AtomicJson.read(path))
 	volume = float(values["volume"])
 	muted = bool(values["muted"])
+	weather_air = String(values["weather_air"])
 
 
 func save_settings() -> bool:
@@ -82,4 +101,13 @@ func set_volume(value: float) -> bool:
 
 func set_muted(value: bool) -> bool:
 	muted = value
+	return save_settings()
+
+
+## Cycle full to reduced to off and back, persist at once.
+## Takes effect next scene entry, where air rebuilds.
+func cycle_weather_air() -> bool:
+	var order := ["full", "reduced", "off"]
+	var next := (order.find(weather_air) + 1) % order.size()
+	weather_air = order[next]
 	return save_settings()
