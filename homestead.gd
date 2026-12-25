@@ -931,6 +931,52 @@ func _rebuild_world() -> void:
 		_sphere(_world, Vector3(7.9 + lily * 0.4, -0.20,
 			5.3 + float(lily % 2) * 0.55), 0.20,
 			Color(0.28, 0.52, 0.30))
+	# Dead green dies (Micheal, 2026-12-25): countryside
+	# fills to every edge. Forest ring, hills, river,
+	# distant houses, field quilt. No flat sheet.
+	var world_rng := RandomNumberGenerator.new()
+	world_rng.seed = 20261225
+	for i in range(46):
+		var angle := float(i) / 46.0 * TAU
+		var dist := world_rng.randf_range(15.0, 21.0)
+		var tree_at := Vector3(3.5 + cos(angle) * dist, 0,
+			3.5 + sin(angle) * dist)
+		var tree_sc := world_rng.randf_range(1.3, 2.3)
+		_sphere(_world, tree_at + Vector3(0, 1.6 * tree_sc, 0),
+			0.95 * tree_sc, Color(0.18, 0.40, 0.19).darkened(
+			world_rng.randf() * 0.18))
+		_box(_world, tree_at + Vector3(0, 0.6 * tree_sc, 0),
+			Vector3(0.3, 1.2 * tree_sc, 0.3), Color(0.38, 0.27, 0.17))
+	for hill in range(7):
+		var hill_angle := -2.4 + hill * 0.42
+		var hill_at := Vector3(3.5 + cos(hill_angle) * 24.0, -1.2,
+			3.5 + sin(hill_angle) * 24.0)
+		_sphere(_world, hill_at, world_rng.randf_range(3.4, 5.2),
+			Color(0.30, 0.46, 0.28).darkened(world_rng.randf() * 0.15))
+	for quilt_x in range(5):
+		for quilt_z in range(4):
+			if quilt_x >= 1 and quilt_x <= 3 and quilt_z >= 1 and quilt_z <= 2:
+				continue
+			var quilt_color: Color = [Color(0.72, 0.58, 0.26),
+				Color(0.44, 0.58, 0.28), Color(0.58, 0.46, 0.30),
+				Color(0.36, 0.52, 0.30)][(quilt_x + quilt_z * 2) % 4]
+			_box(_world, Vector3(-13.0 + quilt_x * 7.0, -0.28,
+				-9.0 + quilt_z * 7.0), Vector3(6.8, 0.10, 6.8),
+				quilt_color.darkened(world_rng.randf() * 0.12))
+	for house_i in range(4):
+		var house_at := Vector3(-9.0 + house_i * 7.5, 0, -7.5)
+		_box(_world, house_at + Vector3(0, 0.7, 0),
+			Vector3(1.9, 1.4, 1.6), Color(0.84, 0.76, 0.62))
+		_box(_world, house_at + Vector3(0, 1.65, 0),
+			Vector3(2.2, 0.5, 1.9), Color(0.62, 0.32, 0.24))
+		_box(_world, house_at + Vector3(0.4, 0.75, 0.85),
+			Vector3(0.4, 0.4, 0.08), Color(1.0, 0.82, 0.42))
+	for river_i in range(16):
+		_box(_world, Vector3(13.5 + sin(float(river_i) * 0.5) * 1.6,
+			-0.26, -10.0 + river_i * 1.7), Vector3(1.7, 0.08, 1.8),
+			Color(0.28, 0.52, 0.78))
+	_box(_world, Vector3(3.5, -0.24, -5.2), Vector3(26.0, 0.08, 1.1),
+		Color(0.58, 0.47, 0.33))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
