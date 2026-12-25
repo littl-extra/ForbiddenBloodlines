@@ -1162,3 +1162,11 @@ func _end_turn_tiles(u: Dictionary) -> void:
 
 func fire_tiles() -> Dictionary:
 	return _fire
+
+
+func briar_tiles() -> Dictionary:
+	return _briar
+
+
+func bog_tiles() -> Dictionary:
+	return _bog

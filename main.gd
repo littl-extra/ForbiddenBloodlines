@@ -660,12 +660,20 @@ func _refresh() -> void:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
-	# Fire tiles recolor in place; bodies move to their grid cells.
-	for pos in battle.fire_tiles():
-		var tile := _world.get_node_or_null("Tile_%d_%d" % [pos.x, pos.y])
-		if tile:
+	# Terrain state recolors in place: fire, briar, bog all visible.
+	for y in range(battle.grid_h):
+		for x in range(battle.grid_w):
+			var pos := Vector2i(x, y)
+			var tile := _world.get_node_or_null("Tile_%d_%d" % [x, y])
+			if tile == null:
+				continue
+			var color := _tile_color(battle.level_at(pos), battle.fire_tiles().has(pos))
+			if battle.briar_tiles().has(pos):
+				color = Color(0.16, 0.38, 0.16)
+			elif battle.bog_tiles().has(pos):
+				color = Color(0.20, 0.45, 0.42)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = _tile_color(battle.level_at(pos), true)
+			mat.albedo_color = color
 			tile.material_override = mat
 	for u in battle.units:
 		var body: Node3D = _bodies.get(u["id"])
@@ -689,7 +697,14 @@ func _refresh() -> void:
 				flags += " STUNNED"
 			if u["ko"]:
 				flags += " KO"
-			plate.text = "%s %d/%d%s" % [u["name"], u["hp"], u["max_hp"], flags]
+			for status in u["statuses"].keys():
+				flags += " " + String(status).to_upper()
+			var poise_frac := clampf(float(u["poise"]) / maxf(float(u["poise_max"]), 1.0), 0.0, 1.0)
+			var filled := int(roundf(poise_frac * 5.0))
+			var bar := ""
+			for i in range(5):
+				bar += "▰" if i < filled else "▱"
+			plate.text = "%s %d/%d %s%s" % [u["name"], u["hp"], u["max_hp"], bar, flags]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
