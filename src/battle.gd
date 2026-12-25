@@ -19,8 +19,8 @@ const COST_HEAD := 100.0
 const COST_QUICK := 50.0
 const NET_REACH := 3
 
-var grid_w := 8
-var grid_h := 6
+var grid_w := 9
+var grid_h := 12
 var levels: Dictionary = {} # Vector2i -> int 0..3
 var units: Array = [] # creature dictionaries, insertion order
 var log_lines: Array = []
@@ -41,7 +41,7 @@ func set_seed(s: int) -> void:
 	_rng.seed = s
 
 
-func setup(p_units: Array, w: int = 8, h: int = 6, p_levels: Dictionary = {}) -> void:
+func setup(p_units: Array, w: int = 9, h: int = 12, p_levels: Dictionary = {}) -> void:
 	grid_w = maxi(w, 1)
 	grid_h = maxi(h, 1)
 	levels = p_levels.duplicate()
@@ -166,8 +166,42 @@ func occupant(pos: Vector2i) -> Dictionary:
 	return {}
 
 
+## Hex grid, odd-r offset coordinates: x is column, y is row,
+## odd rows shift half a hex east. Distance converts to axial.
+static func _axial(pos: Vector2i) -> Vector2i:
+	return Vector2i(pos.x - (pos.y - (pos.y & 1)) / 2, pos.y)
+
+
 static func dist(a: Vector2i, b: Vector2i) -> int:
-	return absi(a.x - b.x) + absi(a.y - b.y)
+	var aq := _axial(a)
+	var bq := _axial(b)
+	var dq := aq.x - bq.x
+	var dr := aq.y - bq.y
+	return (absi(dq) + absi(dr) + absi(dq + dr)) / 2
+
+
+static func neighbors(pos: Vector2i) -> Array:
+	var even := [Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1),
+		Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+	var odd := [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
+		Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 1)]
+	var dirs: Array = odd if (pos.y & 1) == 1 else even
+	var out: Array = []
+	for dir in dirs:
+		out.append(pos + dir)
+	return out
+
+
+## One hex step from `from` that gets closest to `to`.
+static func step_toward(from: Vector2i, to: Vector2i) -> Vector2i:
+	var best := from
+	var best_dist := dist(from, to)
+	for next in neighbors(from):
+		var d := dist(next, to)
+		if d < best_dist:
+			best_dist = d
+			best = next
+	return best
 
 
 func _log(text: String) -> void:
@@ -206,7 +240,7 @@ func _adjacent(a: Vector2i, b: Vector2i) -> bool:
 
 
 func _neighbor(a: Vector2i, b: Vector2i) -> bool:
-	return maxi(absi(a.x - b.x), absi(a.y - b.y)) == 1
+	return dist(a, b) == 1
 
 
 func _apply_opening_synergies() -> void:
@@ -319,8 +353,7 @@ func reachable(u: Dictionary) -> Dictionary:
 		var cell: Array = frontier.pop_front()
 		var pos: Vector2i = cell[0]
 		var cost: int = cell[1]
-		for dir in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var next: Vector2i = pos + dir
+		for next in neighbors(pos):
 			var step := 2 if _bog.has(next) else 1
 			var total := cost + step
 			if total > budget:
@@ -690,9 +723,8 @@ func _push(attacker: Dictionary, target: Dictionary) -> void:
 		return
 	if signature_name(target) == "Immovable":
 		return
-	var dir: Vector2i = target["pos"] - attacker["pos"]
-	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
-	var to: Vector2i = target["pos"] + dir
+	var away: Vector2i = target["pos"] + (target["pos"] - attacker["pos"])
+	var to: Vector2i = step_toward(target["pos"], away)
 	if in_bounds(to) and occupant(to).is_empty():
 		target["pos"] = to
 
@@ -702,9 +734,7 @@ func _pull(attacker: Dictionary, target: Dictionary) -> void:
 		return
 	if signature_name(target) == "Immovable":
 		return
-	var dir: Vector2i = attacker["pos"] - target["pos"]
-	dir = Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
-	var to: Vector2i = target["pos"] + dir
+	var to: Vector2i = step_toward(target["pos"], attacker["pos"])
 	if in_bounds(to) and occupant(to).is_empty():
 		target["pos"] = to
 
@@ -946,8 +976,7 @@ func _end_turn_tiles(u: Dictionary) -> void:
 		apply_status(u, "burn", 2)
 	# World-Root ends its turn ringed in briar; allies on it heal.
 	if signature_name(u) == "World-Root" and alive(u):
-		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var pos: Vector2i = u["pos"] + step
+		for pos in neighbors(u["pos"]):
 			if in_bounds(pos):
 				_briar[pos] = {"turns": 2, "maker": u["id"], "team": u["team"]}
 		for ally in allies_of(u):

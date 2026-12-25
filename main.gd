@@ -44,10 +44,10 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(7.8, 6.6, 7.8)
-	camera.fov = 52.0
+	camera.position = Vector3(7.6, 9.2, 7.6)
+	camera.fov = 55.0
 	add_child(camera)
-	camera.look_at(Vector3(3.5, 0, 2.5), Vector3.UP)
+	camera.look_at(Vector3(0, 0, -0.3), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
 
@@ -56,7 +56,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(24, 14)
+	_title.position = Vector2(30, 24)
 	_title.add_theme_font_size_override("font_size", 34)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -64,8 +64,8 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_timeline = Label.new()
-	_timeline.position = Vector2(24, 58)
-	_timeline.size = Vector2(1232, 40)
+	_timeline.position = Vector2(30, 150)
+	_timeline.size = Vector2(660, 60)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_timeline.add_theme_font_size_override("font_size", 26)
 	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
@@ -74,8 +74,8 @@ func _build_ui() -> void:
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_timeline)
 	_log_label = Label.new()
-	_log_label.position = Vector2(24, 452)
-	_log_label.size = Vector2(640, 168)
+	_log_label.position = Vector2(30, 880)
+	_log_label.size = Vector2(660, 230)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
 	_log_label.add_theme_color_override("font_color", Color.WHITE)
@@ -83,17 +83,17 @@ func _build_ui() -> void:
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_log_label)
-	_pause_button = _button(layer, "Pause", Vector2(24, 632), func() -> void:
+	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
-	_button(layer, "Step", Vector2(194, 632), func() -> void: _step())
-	_button(layer, "Restart", Vector2(364, 632), func() -> void: _restart())
-	_button(layer, "Keep", Vector2(534, 632), func() -> void: _toggle_keep())
-	_button(layer, "Farm", Vector2(1106, 14), func() -> void:
+	_button(layer, "Step", Vector2(200, 1140), func() -> void: _step())
+	_button(layer, "Restart", Vector2(370, 1140), func() -> void: _restart())
+	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
+	_button(layer, "Farm", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Lab", Vector2(936, 14), func() -> void:
+	_button(layer, "Lab", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	_button(layer, "Map", Vector2(766, 14), func() -> void:
+	_button(layer, "Map", Vector2(200, 24), func() -> void:
 		_resolve_pending()
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 
@@ -116,7 +116,7 @@ func _restart() -> void:
 		battle = Battle.new()
 		battle.set_seed(1000 + gs.expedition.day * 131 + gs.roster().size() * 17)
 		battle.nets = int(gs.inventory["net"])
-		battle.setup(gs.pending_battle["units"], 8, 6, gs.pending_battle["levels"])
+		battle.setup(gs.pending_battle["units"], 9, 12, gs.pending_battle["levels"])
 		paused = false
 		_resolved = false
 		_rebuild_world()
@@ -128,8 +128,16 @@ func _restart() -> void:
 	battle = Battle.new()
 	battle.set_seed(seed_value)
 	battle.nets = 3
-	var levels := {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1}
-	battle.setup(Creatures.demo_squad(seed_value), 8, 6, levels)
+	# A real ridge down the middle: height you can see and use.
+	var levels := {}
+	for row in range(1, 11):
+		levels[Vector2i(4, row)] = 1 + (1 if row % 3 != 0 else 2)
+		levels[Vector2i(3, row)] = 1 if row % 2 == 0 else 0
+		levels[Vector2i(5, row)] = 1 if row % 2 == 1 else 0
+	levels[Vector2i(4, 5)] = 3
+	levels[Vector2i(2, 9)] = 1
+	levels[Vector2i(6, 2)] = 1
+	battle.setup(Creatures.demo_squad(seed_value), 9, 12, levels)
 	paused = false
 	if _pause_button:
 		_pause_button.text = "Pause"
@@ -203,6 +211,14 @@ func _tile_color(level: int, fire: bool) -> Color:
 			return Color(0.65, 0.62, 0.55)
 
 
+## Odd-r hex to world: odd rows shift half a hex east.
+static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
+	return Vector3(
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.95 - 4.0,
+		0.5 * float(level),
+		float(pos.y) * 0.82 - 4.5)
+
+
 func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
@@ -212,7 +228,7 @@ func _rebuild_world() -> void:
 	var slab_mesh := BoxMesh.new()
 	slab_mesh.size = Vector3(80.0, 0.4, 80.0)
 	slab.mesh = slab_mesh
-	slab.position = Vector3(3.5, -0.42, 2.5)
+	slab.position = Vector3(0, -0.42, 0)
 	var slab_mat := StandardMaterial3D.new()
 	slab_mat.albedo_color = Color(0.28, 0.44, 0.24)
 	slab.material_override = slab_mat
@@ -222,17 +238,22 @@ func _rebuild_world() -> void:
 			var pos := Vector2i(x, y)
 			var level := battle.level_at(pos)
 			var tile := MeshInstance3D.new()
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(0.94, 0.22 + 0.34 * float(level), 0.94)
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.53
+			mesh.bottom_radius = 0.53
+			mesh.height = 0.35 + 0.5 * float(level)
+			mesh.radial_segments = 6
 			tile.mesh = mesh
-			tile.position = Vector3(x, -0.11 + 0.17 * float(level), y)
+			tile.rotation.y = PI / 6.0
+			var top := hex_to_world(pos, level)
+			tile.position = Vector3(top.x, top.y - mesh.height / 2.0 + 0.02, top.z)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = _tile_color(level, battle.fire_tiles().has(pos))
 			tile.material_override = mat
 			tile.name = "Tile_%d_%d" % [x, y]
 			_world.add_child(tile)
 	# Trees and rocks frame the field like an FFT map edge.
-	for spot in [Vector3(-1.2, 0, -0.8), Vector3(8.2, 0, -0.6), Vector3(-1.0, 0, 6.2), Vector3(8.4, 0, 5.8), Vector3(3.5, 0, -1.4)]:
+	for spot in [Vector3(-5.2, 0, -4.6), Vector3(5.4, 0, -4.2), Vector3(-5.4, 0, 4.8), Vector3(5.6, 0, 4.4), Vector3(0.5, 0, -5.6), Vector3(-5.6, 0, 0.2)]:
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
 		trunk_mesh.top_radius = 0.09
@@ -257,7 +278,7 @@ func _rebuild_world() -> void:
 		_world.add_child(canopy)
 	for u in battle.units:
 		var body := CreatureBody.build(u)
-		body.scale = Vector3.ONE * 1.35
+		body.scale = Vector3.ONE * 0.72
 		_world.add_child(body)
 		_bodies[u["id"]] = body
 	_refresh()
@@ -280,10 +301,14 @@ func _refresh() -> void:
 		var actor: Dictionary = order[0]
 		for pos in battle.reachable(actor):
 			var tile := MeshInstance3D.new()
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(0.9, 0.06, 0.9)
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.48
+			mesh.bottom_radius = 0.48
+			mesh.height = 0.07
+			mesh.radial_segments = 6
 			tile.mesh = mesh
-			tile.position = Vector3(pos.x, 0.36 * float(battle.level_at(pos)) + 0.06, pos.y)
+			tile.rotation.y = PI / 6.0
+			tile.position = hex_to_world(pos, battle.level_at(pos)) + Vector3(0, 0.05, 0)
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = Color(0.25, 0.55, 1.0, 0.55)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -302,7 +327,7 @@ func _refresh() -> void:
 			continue
 		body.visible = not bool(u["captured"])
 		var level := battle.level_at(u["pos"])
-		body.position = Vector3(u["pos"].x, 0.34 * float(level), u["pos"].y)
+		body.position = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		var facing: Vector2i = u["facing"]
 		body.rotation.y = -atan2(float(facing.y), float(facing.x))
 		if u["ko"] or u["dead"]:

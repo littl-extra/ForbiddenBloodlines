@@ -27,3 +27,11 @@ Calls locked 2026-12-24:
 Build order follows the design doc: battle slice first (grid,
 turns, poise, Net capture; Kiln, Shell, Gale), then homestead by
 hand, jobs, fusion, the remaining bloodlines, Warlords and Spire.
+
+## Portrait, hexes, and scale (2026-12-24, Micheal)
+
+Portrait stays. Landscape was Rook's misread, not Micheal's ask.
+Battle is a hex grid (odd-r offset, six neighbors, axial
+distance), 9x12 hexes, real height tiers you can see. Monsters
+fit inside their hex; scale is a standing issue to watch in
+every scene, not a one-time fix.

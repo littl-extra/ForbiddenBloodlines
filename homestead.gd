@@ -41,8 +41,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(6.6, 6.4, 6.6)
-	_camera.fov = 52.0
+	_camera.position = Vector3(7.2, 7.6, 7.2)
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
@@ -53,7 +52,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(24, 14)
+	_title.position = Vector2(30, 24)
 	_title.add_theme_font_size_override("font_size", 36)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -61,8 +60,8 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_status = Label.new()
-	_status.position = Vector2(24, 62)
-	_status.size = Vector2(760, 120)
+	_status.position = Vector2(30, 120)
+	_status.size = Vector2(660, 170)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -70,23 +69,23 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
-	_button(layer, "Mill", Vector2(24, 632), func() -> void:
+	_button(layer, "Mill", Vector2(30, 980), func() -> void:
 		_message = "Milling." if farm.queue_recipe("flour") else "No wheat to mill."
 		_refresh())
-	_button(layer, "Bake", Vector2(182, 632), func() -> void:
+	_button(layer, "Bake", Vector2(200, 980), func() -> void:
 		_message = "Baking." if farm.queue_recipe("bread") else "No flour to bake."
 		_refresh())
-	_button(layer, "Omelet", Vector2(340, 632), func() -> void:
+	_button(layer, "Omelet", Vector2(370, 980), func() -> void:
 		_message = "Cooking." if farm.queue_recipe("omelet") else "Needs 2 eggs."
 		_refresh())
-	_button(layer, "Eggs", Vector2(498, 632), func() -> void:
+	_button(layer, "Eggs", Vector2(540, 980), func() -> void:
 		_message = "Collected %d eggs." % farm.collect_eggs()
 		_refresh())
-	_button(layer, "+1 hour", Vector2(656, 632), func() -> void:
+	_button(layer, "+1 hour", Vector2(30, 1070), func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
-	_button(layer, "End day", Vector2(814, 632), func() -> void:
+	_button(layer, "End day", Vector2(200, 1070), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -97,11 +96,11 @@ func _build_ui() -> void:
 			farm.advance(left)
 			_message = "Day %d. Crops and stations ran." % farm.clock.day
 		_rebuild_world())
-	_button(layer, "Workers", Vector2(972, 632), func() -> void:
+	_button(layer, "Workers", Vector2(370, 1070), func() -> void:
 		_assign_demo_workers())
-	_button(layer, "Battle", Vector2(1130, 632), func() -> void:
+	_button(layer, "Battle", Vector2(540, 1070), func() -> void:
 		get_tree().change_scene_to_file("res://main.tscn"))
-	_button(layer, "Map", Vector2(1106, 14), func() -> void:
+	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 
 
@@ -280,7 +279,7 @@ func _rebuild_world() -> void:
 	}
 	for worker in farm.workers:
 		var body := CreatureBody.build(worker)
-		body.scale = Vector3.ONE * 1.3
+		body.scale = Vector3.ONE * 1.0
 		body.position = spots.get(String(worker.get("assigned_job", "")), Vector3(1.5, 0, 4.6))
 		body.rotation.y = -PI / 4.0
 		_world.add_child(body)

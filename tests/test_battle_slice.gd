@@ -257,10 +257,18 @@ func _init() -> void:
 	check("wild has no second bloodline", wild_one["second"] == "" and wild_one["tier"] == 1)
 	check("wild wears its own parts", wild_one["parts"]["head"] == "bile_spit")
 
+	# Hex math: six neighbors, axial distance, one-step approach.
+	check("hex has six neighbors", Battle.neighbors(Vector2i(4, 5)).size() == 6)
+	check("hex neighbors are distance 1",
+		Battle.neighbors(Vector2i(4, 5)).all(func(p): return Battle.dist(Vector2i(4, 5), p) == 1))
+	check("hex distance counts hexes", Battle.dist(Vector2i(1, 5), Vector2i(7, 5)) == 6)
+	check("step toward closes distance",
+		Battle.dist(Battle.step_toward(Vector2i(1, 5), Vector2i(7, 5)), Vector2i(7, 5)) == 5)
+
 	# Full demo battle runs to a winner on gambits alone.
 	var demo = Battle.new()
 	demo.set_seed(20261224)
-	demo.setup(Creatures.demo_squad(), 8, 6, {Vector2i(3, 2): 1, Vector2i(4, 2): 2, Vector2i(4, 3): 1})
+	demo.setup(Creatures.demo_squad(), 9, 12, {Vector2i(4, 5): 3, Vector2i(4, 4): 2, Vector2i(4, 6): 2})
 	var steps := 0
 	while demo.winner() == "" and steps < 400:
 		var next := demo.next_actor()
