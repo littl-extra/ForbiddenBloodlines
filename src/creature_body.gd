@@ -133,6 +133,26 @@ static func build(creature: Dictionary) -> Node3D:
 			for offset in [Vector3(0.2, 1.0, 0.2), Vector3(-0.3, 0.95, -0.15)]:
 				_sphere(torso, offset, 0.13, accent.lightened(0.35))
 
+	# Look genome pattern bleed: second bloodline spots and
+	# belly, forbidden gold veining. Pure creatures skip it.
+	var look: Dictionary = creature.get("look", {})
+	if second != "":
+		var pattern_color: Color = COLORS.get(String(look.get("pattern", second)), accent)
+		for offset in [Vector3(0.28, 0.78, 0.30), Vector3(-0.05, 0.92, -0.32),
+				Vector3(-0.38, 0.70, 0.28), Vector3(0.05, 0.55, 0.36)]:
+			_sphere(sockets["Torso"], offset, 0.11, pattern_color.lightened(0.1),
+				Vector3(1.0, 0.7, 0.55))
+		_sphere(sockets["Torso"], Vector3(0.05, 0.38, 0), 0.34,
+			pattern_color.lightened(0.45), Vector3(1.15, 0.55, 0.75))
+		if bool(look.get("forbidden_vein", false)):
+			for i in range(4):
+				_box(sockets["Torso"], Vector3(0.35 - 0.22 * i, 0.98 - 0.05 * i, 0.30),
+					Vector3(0.16, 0.035, 0.035), Color(1.0, 0.82, 0.30),
+					Vector3(0, 0.4, -0.5))
+				_box(sockets["Torso"], Vector3(0.35 - 0.22 * i, 0.98 - 0.05 * i, -0.30),
+					Vector3(0.16, 0.035, 0.035), Color(1.0, 0.82, 0.30),
+					Vector3(0, -0.4, -0.5))
+
 	# Hide: the passive worn on the back.
 	match String(parts.get("hide", "")):
 		"plating":
@@ -157,6 +177,15 @@ static func build(creature: Dictionary) -> Node3D:
 	# Head, forward and up, shaped by the head part.
 	var head_pos := Vector3(0.55, 0.95, 0) if not slither else Vector3(0.72, 0.48, 0)
 	_sphere(sockets["Head"], head_pos, 0.27, body_color.lightened(0.12))
+	# Eyes, glossy and alive: white, iris in the second
+	# bloodline (or dominant), dark pupil, catchlight.
+	var iris_color: Color = COLORS.get(String(look.get("iris", second if second != "" else dominant)), accent)
+	for side in [-1.0, 1.0]:
+		var eye_pos := head_pos + Vector3(0.20, 0.08, 0.16 * side)
+		_sphere(sockets["Head"], eye_pos, 0.075, Color(0.97, 0.97, 0.95))
+		_sphere(sockets["Head"], eye_pos + Vector3(0.045, 0.0, 0.02 * side), 0.048, iris_color.darkened(0.1))
+		_sphere(sockets["Head"], eye_pos + Vector3(0.075, 0.0, 0.03 * side), 0.026, Color(0.05, 0.05, 0.08))
+		_sphere(sockets["Head"], eye_pos + Vector3(0.085, 0.035, 0.045 * side), 0.014, Color.WHITE)
 	match String(parts.get("head", "")):
 		"ember_lob":
 			_cone(sockets["Head"], head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42, Color(1.0, 0.5, 0.12))

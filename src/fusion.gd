@@ -203,6 +203,22 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 		"lineage": [String(a["id"]), String(b["id"])],
 		"signature": String(child_signature.get("name", "")),
 		"immunity": Bloodlines.immunity_for(second),
+		"species": String(dominant_parent.get("species", "")),
+		# Look genome, Jade Cocoon pattern: posture from the
+		# dominant parent, skin and pattern bleed from the
+		# other, tint by bloodline ratio. Deterministic, so
+		# the lab preview is exactly the child you get.
+		"look": {
+			"posture_species": String(dominant_parent.get("species", "")),
+			"skin_species": String(other_parent.get("species", "")),
+			"pattern": String(other_parent.get("dominant", "")),
+			"pattern_ratio": 0.34,
+			"iris": second,
+			"ear_source": String(other_parent.get("species", "")),
+			"tail_tip": String(parts.get("tail", "")),
+			"forbidden_vein": bool(child_signature.get("forbidden", false)),
+			"ancestry": [String(a.get("species", "")), String(b.get("species", ""))],
+		},
 	}
 	return {
 		"ok": errors.is_empty(),
