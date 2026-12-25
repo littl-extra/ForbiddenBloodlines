@@ -37,8 +37,16 @@ look genome hangs on that skeleton:
 
 - Posture: dominant parent's species body plan, blended
   toward the other parent by tier difference.
+- Torso blend (landed 2026-12-25): torso proportions lerp
+  from the dominant bloodline's build toward the second's
+  at the genome pattern_ratio (0.34), so the second reads
+  in the body itself. The crest stays the dominant's alone.
+  Pure creatures keep the dominant build exactly.
 - Skin: hide part's bloodline pattern, tinted by bloodline
   ratio (dominant 2/3, second 1/3, forbidden pairs gold-veined).
+  Exact tint rule: body color lerps toward the second
+  bloodline's color at half the genome ratio (about 0.17);
+  a full third muddies both bloodlines past reading.
 - Merge slots, our version: each of the four sockets carries
   sub-slots (head: skull, ears/horns, eyes, jaw; limbs: upper,
   lower, feet/claws, wing membrane; hide: pattern, belly,

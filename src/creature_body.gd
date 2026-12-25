@@ -121,6 +121,43 @@ const COLORS := {
 }
 
 
+## Torso proportions per bloodline: the animal's build before
+## any crest. A chimera's torso blends from its dominant
+## build toward its second at the look genome ratio (about a
+## third), so the second bloodline reads in the body itself,
+## not only in spots and accents. The crest stays the
+## dominant's alone; silhouette identity is not shared.
+const TORSO_SCALES := {
+	"kiln": Vector3(1.08, 1.12, 1.0),
+	"briar": Vector3(0.95, 1.05, 0.9),
+	"shell": Vector3(1.15, 0.82, 1.18),
+	"fang": Vector3(1.12, 0.95, 0.82),
+	"gale": Vector3(0.9, 1.08, 0.8),
+	"mire": Vector3(1.1, 0.78, 1.1),
+}
+
+
+## Pure and unknown-second creatures keep the dominant build
+## exactly; ratio clamps so a stray genome cannot invert a body.
+static func torso_scale(dominant: String, second: String,
+		ratio: float) -> Vector3:
+	var base: Vector3 = TORSO_SCALES.get(dominant, Vector3.ONE)
+	if not TORSO_SCALES.has(dominant) or not TORSO_SCALES.has(second):
+		return base
+	return base.lerp(TORSO_SCALES[second], clampf(ratio, 0.0, 1.0))
+
+
+## Skin tint blends at half the genome ratio: a full third of
+## the second color muddies both bloodlines past reading,
+## half still moves the hue toward the second at a glance.
+static func body_tint(dominant: String, second: String,
+		ratio: float) -> Color:
+	var base: Color = COLORS.get(dominant, Color.WHITE)
+	if not COLORS.has(dominant) or not COLORS.has(second):
+		return base
+	return base.lerp(COLORS[second], clampf(ratio, 0.0, 1.0) * 0.5)
+
+
 static func _pivot(socket: Node3D, joint: Vector3) -> void:
 	for child in socket.get_children():
 		if child is Node3D:
@@ -198,7 +235,10 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 		sockets[socket_name] = socket
 	var dominant := String(creature.get("dominant", "kiln"))
 	var second := String(creature.get("second", ""))
-	var body_color: Color = COLORS.get(dominant, Color.WHITE)
+	var look: Dictionary = creature.get("look", {})
+	var blend_ratio := float(look.get("pattern_ratio", 0.34)) \
+		if second != "" else 0.0
+	var body_color: Color = body_tint(dominant, second, blend_ratio)
 	var accent: Color = COLORS.get(second, body_color.lightened(0.35))
 	var parts: Dictionary = creature.get("parts", {})
 	var limbs := String(parts.get("limbs", ""))
@@ -212,36 +252,30 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 		_sphere(sockets["Torso"], Vector3(0, 0.62, 0), 0.42, body_color, Vector3(1.25, 0.95, 0.85))
 
 	# Dominant bloodline silhouette: read the animal before the
-	# nameplate. Proportions and a crest per bloodline.
+	# nameplate. Proportions blend toward the second bloodline;
+	# the crest is the dominant's alone.
 	var torso: Node3D = sockets["Torso"]
+	torso.scale = torso_scale(dominant, second, blend_ratio)
 	match dominant:
 		"kiln":
-			torso.scale = Vector3(1.08, 1.12, 1.0)
 			_cone(torso, Vector3(-0.1, 1.22, 0), 0.14, 0.5, Color(1.0, 0.5, 0.12))
 		"briar":
-			torso.scale = Vector3(0.95, 1.05, 0.9)
 			for side in [-1.0, 1.0]:
 				_cylinder(torso, Vector3(0.45, 1.3, 0.22 * side), 0.035, 0.55, Color(0.4, 0.3, 0.18),
 					Vector3(0.7 * side, 0, -0.4))
-		"shell":
-			torso.scale = Vector3(1.15, 0.82, 1.18)
 		"fang":
-			torso.scale = Vector3(1.12, 0.95, 0.82)
 			for i in range(3):
 				_cone(torso, Vector3(0.25 - 0.25 * i, 1.08, 0), 0.08, 0.36, accent,
 					Vector3(0, 0, -0.45))
 		"gale":
-			torso.scale = Vector3(0.9, 1.08, 0.8)
 			_box(torso, Vector3(-0.15, 1.18, 0), Vector3(0.6, 0.34, 0.05), accent,
 				Vector3(0, 0, 0.35))
 		"mire":
-			torso.scale = Vector3(1.1, 0.78, 1.1)
 			for offset in [Vector3(0.2, 1.0, 0.2), Vector3(-0.3, 0.95, -0.15)]:
 				_sphere(torso, offset, 0.13, accent.lightened(0.35))
 
 	# Look genome pattern bleed: second bloodline spots and
 	# belly, forbidden gold veining. Pure creatures skip it.
-	var look: Dictionary = creature.get("look", {})
 	if second != "":
 		var pattern_color: Color = COLORS.get(String(look.get("pattern", second)), accent)
 		for offset in [Vector3(0.28, 0.78, 0.30), Vector3(-0.05, 0.92, -0.32),

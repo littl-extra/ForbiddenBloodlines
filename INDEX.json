@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3204,
-   "bytes": 94502
+   "lines": 3216,
+   "bytes": 95275
   },
   {
    "path": "README.md",
@@ -887,8 +887,8 @@
   {
    "path": "docs/BATTLE_AUDIT.md",
    "kind": "md",
-   "lines": 417,
-   "bytes": 20856,
+   "lines": 419,
+   "bytes": 20965,
    "headings": [
     "Forbidden Bloodlines: battle and creature audit",
     "1. Schema promises vs code",
@@ -977,8 +977,8 @@
   {
    "path": "docs/FUSION_LOOK.md",
    "kind": "md",
-   "lines": 79,
-   "bytes": 3639,
+   "lines": 87,
+   "bytes": 4089,
    "headings": [
     "Fusion look genome",
     "What Jade Cocoon actually does (researched 2026-12-24)",
@@ -1066,8 +1066,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 503,
-   "bytes": 26465,
+   "lines": 517,
+   "bytes": 27229,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1708,8 +1708,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 645,
-   "bytes": 25772,
+   "lines": 679,
+   "bytes": 27172,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -1725,23 +1725,23 @@
     },
     {
      "name": "_pivot",
-     "line": 124,
+     "line": 161,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 131,
+     "line": 168,
      "args": "color: Color"
     },
     {
      "name": "build",
-     "line": 186,
+     "line": 223,
      "args": "creature: Dictionary, hide_plate: bool = false",
      "doc": "Build a body for a creature dictionary. Facing is +X local."
     },
     {
      "name": "_legs",
-     "line": 642,
+     "line": 676,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1752,7 +1752,8 @@
     "STATUS_TELLS",
     "TRAIT_TELLS",
     "HIDE_TELLS",
-    "COLORS"
+    "COLORS",
+    "TORSO_SCALES"
    ],
    "exports": [],
    "refs": [
@@ -2441,8 +2442,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1431,
-   "bytes": 68262,
+   "lines": 1466,
+   "bytes": 70197,
    "functions": [
     {
      "name": "check",

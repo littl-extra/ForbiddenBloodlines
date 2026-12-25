@@ -1015,6 +1015,41 @@ func _init() -> void:
 		apex.get_node("Rig").scale.x > 1.3
 		and String(apex.get("limbs_part")) == "blast_hop")
 	apex.free()
+	# Torso blend truth: a chimera's build and skin carry its
+	# second bloodline at the genome ratio, pure creatures
+	# keep the dominant build exactly, and a stray ratio
+	# clamps instead of inverting the body.
+	var pure_scale: Vector3 = CreatureBody.TORSO_SCALES["kiln"]
+	var blend_scale := CreatureBody.torso_scale("kiln", "shell", 0.34)
+	check("chimera torso blends toward the second build",
+		blend_scale.x > pure_scale.x and blend_scale.y < pure_scale.y
+		and blend_scale.z > pure_scale.z
+		and blend_scale.x < CreatureBody.TORSO_SCALES["shell"].x)
+	check("pure and unknown-second torsos stay exact",
+		CreatureBody.torso_scale("kiln", "", 0.34) == pure_scale
+		and CreatureBody.torso_scale("kiln", "nope", 0.34) == pure_scale
+		and CreatureBody.torso_scale("nope", "shell", 0.34) == Vector3.ONE)
+	check("blend ratio clamps to the second build, never past",
+		CreatureBody.torso_scale("kiln", "shell", 5.0)
+			== CreatureBody.TORSO_SCALES["shell"]
+		and CreatureBody.torso_scale("kiln", "shell", -1.0) == pure_scale)
+	var pure_tint: Color = CreatureBody.COLORS["kiln"]
+	var blend_tint := CreatureBody.body_tint("kiln", "gale", 0.34)
+	check("chimera skin tints toward the second bloodline",
+		blend_tint.b > pure_tint.b and blend_tint.r < pure_tint.r
+		and blend_tint.b < CreatureBody.COLORS["gale"].b)
+	check("pure skin keeps the dominant color exact",
+		CreatureBody.body_tint("kiln", "", 0.34) == pure_tint
+		and CreatureBody.body_tint("kiln", "nope", 0.34) == pure_tint
+		and CreatureBody.body_tint("nope", "gale", 0.34) == Color.WHITE)
+	var chimera_body := CreatureBody.build({"id": "blend", "name": "Blend",
+		"dominant": "kiln", "second": "shell", "tier": 1,
+		"look": {"pattern_ratio": 0.34},
+		"parts": {"head": "ember_lob", "limbs": "blast_hop",
+			"hide": "char_skin", "tail": "smoke_veil"}})
+	check("built chimera wears the blended torso",
+		chimera_body.get_node("Rig/Torso").scale == blend_scale)
+	chimera_body.free()
 
 	# Hide tells: every hide passive reads on the body while
 	# live, by the core's own activation rules. Conditional

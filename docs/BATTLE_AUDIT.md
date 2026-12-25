@@ -23,11 +23,13 @@
 > on the field). Battle music and movement sound have since
 > landed too: a quiet pulse under the fight that turns tense
 > under half HP, and per-limbs step sounds counted from hexes
-> really walked. Still open from this audit: endgame teeth
+> really walked. The second-bloodline torso blend has since
+> landed: torso proportions and skin tint carry the second
+> bloodline at the genome ratio, crest stays dominant.
+> Still open from this audit: endgame teeth
 > (adaptive counters, territory defense,
-> Spire mutators) are candidate text only, and the
-> second-bloodline blend is pattern and accents rather than
-> a full torso blend.
+> Spire mutators) are candidate text only, to lock with
+> Micheal before building.
 > Everything below is the original audit, kept as evidence.
 
 Audited 2026-12-24 against `docs/DESIGN.md` (schema v2),

@@ -480,11 +480,25 @@ hashes reported. Still working at wake is the sign.
   steps lower. Advance and retreat finally have a voice.
   Suites 540 exact (battle 240), CI floor raised.
 
+- Second-bloodline torso blend (battle audit remainder):
+  a chimera's second bloodline read only as spots, belly,
+  and accents on a purely dominant body. Torso proportions
+  now lerp from the dominant build toward the second's at
+  the look genome pattern_ratio (0.34), and skin tint lerps
+  at half that ratio so neither color muddies past reading.
+  Crest stays the dominant's alone; pure creatures keep the
+  dominant build and color exactly; stray ratios clamp.
+  One torso_scale and one body_tint gate in creature_body;
+  exact rules recorded in FUSION_LOOK. Endgame teeth stay
+  candidate text in DECISIONS, to lock with Micheal, not
+  built unasked. Suites 546 exact (battle 246), CI floor
+  raised, all six scenes boot clean.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
-   BATTLE_AUDIT.md): endgame teeth, second-bloodline
-   torso blend.
+   BATTLE_AUDIT.md): endgame teeth only, gated on
+   Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.
