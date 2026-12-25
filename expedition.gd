@@ -126,6 +126,8 @@ func _build_ui() -> void:
 		_rebuild())
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
+	_button(layer, "Lab", Vector2(540, -230), func() -> void:
+		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
@@ -322,6 +324,14 @@ func _fight() -> void:
 	var gs = get_node_or_null("/root/GameState")
 	if gs == null or gs.expedition != world:
 		_message = "No empire state to fight from."
+		_rebuild()
+		return
+	var marching := 0
+	for creature in world.roster:
+		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
+			marching += 1
+	if marching == 0:
+		_message = "Nobody is marching. Recall workers on the Farm first."
 		_rebuild()
 		return
 	var levels := Battle.generate_levels(

@@ -98,8 +98,8 @@ func _build_ui() -> void:
 		_rebuild_world())
 	_button(layer, "Workers", Vector2(370, 1070), func() -> void:
 		_assign_demo_workers())
-	_button(layer, "Battle", Vector2(540, 1070), func() -> void:
-		get_tree().change_scene_to_file("res://main.tscn"))
+	_button(layer, "Lab", Vector2(540, 1070), func() -> void:
+		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 
@@ -118,9 +118,25 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 func _assign_demo_workers() -> void:
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.homestead == farm:
-		var assigned := 0
+		var working := 0
 		for creature in gs.roster():
-			if String(creature.get("assignment", "squad")) == "squad" and assigned < 5:
+			if String(creature.get("assignment", "squad")) != "squad":
+				working += 1
+		if working > 0:
+			for creature in gs.roster():
+				gs.assign_to_squad(creature["id"])
+			_message = "Workers recalled to the squad."
+			gs.save_game()
+			_rebuild_world()
+			return
+		var assigned := 0
+		# Keep at least one marching so Fight is never a trap.
+		var squad_size := 0
+		for creature in gs.roster():
+			if String(creature.get("assignment", "squad")) == "squad":
+				squad_size += 1
+		for creature in gs.roster():
+			if String(creature.get("assignment", "squad")) == "squad" and assigned < 5 and squad_size - assigned > 1:
 				if gs.assign_to_work(creature["id"]):
 					assigned += 1
 		_message = "Assigned %d roster creatures to work." % assigned if assigned > 0 else "Nobody free to work."

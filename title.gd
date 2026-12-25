@@ -130,6 +130,17 @@ func _build_ui() -> void:
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _how_panel.visible = true)
 	layer.add_child(how)
+	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
+	watch.position = Vector2(210, y + 88)
+	watch.size = Vector2(300, 60)
+	watch.add_theme_font_size_override("font_size", 27)
+	watch.pressed.connect(func() -> void:
+		var gs2 = get_node_or_null("/root/GameState")
+		if gs2 != null:
+			gs2.set_meta("watch_endgame", true)
+			gs2.pending_battle = {}
+		get_tree().change_scene_to_file("res://main.tscn"))
+	layer.add_child(watch)
 	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
 	gift.position = Vector2(40, 1210)
 	gift.size = Vector2(640, 44)

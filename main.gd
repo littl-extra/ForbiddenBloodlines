@@ -37,6 +37,8 @@ var _selected_target := ""
 var _target_ring: MeshInstance3D
 var _press_pos := Vector2.ZERO
 var _press_drag := 0.0
+var _victory_panel: Panel
+var _victory_label: Label
 var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
@@ -47,6 +49,10 @@ func _ready() -> void:
 	_build_stage()
 	_build_ui()
 	_restart()
+	var gs_watch = get_node_or_null("/root/GameState")
+	if gs_watch != null and bool(gs_watch.get_meta("watch_endgame", false)):
+		gs_watch.set_meta("watch_endgame", false)
+		_endgame()
 
 
 func _build_stage() -> void:
@@ -120,8 +126,6 @@ func _build_ui() -> void:
 	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
-	_button(layer, "Step", Vector2(200, 1140), func() -> void: _step())
-	_button(layer, "Restart", Vector2(370, 1140), func() -> void: _restart())
 	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
 	# Manual orders row. Hands first; Auto is the earned layer.
 	_button(layer, "Head", Vector2(30, 1040), func() -> void: _order("head"))
@@ -130,17 +134,34 @@ func _build_ui() -> void:
 	_auto_button = _button(layer, "Auto: off", Vector2(540, 1040), func() -> void:
 		auto_mode = not auto_mode
 		_auto_button.text = "Auto: on" if auto_mode else "Auto: off")
-	_button(layer, "Farm", Vector2(540, 24), func() -> void:
-		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Lab", Vector2(370, 24), func() -> void:
-		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
-	_button(layer, "Endgame", Vector2(30, 110), func() -> void: _endgame())
 	_button(layer, "Map", Vector2(200, 24), func() -> void:
 		_resolve_pending()
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	_victory_panel = Panel.new()
+	_victory_panel.position = Vector2(90, 430)
+	_victory_panel.size = Vector2(540, 320)
+	var victory_style := StyleBoxFlat.new()
+	victory_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	victory_style.border_color = Color(0.95, 0.78, 0.35)
+	victory_style.set_border_width_all(4)
+	victory_style.set_corner_radius_all(18)
+	_victory_panel.add_theme_stylebox_override("panel", victory_style)
+	_victory_panel.visible = false
+	layer.add_child(_victory_panel)
+	_victory_label = Label.new()
+	_victory_label.position = Vector2(30, 30)
+	_victory_label.size = Vector2(480, 150)
+	_victory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_victory_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_label.add_theme_font_size_override("font_size", 36)
+	_victory_panel.add_child(_victory_label)
+	var return_btn := _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void:
+		_resolve_pending()
+		get_tree().change_scene_to_file("res://expedition.tscn"))
+	return_btn.size = Vector2(300, 84)
 	_editor = Panel.new()
 	_editor.position = Vector2(30, 200)
 	_editor.size = Vector2(660, 560)
@@ -308,7 +329,7 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 var _kit = null
 
 
-func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
+func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
 	var button: Button = _kit.button(text, {"variant": "primary"})
@@ -820,6 +841,13 @@ func _refresh() -> void:
 		if actor_id != "" and battle.unit(actor_id)["team"] == "player" and _think_label:
 			_think_label.text = "%s: tap a foe, then Head. Fill poise to stun, Net to capture." % battle.unit(actor_id)["name"]
 	var winner := battle.winner()
+	if winner != "" and _victory_panel and not _victory_panel.visible:
+		var captured := 0
+		for u in battle.units:
+			if bool(u["captured"]):
+				captured += 1
+		_victory_label.text = ("Victory!\nCaptured %d. The empire grows." % captured) if winner == "player" else "Defeat.\nKnocked out, never lost. Rest and return."
+		_victory_panel.visible = true
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
 		battle.nets, battle.turn_count,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
