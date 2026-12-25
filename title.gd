@@ -13,7 +13,8 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
-const SettingsPanel = preload("res://src/settings_panel.gd")
+const SettingsPanel = preload("res://addons/save/settings_ui.gd")
+const SettingsRes = preload("res://addons/save/settings.gd")
 const Settings = preload("res://src/settings.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const DevNews = preload("res://addons/dev_news/dev_news.gd")
@@ -28,7 +29,7 @@ var _compliance_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
 var _pause = PauseToolkit.new()
-var _settings_panel: PanelContainer
+var _settings_panel: Control
 
 ## Reference portrait frame; stretch aspect is expand, so the
 ## canvas can grow past 720x1280. Title controls anchor to
@@ -236,12 +237,24 @@ func _build_ui() -> void:
 	# PauseToolkit hosts the sound panel: bind on open so
 	# it shows saved values, closed returns to the title.
 	_settings_panel = SettingsPanel.new()
+	var res = SettingsRes.new()
+	res.load_settings()
 	_pause.build_settings_ui(layer, _settings_panel,
-		_settings(), Callable(), func() -> void:
+		res, func() -> void:
+			res.apply()
+			var sound = get_node_or_null("/root/UiSound")
+			if sound != null and sound.settings != null:
+				sound.settings.set_volume(res.sfx_volume),
+		func() -> void:
 			_dim.visible = false
 			_pause.take_origin())
+	var privacy := Label.new()
+	privacy.name = "PrivacySummary"
+	privacy.text = ReleaseGate.PRIVACY_SUMMARY
+	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_settings_panel.add_extra_row(privacy)
 
-func _show_panel(panel: PanelContainer) -> void:
+func _show_panel(panel: Control) -> void:
 	_confirm_panel.visible = panel == _confirm_panel
 	if _settings_panel != null:
 		_settings_panel.visible = panel == _settings_panel

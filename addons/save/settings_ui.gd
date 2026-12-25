@@ -1,0 +1,259 @@
+extends Control
+## Change the settings in game. bind(settings), open(), close().
+## Save writes the file and emits applied even when the write
+## fails, so the game re-applies values that may not have saved.
+## The locale buttons emit locale_requested; the game owns the Localizer.
+
+signal closed
+signal applied
+signal locale_requested(code: String)
+signal controls_requested
+
+const FatScrollbar := preload("res://addons/fat_scrollbar/fat_scrollbar.gd")
+const FatSlider := preload(
+	"res://addons/fat_slider/fat_slider.gd")
+
+var _settings: Resource
+var _sfx: HSlider
+var _music: HSlider
+var _sens: HSlider
+var _dist: HSlider
+var _quality: OptionButton
+var _lobby: OptionButton
+var _scheme: OptionButton
+var _frames: OptionButton
+var _motion: CheckButton
+var _panel: PanelContainer
+var _box: VBoxContainer
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	_panel = PanelContainer.new()
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	add_child(_panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	FatScrollbar.apply(scroll)
+	_panel.add_child(scroll)
+	var box := VBoxContainer.new()
+	_box = box
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	var header := HBoxContainer.new()
+	box.add_child(header)
+	var back := Button.new()
+	back.name = "Back"
+	back.text = "< Back"
+	back.pressed.connect(close)
+	header.add_child(back)
+	var title := Label.new()
+	title.name = "Title"
+	title.text = "Settings"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var controls := Button.new()
+	controls.name = "Controls"
+	controls.text = "Controls / Key Bindings"
+	controls.pressed.connect(func(): controls_requested.emit())
+	box.add_child(controls)
+	_sfx = _slider(box, "SFX volume", 0.0, 1.0, 0.05)
+	_music = _slider(box, "Music volume", 0.0, 1.0, 0.05)
+	_sens = _slider(box, "Sensitivity", 0.25, 2.0, 0.05)
+	_dist = _slider(box, "Camera distance", 6.0, 30.0, 0.5)
+	var qrow := HBoxContainer.new()
+	box.add_child(qrow)
+	var qlabel := Label.new()
+	qlabel.text = "Quality"
+	qlabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	qrow.add_child(qlabel)
+	_quality = OptionButton.new()
+	_quality.add_item("Best quality", 0)
+	_quality.add_item("Ultra quality", 1)
+	_quality.add_item("Maximum quality", 2)
+	qrow.add_child(_quality)
+	# No difficulty row here, hidden or otherwise: the
+	# Matches slider owns difficulty and meta.difficulty
+	# is the one truth (round seventeen).
+	var lobby_row := HBoxContainer.new()
+	lobby_row.visible = false
+	box.add_child(lobby_row)
+	var lobby_label := Label.new()
+	lobby_label.text = "Lobby stages"
+	lobby_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lobby_row.add_child(lobby_label)
+	_lobby = OptionButton.new()
+	_lobby.add_item("5 stages", 5)
+	_lobby.add_item("10 stages", 10)
+	_lobby.add_item("25 stages", 25)
+	lobby_row.add_child(_lobby)
+	var srow := HBoxContainer.new()
+	# Hidden until a reader applies the scheme: a
+	# visible High contrast promise nothing keeps is
+	# worse than no row (round eighteen).
+	srow.visible = false
+	box.add_child(srow)
+	var slabel := Label.new()
+	slabel.text = "UI color scheme"
+	slabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	srow.add_child(slabel)
+	_scheme = OptionButton.new()
+	_scheme.add_item("Default", 0)
+	_scheme.add_item("High contrast", 1)
+	_scheme.add_item("Warm", 2)
+	_scheme.add_item("Cool", 3)
+	srow.add_child(_scheme)
+	var frow := HBoxContainer.new()
+	box.add_child(frow)
+	var flabel := Label.new()
+	flabel.text = "Frame cap"
+	flabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frow.add_child(flabel)
+	_frames = OptionButton.new()
+	_frames.name = "FrameCap"
+	_frames.add_item("30 frames", 30)
+	_frames.add_item("60 frames", 60)
+	_frames.add_item("Max frames", 0)
+	frow.add_child(_frames)
+	_motion = CheckButton.new()
+	_motion.text = "Reduce motion"
+	box.add_child(_motion)
+	var lrow := HBoxContainer.new()
+	lrow.visible = false
+	box.add_child(lrow)
+	var llabel := Label.new()
+	llabel.text = "Language"
+	llabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lrow.add_child(llabel)
+	var en := Button.new()
+	en.text = "English"
+	en.pressed.connect(func(): locale_requested.emit("en"))
+	lrow.add_child(en)
+	var es := Button.new()
+	es.text = "Español"
+	es.pressed.connect(func(): locale_requested.emit("es"))
+	lrow.add_child(es)
+	var save := Button.new()
+	save.name = "Save"
+	save.text = "Save"
+	save.pressed.connect(_save)
+	box.add_child(save)
+	var reset := Button.new()
+	reset.name = "Reset"
+	reset.text = "Reset to Defaults"
+	reset.pressed.connect(func(): _settings.reset(); _refresh(); applied.emit())
+	box.add_child(reset)
+	var close_button := Button.new()
+	close_button.name = "Close"
+	close_button.text = "Close"
+	close_button.pressed.connect(close)
+	box.add_child(close_button)
+	_apply_scale()
+	get_viewport().size_changed.connect(_apply_scale)
+
+## Extra rows (cooldown display) live in the scroll box before
+## Save, not floating absolute outside the panel.
+func add_extra_row(row: Control) -> void:
+	_box.add_child(row)
+	_box.move_child(row, _box.get_child_count() - 4)
+	_apply_scale.call_deferred()
+
+func bind(settings: Resource) -> void:
+	_settings = settings
+	_refresh()
+
+func open() -> void:
+	visible = true
+	_refresh()
+
+func close() -> void:
+	# Back/Close saves too: slider state is the player's intent,
+	# never silently dropped for want of the Save button.
+	_save()
+	visible = false
+	closed.emit()
+
+func _slider(box: VBoxContainer, text: String, low: float, high: float, step: float) -> HSlider:
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.custom_minimum_size = Vector2(240, 0)
+	FatSlider.apply(slider)
+	row.add_child(slider)
+	return slider
+
+func _refresh() -> void:
+	if _settings == null:
+		return
+	_sfx.value = _settings.sfx_volume
+	_music.value = _settings.music_volume
+	_sens.value = _settings.sensitivity
+	_dist.value = _settings.camera_distance
+	_quality.selected = clampi(_settings.quality, 0, 2)
+	_lobby.selected = [5, 10, 25].find(_settings.lobby_stages) if _settings.lobby_stages in [5, 10, 25] else 0
+	_motion.button_pressed = _settings.reduce_motion
+	_scheme.selected = clampi(_settings.ui_scheme, 0, 3)
+	_frames.selected = [30, 60, 0].find(_settings.frame_cap) if _settings.frame_cap in [30, 60, 0] else 0
+
+func _save() -> void:
+	if _settings == null:
+		return
+	_settings.sfx_volume = _sfx.value
+	_settings.music_volume = _music.value
+	_settings.sensitivity = _sens.value
+	_settings.camera_distance = _dist.value
+	_settings.quality = _quality.selected
+	_settings.lobby_stages = _lobby.get_selected_id()
+	_settings.reduce_motion = _motion.button_pressed
+	_settings.ui_scheme = _scheme.selected
+	_settings.frame_cap = _frames.get_selected_id()
+	_settings.save()
+	applied.emit()
+
+func _apply_scale() -> void:
+	var vp := get_viewport_rect().size
+	# Settings only: landscape cap 1x. UiScale 2.0 flat made fonts
+	# 44, buttons 320x112, panel 1280 wide, the zoomed 3x look.
+	var f: float = minf(UiScale.factor(vp), maxf(1.0, vp.y / 720.0))
+	for label in find_children("*", "Label", true, false):
+		var size := 32 if label.name == "Title" else 22
+		label.add_theme_font_size_override("font_size", int(size * f))
+	for button in find_children("*", "Button", true, false):
+		button.custom_minimum_size = Vector2(160 * f, 56 * f)
+		button.add_theme_font_size_override("font_size", int(22 * f))
+	for check in find_children("*", "CheckButton", true, false):
+		check.custom_minimum_size = Vector2(160 * f, 56 * f)
+		check.add_theme_font_size_override("font_size", int(22 * f))
+	for slider in find_children("*", "HSlider", true, false):
+		slider.custom_minimum_size = Vector2(240 * f, 56 * f)
+	_fit_panel.call_deferred(vp, f)
+
+## Size the panel to the content, mostly clamped to the viewport (the
+## 120*f height floor can exceed a short viewport, and a narrow
+## viewport makes the width negative), after the fonts
+## and controls are set, so the measurement sees the new sizes. The panel
+## is centered; the ScrollContainer scrolls whatever does not fit.
+func _fit_panel(vp: Vector2, f: float) -> void:
+	var w := minf(640.0 * f, vp.x - 24.0)
+	# Measure the list at the panel width, so wrapped labels do not inflate
+	# the height by measuring at their narrowest.
+	if _box:
+		_box.custom_minimum_size = Vector2(w - FatScrollbar.WIDTH, 0)
+	var content := _box.get_combined_minimum_size() if _box else Vector2.ZERO
+	var h := minf(content.y, vp.y - 24.0)
+	h = maxf(h, 120.0 * f)
+	_panel.offset_left = -w / 2.0
+	_panel.offset_right = w / 2.0
+	_panel.offset_top = -h / 2.0
+	_panel.offset_bottom = h / 2.0

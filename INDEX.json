@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 152,
+ "file_count": 156,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 7364,
-   "bytes": 225867
+   "lines": 7435,
+   "bytes": 228735
   },
   {
    "path": "README.md",
@@ -1154,64 +1154,64 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 336,
-   "bytes": 14586,
+   "lines": 349,
+   "bytes": 15046,
    "functions": [
     {
      "name": "_ready",
-     "line": 53,
+     "line": 54,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 61,
+     "line": 62,
      "args": "_delta: float",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
      "name": "_notification",
-     "line": 65,
+     "line": 66,
      "args": "what: int"
     },
     {
      "name": "_build_stage",
-     "line": 78,
+     "line": 79,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 97,
+     "line": 98,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 244,
-     "args": "panel: PanelContainer"
+     "line": 257,
+     "args": "panel: Control"
     },
     {
      "name": "_settings",
-     "line": 254,
+     "line": 267,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 263,
+     "line": 276,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 273,
+     "line": 286,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 281,
+     "line": 294,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 304,
+     "line": 317,
      "args": "key: String"
     }
    ],
@@ -1226,6 +1226,7 @@
     "TitleBorder",
     "PauseToolkit",
     "SettingsPanel",
+    "SettingsRes",
     "Settings",
     "CreatureBody",
     "DevNews",
@@ -1239,6 +1240,8 @@
     "res://addons/dev_news/dev_news.gd",
     "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/release_gate/release_gate.gd",
+    "res://addons/save/settings.gd",
+    "res://addons/save/settings_ui.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/title_logo.webp",
@@ -1248,7 +1251,6 @@
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
-    "res://src/settings_panel.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -1566,6 +1568,22 @@
     "Heroes of Might and Magic"
    ],
    "doc": "Micheal pointed at three games on 2026-12-24. What each one teaches the presentation, in our own build:"
+  },
+  {
+   "path": "docs/STANDARDS.md",
+   "kind": "md",
+   "lines": 92,
+   "bytes": 3638,
+   "headings": [
+    "Standards carried from Scavenger's Gambit",
+    "Claim discipline",
+    "Wiring truth",
+    "Screens and buttons",
+    "Progression honesty",
+    "Docs and index",
+    "This game, locked"
+   ],
+   "doc": "Read before building any page, panel, or system. Sources: Scavenger failure log (476 entries), repeat-offenders audit, Scavenger title/settings standard audited 2026-12-25. Use the 109-addon toolbox. Reinventing a solved thing is the failure, not a shortcut."
   },
   {
    "path": "docs/VISION.md",
@@ -6689,6 +6707,173 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Release gate: what a store release build may show before the services behind it exist. Billing, rewarded ads, and Play Games sign-in are not wired yet (no SDK, internet permission off), so a release build hides their entry points instead of shipping placeholder purchase/ad/sign-in UI to Play, where it reads as misleading content. Debug and editor builds keep every surface visible: that is Micheal's phone and the pins.  Flipping a WIRED flag is the wiring landing, never a display tweak: the same landing must add the SDK, the internet permission, the privacy policy, and the data-safety / ads / IAP declarations in docs/PLAY_STORE.md. The pin (tests/test_release_gate_privacy.gd) fails if a flag flips while the preset still says internet=false.  One preload line per caller; delete the line and the call sites to uninstall. No autoload, no reach into game state: callers pass the one fact the gate needs (entitlement owned). Privacy contact (Micheal 2026-12-22). One address for the hosted policy draft, Play Console listing, and the title Privacy overlay, so the three cannot drift. In-app privacy summary, shown in Settings. Must stay true: saves are local user:// files, nothing leaves the de"
+  },
+  {
+   "path": "addons/save/atomic_json.gd",
+   "kind": "gd",
+   "lines": 7,
+   "bytes": 357,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "doc": "Compatibility shim: the logic moved to the atomic_json leaf addon so procgen, input, localization and services stop coupling to the whole save folder (and the save<->procgen cycle breaks). New code preloads res://addons/atomic_json/atomic_json.gd; write/read here are inherited unchanged."
+  },
+  {
+   "path": "addons/save/settings.gd",
+   "kind": "gd",
+   "lines": 173,
+   "bytes": 6578,
+   "functions": [
+    {
+     "name": "reset",
+     "line": 37,
+     "args": "",
+     "doc": "Restore every setting to its default, and save it."
+    },
+    {
+     "name": "_num",
+     "line": 55,
+     "args": "value: Variant, fallback: float",
+     "doc": "Numeric field or fallback: JSON numbers only. A wrong-typed value (dict, array, string) or NaN never reaches float(), which would error or poison every consumer downstream."
+    },
+    {
+     "name": "validate",
+     "line": 63,
+     "args": "",
+     "doc": "Clamp every field to the contract its consumer assumes (SettingsUI slider ranges, quality tiers, offered locales)."
+    },
+    {
+     "name": "save",
+     "line": 87,
+     "args": "path: String = PATH"
+    },
+    {
+     "name": "load_settings",
+     "line": 108,
+     "args": "path: String = PATH"
+    },
+    {
+     "name": "ensure_buses",
+     "line": 153,
+     "args": "",
+     "doc": "Apply live: frame cap to Engine, volumes to the Music/SFX buses (created here if absent; players route to them). Called at boot (title), on settings save/close, and reset."
+    },
+    {
+     "name": "apply",
+     "line": 161,
+     "args": ""
+    },
+    {
+     "name": "load_and_apply",
+     "line": 169,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "AtomicJson",
+    "PATH",
+    "DEFAULTS",
+    "LOCALES"
+   ],
+   "exports": [
+    "sfx_volume",
+    "music_volume",
+    "sensitivity",
+    "quality",
+    "reduce_motion",
+    "camera_distance",
+    "locale",
+    "difficulty",
+    "lobby_stages",
+    "ui_scheme",
+    "frame_cap"
+   ],
+   "refs": [
+    "res://addons/save/atomic_json.gd",
+    "res://addons/save/settings.gd"
+   ],
+   "extends": "Resource",
+   "doc": "Player settings, persisted to user://settings.json. A corrupt or missing file makes load_settings() return false and leaves current values untouched; defaults only hold on a fresh resource nobody changed. Every field is validated on load and on save: a hand-edited or future settings file with out-of-range or wrong-typed values clamps to the slider contract instead of spinning the camera or breaking the quality tier. DEFAULTS is the single source reset() and validation fall back to. Restore every setting to its default, and save it."
+  },
+  {
+   "path": "addons/save/settings_ui.gd",
+   "kind": "gd",
+   "lines": 259,
+   "bytes": 9053,
+   "functions": [
+    {
+     "name": "_ready",
+     "line": 29,
+     "args": ""
+    },
+    {
+     "name": "add_extra_row",
+     "line": 159,
+     "args": "row: Control",
+     "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
+    },
+    {
+     "name": "bind",
+     "line": 164,
+     "args": "settings: Resource"
+    },
+    {
+     "name": "open",
+     "line": 168,
+     "args": ""
+    },
+    {
+     "name": "close",
+     "line": 172,
+     "args": ""
+    },
+    {
+     "name": "_slider",
+     "line": 179,
+     "args": "box: VBoxContainer, text: String, low: float, high: float, step: float"
+    },
+    {
+     "name": "_refresh",
+     "line": 196,
+     "args": ""
+    },
+    {
+     "name": "_save",
+     "line": 209,
+     "args": ""
+    },
+    {
+     "name": "_apply_scale",
+     "line": 224,
+     "args": ""
+    },
+    {
+     "name": "_fit_panel",
+     "line": 247,
+     "args": "vp: Vector2, f: float",
+     "doc": "Size the panel to the content, mostly clamped to the viewport (the 120*f height floor can exceed a short viewport, and a narrow viewport makes the width negative), after the fonts and controls are set, so the measurement sees the new sizes. The panel is centered; the ScrollContainer scrolls whatever"
+    }
+   ],
+   "signals": [
+    "closed",
+    "applied",
+    "locale_requested",
+    "controls_requested"
+   ],
+   "consts": [
+    "FatScrollbar",
+    "FatSlider"
+   ],
+   "exports": [],
+   "refs": [
+    "res://addons/fat_scrollbar/fat_scrollbar.gd",
+    "res://addons/fat_slider/fat_slider.gd"
+   ],
+   "extends": "Control",
+   "doc": "Change the settings in game. bind(settings), open(), close(). Save writes the file and emits applied even when the write fails, so the game re-applies values that may not have saved. The locale buttons emit locale_requested; the game owns the Localizer."
   },
   {
    "path": "tools/anim2_render.gd",
