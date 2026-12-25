@@ -1615,34 +1615,47 @@ func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	_bodies.clear()
-	# FFT diorama edge (Micheal, 2026-12-25): no dead
-	# green apron, no slab. The field steps down in rock
-	# tiers past the playable hexes and the painted
-	# horizon carries the rest. Terrain fills the frame.
-	for ay in range(-3, battle.grid_h + 3):
-		for ax in range(-3, battle.grid_w + 3):
-			if ax >= 0 and ay >= 0 and ax < battle.grid_w and ay < battle.grid_h:
-				continue
-			var apos := Vector2i(ax, ay)
-			var dist := maxi(maxi(-ax, ax - battle.grid_w + 1),
-				maxi(-ay, ay - battle.grid_h + 1))
-			var alevel := -dist
-			var atop := hex_to_world(apos, alevel)
-			var apron := MeshInstance3D.new()
-			var apron_mesh := CylinderMesh.new()
-			apron_mesh.top_radius = 0.56
-			apron_mesh.bottom_radius = 0.60
-			apron_mesh.height = 0.30 + 0.34 * float(dist)
-			apron_mesh.radial_segments = 6
-			apron.mesh = apron_mesh
-			apron.position = Vector3(atop.x,
-				atop.y - apron_mesh.height / 2.0 + 0.15, atop.z)
-			var apron_mat := StandardMaterial3D.new()
-			apron_mat.albedo_color = Color(0.34, 0.44, 0.26).lerp(
-				Color(0.36, 0.31, 0.26), clampf(float(dist) / 3.0, 0.0, 1.0)
-				).darkened(0.05 * float(absi(ax * 3 + ay) % 3))
-			apron.material_override = apron_mat
-			_world.add_child(apron)
+	# FFT diorama edge (Micheal, 2026-12-25): no hexes
+	# outside the field. Hexes promise walkable ground;
+	# outside is cliff. The field sits on a stepped rock
+	# mesa, grass rim, stone tiers down to the horizon.
+	var mesa_tiers := [
+		[Vector3(15.9, 0.5, 12.3), -0.55, Color(0.40, 0.35, 0.27)],
+		[Vector3(16.9, 0.7, 13.3), -1.10, Color(0.37, 0.32, 0.27)],
+		[Vector3(18.3, 0.9, 14.7), -1.80, Color(0.32, 0.29, 0.26)],
+		[Vector3(20.1, 1.2, 16.5), -2.70, Color(0.27, 0.25, 0.23)],
+	]
+	for tier in mesa_tiers:
+		var mesa := MeshInstance3D.new()
+		var mesa_mesh := BoxMesh.new()
+		mesa_mesh.size = tier[0]
+		mesa.mesh = mesa_mesh
+		mesa.position = Vector3(0, tier[1], 0)
+		var mesa_mat := StandardMaterial3D.new()
+		mesa_mat.albedo_color = tier[2]
+		mesa.material_override = mesa_mat
+		_world.add_child(mesa)
+	# Rock teeth around the mesa rim, irregular, no tiles.
+	var rim_rng := RandomNumberGenerator.new()
+	rim_rng.seed = 4242
+	for i in range(46):
+		var angle := TAU * float(i) / 46.0
+		var rx := cos(angle) * (8.9 + rim_rng.randf() * 0.7)
+		var rz := sin(angle) * (7.0 + rim_rng.randf() * 0.6)
+		var tooth := MeshInstance3D.new()
+		var tooth_mesh := CylinderMesh.new()
+		tooth_mesh.top_radius = 0.0
+		tooth_mesh.bottom_radius = 0.42 + rim_rng.randf() * 0.35
+		tooth_mesh.height = 0.9 + rim_rng.randf() * 0.9
+		tooth_mesh.radial_segments = 5
+		tooth.mesh = tooth_mesh
+		tooth.position = Vector3(rx, -0.75, rz)
+		tooth.rotation.z = rim_rng.randf_range(-0.16, 0.16)
+		var tooth_mat := StandardMaterial3D.new()
+		tooth_mat.albedo_color = Color(0.36, 0.33, 0.29).darkened(
+			rim_rng.randf() * 0.18)
+		tooth.material_override = tooth_mat
+		_world.add_child(tooth)
 	for y in range(battle.grid_h):
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)

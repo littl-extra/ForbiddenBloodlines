@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5769,
-   "bytes": 178428
+   "lines": 5814,
+   "bytes": 179400
   },
   {
    "path": "README.md",
@@ -586,8 +586,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2097,
-   "bytes": 79713,
+   "lines": 2110,
+   "bytes": 80177,
    "functions": [
     {
      "name": "_ready",
@@ -861,24 +861,24 @@
     },
     {
      "name": "_part_name",
-     "line": 1768,
+     "line": 1781,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1777,
+     "line": 1790,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1819,
+     "line": 1832,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1885,
+     "line": 1898,
      "args": ""
     }
    ],
