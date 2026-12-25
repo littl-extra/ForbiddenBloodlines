@@ -1,0 +1,330 @@
+extends SceneTree
+## Map love law (Micheal, 2026-12-25: map boring,
+## bare). Pins src/map_terrain.gd pure tables and the
+## expedition scene instancing: explored country rich
+## with height, scattered decor, distinct terrain;
+## fog honest, nothing unexplored leaks decor, height,
+## hue, structures, caches, defenders, labels, icons.
+## Positive controls everywhere: explored shows, so a
+## gate that only ever hides proves nothing.
+
+const Terrain = preload("res://src/map_terrain.gd")
+const Expedition = preload("res://src/expedition.gd")
+const Structures = preload("res://src/map_structures.gd")
+
+var passes := 0
+var fails := 0
+
+
+func check(label: String, ok: bool) -> void:
+	if ok:
+		passes += 1
+		print("PASS ", label)
+	else:
+		fails += 1
+		print("FAIL ", label)
+
+
+func _init() -> void:
+	_run()
+	print("MAPLOVE %d PASS %d FAIL" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _first_of_kind(kind: String) -> Vector2i:
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			if Expedition.terrain_kind(
+					Vector2i(x, y)) == kind:
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+
+func _run() -> void:
+	# Fog gate truth table with positive control.
+	check("explored decor shows",
+		Terrain.decor_shown(true))
+	check("unexplored decor never shows",
+		not Terrain.decor_shown(false))
+
+	# Height read: hill proud, river and bog low,
+	# road level for feet and structures.
+	var hill := _first_of_kind("hill")
+	var river := _first_of_kind("river")
+	var bog := _first_of_kind("bog")
+	var road := _first_of_kind("road")
+	var forest := _first_of_kind("forest")
+	var grass := _first_of_kind("grass")
+	check("every terrain kind exists in country",
+		hill.x >= 0 and river.x >= 0 and bog.x >= 0
+		and road.x >= 0 and forest.x >= 0
+		and grass.x >= 0)
+	check("hill stands proud of grass",
+		Terrain.height_of(hill) > 0.18
+		and Terrain.height_of(hill)
+			> Terrain.height_of(grass))
+	check("river sits low in its bed",
+		Terrain.height_of(river) < -0.08)
+	check("bog sits low and wet",
+		Terrain.height_of(bog) < 0.0
+		and Terrain.height_of(bog)
+			> Terrain.height_of(river))
+	check("road stays level",
+		Terrain.height_of(road) == 0.0)
+
+	# Terrain colors distinct at a glance, fog uniform.
+	var colors := {}
+	for kind in ["river", "road", "forest", "bog",
+			"hill", "grass"]:
+		colors[kind] = Terrain.color_of(
+			_first_of_kind(kind))
+	var distinct := true
+	var kinds := colors.keys()
+	for i in range(kinds.size()):
+		for j in range(i + 1, kinds.size()):
+			var a: Color = colors[kinds[i]]
+			var b: Color = colors[kinds[j]]
+			if absf(a.r - b.r) + absf(a.g - b.g) \
+					+ absf(a.b - b.b) < 0.08:
+				distinct = false
+	check("six terrain colors read apart", distinct)
+	check("river reads blue",
+		colors["river"].b > colors["river"].r + 0.2)
+	check("fog ground is one uniform color",
+		Terrain.fog_color() == Terrain.fog_color()
+		and Terrain.fog_color() != colors["river"]
+		and Terrain.fog_color() != colors["forest"])
+
+	# Decor truth per terrain: trees forest, pools bog,
+	# ruts road along its direction, node hexes clear.
+	var forest_decor := Terrain.decor_for(forest, false)
+	var trees := 0
+	for piece in forest_decor:
+		if String(piece["mesh"]) in ["pine", "round"]:
+			trees += 1
+	check("forest wears scattered trees", trees >= 2)
+	check("node hex decor stays clear",
+		Terrain.decor_for(forest, true).is_empty())
+	var bog_meshes := {}
+	for piece in Terrain.decor_for(bog, false):
+		bog_meshes[String(piece["mesh"])] = true
+	check("bog pools and reeds",
+		bog_meshes.has("pool") and bog_meshes.has("reed"))
+	var road_decor := Terrain.decor_for(road, false,
+		Vector2(0, 1))
+	var ruts := 0
+	var rut_rot := 0.0
+	for piece in road_decor:
+		if String(piece["mesh"]) == "rut":
+			ruts += 1
+			rut_rot = float(piece["rot_y"])
+	check("road wears two ruts", ruts == 2)
+	check("ruts run along road direction",
+		absf(absf(rut_rot) - PI / 2.0) < 0.01)
+	var river_meshes := {}
+	for piece in Terrain.decor_for(river, false):
+		river_meshes[String(piece["mesh"])] = true
+	check("river banks stone and sparkle",
+		river_meshes.has("stone")
+		and river_meshes.has("pool"))
+	# Scatter, not rows: offsets differ hex to hex and
+	# stay inside the hex.
+	var scatter_ok := true
+	var seen := {}
+	for x in range(20, 60):
+		var pos := Vector2i(x, 90)
+		if Expedition.terrain_kind(pos) != "forest":
+			continue
+		for piece in Terrain.decor_for(pos, false):
+			var offset: Vector3 = piece["offset"]
+			if Vector2(offset.x, offset.z).length() > 0.52:
+				scatter_ok = false
+			seen["%.3f,%.3f" % [offset.x, offset.z]] = true
+	check("decor scatter stays inside hex", scatter_ok)
+	check("decor scatter is not rows", seen.size() > 12)
+	# Decor families all instanced by the scene table.
+	var families_ok := true
+	for kind in ["forest", "hill", "bog", "river",
+			"road", "grass"]:
+		for piece in Terrain.decor_for(
+				_first_of_kind(kind), false):
+			if String(piece["mesh"]) \
+					not in Terrain.DECOR_MESHES:
+				families_ok = false
+	check("every decor mesh family is declared",
+		families_ok)
+
+	# Structure accents: aprons root landmarks, cache
+	# shrank below house scale, height identity held.
+	for kind in Structures.KINDS:
+		if kind == "cache":
+			continue
+		var has_apron := false
+		for piece in Structures.pieces(kind):
+			if String(piece["name"]) == "ground_apron":
+				has_apron = true
+		check(kind + " stands on a ground apron",
+			has_apron)
+	check("cache chest smaller than house body",
+		Structures.height_of("cache")
+			< Structures.height_of("homestead"))
+	check("spire still tallest, den still lowest",
+		Structures.height_of("spire")
+			> Structures.height_of("stronghold")
+		and Structures.height_of("den")
+			< Structures.height_of("homestead"))
+
+	# Scene instancing: born fogged, explored dressed.
+	var scene = load("res://expedition.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	check("map tiles and fog instanced whole country",
+		scene._tile_mm.instance_count == 40000
+		and scene._fog_mm.instance_count == 40000)
+	var decor_total := 0
+	for family in scene._decor_mm:
+		decor_total += scene._decor_mm[family].instance_count
+	check("decor instanced only for explored country",
+		decor_total > 20 and decor_total < 5000)
+	# Paint mechanism state: MultiMesh instance data is
+	# GPU-side headless, so pins read the diff set the
+	# painter owns. Renders prove the visual; these pins
+	# prove only explored hexes ever enter the paint.
+	var probe := Vector2i(-1, -1)
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			var pos := Vector2i(x, y)
+			if not scene.world.is_explored(pos) \
+					and Expedition.terrain_kind(pos) \
+						== "forest":
+				probe = pos
+				break
+		if probe.x >= 0:
+			break
+	var probe_index := probe.y * Expedition.MAP_W + probe.x
+	var home_index := 100 * Expedition.MAP_W + 8
+	check("painted set is exactly explored country",
+		scene._painted_explored.size()
+			== scene.world.explored.size()
+		and scene._painted_explored.has(home_index)
+		and not scene._painted_explored.has(probe_index))
+	check("unexplored ground height fog flat",
+		scene.ground_y(probe) == 0.0
+		and Terrain.height_of(probe) != 0.0)
+	# Decor instances exist only for painted hexes:
+	# fog country builds nothing, so nothing can leak.
+	var decor_dressed := 0
+	var decor_leak := 0
+	for family in scene._decor_hex:
+		for hex_index in scene._decor_hex[family]:
+			if scene._painted_explored.has(hex_index):
+				decor_dressed += 1
+			else:
+				decor_leak += 1
+	check("explored decor dressed positive control",
+		decor_dressed > 20)
+	check("no decor instance belongs to fog",
+		decor_leak == 0)
+	# Reveal diff positive control: new ground enters
+	# paint exactly once, height wakes with it.
+	var before_painted: int = scene._painted_explored.size()
+	scene.world.explored["%d,%d" % [probe.x, probe.y]] = true
+	scene._paint_tiles()
+	check("reveal paints new hex exactly once",
+		scene._painted_explored.size()
+			== before_painted + 1
+		and scene._painted_explored.has(probe_index))
+	check("revealed ground height wakes",
+		scene.ground_y(probe)
+			== Terrain.height_of(probe))
+	scene._paint_tiles()
+	check("repaint without reveal paints nothing",
+		scene._painted_explored.size()
+			== before_painted + 1)
+	# Structures, labels, icons only where shown: fresh
+	# map shows homestead, never the far stronghold.
+	var shown_names := {}
+	for child in scene._dynamic.get_children():
+		shown_names[String(child.name)] = true
+	check("homestead structure shows at home",
+		shown_names.has("Structure_homestead"))
+	check("unexplored stronghold never shows",
+		not shown_names.has("Structure_stronghold"))
+	check("unexplored spire never shows",
+		not shown_names.has("Structure_spire"))
+	var label_leak := false
+	for child in scene._dynamic.get_children():
+		if String(child.name).begins_with("NodeIcon_") \
+				and String(child.name) \
+					!= "NodeIcon_homestead":
+			label_leak = true
+	check("node icons only on shown nodes",
+		not label_leak)
+	# Bottom bar: one panel carries chips and buttons.
+	check("resource chips ride the bottom bar panel",
+		scene._resource_bar.get_parent()
+			== scene._action_bar)
+	check("fight button rides the bottom bar panel",
+		scene._fight_button.get_parent()
+			== scene._action_bar)
+	scene._layout_bar(true)
+	check("landscape bar one row chips left buttons right",
+		scene._resource_bar.offset_right
+			< scene._fight_button.offset_left)
+	scene._layout_bar(false)
+	check("portrait bar stacks chips over buttons",
+		scene._resource_bar.offset_bottom <= 88)
+	# Juice motion, pure: beacon bobs and spins, path
+	# preview dots space evenly to destination, compass
+	# arrow angles read screen directions.
+	var Scene = load("res://expedition.gd")
+	var pose_a: Dictionary = Scene.beacon_pose(0.0)
+	var pose_b: Dictionary = Scene.beacon_pose(0.5)
+	check("objective beacon bobs",
+		absf(float(pose_a["y"]) - float(pose_b["y"])) > 0.05)
+	check("objective beacon spins",
+		float(pose_b["rot"]) > float(pose_a["rot"]))
+	var preview: Array = Scene.path_preview_points(
+		[Vector3.ZERO, Vector3(2, 0, 0)], 0.5)
+	check("path preview dots reach destination",
+		preview.size() == 4
+		and preview[preview.size() - 1] == Vector3(2, 0, 0))
+	check("path preview junk stays empty",
+		Scene.path_preview_points([]).is_empty()
+		and Scene.path_preview_points(
+			[Vector3.ZERO], 0.0).is_empty())
+	check("compass arrow points right at rest",
+		absf(Scene.arrow_angle(Vector3.RIGHT,
+			Vector3(0, 0, -1), Vector3.RIGHT)) < 0.01)
+	check("compass arrow points up screen forward",
+		absf(Scene.arrow_angle(Vector3.RIGHT,
+			Vector3(0, 0, -1), Vector3(0, 0, -1))
+			+ PI / 2.0) < 0.01)
+	check("canopy decor sways in wind shader",
+		Scene.decor_shader_code("pine").contains("TIME")
+		and Scene.decor_shader_code("reed").contains("sway"))
+	check("pool water shimmers",
+		Scene.decor_shader_code("pool").contains("shimmer"))
+	check("rock decor stays still plain",
+		Scene.decor_shader_code("rock") == "")
+	# Scene juice wiring: asking a march lights the
+	# dotted preview, cancelling clears it.
+	scene._ask_march(Vector2i(14, 100))
+	var dots_on := 0
+	for dot in scene._path_dots:
+		if dot.visible:
+			dots_on += 1
+	check("march ask lights path preview dots",
+		dots_on > 4)
+	scene._pending_cell = Vector2i(-1, -1)
+	scene._sync_marker()
+	var dots_off := 0
+	for dot in scene._path_dots:
+		if dot.visible:
+			dots_off += 1
+	check("march cancel clears path preview",
+		dots_off == 0)
+	# Default camera closer than the old bare read.
+	check("default zoom reads country not fog field",
+		scene._cam_zoom < 1.4)
+	scene.queue_free()

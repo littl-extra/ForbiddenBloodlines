@@ -84,6 +84,10 @@ static func role_color(role: String, claimed: bool,
 			return Palette.CLIFF_EARTH
 		"moss":
 			return Palette.MEADOW
+		"hay":
+			return Color(0.78, 0.64, 0.32)
+		"leaf":
+			return Palette.CANOPY
 	return Color.WHITE
 
 
@@ -100,10 +104,21 @@ static func _p(name: String, purpose: String, kind: String,
 ## identity: spire tallest, den lowest, stronghold
 ## widest. Tests pin all three so kinds cannot drift
 ## back into one box with a cone.
+## Ground apron every landmark stands on: packed earth
+## or stone disc inside the hex, so a structure sits
+## in its place instead of floating on terrain color.
+static func _apron(role: String) -> Dictionary:
+	return _p("ground_apron",
+		"packed ground apron roots the landmark",
+		"cyl", Vector3(0, 0.03, 0),
+		Vector3(1.06, 0.06, 1.06), role)
+
+
 static func pieces(kind: String) -> Array:
 	var out: Array = []
 	match kind:
 		"homestead":
+			out.append(_apron("earth"))
 			out.append(_p("house_body",
 				"cream house is home ground", "box",
 				Vector3(0, 0.34, 0),
@@ -129,7 +144,25 @@ static func pieces(kind: String) -> Array:
 				"banner marks claimed home ground", "box",
 				Vector3(0.40, 0.72, 0.18),
 				Vector3(0.05, 0.44, 0.26), "banner"))
+			for i in range(3):
+				out.append(_p("house_path_stone",
+					"path stones walk to the door",
+					"cyl",
+					Vector3(-0.16 + 0.05 * float(i),
+						0.07, 0.40 + 0.09 * float(i)),
+					Vector3(0.20 - 0.03 * float(i),
+						0.05, 0.14), "stone"))
+			for sx in [-0.44, 0.44]:
+				out.append(_p("house_fence_post",
+					"fence post marks the home yard",
+					"box", Vector3(sx, 0.22, 0.40),
+					Vector3(0.08, 0.44, 0.08), "wood"))
+			out.append(_p("house_flower_box",
+				"flower box under the warm window",
+				"box", Vector3(0.16, 0.22, 0.36),
+				Vector3(0.26, 0.10, 0.10), "leaf"))
 		"farmstead":
+			out.append(_apron("earth"))
 			out.append(_p("barn_body",
 				"wide barn is a working farmstead", "box",
 				Vector3(-0.08, 0.30, 0),
@@ -154,7 +187,23 @@ static func pieces(kind: String) -> Array:
 				"fence rail pens the farmyard", "box",
 				Vector3(0.05, 0.20, 0.44),
 				Vector3(0.85, 0.07, 0.07), "wood"))
+			for sx in [-0.42, 0.42]:
+				out.append(_p("fence_post",
+					"fence post holds the farmyard rail",
+					"box", Vector3(sx, 0.20, 0.44),
+					Vector3(0.08, 0.40, 0.08), "wood_dark"))
+			out.append(_p("hay_bale",
+				"hay bale waits by the barn door",
+				"cyl", Vector3(0.34, 0.17, 0.34),
+				Vector3(0.34, 0.30, 0.34), "hay",
+				Vector3(90, 0, 0)))
+			out.append(_p("hay_bale_small",
+				"small hay bale stacks the harvest",
+				"cyl", Vector3(-0.44, 0.13, 0.30),
+				Vector3(0.26, 0.24, 0.26), "hay",
+				Vector3(90, 0, 20)))
 		"sawmill":
+			out.append(_apron("earth"))
 			out.append(_p("mill_shed",
 				"open shed houses the saw", "box",
 				Vector3(-0.12, 0.32, -0.08),
@@ -182,7 +231,19 @@ static func pieces(kind: String) -> Array:
 						0.36),
 					Vector3(0.19, 0.62, 0.19), "wood",
 					Vector3(0, 0, 90)))
+			for i in range(3):
+				out.append(_p("plank_stack",
+					"cut planks stack beside the saw",
+					"box",
+					Vector3(0.38, 0.10 + 0.09 * float(i),
+						-0.30),
+					Vector3(0.44, 0.07, 0.20), "wood"))
+			out.append(_p("saw_frame_post",
+				"frame post carries the saw disc",
+				"box", Vector3(0.30, 0.24, 0.16),
+				Vector3(0.09, 0.48, 0.09), "wood_dark"))
 		"mine":
+			out.append(_apron("stone_dark"))
 			out.append(_p("mine_rock",
 				"rock face is the mine hill", "cone",
 				Vector3(0, 0.52, -0.06),
@@ -209,7 +270,22 @@ static func pieces(kind: String) -> Array:
 				"box", Vector3(0.34, 0.34, 0.42),
 				Vector3(0.16, 0.16, 0.16), "trim",
 				Vector3(0, 30, 45), 0.7))
+			for sx in [-0.14, 0.14]:
+				out.append(_p("mine_rail",
+					"rail runs from shaft to cart",
+					"box", Vector3(0.17 + sx, 0.08, 0.46),
+					Vector3(0.05, 0.05, 0.34), "steel"))
+			out.append(_p("mine_lantern_post",
+				"lantern post lights the shaft mouth",
+				"box", Vector3(-0.42, 0.34, 0.36),
+				Vector3(0.07, 0.68, 0.07), "wood_dark"))
+			out.append(_p("mine_lantern",
+				"lantern glow marks the working mine",
+				"sphere", Vector3(-0.42, 0.74, 0.36),
+				Vector3(0.16, 0.18, 0.16), "glow",
+				Vector3.ZERO, 1.6))
 		"stronghold":
+			out.append(_apron("stone_dark"))
 			out.append(_p("keep_wall",
 				"keep wall joins the towers", "box",
 				Vector3(0, 0.44, -0.10),
@@ -236,7 +312,21 @@ static func pieces(kind: String) -> Array:
 				"box", Vector3(0, 0.92, 0.25),
 				Vector3(0.17, 0.17, 0.05), "trim",
 				Vector3(0, 0, 45), 0.5))
+			for sx in [-0.38, 0.38]:
+				out.append(_p("tower_torch",
+					"torch glow watches from the tower",
+					"sphere", Vector3(sx, 1.10, 0.38),
+					Vector3(0.15, 0.17, 0.15), "glow",
+					Vector3.ZERO, 1.5))
+			for i in range(4):
+				out.append(_p("keep_crenellation",
+					"crenellation teeth crown the wall",
+					"box",
+					Vector3(-0.36 + 0.24 * float(i),
+						0.96, 0.14),
+					Vector3(0.14, 0.16, 0.12), "stone_dark"))
 		"spire":
+			out.append(_apron("stone_dark"))
 			out.append(_p("spire_base",
 				"stone base roots the crystal", "cyl",
 				Vector3(0, 0.16, 0),
@@ -256,7 +346,23 @@ static func pieces(kind: String) -> Array:
 				Vector3(0, 0.36, 0),
 				Vector3(0.92, 0.07, 0.92), "trim",
 				Vector3.ZERO, 0.55))
+			out.append(_p("spire_shard_small",
+				"small shard orbits opposite the first",
+				"cone", Vector3(-0.44, 0.92, -0.10),
+				Vector3(0.18, 0.44, 0.18), "crystal",
+				Vector3(0, 0, -20), 0.85))
+			for i in range(4):
+				var angle := float(i) * TAU / 4.0 + 0.4
+				out.append(_p("spire_rune_stone",
+					"rune stone anchors the spire ring",
+					"box",
+					Vector3(cos(angle) * 0.46, 0.16,
+						sin(angle) * 0.46),
+					Vector3(0.13, 0.32, 0.13),
+					"stone_dark",
+					Vector3(0, -angle * 57.3, 0)))
 		"den":
+			out.append(_apron("earth"))
 			out.append(_p("den_mound",
 				"low earth mound is the burrow", "sphere",
 				Vector3(0, 0.10, -0.05),
@@ -277,25 +383,39 @@ static func pieces(kind: String) -> Array:
 				"cyl", Vector3(0.36, 0.10, 0.42),
 				Vector3(0.09, 0.42, 0.09), "wall",
 				Vector3(90, 0, 35)))
+			out.append(_p("den_bone_cross",
+				"crossed bone doubles the warning",
+				"cyl", Vector3(-0.38, 0.09, 0.40),
+				Vector3(0.08, 0.36, 0.08), "wall",
+				Vector3(90, 0, -30)))
+			out.append(_p("den_scratch_rock",
+				"scratched rock marks the territory",
+				"sphere", Vector3(0.44, 0.14, -0.18),
+				Vector3(0.30, 0.26, 0.26), "stone"))
 		"cache":
 			out.append(_p("cache_chest",
 				"chest body holds the find", "box",
-				Vector3(0, 0.20, 0),
-				Vector3(0.52, 0.36, 0.40), "wood_dark"))
+				Vector3(0, 0.15, 0),
+				Vector3(0.38, 0.26, 0.30), "wood_dark"))
 			out.append(_p("cache_lid",
 				"curved lid caps the chest", "cyl",
-				Vector3(0, 0.40, 0),
-				Vector3(0.40, 0.54, 0.40), "wood",
+				Vector3(0, 0.29, 0),
+				Vector3(0.30, 0.40, 0.30), "wood",
 				Vector3(0, 0, 90)))
 			out.append(_p("cache_band",
 				"gold band straps the chest shut", "box",
-				Vector3(0, 0.28, 0),
-				Vector3(0.14, 0.52, 0.44), "trim",
+				Vector3(0, 0.21, 0),
+				Vector3(0.10, 0.38, 0.34), "trim",
 				Vector3.ZERO, 0.5))
+			out.append(_p("cache_coins",
+				"coin spill glints beside the chest",
+				"sphere", Vector3(0.26, 0.06, 0.20),
+				Vector3(0.22, 0.10, 0.18), "trim",
+				Vector3.ZERO, 0.6))
 			out.append(_p("cache_glint",
 				"glint diamond says worth the walk", "box",
-				Vector3(0, 0.78, 0),
-				Vector3(0.20, 0.20, 0.20), "trim",
+				Vector3(0, 0.60, 0),
+				Vector3(0.15, 0.15, 0.15), "trim",
 				Vector3(0, 0, 45), 1.1))
 	return out
 

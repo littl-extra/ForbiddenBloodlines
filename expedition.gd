@@ -14,6 +14,7 @@ const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const MapStructures = preload("res://src/map_structures.gd")
+const MapTerrain = preload("res://src/map_terrain.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
@@ -21,9 +22,6 @@ const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
-const PauseToolkit = preload(
-	"res://addons/pause_toolkit/pause_toolkit.gd")
-const SettingsPanel = preload("res://src/settings_panel.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -33,8 +31,8 @@ var _status: Label
 var _message := "Tap a hex to march."
 var _resource_bar: HBoxContainer
 var _cam_target := Vector3(0, 0, -0.2)
-var _cam_offset := Vector3(4.0, 5.4, 4.2)
-var _cam_zoom := 1.7
+var _cam_offset := Vector3(3.2, 5.8, 4.6)
+var _cam_zoom := 1.15 * preload("res://src/settings_live.gd").camera_factor()
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
@@ -46,16 +44,25 @@ var _objective: Label
 var _report_panel: Panel
 var _report_label: Label
 var _fight_button: Button
+var _end_button: Button
+var _menu_button: Button
+var _action_bar: Panel
+var _bar_wide := -1
 var _menu_panel: Panel
-var _pause = PauseToolkit.new()
-var _settings_panel: Control
-var _settings_res: Resource
 # The real controls that eat a tap (buttons, bars, panels).
 # A march tap anywhere else marches, even low on the map:
 # the old fixed bottom dead zone ate lower hexes silently
 # (new player audit 14).
 var _tap_blockers: Array = []
 var _objective_ring: MeshInstance3D
+var _objective_beacon: MeshInstance3D
+var _objective_beam: MeshInstance3D
+var _cache_glints: Array = []
+var _path_dots: Array = []
+var _path_dot_bases: Array = []
+var _fight_ready := false
+var _objective_arrow: Label
+var _objective_dist: Label
 var _pulse := 0.0
 # The warband lives outside _world so a map rebuild (fog,
 # objective, resources) never teleports or respawns it. On a
@@ -90,6 +97,17 @@ var _tile_mm: MultiMesh
 var _fog_mm: MultiMesh
 var _tile_colors := PackedColorArray()
 var _tile_centers := PackedVector3Array()
+# Decor instancing per mesh family, with the hex each
+# instance belongs to and its explored transform.
+# Unexplored instances sit at zero scale: decor is
+# country truth and never leaks through fog. Paint
+# diffs against _painted_explored so a march only
+# touches the hexes it just revealed.
+var _decor_mm := {}
+var _decor_transforms := {}
+var _decor_colors := {}
+var _decor_hex := {}
+var _painted_explored := {}
 var _fog_puffs: Array = []
 var _marker: MeshInstance3D
 # Dawn banner (hud_kit): queued at End Day, fired when the
@@ -112,9 +130,6 @@ func _ready() -> void:
 ## to the title, saving on the way.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
-		return
-	if _settings_panel != null and _settings_panel.visible:
-		_settings_panel.close()
 		return
 	if _popup != null and _popup.visible:
 		_popup.visible = false
@@ -198,6 +213,43 @@ func _build_ui() -> void:
 	_objective.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_objective, 0, 0, 0, 0, 30, 72, 470, 190)
 	layer.add_child(_objective)
+	# Next-action compass: gold arrow plus hex distance
+	# to the objective node, top right, only while the
+	# target is offscreen or still in fog. Objective is
+	# known truth by design; country around it is not.
+	_objective_arrow = Label.new()
+	_objective_arrow.text = "\u25b6"
+	_objective_arrow.anchor_left = 1.0
+	_objective_arrow.anchor_right = 1.0
+	_objective_arrow.offset_left = -96
+	_objective_arrow.offset_top = 18
+	_objective_arrow.offset_right = -24
+	_objective_arrow.offset_bottom = 90
+	_objective_arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective_arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_objective_arrow.pivot_offset = Vector2(36, 36)
+	_objective_arrow.add_theme_font_size_override("font_size", 44)
+	_objective_arrow.add_theme_color_override("font_color", Palette.BRIGHT_GOLD)
+	_objective_arrow.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_objective_arrow.add_theme_constant_override("shadow_offset_x", 2)
+	_objective_arrow.add_theme_constant_override("shadow_offset_y", 2)
+	_objective_arrow.visible = false
+	layer.add_child(_objective_arrow)
+	_objective_dist = Label.new()
+	_objective_dist.anchor_left = 1.0
+	_objective_dist.anchor_right = 1.0
+	_objective_dist.offset_left = -116
+	_objective_dist.offset_top = 88
+	_objective_dist.offset_right = -4
+	_objective_dist.offset_bottom = 124
+	_objective_dist.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective_dist.add_theme_font_size_override("font_size", 24)
+	_objective_dist.add_theme_color_override("font_color", Palette.CREAM)
+	_objective_dist.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
+	_objective_dist.add_theme_constant_override("shadow_offset_x", 2)
+	_objective_dist.add_theme_constant_override("shadow_offset_y", 2)
+	_objective_dist.visible = false
+	layer.add_child(_objective_dist)
 	_status = Label.new()
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
@@ -214,66 +266,62 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_status, 0, 1, 0, 1, 30, -244, 470, -188)
 	layer.add_child(_status)
-	var bar := Panel.new()
-	bar.anchor_top = 1.0
-	bar.anchor_right = 1.0
-	bar.anchor_bottom = 1.0
-	bar.offset_top = -168
-	bar.offset_bottom = -112
+	# Proper UI (Micheal, 2026-12-25): one bottom bar
+	# panel carries resources and actions together, so
+	# safe-area shift moves one rect and chips can never
+	# slide behind buttons. Portrait stacks chips over
+	# buttons; landscape runs one row. Menu dropdown
+	# holds the doors. No cyan block grid.
+	var action_bar := Panel.new()
+	_action_bar = action_bar
+	action_bar.name = "MapBottomBar"
+	action_bar.anchor_top = 1.0
+	action_bar.anchor_right = 1.0
+	action_bar.anchor_bottom = 1.0
+	action_bar.offset_top = -176
 	var bar_style := StyleBoxFlat.new()
-	bar_style.bg_color = Color(Palette.DEEP_INDIGO, 0.92)
+	bar_style.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
 	bar_style.border_color = Palette.GOLD
-	bar_style.set_border_width_all(3)
-	bar.add_theme_stylebox_override("panel", bar_style)
-	Screen.wide(bar, 0, 1, 0, 1, 18, -168, 560, -112)
-	layer.add_child(bar)
-	_tap_blockers.append(bar)
+	bar_style.border_width_top = 3
+	action_bar.add_theme_stylebox_override("panel", bar_style)
+	Screen.wide(action_bar, 0, 1, 1, 1, 0, -104, 0, 0)
+	layer.add_child(action_bar)
+	_tap_blockers.append(action_bar)
 	_resource_bar = HBoxContainer.new()
 	_resource_bar.name = "ResourceBar"
 	_resource_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	_resource_bar.add_theme_constant_override("separation", 22)
 	_resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_resource_bar.anchor_top = 1.0
 	_resource_bar.anchor_right = 1.0
-	_resource_bar.anchor_bottom = 1.0
 	_resource_bar.offset_left = 18
+	_resource_bar.offset_top = 10
 	_resource_bar.offset_right = -12
-	_resource_bar.offset_bottom = -112
-	_resource_bar.offset_top = -160
-	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -160, 550, -112)
-	layer.add_child(_resource_bar)
-	# Proper UI (Micheal, 2026-12-25): one bottom action
-	# bar, Fight and End Day always under the thumb, and
-	# a Menu dropdown for the doors. No cyan block grid.
-	var action_bar := Panel.new()
-	action_bar.anchor_top = 1.0
-	action_bar.anchor_right = 1.0
-	action_bar.anchor_bottom = 1.0
-	action_bar.offset_top = -104
-	var bar_style2 := StyleBoxFlat.new()
-	bar_style2.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
-	bar_style2.border_color = Palette.GOLD
-	bar_style2.border_width_top = 3
-	action_bar.add_theme_stylebox_override("panel", bar_style2)
-	layer.add_child(action_bar)
-	_tap_blockers.append(action_bar)
+	_resource_bar.offset_bottom = 66
+	action_bar.add_child(_resource_bar)
 	_fight_button = _button(layer, "Fight", Vector2(24, -88),
 		func() -> void: _fight())
 	IconSet.on_button(_fight_button, "icon_ui_fight", 40)
+	layer.remove_child(_fight_button)
+	action_bar.add_child(_fight_button)
 	_place_bar_button(_fight_button, 0.0, 24, 224)
 	var end_button := _button(layer, "End Day", Vector2(240, -88),
 		func() -> void: _end_day_pressed())
 	IconSet.on_button(end_button, "icon_ui_end_day", 40)
+	layer.remove_child(end_button)
+	action_bar.add_child(end_button)
 	_place_bar_button(end_button, 0.0, 240, 440)
+	_end_button = end_button
 	_menu_panel = Panel.new()
 	_menu_panel.anchor_left = 1.0
 	_menu_panel.anchor_top = 1.0
 	_menu_panel.anchor_right = 1.0
 	_menu_panel.anchor_bottom = 1.0
 	_menu_panel.offset_left = -344
-	_menu_panel.offset_top = -112 - 5 * 76 - 16  # refit below
+	_menu_panel.offset_top = -184 - 4 * 76 - 24
 	_menu_panel.offset_right = -24
-	_menu_panel.offset_bottom = -112
+	_menu_panel.offset_bottom = -184
+	Screen.wide(_menu_panel, 1, 1, 1, 1,
+		-344, -112 - 4 * 76 - 24, -24, -112)
 	var menu_style := StyleBoxFlat.new()
 	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
 	menu_style.border_color = Palette.GOLD
@@ -295,13 +343,7 @@ func _build_ui() -> void:
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
 			_refresh_ui()],
-		["Settings", func() -> void:
-			_menu_panel.visible = false
-			_pause.open_from("menu", func() -> void:
-				_pause.open_settings(_settings_res))],
 	]
-	_menu_panel.offset_top = -112 \
-		- menu_rows.size() * 76 - 16
 	for i in range(menu_rows.size()):
 		var row: Array = menu_rows[i]
 		var row_button := _button(layer, String(row[0]),
@@ -320,14 +362,16 @@ func _build_ui() -> void:
 		var row_icons := {"Farm": IconSet.node_icon("homestead"),
 			"Fusion Lab": "icon_action_head_strike",
 			"Creatures": "icon_ui_keep",
-			"Craft Net": IconSet.resource_icon("net"),
-		"Settings": "icon_ui_settings"}
+			"Craft Net": IconSet.resource_icon("net")}
 		if row_icons.has(String(row[0])):
 			IconSet.on_button(row_button,
 				String(row_icons[String(row[0])]), 40)
 	var menu_button := _button(layer, "Menu", Vector2(456, -88),
 		func() -> void: _menu_panel.visible = not _menu_panel.visible)
+	layer.remove_child(menu_button)
+	action_bar.add_child(menu_button)
 	_place_bar_button(menu_button, 1.0, -264, -24)
+	_menu_button = menu_button
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
@@ -412,21 +456,6 @@ func _build_ui() -> void:
 	# Installed last so the banner draws over the map; every
 	# hud_kit surface ignores the mouse, taps march through it.
 	_hud = Hud.install(layer)
-	# The one Settings surface (TODO 1), same as title,
-	# farm Menu, and battle pause. Close returns to the
-	# Menu it opened from and reapplies camera.
-	var built: Dictionary = SettingsPanel.build(
-		self, layer, _pause,
-		func() -> void:
-			_apply_camera()
-			if _pause.take_origin() == "menu":
-				_menu_panel.visible = true,
-		func() -> void:
-			get_tree().change_scene_to_file(
-				"res://title.tscn"))
-	_settings_panel = built["panel"]
-	_settings_res = built["res"]
-	_tap_blockers.append(_settings_panel)
 
 
 ## Fire the queued dawn banner once, then forget it: a second
@@ -505,9 +534,7 @@ func _apply_camera() -> void:
 	_cam_target.x = clampf(_cam_target.x, -96.0, 96.0)
 	_cam_target.z = clampf(_cam_target.z, -82.0, 82.0)
 	_cam_zoom = clampf(_cam_zoom, 0.5, 22.0)
-	_camera.position = _cam_target + _cam_offset \
-		* preload("res://src/settings_live.gd") \
-			.effective_zoom(_cam_zoom)
+	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 
 
@@ -518,17 +545,156 @@ func _pan(relative: Vector2) -> void:
 	var forward := -_camera.global_transform.basis.z
 	forward.y = 0
 	forward = forward.normalized()
-	var k := 0.012 * preload("res://src/settings_live.gd").effective_zoom(_cam_zoom) * preload("res://src/settings_live.gd").sensitivity()
+	var k := 0.012 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
 	_cam_target -= right * relative.x * k
 	_cam_target += forward * relative.y * k
 	_apply_camera()
 
 
+## Bottom bar arrangement per orientation, set by hand
+## because bar children ride the panel: declared wide
+## rects would safe-shift each child on its own and
+## slide chips behind buttons. Portrait stacks chips
+## over buttons, landscape runs one row.
+func _layout_bar(wide: bool) -> void:
+	if _resource_bar == null:
+		return
+	if wide:
+		_resource_bar.anchor_left = 0.0
+		_resource_bar.anchor_right = 0.0
+		_resource_bar.offset_left = 24
+		_resource_bar.offset_top = 26
+		_resource_bar.offset_right = 524
+		_resource_bar.offset_bottom = 82
+		_place_bar_button(_fight_button, 0.0, 540, 740)
+		_place_bar_button(_end_button, 0.0, 756, 956)
+	else:
+		_resource_bar.anchor_left = 0.0
+		_resource_bar.anchor_right = 1.0
+		_resource_bar.offset_left = 18
+		_resource_bar.offset_top = 10
+		_resource_bar.offset_right = -12
+		_resource_bar.offset_bottom = 66
+		_place_bar_button(_fight_button, 0.0, 24, 224)
+		_place_bar_button(_end_button, 0.0, 240, 440)
+	_place_bar_button(_menu_button, 1.0, -264, -24)
+
+
+## Pure: objective beacon bob and spin. Fast readable
+## juice, never a strobe: period about two seconds.
+static func beacon_pose(time: float) -> Dictionary:
+	return {"y": 2.05 + 0.16 * sin(time * 3.1),
+		"rot": time * 1.4}
+
+
+## Pure: march preview dots along a paid path, spaced
+## evenly, start excluded, destination included.
+static func path_preview_points(points: Array,
+		spacing: float = 0.45) -> Array:
+	var out: Array = []
+	if points.size() < 2 or spacing <= 0.0:
+		return out
+	var carry := spacing
+	for i in range(1, points.size()):
+		var a: Vector3 = points[i - 1]
+		var b: Vector3 = points[i]
+		var seg := a.distance_to(b)
+		var at := carry
+		while at < seg:
+			out.append(a.lerp(b, at / seg))
+			at += spacing
+		carry = at - seg
+	out.append(points[points.size() - 1])
+	return out
+
+
+## Pure: compass arrow angle on screen. Camera right
+## and forward are ground-plane axes; angle zero points
+## right, matching the arrow glyph at rest.
+static func arrow_angle(right: Vector3, forward: Vector3,
+		to_target: Vector3) -> float:
+	var flat := Vector3(to_target.x, 0, to_target.z)
+	if flat.length() < 0.001:
+		return 0.0
+	flat = flat.normalized()
+	return atan2(-flat.dot(forward), flat.dot(right))
+
+
+func _update_objective_arrow() -> void:
+	if _objective_arrow == null or _camera == null:
+		return
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition != world:
+		_objective_arrow.visible = false
+		_objective_dist.visible = false
+		return
+	var target: Dictionary = world.node_by_id(
+		gs.objective_target())
+	if target.is_empty() or target["pos"] == world.warband_pos:
+		_objective_arrow.visible = false
+		_objective_dist.visible = false
+		return
+	var at: Vector3 = hex_to_world(target["pos"])
+	var screen := _camera.unproject_position(at)
+	var view := get_viewport().get_visible_rect().size
+	var on_screen := not _camera.is_position_behind(at) \
+		and screen.x > 60.0 and screen.x < view.x - 60.0 \
+		and screen.y > 120.0 and screen.y < view.y - 220.0
+	if on_screen and world.is_explored(target["pos"]):
+		_objective_arrow.visible = false
+		_objective_dist.visible = false
+		return
+	var right := _camera.global_transform.basis.x
+	right.y = 0
+	var forward := -_camera.global_transform.basis.z
+	forward.y = 0
+	_objective_arrow.rotation = arrow_angle(
+		right.normalized(), forward.normalized(),
+		at - hex_to_world(world.warband_pos))
+	var dist := Expedition._hex_distance(
+		world.warband_pos, target["pos"])
+	_objective_dist.text = "%d hex" % dist
+	_objective_arrow.visible = true
+	_objective_dist.visible = true
+
+
 func _process(delta: float) -> void:
 	_pulse += delta
+	var view := get_viewport().get_visible_rect().size
+	var wide := 1 if view.x > view.y else 0
+	if wide != _bar_wide:
+		_bar_wide = wide
+		_layout_bar(wide == 1)
 	if _objective_ring != null and is_instance_valid(_objective_ring):
 		var breathe := 1.0 + 0.07 * sin(_pulse * 3.0)
 		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
+	if _objective_beacon != null and is_instance_valid(_objective_beacon):
+		var pose := beacon_pose(_pulse)
+		_objective_beacon.position.y = float(_objective_beacon.get_meta("base_y", 0.0)) + float(pose["y"]) - 2.05
+		_objective_beacon.rotation.y = float(pose["rot"])
+	if _objective_beam != null and is_instance_valid(_objective_beam):
+		var beam_mat := _objective_beam.material_override as StandardMaterial3D
+		if beam_mat != null:
+			beam_mat.albedo_color.a = 0.16 + 0.07 * sin(_pulse * 2.4)
+	for glint in _cache_glints:
+		if is_instance_valid(glint):
+			glint.rotation.y = _pulse * 1.8
+			glint.position.y = 0.60 + 0.07 * sin(_pulse * 2.6 + glint.position.x * 3.0)
+	for i in range(_path_dots.size()):
+		var dot: MeshInstance3D = _path_dots[i]
+		if dot.visible:
+			var wave := 0.75 + 0.45 * maxf(0.0, sin(_pulse * 5.0 - float(i) * 0.55))
+			dot.scale = Vector3.ONE * wave
+	if _fight_button != null:
+		if _fight_ready:
+			var pop := 1.0 + 0.035 * sin(_pulse * 4.2)
+			_fight_button.pivot_offset = _fight_button.size * 0.5
+			_fight_button.scale = Vector2(pop, pop)
+			_fight_button.modulate = Color(1.12, 1.08, 0.92)
+		else:
+			_fight_button.scale = Vector2.ONE
+			_fight_button.modulate = Color.WHITE
+	_update_objective_arrow()
 	if _marching:
 		if not _warband_bodies.is_empty() \
 				and is_instance_valid(_warband_bodies[0]):
@@ -715,7 +881,7 @@ func _sync_warband() -> void:
 			_warband_bodies.append(body)
 			_warband_bubbles.append(TalkBubble.build(body, 2.35))
 	if not _marching:
-		_march_points = [hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)]
+		_march_points = [hex_to_world(world.warband_pos) + Vector3(0, ground_y(world.warband_pos) + 0.03, 0)]
 		_march_total = 0.0
 		_march_s = 0.0
 		_place_warband()
@@ -762,8 +928,6 @@ func _place_warband() -> void:
 
 ## Mouse only: touch arrives emulated as mouse.
 func _unhandled_input(event: InputEvent) -> void:
-	if _settings_panel != null and _settings_panel.visible:
-		return
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
 		_cam_zoom /= preload("res://src/settings_live.gd") \
@@ -908,7 +1072,7 @@ func _confirm_march() -> void:
 		# already shows the destination; the squad earns it.
 		_march_points = []
 		for step in result.get("path", []):
-			_march_points.append(hex_to_world(step) + Vector3(0, 0.03, 0))
+			_march_points.append(hex_to_world(step) + Vector3(0, ground_y(step) + 0.03, 0))
 		_march_total = 0.0
 		for i in range(1, _march_points.size()):
 			_march_total += _march_points[i - 1].distance_to(_march_points[i])
@@ -987,36 +1151,149 @@ func _instanced(mesh: Mesh, mat: Material,
 
 
 static func terrain_color(pos: Vector2i) -> Color:
-	match Expedition.terrain_kind(pos):
-		"river":
-			return Color(0.20, 0.42, 0.72)
-		"road":
-			return Color(0.64, 0.52, 0.35)
-		"forest":
-			var fshade := 0.10 * float(absi(pos.x * 13 + pos.y * 29) % 3)
-			return Color(0.20, 0.40, 0.21).darkened(fshade)
-		"bog":
-			return Color(0.24, 0.44, 0.40)
-		"hill":
-			return Color(0.55, 0.50, 0.38)
-		_:
-			var shade := 0.13 * float(absi(pos.x * 31 + pos.y * 17) % 4) / 3.0
-			var base := Color(0.30, 0.50, 0.24)
-			if (pos.x + pos.y) % 2 == 0:
-				base = base.lightened(0.07)
-			return base.darkened(shade)
+	return MapTerrain.color_of(pos)
 
+
+## Explored ground height at a hex, fog-flat zero
+## anywhere unexplored so height never leaks.
+func ground_y(pos: Vector2i) -> float:
+	return MapTerrain.height_of(pos) \
+		if world.is_explored(pos) else 0.0
+
+
+## Road direction at a hex from neighbor kinds, so
+## ruts run along the road. East-west wins ties; the
+## stronghold branch reads north-south on its own.
+static func road_dir(pos: Vector2i) -> Vector2:
+	var east := Expedition.terrain_kind(
+		pos + Vector2i(1, 0)) == "road"
+	var west := Expedition.terrain_kind(
+		pos + Vector2i(-1, 0)) == "road"
+	var north := Expedition.terrain_kind(
+		pos + Vector2i(0, -1)) == "road"
+	var south := Expedition.terrain_kind(
+		pos + Vector2i(0, 1)) == "road"
+	if (north or south) and not (east or west):
+		return Vector2(0, 1)
+	return Vector2(1, 0)
+
+
+func _decor_mesh(family: String) -> Mesh:
+	match family:
+		"pine":
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.0
+			mesh.bottom_radius = 0.30
+			mesh.height = 1.0
+			mesh.radial_segments = 7
+			return mesh
+		"round":
+			var mesh := SphereMesh.new()
+			mesh.radius = 0.5
+			mesh.height = 1.0
+			mesh.radial_segments = 10
+			mesh.rings = 5
+			return mesh
+		"trunk":
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.045
+			mesh.bottom_radius = 0.06
+			mesh.height = 0.36
+			mesh.radial_segments = 6
+			return mesh
+		"rock", "stone", "bloom":
+			var mesh := SphereMesh.new()
+			mesh.radius = 0.5
+			mesh.height = 1.0
+			mesh.radial_segments = 7
+			mesh.rings = 4
+			return mesh
+		"tuft":
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.02
+			mesh.bottom_radius = 0.13
+			mesh.height = 0.19
+			mesh.radial_segments = 6
+			return mesh
+		"reed":
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.008
+			mesh.bottom_radius = 0.035
+			mesh.height = 0.52
+			mesh.radial_segments = 5
+			return mesh
+		"pool":
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = 0.34
+			mesh.bottom_radius = 0.34
+			mesh.height = 0.035
+			mesh.radial_segments = 12
+			return mesh
+		"rut":
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.92, 0.025, 0.055)
+			return mesh
+	return BoxMesh.new()
+
+
+
+## Living decor material per family: canopy, tuft, and
+## reed sway in one wind; pool water shimmers; rock,
+## trunk, rut, and stone stay still. Instance color
+## carries tint through COLOR in both shaders.
+static func decor_shader_code(family: String) -> String:
+	if family in ["pine", "round", "tuft", "reed"]:
+		return """
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+void vertex() {
+	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float lift = clamp(VERTEX.y + 0.5, 0.0, 1.0);
+	float sway = sin(TIME * 1.7 + world.x * 0.35
+		+ world.z * 0.27) * 0.035 * lift;
+	VERTEX.x += sway;
+	VERTEX.z += sway * 0.6;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.92;
+}
+"""
+	if family == "pool":
+		return """
+shader_type spatial;
+render_mode diffuse_lambert, specular_schlick_ggx;
+void fragment() {
+	float shimmer = 0.5 + 0.5 * sin(TIME * 2.2
+		+ UV.x * 12.0 + UV.y * 9.0);
+	ALBEDO = COLOR.rgb * (0.92 + 0.16 * shimmer);
+	EMISSION = COLOR.rgb * 0.10 * shimmer;
+	ROUGHNESS = 0.25;
+}
+"""
+	return ""
+
+
+static func decor_material(family: String,
+		plain: Material) -> Material:
+	var code := decor_shader_code(family)
+	if code == "":
+		return plain
+	var shader := Shader.new()
+	shader.code = code
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
 
 func _build_static() -> void:
 	var tile_transforms: Array = []
 	var tile_colors: Array = []
 	var fog_transforms: Array = []
 	var fog_colors: Array = []
-	var decor_transforms: Array = []
-	var decor_colors: Array = []
-	var node_hexes := {}
-	for node in world.nodes:
-		node_hexes[node["pos"]] = true
+	for family in MapTerrain.DECOR_MESHES:
+		_decor_transforms[family] = []
+		_decor_colors[family] = []
+		_decor_hex[family] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261224
 	for y in range(Expedition.MAP_H):
@@ -1024,45 +1301,20 @@ func _build_static() -> void:
 			var pos := Vector2i(x, y)
 			var center := hex_to_world(pos)
 			_tile_centers.append(center)
-			_tile_colors.append(terrain_color(pos))
-			tile_transforms.append(Transform3D(Basis.IDENTITY,
+			_tile_colors.append(MapTerrain.color_of(pos))
+			# Born fogged: flat uniform ground, cap on.
+			# _paint_tiles raises and dresses only
+			# explored hexes; decor instances are built
+			# there, never for fog country.
+			tile_transforms.append(Transform3D(
+				Basis.IDENTITY,
 				center + Vector3(0, -0.15, 0)))
-			tile_colors.append(_tile_colors[_tile_colors.size() - 1])
-			fog_transforms.append(Transform3D(Basis.IDENTITY,
+			tile_colors.append(MapTerrain.fog_color())
+			fog_transforms.append(Transform3D(
+				Basis.IDENTITY,
 				center + Vector3(0, 0.10, 0)))
-			fog_colors.append(Palette.FOG_INDIGO)
-			if node_hexes.has(pos):
-				continue
-			var kind := Expedition.terrain_kind(pos)
-			if kind == "forest":
-				for i in range(1):
-					var at := center + Vector3(
-						rng.randf_range(-0.32, 0.32), 0.34,
-						rng.randf_range(-0.32, 0.32))
-					var sc := rng.randf_range(0.34, 0.58)
-					decor_transforms.append(Transform3D(
-						Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), at))
-					decor_colors.append(Color(0.18, 0.40, 0.20).lightened(
-						rng.randf_range(0.0, 0.12)))
-			elif kind == "hill":
-				var sc := rng.randf_range(1.0, 1.5)
-				decor_transforms.append(Transform3D(
-					Basis.IDENTITY.scaled(Vector3(sc, sc * 0.8, sc)),
-					center + Vector3(0, 0.35, 0)))
-				decor_colors.append(Color(0.52, 0.49, 0.45))
-			elif kind == "bog":
-				for i in range(2):
-					decor_transforms.append(Transform3D(
-						Basis.IDENTITY.scaled(Vector3(0.25, 0.5, 0.25)),
-						center + Vector3(rng.randf_range(-0.3, 0.3),
-							0.22, rng.randf_range(-0.3, 0.3))))
-					decor_colors.append(Color(0.30, 0.55, 0.45))
-			elif kind == "grass" and rng.randf() < 0.18:
-				decor_transforms.append(Transform3D(
-					Basis.IDENTITY.scaled(Vector3(0.7, 0.45, 0.7)),
-					center + Vector3(rng.randf_range(-0.3, 0.3),
-						0.16, rng.randf_range(-0.3, 0.3))))
-				decor_colors.append(Color(0.28, 0.50, 0.26))
+			fog_colors.append(
+				Color(Palette.FOG_INDIGO, 0.30))
 	var tile_mesh := CylinderMesh.new()
 	tile_mesh.top_radius = 0.56
 	tile_mesh.bottom_radius = 0.58
@@ -1070,6 +1322,7 @@ func _build_static() -> void:
 	tile_mesh.radial_segments = 6
 	var tile_mat := StandardMaterial3D.new()
 	tile_mat.vertex_color_use_as_albedo = true
+	tile_mat.roughness = 0.95
 	_tile_mm = _instanced(tile_mesh, tile_mat,
 		tile_transforms, tile_colors).multimesh
 	var fog_mesh := CylinderMesh.new()
@@ -1083,22 +1336,23 @@ func _build_static() -> void:
 	fog_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_fog_mm = _instanced(fog_mesh, fog_mat,
 		fog_transforms, fog_colors).multimesh
-	var cone_mesh := CylinderMesh.new()
-	cone_mesh.top_radius = 0.0
-	cone_mesh.bottom_radius = 0.34
-	cone_mesh.height = 1.1
-	cone_mesh.radial_segments = 8
 	var decor_mat := StandardMaterial3D.new()
 	decor_mat.vertex_color_use_as_albedo = true
-	_instanced(cone_mesh, decor_mat, decor_transforms, decor_colors)
-	# Drifting mist puffs over the whole country.
+	decor_mat.roughness = 0.92
+	for family in MapTerrain.DECOR_MESHES:
+		var node := _instanced(_decor_mesh(family),
+			decor_material(family, decor_mat), [], [])
+		node.name = "Decor_" + family
+		_decor_mm[family] = node.multimesh
+	# Drifting mist puffs, unexplored ground only: the
+	# paint step hides any puff whose hex is explored.
 	var puff_mesh := SphereMesh.new()
 	puff_mesh.radius = 0.5
 	puff_mesh.height = 1.0
 	puff_mesh.radial_segments = 12
 	puff_mesh.rings = 6
 	var puff_mat := StandardMaterial3D.new()
-	puff_mat.albedo_color = Color(Palette.DAWN_VIOLET.lightened(0.30), 0.16)
+	puff_mat.albedo_color = Color(Palette.DAWN_VIOLET.lightened(0.30), 0.10)
 	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in range(360):
@@ -1126,33 +1380,90 @@ func _build_static() -> void:
 	_marker.material_override = marker_mat
 	_marker.visible = false
 	add_child(_marker)
+	# March preview dots, pooled once, waved in process.
+	var dot_mesh := SphereMesh.new()
+	dot_mesh.radius = 0.09
+	dot_mesh.height = 0.18
+	dot_mesh.radial_segments = 10
+	dot_mesh.rings = 5
+	var dot_mat := StandardMaterial3D.new()
+	dot_mat.albedo_color = Palette.BRIGHT_GOLD
+	dot_mat.emission_enabled = true
+	dot_mat.emission = Color(1.0, 0.75, 0.20)
+	dot_mat.emission_energy_multiplier = 0.8
+	dot_mat.no_depth_test = true
+	for i in range(48):
+		var dot := MeshInstance3D.new()
+		dot.mesh = dot_mesh
+		dot.material_override = dot_mat
+		dot.visible = false
+		dot.name = "PathDot_%d" % i
+		add_child(dot)
+		_path_dots.append(dot)
 
 
-## Fog paint over instance colors. Explored hexes show
-## true terrain and no cap; the rest dim under mist.
+## Fog paint, diffed: hexes explored since last paint
+## rise to terrain height, wear true color, shed the
+## fog cap, and grow their decor. Everything else was
+## born fogged and stays flat uniform mist ground.
 func _paint_tiles() -> void:
 	if _tile_mm == null:
 		return
-	var explored := {}
+	var fresh := {}
 	for key in world.explored:
 		var parts := String(key).split(",")
-		if parts.size() == 2:
-			explored[int(parts[1]) * Expedition.MAP_W + int(parts[0])] = true
-	for i in range(_tile_colors.size()):
-		var color := _tile_colors[i]
-		if explored.has(i):
-			_tile_mm.set_instance_color(i, color)
-			_fog_mm.set_instance_transform(i, Transform3D(
-				Basis.IDENTITY.scaled(Vector3.ZERO),
-				_tile_centers[i]))
-		else:
-			_tile_mm.set_instance_color(i, color.darkened(0.45).lerp(
-				Color(0.30, 0.36, 0.52), 0.45))
-			_fog_mm.set_instance_transform(i, Transform3D(
-				Basis.IDENTITY, _tile_centers[i] + Vector3(0, 0.10, 0)))
+		if parts.size() != 2:
+			continue
+		var index := int(parts[1]) * Expedition.MAP_W \
+			+ int(parts[0])
+		if not _painted_explored.has(index):
+			fresh[index] = Vector2i(int(parts[0]),
+				int(parts[1]))
+	if fresh.is_empty():
+		return
+	var node_hexes := {}
+	for node in world.nodes:
+		node_hexes[node["pos"]] = true
+	var touched := {}
+	for index in fresh:
+		var pos: Vector2i = fresh[index]
+		var center := _tile_centers[index]
+		var ground := MapTerrain.height_of(pos)
+		_tile_mm.set_instance_color(index,
+			_tile_colors[index])
+		_tile_mm.set_instance_transform(index,
+			Transform3D(Basis.IDENTITY,
+				center + Vector3(0, ground - 0.15, 0)))
+		_fog_mm.set_instance_transform(index,
+			Transform3D(Basis.IDENTITY.scaled(
+				Vector3.ZERO), center))
+		_painted_explored[index] = true
+		for piece in MapTerrain.decor_for(pos,
+				node_hexes.has(pos), road_dir(pos)):
+			var family := String(piece["mesh"])
+			var offset: Vector3 = piece["offset"]
+			var at := center + Vector3(offset.x,
+				ground + offset.y, offset.z)
+			var basis := Basis(Vector3.UP,
+				float(piece["rot_y"])).scaled(
+				piece["scale"])
+			_decor_transforms[family].append(
+				Transform3D(basis, at))
+			_decor_colors[family].append(piece["color"])
+			_decor_hex[family].append(index)
+			touched[family] = true
+	for family in touched:
+		var mm: MultiMesh = _decor_mm[family]
+		var transforms: Array = _decor_transforms[family]
+		var colors: Array = _decor_colors[family]
+		mm.instance_count = transforms.size()
+		for i in range(transforms.size()):
+			mm.set_instance_transform(i, transforms[i])
+			mm.set_instance_color(i, colors[i])
 	for puff in _fog_puffs:
 		(puff["node"] as MeshInstance3D).visible = \
 			not world.is_explored(puff["cell"])
+
 
 ## State changed: repaint fog, rebuild structures and
 ## defenders, refresh words. Taps never call this.
@@ -1170,6 +1481,9 @@ func _rebuild() -> void:
 		_weather.set_fraction(_clock_fraction(), world.day)
 	_paint_tiles()
 	_defenders = []
+	_cache_glints = []
+	_objective_beacon = null
+	_objective_beam = null
 	for child in _dynamic.get_children():
 		child.queue_free()
 	var gs_early = get_node_or_null("/root/GameState")
@@ -1186,7 +1500,10 @@ func _rebuild() -> void:
 		if not MapStructures.structure_shown(node,
 				world.is_explored(pos)):
 			continue
-		var base: Vector3 = hex_to_world(pos)
+		# Structure stands back-left on its hex so the
+		# warband front-right never buries the landmark.
+		var base: Vector3 = hex_to_world(pos) \
+			+ Vector3(-0.10, ground_y(pos), -0.16)
 		var claimed := bool(node["claimed"])
 		var raided := bool(node["raided"])
 		MapStructures.build(_dynamic, String(node["kind"]),
@@ -1270,8 +1587,14 @@ func _rebuild() -> void:
 				world.is_explored(cell),
 				world.caches_taken.has(
 				"%d,%d" % [cell.x, cell.y])):
-			MapStructures.build(_dynamic, "cache",
-				hex_to_world(cell))
+			var cache_root := MapStructures.build(
+				_dynamic, "cache",
+				hex_to_world(cell) + Vector3(0,
+					ground_y(cell), 0))
+			var glint := cache_root.get_node_or_null(
+				"cache_glint")
+			if glint != null:
+				_cache_glints.append(glint)
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
 		if not target.is_empty() and world.is_explored(target["pos"]):
@@ -1280,7 +1603,7 @@ func _rebuild() -> void:
 			ring_mesh.inner_radius = 0.58
 			ring_mesh.outer_radius = 0.72
 			_objective_ring.mesh = ring_mesh
-			_objective_ring.position = hex_to_world(target["pos"]) + Vector3(0, 0.12, 0)
+			_objective_ring.position = hex_to_world(target["pos"]) + Vector3(0, ground_y(target["pos"]) + 0.12, 0)
 			var ring_mat := StandardMaterial3D.new()
 			ring_mat.albedo_color = Color(1.0, 0.82, 0.25)
 			ring_mat.emission_enabled = true
@@ -1289,6 +1612,40 @@ func _rebuild() -> void:
 			_objective_ring.material_override = ring_mat
 			_objective_ring.name = "ObjectiveRing"
 			_dynamic.add_child(_objective_ring)
+			_objective_beam = MeshInstance3D.new()
+			var beam_mesh := CylinderMesh.new()
+			beam_mesh.top_radius = 0.16
+			beam_mesh.bottom_radius = 0.34
+			beam_mesh.height = 2.0
+			beam_mesh.radial_segments = 12
+			_objective_beam.mesh = beam_mesh
+			_objective_beam.position = hex_to_world(target["pos"]) + Vector3(0, ground_y(target["pos"]) + 1.0, 0)
+			var beam_mat := StandardMaterial3D.new()
+			beam_mat.albedo_color = Color(1.0, 0.82, 0.30, 0.18)
+			beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			beam_mat.no_depth_test = true
+			_objective_beam.material_override = beam_mat
+			_objective_beam.name = "ObjectiveBeam"
+			_dynamic.add_child(_objective_beam)
+			_objective_beacon = MeshInstance3D.new()
+			var beacon_mesh := CylinderMesh.new()
+			beacon_mesh.top_radius = 0.30
+			beacon_mesh.bottom_radius = 0.0
+			beacon_mesh.height = 0.55
+			beacon_mesh.radial_segments = 4
+			_objective_beacon.mesh = beacon_mesh
+			_objective_beacon.position = hex_to_world(target["pos"]) + Vector3(0, ground_y(target["pos"]) + 2.05, 0)
+			var beacon_mat := StandardMaterial3D.new()
+			beacon_mat.albedo_color = Palette.BRIGHT_GOLD
+			beacon_mat.emission_enabled = true
+			beacon_mat.emission = Color(1.0, 0.75, 0.20)
+			beacon_mat.emission_energy_multiplier = 0.9
+			beacon_mat.no_depth_test = true
+			_objective_beacon.material_override = beacon_mat
+			_objective_beacon.name = "ObjectiveBeacon"
+			_objective_beacon.set_meta("base_y", _objective_beacon.position.y)
+			_dynamic.add_child(_objective_beacon)
 	_sync_marker()
 	# Warband: the marching squad in file, on its own layer so
 	# this rebuild cannot teleport it mid-march.
@@ -1301,7 +1658,30 @@ func _sync_marker() -> void:
 		return
 	_marker.visible = _pending_cell.x >= 0
 	if _marker.visible:
-		_marker.position = hex_to_world(_pending_cell) + Vector3(0, 0.10, 0)
+		_marker.position = hex_to_world(_pending_cell) + Vector3(0, ground_y(_pending_cell) + 0.10, 0)
+	_sync_path_preview()
+
+
+## Animated dotted preview of the exact paid path, so
+## the next action reads before March is tapped.
+func _sync_path_preview() -> void:
+	var points: Array = []
+	if _pending_cell.x >= 0 and not _marching \
+			and _pending_cell != world.warband_pos:
+		var cells: Array = world.path_to(_pending_cell)
+		var world_points: Array = []
+		for cell in cells:
+			world_points.append(hex_to_world(cell)
+				+ Vector3(0, ground_y(cell) + 0.16, 0))
+		points = path_preview_points(world_points)
+	_path_dot_bases = points
+	for i in range(_path_dots.size()):
+		var dot: MeshInstance3D = _path_dots[i]
+		if i < points.size():
+			dot.position = points[i]
+			dot.visible = true
+		else:
+			dot.visible = false
 
 
 ## Words and button gates only. Cheap enough for a tap.
@@ -1318,6 +1698,7 @@ func _refresh_ui() -> void:
 		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
 			marching += 1
 	var fight_ready := bool(gate["ok"]) and marching > 0
+	_fight_ready = fight_ready
 	if _fight_button != null:
 		_fight_button.disabled = not fight_ready
 	var status_text := _message

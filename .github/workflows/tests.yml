@@ -47,6 +47,7 @@ jobs:
               test_farm_dressing) floor=30 ;;
               test_palette) floor=51 ;;
               test_farm_life) floor=36 ;;
+              test_maplove) floor=57 ;;
               test_weather) floor=72 ;;
               test_stage_edges) floor=37 ;;
               test_alignart) floor=75 ;;
