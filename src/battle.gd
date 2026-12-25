@@ -1693,6 +1693,10 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		var line: Dictionary = u["gambits"][line_idx]
 		if action != "":
 			break
+		# FFXII rule: a line switched off is skipped whole,
+		# priority passes to the next line down.
+		if not bool(line.get("on", true)):
+			continue
 		var cond := String(line.get("if", ""))
 		var found := _gambit_target(u, foes, cond, head_type)
 		if found.is_empty():

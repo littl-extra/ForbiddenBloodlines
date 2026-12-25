@@ -654,6 +654,16 @@ func _init() -> void:
 	var think_actor: String = think_battle.next_actor()
 	var think_result: Dictionary = think_battle.act(think_actor)
 	check("watch it think reports line", think_result.has("gambit_line"))
+	# FFXII on/off: a switched-off line is skipped whole.
+	var off_battle = Battle.new()
+	off_battle.set_seed(11)
+	off_battle.setup(Creatures.demo_squad(11), Battle.FIELD_W, Battle.FIELD_H, {})
+	var off_actor: String = off_battle.next_actor()
+	for line in off_battle.unit(off_actor)["gambits"]:
+		line["on"] = false
+	var off_result: Dictionary = off_battle.act(off_actor)
+	check("all lines off means no gambit fires",
+		int(off_result.get("gambit_line", -2)) == -1)
 	# Audit regressions: lying rules.
 	var audit = Battle.new()
 	audit.set_seed(3)
@@ -715,7 +725,7 @@ func _init() -> void:
 	check("order buttons anchor to the bottom edge",
 		main_scene._head_button.anchor_top == 1.0
 		and main_scene._head_button.anchor_bottom == 1.0
-		and main_scene._head_button.offset_top == -88.0
+		and main_scene._head_button.offset_top == -96.0
 		and main_scene._pause_button.anchor_top == 0.0)
 	check("battle panels center on any frame",
 		main_scene._victory_panel.anchor_left == 0.5

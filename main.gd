@@ -231,7 +231,7 @@ func _build_ui() -> void:
 	_keep_button = _button(layer, "Keep", Vector2(436, 1040), func() -> void: _toggle_keep())
 	_auto_button = _button(layer, "Auto: off", Vector2(576, 1040), func() -> void:
 		auto_mode = not auto_mode
-		_auto_button.text = "Auto: on" if auto_mode else "Auto: off"
+		_auto_button.text = "G Auto: on" if auto_mode else "Auto: off"
 		_refresh())
 	var bar_buttons := [_head_button, _tail_button, _net_button,
 		_keep_button, _auto_button]
@@ -243,13 +243,15 @@ func _build_ui() -> void:
 		b.anchor_bottom = 1.0
 		b.offset_left = 16 + i * 140
 		b.offset_right = 16 + i * 140 + 128
-		b.offset_top = -88
-		b.offset_bottom = -16
-		b.add_theme_font_size_override("font_size", 25)
+		b.offset_top = -96
+		b.offset_bottom = -8
+		b.add_theme_font_size_override("font_size", 21)
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
-		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -88,
-			16 + i * 252 + 240, -16)
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -96,
+			16 + i * 252 + 240, -8)
 	_pause_button = _button(layer, "Pause", Vector2(370, 24),
 		func() -> void: _toggle_pause())
 	_pause_button.size = Vector2(150, 72)
@@ -473,36 +475,78 @@ func _refresh_editor() -> void:
 		return
 	_editor_idx = clampi(_editor_idx, 0, players.size() - 1)
 	var u: Dictionary = players[_editor_idx]
+	# FFXII gambit screen shape (Micheal, 2026-12-25):
+	# character tabs across the top, priority list below,
+	# each line ON/OFF, target-condition, arrow, action.
+	# Order is priority; manual orders always override.
 	var title := Label.new()
-	title.text = "Gambits: %s (%s)" % [u["name"], u["dominant"]]
-	title.position = Vector2(20, 12)
-	title.add_theme_font_size_override("font_size", 27)
-	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	title.text = "Gambits"
+	title.position = Vector2(20, 10)
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
 	_editor.add_child(title)
-	var next_btn := _editor_button("Next creature",
-		Vector2(430, 8), Vector2(190, 52))
-	next_btn.pressed.connect(func() -> void:
-		_editor_idx = (_editor_idx + 1) % _player_units().size()
-		_refresh_editor())
+	for t in range(players.size()):
+		var tab := _editor_button(String(players[t]["name"]),
+			Vector2(150 + t * 158, 8), Vector2(150, 48), 21)
+		tab.disabled = t == _editor_idx
+		var tab_idx := t
+		tab.pressed.connect(func() -> void:
+			_editor_idx = tab_idx
+			_refresh_editor())
 	var lines: Array = u["gambits"]
 	var cap: int = Battle.gambit_line_cap(u)
 	for i in range(lines.size()):
 		var line: Dictionary = lines[i]
 		var locked := i >= cap
-		var cond_btn := _editor_button("%d. If %s%s" % [i + 1,
+		var idx := i
+		var on_btn := _editor_button(
+			"ON" if bool(line.get("on", true)) else "OFF",
+			Vector2(20, 72 + i * 92), Vector2(64, 48), 20)
+		on_btn.disabled = locked
+		on_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			var l: Dictionary = unit["gambits"][idx]
+			l["on"] = not bool(l.get("on", true))
+			_refresh_editor())
+		var cond_btn := _editor_button("%d. %s%s" % [i + 1,
 			_label_for(Battle.GAMBIT_CONDITIONS, String(line["if"])),
 			"  (locked)" if locked else ""],
-			Vector2(20, 72 + i * 92), Vector2(380, 48))
-		cond_btn.disabled = locked
-		var idx := i
+			Vector2(92, 72 + i * 92), Vector2(308, 48))
+		cond_btn.disabled = locked or not bool(line.get("on", true))
 		cond_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			unit["gambits"][idx]["if"] = _cycle(Battle.GAMBIT_CONDITIONS, String(unit["gambits"][idx]["if"]))
 			_refresh_editor())
+		var arrow := Label.new()
+		arrow.text = ">"
+		arrow.position = Vector2(404, 80 + i * 92)
+		arrow.add_theme_font_size_override("font_size", 28)
+		arrow.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
+		_editor.add_child(arrow)
 		var act_btn := _editor_button(
 			_label_for(Battle.GAMBIT_ACTIONS, String(line["do"])),
-			Vector2(412, 72 + i * 92), Vector2(228, 48))
-		act_btn.disabled = locked
+			Vector2(432, 72 + i * 92), Vector2(208, 48))
+		act_btn.disabled = locked or not bool(line.get("on", true))
+		var up_btn := _editor_button("^",
+			Vector2(92, 124 + i * 92), Vector2(48, 36), 20)
+		up_btn.disabled = locked or i == 0
+		up_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			var g: Array = unit["gambits"]
+			var tmp = g[idx - 1]
+			g[idx - 1] = g[idx]
+			g[idx] = tmp
+			_refresh_editor())
+		var down_btn := _editor_button("v",
+			Vector2(144, 124 + i * 92), Vector2(48, 36), 20)
+		down_btn.disabled = locked or i >= lines.size() - 1
+		down_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			var g: Array = unit["gambits"]
+			var tmp = g[idx + 1]
+			g[idx + 1] = g[idx]
+			g[idx] = tmp
+			_refresh_editor())
 		act_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
 			unit["gambits"][idx]["do"] = _cycle(Battle.GAMBIT_ACTIONS, String(unit["gambits"][idx]["do"]))
@@ -515,7 +559,7 @@ func _refresh_editor() -> void:
 			else ("not" if String(line.get("not", "")) != "" else "")
 		var mode_btn := _editor_button(
 			clause_key.to_upper() if clause_key != "" else "clause",
-			Vector2(20, 124 + i * 92), Vector2(96, 36), 20)
+			Vector2(200, 124 + i * 92), Vector2(84, 36), 18)
 		mode_btn.disabled = locked or clause_key == ""
 		mode_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
@@ -530,7 +574,7 @@ func _refresh_editor() -> void:
 		var clause_btn := _editor_button(("+ add AND / NOT clause" if clause_key == ""
 			else "%s %s" % [clause_key,
 				_label_for(Battle.GAMBIT_CONDITIONS, String(line[clause_key]))]),
-			Vector2(124, 124 + i * 92), Vector2(516, 36), 20)
+			Vector2(292, 124 + i * 92), Vector2(348, 36), 18)
 		clause_btn.disabled = locked
 		clause_btn.pressed.connect(func() -> void:
 			var unit: Dictionary = _player_units()[_editor_idx]
@@ -1571,35 +1615,32 @@ func _rebuild_world() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	_bodies.clear()
-	# Ground slab under the grid.
-	var slab := MeshInstance3D.new()
-	var slab_mesh := BoxMesh.new()
-	slab_mesh.size = Vector3(19.0, 0.4, 15.0)
-	slab.mesh = slab_mesh
-	slab.position = Vector3(0, -0.42, 0)
-	var slab_mat := StandardMaterial3D.new()
-	slab_mat.albedo_color = Color(0.28, 0.44, 0.24)
-	slab.material_override = slab_mat
-	_world.add_child(slab)
-	# Terrain apron: a short lip past the playable field; the
-	# painted horizon plate carries the rest. No void, ever.
-	for ay in range(-2, battle.grid_h + 2):
-		for ax in range(-2, battle.grid_w + 2):
+	# FFT diorama edge (Micheal, 2026-12-25): no dead
+	# green apron, no slab. The field steps down in rock
+	# tiers past the playable hexes and the painted
+	# horizon carries the rest. Terrain fills the frame.
+	for ay in range(-3, battle.grid_h + 3):
+		for ax in range(-3, battle.grid_w + 3):
 			if ax >= 0 and ay >= 0 and ax < battle.grid_w and ay < battle.grid_h:
 				continue
 			var apos := Vector2i(ax, ay)
-			var alevel := 0
+			var dist := maxi(maxi(-ax, ax - battle.grid_w + 1),
+				maxi(-ay, ay - battle.grid_h + 1))
+			var alevel := -dist
 			var atop := hex_to_world(apos, alevel)
 			var apron := MeshInstance3D.new()
 			var apron_mesh := CylinderMesh.new()
 			apron_mesh.top_radius = 0.56
-			apron_mesh.bottom_radius = 0.58
-			apron_mesh.height = 0.30 + 0.34 * float(alevel)
+			apron_mesh.bottom_radius = 0.60
+			apron_mesh.height = 0.30 + 0.34 * float(dist)
 			apron_mesh.radial_segments = 6
 			apron.mesh = apron_mesh
-			apron.position = Vector3(atop.x, atop.y - apron_mesh.height / 2.0, atop.z)
+			apron.position = Vector3(atop.x,
+				atop.y - apron_mesh.height / 2.0 + 0.15, atop.z)
 			var apron_mat := StandardMaterial3D.new()
-			apron_mat.albedo_color = Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3))
+			apron_mat.albedo_color = Color(0.34, 0.44, 0.26).lerp(
+				Color(0.36, 0.31, 0.26), clampf(float(dist) / 3.0, 0.0, 1.0)
+				).darkened(0.05 * float(absi(ax * 3 + ay) % 3))
 			apron.material_override = apron_mat
 			_world.add_child(apron)
 	for y in range(battle.grid_h):
@@ -1634,6 +1675,64 @@ func _rebuild_world() -> void:
 			tile.material_override = mat
 			tile.name = "Tile_%d_%d" % [x, y]
 			_world.add_child(tile)
+	# Decor scatter: trees, rocks, bushes at tile corners,
+	# deterministic per tile, never center stage.
+	var decor_rng := RandomNumberGenerator.new()
+	decor_rng.seed = 977
+	for y in range(battle.grid_h):
+		for x in range(battle.grid_w):
+			var roll := decor_rng.randf()
+			if roll > 0.16:
+				continue
+			var dpos := Vector2i(x, y)
+			var dtop := hex_to_world(dpos, battle.level_at(dpos))
+			var corner := Vector3(0.34, 0, 0.30) if (x + y) % 2 == 0 \
+				else Vector3(-0.34, 0, -0.28)
+			if roll < 0.06:
+				var trunk2 := MeshInstance3D.new()
+				var trunk_mesh2 := CylinderMesh.new()
+				trunk_mesh2.top_radius = 0.05
+				trunk_mesh2.bottom_radius = 0.07
+				trunk_mesh2.height = 0.4
+				trunk2.mesh = trunk_mesh2
+				trunk2.position = dtop + corner + Vector3(0, 0.2, 0)
+				var tm2 := StandardMaterial3D.new()
+				tm2.albedo_color = Color(0.40, 0.28, 0.18)
+				trunk2.material_override = tm2
+				_world.add_child(trunk2)
+				var canopy2 := MeshInstance3D.new()
+				var cone2 := CylinderMesh.new()
+				cone2.top_radius = 0.0
+				cone2.bottom_radius = 0.34
+				cone2.height = 0.85
+				canopy2.mesh = cone2
+				canopy2.position = dtop + corner + Vector3(0, 0.8, 0)
+				var cm2 := StandardMaterial3D.new()
+				cm2.albedo_color = Color(0.18, 0.40, 0.20)
+				canopy2.material_override = cm2
+				_world.add_child(canopy2)
+			elif roll < 0.11:
+				var rock := MeshInstance3D.new()
+				var rock_mesh := SphereMesh.new()
+				rock_mesh.radius = 0.20
+				rock_mesh.height = 0.30
+				rock.mesh = rock_mesh
+				rock.position = dtop + corner + Vector3(0, 0.08, 0)
+				var rm := StandardMaterial3D.new()
+				rm.albedo_color = Color(0.48, 0.46, 0.42)
+				rock.material_override = rm
+				_world.add_child(rock)
+			else:
+				var bush := MeshInstance3D.new()
+				var bush_mesh := SphereMesh.new()
+				bush_mesh.radius = 0.22
+				bush_mesh.height = 0.34
+				bush.mesh = bush_mesh
+				bush.position = dtop + corner + Vector3(0, 0.12, 0)
+				var bm := StandardMaterial3D.new()
+				bm.albedo_color = Color(0.24, 0.46, 0.22)
+				bush.material_override = bm
+				_world.add_child(bush)
 	# Trees and rocks frame the field like an FFT map edge.
 	for spot in [Vector3(-5.2, 0, -4.6), Vector3(5.4, 0, -4.2), Vector3(-5.4, 0, 4.8), Vector3(5.6, 0, 4.4), Vector3(0.5, 0, -5.6), Vector3(-5.6, 0, 0.2)]:
 		var trunk := MeshInstance3D.new()
