@@ -117,3 +117,38 @@ Missing: teeth. This is the lock that matters most.
 2. Patrol auto-farm earn point and stop rules.
 3. Endgame teeth pick.
 4. Farm growth gates: plot/station expansion costs.
+
+## Visual progression (art lane, 2026-12-25)
+
+Beauty is not rationed, prestige is. Title plate,
+logo, painted skins, 24 part silhouettes show full
+quality minute one: hook and identity. Rationed:
+gold on creatures, crowns, apex marks, emblem
+density, farm dressing, map reveal, weather
+richness, icon density, emissive. Destination
+always visible (Spire on every horizon, finished
+homestead beyond the fence, lab ring) while the
+player owns only the small version. Aspiration
+visible, ownership earned. Small farm in front of
+big painted farm, small creature under big Spire,
+sparse UI under rich logo.
+
+- Minute one: no gold except logo/UI trim, no
+  forbidden/apex marks. They must mean something
+  when they first appear.
+- First capture: card frame and emblem are the
+  first earned surface, not HUD spray.
+- Farm: dressing grows with buildings, stage edge
+  expands, workers visible is progression watched.
+- Map: fog is progression visible, explored
+  saturates, unexplored stays darkest.
+- Fusion: foreign parts own colors, pattern bleed
+  by ratio, tier reads size then material,
+  forbidden gold is midgame prestige spike, apex
+  double ring endgame only.
+- Automation: UI density grows with systems,
+  sparse manual early, dense automated late.
+- Weather rationed late/per region, early air
+  clean for readability.
+- Spire: silhouette becomes destination, indigo
+  deepens, gold dominates, richest dressing.
