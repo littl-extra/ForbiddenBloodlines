@@ -84,6 +84,20 @@ static func pinch_factor(factor: float) -> float:
 	return pinch_factor_for(factor, sensitivity())
 
 
+## Pure: mouse wheel zoom step under sensitivity. Farm
+## wheel already paid the row; map and fight wheel paid
+## a flat 0.9/1.1, so the row was dead there. Authored
+## step is exact at sensitivity 1, symmetric both ways:
+## zoom divides by this, like pinch.
+static func wheel_factor_for(up: bool, sens: float) -> float:
+	return pinch_factor_for(1.0 / 0.9 if up else 1.0 / 1.1,
+		sens)
+
+
+static func wheel_factor(up: bool) -> float:
+	return wheel_factor_for(up, sensitivity())
+
+
 ## Pure: reduce motion caps air at reduced. Air off and
 ## reduced stay as chosen; only full motion is capped.
 static func air_mode_for(mode: String,
