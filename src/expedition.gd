@@ -191,6 +191,16 @@ func warlord_squad(kind: String) -> Array:
 	]
 
 
+## Squad cap: 4 marching, +1 per stronghold claimed, 6 max.
+## Conquest literally widens the squad.
+func squad_cap() -> int:
+	var cap := 4
+	for node in nodes:
+		if node["kind"] == "stronghold" and bool(node["claimed"]):
+			cap += 1
+	return mini(cap, 6)
+
+
 ## Battle roster for a node: your marching squad against its
 ## defenders, first defender flagged Keep where capture is legal.
 func battle_roster(node: Dictionary) -> Array:
@@ -201,7 +211,7 @@ func battle_roster(node: Dictionary) -> Array:
 	for creature in roster:
 		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
 			marching.append(creature)
-	for i in range(mini(marching.size(), 6)):
+	for i in range(mini(marching.size(), squad_cap())):
 		var unit: Dictionary = marching[i].duplicate(true)
 		unit["team"] = "player"
 		unit["wild"] = false

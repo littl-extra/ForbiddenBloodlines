@@ -79,7 +79,8 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"hp": int(u.get("hp", stats["hp"])),
 		"power": int(stats["power"]),
 		"guard": int(stats["guard"]),
-		"speed": int(stats["speed"]) + (1 if String(u.get("trait", "")) == "quickblood" else 0),
+		"speed": maxi(1, int(stats["speed"]) + (1 if String(u.get("trait", "")) == "quickblood" else 0)
+			- (2 if bool(u.get("hungry", false)) and String(u.get("trait", "")) != "tireless" else 0)),
 		"poise_max": float(stats["poise"]) * (1.25 if String(u.get("trait", "")) == "stonebelly" else 1.0),
 		"poise": 0.0,
 		"ct": float(u.get("ct", 0.0)),

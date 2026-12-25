@@ -5,7 +5,7 @@ Schema v2, 2026-12-24, from Micheal's phone folder).
 
 Calls locked 2026-12-24:
 
-- **Fights run on gambits.** Auto-battle is the default driver.
+- **Fights run on gambits.** ~~Auto-battle is the default driver.~~ Superseded 2026-12-24 by manual-first below: hands first, automation earned.
   Pausing to give a direct order stays available on any turn, but
   the game is built gambits-first, not FFT-orders-first. (Micheal)
 - **Seasons off for v1.** (Rook's call, delegated by Micheal.)
