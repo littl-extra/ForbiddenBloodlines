@@ -1,5 +1,5 @@
 extends SceneTree
-## Painted icon set and monster card frame: all 64 shipped
+## Painted icon set and monster card frame: all 88 shipped
 ## icons exist at 256x256 with alpha, manifest tells the
 ## truth about every one, six bloodline emblems and both
 ## card frames ship, and roster wires frame, emblems, stat
@@ -34,7 +34,7 @@ func _run() -> void:
 	for entry in entries:
 		by_path[String(entry.get("path", ""))] = entry
 
-	# Every shipped icon_*.webp on disk: 64, 256x256, alpha,
+	# Every shipped icon_*.webp on disk: 88, 256x256, alpha,
 	# and a manifest entry whose bytes and sha256 are true.
 	var dir := DirAccess.open("res://assets/icons")
 	check("icons dir opens", dir != null)
@@ -44,7 +44,7 @@ func _run() -> void:
 			if fn.begins_with("icon_") and fn.ends_with(".webp"):
 				icons.append(fn)
 	icons.sort()
-	check("64 painted icons ship", icons.size() == 64)
+	check("88 painted icons ship", icons.size() == 88)
 	for fn in icons:
 		var path: String = "res://assets/icons/" + fn
 		var img := Image.load_from_file(path)
@@ -71,6 +71,20 @@ func _run() -> void:
 		check("emblem ships %s" % bloodline,
 			FileAccess.file_exists(path)
 			and by_path.has("assets/icons/emblem_%s.webp" % bloodline))
+
+	# All 24 part-specific icons ship by part id, one per
+	# part in the bloodline tables, manifest-true above.
+	for part_id in ["ember_lob", "vine_lash", "ram", "rend",
+			"arc_beak", "bile_spit", "blast_hop", "rootstride",
+			"burrow", "pounce", "wings", "slither", "char_skin",
+			"sap_skin", "plating", "blood_scent", "slipstream",
+			"ooze", "smoke_veil", "pollen_puff", "upheave",
+			"mark", "tailwind", "siphon"]:
+		check("part icon ships %s" % part_id,
+			FileAccess.file_exists(
+				"res://assets/icons/icon_part_%s.webp" % part_id)
+			and by_path.has(
+				"assets/icons/icon_part_%s.webp" % part_id))
 
 	# Card frame and its alpha-window variant; the window
 	# really is cut, so the live 3D portrait shows through.

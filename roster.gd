@@ -490,9 +490,10 @@ func _refresh() -> void:
 	if second != "":
 		_card_icon("res://assets/icons/emblem_%s.webp" % second,
 			0.840, 0.130, 0.034, 0.024)
-	# Four part icons in the painted sockets, each tinted by
-	# its own bloodline; names ride the stat panel and the
-	# socket tooltip.
+	# Four part-specific painted icons in the sockets, each
+	# tinted by its own bloodline; names ride the stat panel
+	# and the socket tooltip. Unknown parts fall back to the
+	# generic slot icon, never a hole.
 	var parts: Dictionary = c.get("parts", {})
 	var slots := ["head", "limbs", "hide", "tail"]
 	for i in slots.size():
@@ -504,9 +505,13 @@ func _refresh() -> void:
 		var tip := "%s: %s (%s)%s" % [slot.capitalize(),
 			info.get("name", "?"),
 			Bloodlines.NAMES.get(part_blood, "?"), reach]
-		_card_icon("res://assets/icons/icon_part_%s.webp" % slot,
+		var part_id := String(parts.get(slot, ""))
+		var icon_path := "res://assets/icons/icon_part_%s.webp" % part_id
+		if part_id == "" or not ResourceLoader.exists(icon_path):
+			icon_path = "res://assets/icons/icon_part_%s.webp" % slot
+		_card_icon(icon_path,
 			SOCKET_X[i], SOCKET_Y, 0.052, 0.037,
-			Color.WHITE.lerp(tint.lightened(0.35), 0.35), tip)
+			Color.WHITE.lerp(tint.lightened(0.35), 0.22), tip)
 		_card_label("%s %s" % [slot.capitalize(), info.get("name", "?")],
 			0.625, 0.740 + i * 0.0295, 0.89, 0.768 + i * 0.0295, 20,
 			tint.lightened(0.45))

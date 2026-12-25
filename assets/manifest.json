@@ -674,6 +674,198 @@
       "height": 1536,
       "bytes": 296654,
       "sha256": "d7c51330335d475bf4c8a65d0592cb417dc5050f99cc2b455b0e5010929d1031"
+    },
+    {
+      "path": "assets/icons/icon_part_ember_lob.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 30848,
+      "sha256": "c2965e336ce61bfa987f40403060a3d6c06ac36dccc4d0e8150ed380c994fb7b"
+    },
+    {
+      "path": "assets/icons/icon_part_vine_lash.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 27636,
+      "sha256": "88e9403c386b1cc7d7ab0f3bcbb62067d647833793692aa26394c6da29c29e7b"
+    },
+    {
+      "path": "assets/icons/icon_part_ram.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 23876,
+      "sha256": "5200c2b344235801cb4313475befdc6ef2d73b08e129711d18526936f33b2046"
+    },
+    {
+      "path": "assets/icons/icon_part_rend.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 21730,
+      "sha256": "2a91108cd727cd0e8cbe2a30c276004ff0ccbb2e78fc40f76370359152b5eae7"
+    },
+    {
+      "path": "assets/icons/icon_part_arc_beak.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 24284,
+      "sha256": "a1d779c2816d8f7aba2fe4d9f89bfde838e91fb88754b71f536714fe1f8b50a2"
+    },
+    {
+      "path": "assets/icons/icon_part_bile_spit.webp",
+      "source_master": "icon_sheet_part_heads.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 20002,
+      "sha256": "1f9a8da8166422f19eeb0946b66cfd298dcfffda6db21c0ff010b9ba4a661ef2"
+    },
+    {
+      "path": "assets/icons/icon_part_blast_hop.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 37930,
+      "sha256": "967d0a53db3644e1f174f03ef50df30c6d121829d52db597e87990f50dc57368"
+    },
+    {
+      "path": "assets/icons/icon_part_rootstride.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 41526,
+      "sha256": "22e0f4f156956ae63a38035ed3cb39cb2522f79bc3ffeab533346f533173d2af"
+    },
+    {
+      "path": "assets/icons/icon_part_burrow.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 42830,
+      "sha256": "981a44e29560c7cf2b5513bfc0466f22c167ba6bbdc40c4cbeea77bc3bba7ba0"
+    },
+    {
+      "path": "assets/icons/icon_part_pounce.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 25744,
+      "sha256": "be136196b4507e2627b93cb399c2a4fb77006f705324cb74a13a0ff8157f28c3"
+    },
+    {
+      "path": "assets/icons/icon_part_wings.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 27344,
+      "sha256": "26877ec74ebf6dc62f8b29aaef89f67332303ba19e4b9af1e8872f5d6c311728"
+    },
+    {
+      "path": "assets/icons/icon_part_slither.webp",
+      "source_master": "icon_sheet_part_limbs.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 23146,
+      "sha256": "ecb9132f2ad451ced0570ff8d6c9e37cef78d33ac588ae5e393c51834614de8d"
+    },
+    {
+      "path": "assets/icons/icon_part_char_skin.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 35708,
+      "sha256": "12453b1fbc589d8b5592360e8d22be517b3cd590a5efdb7943ede153a36141e5"
+    },
+    {
+      "path": "assets/icons/icon_part_sap_skin.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 19508,
+      "sha256": "9f8d4a30db0e90a13e6bd9907a4d3bd61c5ec3a53036717eba4c8386f71deda3"
+    },
+    {
+      "path": "assets/icons/icon_part_plating.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 27150,
+      "sha256": "d71cab76c797e074a505c64a06591034fb059c901e18bbdd11457fddc7876a6d"
+    },
+    {
+      "path": "assets/icons/icon_part_blood_scent.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 19584,
+      "sha256": "9583a9976dab815eb383ab863335417d6f1e78ce6e73dbf1b25897c37ffadfa1"
+    },
+    {
+      "path": "assets/icons/icon_part_slipstream.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 27800,
+      "sha256": "fc658b64077a6c23677ec5f30a31a23b106ff5349ac9d2df82b38e7b72a83ad7"
+    },
+    {
+      "path": "assets/icons/icon_part_ooze.webp",
+      "source_master": "icon_sheet_part_hides.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 16818,
+      "sha256": "a4db368bd5f4f6c14ef4431f8cff7196c22080ac78eda1c0e2bbf9c256780702"
+    },
+    {
+      "path": "assets/icons/icon_part_smoke_veil.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 24118,
+      "sha256": "6bb550aa3050ab444b0c9e3a26f9a2ce0b8f6ea8fd300c40779f326039f7fe88"
+    },
+    {
+      "path": "assets/icons/icon_part_pollen_puff.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 30176,
+      "sha256": "b369515526d0af3eaec1f2c3f62462d0f252a48cab8b78cbe10a72c81662dbf3"
+    },
+    {
+      "path": "assets/icons/icon_part_upheave.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 19392,
+      "sha256": "05571e16d62cb757ce6bd3c6a128f8d67fc9300c91a001cce9bae042f67e7265"
+    },
+    {
+      "path": "assets/icons/icon_part_mark.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 17788,
+      "sha256": "271f35147dcad50a6f5b161cf41b800163b2e2b35a12e07c4020a153d8c3ef47"
+    },
+    {
+      "path": "assets/icons/icon_part_tailwind.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 29246,
+      "sha256": "f0332605e46ce4be098d761067706317c10a5b04885b73fe403b8dec913709d5"
+    },
+    {
+      "path": "assets/icons/icon_part_siphon.webp",
+      "source_master": "icon_sheet_part_tails.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 20598,
+      "sha256": "1638c8815d5faf88349e6a5a02f045f727ae0d6e4ed70ac95cbb9ecb78329f0a"
     }
   ]
 }

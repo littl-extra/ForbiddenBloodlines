@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 158,
+ "file_count": 159,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 7620,
-   "bytes": 234161
+   "lines": 7694,
+   "bytes": 235989
   },
   {
    "path": "README.md",
@@ -1020,8 +1020,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 573,
-   "bytes": 20726,
+   "lines": 578,
+   "bytes": 21000,
    "functions": [
     {
      "name": "wide_rect",
@@ -1106,7 +1106,7 @@
     },
     {
      "name": "_unhandled_input",
-     "line": 566,
+     "line": 571,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -4190,7 +4190,7 @@
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 120,
-   "bytes": 4166,
+   "bytes": 4173,
    "functions": [
     {
      "name": "check",
@@ -4223,7 +4223,7 @@
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
    "lines": 1723,
-   "bytes": 81728,
+   "bytes": 81710,
    "functions": [
     {
      "name": "check",
@@ -4509,8 +4509,8 @@
   {
    "path": "tests/test_icons.gd",
    "kind": "gd",
-   "lines": 111,
-   "bytes": 3943,
+   "lines": 125,
+   "bytes": 4552,
    "functions": [
     {
      "name": "check",
@@ -4533,7 +4533,7 @@
    "exports": [],
    "refs": [],
    "extends": "SceneTree",
-   "doc": "Painted icon set and monster card frame: all 64 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI."
+   "doc": "Painted icon set and monster card frame: all 88 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI."
   },
   {
    "path": "tests/test_layout.gd",
@@ -4752,7 +4752,7 @@
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
    "lines": 70,
-   "bytes": 3257
+   "bytes": 3258
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -7467,6 +7467,46 @@
    "doc": "Palette slice render walk: six scenes, one orientation and one prefix per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/palette_render.gd -- portrait before Shots land in ../palette_renders/ beside the tree."
   },
   {
+   "path": "tools/particons_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1773,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 18,
+     "args": "label: String"
+    },
+    {
+     "name": "_wait",
+     "line": 27,
+     "args": "frames: int"
+    },
+    {
+     "name": "_run",
+     "line": 32,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Part icon card render walk: all six starters landscape, one portrait proof that portrait is pinned. Usage under xvfb: godot --path . --resolution 1280x720 \\ -s tools/roster_center_render.gd -- landscape godot --path . --resolution 720x1280 \\ -s tools/roster_center_render.gd -- portrait"
+  },
+  {
    "path": "tools/render_walk.gd",
    "kind": "gd",
    "lines": 49,
@@ -7687,8 +7727,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 679,
-   "bytes": 22308
+   "lines": 871,
+   "bytes": 28680
   }
  ]
 }

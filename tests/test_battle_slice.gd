@@ -749,12 +749,12 @@ func _init() -> void:
 	for child in title_scene.get_children():
 		if child is CanvasLayer:
 			for control in child.get_children():
-				if control is Button and control.text == "Sound":
-					# Corner door, not a menu row: rides
-					# the top right inside the border.
-					sound_cornered = control.anchor_left == 1.0 \
-						and control.anchor_top == 0.0 \
-						and control.offset_right == -36.0
+				if control is Button and control.text == "Settings":
+					# Settings is a menu row, Scavenger
+					# standard 2026-12-25, not a Sound
+					# corner button.
+					sound_cornered = control.anchor_left == 0.5 \
+						and control.anchor_top == 1.0
 				elif control is Button:
 					menu_anchored = menu_anchored \
 						and control.anchor_left == 0.5 \
