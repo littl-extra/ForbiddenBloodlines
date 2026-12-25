@@ -17,6 +17,7 @@ var _roster_label: Label
 var _fuse_armed := false
 var _parent_a_btn: Button
 var _parent_b_btn: Button
+var _meal_btn: Button
 
 
 func _ready() -> void:
@@ -76,13 +77,15 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
-	_button(layer, "Meal", Vector2(30, 1140), func() -> void:
+	_meal_btn = _button(layer, "Meal", Vector2(30, 1140), func() -> void:
 		var favorites := _favorite_meals()
 		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
+		_fuse_armed = false
 		_rebuild())
-	_button(layer, "Feed", Vector2(200, 1140), func() -> void: _feed())
-	_button(layer, "Fuse", Vector2(370, 1140), func() -> void: _fuse())
-	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
+	_meal_btn.size = Vector2(320, 72)
+	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
+	_button(layer, "Fuse", Vector2(540, 1140), func() -> void: _fuse())
+	_button(layer, "Farm", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
@@ -130,24 +133,27 @@ func _cycle_parent(slot: int) -> void:
 
 func _feed() -> void:
 	# Daily favorite gift: bond toward the full-bond fusion gate.
+	# Every parent gets a named outcome; silence reads as broken.
 	var gs = get_node_or_null("/root/GameState")
-	var fed := 0
+	var lines: Array = []
 	for parent in _parents:
 		var favorite := String(Bloodlines.FAVORITE_MEAL.get(parent.get("dominant", ""), ""))
+		var meal_name := Bloodlines.display_name(favorite)
 		if int(parent.get("bond", 0)) >= 3:
-			continue
-		if gs != null and gs.expedition != null and int(gs.inventory.get(favorite, 0)) > 0:
-			gs.inventory[favorite] = int(gs.inventory[favorite]) - 1
+			lines.append("%s is at full bond already." % parent["name"])
+		elif gs != null and gs.expedition != null and int(gs.inventory.get(favorite, 0)) <= 0:
+			lines.append("%s wants %s; none in storage. Cook it on the farm." % [
+				parent["name"], meal_name])
+		else:
+			if gs != null and gs.expedition != null:
+				gs.inventory[favorite] = int(gs.inventory[favorite]) - 1
 			parent["bond"] = int(parent.get("bond", 0)) + 1
-			fed += 1
-		elif gs == null or gs.expedition == null:
-			parent["bond"] = int(parent.get("bond", 0)) + 1
-			fed += 1
+			lines.append("%s ate %s. Bond %d of 3." % [
+				parent["name"], meal_name, int(parent["bond"])])
 	if gs != null:
 		gs.save_game()
 	_rebuild()
-	_status.text += "\nFed %d parents. Bond %d and %d of 3." % [
-		fed, int(_parents[0].get("bond", 0)), int(_parents[1].get("bond", 0))]
+	_status.text += "\n" + "\n".join(lines)
 
 
 func _reset_parents() -> void:
@@ -235,6 +241,8 @@ func _rebuild() -> void:
 		_parent_a_btn.text = "A: " + String(_parents[0]["name"])
 	if _parent_b_btn:
 		_parent_b_btn.text = "B: " + String(_parents[1]["name"])
+	if _meal_btn:
+		_meal_btn.text = "Meal: " + Bloodlines.display_name(_meal)
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition != null:
 		var lines: Array = ["Stored"]
@@ -257,19 +265,29 @@ func _rebuild() -> void:
 		_world.add_child(child_body)
 		var child: Dictionary = _result["child"]
 		var dominant_parent: Dictionary = _parents[0] if _result["dominant_id"] == _parents[0]["id"] else _parents[1]
+		var stat_names := {"hp": "HP", "power": "Power", "guard": "Guard",
+			"speed": "Speed", "poise": "Poise"}
 		var deltas: Array = []
 		for key in ["hp", "power", "guard", "speed", "poise"]:
 			var before := int(dominant_parent.get("stats", {}).get(key, 0))
 			var after := int(child["stats"][key])
 			if after != before:
-				deltas.append("%s %d^%d" % [key, after, after - before])
+				deltas.append("%s %d (%+d)" % [stat_names[key], after, after - before])
 		var delta_text := "  ".join(deltas) if not deltas.is_empty() else "stats held"
-		_status.text = "%s << %s << Result\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, %s immunity.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait %s." % [
+		_status.text = "%s + %s, result in the ring.\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait: %s." % [
 			_parents[0]["name"], _parents[1]["name"],
-			_meal, _result["dominant_id"], child["name"], child["tier"],
-			child["signature"], child["immunity"],
+			Bloodlines.display_name(_meal), dominant_parent["name"],
+			child["name"], child["tier"],
+			child["signature"], Bloodlines.display_name(child["immunity"]),
 			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],
-			child["stats"]["speed"], child["stats"]["poise"], child["trait"]]
+			child["stats"]["speed"], child["stats"]["poise"],
+			Bloodlines.trait_line(child["trait"])]
 		_status.text += "\n" + delta_text
+		var cost_words: Array = []
+		for item in _result.get("costs", {}):
+			cost_words.append("%s x%d" % [Bloodlines.display_name(item),
+				int(_result["costs"][item])])
+		if not cost_words.is_empty():
+			_status.text += "\nFuse costs: " + ", ".join(cost_words) + "."
 	else:
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))

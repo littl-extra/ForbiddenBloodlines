@@ -5,6 +5,7 @@ extends SceneTree
 
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
 
 var fails := 0
 var passes := 0
@@ -152,7 +153,31 @@ func _init() -> void:
 			lab_cam = child
 	check("lab camera pitches down at the stage",
 		lab_cam != null and -lab_cam.global_transform.basis.z.y < -0.3)
+	# Lab speaks in words, never ids (audit 21).
+	check("lab status has no snake_case", not scene._status.text.contains("_"))
+	check("lab meal button names the meal",
+		scene._meal_btn.text.begins_with("Meal: ")
+		and not scene._meal_btn.text.contains("_"))
 	scene.queue_free()
+
+	# Display names cover every id the player can meet.
+	var ids_clean := true
+	for meal in Bloodlines.FAVORITE_MEAL.values():
+		ids_clean = ids_clean and not Bloodlines.display_name(meal).contains("_")
+	for trait_id in Bloodlines.TRAITS:
+		ids_clean = ids_clean and not Bloodlines.trait_line(trait_id).contains("_")
+	for immunity in Bloodlines.IMMUNITY.values():
+		ids_clean = ids_clean and not Bloodlines.display_name(immunity).contains("_")
+	for job in Bloodlines.JOBS.values():
+		ids_clean = ids_clean and not Bloodlines.display_name(job).contains("_")
+	for part_id in Bloodlines.PARTS:
+		ids_clean = ids_clean and not Bloodlines.display_name(part_id).contains("_")
+	check("every meal/trait/immunity/job/part reads as words", ids_clean)
+	check("unknown id title-cases", Bloodlines.display_name("some_new_thing") == "Some New Thing")
+	var missing := Fusion.preview(bonded("kiln", "m1"), bonded("shell", "m2"), {
+		"meal": "bread", "roster_size": 4, "inventory": {"bread": 0}})
+	check("missing meal error in words",
+		", ".join(missing["errors"]).contains("missing Bread"))
 	await process_frame
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])

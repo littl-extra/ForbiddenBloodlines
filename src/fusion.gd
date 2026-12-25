@@ -172,7 +172,7 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 	if not inventory.is_empty():
 		for item in costs:
 			if int(inventory.get(item, 0)) < int(costs[item]):
-				errors.append("missing %s" % item)
+				errors.append("missing %s" % Bloodlines.display_name(item))
 
 	# Station warning: a working parent leaves a chore unstaffed
 	# unless someone else on the roster covers that job.
@@ -181,7 +181,7 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 		if String(parent.get("assignment", "")) == "working":
 			var job := String(parent.get("assigned_job", Bloodlines.JOBS.get(parent.get("dominant", ""), "")))
 			if job != "" and not staffed_jobs.has(job):
-				warnings.append("%s would leave %s unstaffed" % [parent.get("name", parent["id"]), job])
+				warnings.append("%s would leave %s unstaffed" % [parent.get("name", parent["id"]), Bloodlines.display_name(job)])
 
 	var child := {
 		"id": String(opts.get("child_id", "chimera_%s_%s" % [a["id"], b["id"]])),
@@ -250,7 +250,7 @@ static func confirm(roster: Array, inventory: Dictionary, result: Dictionary) ->
 		return {"ok": false, "errors": ["both parents must be on the roster"]}
 	for item in result["costs"]:
 		if int(inventory.get(item, 0)) < int(result["costs"][item]):
-			return {"ok": false, "errors": ["missing %s" % item]}
+			return {"ok": false, "errors": ["missing %s" % Bloodlines.display_name(item)]}
 	for item in result["costs"]:
 		inventory[item] = int(inventory.get(item, 0)) - int(result["costs"][item])
 	remaining.append(child)

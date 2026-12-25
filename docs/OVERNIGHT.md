@@ -53,6 +53,16 @@ hashes reported. Still working at wake is the sign.
   frames; How to Play now teaches march confirm and move.
   Suites 287 exact (empire 42), CI floor raised to match.
 
+- Lab words (audit 21 remainder): Bloodlines.display_name +
+  trait_line in core (meal/trait/immunity/job/item/part tables,
+  unknown ids title-case); fusion missing-item errors and
+  unstaffed warnings in words; lab status names meal, leading
+  parent, immunity, trait with effect, stat deltas as HP 80
+  (+13), fuse costs line; Meal button wide and labeled with the
+  selected meal, Farm moved beside Map; Feed names every
+  outcome (fed what, full bond, missing favorite and where to
+  cook it). Suites 292 exact (fusion 39), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
@@ -62,7 +72,7 @@ hashes reported. Still working at wake is the sign.
    signature tells, per-tail animation, map warband march.
 4. Sound depth: per-part one-shots, UI clicks, map ambience.
 5. Responsive battle/title layout (audit 18); farm teaching
-   (audit 19); lab display names (audit 21 remainder).
+   (audit 19).
 6. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules

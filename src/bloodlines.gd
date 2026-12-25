@@ -124,6 +124,48 @@ const TRAITS := {
 	"tireless": "eats every other day",
 }
 
+# Player-facing names. Ids stay in saves and rules; nothing the
+# player reads should carry an underscore (audit 21).
+const MEAL_NAMES := {
+	"ember_pepper_skewer": "Ember Pepper Skewer",
+	"turnip_stew": "Turnip Stew",
+	"bread": "Bread",
+	"roast_meat": "Roast Meat",
+	"omelet": "Omelet",
+	"elixir": "Elixir",
+}
+
+const TRAIT_NAMES := {
+	"quickblood": "Quickblood",
+	"stonebelly": "Stonebelly",
+	"longstride": "Longstride",
+	"far_voice": "Far Voice",
+	"green_thumb": "Green Thumb",
+	"tireless": "Tireless",
+}
+
+const IMMUNITY_NAMES := {
+	"burn": "Burn", "root": "Root", "push_pull": "Push and Pull",
+	"bleed": "Bleed", "shock": "Shock", "poison": "Poison",
+}
+
+const JOB_NAMES := {
+	"cook": "Cook", "farm": "Farm", "haul_mine": "Haul and Mine",
+	"guard_hunt": "Guard and Hunt", "mill": "Mill",
+	"water_brew": "Water and Brew",
+}
+
+const ITEM_NAMES := {
+	"heirloom_core": "Heirloom Core",
+	"pristine_catalyst": "Pristine Catalyst",
+	"wheat": "Wheat", "wheat_seed": "Wheat Seed",
+	"turnip": "Turnip", "turnip_seed": "Turnip Seed",
+	"ember_pepper": "Ember Pepper",
+	"ember_pepper_seed": "Ember Pepper Seed",
+	"flour": "Flour", "egg": "Egg", "raw_meat": "Raw Meat",
+	"stone": "Stone", "net": "Net",
+}
+
 # Tier-1 base stats. Speed never scales with tier.
 const BASE_STATS := {
 	"hp": 67, "power": 24, "guard": 10, "speed": 10, "poise": 42,
@@ -193,3 +235,28 @@ static func tail_reach(part_id: String, trait_id: String = "") -> int:
 	if trait_id == "far_voice":
 		reach += 2
 	return reach
+
+
+## The words for an id, wherever the player reads it. Known ids
+## come from the tables; anything else is title-cased so a new
+## id degrades to plain words, never raw snake_case.
+static func display_name(id: String) -> String:
+	if id == "":
+		return ""
+	for table in [NAMES, MEAL_NAMES, TRAIT_NAMES, IMMUNITY_NAMES,
+			JOB_NAMES, ITEM_NAMES]:
+		if table.has(id):
+			return String(table[id])
+	if PARTS.has(id):
+		return String(PARTS[id].get("name", id))
+	var words: Array = []
+	for word in id.split("_"):
+		words.append(word.capitalize())
+	return " ".join(words)
+
+
+## "Quickblood (+1 Speed)", or "no trait" when there is none.
+static func trait_line(trait_id: String) -> String:
+	if trait_id == "" or not TRAITS.has(trait_id):
+		return "no trait"
+	return "%s (%s)" % [display_name(trait_id), TRAITS[trait_id]]
