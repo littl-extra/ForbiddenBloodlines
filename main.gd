@@ -294,12 +294,12 @@ func _rebuild_world() -> void:
 	_world.add_child(slab)
 	# Terrain apron: hexes run past the playable field to every
 	# edge of the screen. No void, ever.
-	for ay in range(-5, battle.grid_h + 5):
-		for ax in range(-5, battle.grid_w + 5):
+	for ay in range(-10, battle.grid_h + 10):
+		for ax in range(-10, battle.grid_w + 10):
 			if ax >= 0 and ay >= 0 and ax < battle.grid_w and ay < battle.grid_h:
 				continue
 			var apos := Vector2i(ax, ay)
-			var alevel := absi(ax * 7 + ay * 13) % 2
+			var alevel := 0
 			var atop := hex_to_world(apos, alevel)
 			var apron := MeshInstance3D.new()
 			var apron_mesh := CylinderMesh.new()

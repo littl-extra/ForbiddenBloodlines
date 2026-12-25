@@ -16,7 +16,7 @@ var _status: Label
 var _message := "Tap a tile to march. Stand on a den and Fight."
 var _resource_bar: Label
 var _cam_target := Vector3(0, 0, -0.2)
-var _cam_offset := Vector3(5.9, 7.1, 6.1)
+var _cam_offset := Vector3(4.6, 6.4, 4.8)
 var _cam_zoom := 1.0
 var _dragging := false
 var _press_at := Vector2.ZERO
@@ -70,8 +70,12 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_status = Label.new()
-	_status.position = Vector2(30, 850)
-	_status.size = Vector2(660, 230)
+	_status.anchor_top = 1.0
+	_status.anchor_bottom = 1.0
+	_status.offset_left = 30
+	_status.offset_top = -430
+	_status.offset_right = 690
+	_status.offset_bottom = -200
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -80,8 +84,11 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
 	var bar := Panel.new()
-	bar.position = Vector2(0, 1062)
-	bar.size = Vector2(720, 64)
+	bar.anchor_top = 1.0
+	bar.anchor_right = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_top = -218
+	bar.offset_bottom = -154
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
@@ -89,26 +96,35 @@ func _build_ui() -> void:
 	bar.add_theme_stylebox_override("panel", bar_style)
 	layer.add_child(bar)
 	_resource_bar = Label.new()
-	_resource_bar.position = Vector2(24, 1076)
+	_resource_bar.anchor_top = 1.0
+	_resource_bar.anchor_bottom = 1.0
+	_resource_bar.offset_left = 24
+	_resource_bar.offset_top = -204
 	_resource_bar.add_theme_font_size_override("font_size", 30)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
 	layer.add_child(_resource_bar)
-	_button(layer, "Fight", Vector2(30, 1140), func() -> void: _fight())
-	_button(layer, "End day", Vector2(200, 1140), func() -> void:
+	_button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
+	_button(layer, "End day", Vector2(200, -140), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		var result: Dictionary = gs.end_day()["expedition"] if gs != null and gs.expedition == world else world.end_day()
 		_message = "Day %d. Yields %s.%s" % [result["day"], str(result["yields"]),
 			" Raided: %s." % ", ".join(result["raided"]) if not result["raided"].is_empty() else ""]
 		_rebuild())
-	_button(layer, "Net", Vector2(370, 1140), func() -> void:
+	_button(layer, "Net", Vector2(370, -140), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Net needs 1 wood and 1 fiber from nodes."
 		_rebuild())
-	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
+	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	# March confirmation popup.
 	_popup = Panel.new()
-	_popup.position = Vector2(110, 640)
-	_popup.size = Vector2(500, 190)
+	_popup.anchor_left = 0.5
+	_popup.anchor_top = 1.0
+	_popup.anchor_right = 0.5
+	_popup.anchor_bottom = 1.0
+	_popup.offset_left = -250
+	_popup.offset_top = -640
+	_popup.offset_right = 250
+	_popup.offset_bottom = -450
 	var popup_style := StyleBoxFlat.new()
 	popup_style.bg_color = Color(0.10, 0.12, 0.20, 0.94)
 	popup_style.border_color = Color(0.72, 0.58, 0.28)
@@ -146,8 +162,12 @@ func _build_ui() -> void:
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.position = pos
-	button.size = Vector2(150, 72)
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = pos.x
+	button.offset_top = pos.y
+	button.offset_right = pos.x + 150
+	button.offset_bottom = pos.y + 72
 	button.add_theme_font_size_override("font_size", 29)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
@@ -211,13 +231,13 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	if pressed:
-		_dragging = at.y < 1050.0
+		_dragging = at.y < get_viewport().get_visible_rect().size.y - 150.0
 		_press_at = at
 		_drag_dist = 0.0
 	elif released:
 		var was_drag := _drag_dist > 16.0
 		_dragging = false
-		if was_drag or at.y > 820.0:
+		if was_drag or at.y > get_viewport().get_visible_rect().size.y - 460.0:
 			return
 		_march_to(at)
 
@@ -367,12 +387,11 @@ func _rebuild() -> void:
 	for child in _world.get_children():
 		child.queue_free()
 	# Apron first: hex terrain past the map to every screen edge.
-	for ay in range(-6, Expedition.MAP_H + 6):
-		for ax in range(-6, Expedition.MAP_W + 6):
+	for ay in range(-11, Expedition.MAP_H + 11):
+		for ax in range(-11, Expedition.MAP_W + 11):
 			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
 				continue
-			var alevel := absi(ax * 7 + ay * 13) % 2
-			_hex_tile(Vector2i(ax, ay), alevel,
+			_hex_tile(Vector2i(ax, ay), 0,
 				Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3)))
 	# Playable map hexes: river south, road through the middle,
 	# bog and thicket dark, grass checker for read.
@@ -414,8 +433,8 @@ func _rebuild() -> void:
 					var preview = {"id": "preview_%s" % node["id"], "name": node["name"],
 						"dominant": node["bloodlines"][0], "second": "", "parts": {}}
 					var body := CreatureBody.build(preview)
-					body.scale = Vector3.ONE * 0.70
-					body.position = base + Vector3(0.18, 0.05, 0.18)
+					body.scale = Vector3.ONE * 0.55
+					body.position = base + Vector3(0.30, 0.03, 0.30)
 					body.get_node("Nameplate").visible = false
 					_world.add_child(body)
 			"farmstead":
@@ -427,17 +446,19 @@ func _rebuild() -> void:
 			"mine":
 				_cone(_world, base + Vector3(0, 0.45, 0), 0.55, 0.9, tint.darkened(0.1))
 			"stronghold":
-				_box(_world, base + Vector3(0, 0.55, 0), Vector3(0.8, 1.1, 0.8), tint)
-				_cone(_world, base + Vector3(0, 1.35, 0), 0.45, 0.5, Color(0.3, 0.28, 0.35))
+				_box(_world, base + Vector3(0, 0.42, 0), Vector3(0.68, 0.85, 0.68), tint)
+				_cone(_world, base + Vector3(0, 1.05, 0), 0.40, 0.45, Color(0.3, 0.28, 0.35))
 			"spire":
 				var spire_color := Color(0.75, 0.7, 0.95) if world.spire_unlocked() else Color(0.4, 0.4, 0.5)
-				_cone(_world, base + Vector3(0, 1.1, 0), 0.5, 2.2, spire_color)
+				_cone(_world, base + Vector3(0, 0.8, 0), 0.38, 1.6, spire_color)
 		var label := Label3D.new()
 		label.text = node["name"]
-		label.position = base + Vector3(0, 1.42, 0)
+		label.position = base + Vector3(0, 1.62, 0)
 		label.font_size = 48
 		label.pixel_size = 0.0042
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.render_priority = 10
 		label.modulate = Color.WHITE
 		label.outline_size = 10
 		_world.add_child(label)
@@ -456,7 +477,7 @@ func _rebuild() -> void:
 	# Warband marker: your lead creature, standing on its tile.
 	if not world.roster.is_empty():
 		var lead := CreatureBody.build(world.roster[0])
-		lead.scale = Vector3.ONE * 0.85
+		lead.scale = Vector3.ONE * 0.68
 		lead.position = hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)
 		lead.get_node("Nameplate").pixel_size = 0.0026
 		_world.add_child(lead)

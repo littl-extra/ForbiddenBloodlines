@@ -35,3 +35,13 @@ Battle is a hex grid (odd-r offset, six neighbors, axial
 distance), 9x12 hexes, real height tiers you can see. Monsters
 fit inside their hex; scale is a standing issue to watch in
 every scene, not a one-time fix.
+
+## Gambits are progression (2026-12-24, Micheal)
+
+Gambits work like Final Fantasy XII: something the player works
+toward and builds up. Lines, conditions, and targets are earned
+over time (tier, bond, nodes claimed, Warlords beaten), so a
+creature's tactics grow with the empire. Early gambits are simple
+(attack nearest, net the Keep), later ones are a real program
+(poise thresholds, height, status, ally HP). The editor shows
+locked lines as goals, not as missing UI.
