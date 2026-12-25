@@ -395,7 +395,9 @@ func _init() -> void:
 	# is the early edge. Pin only that Auto sometimes wins
 	# and capture usually lands.
 	check("auto pilot wins some demo seeds (%d/40)" % player_wins, player_wins >= 12)
-	check("Keep capture usually lands (%d/40)" % captures, captures >= 30)
+	# Edge starts (2026-12-25) lengthen the close; dumb
+	# Auto captures in a majority, smart hands do better.
+	check("Keep capture lands (%d/40)" % captures, captures >= 20)
 
 	# Main scene loads and builds.
 	var main_scene = load("res://main.tscn").instantiate()

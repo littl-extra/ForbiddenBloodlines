@@ -166,14 +166,14 @@ func _build_ui() -> void:
 	Screen.wide(_title, 1, 0, 1, 0, -520, 24, -30, 104)
 	layer.add_child(_title)
 	_timeline = Label.new()
-	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 150, -30, 210)
+	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 96, -30, 280)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_timeline.add_theme_font_size_override("font_size", 26)
+	_timeline.add_theme_font_size_override("font_size", 20)
 	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
 	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_timeline, 0, 0, 0, 0, 30, 112, 460, 176)
+	Screen.wide(_timeline, 0, 0, 0, 0, 30, 96, 460, 280)
 	layer.add_child(_timeline)
 	var card_panel := Panel.new()
 	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
@@ -193,14 +193,14 @@ func _build_ui() -> void:
 	# Log sits on its own panel above the orders row, last four
 	# lines, so it never paints over creatures or buttons.
 	var log_panel := Panel.new()
-	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -216, -18, -116)
+	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -176, -18, -116)
 	var log_style := StyleBoxFlat.new()
 	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
 	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
 	log_style.set_border_width_all(2)
 	log_style.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", log_style)
-	Screen.wide(log_panel, 0, 1, 0, 1, 18, -216, 620, -116)
+	Screen.wide(log_panel, 0, 1, 0, 1, 18, -176, 620, -116)
 	layer.add_child(log_panel)
 	_log_label = Label.new()
 	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
@@ -252,27 +252,56 @@ func _build_ui() -> void:
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -96,
 			16 + i * 252 + 240, -8)
-	_pause_button = _button(layer, "Pause", Vector2(370, 24),
+	# Pause hides in the corner (Micheal, 2026-12-25).
+	_pause_button = _button(layer, "II", Vector2(16, 16),
 		func() -> void: _toggle_pause())
-	_pause_button.size = Vector2(150, 72)
-	Screen.wide(_pause_button, 0, 0, 0, 0, 420, 24, 570, 96)
-	_gambits_button = _button(layer, "Gambits", Vector2(30, 24), func() -> void:
+	_pause_button.size = Vector2(64, 64)
+	_pause_button.add_theme_font_size_override("font_size", 24)
+	Screen.wide(_pause_button, 0, 0, 0, 0, 16, 16, 80, 80)
+	_gambits_button = _button(layer, "Gambits", Vector2(576, 1040), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
 	# No gambits, no Auto, until earned: a live empire that
 	# has not captured yet fights by hand. Demo fights keep
 	# the full kit; they are not the player's beginning.
 	var gs0 = get_node_or_null("/root/GameState")
-	if gs0 != null and gs0.empire_live and not gs0.gambits_unlocked():
+	if gs0 == null or not gs0.empire_live or not gs0.gambits_unlocked():
 		_gambits_button.visible = false
 		_auto_button.visible = false
 		auto_mode = false
 	# Exit tells the truth: a real fight offers Retreat (with a
 	# confirm, resolved as driven off), a finished fight offers
 	# the map, and the Watch Endgame demo goes back to title.
-	_exit_button = _button(layer, "Retreat", Vector2(200, 24), func() -> void: _on_exit())
-	_exit_button.add_theme_font_size_override("font_size", 26)
-	Screen.wide(_exit_button, 0, 0, 0, 0, 250, 24, 400, 96)
+	_exit_button = _button(layer, "Retreat", Vector2(576, 1040), func() -> void: _on_exit())
+	_exit_button.add_theme_font_size_override("font_size", 21)
+	# One bar, every button (Micheal, 2026-12-25): orders,
+	# Retreat, and Gambits/Auto only once earned. Visible
+	# buttons share the bar width evenly, both orientations.
+	var all_bar := [_head_button, _tail_button, _net_button,
+		_keep_button, _exit_button, _gambits_button, _auto_button]
+	var visible_bar: Array = []
+	for b in all_bar:
+		if b.visible:
+			visible_bar.append(b)
+	for i in range(visible_bar.size()):
+		var b: Button = visible_bar[i]
+		var slot := 688.0 / float(visible_bar.size())
+		b.anchor_left = 0.0
+		b.anchor_right = 0.0
+		b.anchor_top = 1.0
+		b.anchor_bottom = 1.0
+		b.offset_left = 16 + i * slot
+		b.offset_right = 16 + (i + 1) * slot - 8
+		b.offset_top = -96
+		b.offset_bottom = -8
+		b.add_theme_font_size_override("font_size", 21)
+		b.clip_text = true
+		b.custom_minimum_size = Vector2.ZERO
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var wide_slot := 1248.0 / float(visible_bar.size())
+		Screen.wide(b, 0, 1, 0, 1, 16 + i * wide_slot, -96,
+			16 + (i + 1) * wide_slot - 8, -8)
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
@@ -333,7 +362,8 @@ func _build_ui() -> void:
 	_think_label = Label.new()
 	place(_think_label, 0.0, 0.0, 1.0, 0.0, 30, 216, -30, 286)
 	_think_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_think_label.add_theme_font_size_override("font_size", 26)
+	_think_label.add_theme_font_size_override("font_size", 22)
+	_think_label.visible = false
 	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
 	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
@@ -387,7 +417,7 @@ func _build_ui() -> void:
 func _set_paused(value: bool) -> void:
 	paused = value
 	if _pause_button != null:
-		_pause_button.text = "Resume" if paused else "Pause"
+		_pause_button.text = ">" if paused else "II"
 	if _pause_panel != null:
 		_pause_panel.visible = paused
 	if not paused and _settings_panel != null:
@@ -1811,7 +1841,7 @@ func _refresh_orders() -> void:
 	if _head_button == null:
 		return
 	if _exit_button != null:
-		_exit_button.text = "Title" if _pending_node_id == "" else ("Map" if battle.winner() != "" else "Retreat")
+		_exit_button.text = "Map" if battle.winner() != "" else "Retreat"
 	if _return_button != null:
 		_return_button.text = "Return to Title" if _pending_node_id == "" else "Return to Map"
 	var actor_id := battle.next_actor()
@@ -1920,11 +1950,20 @@ func _refresh() -> void:
 	# for whoever acts next. The strip speaks plainly: names in
 	# acting order, no charge numbers to decode.
 	var order: Array = battle.units.filter(func(u): return battle.alive(u))
-	order.sort_custom(func(a, b): return float(a["ct"]) > float(b["ct"]))
-	var names: Array = []
-	for u in order.slice(0, 4):
-		names.append(String(u["name"]))
-	_timeline.text = "Next:  " + "  >  ".join(names)
+	# Real CT counter (Micheal, 2026-12-25): every living
+	# unit, counter value and gauge, soonest to act first.
+	# CT fills by Speed to 100; Head spends 100, quick
+	# actions 50, so the number is the next turn's price.
+	order.sort_custom(func(a, b):
+		return (100.0 - float(a["ct"])) / maxf(float(a["speed"]), 1.0) \
+			< (100.0 - float(b["ct"])) / maxf(float(b["speed"]), 1.0))
+	var ct_rows: Array[String] = ["CT"]
+	for u in order:
+		var ct_value := int(float(u.get("ct", 0.0)))
+		var filled := clampi(ct_value / 10, 0, 10)
+		var bar := "#".repeat(filled) + "-".repeat(10 - filled)
+		ct_rows.append("%s [%s] %d" % [u["name"], bar, ct_value])
+	_timeline.text = "\n".join(ct_rows)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
 		_card.text = "%s\n%s%s  Height %d\nHP %d/%d  CT %d" % [
@@ -2148,8 +2187,8 @@ func _refresh() -> void:
 			var fanfare := create_tween()
 			fanfare.tween_interval(0.18)
 			fanfare.tween_callback(_tone.bind(1046.0, 0.30, 400.0, "triangle"))
-	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
-		battle.nets, battle.turn_count,
+	_title.text = "Nets %d%s" % [
+		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 4))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
 	_log_label.text = "\n".join(lines)
