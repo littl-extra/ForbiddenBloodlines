@@ -162,10 +162,10 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _avatar.position + Vector3(8.2, 7.6, 8.2)
+		var cam_goal := Vector3(3.0, 0, 2.2) + Vector3(7.0, 6.6, 7.0)
 		_camera.position = _camera.position.lerp(cam_goal,
 			clampf(delta * 2.5, 0.0, 1.0))
-		_camera.look_at(_avatar.position + Vector3(-0.6, 0, -0.6),
+		_camera.look_at(Vector3(2.6, 0, 1.8),
 			Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
@@ -293,9 +293,9 @@ func _build_stage() -> void:
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(90, 90)
+	ground_mesh.size = Vector2(11.5, 10.5)
 	ground.mesh = ground_mesh
-	ground.position = Vector3(2.5, -0.36, 2.5)
+	ground.position = Vector3(3.0, -0.54, 2.2)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.26, 0.42, 0.22)
 	ground.material_override = ground_mat
@@ -659,7 +659,7 @@ func _rebuild_world() -> void:
 	_hens.clear()
 	_smoke_puffs.clear()
 	_mill_wheel = null
-	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(12.0, 0.4, 12.0), Color(0.32, 0.48, 0.24))
+	_box(_world, Vector3(3.0, -0.32, 2.2), Vector3(11.5, 0.4, 10.5), Color(0.34, 0.50, 0.26))
 	# Dirt path gate to plots to stations, farmhouse north,
 	# pond east: the yard reads as a place, not a slab.
 	_box(_world, Vector3(2.0, -0.10, 5.6), Vector3(1.1, 0.06, 3.4),
@@ -702,281 +702,6 @@ func _rebuild_world() -> void:
 	for spot in [Vector3(-1.6, 0, 2.0), Vector3(7.2, 0, 0.5), Vector3(7.0, 0, 4.6)]:
 		_sphere(_world, spot + Vector3(0, 1.15, 0), 0.62, Color(0.24, 0.48, 0.24))
 		_box(_world, spot + Vector3(0, 0.35, 0), Vector3(0.18, 0.7, 0.18), Color(0.40, 0.28, 0.18))
-	# Yard density (Micheal, 2026-12-25): no empty, no
-	# plain. Fences ring the yard, scatter breaks every
-	# flat stretch, props name each corner's job.
-	for fx in range(-2, 10):
-		_box(_world, Vector3(fx, 0.25, 7.4), Vector3(0.12, 0.5, 0.12),
-			Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(3.5, 0.38, 7.4), Vector3(12.0, 0.08, 0.08),
-		Color(0.50, 0.38, 0.25))
-	for fz in range(-1, 8):
-		_box(_world, Vector3(-2.2, 0.25, fz), Vector3(0.12, 0.5, 0.12),
-			Color(0.45, 0.33, 0.22))
-		_box(_world, Vector3(9.2, 0.25, fz), Vector3(0.12, 0.5, 0.12),
-			Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(-2.2, 0.38, 3.5), Vector3(0.08, 0.08, 9.0),
-		Color(0.50, 0.38, 0.25))
-	_box(_world, Vector3(9.2, 0.38, 3.5), Vector3(0.08, 0.08, 9.0),
-		Color(0.50, 0.38, 0.25))
-	var scatter := RandomNumberGenerator.new()
-	scatter.seed = 777
-	for i in range(90):
-		var sx := scatter.randf_range(-4.5, 11.5)
-		var sz := scatter.randf_range(-4.5, 10.5)
-		if sx > -0.8 and sx < 4.0 and sz > -0.8 and sz < 4.2:
-			continue
-		if sx > 4.2 and sx < 6.6 and sz > 0.8 and sz < 4.4:
-			continue
-		var roll := scatter.randf()
-		if roll < 0.35:
-			_sphere(_world, Vector3(sx, 0.22, sz),
-				scatter.randf_range(0.22, 0.42),
-				Color(0.22, 0.46, 0.22).darkened(scatter.randf() * 0.2))
-		elif roll < 0.55:
-			_sphere(_world, Vector3(sx, 0.12, sz),
-				scatter.randf_range(0.10, 0.20),
-				Color(0.55, 0.53, 0.50))
-		elif roll < 0.80:
-			var tuft := MeshInstance3D.new()
-			var tuft_mesh := CylinderMesh.new()
-			tuft_mesh.top_radius = 0.0
-			tuft_mesh.bottom_radius = 0.16
-			tuft_mesh.height = scatter.randf_range(0.3, 0.55)
-			tuft.mesh = tuft_mesh
-			tuft.position = Vector3(sx, 0.2, sz)
-			var tuft_mat := StandardMaterial3D.new()
-			tuft_mat.albedo_color = Color(0.30, 0.58, 0.26)
-			tuft.material_override = tuft_mat
-			_world.add_child(tuft)
-		else:
-			_sphere(_world, Vector3(sx, 0.16, sz), 0.09,
-				[Color(0.95, 0.55, 0.65), Color(0.98, 0.85, 0.35),
-				Color(0.75, 0.60, 0.95)][i % 3])
-	for spot in [Vector3(-1.8, 0, 6.4), Vector3(8.4, 0, -1.4),
-			Vector3(-3.4, 0, 1.0), Vector3(10.6, 0, 3.4),
-			Vector3(6.8, 0, 8.8), Vector3(-2.8, 0, -2.8)]:
-		_sphere(_world, spot + Vector3(0, 1.35, 0), 0.85,
-			Color(0.20, 0.44, 0.20))
-		_sphere(_world, spot + Vector3(0.45, 1.0, 0.2), 0.55,
-			Color(0.26, 0.52, 0.24))
-		_box(_world, spot + Vector3(0, 0.45, 0),
-			Vector3(0.24, 0.9, 0.24), Color(0.40, 0.28, 0.18))
-	# Well, coop, crates, barrels, hay, scarecrow.
-	var well := MeshInstance3D.new()
-	var well_mesh := CylinderMesh.new()
-	well_mesh.top_radius = 0.42
-	well_mesh.bottom_radius = 0.48
-	well_mesh.height = 0.55
-	well.mesh = well_mesh
-	well.position = Vector3(4.6, 0.28, 5.6)
-	var well_mat := StandardMaterial3D.new()
-	well_mat.albedo_color = Color(0.52, 0.50, 0.48)
-	well.material_override = well_mat
-	_world.add_child(well)
-	_box(_world, Vector3(4.6, 0.95, 5.6), Vector3(1.0, 0.08, 0.7),
-		Color(0.62, 0.30, 0.22))
-	_box(_world, Vector3(6.9, 0.45, -0.6), Vector3(1.5, 0.9, 1.1),
-		Color(0.66, 0.48, 0.30))
-	_box(_world, Vector3(6.9, 1.05, -0.6), Vector3(1.7, 0.14, 1.3),
-		Color(0.50, 0.32, 0.20))
-	_box(_world, Vector3(6.55, 0.32, 0.02), Vector3(0.5, 0.64, 0.08),
-		Color(0.30, 0.20, 0.12))
-	for crate_pos in [Vector3(3.9, 0.28, -1.5), Vector3(4.5, 0.28, -1.5),
-			Vector3(4.2, 0.82, -1.5), Vector3(-1.5, 0.28, 4.9)]:
-		_box(_world, crate_pos, Vector3(0.55, 0.55, 0.55),
-			Color(0.62, 0.48, 0.30))
-	for barrel_pos in [Vector3(5.2, 0.35, -1.4), Vector3(-1.6, 0.35, -0.9),
-			Vector3(7.8, 0.35, 2.2)]:
-		var barrel := MeshInstance3D.new()
-		var barrel_mesh := CylinderMesh.new()
-		barrel_mesh.top_radius = 0.26
-		barrel_mesh.bottom_radius = 0.26
-		barrel_mesh.height = 0.7
-		barrel.mesh = barrel_mesh
-		barrel.position = barrel_pos
-		var barrel_mat := StandardMaterial3D.new()
-		barrel_mat.albedo_color = Color(0.48, 0.34, 0.20)
-		barrel.material_override = barrel_mat
-		_world.add_child(barrel)
-	for hay_pos in [Vector3(-1.7, 0.32, 2.9), Vector3(8.2, 0.32, 6.6)]:
-		var hay := MeshInstance3D.new()
-		var hay_mesh := CylinderMesh.new()
-		hay_mesh.top_radius = 0.34
-		hay_mesh.bottom_radius = 0.34
-		hay_mesh.height = 0.8
-		hay.mesh = hay_mesh
-		hay.position = hay_pos
-		hay.rotation.z = PI / 2.0
-		var hay_mat := StandardMaterial3D.new()
-		hay_mat.albedo_color = Color(0.88, 0.72, 0.32)
-		hay.material_override = hay_mat
-		_world.add_child(hay)
-	_box(_world, Vector3(4.35, 0.75, 1.5), Vector3(0.10, 1.5, 0.10),
-		Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(4.35, 1.15, 1.5), Vector3(1.0, 0.09, 0.09),
-		Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(4.35, 1.02, 1.5), Vector3(0.44, 0.55, 0.26),
-		Color(0.55, 0.38, 0.55))
-	_sphere(_world, Vector3(4.35, 1.48, 1.5), 0.17,
-		Color(0.88, 0.74, 0.45))
-	_box(_world, Vector3(4.35, 1.62, 1.5), Vector3(0.5, 0.06, 0.5),
-		Color(0.85, 0.68, 0.30))
-	# No dead green (Micheal, 2026-12-25): fields,
-	# orchard, pasture fill everything past the fence.
-	# The yard is small because you start small; the
-	# land around it is already a working countryside
-	# waiting to be yours.
-	for strip in range(6):
-		var strip_color := Color(0.78, 0.62, 0.28) if strip % 2 == 0 \
-			else Color(0.42, 0.58, 0.26)
-		_box(_world, Vector3(-6.5 + strip * 1.15, -0.18, 3.5),
-			Vector3(1.05, 0.10, 13.0), strip_color)
-	for strip in range(5):
-		var strip_color := Color(0.50, 0.62, 0.30) if strip % 2 == 0 \
-			else Color(0.66, 0.52, 0.32)
-		_box(_world, Vector3(3.5, -0.18, 10.5 + strip * 1.15),
-			Vector3(15.0, 0.10, 1.05), strip_color)
-	for ox in range(4):
-		for oz in range(3):
-			var tree_pos := Vector3(12.0 + ox * 2.2, 0, -1.0 + oz * 2.4)
-			_sphere(_world, tree_pos + Vector3(0, 1.25, 0), 0.80,
-				Color(0.24, 0.50, 0.24))
-			_box(_world, tree_pos + Vector3(0, 0.45, 0),
-				Vector3(0.22, 0.9, 0.22), Color(0.40, 0.28, 0.18))
-			for fruit in range(4):
-				_sphere(_world, tree_pos + Vector3(
-					0.5 * sin(float(fruit) * 1.7), 1.15 + 0.25 * cos(float(fruit)),
-					0.5 * cos(float(fruit) * 1.7)), 0.09,
-					Color(0.92, 0.35, 0.30))
-	_box(_world, Vector3(3.5, -0.16, -6.5), Vector3(16.0, 0.10, 5.0),
-		Color(0.38, 0.56, 0.28))
-	for bale in range(5):
-		var bale_node := MeshInstance3D.new()
-		var bale_mesh := CylinderMesh.new()
-		bale_mesh.top_radius = 0.42
-		bale_mesh.bottom_radius = 0.42
-		bale_mesh.height = 0.9
-		bale_node.mesh = bale_mesh
-		bale_node.position = Vector3(-2.0 + bale * 2.8, 0.30,
-			-6.8 + float(bale % 2) * 1.6)
-		bale_node.rotation.z = PI / 2.0
-		var bale_mat := StandardMaterial3D.new()
-		bale_mat.albedo_color = Color(0.88, 0.72, 0.32)
-		bale_node.material_override = bale_mat
-		_world.add_child(bale_node)
-	_box(_world, Vector3(2.0, -0.12, 9.6), Vector3(1.2, 0.08, 4.6),
-		Color(0.55, 0.44, 0.30))
-	# Buildings with faces (farm love, 2026-12-25):
-	# windows glow, chimneys, windmill sails, furrows.
-	for win_pos in [Vector3(5.6, 0.85, -1.62), Vector3(7.4, 0.85, -1.62)]:
-		_box(_world, win_pos, Vector3(0.55, 0.55, 0.08),
-			Color(1.0, 0.82, 0.42))
-		_box(_world, win_pos + Vector3(0, 0, -0.03),
-			Vector3(0.65, 0.08, 0.05), Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(7.6, 2.0, -2.6), Vector3(0.42, 1.1, 0.42),
-		Color(0.55, 0.38, 0.32))
-	for puff in range(3):
-		_sphere(_world, Vector3(7.6 + puff * 0.22, 2.75 + puff * 0.34,
-			-2.6), 0.20 + puff * 0.07, Color(0.92, 0.92, 0.95, 0.75))
-	# Windmill tower with sails east of the house.
-	_box(_world, Vector3(8.6, 1.5, 1.2), Vector3(0.9, 3.0, 0.9),
-		Color(0.72, 0.62, 0.50))
-	var mill_roof := MeshInstance3D.new()
-	var mill_roof_mesh := CylinderMesh.new()
-	mill_roof_mesh.top_radius = 0.05
-	mill_roof_mesh.bottom_radius = 0.85
-	mill_roof_mesh.height = 0.8
-	mill_roof.mesh = mill_roof_mesh
-	mill_roof.position = Vector3(8.6, 3.35, 1.2)
-	var mill_roof_mat := StandardMaterial3D.new()
-	mill_roof_mat.albedo_color = Color(0.62, 0.30, 0.22)
-	mill_roof.material_override = mill_roof_mat
-	_world.add_child(mill_roof)
-	for sail in range(4):
-		var angle := float(sail) * PI / 2.0 + 0.4
-		_box(_world, Vector3(8.6 + cos(angle) * 0.85, 2.9 + sin(angle) * 0.85,
-			0.62), Vector3(1.5, 0.30, 0.06), Color(0.94, 0.90, 0.80))
-	_sphere(_world, Vector3(8.6, 2.9, 0.58), 0.16,
-		Color(0.45, 0.33, 0.22))
-	# Ground patches break the flat green everywhere.
-	var patch_rng := RandomNumberGenerator.new()
-	patch_rng.seed = 4242
-	for i in range(70):
-		var patch := MeshInstance3D.new()
-		var patch_mesh := CylinderMesh.new()
-		patch_mesh.top_radius = patch_rng.randf_range(0.5, 1.3)
-		patch_mesh.bottom_radius = patch_mesh.top_radius
-		patch_mesh.height = 0.04
-		patch.mesh = patch_mesh
-		patch.position = Vector3(patch_rng.randf_range(-8.0, 14.0),
-			-0.30, patch_rng.randf_range(-8.0, 14.0))
-		var patch_mat := StandardMaterial3D.new()
-		patch_mat.albedo_color = Color(0.30, 0.48, 0.24).darkened(
-			patch_rng.randf() * 0.22)
-		patch.material_override = patch_mat
-		_world.add_child(patch)
-	# Path stones.
-	for stone in range(9):
-		_sphere(_world, Vector3(-0.5 + stone * 0.55, -0.24,
-			4.55 + sin(float(stone)) * 0.14), 0.17,
-			Color(0.62, 0.60, 0.56))
-	# Pond reeds and lily pads.
-	for reed in range(7):
-		var reed_angle := float(reed) * 0.9
-		_box(_world, Vector3(8.3 + cos(reed_angle) * 1.15, 0.35,
-			5.6 + sin(reed_angle) * 1.15), Vector3(0.06, 0.7, 0.06),
-			Color(0.30, 0.55, 0.32))
-	for lily in range(4):
-		_sphere(_world, Vector3(7.9 + lily * 0.4, -0.20,
-			5.3 + float(lily % 2) * 0.55), 0.20,
-			Color(0.28, 0.52, 0.30))
-	# Dead green dies (Micheal, 2026-12-25): countryside
-	# fills to every edge. Forest ring, hills, river,
-	# distant houses, field quilt. No flat sheet.
-	var world_rng := RandomNumberGenerator.new()
-	world_rng.seed = 20261225
-	for i in range(46):
-		var angle := float(i) / 46.0 * TAU
-		var dist := world_rng.randf_range(15.0, 21.0)
-		var tree_at := Vector3(3.5 + cos(angle) * dist, 0,
-			3.5 + sin(angle) * dist)
-		var tree_sc := world_rng.randf_range(1.3, 2.3)
-		_sphere(_world, tree_at + Vector3(0, 1.6 * tree_sc, 0),
-			0.95 * tree_sc, Color(0.18, 0.40, 0.19).darkened(
-			world_rng.randf() * 0.18))
-		_box(_world, tree_at + Vector3(0, 0.6 * tree_sc, 0),
-			Vector3(0.3, 1.2 * tree_sc, 0.3), Color(0.38, 0.27, 0.17))
-	for hill in range(7):
-		var hill_angle := -2.4 + hill * 0.42
-		var hill_at := Vector3(3.5 + cos(hill_angle) * 24.0, -1.2,
-			3.5 + sin(hill_angle) * 24.0)
-		_sphere(_world, hill_at, world_rng.randf_range(3.4, 5.2),
-			Color(0.30, 0.46, 0.28).darkened(world_rng.randf() * 0.15))
-	for quilt_x in range(5):
-		for quilt_z in range(4):
-			if quilt_x >= 1 and quilt_x <= 3 and quilt_z >= 1 and quilt_z <= 2:
-				continue
-			var quilt_color: Color = [Color(0.72, 0.58, 0.26),
-				Color(0.44, 0.58, 0.28), Color(0.58, 0.46, 0.30),
-				Color(0.36, 0.52, 0.30)][(quilt_x + quilt_z * 2) % 4]
-			_box(_world, Vector3(-13.0 + quilt_x * 7.0, -0.28,
-				-9.0 + quilt_z * 7.0), Vector3(6.8, 0.10, 6.8),
-				quilt_color.darkened(world_rng.randf() * 0.12))
-	for house_i in range(4):
-		var house_at := Vector3(-9.0 + house_i * 7.5, 0, -7.5)
-		_box(_world, house_at + Vector3(0, 0.7, 0),
-			Vector3(1.9, 1.4, 1.6), Color(0.84, 0.76, 0.62))
-		_box(_world, house_at + Vector3(0, 1.65, 0),
-			Vector3(2.2, 0.5, 1.9), Color(0.62, 0.32, 0.24))
-		_box(_world, house_at + Vector3(0.4, 0.75, 0.85),
-			Vector3(0.4, 0.4, 0.08), Color(1.0, 0.82, 0.42))
-	for river_i in range(16):
-		_box(_world, Vector3(13.5 + sin(float(river_i) * 0.5) * 1.6,
-			-0.26, -10.0 + river_i * 1.7), Vector3(1.7, 0.08, 1.8),
-			Color(0.28, 0.52, 0.78))
-	_box(_world, Vector3(3.5, -0.24, -5.2), Vector3(26.0, 0.08, 1.1),
-		Color(0.58, 0.47, 0.33))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
