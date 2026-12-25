@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 83,
+ "file_count": 84,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3646,
-   "bytes": 109121
+   "lines": 3652,
+   "bytes": 109469
   },
   {
    "path": "README.md",
@@ -199,96 +199,97 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 586,
-   "bytes": 21837,
+   "lines": 620,
+   "bytes": 22965,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 52,
+     "line": 55,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 102,
+     "line": 105,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 109,
+     "line": 112,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 135,
+     "line": 138,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 184,
+     "line": 187,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 202,
+     "line": 205,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 211,
+     "line": 214,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 228,
+     "line": 231,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 254,
+     "line": 257,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 271,
+     "line": 274,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 283,
+     "line": 286,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 321,
+     "line": 324,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 411,
+     "line": 414,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 467,
+     "line": 470,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 542,
+     "line": 558,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 550,
+     "line": 566,
      "args": "root: Node, alpha: float"
     },
     {
-     "name": "_tone",
-     "line": 563,
-     "args": "freq: float, dur: float, slide: float"
+     "name": "_play_note",
+     "line": 581,
+     "args": "note: Dictionary",
+     "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
    ],
    "signals": [],
@@ -298,6 +299,7 @@
     "CreatureBody",
     "Bloodlines",
     "UiKit",
+    "Ambience",
     "REVEAL_TIME",
     "RING_POS",
     "CHILD_POS",
@@ -308,6 +310,7 @@
    "exports": [],
    "refs": [
     "res://addons/ui_kit/ui_kit.gd",
+    "res://src/ambience.gd",
     "res://src/bloodlines.gd",
     "res://src/creature_body.gd",
     "res://src/creatures.gd",
@@ -328,86 +331,92 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 564,
-   "bytes": 21767,
+   "lines": 631,
+   "bytes": 23903,
    "functions": [
     {
      "name": "_ready",
-     "line": 67,
+     "line": 73,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 81,
+     "line": 87,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 99,
+     "line": 105,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_stage",
-     "line": 160,
+     "line": 178,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 182,
+     "line": 204,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 278,
+     "line": 300,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 283,
+     "line": 305,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 291,
+     "line": 313,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_recipe_button",
-     "line": 305,
+     "line": 327,
      "args": "layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String",
      "doc": "A station button that prints its cost and disables when the pantry cannot pay. The cost line is the reason, read at a glance."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 314,
+     "line": 336,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 360,
+     "line": 382,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 366,
+     "line": 388,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 394,
+     "line": 416,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 423,
+     "line": 445,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 537,
+     "line": 559,
      "args": ""
+    },
+    {
+     "name": "_play_note",
+     "line": 591,
+     "args": "note: Dictionary",
+     "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
    ],
    "signals": [],
@@ -419,6 +428,7 @@
     "UiKit",
     "TalkBubble",
     "Chatter",
+    "Ambience",
     "REF_W",
     "REF_H"
    ],
@@ -426,6 +436,7 @@
    "refs": [
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://src/ambience.gd",
     "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
@@ -1148,8 +1159,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 570,
-   "bytes": 29971,
+   "lines": 599,
+   "bytes": 31435,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1188,6 +1199,29 @@
     "Where the slices stand against the stages"
    ],
    "doc": "Micheal's original idea, stated 2026-12-24. This is the north star. Every slice is wires toward this, judged by whether it feeds the obsession."
+  },
+  {
+   "path": "src/ambience.gd",
+   "kind": "gd",
+   "lines": 83,
+   "bytes": 2635,
+   "functions": [
+    {
+     "name": "lab_note",
+     "line": 61,
+     "args": "step: int, preview_ok: bool",
+     "doc": "One lab step. Kinds: bubble (the ring breathing) and shimmer (only while the staged preview can really fuse, so the ear learns a legal pair before the eye checks)."
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "FARM_STEP_SEC",
+    "LAB_STEP_SEC"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Farm and lab ambience schedules, pure and deterministic: same step, same note, testable headless. The scenes own the clocks and the players; this file owns what may sound.  Sound means real work, the same law as farm motion: the oven crackles only while something cooks, the mill creaks only while grain waits, hens cluck only while hens exist, and the lab shimmers only while the preview on stage can really fuse. Most steps are silence; ambience sits under play, never on top of it. One farm step. Kinds: cluck (with a lower answer cluck), crackle, creak. Empty dictionary is a silent step. One lab step. Kinds: bubble (the ring breathing) and shimmer (only while the staged preview can really fuse, so the ear learns a legal pair before the eye checks)."
   },
   {
    "path": "src/battle.gd",
@@ -2664,22 +2698,22 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 235,
-   "bytes": 11048,
+   "lines": 261,
+   "bytes": 12020,
    "functions": [
     {
      "name": "check",
-     "line": 14,
+     "line": 15,
      "args": "label: String, ok: bool"
     },
     {
      "name": "bonded",
-     "line": 22,
+     "line": 23,
      "args": "bloodline: String, id: String, tier: int = 1, second: String = \"\""
     },
     {
      "name": "_init",
-     "line": 30,
+     "line": 31,
      "args": ""
     }
    ],
@@ -2687,11 +2721,13 @@
    "consts": [
     "Fusion",
     "Creatures",
-    "Bloodlines"
+    "Bloodlines",
+    "Ambience"
    ],
    "exports": [],
    "refs": [
     "res://fusion_lab.tscn",
+    "res://src/ambience.gd",
     "res://src/bloodlines.gd",
     "res://src/creatures.gd",
     "res://src/fusion.gd"
@@ -2702,17 +2738,17 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 392,
-   "bytes": 17276,
+   "lines": 439,
+   "bytes": 19018,
    "functions": [
     {
      "name": "check",
-     "line": 16,
+     "line": 17,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 24,
+     "line": 25,
      "args": ""
     }
    ],
@@ -2722,13 +2758,15 @@
     "CreatureRig",
     "FarmScene",
     "Chatter",
-    "TalkBubble"
+    "TalkBubble",
+    "Ambience"
    ],
    "exports": [],
    "refs": [
     "res://addons/talk_bubble/talk_bubble.gd",
     "res://homestead.gd",
     "res://homestead.tscn",
+    "res://src/ambience.gd",
     "res://src/chatter.gd",
     "res://src/creature_rig.gd",
     "res://src/homestead.gd"

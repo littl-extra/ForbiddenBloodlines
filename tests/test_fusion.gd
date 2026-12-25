@@ -6,6 +6,7 @@ extends SceneTree
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const Ambience = preload("res://src/ambience.gd")
 
 var fails := 0
 var passes := 0
@@ -229,6 +230,31 @@ func _init() -> void:
 		"meal": "bread", "roster_size": 4, "inventory": {"bread": 0}})
 	check("missing meal error in words",
 		", ".join(missing["errors"]).contains("missing Bread"))
+
+	# Lab ambience: the ring bubbles under play and shimmers
+	# only while the staged preview can really fuse, so the
+	# ear never promises a pair the ring would refuse.
+	var lab_kinds := {}
+	var lab_silent := 0
+	for step in range(64):
+		var note := Ambience.lab_note(step, true)
+		if note.is_empty():
+			lab_silent += 1
+		else:
+			lab_kinds[String(note["kind"])] = true
+	check("legal preview bubbles and shimmers",
+		lab_kinds.has("bubble") and lab_kinds.has("shimmer"))
+	check("most lab ambience steps are silence",
+		lab_silent > 32)
+	var shimmer_lies := false
+	for step in range(64):
+		var note := Ambience.lab_note(step, false)
+		if String(note.get("kind", "")) == "shimmer":
+			shimmer_lies = true
+	check("no shimmer for a refused preview", not shimmer_lies)
+	check("lab ambience is deterministic and junk-safe",
+		Ambience.lab_note(6, true) == Ambience.lab_note(6, true)
+		and Ambience.lab_note(-1, true).is_empty())
 	await process_frame
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])

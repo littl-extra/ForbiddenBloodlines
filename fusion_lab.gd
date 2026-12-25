@@ -8,6 +8,7 @@ const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
+const Ambience = preload("res://src/ambience.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -36,6 +37,8 @@ var _named := false
 var _audio_pool: Array = []
 var _audio_next := 0
 var _tone_cache := {}
+var _amb_clock := 0.0
+var _amb_step := 0
 
 const REVEAL_TIME := 2.8
 const RING_POS := Vector3(0, 0.06, 0.9)
@@ -465,6 +468,19 @@ func _start_reveal(child: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	# Ambience: the ring bubbles under play and shimmers
+	# only while the staged preview can really fuse. The
+	# ceremony owns the ear while it runs, so the clock
+	# holds instead of bursting a note out after it.
+	if _reveal_t < 0.0:
+		_amb_clock += delta
+		if _amb_clock >= Ambience.LAB_STEP_SEC:
+			_amb_clock = 0.0
+			_amb_step += 1
+			_play_note(Ambience.lab_note(_amb_step,
+				bool(_result.get("ok", false))))
+	else:
+		_amb_clock = 0.0
 	if _reveal_t < 0.0:
 		return
 	_reveal_t += delta
@@ -560,7 +576,24 @@ func _set_alpha(root: Node, alpha: float) -> void:
 		_set_alpha(child, alpha)
 
 
-func _tone(freq: float, dur: float, slide: float) -> void:
+## Play one ambience note (and its answer, when it has one).
+## Silent steps arrive as empty dictionaries and stay silent.
+func _play_note(note: Dictionary) -> void:
+	if note.is_empty():
+		return
+	_tone(float(note["freq"]), float(note["dur"]),
+		float(note["slide"]), float(note["volume_db"]))
+	if note.has("answer"):
+		var answer := create_tween()
+		answer.tween_interval(float(note["answer_delay"]))
+		answer.tween_callback(_tone.bind(
+			float(note["answer"]), float(note["dur"]),
+			float(note["slide"]),
+			float(note["volume_db"]) - 2.0))
+
+
+func _tone(freq: float, dur: float, slide: float,
+		volume_db := 0.0) -> void:
 	var key := "%d_%d_%d" % [int(freq), int(dur * 100), int(slide)]
 	if not _tone_cache.has(key):
 		var rate := 22050
@@ -582,5 +615,6 @@ func _tone(freq: float, dur: float, slide: float) -> void:
 		return
 	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
 	_audio_next += 1
+	player.volume_db = volume_db
 	player.stream = _tone_cache[key]
 	player.play()

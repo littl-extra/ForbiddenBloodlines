@@ -12,6 +12,7 @@ const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
+const Ambience = preload("res://src/ambience.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -41,6 +42,11 @@ var _next_chatter := Chatter.FIRST_SEC
 var _last_speaker := -1
 var _chat_rng := RandomNumberGenerator.new()
 var _mill_spin := 0.0
+var _audio_pool: Array = []
+var _audio_next := 0
+var _tone_cache := {}
+var _amb_clock := 0.0
+var _amb_step := 0
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -98,6 +104,18 @@ static func hen_pose(time: float, phase: float) -> Dictionary:
 ## really queued, stillness means it is not.
 func _process(delta: float) -> void:
 	_life_t += delta
+	# Ambience: hens cluck, the oven crackles only while it
+	# cooks, the mill creaks only while grain waits. The
+	# schedule is pure (src/ambience); the farm feeds it
+	# the real queues so sound never lies about work.
+	_amb_clock += delta
+	if _amb_clock >= Ambience.FARM_STEP_SEC:
+		_amb_clock = 0.0
+		_amb_step += 1
+		_play_note(Ambience.farm_note(_amb_step,
+			farm.station_queue("oven") > 0,
+			farm.station_queue("mill") > 0,
+			farm.hens.size()))
 	for entry in _worker_bodies:
 		var body: Node3D = entry["body"]
 		if not is_instance_valid(body):
@@ -177,6 +195,10 @@ func _build_stage() -> void:
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
+	for i in range(4):
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_audio_pool.append(player)
 
 
 func _build_ui() -> void:
@@ -562,3 +584,48 @@ func _refresh() -> void:
 		farm.count("bread"), farm.count("egg"), farm.meals_available(),
 		farm.station_queue("mill"), farm.station_queue("oven"),
 		farm.workers.size(), _message]
+
+
+## Play one ambience note (and its answer, when it has one).
+## Silent steps arrive as empty dictionaries and stay silent.
+func _play_note(note: Dictionary) -> void:
+	if note.is_empty():
+		return
+	_tone(float(note["freq"]), float(note["dur"]),
+		float(note["slide"]), float(note["volume_db"]))
+	if note.has("answer"):
+		var answer := create_tween()
+		answer.tween_interval(float(note["answer_delay"]))
+		answer.tween_callback(_tone.bind(
+			float(note["answer"]), float(note["dur"]),
+			float(note["slide"]),
+			float(note["volume_db"]) - 2.0))
+
+
+func _tone(freq: float, dur: float, slide: float,
+		volume_db := -16.0) -> void:
+	var key := "%d_%d_%d" % [int(freq), int(dur * 100), int(slide)]
+	if not _tone_cache.has(key):
+		var rate := 22050
+		var frames := int(rate * dur)
+		var data := PackedByteArray()
+		data.resize(frames * 2)
+		for i in range(frames):
+			var t := float(i) / rate
+			var env := sin(PI * float(i) / frames)
+			var sample := int(sin(TAU * (freq + slide * t) * t)
+				* 8000.0 * env)
+			data.encode_s16(i * 2, sample)
+		var stream := AudioStreamWAV.new()
+		stream.format = AudioStreamWAV.FORMAT_16_BITS
+		stream.mix_rate = rate
+		stream.data = data
+		_tone_cache[key] = stream
+	if _audio_pool.is_empty():
+		return
+	var player: AudioStreamPlayer = _audio_pool[
+		_audio_next % _audio_pool.size()]
+	_audio_next += 1
+	player.volume_db = volume_db
+	player.stream = _tone_cache[key]
+	player.play()

@@ -8,6 +8,7 @@ const CreatureRig = preload("res://src/creature_rig.gd")
 const FarmScene = preload("res://homestead.gd")
 const Chatter = preload("res://src/chatter.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
+const Ambience = preload("res://src/ambience.gd")
 
 var fails := 0
 var passes := 0
@@ -387,6 +388,52 @@ func _init() -> void:
 			kinds_ok = false
 	check("bubble content always a known kind with text",
 		kinds_ok)
+
+	# Farm ambience: sound means real work. The oven crackles
+	# only while it cooks, the mill creaks only while grain
+	# waits, hens cluck only while hens exist, and most of
+	# the schedule is silence under play.
+	var amb_kinds := {}
+	var amb_silent := 0
+	for step in range(64):
+		var note := Ambience.farm_note(step, true, true, 3)
+		if note.is_empty():
+			amb_silent += 1
+		else:
+			amb_kinds[String(note["kind"])] = true
+	check("busy farm sounds cluck, crackle and creak",
+		amb_kinds.has("cluck") and amb_kinds.has("crackle")
+		and amb_kinds.has("creak"))
+	check("most farm ambience steps are silence",
+		amb_silent > 32)
+	var idle_lies := false
+	for step in range(64):
+		var note := Ambience.farm_note(step, false, false, 0)
+		if not note.is_empty():
+			idle_lies = true
+	check("idle farm with no hens is silent", not idle_lies)
+	var oven_lies := false
+	var mill_lies := false
+	for step in range(64):
+		var no_oven := Ambience.farm_note(step, false, true, 3)
+		if String(no_oven.get("kind", "")) == "crackle":
+			oven_lies = true
+		var no_mill := Ambience.farm_note(step, true, false, 3)
+		if String(no_mill.get("kind", "")) == "creak":
+			mill_lies = true
+	check("no crackle without cooking, no creak without grain",
+		not oven_lies and not mill_lies)
+	check("farm ambience is deterministic and junk-safe",
+		Ambience.farm_note(9, true, true, 3)
+			== Ambience.farm_note(9, true, true, 3)
+		and Ambience.farm_note(-1, true, true, 3).is_empty())
+	var amb_quiet := true
+	for step in range(64):
+		var note := Ambience.farm_note(step, true, true, 3)
+		if not note.is_empty() \
+				and float(note["volume_db"]) > -20.0:
+			amb_quiet = false
+	check("farm ambience sits under play", amb_quiet)
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

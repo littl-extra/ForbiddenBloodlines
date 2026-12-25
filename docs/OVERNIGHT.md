@@ -562,6 +562,19 @@ hashes reported. Still working at wake is the sign.
   (83 files, 427 functions). Phone verdict owed: guard
   post placement against buildings on device.
 
+- Farm + lab ambience (queue 4): sound means real work,
+  same law as farm motion. One pure src/ambience schedule:
+  hens cluck with a lower answer, the oven crackles only
+  while it cooks, the mill creaks only while grain waits,
+  an idle farm with no hens is silent; the lab ring bubbles
+  under play and shimmers only while the staged preview can
+  really fuse, and holds its clock through the ceremony so
+  no note bursts out after it. Most steps are silence, all
+  of it under play volume. Suites 583 exact (homestead 91,
+  fusion 53), CI floors raised, index rebuilt.
+  Phone verdict owed: cluck/crackle/creak/shimmer levels
+  on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -569,9 +582,10 @@ hashes reported. Still working at wake is the sign.
    Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
+   Next unlanded in audit order: hud_kit, audio,
+   recipe_panel, ui_scale, pause_toolkit, countdown_ring.
 3. Animation depth: map/farm creature life.
-4. Sound depth: farm/lab ambience if it earns it.
-5. Auto-farm patrol ceiling, then progression rationing
+4. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).
 
 ## Rules
