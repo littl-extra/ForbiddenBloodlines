@@ -1250,8 +1250,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 805,
-   "bytes": 42103,
+   "lines": 820,
+   "bytes": 42896,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2364,8 +2364,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 629,
-   "bytes": 21484,
+   "lines": 660,
+   "bytes": 22494,
    "functions": [
     {
      "name": "_ready",
@@ -2493,29 +2493,40 @@
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
+     "name": "_repair_ids",
+     "line": 474,
+     "args": "",
+     "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
+    },
+    {
+     "name": "_highest_serial",
+     "line": 489,
+     "args": ""
+    },
+    {
      "name": "_encode",
-     "line": 471,
+     "line": 497,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 487,
+     "line": 513,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 509,
+     "line": 535,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 515,
+     "line": 541,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 561,
+     "line": 588,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -3032,8 +3043,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 543,
-   "bytes": 23257,
+   "lines": 580,
+   "bytes": 24643,
    "functions": [
     {
      "name": "check",
@@ -3041,8 +3052,13 @@
      "args": "label: String, ok: bool"
     },
     {
-     "name": "_init",
+     "name": "_catch",
      "line": 35,
+     "args": "gs"
+    },
+    {
+     "name": "_init",
+     "line": 43,
      "args": ""
     }
    ],

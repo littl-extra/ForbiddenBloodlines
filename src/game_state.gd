@@ -468,6 +468,32 @@ func fuse(a_id: String, b_id: String, opts: Dictionary = {}) -> Dictionary:
 
 # --- save and load -------------------------------------------------
 
+## Saves written before the serial was kept can hold two
+## creatures under one id. Rename the later one, so work orders
+## and fusion reach exactly the creature that was picked.
+func _repair_ids() -> void:
+	var seen := {}
+	for parent in codex:
+		seen[String(parent.get("id", ""))] = true
+	for creature in roster():
+		var base := String(creature.get("id", ""))
+		var id := base
+		var n := 2
+		while seen.has(id):
+			id = "%s_%d" % [base, n]
+			n += 1
+		creature["id"] = id
+		seen[id] = true
+
+
+func _highest_serial() -> int:
+	var pattern := RegEx.create_from_string("wild_[a-z_]+?_(\\d+)")
+	var highest := 0
+	for found in pattern.search_all(JSON.stringify(_encode([roster(), codex]))):
+		highest = maxi(highest, int(found.get_string(1)))
+	return highest
+
+
 func _encode(value: Variant) -> Variant:
 	if value is Vector2i:
 		return {"__v2i": [value.x, value.y]}
@@ -525,6 +551,7 @@ func save_game(path: String = SAVE_PATH) -> bool:
 			"nodes": _encode(expedition.nodes),
 			"ascension_wins": expedition.ascension_wins,
 			"explored": expedition.explored,
+			"capture_serial": expedition._capture_serial,
 		},
 		"homestead": {
 			"plots": _encode(homestead.plots),
@@ -599,6 +626,10 @@ func load_game(path: String = SAVE_PATH) -> bool:
 					raw_explored, key):
 				explored[cell] = true
 	expedition.explored = explored
+	_repair_ids()
+	# Older saves have no serial: read it off the ids they hold.
+	expedition._capture_serial = maxi(_highest_serial(),
+		SaveClean.clamped_int(saved_exp.get("capture_serial"), 0, 999999999, 0))
 	homestead.plots = _clean_records(
 		saved_farm.get("plots"), homestead.plots)
 	homestead.hens = _clean_records(

@@ -795,6 +795,19 @@ hashes reported. Still working at wake is the sign.
   Phone verdict owed: Ironroot hold after marching in a
   real fight, shield ring on the neighbor.
 
+- Unique ids across save and load (Claude Christmas patch,
+  audited and landed by main front 2026-12-25 morning,
+  watchdog killed by Micheal): _capture_serial was not
+  saved, so the first den fight after Continue reissued ids
+  already on the roster; work orders hit the first twin and
+  fusion refused both. Serial now saved, derived from held
+  ids for old saves, duplicates already on disk renamed on
+  load. Suites 689 exact (empire 106), index rebuilt
+  (108 files, 600 functions). Claude flagged, not changed:
+  expedition._rng state is not saved either, raid and spawn
+  rolls restart from seed on every load. Micheal's call.
+  One more Claude patch cooking.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

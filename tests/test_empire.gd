@@ -32,6 +32,14 @@ func check(label: String, ok: bool) -> void:
 		fails += 1
 
 
+func _catch(gs) -> String:
+	var den: Dictionary = gs.expedition.node_by_id("den_briar")
+	var wild: Dictionary = gs.expedition.battle_roster(den).filter(
+		func(u): return u.get("wild", false))[0]
+	gs.expedition.resolve_battle(den, false, [wild], 0)
+	return String(wild["id"])
+
+
 func _init() -> void:
 	var gs = GameState.new()
 	gs.new_game(42)
@@ -538,6 +546,35 @@ func _init() -> void:
 	check("recall uncovers the node",
 		gs_guard.assign_to_squad("cap_fang")
 		and not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+
+	# A catch after Continue must never reuse an owned id.
+	var id_path := "user://test_ids.json"
+	var first = GameState.new()
+	first.new_game()
+	var first_id := _catch(first)
+	first.save_game(id_path)
+	var again = GameState.new()
+	again.load_game(id_path)
+	check("catch after reload gets a fresh id", _catch(again) != first_id)
+
+	# Old saves: no serial stored, duplicate already on the roster.
+	var old = GameState.new()
+	old.new_game()
+	_catch(old)
+	old.roster().append(old.roster()[3].duplicate(true))
+	old.save_game(id_path)
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(id_path))
+	raw["expedition"].erase("capture_serial")
+	FileAccess.open(id_path, FileAccess.WRITE).store_string(JSON.stringify(raw))
+	var fixed = GameState.new()
+	fixed.load_game(id_path)
+	check("old duplicate ids are repaired on load",
+		fixed.roster()[3]["id"] != fixed.roster()[4]["id"])
+	var ids: Array = fixed.roster().map(func(c): return c["id"])
+	check("old save catches stay fresh", not ids.has(_catch(fixed)))
+	DirAccess.remove_absolute(id_path)
+	for state in [first, again, old, fixed]:
+		state.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
