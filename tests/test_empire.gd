@@ -48,6 +48,33 @@ func _init() -> void:
 	check("end day feeds the roster", result["feeding"]["fed"].size() == 4)
 	check("favorite meals grow bond", int(gs.roster()[0]["bond"]) >= 1)
 
+	# Night report names consequences, never raw counts or ids.
+	var report := String(result["report"])
+	check("night report titled", report.begins_with("Night report, day "))
+	check("night report names a bonded creature",
+		report.contains("ate a favorite") and report.contains("Bond +1"))
+	check("night report hides raw ids",
+		not report.contains("p_kiln") and not report.contains("{"))
+	var den_node: Dictionary = gs.expedition.node_by_id("den_briar")
+	den_node["respawn_days"] = 1
+	gs.roster()[1]["ko_days"] = 1
+	gs.inventory["bread"] = 0
+	gs.inventory["ember_pepper_skewer"] = 0
+	gs.inventory["omelet"] = 0
+	gs.inventory["turnip_stew"] = 0
+	gs.inventory["roast_meat"] = 0
+	gs.inventory["elixir"] = 0
+	var night2: Dictionary = gs.end_day()
+	var report2 := String(night2["report"])
+	check("night report names the hungry", report2.contains("went hungry"))
+	check("night report names who woke", report2.contains("woke up"))
+	check("night report names refilled den",
+		report2.contains("Wild creatures returned to"))
+	check("expedition reports respawn and woke",
+		night2["expedition"]["respawned"].has("den_briar")
+		and night2["expedition"]["woke"].size() == 1)
+
+	gs.inventory["bread"] = 10
 	# Fuse from the roster once bond is full.
 	for creature in gs.roster():
 		creature["bond"] = 3

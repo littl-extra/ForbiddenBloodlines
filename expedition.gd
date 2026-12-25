@@ -26,6 +26,8 @@ var _popup: Panel
 var _popup_label: Label
 var _march_button: Button
 var _objective: Label
+var _report_panel: Panel
+var _report_label: Label
 
 
 func _ready() -> void:
@@ -117,9 +119,13 @@ func _build_ui() -> void:
 	_button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, -140), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
-		var result: Dictionary = gs.end_day()["expedition"] if gs != null and gs.expedition == world else world.end_day()
-		_message = "Day %d. Yields %s.%s" % [result["day"], str(result["yields"]),
-			" Raided: %s." % ", ".join(result["raided"]) if not result["raided"].is_empty() else ""]
+		if gs != null and gs.expedition == world:
+			var full: Dictionary = gs.end_day()
+			_message = "Day %d begins." % int(full["day"])
+			_show_report(String(full["report"]))
+		else:
+			var result: Dictionary = world.end_day()
+			_message = "Day %d begins." % int(result["day"])
 		_rebuild())
 	_button(layer, "Net", Vector2(370, -140), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Net needs 1 wood and 1 fiber from nodes."
@@ -172,6 +178,43 @@ func _build_ui() -> void:
 		_popup.visible = false
 		_rebuild())
 	_popup.add_child(cancel)
+	# Night report panel: consequences by name, dismissed by hand.
+	_report_panel = Panel.new()
+	_report_panel.anchor_left = 0.5
+	_report_panel.anchor_top = 0.5
+	_report_panel.anchor_right = 0.5
+	_report_panel.anchor_bottom = 0.5
+	_report_panel.offset_left = -310
+	_report_panel.offset_top = -340
+	_report_panel.offset_right = 310
+	_report_panel.offset_bottom = 340
+	var report_style := StyleBoxFlat.new()
+	report_style.bg_color = Color(0.08, 0.10, 0.18, 0.97)
+	report_style.border_color = Color(0.72, 0.58, 0.28)
+	report_style.set_border_width_all(3)
+	report_style.set_corner_radius_all(16)
+	_report_panel.add_theme_stylebox_override("panel", report_style)
+	_report_panel.visible = false
+	layer.add_child(_report_panel)
+	_report_label = Label.new()
+	_report_label.position = Vector2(32, 28)
+	_report_label.size = Vector2(556, 500)
+	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_report_label.add_theme_font_size_override("font_size", 30)
+	_report_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_report_panel.add_child(_report_label)
+	var ok_button := Button.new()
+	ok_button.text = "Morning"
+	ok_button.position = Vector2(180, 560)
+	ok_button.size = Vector2(260, 76)
+	ok_button.add_theme_font_size_override("font_size", 32)
+	ok_button.pressed.connect(func() -> void: _report_panel.visible = false)
+	_report_panel.add_child(ok_button)
+
+
+func _show_report(text: String) -> void:
+	_report_label.text = text
+	_report_panel.visible = true
 
 
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")

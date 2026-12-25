@@ -20,25 +20,29 @@ hashes reported. Still working at wake is the sign.
   tapped wild and explains itself; hint line names the next
   useful tap; NETTED floater only on a real capture. Suites
   266 exact (93/52/34/40/21/26), CI floor raised to match.
+- Night report (audit 20): End Day on map and farm opens a
+  panel naming who ate a favorite (+bond, meal named), who ate
+  plain, who went hungry, node yields in words, raids, dens
+  refilled, who woke. Core: expedition end_day now reports
+  respawned/woke; game_state.night_report builds the text, no
+  raw ids or dictionaries. Suites 273 exact (empire 28).
 
 ## Queue
 
-1. Night report panel: who ate a favorite (+bond), who went
-   hungry, yields, raids, dens respawned (NEW_PLAYER_AUDIT 20).
-2. Roster panel from the map: HP, bond, assignment, species;
+1. Roster panel from the map: HP, bond, assignment, species;
    honest map status line (audit 12).
-3. Map button clarity: "Craft Net (1 wood, 1 fiber)", Fight
+2. Map button clarity: "Craft Net (1 wood, 1 fiber)", Fight
    disabled off-node with reason, late resources hidden until
    owned (audit 13). Objective node marker (audit 11).
-4. Battle audit remainder: divergences in BATTLE_AUDIT.md.
-5. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
+3. Battle audit remainder: divergences in BATTLE_AUDIT.md.
+4. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-6. Animation depth: capture net arc, KO/stun transitions,
+5. Animation depth: capture net arc, KO/stun transitions,
    signature tells, per-tail animation, map warband march.
-7. Sound depth: per-part one-shots, UI clicks, map ambience.
-8. Responsive battle/title layout (audit 18); farm teaching
+6. Sound depth: per-part one-shots, UI clicks, map ambience.
+7. Responsive battle/title layout (audit 18); farm teaching
    (audit 19); lab display names (audit 21 remainder).
-9. Auto-farm patrol ceiling, then progression rationing.
+8. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules
 

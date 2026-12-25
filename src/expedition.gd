@@ -305,9 +305,12 @@ func end_day() -> Dictionary:
 	move_left = MOVE_PER_DAY
 	var yields: Dictionary = {}
 	var raided: Array = []
+	var respawned: Array = []
 	for node in nodes:
 		if int(node["respawn_days"]) > 0:
 			node["respawn_days"] = int(node["respawn_days"]) - 1
+			if int(node["respawn_days"]) == 0:
+				respawned.append(node["id"])
 		if not bool(node["claimed"]) or bool(node["raided"]):
 			continue
 		if node["kind"] in ["farmstead", "sawmill", "mine"] and not bool(node["guarded"]):
@@ -320,10 +323,14 @@ func end_day() -> Dictionary:
 			var amount := int(node["yield"][item])
 			inventory[item] = int(inventory.get(item, 0)) + amount
 			yields[item] = int(yields.get(item, 0)) + amount
+	var woke: Array = []
 	for creature in roster:
 		if int(creature.get("ko_days", 0)) > 0:
 			creature["ko_days"] = int(creature["ko_days"]) - 1
-	return {"day": day, "yields": yields, "raided": raided}
+			if int(creature["ko_days"]) == 0:
+				woke.append(creature["id"])
+	return {"day": day, "yields": yields, "raided": raided,
+		"respawned": respawned, "woke": woke}
 
 
 func _log(line: String) -> void:

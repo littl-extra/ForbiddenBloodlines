@@ -108,7 +108,56 @@ func end_day() -> Dictionary:
 	homestead.advance(left)
 	var feeding: Dictionary = homestead.feed_day(roster())
 	save_game()
-	return {"expedition": expedition_result, "feeding": feeding, "day": expedition.day}
+	return {"expedition": expedition_result, "feeding": feeding,
+		"day": expedition.day,
+		"report": night_report(expedition_result, feeding)}
+
+
+## The first night is a report card, not counts: who ate a
+## favorite and bonded, who went hungry, what the nodes paid,
+## what was raided, which dens refilled, who woke up.
+func night_report(exp: Dictionary, feeding: Dictionary) -> String:
+	var lines: Array = ["Night report, day %d" % int(exp.get("day", expedition.day))]
+	var names := {}
+	for creature in roster():
+		names[String(creature["id"])] = String(creature.get("name", creature["id"]))
+	for cid in feeding.get("bonded", []):
+		var meal := ""
+		for creature in roster():
+			if String(creature["id"]) == String(cid):
+				meal = String(Bloodlines.FAVORITE_MEAL.get(
+					creature.get("dominant", ""), "")).replace("_", " ")
+		lines.append("%s ate a favorite (%s). Bond +1." % [names.get(String(cid), cid), meal])
+	var plain: Array = []
+	for cid in feeding.get("fed", []):
+		if not feeding.get("bonded", []).has(cid):
+			plain.append(String(names.get(String(cid), cid)))
+	if not plain.is_empty():
+		lines.append("Ate plain: %s." % ", ".join(plain))
+	for cid in feeding.get("hungry", []):
+		lines.append("%s went hungry. Slower until fed." % names.get(String(cid), cid))
+	var yields: Dictionary = exp.get("yields", {})
+	if yields.is_empty():
+		lines.append("Nodes paid nothing. Claim the farmstead, sawmill and mine.")
+	else:
+		var parts: Array = []
+		for item in yields:
+			parts.append("%d %s" % [int(yields[item]), String(item).replace("_", " ")])
+		lines.append("Nodes paid: %s." % ", ".join(parts))
+	for nid in exp.get("raided", []):
+		lines.append("%s was raided. Win it back to restart production." % _node_name(String(nid)))
+	for nid in exp.get("respawned", []):
+		lines.append("Wild creatures returned to %s." % _node_name(String(nid)))
+	for cid in exp.get("woke", []):
+		lines.append("%s woke up and can march again." % names.get(String(cid), cid))
+	return "\n".join(lines)
+
+
+func _node_name(node_id: String) -> String:
+	for node in expedition.nodes:
+		if String(node["id"]) == node_id:
+			return String(node["name"])
+	return node_id
 
 
 ## Fuse two roster creatures. Costs come out of the shared
