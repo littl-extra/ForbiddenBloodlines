@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1156,
-   "bytes": 41744,
+   "lines": 1259,
+   "bytes": 45209,
    "functions": [
     {
      "name": "_ready",
@@ -199,25 +199,42 @@
      "doc": "Ground, apron, forest, mountains: built once. Fog repaints tile materials in place; nothing here is freed or recreated on a tap, march, or End Day."
     },
     {
+     "name": "terrain_kind",
+     "line": 972,
+     "args": "pos: Vector2i",
+     "doc": "The actual map under the fog: deterministic terrain per hex, same every visit. River south with an east bend, road east with a sawmill branch, bog where the core charges double, forest and hill country between."
+    },
+    {
+     "name": "terrain_color",
+     "line": 986,
+     "args": "pos: Vector2i, cost: int"
+    },
+    {
+     "name": "_build_decor",
+     "line": 1009,
+     "args": "",
+     "doc": "Trees, rocks, bushes, reeds on every hex that earns them, so the fog lies over a built place and explored ground reads as country, not checkerboard. Node, road, and river hexes stay clear for structures and marching. Apron gets fog-dark tree silhouettes so the world continues past the map edge."
+    },
+    {
      "name": "_paint_tiles",
-     "line": 968,
+     "line": 1078,
      "args": "",
      "doc": "Fog and terrain paint, in place on stored materials."
     },
     {
      "name": "_rebuild",
-     "line": 993,
+     "line": 1096,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_sync_marker",
-     "line": 1114,
+     "line": 1217,
      "args": ""
     },
     {
      "name": "_refresh_ui",
-     "line": 1123,
+     "line": 1226,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -3292,7 +3309,7 @@
    "path": "tests/test_expedition.gd",
    "kind": "gd",
    "lines": 468,
-   "bytes": 20503,
+   "bytes": 20502,
    "functions": [
     {
      "name": "check",

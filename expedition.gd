@@ -116,7 +116,7 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.38, 0.58, 0.80)
+	environment.background_color = Color(0.24, 0.28, 0.48)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
 	environment.ambient_light_energy = 0.7
@@ -878,7 +878,7 @@ func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
 func _build_static() -> void:
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(90, 90)
+	plane.size = Vector2(38, 30)
 	ground.mesh = plane
 	ground.position = Vector3(0, -0.18, 0)
 	var ground_mat := StandardMaterial3D.new()
@@ -901,6 +901,7 @@ func _build_static() -> void:
 	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0), Vector2i(13, 0), Vector2i(15, 3), Vector2i(7, 11)]:
 		var base: Vector3 = hex_to_world(spot)
 		_cone(_dynamic, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
+	_build_decor()
 	# Fog of war is mist, not black paint (Micheal,
 	# 2026-12-25): a translucent cap over every playable
 	# hex, shown while unexplored, plus soft puffs that
@@ -964,17 +965,119 @@ func _build_static() -> void:
 	add_child(_marker)
 
 
+## The actual map under the fog: deterministic terrain
+## per hex, same every visit. River south with an east
+## bend, road east with a sawmill branch, bog where the
+## core charges double, forest and hill country between.
+static func terrain_kind(pos: Vector2i) -> String:
+	if pos.y == 11 or (pos.x == 13 and pos.y >= 8):
+		return "river"
+	if pos.y == 4 or (pos.x == 8 and pos.y >= 4 and pos.y <= 7) \
+			or (pos.x >= 12 and pos.y == 5):
+		return "road"
+	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 100
+	if h < 26:
+		return "forest"
+	if h < 36:
+		return "hill"
+	return "grass"
+
+
+static func terrain_color(pos: Vector2i, cost: int) -> Color:
+	if cost == 2:
+		return Color(0.24, 0.44, 0.40)
+	match terrain_kind(pos):
+		"river":
+			return Color(0.20, 0.42, 0.72)
+		"road":
+			return Color(0.64, 0.52, 0.35)
+		"forest":
+			return Color(0.24, 0.44, 0.24)
+		"hill":
+			return Color(0.55, 0.50, 0.38)
+		_:
+			var shade := 0.04 * float(absi(pos.x * 31 + pos.y * 17) % 3)
+			return Color(0.36, 0.56, 0.29).darkened(shade)
+
+
+## Trees, rocks, bushes, reeds on every hex that earns
+## them, so the fog lies over a built place and explored
+## ground reads as country, not checkerboard. Node,
+## road, and river hexes stay clear for structures and
+## marching. Apron gets fog-dark tree silhouettes so the
+## world continues past the map edge.
+func _build_decor() -> void:
+	var node_hexes := {}
+	for node in world.nodes:
+		node_hexes[node["pos"]] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261224
+	for y in range(Expedition.MAP_H):
+		for x in range(Expedition.MAP_W):
+			var pos := Vector2i(x, y)
+			if node_hexes.has(pos):
+				continue
+			var kind := terrain_kind(pos)
+			var base := hex_to_world(pos)
+			if world.terrain_cost(pos) == 2:
+				for i in range(3):
+					_cone(_world, base + Vector3(
+						rng.randf_range(-0.3, 0.3), 0.22,
+						rng.randf_range(-0.3, 0.3)),
+						0.07, 0.45, Color(0.30, 0.55, 0.45))
+			elif kind == "forest":
+				for i in range(rng.randi_range(2, 3)):
+					var at := base + Vector3(
+						rng.randf_range(-0.32, 0.32), 0,
+						rng.randf_range(-0.32, 0.32))
+					_cone(_world, at + Vector3(0, 0.52, 0),
+						rng.randf_range(0.26, 0.38),
+						rng.randf_range(0.85, 1.25),
+						Color(0.18, 0.40, 0.20).lightened(
+							rng.randf_range(0.0, 0.12)))
+					_box(_world, at + Vector3(0, 0.10, 0),
+						Vector3(0.11, 0.24, 0.11),
+						Color(0.40, 0.28, 0.18))
+			elif kind == "hill":
+				_cone(_world, base + Vector3(
+					rng.randf_range(-0.15, 0.15), 0.34,
+					rng.randf_range(-0.15, 0.15)),
+					rng.randf_range(0.38, 0.52),
+					rng.randf_range(0.6, 0.95),
+					Color(0.52, 0.49, 0.45))
+				_cone(_world, base + Vector3(0.28, 0.18, 0.22),
+					0.20, 0.38, Color(0.46, 0.43, 0.40))
+			elif kind == "grass" and rng.randf() < 0.4:
+				var bush := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				sphere.radius = 0.22
+				sphere.height = 0.44
+				sphere.radial_segments = 10
+				sphere.rings = 5
+				bush.mesh = sphere
+				bush.scale = Vector3(1.2, 0.7, 1.2)
+				bush.position = base + Vector3(
+					rng.randf_range(-0.3, 0.3), 0.14,
+					rng.randf_range(-0.3, 0.3))
+				var bush_mat := StandardMaterial3D.new()
+				bush_mat.albedo_color = Color(0.28, 0.50, 0.26)
+				bush.material_override = bush_mat
+				_world.add_child(bush)
+	for i in range(70):
+		var ax := rng.randi_range(-7, Expedition.MAP_W + 6)
+		var ay := rng.randi_range(-7, Expedition.MAP_H + 6)
+		if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W \
+				and ay < Expedition.MAP_H:
+			continue
+		var base := hex_to_world(Vector2i(ax, ay))
+		_cone(_world, base + Vector3(0, 0.55, 0),
+			rng.randf_range(0.30, 0.45),
+			rng.randf_range(0.9, 1.4), Color(0.30, 0.38, 0.52))
+
 ## Fog and terrain paint, in place on stored materials.
 func _paint_tiles() -> void:
 	for pos in _tile_mats:
-		var cost: int = world.terrain_cost(pos)
-		var color := Color(0.36, 0.56, 0.29) if cost == 1 else Color(0.26, 0.44, 0.34)
-		if pos.y == 11:
-			color = Color(0.22, 0.45, 0.75)
-		elif pos.y == 4:
-			color = Color(0.64, 0.52, 0.35)
-		elif (pos.x + pos.y) % 2 == 0:
-			color = color.lightened(0.05)
+		var color := terrain_color(pos, world.terrain_cost(pos))
 		var explored: bool = world.is_explored(pos)
 		if not explored:
 			# Terrain hinted through mist, never a black slab.
