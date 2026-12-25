@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2813,
-   "bytes": 76798
+   "lines": 2838,
+   "bytes": 77855
   },
   {
    "path": "README.md",
@@ -169,63 +169,96 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 324,
-   "bytes": 12822,
+   "lines": 586,
+   "bytes": 21837,
    "functions": [
     {
+     "name": "reveal_pose",
+     "line": 52,
+     "args": "elapsed: float",
+     "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
+    },
+    {
      "name": "_ready",
-     "line": 46,
+     "line": 102,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 53,
+     "line": 109,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 75,
+     "line": 135,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 123,
+     "line": 184,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 140,
+     "line": 202,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 149,
+     "line": 211,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 165,
+     "line": 228,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 190,
+     "line": 254,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 207,
+     "line": 271,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 219,
+     "line": 283,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 246,
+     "line": 321,
      "args": ""
+    },
+    {
+     "name": "_start_reveal",
+     "line": 411,
+     "args": "child: Dictionary",
+     "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
+    },
+    {
+     "name": "_process",
+     "line": 467,
+     "args": "delta: float"
+    },
+    {
+     "name": "_end_celebration",
+     "line": 542,
+     "args": "",
+     "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
+    },
+    {
+     "name": "_set_alpha",
+     "line": 550,
+     "args": "root: Node, alpha: float"
+    },
+    {
+     "name": "_tone",
+     "line": 563,
+     "args": "freq: float, dur: float, slide: float"
     }
    ],
    "signals": [],
@@ -235,6 +268,10 @@
     "CreatureBody",
     "Bloodlines",
     "UiKit",
+    "REVEAL_TIME",
+    "RING_POS",
+    "CHILD_POS",
+    "CHILD_SCALE",
     "REF_W",
     "REF_H"
    ],
@@ -247,7 +284,7 @@
     "res://src/fusion.gd"
    ],
    "extends": "Node3D",
-   "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Fusion lab in 3D. Two bonded parents, the meal decides who leads, the child preview stands between them wearing its parts. Exact preview, no dice: what you see is what fusion makes. The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage until the next order."
   },
   {
    "path": "fusion_lab.tscn",
@@ -986,8 +1023,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 273,
-   "bytes": 14498,
+   "lines": 284,
+   "bytes": 15064,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2302,8 +2339,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 197,
-   "bytes": 9402,
+   "lines": 235,
+   "bytes": 11048,
    "functions": [
     {
      "name": "check",

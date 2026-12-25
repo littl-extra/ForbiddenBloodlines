@@ -35,7 +35,7 @@ jobs:
             case $t in
               test_battle_slice) floor=157 ;;
               test_homestead) floor=65 ;;
-              test_fusion) floor=41 ;;
+              test_fusion) floor=49 ;;
               test_expedition) floor=50 ;;
               test_empire) floor=47 ;;
               test_signatures) floor=38 ;;

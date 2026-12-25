@@ -20,6 +20,62 @@ var _parent_a_btn: Button
 var _parent_b_btn: Button
 var _meal_btn: Button
 var _kit = null
+var _buttons: Array = []
+var _parent_bodies: Array = []
+var _parent_spots: Array = []
+var _child_body: Node3D
+var _ring: MeshInstance3D
+var _ring_mat: StandardMaterial3D
+var _reveal_t := -1.0
+var _celebrated := false
+var _reveal_child: Dictionary = {}
+var _burst_rings: Array = []
+var _motes: Array = []
+var _name_label: Label3D
+var _named := false
+var _audio_pool: Array = []
+var _audio_next := 0
+var _tone_cache := {}
+
+const REVEAL_TIME := 2.8
+const RING_POS := Vector3(0, 0.06, 0.9)
+const CHILD_POS := Vector3(0, 0.15, 0.9)
+const CHILD_SCALE := 1.65
+
+
+## The fusion ceremony as pure math, pinned by the suite.
+## Gather: parents step to the ring while the preview child
+## gathers small. Merge: parents fade into the ring as it
+## flares. Reveal: the child pops with a spin, overshoot and
+## hop, burst rings and motes flying. Then it settles and
+## holds center stage until the next order.
+static func reveal_pose(elapsed: float) -> Dictionary:
+	var pose := {"parent_in": 0.0, "parent_alpha": 1.0,
+		"child_scale": 1.0, "child_lift": 0.0, "child_spin": 0.0,
+		"ring_flare": 0.0, "burst": 0.0, "phase": "gather"}
+	if elapsed < 0.0:
+		return pose
+	var t := minf(elapsed, REVEAL_TIME)
+	var gather := clampf(t / 1.1, 0.0, 1.0)
+	pose["parent_in"] = gather * gather * (3.0 - 2.0 * gather)
+	if t > 0.9:
+		pose["parent_alpha"] = 1.0 - clampf((t - 0.9) / 0.6, 0.0, 1.0)
+	pose["ring_flare"] = sin(clampf(t / 1.5, 0.0, 1.0) * PI * 0.5) \
+		* (1.0 - clampf((t - 1.5) / 1.1, 0.0, 1.0))
+	if t < 1.5:
+		var shrink := clampf((t - 0.9) / 0.6, 0.0, 1.0)
+		pose["child_scale"] = lerpf(1.0, 0.22, shrink * shrink)
+		pose["phase"] = "gather" if t < 0.9 else "merge"
+	else:
+		var k := clampf((t - 1.5) / 0.9, 0.0, 1.0)
+		var ease := 1.0 - pow(1.0 - k, 3.0)
+		pose["child_scale"] = lerpf(0.22, 1.0, ease) \
+			+ 0.20 * sin(k * PI) * (1.0 - k)
+		pose["child_lift"] = 0.55 * sin(k * PI)
+		pose["child_spin"] = TAU * ease
+		pose["burst"] = clampf((t - 1.5) / 0.8, 0.0, 1.0)
+		pose["phase"] = "reveal" if t < REVEAL_TIME else "done"
+	return pose
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -70,6 +126,10 @@ func _build_stage() -> void:
 	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
+	for i in range(6):
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_audio_pool.append(player)
 
 
 func _build_ui() -> void:
@@ -100,6 +160,7 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
 	_meal_btn = _button(layer, "Meal", Vector2(30, 1140), func() -> void:
+		_end_celebration()
 		var favorites := _favorite_meals()
 		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
 		_fuse_armed = false
@@ -134,6 +195,7 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable,
 	button.add_theme_font_size_override("font_size", 30)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
+	_buttons.append(button)
 	return button
 
 
@@ -147,6 +209,7 @@ func _favorite_meals() -> Array:
 
 
 func _cycle_parent(slot: int) -> void:
+	_end_celebration()
 	var gs = get_node_or_null("/root/GameState")
 	if gs == null or gs.expedition == null or gs.roster().size() < 2:
 		return
@@ -163,6 +226,7 @@ func _cycle_parent(slot: int) -> void:
 
 
 func _feed() -> void:
+	_end_celebration()
 	# Daily favorite gift: bond toward the full-bond fusion gate.
 	# Every parent gets a named outcome; silence reads as broken.
 	var gs = get_node_or_null("/root/GameState")
@@ -217,6 +281,7 @@ func _preview() -> Dictionary:
 
 
 func _fuse() -> void:
+	_end_celebration()
 	if bool(_result.get("ok", false)) and not _fuse_armed:
 		_fuse_armed = true
 		_status.text = "Fuse %s and %s forever? Parents leave the roster, child joins. Tap Fuse again to confirm." % [_parents[0]["name"], _parents[1]["name"]]
@@ -227,7 +292,17 @@ func _fuse() -> void:
 		return
 	var gs = get_node_or_null("/root/GameState")
 	var done: Dictionary
+	# Real fuse only when these exact parents stand in the
+	# roster; a demo pair on stage must never fuse ghost ids
+	# against the real empire and fail in silence.
+	var in_roster := false
 	if gs != null and gs.expedition != null:
+		var ids: Array = []
+		for creature in gs.roster():
+			ids.append(String(creature["id"]))
+		in_roster = ids.has(String(_parents[0]["id"])) \
+			and ids.has(String(_parents[1]["id"]))
+	if in_roster:
 		done = gs.fuse(_parents[0]["id"], _parents[1]["id"],
 			{"meal": _meal, "trait": String(_result["child"].get("trait", ""))})
 	else:
@@ -237,10 +312,10 @@ func _fuse() -> void:
 		var inventory := {"bread": 1, "ember_pepper_skewer": 1}
 		done = Fusion.confirm(roster, inventory, _result)
 	if bool(done["ok"]):
-		_status.text = "Fused. %s joins the squad. Parents stay in the lineage codex." % done["child"]["name"]
-		_reset_parents()
-		_rebuild()
-		_status.text += "\nFresh bonded pair ready."
+		_start_reveal(done["child"])
+	else:
+		_status.text = "Cannot fuse: %s" % ", ".join(
+			done.get("errors", ["the ring refused"]))
 
 
 func _rebuild() -> void:
@@ -256,17 +331,22 @@ func _rebuild() -> void:
 	floor_mesh.material_override = mat
 	_world.add_child(floor_mesh)
 	# Etched ring under the result, Jade Cocoon center stage.
-	var ring := MeshInstance3D.new()
+	_ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.95
 	torus.outer_radius = 1.1
-	ring.mesh = torus
-	ring.position = Vector3(0, 0.06, 0.9)
-	ring.rotation.x = PI / 2.0
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(0.55, 0.85, 0.90)
-	ring.material_override = ring_mat
-	_world.add_child(ring)
+	_ring.mesh = torus
+	_ring.position = RING_POS
+	_ring.rotation.x = PI / 2.0
+	_ring_mat = StandardMaterial3D.new()
+	_ring_mat.albedo_color = Color(0.55, 0.85, 0.90)
+	_ring.material_override = _ring_mat
+	_world.add_child(_ring)
+	_parent_bodies = []
+	_child_body = null
+	_burst_rings = []
+	_motes = []
+	_name_label = null
 	_result = _preview()
 	if _parent_a_btn:
 		_parent_a_btn.text = "A: " + String(_parents[0]["name"])
@@ -282,18 +362,19 @@ func _rebuild() -> void:
 		_roster_label.text = "\n".join(lines)
 	else:
 		_roster_label.text = "Stored\n%s\n%s" % [_parents[0]["name"], _parents[1]["name"]]
-	var spots := [Vector3(-2.1, 0, 0), Vector3(2.1, 0, 0)]
+	_parent_spots = [Vector3(-2.1, 0, 0), Vector3(2.1, 0, 0)]
 	for i in range(2):
 		var body := CreatureBody.build(_parents[i], true)
 		body.scale = Vector3.ONE * 1.35
-		body.position = spots[i]
+		body.position = _parent_spots[i]
 		body.rotation.y = -0.5 if i == 0 else PI + 0.5
 		_world.add_child(body)
+		_parent_bodies.append(body)
 	if bool(_result.get("ok", false)):
-		var child_body := CreatureBody.build(_result["child"], true)
-		child_body.position = Vector3(0, 0.15, 0.9)
-		child_body.scale = Vector3.ONE * 1.65
-		_world.add_child(child_body)
+		_child_body = CreatureBody.build(_result["child"], true)
+		_child_body.position = CHILD_POS
+		_child_body.scale = Vector3.ONE * CHILD_SCALE
+		_world.add_child(_child_body)
 		var child: Dictionary = _result["child"]
 		var dominant_parent: Dictionary = _parents[0] if _result["dominant_id"] == _parents[0]["id"] else _parents[1]
 		var stat_names := {"hp": "HP", "power": "Power", "guard": "Guard",
@@ -322,3 +403,184 @@ func _rebuild() -> void:
 			_status.text += "\nFuse costs: " + ", ".join(cost_words) + "."
 	else:
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
+
+
+## The confirmed fuse plays out instead of swapping bodies in
+## a blink. State already saved by the core; this is the eyes
+## and ears catching up with what the roster already knows.
+func _start_reveal(child: Dictionary) -> void:
+	_reveal_child = child
+	_reveal_t = 0.0
+	_named = false
+	_celebrated = false
+	for button in _buttons:
+		button.disabled = true
+	_status.text = "%s and %s step into the ring..." % [
+		_parents[0]["name"], _parents[1]["name"]]
+	var dominant: Color = CreatureBody.COLORS.get(
+		String(child.get("dominant", "")), Color.WHITE)
+	var second: Color = CreatureBody.COLORS.get(
+		String(child.get("second", "")), Color(1.0, 0.84, 0.25))
+	for i in range(2):
+		var burst := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.92
+		torus.outer_radius = 1.0
+		burst.mesh = torus
+		burst.position = RING_POS + Vector3(0, 0.05 + 0.3 * i, 0)
+		burst.rotation.x = PI / 2.0
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(dominant if i == 0 else second, 0.0)
+		burst.material_override = mat
+		_world.add_child(burst)
+		_burst_rings.append(burst)
+	for i in range(16):
+		var mote := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.055
+		ball.height = 0.11
+		mote.mesh = ball
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(dominant if i % 2 == 0 else second, 0.0)
+		mote.material_override = mat
+		mote.position = CHILD_POS
+		_world.add_child(mote)
+		_motes.append(mote)
+	_tone(220.0, 0.9, 330.0)
+	_tone(330.0, 0.9, 440.0)
+	var tween := create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_callback(func() -> void:
+		_tone(523.0, 0.35, 0.0)
+		_tone(659.0, 0.35, 0.0))
+	tween.tween_interval(0.16)
+	tween.tween_callback(func() -> void: _tone(784.0, 0.4, 0.0))
+	tween.tween_interval(0.16)
+	tween.tween_callback(func() -> void:
+		_tone(1046.0, 0.55, 0.0)
+		if String(_reveal_child.get("second", "")) != "":
+			_tone(1318.0, 0.7, 0.0))
+
+
+func _process(delta: float) -> void:
+	if _reveal_t < 0.0:
+		return
+	_reveal_t += delta
+	var pose := reveal_pose(_reveal_t)
+	var ring_spots := [Vector3(-0.55, 0, 0.9), Vector3(0.55, 0, 0.9)]
+	for i in range(_parent_bodies.size()):
+		var body: Node3D = _parent_bodies[i]
+		if not is_instance_valid(body):
+			continue
+		body.position = _parent_spots[i].lerp(
+			ring_spots[i], float(pose["parent_in"]))
+		body.visible = float(pose["parent_alpha"]) > 0.01
+		_set_alpha(body, float(pose["parent_alpha"]))
+	if _child_body != null and is_instance_valid(_child_body):
+		var scale_v := CHILD_SCALE * float(pose["child_scale"])
+		_child_body.scale = Vector3.ONE * scale_v
+		_child_body.position = CHILD_POS + Vector3(
+			0, float(pose["child_lift"]), 0)
+		_child_body.rotation.y = float(pose["child_spin"])
+	if _ring != null and is_instance_valid(_ring):
+		var flare := float(pose["ring_flare"])
+		_ring.scale = Vector3.ONE * (1.0 + 0.35 * flare)
+		_ring_mat.albedo_color = Color(0.55, 0.85, 0.90).lerp(
+			Color(1.0, 0.84, 0.25), flare)
+	var burst := float(pose["burst"])
+	for i in range(_burst_rings.size()):
+		var ring: MeshInstance3D = _burst_rings[i]
+		if not is_instance_valid(ring):
+			continue
+		var k := clampf(burst * 1.25 - 0.2 * i, 0.0, 1.0)
+		ring.scale = Vector3.ONE * (0.6 + 2.6 * k)
+		var mat := ring.material_override as StandardMaterial3D
+		var color := mat.albedo_color
+		color.a = 0.85 * sin(k * PI) if k > 0.0 else 0.0
+		mat.albedo_color = color
+	for i in range(_motes.size()):
+		var mote: MeshInstance3D = _motes[i]
+		if not is_instance_valid(mote):
+			continue
+		var angle := TAU * float(i) / _motes.size()
+		var reach := 1.5 * burst
+		mote.position = CHILD_POS + Vector3(
+			cos(angle) * reach, 0.4 + 1.6 * burst
+			+ 0.25 * sin(angle * 3.0), sin(angle) * reach * 0.6)
+		var mat := mote.material_override as StandardMaterial3D
+		var color := mat.albedo_color
+		color.a = sin(clampf(burst, 0.0, 1.0) * PI)
+		mat.albedo_color = color
+	if _reveal_t >= 1.5 and not _named:
+		_named = true
+		_name_label = Label3D.new()
+		_name_label.text = String(_reveal_child.get("name", ""))
+		_name_label.position = CHILD_POS + Vector3(0, 2.3, 0)
+		_name_label.font_size = 96
+		_name_label.pixel_size = 0.006
+		_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_name_label.no_depth_test = true
+		_name_label.modulate = Color(1.0, 0.92, 0.60)
+		_name_label.outline_size = 16
+		_world.add_child(_name_label)
+		_status.text = "Fused. %s joins the squad. Parents stay in the lineage codex." % _reveal_child["name"]
+	if _name_label != null and is_instance_valid(_name_label):
+		_name_label.position.y = CHILD_POS.y + 2.3 \
+			+ 0.3 * clampf((_reveal_t - 1.5) / 1.3, 0.0, 1.0)
+	if _reveal_t >= REVEAL_TIME:
+		_reveal_t = -1.0
+		_celebrated = true
+		for button in _buttons:
+			button.disabled = false
+		_status.text += "\nPick a parent or meal for the next pair."
+
+
+## First order after the ceremony clears the stage to a fresh
+## pair, then that order runs on the fresh pair as tapped.
+func _end_celebration() -> void:
+	if not _celebrated:
+		return
+	_celebrated = false
+	_reset_parents()
+	_rebuild()
+
+
+func _set_alpha(root: Node, alpha: float) -> void:
+	if root is MeshInstance3D:
+		var mat := (root as MeshInstance3D).material_override \
+			as StandardMaterial3D
+		if mat != null:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			var color := mat.albedo_color
+			color.a = alpha
+			mat.albedo_color = color
+	for child in root.get_children():
+		_set_alpha(child, alpha)
+
+
+func _tone(freq: float, dur: float, slide: float) -> void:
+	var key := "%d_%d_%d" % [int(freq), int(dur * 100), int(slide)]
+	if not _tone_cache.has(key):
+		var rate := 22050
+		var frames := int(rate * dur)
+		var data := PackedByteArray()
+		data.resize(frames * 2)
+		for i in range(frames):
+			var t := float(i) / rate
+			var env := sin(PI * float(i) / frames)
+			var sample := int(sin(TAU * (freq + slide * t) * t)
+				* 8000.0 * env)
+			data.encode_s16(i * 2, sample)
+		var stream := AudioStreamWAV.new()
+		stream.format = AudioStreamWAV.FORMAT_16_BITS
+		stream.mix_rate = rate
+		stream.data = data
+		_tone_cache[key] = stream
+	if _audio_pool.is_empty():
+		return
+	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
+	_audio_next += 1
+	player.stream = _tone_cache[key]
+	player.play()

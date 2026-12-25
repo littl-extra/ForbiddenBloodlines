@@ -171,6 +171,44 @@ func _init() -> void:
 	check("lab meal button names the meal",
 		scene._meal_btn.text.begins_with("Meal: ")
 		and not scene._meal_btn.text.contains("_"))
+	# Fusion reveal ceremony: pure timeline, then the real
+	# confirmed fuse drives it to a held celebration.
+	var pose0: Dictionary = scene.reveal_pose(0.0)
+	var pose_merge: Dictionary = scene.reveal_pose(1.5)
+	var pose_pop: Dictionary = scene.reveal_pose(1.95)
+	var pose_end: Dictionary = scene.reveal_pose(2.8)
+	check("reveal starts neutral",
+		float(pose0["parent_alpha"]) == 1.0
+		and float(pose0["child_scale"]) == 1.0
+		and String(pose0["phase"]) == "gather")
+	check("reveal parents fade into the ring",
+		float(pose_merge["parent_in"]) == 1.0
+		and float(pose_merge["parent_alpha"]) == 0.0
+		and float(pose_merge["ring_flare"]) > 0.9)
+	check("reveal child gathers small then overshoots",
+		float(pose_merge["child_scale"]) < 0.3
+		and float(pose_pop["child_scale"]) > 1.0
+		and float(pose_pop["child_lift"]) > 0.3
+		and float(pose_pop["burst"]) > 0.0)
+	check("reveal settles facing front, done",
+		absf(float(pose_end["child_scale"]) - 1.0) < 0.001
+		and absf(float(pose_end["child_spin"]) - TAU) < 0.001
+		and String(pose_end["phase"]) == "done")
+	scene._fuse()
+	scene._fuse()
+	check("confirmed fuse starts the ceremony, orders locked",
+		scene._reveal_t >= 0.0 and scene._meal_btn.disabled)
+	scene._process(1.6)
+	check("ceremony names the child at the pop",
+		scene._status.text.contains("joins the squad")
+		and scene._name_label != null)
+	scene._process(1.3)
+	check("ceremony holds center stage, orders back",
+		scene._celebrated and not scene._meal_btn.disabled
+		and not scene._parent_bodies[0].visible)
+	scene._end_celebration()
+	check("next order clears to a fresh pair",
+		not scene._celebrated and scene._parent_bodies[0].visible)
 	scene.queue_free()
 
 	# Display names cover every id the player can meet.

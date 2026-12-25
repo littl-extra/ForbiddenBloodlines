@@ -264,12 +264,26 @@ hashes reported. Still working at wake is the sign.
   in the rig. Suites 398 exact (battle 157), CI floor raised,
   index rebuilt.
 
+- Fusion reveal ceremony (queue 3): a confirmed fuse no
+  longer swaps bodies in a blink. Parents step into the ring
+  and fade as it flares gold, the preview child gathers small,
+  then pops with spin, overshoot and hop through burst rings
+  and motes in both bloodline colors, name overhead, rising
+  arpeggio (extra gold note for a forbidden second bloodline).
+  Orders lock during, child holds center stage after, first
+  next order clears to a fresh pair and runs as tapped. Pure
+  reveal_pose timeline. Also fixed a silent fuse failure:
+  real fuse now requires the staged parents in the roster,
+  and a refused confirm says why. Suites 406 exact
+  (fusion 49), CI floor raised, index rebuilt
+  (56 files, 353 functions).
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-3. Animation depth: map/farm creature life, fusion reveal.
+3. Animation depth: map/farm creature life.
 4. Sound depth: UI clicks, map ambience.
 5. Auto-farm patrol ceiling, then progression rationing.
 
