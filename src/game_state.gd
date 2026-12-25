@@ -494,6 +494,16 @@ func _highest_serial() -> int:
 	return highest
 
 
+## Dice continue where they left off. A save with no state
+## (older than the field, or junk) gets fresh random dice,
+## never the seed replay: random is the point.
+func _restore_rng(rng: RandomNumberGenerator, raw: Variant) -> void:
+	if raw is String and String(raw).is_valid_int():
+		rng.state = int(raw)
+	else:
+		rng.randomize()
+
+
 func _encode(value: Variant) -> Variant:
 	if value is Vector2i:
 		return {"__v2i": [value.x, value.y]}
@@ -552,8 +562,15 @@ func save_game(path: String = SAVE_PATH) -> bool:
 			"ascension_wins": expedition.ascension_wins,
 			"explored": expedition.explored,
 			"capture_serial": expedition._capture_serial,
+			# Random stays random (Micheal, 2026-12-25): the
+			# dice sequence is saved, so Continue never
+			# replays raid and spawn rolls from the seed and
+			# reloading cannot scum a better roll. State is
+			# a string; it outgrows JSON-safe integers.
+			"rng_state": str(expedition._rng.state),
 		},
 		"homestead": {
+			"rng_state": str(homestead._rng.state),
 			"plots": _encode(homestead.plots),
 			"hens": _encode(homestead.hens),
 			"stations": _encode(homestead.stations),
@@ -630,6 +647,8 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# Older saves have no serial: read it off the ids they hold.
 	expedition._capture_serial = maxi(_highest_serial(),
 		SaveClean.clamped_int(saved_exp.get("capture_serial"), 0, 999999999, 0))
+	_restore_rng(expedition._rng, saved_exp.get("rng_state"))
+	_restore_rng(homestead._rng, saved_farm.get("rng_state"))
 	homestead.plots = _clean_records(
 		saved_farm.get("plots"), homestead.plots)
 	homestead.hens = _clean_records(

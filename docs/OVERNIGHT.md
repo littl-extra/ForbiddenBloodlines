@@ -807,6 +807,12 @@ hashes reported. Still working at wake is the sign.
   expedition._rng state is not saved either, raid and spawn
   rolls restart from seed on every load. Micheal's call.
   One more Claude patch cooking.
+- Random stays random (Micheal's ruling on Claude's flag,
+  2026-12-25): expedition and homestead dice state saved
+  as string, restored on load; old or junk saves get fresh
+  random dice, never seed replay. No save scumming, no
+  deterministic raids. Ruling in DECISIONS.md. Suites 691
+  exact (empire 108), index 108 files, 601 functions.
 
 ## Queue
 

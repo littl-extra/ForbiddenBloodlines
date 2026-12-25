@@ -71,3 +71,15 @@ present and working. Then we take it away and add it back piece
 by piece as progression. Every gate is a removal from a proven
 whole, never a promise to build later. If a system cannot survive
 being unlocked late, it was not designed, it was hoped.
+
+## Random stays random, no save scumming (2026-12-25, Micheal)
+
+"no save scumming. not everything needs to be deterministic
+where random is the point." Dice sequences persist in the
+save: expedition raid and spawn rolls and farm yield rolls
+continue where they left off across Continue, never replay
+from the seed. A save older than the field gets fresh random
+dice on load, not the deterministic restart. Determinism is
+for terrain and previews, where the player is promised the
+same field and the exact child. Where chance is the mechanic,
+chance stays chance.

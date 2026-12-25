@@ -576,5 +576,26 @@ func _init() -> void:
 	for state in [first, again, old, fixed]:
 		state.free()
 
+	# Random stays random: dice continue across Continue,
+	# never replay from the seed, so reload cannot scum.
+	var dice_path := "user://test_dice.json"
+	var rolled = GameState.new()
+	rolled.new_game()
+	for i in 7:
+		rolled.expedition._rng.randf()
+		rolled.homestead._rng.randf()
+	rolled.save_game(dice_path)
+	var want_exp: float = rolled.expedition._rng.randf()
+	var want_farm: float = rolled.homestead._rng.randf()
+	var continued = GameState.new()
+	continued.load_game(dice_path)
+	check("expedition dice continue after reload",
+		continued.expedition._rng.randf() == want_exp)
+	check("farm dice continue after reload",
+		continued.homestead._rng.randf() == want_farm)
+	DirAccess.remove_absolute(dice_path)
+	rolled.free()
+	continued.free()
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

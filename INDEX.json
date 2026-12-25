@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4990,
-   "bytes": 152185
+   "lines": 5006,
+   "bytes": 152595
   },
   {
    "path": "README.md",
@@ -1092,14 +1092,15 @@
   {
    "path": "docs/DECISIONS.md",
    "kind": "md",
-   "lines": 73,
-   "bytes": 3619,
+   "lines": 85,
+   "bytes": 4183,
    "headings": [
     "Forbidden Bloodlines: locked calls",
     "Portrait, hexes, and scale (2026-12-24, Micheal)",
     "Gambits are progression (2026-12-24, Micheal)",
     "Manual first, automation earned (2026-12-24, Micheal)",
-    "Build the ceiling, then ration it (2026-12-24, Micheal)"
+    "Build the ceiling, then ration it (2026-12-24, Micheal)",
+    "Random stays random, no save scumming (2026-12-25, Micheal)"
    ],
    "doc": "Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion Schema v2, 2026-12-24, from Micheal's phone folder)."
   },
@@ -1250,8 +1251,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 820,
-   "bytes": 42896,
+   "lines": 833,
+   "bytes": 43566,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2364,8 +2365,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 660,
-   "bytes": 22494,
+   "lines": 679,
+   "bytes": 23282,
    "functions": [
     {
      "name": "_ready",
@@ -2504,29 +2505,35 @@
      "args": ""
     },
     {
+     "name": "_restore_rng",
+     "line": 500,
+     "args": "rng: RandomNumberGenerator, raw: Variant",
+     "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
+    },
+    {
      "name": "_encode",
-     "line": 497,
+     "line": 507,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 513,
+     "line": 523,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 535,
+     "line": 545,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 541,
+     "line": 551,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 588,
+     "line": 605,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -3043,8 +3050,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 580,
-   "bytes": 24643,
+   "lines": 601,
+   "bytes": 25383,
    "functions": [
     {
      "name": "check",
