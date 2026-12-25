@@ -27,6 +27,8 @@ var _dragging := false
 var _resolved := false
 var auto_mode := false
 var _auto_button: Button
+var _editor: Panel
+var _editor_idx := 0
 var _world: Node3D
 var _bodies: Dictionary = {}
 
@@ -122,9 +124,145 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
+	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
+		_editor.visible = not _editor.visible
+		_refresh_editor())
+	_button(layer, "Endgame", Vector2(30, 110), func() -> void: _endgame())
 	_button(layer, "Map", Vector2(200, 24), func() -> void:
 		_resolve_pending()
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	_editor = Panel.new()
+	_editor.position = Vector2(30, 200)
+	_editor.size = Vector2(660, 560)
+	var editor_style := StyleBoxFlat.new()
+	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
+	editor_style.border_color = Color(0.72, 0.58, 0.28)
+	editor_style.set_border_width_all(3)
+	editor_style.set_corner_radius_all(14)
+	_editor.add_theme_stylebox_override("panel", editor_style)
+	_editor.visible = false
+	layer.add_child(_editor)
+
+
+func _player_units() -> Array:
+	var out: Array = []
+	for u in battle.units:
+		if u["team"] == "player":
+			out.append(u)
+	return out
+
+
+func _label_for(catalog: Array, id: String) -> String:
+	for entry in catalog:
+		if entry["id"] == id:
+			return entry["label"]
+	return id
+
+
+func _cycle(catalog: Array, id: String) -> String:
+	for i in range(catalog.size()):
+		if catalog[i]["id"] == id:
+			return catalog[(i + 1) % catalog.size()]["id"]
+	return catalog[0]["id"]
+
+
+func _refresh_editor() -> void:
+	if _editor == null:
+		return
+	for child in _editor.get_children():
+		child.queue_free()
+	var players := _player_units()
+	if players.is_empty():
+		return
+	_editor_idx = clampi(_editor_idx, 0, players.size() - 1)
+	var u: Dictionary = players[_editor_idx]
+	var title := Label.new()
+	title.text = "Gambits: %s (%s)  tap a line to change it" % [u["name"], u["dominant"]]
+	title.position = Vector2(20, 12)
+	title.add_theme_font_size_override("font_size", 27)
+	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_editor.add_child(title)
+	var next_btn := Button.new()
+	next_btn.text = "Next creature"
+	next_btn.position = Vector2(430, 8)
+	next_btn.size = Vector2(190, 52)
+	next_btn.add_theme_font_size_override("font_size", 24)
+	next_btn.pressed.connect(func() -> void:
+		_editor_idx = (_editor_idx + 1) % _player_units().size()
+		_refresh_editor())
+	_editor.add_child(next_btn)
+	var lines: Array = u["gambits"]
+	for i in range(lines.size()):
+		var line: Dictionary = lines[i]
+		var cond_btn := Button.new()
+		cond_btn.text = "%d. If %s" % [i + 1, _label_for(Battle.GAMBIT_CONDITIONS, String(line["if"]))]
+		cond_btn.position = Vector2(20, 72 + i * 64)
+		cond_btn.size = Vector2(380, 56)
+		cond_btn.add_theme_font_size_override("font_size", 24)
+		var idx := i
+		cond_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			unit["gambits"][idx]["if"] = _cycle(Battle.GAMBIT_CONDITIONS, String(unit["gambits"][idx]["if"]))
+			_refresh_editor())
+		_editor.add_child(cond_btn)
+		var act_btn := Button.new()
+		act_btn.text = _label_for(Battle.GAMBIT_ACTIONS, String(line["do"]))
+		act_btn.position = Vector2(412, 72 + i * 64)
+		act_btn.size = Vector2(228, 56)
+		act_btn.add_theme_font_size_override("font_size", 24)
+		act_btn.pressed.connect(func() -> void:
+			var unit: Dictionary = _player_units()[_editor_idx]
+			unit["gambits"][idx]["do"] = _cycle(Battle.GAMBIT_ACTIONS, String(unit["gambits"][idx]["do"]))
+			_refresh_editor())
+		_editor.add_child(act_btn)
+	var add_btn := Button.new()
+	add_btn.text = "+ Line"
+	add_btn.position = Vector2(20, 72 + lines.size() * 64)
+	add_btn.size = Vector2(180, 56)
+	add_btn.add_theme_font_size_override("font_size", 26)
+	add_btn.disabled = lines.size() >= 6
+	add_btn.pressed.connect(func() -> void:
+		_player_units()[_editor_idx]["gambits"].append({"if": "always_nearest", "do": "head"})
+		_refresh_editor())
+	_editor.add_child(add_btn)
+	var del_btn := Button.new()
+	del_btn.text = "- Line"
+	del_btn.position = Vector2(212, 72 + lines.size() * 64)
+	del_btn.size = Vector2(180, 56)
+	del_btn.add_theme_font_size_override("font_size", 26)
+	del_btn.disabled = lines.is_empty()
+	del_btn.pressed.connect(func() -> void:
+		_player_units()[_editor_idx]["gambits"].pop_back()
+		_refresh_editor())
+	_editor.add_child(del_btn)
+	var close_btn := Button.new()
+	close_btn.text = "Done"
+	close_btn.position = Vector2(460, 72 + lines.size() * 64)
+	close_btn.size = Vector2(180, 56)
+	close_btn.add_theme_font_size_override("font_size", 26)
+	close_btn.pressed.connect(func() -> void: _editor.visible = false)
+	_editor.add_child(close_btn)
+
+
+func _endgame() -> void:
+	# The ceiling, watchable: max programs, tier 4 bodies, Auto on.
+	var program: Array = [
+		{"if": "stunned_keep_foe", "do": "net"},
+		{"if": "ally_under_quarter", "do": "tail"},
+		{"if": "foe_poised", "do": "head"},
+		{"if": "foe_weak_to_head", "do": "head"},
+		{"if": "foe_weakest", "do": "head"},
+		{"if": "always_nearest", "do": "head"},
+	]
+	for u in _player_units():
+		u["tier"] = 4
+		u["gambits"] = program.duplicate(true)
+		u["max_hp"] = int(u["max_hp"]) * 2
+		u["hp"] = u["max_hp"]
+	auto_mode = true
+	if _auto_button:
+		_auto_button.text = "Auto: on"
+	_refresh()
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:

@@ -354,6 +354,11 @@ func _init() -> void:
 	var ct_before: float = manual_battle.unit(manual_actor)["ct"]
 	var waited: Dictionary = manual_battle.act(manual_actor, "wait")
 	check("manual wait order", waited["kind"] == "wait" and manual_battle.unit(manual_actor)["ct"] < ct_before)
+	check("gambit catalog drafted", Battle.GAMBIT_CONDITIONS.size() >= 14 and Battle.GAMBIT_ACTIONS.size() >= 5)
+	main_scene._refresh_editor()
+	check("gambit editor builds", main_scene._editor.get_child_count() > 3)
+	main_scene._endgame()
+	check("endgame watch mode", main_scene.auto_mode and main_scene._player_units()[0]["gambits"].size() == 6)
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()

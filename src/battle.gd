@@ -110,6 +110,34 @@ func add_unit(u: Dictionary) -> Dictionary:
 	return unit
 
 
+
+## The gambit catalog, endgame first. Every condition and action
+## exists now; progression rations them later. Tier is the draft
+## unlock rung, not yet enforced.
+const GAMBIT_CONDITIONS := [
+	{"id": "always_nearest", "label": "Foe: nearest", "tier": 0},
+	{"id": "foe_weakest", "label": "Foe: weakest", "tier": 1},
+	{"id": "stunned_keep_foe", "label": "Keep foe: stunned", "tier": 1},
+	{"id": "foe_stunned", "label": "Foe: stunned", "tier": 1},
+	{"id": "foe_weak_to_head", "label": "Foe: weak to my head", "tier": 2},
+	{"id": "ally_under_half", "label": "Ally: HP under half", "tier": 2},
+	{"id": "foe_poisoned", "label": "Foe: poisoned", "tier": 2},
+	{"id": "foe_burning", "label": "Foe: burning", "tier": 2},
+	{"id": "foe_rooted", "label": "Foe: rooted", "tier": 3},
+	{"id": "foe_poised", "label": "Foe: poise over 70%", "tier": 3},
+	{"id": "ally_under_quarter", "label": "Ally: HP under quarter", "tier": 3},
+	{"id": "self_under_half", "label": "Self: HP under half", "tier": 3},
+	{"id": "foe_adjacent", "label": "Foe: adjacent", "tier": 3},
+	{"id": "high_ground_in_reach", "label": "High ground in reach", "tier": 4},
+]
+const GAMBIT_ACTIONS := [
+	{"id": "head", "label": "Head attack", "tier": 0},
+	{"id": "tail", "label": "Tail skill", "tier": 1},
+	{"id": "net", "label": "Throw Net", "tier": 1},
+	{"id": "take_ground", "label": "Take high ground, then Head", "tier": 4},
+	{"id": "wait", "label": "Wait", "tier": 0},
+]
+
 ## Tier + 1 gambit lines, read top down. Fusion makes smarter
 ## fighters because higher tiers read more lines. The plain
 ## head-nearest fallback always sits under the lines.
@@ -902,6 +930,68 @@ func _move_toward(u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_h
 
 ## One full gambit turn: read lines top down, move, act, spend CT.
 ## Direct orders bypass this and call the pieces plainly.
+
+func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String) -> Dictionary:
+	match cond:
+		"always_nearest":
+			var best: Dictionary = {}
+			var best_d := 999
+			for foe in foes:
+				var d := dist(u["pos"], foe["pos"])
+				if d < best_d:
+					best_d = d
+					best = foe
+			return best
+		"foe_weakest":
+			return _preferred_foe(u, foes)
+		"stunned_keep_foe":
+			for foe in foes:
+				if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
+					return foe
+		"foe_stunned":
+			for foe in foes:
+				if int(foe["stun_turns"]) > 0:
+					return foe
+		"foe_weak_to_head":
+			var weak: Array = []
+			for foe in foes:
+				if Bloodlines.matchup(head_type, String(foe["dominant"])) == 1:
+					weak.append(foe)
+			if not weak.is_empty():
+				return _preferred_foe(u, weak)
+		"ally_under_half", "ally_under_quarter":
+			var denom := 2 if cond == "ally_under_half" else 4
+			for ally in allies_of(u):
+				if int(ally["hp"]) * denom < int(ally["max_hp"]):
+					return ally
+		"self_under_half":
+			if int(u["hp"]) * 2 < int(u["max_hp"]):
+				return u
+		"foe_poisoned":
+			for foe in foes:
+				if foe["statuses"].has("poison"):
+					return foe
+		"foe_burning":
+			for foe in foes:
+				if foe["statuses"].has("burn"):
+					return foe
+		"foe_rooted":
+			for foe in foes:
+				if foe["statuses"].has("root"):
+					return foe
+		"foe_poised":
+			for foe in foes:
+				if float(foe["poise"]) > 0.7 * float(foe["max_poise"]):
+					return foe
+		"foe_adjacent":
+			for foe in foes:
+				if dist(u["pos"], foe["pos"]) <= 1:
+					return foe
+		"high_ground_in_reach":
+			return _preferred_foe(u, foes)
+	return {}
+
+
 func act(actor_id: String, order: String = "") -> Dictionary:
 	var u := unit(actor_id)
 	var result := {"ok": false, "kind": "wait"}
@@ -946,42 +1036,18 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 	for line in u["gambits"]:
 		if action != "":
 			break
-		match String(line.get("if", "")):
-			"stunned_keep_foe":
-				for foe in foes:
-					if bool(foe["keep"]) and int(foe["stun_turns"]) > 0 and nets > 0 and u["team"] == "player":
-						action = "net"
-						target = foe
-						break
-			"foe_weak_to_head":
-				var weak: Array = []
-				for foe in foes:
-					if Bloodlines.matchup(head_type, String(foe["dominant"])) == 1:
-						weak.append(foe)
-				if not weak.is_empty():
-					action = "head"
-					target = _preferred_foe(u, weak)
-			"ally_under_half":
-				var tail := String(u["parts"].get("tail", ""))
-				if tail in ["pollen_puff", "tailwind", "smoke_veil"]:
-					for ally in allies_of(u):
-						if int(ally["hp"]) * 2 < int(ally["max_hp"]):
-							action = "tail"
-							target = ally
-							break
-			"foe_poisoned":
-				for foe in foes:
-					if foe["statuses"].has("poison"):
-						action = "tail" if String(u["parts"].get("tail", "")) == "siphon" else "head"
-						target = foe
-						break
-			"high_ground_in_reach":
-				var foe := _preferred_foe(u, foes)
-				_move_toward(u, foe["pos"], Bloodlines.head_reach(head), true)
-				action = "head"
-				target = foe
-		if action != "":
-			break
+		var cond := String(line.get("if", ""))
+		var found := _gambit_target(u, foes, cond, head_type)
+		if found.is_empty():
+			continue
+		action = String(line.get("do", "head"))
+		target = found
+		if action == "take_ground":
+			_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
+			action = "head"
+		if action == "net" and not (bool(target.get("keep", false)) and int(target.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player"):
+			action = ""
+			target = {}
 	if action == "":
 		action = "head"
 		target = _preferred_foe(u, foes)
