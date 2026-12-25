@@ -40,7 +40,7 @@ does not ship. Introduce the consumers.
   number. Phone verdict both orientations.
 - New Game intro explains loop, lands farm. Continue
   lands farm. Confirm replace empire.
-- Farm first minute: three creatures visible, four
+- Farm first minute: one creature and you visible, four
   plots, plain bar Sow/Kitchen/Creatures/Menu,
   objective one line, no unexplained words.
 
@@ -70,7 +70,7 @@ does not ship. Introduce the consumers.
 
 ## 5. Fight by hand (Stage 1)
 
-- Edge starts, 22x20 field, terrain height matters,
+- You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.
 - Move then Act, Head/Tail/Keep/Net/Wait plain.
   Poise break stuns, filling hit cannot kill, Net

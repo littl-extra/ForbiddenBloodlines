@@ -81,11 +81,11 @@ func _raided_node() -> Dictionary:
 ## the beginning is manual orders and smart play. The
 ## first capture earns the first gambit and Auto with it.
 func gambits_unlocked() -> bool:
-	return expedition.roster.size() > 3 or not codex.is_empty()
+	return expedition.roster.size() > 1 or not codex.is_empty()
 
 
 func _capture_pending() -> bool:
-	return expedition.roster.size() <= 3 and codex.is_empty()
+	return expedition.roster.size() <= 1 and codex.is_empty()
 
 
 func _can_craft_net() -> bool:

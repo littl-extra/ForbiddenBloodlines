@@ -34,11 +34,9 @@ var _capture_serial := 0
 
 func _init(seed_value: int = 20261224) -> void:
 	_rng.seed = seed_value
-	roster = [
-		Creatures.starter("kiln", Vector2i(1, 1), "p_kiln"),
-		Creatures.starter("shell", Vector2i(1, 3), "p_shell"),
-		Creatures.starter("gale", Vector2i(1, 5), "p_gale"),
-	]
+	# One creature start (Micheal, 2026-12-25): progression
+	# earns the squad. First capture unlocks gambits/workers.
+	roster = [Creatures.starter("kiln", Vector2i(1, 10), "p_kiln")]
 	for creature in roster:
 		creature["bond"] = 0
 	_build_map()
@@ -467,6 +465,15 @@ func battle_roster(node: Dictionary) -> Array:
 	var units: Array = []
 	var spots := [Vector2i(1, 7), Vector2i(1, 10), Vector2i(1, 13),
 		Vector2i(0, 8), Vector2i(0, 12), Vector2i(2, 10)]
+	# You fight too (Micheal, 2026-12-25): avatar unit,
+	# net in hand, capture is your job.
+	var you := Creatures.starter("kiln", Vector2i(1, 10), "player_avatar")
+	you["name"] = "You"
+	you["team"] = "player"
+	you["wild"] = false
+	you["player_avatar"] = true
+	you["stats"] = {"hp": 80, "power": 18, "guard": 8, "speed": 10, "poise": 50}
+	units.append(you)
 	var marching: Array = []
 	for creature in roster:
 		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
@@ -475,7 +482,7 @@ func battle_roster(node: Dictionary) -> Array:
 		var unit: Dictionary = marching[i].duplicate(true)
 		unit["team"] = "player"
 		unit["wild"] = false
-		unit["pos"] = spots[i]
+		unit["pos"] = spots[(i + 1) % spots.size()]
 		units.append(unit)
 	if node["kind"] == "stronghold" or node["kind"] == "spire":
 		var kind := "swarm" if node["id"] == "stronghold_swarm" else "wall"

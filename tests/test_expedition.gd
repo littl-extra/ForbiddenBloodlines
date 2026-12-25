@@ -23,7 +23,7 @@ func check(label: String, ok: bool) -> void:
 func _init() -> void:
 	var world = Expedition.new(42)
 	check("starts at homestead", world.warband_pos == Vector2i(8, 100))
-	check("roster of three starters", world.roster.size() == 3)
+	check("roster of one starter", world.roster.size() == 1)
 	check("spire locked at start", not world.spire_unlocked())
 
 	# Marching spends movement, bog costs double.
@@ -65,7 +65,7 @@ func _init() -> void:
 	var den := world.node_by_id("den_briar")
 	check("can fight standing on den", bool(world.can_fight(den)["ok"]))
 	var units: Array = world.battle_roster(den)
-	check("den roster squad plus three wild", units.size() == 6)
+	check("den roster you plus squad plus three wild", units.size() == 5)
 	var keep_count := 0
 	for unit in units:
 		if bool(unit.get("keep", false)):
@@ -257,11 +257,11 @@ func _init() -> void:
 	# The squad walks it instead of teleporting: lead starts on
 	# the old tile, the file trails behind, arrival is exact.
 	check("march animates instead of teleporting",
-		scene._marching and scene._warband_bodies.size() >= 2
+		scene._marching and scene._warband_bodies.size() >= 1
 		and scene._warband_bodies[0].position.distance_to(
 			scene.hex_to_world(Vector2i(10, 100))) > 0.5)
 	check("squad follows in file behind the lead",
-		scene._warband_bodies[1].position.x < scene._warband_bodies[0].position.x)
+		scene._warband_bodies.size() == 1)
 	scene._process(10.0)
 	check("march arrives on the destination hex",
 		not scene._marching

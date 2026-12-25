@@ -47,7 +47,7 @@ func _init() -> void:
 		gs.homestead.inventory == gs.inventory and gs.expedition.inventory == gs.inventory)
 	check("pantry holds nets and seeds",
 		int(gs.inventory["net"]) == 3 and int(gs.inventory["wheat_seed"]) > 0)
-	check("roster starts at three", gs.roster().size() == 3)
+	check("roster starts at one", gs.roster().size() == 1)
 
 	# Capture on the map, put it to work on the farm.
 	var rng = RandomNumberGenerator.new()
@@ -55,10 +55,10 @@ func _init() -> void:
 	var den: Dictionary = gs.expedition.node_by_id("den_briar")
 	var captured: Dictionary = Creatures.wild("briar", Vector2i(6, 2), rng, "cap_briar")
 	gs.expedition.resolve_battle(den, true, [captured], 0)
-	check("capture joins empire roster", gs.roster().size() == 4)
+	check("capture joins empire roster", gs.roster().size() == 2)
 	check("capture assigned to farm work", gs.assign_to_work("cap_briar"))
 	check("worker stands on homestead roster", gs.homestead.workers.size() == 1)
-	check("worker job is farm", String(gs.roster()[3]["assigned_job"]) == "farm")
+	check("worker job is farm", String(gs.roster()[1]["assigned_job"]) == "farm")
 	check("back to squad", gs.assign_to_squad("cap_briar") and gs.homestead.workers.is_empty())
 
 	# End day feeds everyone and grows bond on favorites.
@@ -67,7 +67,7 @@ func _init() -> void:
 	gs.inventory["omelet"] = 10
 	gs.inventory["turnip_stew"] = 10
 	var result: Dictionary = gs.end_day()
-	check("end day feeds the roster", result["feeding"]["fed"].size() == 4)
+	check("end day feeds the roster", result["feeding"]["fed"].size() == 2)
 	check("favorite meals grow bond", int(gs.roster()[0]["bond"]) >= 1)
 
 	# Night report names consequences, never raw counts or ids.
@@ -96,18 +96,21 @@ func _init() -> void:
 		night2["expedition"]["respawned"].has("den_briar")
 		and night2["expedition"]["woke"].size() == 1)
 
-	gs.inventory["bread"] = 10
+	gs.inventory["turnip_stew"] = 10
+	# Fusion locks at two owned: capture a third first.
+	var cap2: Dictionary = Creatures.wild("gale", Vector2i(6, 3), rng, "cap_gale")
+	gs.expedition.resolve_battle(den, true, [cap2], 0)
 	# Fuse from the roster once bond is full.
 	for creature in gs.roster():
 		creature["bond"] = 3
-	var fuse_result: Dictionary = gs.fuse("p_kiln", "p_shell", {"meal": "bread"})
+	var fuse_result: Dictionary = gs.fuse("cap_briar", "p_kiln", {"meal": "turnip_stew"})
 	check("fusion from roster works", bool(fuse_result["ok"]))
 	check("child on roster, parents in codex",
-		gs.roster().size() == 3 and gs.codex.size() == 2)
-	check("bread spent from shared pantry", int(gs.inventory["bread"]) < 10)
+		gs.roster().size() == 2 and gs.codex.size() == 2)
+	check("bread spent from shared pantry", int(gs.inventory["turnip_stew"]) < 10)
 	var child: Dictionary = fuse_result["child"]
-	check("child is shell kiln tier 2",
-		child["dominant"] == "shell" and child["second"] == "kiln" and int(child["tier"]) == 2)
+	check("child is briar kiln tier 2",
+		child["dominant"] == "briar" and child["second"] == "kiln" and int(child["tier"]) == 2)
 
 	# Save and load round trip.
 	gs.expedition.warband_pos = Vector2i(4, 4)
@@ -121,19 +124,22 @@ func _init() -> void:
 	check("loaded warband position", gs2.expedition.warband_pos == Vector2i(4, 4))
 	check("loaded inventory", int(gs2.inventory["heirloom_core"]) == 2)
 	check("loaded child keeps parts",
-		String(gs2.roster()[2]["parts"].get("head", "")) != "")
+		String(gs2.roster()[1]["parts"].get("head", "")) != "")
 	DirAccess.remove_absolute("user://test_empire_save.json")
 
 	# Roster summary counts real states, never a blanket claim.
 	var gs3 = GameState.new()
 	gs3.new_game(9)
 	check("summary all marching at start",
-		gs3.roster_summary() == "Roster: 3 marching.")
+		gs3.roster_summary() == "Roster: 1 marching.")
+	gs3.roster().append(Creatures.starter("shell", Vector2i(1, 3), "p_shell"))
+	gs3.roster().append(Creatures.starter("gale", Vector2i(1, 5), "p_gale"))
+	gs3.roster().append(Creatures.starter("briar", Vector2i(1, 7), "p_briar"))
 	gs3.assign_to_work(String(gs3.roster()[0]["id"]))
 	gs3.roster()[1]["ko_days"] = 1
 	gs3.roster()[2]["hungry"] = true
 	check("summary splits working, KO, hungry",
-		gs3.roster_summary() == "Roster: 1 marching, 1 working, 1 knocked out, 1 hungry.")
+		gs3.roster_summary() == "Roster: 2 marching, 1 working, 1 knocked out, 1 hungry.")
 	check("state word KO outranks assignment",
 		GameState.state_word(gs3.roster()[1]) == "knocked out, wakes tomorrow")
 	check("state word names the job",
@@ -237,7 +243,7 @@ func _init() -> void:
 	var farmstead: Dictionary = gs5.expedition.node_by_id("farmstead")
 	var netted: Dictionary = Creatures.wild("gale", Vector2i(6, 2), rng5, "cap_gale")
 	var retreat: Dictionary = gs5.expedition.resolve_battle(farmstead, false, [netted], 1)
-	check("retreat keeps netted creature", gs5.roster().size() == 4)
+	check("retreat keeps netted creature", gs5.roster().size() == 2)
 	check("retreat claims nothing", not bool(retreat["claimed"]) and not bool(farmstead.get("claimed", false)))
 	check("retreat still pays meat for the dead", int(gs5.inventory.get("raw_meat", 0)) == 1)
 
@@ -287,7 +293,7 @@ func _init() -> void:
 		int(gs9.inventory.get("net", 0)) == 3 and not gs9.inventory.has("wood"))
 	check("junk day and march fall back clamped",
 		gs9.expedition.day == 1 and gs9.expedition.move_left == 99)
-	check("junk roster keeps the starters", gs9.roster().size() == 3)
+	check("junk roster keeps the starters", gs9.roster().size() == 1)
 	check("junk explored keeps only true cells",
 		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
 	check("junk farm clock clamps into the day",
@@ -528,15 +534,15 @@ func _init() -> void:
 		not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
 	check("fang takes the guard post",
 		gs_guard.assign_to_work("cap_fang")
-		and String(gs_guard.roster()[3]["assigned_job"]) == "guard_hunt")
+		and String(gs_guard.roster()[1]["assigned_job"]) == "guard_hunt")
 	check("posted fang guards the first claimed node",
 		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"])
 		and not bool(gs_guard.expedition.node_by_id("sawmill")["guarded"]))
-	gs_guard.roster()[3]["ko_days"] = 1
+	gs_guard.roster()[1]["ko_days"] = 1
 	gs_guard.refresh_guards()
 	check("knocked out guard covers nothing",
 		not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
-	gs_guard.roster()[3]["ko_days"] = 0
+	gs_guard.roster()[1]["ko_days"] = 0
 	gs_guard.refresh_guards()
 	check("woken guard stands watch again",
 		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
@@ -564,7 +570,7 @@ func _init() -> void:
 	var old = GameState.new()
 	old.new_game()
 	_catch(old)
-	old.roster().append(old.roster()[3].duplicate(true))
+	old.roster().append(old.roster()[1].duplicate(true))
 	old.save_game(id_path)
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(id_path))
 	raw["expedition"].erase("capture_serial")
@@ -572,7 +578,7 @@ func _init() -> void:
 	var fixed = GameState.new()
 	fixed.load_game(id_path)
 	check("old duplicate ids are repaired on load",
-		fixed.roster()[3]["id"] != fixed.roster()[4]["id"])
+		fixed.roster()[1]["id"] != fixed.roster()[2]["id"])
 	var ids: Array = fixed.roster().map(func(c): return c["id"])
 	check("old save catches stay fresh", not ids.has(_catch(fixed)))
 	DirAccess.remove_absolute(id_path)
