@@ -221,6 +221,19 @@ does not ship. Introduce the consumers.
   landscape, every row plus Close visible (renders
   all four hosts both orientations). LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Quality change warms its tier 2026-12-25
+  (watchdog): repin only flipped the tier name, so
+  the first body built after a Quality change paid
+  synchronous generation for every kind, the hitch
+  boot warming exists to prevent. Repin now warms
+  like boot; cached or queued kinds no-op, so an
+  unchanged row on Save/Close costs nothing. Pin in
+  test_empire with cleared-cache positive control.
+  All 21 suites green, zero script errors (2,352
+  PASS); eyes Settings all four hosts both
+  orientations, every row plus Close visible.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
 
 ## 2. Title and first minute
 

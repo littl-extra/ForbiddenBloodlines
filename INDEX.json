@@ -1687,8 +1687,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 308,
-   "bytes": 13501,
+   "lines": 332,
+   "bytes": 14664,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2601,8 +2601,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2593,
-   "bytes": 96888,
+   "lines": 2598,
+   "bytes": 97153,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2635,70 +2635,70 @@
     },
     {
      "name": "repin_quality",
-     "line": 291,
+     "line": 296,
      "args": "",
-     "doc": "Settings Quality changed: re-pin so the next body built wears the new tier, not the boot tier forever."
+     "doc": "Settings Quality changed: re-pin so the next body built wears the new tier, not the boot tier forever, and warm that tier like boot does. Re-pin alone left the first body after a change paying synchronous generation for every kind, the hitch warm_skins exists to prevent; warm_async no-ops kinds alre"
     },
     {
      "name": "warm_skins",
-     "line": 299,
+     "line": 304,
      "args": "",
      "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
     },
     {
      "name": "poll_skins",
-     "line": 304,
+     "line": 309,
      "args": ""
     },
     {
      "name": "_pivot",
-     "line": 345,
+     "line": 350,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 352,
+     "line": 357,
      "args": "color: Color"
     },
     {
      "name": "pupil_scale",
-     "line": 569,
+     "line": 574,
      "args": "head_part: String",
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
      "name": "head_eye_offset",
-     "line": 587,
+     "line": 592,
      "args": "head_part: String",
      "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
     },
     {
      "name": "head_crown_lift",
-     "line": 607,
+     "line": 612,
      "args": "head_part: String",
      "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
     },
     {
      "name": "pattern_mark_count",
-     "line": 814,
+     "line": 819,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 821,
+     "line": 826,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2511,
+     "line": 2516,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2587,
+     "line": 2592,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -4426,8 +4426,8 @@
   {
    "path": "src/settings_live.gd",
    "kind": "gd",
-   "lines": 111,
-   "bytes": 3340,
+   "lines": 115,
+   "bytes": 3560,
    "functions": [
     {
      "name": "res",
@@ -4451,49 +4451,49 @@
     },
     {
      "name": "camera_factor",
-     "line": 36,
+     "line": 40,
      "args": ""
     },
     {
      "name": "effective_zoom",
-     "line": 50,
+     "line": 54,
      "args": "base_zoom: float"
     },
     {
      "name": "reduce_motion",
-     "line": 54,
+     "line": 58,
      "args": ""
     },
     {
      "name": "music_gain_for",
-     "line": 62,
+     "line": 66,
      "args": "volume: float",
      "doc": "Pure: music slider to tone gain. The authored tables were tuned at the default slider, so default reads exactly 1, zero is silence, full is louder, never a surprise quieting for players who never touched it."
     },
     {
      "name": "music_gain",
-     "line": 69,
+     "line": 73,
      "args": ""
     },
     {
      "name": "pinch_factor",
-     "line": 83,
+     "line": 87,
      "args": "factor: float"
     },
     {
      "name": "wheel_factor_for",
-     "line": 92,
+     "line": 96,
      "args": "up: bool, sens: float",
      "doc": "Pure: mouse wheel zoom step under sensitivity. Farm wheel already paid the row; map and fight wheel paid a flat 0.9/1.1, so the row was dead there. Authored step is exact at sensitivity 1, symmetric both ways: zoom divides by this, like pinch."
     },
     {
      "name": "wheel_factor",
-     "line": 97,
+     "line": 101,
      "args": "up: bool"
     },
     {
      "name": "quality_name",
-     "line": 110,
+     "line": 114,
      "args": ""
     }
    ],
@@ -5219,22 +5219,22 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 753,
-   "bytes": 31912,
+   "lines": 789,
+   "bytes": 33497,
    "functions": [
     {
      "name": "check",
-     "line": 28,
+     "line": 30,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_catch",
-     "line": 36,
+     "line": 38,
      "args": "gs"
     },
     {
      "name": "_init",
-     "line": 44,
+     "line": 46,
      "args": ""
     }
    ],
@@ -5247,12 +5247,16 @@
     "SettingsPanel",
     "SettingsLive",
     "PauseToolkit",
-    "ScreenScale"
+    "ScreenScale",
+    "CreatureBody",
+    "Textures"
    ],
    "exports": [],
    "refs": [
     "res://addons/pause_toolkit/pause_toolkit.gd",
+    "res://addons/skins/textures.gd",
     "res://roster.tscn",
+    "res://src/creature_body.gd",
     "res://src/creatures.gd",
     "res://src/game_state.gd",
     "res://src/screen_scale.gd",

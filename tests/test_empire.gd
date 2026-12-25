@@ -12,6 +12,8 @@ const SettingsLive = preload("res://src/settings_live.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const ScreenScale = preload("res://src/screen_scale.gd")
+const CreatureBody = preload("res://src/creature_body.gd")
+const Textures = preload("res://addons/skins/textures.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -575,6 +577,29 @@ func _init() -> void:
 			< SettingsLive.zoom_for(1.55, 9.0)
 		and SettingsLive.zoom_for(1.55, 1000.0)
 			== SettingsLive.zoom_for(1.55, 30.0))
+	# Quality re-pin warms the new tier like boot: with
+	# the best tier cleared from every cache, repin must
+	# queue it again, not leave the next body paying
+	# synchronous generation. Cleared-absent is the
+	# positive control; saved row restored after.
+	var saved_quality: int = SettingsLive.res().quality
+	for cache in [Textures._textures, Textures._normals,
+			Textures._async_images, Textures._async_tasks]:
+		for key in cache.keys():
+			if String(key).contains("|best"):
+				cache.erase(key)
+	var cleared: bool = not Textures._async_tasks.has(
+		"scale|best") and not Textures._textures.has(
+		"scale|best")
+	SettingsLive.res().quality = 0
+	CreatureBody.repin_quality()
+	check("quality repin warms the new tier",
+		cleared and Textures.quality == "best"
+		and (Textures._async_tasks.has("scale|best")
+			or Textures._async_images.has("scale|best")
+			or Textures._textures.has("scale|best")))
+	SettingsLive.res().quality = saved_quality
+	Textures.set_quality(SettingsLive.quality_name())
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

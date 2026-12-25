@@ -287,10 +287,15 @@ static func ensure_quality() -> void:
 
 
 ## Settings Quality changed: re-pin so the next body
-## built wears the new tier, not the boot tier forever.
+## built wears the new tier, not the boot tier forever,
+## and warm that tier like boot does. Re-pin alone left
+## the first body after a change paying synchronous
+## generation for every kind, the hitch warm_skins
+## exists to prevent; warm_async no-ops kinds already
+## cached or queued, so an unchanged row costs nothing.
 static func repin_quality() -> void:
 	_quality_pinned = false
-	ensure_quality()
+	warm_skins()
 
 
 ## Title entry warm: queue the seven creature kinds on worker
