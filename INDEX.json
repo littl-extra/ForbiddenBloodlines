@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 121,
+ "file_count": 122,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
    "lines": 5814,
-   "bytes": 179524
+   "bytes": 179525
   },
   {
    "path": "README.md",
@@ -2090,8 +2090,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 1927,
-   "bytes": 71619,
+   "lines": 2053,
+   "bytes": 76566,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2169,7 +2169,7 @@
     },
     {
      "name": "_legs",
-     "line": 1921,
+     "line": 2047,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -3598,8 +3598,8 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 542,
-   "bytes": 21711,
+   "lines": 614,
+   "bytes": 24706,
    "functions": [
     {
      "name": "check",
@@ -3670,7 +3670,7 @@
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
    "lines": 64,
-   "bytes": 2921
+   "bytes": 2914
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -5683,6 +5683,51 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on head silhouette renders: six pure heads, six foreign heads on one Shell body, six forbidden crowns on six different heads, six starters. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/heads_render.gd"
+  },
+  {
+   "path": "tools/hides_render.gd",
+   "kind": "gd",
+   "lines": 186,
+   "bytes": 6727,
+   "functions": [
+    {
+     "name": "_visible_meshes",
+     "line": 33,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "_shots",
+     "line": 43,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 149,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 153,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR",
+    "HIDE_IDS",
+    "HIDE_NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on hide silhouette renders: six pure hides, six foreign hides on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/hides_render.gd"
   },
   {
    "path": "tools/limbs_render.gd",

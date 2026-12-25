@@ -1067,6 +1067,209 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 		feature.position.y -= 0.30
 
 
+## Six hide silhouettes per docs/ART.md, one per hide part,
+## worn on the back in the hide part own bloodline material
+## so a foreign hide reads on any body. Segmented and dorsal
+## on purpose: gaps and a narrow spine line leave flank
+## pattern marks and the belly visible over the hide, never
+## buried under one cap. Slither hides drop and stretch
+## along the long low body. Mesh budget: nine to fourteen
+## per hide, named HideMesh and HidePartMesh.
+static func _build_hide(socket: Node3D, hide_id: String,
+		dominant: String, rim_color: Color,
+		body_color: Color, slither: bool) -> void:
+	var bloodline := part_bloodline(hide_id, dominant)
+	var base: Color = COLORS.get(bloodline, body_color)
+	match hide_id:
+		"char_skin":
+			# Broken roof of blackened shards, emissive cracks
+			# glowing in the gaps between plates.
+			var char_mat := _skin_mat("hide", bloodline,
+				Color(0.40, 0.27, 0.34),
+				{"rim_color": rim_color, "lift": 0.12})
+			var crack_mat := _skin_mat("glow", bloodline,
+				Color(1.0, 0.45, 0.10),
+				{"emissive": Color(1.0, 0.42, 0.08),
+				"emissive_energy": 0.6, "emissive_role": "kiln"})
+			for i in range(5):
+				var x := 0.34 - 0.17 * i
+				var shard := _box_mat(socket,
+					Vector3(x, 1.01 + 0.03 * sin(float(i) * 1.2), 0),
+					Vector3(0.20, 0.12, 0.62), char_mat,
+					Vector3(0.10 * (1 if i % 2 == 0 else -1), 0,
+						0.16 * (1 if i % 2 == 0 else -1)))
+				if i == 2:
+					shard.name = "HideMesh"
+			for i in range(4):
+				var crack := _box_mat(socket,
+					Vector3(0.255 - 0.17 * i, 0.99, 0),
+					Vector3(0.05, 0.09, 0.54), crack_mat,
+					Vector3(0, 0, 0.1))
+				if i == 1:
+					crack.name = "HidePartMesh"
+			for offset in [Vector3(0.18, 1.04, 0.16),
+					Vector3(-0.22, 1.02, -0.14)]:
+				_sphere_mat(socket, offset, 0.055, crack_mat)
+		"sap_skin":
+			# Smooth glossy dome, sap beads swelling and
+			# dripping at the rim, leaf fringe between beads.
+			var sap_mat := _skin_mat("hide", bloodline,
+				Color(0.55, 0.72, 0.28).lerp(
+					LIT.get(bloodline, Color.WHITE), 0.35),
+				{"rim_color": rim_color})
+			var bead_mat := _skin_mat("part", bloodline,
+				Color(0.95, 0.72, 0.22),
+				{"kind": "leaf", "clearcoat": 0.9,
+				"roughness": 0.2, "rim_color": rim_color})
+			var leaf_mat := _skin_mat("part", bloodline,
+				base.darkened(0.1), {"kind": "leaf",
+				"rim_color": rim_color})
+			var dome := _sphere_mat(socket, Vector3(-0.05, 0.84, 0),
+				0.40, sap_mat, Vector3(1.15, 0.52, 0.84))
+			dome.name = "HideMesh"
+			for x in [0.30, 0.0, -0.30]:
+				for side in [-1.0, 1.0]:
+					var bead := _sphere_mat(socket,
+						Vector3(x, 0.74 if x == 0.0 else 0.80,
+							0.35 * side), 0.09, bead_mat,
+						Vector3(0.85, 1.25, 0.85))
+					if x == 0.0 and side < 0.0:
+						bead.name = "HidePartMesh"
+					_box_mat(socket,
+						Vector3(x - 0.15, 0.84, 0.35 * side),
+						Vector3(0.16, 0.03, 0.10), leaf_mat,
+						Vector3(0.6 * side, 0.3 * side, 0.2))
+		"plating":
+			# Stepped overlapping stone plates, front wall
+			# tallest, bronze rivets, moss in the seams.
+			var plate_mat := _skin_mat("hide", bloodline,
+				Color(0.42, 0.40, 0.54), {"rim_color": rim_color})
+			var rivet_mat := _skin_mat("part", bloodline,
+				Color(0.72, 0.52, 0.28),
+				{"kind": "metal", "rim_color": rim_color})
+			var moss_mat := _skin_mat("part", "briar",
+				Color(0.35, 0.60, 0.28), {"kind": "leaf",
+				"rim_color": rim_color})
+			for i in range(4):
+				var plate := _box_mat(socket,
+					Vector3(0.28 - 0.19 * i, 0.97 - 0.015 * i, 0),
+					Vector3(0.30, 0.09, 0.68), plate_mat,
+					Vector3(0, 0, -0.14))
+				if i == 1:
+					plate.name = "HideMesh"
+			var wall := _box_mat(socket, Vector3(0.47, 0.84, 0),
+				Vector3(0.10, 0.36, 0.62), plate_mat,
+				Vector3(0, 0, -0.18))
+			wall.name = "HidePartMesh"
+			for offset in [Vector3(0.30, 1.03, 0.24),
+					Vector3(0.30, 1.03, -0.24),
+					Vector3(-0.08, 1.04, 0.24),
+					Vector3(-0.08, 1.04, -0.24),
+					Vector3(0.50, 0.96, 0.20),
+					Vector3(0.50, 0.96, -0.20)]:
+				_sphere_mat(socket, offset, 0.042, rivet_mat)
+			for offset in [Vector3(0.18, 1.00, 0.30),
+					Vector3(-0.20, 0.99, -0.30),
+					Vector3(-0.38, 0.95, 0.26)]:
+				_box_mat(socket, offset, Vector3(0.14, 0.04, 0.10),
+					moss_mat, Vector3(0.3, 0.4, 0.1))
+		"blood_scent":
+			# Red dorsal spike ridge over a narrow fur mantle,
+			# pale scar stripes on the flanks.
+			var mantle_mat := _skin_mat("hide", bloodline,
+				base.darkened(0.25), {"rim_color": rim_color})
+			var spike_mat := _skin_mat("hide", bloodline,
+				Color(0.65, 0.12, 0.18), {"rim_color": rim_color})
+			var scar_mat := _skin_mat("part", bloodline,
+				Color(0.88, 0.78, 0.72), {"kind": "cloth",
+				"rim_color": rim_color})
+			var mantle := _sphere_mat(socket,
+				Vector3(-0.02, 0.86, 0), 0.40, mantle_mat,
+				Vector3(1.2, 0.40, 0.64))
+			mantle.name = "HidePartMesh"
+			for i in range(5):
+				var tall := 0.58 - 0.06 * absf(float(i) - 1.5)
+				var spike := _cone_mat(socket,
+					Vector3(0.34 - 0.17 * i, 1.10, 0),
+					0.105, tall, spike_mat, Vector3(0, 0, -0.55))
+				if i == 1:
+					spike.name = "HideMesh"
+			for i in range(3):
+				for side in [-1.0, 1.0]:
+					if i == 2 and side > 0.0:
+						continue
+					_box_mat(socket,
+						Vector3(0.22 - 0.22 * i, 0.76, 0.30 * side),
+						Vector3(0.20, 0.035, 0.045), scar_mat,
+						Vector3(0, 0.4 * side, -0.6))
+		"slipstream":
+			# Swept flank fins in three feather pairs, dorsal
+			# keel, streamers trailing behind.
+			var fin_mat := _skin_mat("hide", bloodline, base,
+				{"rim_color": rim_color})
+			var vane_mat := _skin_mat("part", bloodline,
+				LIT.get(bloodline, base), {"kind": "cloth",
+				"rim_color": rim_color})
+			var keel := _box_mat(socket, Vector3(-0.05, 0.98, 0),
+				Vector3(0.66, 0.24, 0.05), fin_mat,
+				Vector3(0, 0, 0.22))
+			keel.name = "HidePartMesh"
+			for i in range(3):
+				for side in [-1.0, 1.0]:
+					var fin := _box_mat(socket,
+						Vector3(0.18 - 0.20 * i, 0.88 - 0.04 * i,
+							(0.34 + 0.06 * i) * side),
+						Vector3(0.46, 0.035, 0.20),
+						fin_mat if i % 2 == 0 else vane_mat,
+						Vector3(0.55 * side, -0.38 * side, 0.28))
+					if i == 0 and side < 0.0:
+						fin.name = "HideMesh"
+			for side in [-1.0, 1.0]:
+				_box_mat(socket, Vector3(-0.58, 0.92, 0.13 * side),
+					Vector3(0.44, 0.03, 0.08), vane_mat,
+					Vector3(0.2 * side, 0.25 * side, 0.30))
+		"ooze":
+			# Melting gel lumps, drip columns pulling down the
+			# flanks, pearl bubbles rising off the top.
+			var ooze_mat := _skin_mat("hide", bloodline,
+				base.lightened(0.12), {"rim_color": rim_color})
+			var bubble_mat := _skin_mat("glow", bloodline,
+				Color(0.85, 0.95, 0.80),
+				{"emissive": Color(0.70, 0.95, 0.55),
+				"emissive_energy": 0.25, "emissive_role": "mire"})
+			var coat := _sphere_mat(socket, Vector3(-0.05, 0.78, 0),
+				0.44, ooze_mat, Vector3(1.15, 0.50, 0.86))
+			coat.name = "HideMesh"
+			for offset in [Vector3(0.22, 0.94, 0.14),
+					Vector3(-0.08, 0.99, -0.12),
+					Vector3(-0.36, 0.90, 0.16),
+					Vector3(0.05, 0.92, -0.26)]:
+				_sphere_mat(socket, offset, 0.17, ooze_mat,
+					Vector3(1.0, 0.75, 1.0))
+			for x in [0.26, -0.28]:
+				for side in [-1.0, 1.0]:
+					var drip := _sphere_mat(socket,
+						Vector3(x, 0.60, 0.35 * side), 0.09,
+						ooze_mat, Vector3(0.6, 1.7, 0.6))
+					if x > 0.0 and side < 0.0:
+						drip.name = "HidePartMesh"
+			for offset in [Vector3(0.18, 1.06, 0.18),
+					Vector3(-0.30, 1.02, -0.15),
+					Vector3(-0.02, 1.12, 0.02)]:
+				_sphere_mat(socket, offset, 0.07, bubble_mat)
+		_:
+			var cap := _sphere_mat(socket, Vector3(-0.05, 0.82, 0),
+				0.42, _skin_mat("hide", bloodline, base,
+					{"rim_color": rim_color}),
+				Vector3(1.15, 0.5, 0.88))
+			cap.name = "HideMesh"
+	if slither:
+		for child in socket.get_children():
+			if child is Node3D:
+				child.position.y -= 0.30
+				child.position.x *= 1.18
+
+
 ## Build a body for a creature dictionary. Facing is +X local.
 ## Application order: plan, dominant material, species coat,
 ## hide, parts in their own bloodline colors, pattern bleed
@@ -1183,90 +1386,13 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	_species_coat(torso, sockets["Head"], coat_skin, dominant,
 		rim_color, head_pos, slither)
 
-	# Hide: the passive worn on the back, in the hide part's
-	# own bloodline kind and color. Sap skin on a Shell body is
-	# glossy leaf over stone; that is the recipe showing.
+	# Hide: the passive worn on the back, six silhouettes in
+	# the hide part own bloodline kind and color. Sap skin on
+	# a Shell body is glossy leaf over stone; that is the
+	# recipe showing.
 	var hide_id := String(parts.get("hide", ""))
-	var hide_bloodline := part_bloodline(hide_id, dominant)
-	var hide_color: Color = COLORS.get(hide_bloodline, body_color)
-	match hide_id:
-		"plating":
-			var plate := _sphere_mat(sockets["Hide"],
-				Vector3(-0.05, 0.82, 0), 0.44,
-				_skin_mat("hide", hide_bloodline,
-					hide_color.darkened(0.15),
-					{"rim_color": rim_color}),
-				Vector3(1.2, 0.55, 0.95))
-			plate.name = "HideMesh"
-			var rivet_mat := _skin_mat("part", hide_bloodline,
-				Color(0.72, 0.52, 0.28),
-				{"kind": "metal", "rim_color": rim_color})
-			for offset in [Vector3(0.28, 0.98, 0.24),
-					Vector3(-0.38, 0.98, -0.24)]:
-				_sphere_mat(sockets["Hide"], offset, 0.045, rivet_mat)
-		"char_skin":
-			var char := _sphere_mat(sockets["Hide"],
-				Vector3(-0.05, 0.80, 0), 0.43,
-				_skin_mat("hide", hide_bloodline,
-					Color(0.30, 0.21, 0.28),
-					{"rim_color": rim_color, "lift": 0.12}),
-				Vector3(1.2, 0.6, 0.9))
-			char.name = "HideMesh"
-			var crack_mat := _skin_mat("glow", hide_bloodline,
-				Color(1.0, 0.45, 0.10),
-				{"emissive": Color(1.0, 0.42, 0.08),
-				"emissive_energy": 0.6, "emissive_role": "kiln"})
-			for offset in [Vector3(0.15, 0.98, 0.15),
-					Vector3(-0.25, 0.95, -0.12)]:
-				_sphere_mat(sockets["Hide"], offset, 0.07, crack_mat)
-		"sap_skin":
-			var sap := _sphere_mat(sockets["Hide"],
-				Vector3(-0.05, 0.84, 0), 0.40,
-				_skin_mat("hide", hide_bloodline,
-					Color(0.55, 0.72, 0.28).lerp(
-						LIT.get(hide_bloodline, Color.WHITE), 0.35),
-					{"rim_color": rim_color}),
-				Vector3(1.15, 0.5, 0.9))
-			sap.name = "HideMesh"
-		"blood_scent":
-			var spike_mat := _skin_mat("hide", hide_bloodline,
-				Color(0.65, 0.12, 0.18), {"rim_color": rim_color})
-			for i in range(4):
-				var spike := _cone_mat(sockets["Hide"],
-					Vector3(0.28 - 0.18 * i, 1.02, 0), 0.09, 0.34,
-					spike_mat, Vector3(0, 0, -0.5))
-				if i == 0:
-					spike.name = "HideMesh"
-		"slipstream":
-			var fin_mat := _skin_mat("hide", hide_bloodline,
-				hide_color, {"rim_color": rim_color})
-			for side in [-1.0, 1.0]:
-				var fin := _box_mat(sockets["Hide"],
-					Vector3(-0.1, 0.85, 0.34 * side),
-					Vector3(0.48, 0.04, 0.18), fin_mat,
-					Vector3(0.5 * side, 0, 0.25))
-				if side < 0.0:
-					fin.name = "HideMesh"
-		"ooze":
-			var ooze := _sphere_mat(sockets["Hide"],
-				Vector3(-0.05, 0.78, 0), 0.44,
-				_skin_mat("hide", hide_bloodline,
-					hide_color.lightened(0.12),
-					{"rim_color": rim_color}),
-				Vector3(1.15, 0.5, 0.85))
-			ooze.name = "HideMesh"
-			var ooze_bubble := _skin_mat("glow", hide_bloodline,
-				Color(0.85, 0.95, 0.80),
-				{"emissive": Color(0.70, 0.95, 0.55),
-				"emissive_energy": 0.25, "emissive_role": "mire"})
-			for offset in [Vector3(0.18, 0.98, 0.18),
-					Vector3(-0.30, 0.95, -0.15)]:
-				_sphere_mat(sockets["Hide"], offset, 0.08, ooze_bubble)
-
-	if slither:
-		for hide_child in sockets["Hide"].get_children():
-			if hide_child is Node3D:
-				hide_child.position.y -= 0.30
+	_build_hide(sockets["Hide"], hide_id, dominant, rim_color,
+		body_color, slither)
 
 	# Head, forward and up: six silhouettes per ART.md, skull
 	# and weapon shape in the head part own bloodline, so the

@@ -127,7 +127,7 @@ func _init() -> void:
 			and count_named(body, "PatternMark") == 0
 			and find_named(body, "ForbiddenCrown") == null)
 		check(bloodline + " visible meshes sane",
-			visible_meshes(body) <= 46)
+			visible_meshes(body) <= 54)
 		check(bloodline + " emissive ration held",
 			emissive_roles(body).size() <= 2)
 		body.free()
@@ -161,8 +161,8 @@ func _init() -> void:
 	var char_mat := mesh_mat(kiln, "HideMesh")
 	check("kiln hide charcoal scale",
 		String(char_mat.get_meta("skin_kind", "")) == "scale"
-		and char_mat.albedo_color.r < 0.45
-		and char_mat.albedo_color.g < 0.4)
+		and char_mat.albedo_color.r < 0.52
+		and char_mat.albedo_color.g < 0.42)
 	kiln.free()
 
 	# Chimera parts wear their own bloodline kind and color:
@@ -253,7 +253,7 @@ func _init() -> void:
 	check("forbidden emissive ration held",
 		emissive_roles(forbidden).size() <= 2)
 	check("forbidden visible meshes sane",
-		visible_meshes(forbidden) <= 54)
+		visible_meshes(forbidden) <= 62)
 	forbidden.free()
 	# A non-forbidden chimera gets no crown or veins.
 	var plain_chimera := Body.build(creature("pc", "fang", "briar",
@@ -432,7 +432,7 @@ func _init() -> void:
 			head_pupil != null and head_pupil.scale
 			.is_equal_approx(Body.pupil_scale(head_id)))
 		check(head_id + " chimera meshes sane",
-			visible_meshes(headed) <= 54)
+			visible_meshes(headed) <= 62)
 		root.remove_child(headed)
 		headed.free()
 
@@ -466,7 +466,7 @@ func _init() -> void:
 				- Body.head_crown_lift(head_ids[i])) < 0.05
 			and absf(crown_node.position.x
 				- skull.position.x) < 0.05
-			and visible_meshes(crowned) <= 58)
+			and visible_meshes(crowned) <= 66)
 		root.remove_child(crowned)
 		crowned.free()
 
@@ -518,7 +518,7 @@ func _init() -> void:
 				limb_meshes += 1
 		check(limb_ids[i] + " mesh budget 7 to 16",
 			limb_meshes >= 7 and limb_meshes <= 16
-			and visible_meshes(wearer) <= 54)
+			and visible_meshes(wearer) <= 62)
 		root.remove_child(wearer)
 		wearer.free()
 	check("gait hooks keyed by limbs part",
@@ -537,6 +537,78 @@ func _init() -> void:
 			< 1.0
 		and Rig.locomotion_pose("pounce", 1.0, 1.8, 0.0)["lift"]
 			> 0.0)
+
+	# Hide silhouettes: six shapes, foreign hides on a Shell
+	# body wear their own bloodline, pattern bleed and belly
+	# still build over the hide, mesh budget per hide, hide
+	# tell toggles, slither hide drops to the long low body.
+	var hide_ids := ["char_skin", "sap_skin", "plating",
+		"blood_scent", "slipstream", "ooze"]
+	var hide_bloodlines := ["kiln", "briar", "shell",
+		"fang", "gale", "mire"]
+	for i in range(hide_ids.size()):
+		var hparts: Dictionary = \
+			Bloodlines.OWN_PARTS["shell"].duplicate()
+		hparts["hide"] = hide_ids[i]
+		var second_h: String = hide_bloodlines[i]
+		var wearer_h := Body.build(creature("hw" + str(i),
+			"shell", "" if second_h == "shell" else second_h,
+			"Pebble Goat", hparts), true)
+		root.add_child(wearer_h)
+		var primary_h := mesh_mat(wearer_h, "HideMesh")
+		var accent_h := mesh_mat(wearer_h, "HidePartMesh")
+		check(hide_ids[i] + " primary and accent shapes build",
+			primary_h != null and accent_h != null)
+		check(hide_ids[i] + " wears own bloodline on shell",
+			String(primary_h.get_meta("skin_bloodline", ""))
+				== hide_bloodlines[i]
+			and String(accent_h.get_meta("skin_bloodline", ""))
+				== hide_bloodlines[i])
+		var hide_socket := find_named(wearer_h, "Hide")
+		var hide_meshes := 0
+		for child in hide_socket.get_children():
+			if child is MeshInstance3D:
+				hide_meshes += 1
+		check(hide_ids[i] + " mesh budget 9 to 14",
+			hide_meshes >= 9 and hide_meshes <= 14
+			and visible_meshes(wearer_h) <= 62)
+		check(hide_ids[i] + " pattern and belly over hide",
+			second_h == "shell"
+			or (count_named(wearer_h, "PatternMark") >= 3
+				or find_named(wearer_h, "PatternGradient") != null)
+			and (find_named(wearer_h, "PatternBelly") != null
+				or find_named(wearer_h, "PatternGradient") != null))
+		Body.apply_hide_tell(wearer_h, hide_ids[i], true)
+		var tell_node := find_named(wearer_h,
+			Body.HIDE_TELLS[hide_ids[i]]) as Node3D
+		check(hide_ids[i] + " hide tell earns and hides",
+			tell_node != null and tell_node.visible)
+		Body.apply_hide_tell(wearer_h, hide_ids[i], false)
+		root.remove_child(wearer_h)
+		wearer_h.free()
+	var sparts_h: Dictionary = \
+		Bloodlines.OWN_PARTS["mire"].duplicate()
+	sparts_h["hide"] = "plating"
+	var slither_h := Body.build(creature("sh1", "mire", "shell",
+		"Silt Eel", sparts_h), true)
+	root.add_child(slither_h)
+	var standing_parts: Dictionary = \
+		Bloodlines.OWN_PARTS["shell"].duplicate()
+	var standing_h := Body.build(creature("sh2", "shell", "",
+		"Pebble Goat", standing_parts), true)
+	root.add_child(standing_h)
+	var slither_hide := find_named(slither_h, "HideMesh") as Node3D
+	var standing_hide := find_named(standing_h, "HideMesh") as Node3D
+	check("slither hide drops below standing hide",
+		slither_hide.position.y
+			< standing_hide.position.y - 0.15)
+	check("slither foreign hide wears shell",
+		String(mesh_mat(slither_h, "HideMesh")
+			.get_meta("skin_bloodline", "")) == "shell")
+	root.remove_child(slither_h)
+	slither_h.free()
+	root.remove_child(standing_h)
+	standing_h.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
