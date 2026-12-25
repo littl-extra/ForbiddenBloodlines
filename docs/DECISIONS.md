@@ -62,3 +62,12 @@ adapt to your most-used bloodline and gambits, territory that
 must be defended against rival empires, forbidden fusions that
 open new mechanics instead of bigger numbers, and seasonal
 Spire mutators that break last season's solved team.
+
+## Build the ceiling, then ration it (2026-12-24, Micheal)
+
+From our end we build the endgame first: the max of everything
+that could possibly happen, auto-battle included, all systems
+present and working. Then we take it away and add it back piece
+by piece as progression. Every gate is a removal from a proven
+whole, never a promise to build later. If a system cannot survive
+being unlocked late, it was not designed, it was hoped.

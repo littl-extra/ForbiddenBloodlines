@@ -348,7 +348,8 @@ func _init() -> void:
 	check("battle drag pans camera", main_scene._cam_target != before_pan)
 	check("manual first, auto off", not main_scene.auto_mode)
 	var manual_battle = Battle.new()
-	manual_battle.setup_demo(7)
+	manual_battle.set_seed(7)
+	manual_battle.setup(Creatures.demo_squad(7), 9, 12, {})
 	var manual_actor: String = manual_battle.next_actor()
 	var ct_before: float = manual_battle.unit(manual_actor)["ct"]
 	var waited: Dictionary = manual_battle.act(manual_actor, "wait")
