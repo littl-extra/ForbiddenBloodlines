@@ -61,3 +61,6 @@ hashes reported. Still working at wake is the sign.
 - Everything 3D, portrait, fill screen, no void.
 - Suites green and no SCRIPT ERROR before any push.
 - Pipe only, verify phone HEAD and CI after.
+
+## Toolbox brief (Godot Spike, 2026-12-24)
+Clean repo round 93: 109 addons, 845 files, 3,118 functions, CI 76/3,364. Query hero3d/INDEX.json first, catalog in hero3d/ASSETS.md (11 categories). High-value here: ui_kit (in), character_creator, draft_panels, roster_glue, awareness, turns, synergy, stagger, needs, bonds, schedule, follower, shop_assist, quest/progression, skills/inventory/loot, status gates, game_clock, countdown_ring, input_buffer, radio/victrola, assets_compliance. Laws: catalog-first, use or extend generic, game-only needs waiver with reason, dev addons never ship, port guards not whole files where game law differs.
