@@ -173,6 +173,95 @@ func spire_unlocked() -> bool:
 	return true
 
 
+## What a place holds, in words, before the player pays move
+## to learn it the hard way (new player audit 14). One read
+## owns the march popup: defenders and the Keep, daily yield,
+## claimed/raided/empty state, warlord and Spire terms. The
+## scene adds only the name and the march cost.
+func node_preview(pos: Vector2i) -> String:
+	var node := node_at(pos)
+	if node.is_empty():
+		return "Rough ground: entering costs 2 move." \
+			if terrain_cost(pos) > 1 else ""
+	match String(node["kind"]):
+		"homestead":
+			return "Home ground. No fighting here; the Farm " \
+				+ "and Lab doors are below."
+		"den":
+			if int(node["respawn_days"]) > 0:
+				var days := int(node["respawn_days"])
+				return "Empty den. Wild return %s." % (
+					"tomorrow" if days == 1 else "in %d days" % days)
+			return "Wild here: %s. The %s is the Keep: break " \
+				% [_defenders_line(node),
+				Bloodlines.display_name(String(node["bloodlines"][0]))] \
+				+ "its poise, stun it, net it to capture."
+		"stronghold":
+			if bool(node["claimed"]):
+				return "Claimed. It widened your marching squad."
+			var prize := "Win and your marching squad grows by one"
+			if not _any_stronghold_claimed():
+				prize += ", and the first Heirloom Core is yours"
+			return "Three warlord beasts hold it. Warlords " \
+				+ "cannot be netted. " + prize + "."
+		"spire":
+			if not spire_unlocked():
+				return "Sealed. Claim both strongholds to " \
+					+ "open the Spire."
+			return "Open. Warlord beasts, and warlords cannot " \
+				+ "be netted. Win pays a Pristine Catalyst " \
+				+ "and an Heirloom Core."
+		_:
+			if bool(node["raided"]):
+				return "Raided. Pays nothing until you win it " \
+					+ "back, then %s every day." % _yield_line(node)
+			if bool(node["claimed"]):
+				var guard := "Guarded: safe from raids." \
+					if bool(node["guarded"]) else \
+					"Unguarded: a raid can stop it paying."
+				return "Yours. Pays %s every day. %s" \
+					% [_yield_line(node), guard]
+			return "Guarded by %s. Win to claim it: pays %s " \
+				% [_defenders_line(node), _yield_line(node)] \
+				+ "every day."
+
+
+## "2 Briar, 1 Gale", in the order the fight fields them, so
+## the first name is the Keep the battle flags.
+func _defenders_line(node: Dictionary) -> String:
+	var order: Array = []
+	var counts := {}
+	for bloodline in node["bloodlines"]:
+		var id := String(bloodline)
+		if not counts.has(id):
+			order.append(id)
+		counts[id] = int(counts.get(id, 0)) + 1
+	var parts: Array = []
+	for id in order:
+		parts.append("%d %s" % [int(counts[id]),
+			Bloodlines.display_name(id)])
+	return ", ".join(parts)
+
+
+## "2 Fiber and 2 Wheat Seed", the node's daily pay in words.
+func _yield_line(node: Dictionary) -> String:
+	var parts: Array = []
+	for item in node["yield"]:
+		parts.append("%d %s" % [int(node["yield"][item]),
+			Bloodlines.display_name(String(item))])
+	if parts.size() <= 1:
+		return parts[0] if parts.size() == 1 else "nothing"
+	return ", ".join(parts.slice(0, parts.size() - 1)) \
+		+ " and " + String(parts[parts.size() - 1])
+
+
+func _any_stronghold_claimed() -> bool:
+	for node in nodes:
+		if node["kind"] == "stronghold" and bool(node["claimed"]):
+			return true
+	return false
+
+
 func can_fight(node: Dictionary) -> Dictionary:
 	if node.is_empty():
 		return {"ok": false, "reason": "no node here"}

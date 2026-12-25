@@ -381,6 +381,19 @@ hashes reported. Still working at wake is the sign.
   corrected to match. Suites 477 exact (battle 203), CI
   floor raised to match.
 
+- March preview + tap truth (new player audit 14): the march
+  popup now says what a place holds before move is paid for
+  it. One core read (expedition.node_preview) owns the words:
+  den defenders with the Keep named, resource guards and
+  daily yield, claimed/guarded/raided state, empty den
+  respawn count, stronghold warlords with squad and first
+  core prizes, Spire seal or pay, rough ground double cost.
+  The fixed bottom 460px tap dead zone is gone: a tap is
+  eaten only by a visible control actually under it
+  (buttons, resource bar, popup, report panel), so lower
+  map hexes march again. Suites 495 exact (expedition 68),
+  CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

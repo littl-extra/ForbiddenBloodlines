@@ -36,7 +36,7 @@ jobs:
               test_battle_slice) floor=203 ;;
               test_homestead) floor=75 ;;
               test_fusion) floor=49 ;;
-              test_expedition) floor=50 ;;
+              test_expedition) floor=68 ;;
               test_empire) floor=62 ;;
               test_signatures) floor=38 ;;
             esac

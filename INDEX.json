@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3108,
-   "bytes": 90518
+   "lines": 3126,
+   "bytes": 91516
   },
   {
    "path": "README.md",
@@ -23,120 +23,131 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 755,
-   "bytes": 27454,
+   "lines": 783,
+   "bytes": 28388,
    "functions": [
     {
      "name": "_ready",
-     "line": 47,
+     "line": 52,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 56,
+     "line": 61,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 80,
+     "line": 85,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 250,
+     "line": 258,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 259,
+     "line": 267,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 278,
+     "line": 287,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 286,
+     "line": 295,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 299,
+     "line": 308,
      "args": "delta: float"
     },
     {
      "name": "_marching_roster",
-     "line": 314,
+     "line": 323,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 325,
+     "line": 334,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 354,
+     "line": 363,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 375,
+     "line": 384,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 386,
+     "line": 395,
      "args": "event: InputEvent"
     },
     {
+     "name": "point_blocked",
+     "line": 444,
+     "args": "at: Vector2, rects: Array",
+     "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
+    },
+    {
+     "name": "_tap_blocked",
+     "line": 451,
+     "args": "at: Vector2"
+    },
+    {
      "name": "_march_to",
-     "line": 433,
+     "line": 459,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 456,
+     "line": 482,
      "args": "cell: Vector2i"
     },
     {
      "name": "_confirm_march",
-     "line": 474,
+     "line": 502,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 501,
+     "line": 529,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 537,
+     "line": 565,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 549,
+     "line": 577,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 564,
+     "line": 592,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 571,
+     "line": 599,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 600,
+     "line": 628,
      "args": ""
     }
    ],
@@ -969,7 +980,7 @@
    "path": "docs/GAMBITS.md",
    "kind": "md",
    "lines": 323,
-   "bytes": 12702,
+   "bytes": 12652,
    "headings": [
     "Forbidden Bloodlines: gambit catalog",
     "How a gambit reads",
@@ -1043,8 +1054,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 401,
-   "bytes": 21082,
+   "lines": 414,
+   "bytes": 21749,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1825,8 +1836,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 380,
-   "bytes": 13237,
+   "lines": 469,
+   "bytes": 16403,
    "functions": [
     {
      "name": "_init",
@@ -1892,52 +1903,75 @@
      "args": ""
     },
     {
+     "name": "node_preview",
+     "line": 181,
+     "args": "pos: Vector2i",
+     "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and the Keep, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
+    },
+    {
+     "name": "_defenders_line",
+     "line": 231,
+     "args": "node: Dictionary",
+     "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the first name is the Keep the battle flags."
+    },
+    {
+     "name": "_yield_line",
+     "line": 247,
+     "args": "node: Dictionary",
+     "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
+    },
+    {
+     "name": "_any_stronghold_claimed",
+     "line": 258,
+     "args": ""
+    },
+    {
      "name": "can_fight",
-     "line": 176,
+     "line": 265,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 213,
+     "line": 302,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 239,
+     "line": 328,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 249,
+     "line": 338,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
      "name": "resolve_battle",
-     "line": 284,
+     "line": 373,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time."
     },
     {
      "name": "craft_net",
-     "line": 329,
+     "line": 418,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 339,
+     "line": 428,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "end_day",
-     "line": 346,
+     "line": 435,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 379,
+     "line": 468,
      "args": "line: String"
     }
    ],
@@ -2434,8 +2468,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 220,
-   "bytes": 9331,
+   "lines": 288,
+   "bytes": 12697,
    "functions": [
     {
      "name": "check",

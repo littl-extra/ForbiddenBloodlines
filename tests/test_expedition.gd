@@ -163,6 +163,58 @@ func _init() -> void:
 	world.end_day()
 	check("knocked out creature wakes next day", int(world.roster[0]["ko_days"]) == 0)
 
+	# March preview truth (new player audit 14): the popup
+	# names what a place holds before move is paid for it.
+	var scout = Expedition.new(7)
+	var den_words: String = scout.node_preview(Vector2i(3, 2))
+	check("den preview names defenders and the Keep",
+		den_words.contains("2 Briar, 1 Gale")
+		and den_words.contains("The Briar is the Keep"))
+	var farm_words: String = scout.node_preview(Vector2i(4, 4))
+	check("resource preview names guards and daily yield",
+		farm_words.contains("Guarded by 2 Briar, 1 Shell")
+		and farm_words.contains("2 Fiber and 2 Wheat Seed"))
+	check("sawmill preview pays wood in words",
+		scout.node_preview(Vector2i(6, 5)).contains("3 Wood"))
+	check("homestead preview says no fighting",
+		scout.node_preview(Vector2i(1, 4)).contains("No fighting"))
+	check("rough ground preview warns of double cost",
+		scout.node_preview(Vector2i(5, 2)).contains("costs 2 move")
+		and scout.node_preview(Vector2i(0, 0)) == "")
+	check("spire preview names its seal",
+		scout.node_preview(Vector2i(9, 4)).contains("both strongholds"))
+	var hold_words: String = scout.node_preview(Vector2i(8, 6))
+	check("stronghold preview names warlords and prizes",
+		hold_words.contains("cannot be netted")
+		and hold_words.contains("squad grows by one")
+		and hold_words.contains("first Heirloom Core"))
+	var scout_den := scout.node_by_id("den_briar")
+	scout_den["respawn_days"] = 2
+	check("empty den preview counts the respawn",
+		scout.node_preview(Vector2i(3, 2)).contains("in 2 days"))
+	scout_den["respawn_days"] = 1
+	check("empty den preview says tomorrow at one day",
+		scout.node_preview(Vector2i(3, 2)).contains("tomorrow"))
+	var scout_farm := scout.node_by_id("farmstead")
+	scout_farm["claimed"] = true
+	check("claimed preview pays and warns unguarded",
+		scout.node_preview(Vector2i(4, 4)).contains("Yours. Pays")
+		and scout.node_preview(Vector2i(4, 4)).contains("Unguarded"))
+	scout.set_guard(scout_farm, true)
+	check("guarded preview says safe from raids",
+		scout.node_preview(Vector2i(4, 4)).contains("safe from raids"))
+	scout_farm["raided"] = true
+	check("raided preview says pays nothing until won back",
+		scout.node_preview(Vector2i(4, 4)).contains("Pays nothing"))
+	scout.node_by_id("stronghold_swarm")["claimed"] = true
+	check("claimed stronghold preview drops the prize pitch",
+		scout.node_preview(Vector2i(8, 6)).contains("widened")
+		and not scout.node_preview(Vector2i(8, 1))
+			.contains("first Heirloom Core"))
+	scout.node_by_id("stronghold_wall")["claimed"] = true
+	check("open spire preview names its pay",
+		scout.node_preview(Vector2i(9, 4)).contains("Pristine Catalyst"))
+
 	# Expedition scene loads in 3D.
 	var scene = load("res://expedition.tscn").instantiate()
 	root.add_child(scene)
@@ -211,6 +263,22 @@ func _init() -> void:
 		farm_door != null and farm_door.anchor_left == 1.0
 		and farm_door.offset_right == -30.0
 		and scene._fight_button.anchor_left == 0.0)
+	scene._ask_march(Vector2i(3, 2))
+	check("march popup carries the node preview",
+		scene._popup.visible
+		and scene._popup_label.text.contains("Wild here: 2 Briar, 1 Gale")
+		and scene._popup_label.text.contains("move"))
+	scene._popup.visible = false
+	check("tap blocker rule is the rects, not a dead zone",
+		scene.point_blocked(Vector2(50, 50), [Rect2(0, 0, 100, 100)])
+		and not scene.point_blocked(Vector2(50, 150),
+			[Rect2(0, 0, 100, 100)]))
+	var frame_h: float = scene.get_viewport().get_visible_rect().size.y
+	check("tap on a real button is eaten by the button",
+		scene._tap_blocked(scene._fight_button.get_global_rect()
+			.get_center()))
+	check("low map tap between controls still marches",
+		not scene._tap_blocked(Vector2(270, frame_h - 350.0)))
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()

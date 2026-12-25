@@ -29,6 +29,11 @@ var _objective: Label
 var _report_panel: Panel
 var _report_label: Label
 var _fight_button: Button
+# The real controls that eat a tap (buttons, bars, panels).
+# A march tap anywhere else marches, even low on the map:
+# the old fixed bottom dead zone ate lower hexes silently
+# (new player audit 14).
+var _tap_blockers: Array = []
 var _objective_ring: MeshInstance3D
 var _pulse := 0.0
 # The warband lives outside _world so a map rebuild (fog,
@@ -132,6 +137,7 @@ func _build_ui() -> void:
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
 	layer.add_child(bar)
+	_tap_blockers.append(bar)
 	_resource_bar = Label.new()
 	_resource_bar.anchor_top = 1.0
 	_resource_bar.anchor_right = 1.0
@@ -178,7 +184,7 @@ func _build_ui() -> void:
 	_popup.anchor_right = 0.5
 	_popup.anchor_bottom = 1.0
 	_popup.offset_left = -250
-	_popup.offset_top = -640
+	_popup.offset_top = -720
 	_popup.offset_right = 250
 	_popup.offset_bottom = -450
 	var popup_style := StyleBoxFlat.new()
@@ -191,21 +197,21 @@ func _build_ui() -> void:
 	layer.add_child(_popup)
 	_popup_label = Label.new()
 	_popup_label.position = Vector2(24, 16)
-	_popup_label.size = Vector2(452, 80)
+	_popup_label.size = Vector2(452, 150)
 	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_popup_label.add_theme_font_size_override("font_size", 30)
+	_popup_label.add_theme_font_size_override("font_size", 27)
 	_popup_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	_popup.add_child(_popup_label)
 	_march_button = Button.new()
 	_march_button.text = "March"
-	_march_button.position = Vector2(24, 104)
+	_march_button.position = Vector2(24, 178)
 	_march_button.size = Vector2(210, 68)
 	_march_button.add_theme_font_size_override("font_size", 30)
 	_march_button.pressed.connect(_confirm_march)
 	_popup.add_child(_march_button)
 	var cancel := Button.new()
 	cancel.text = "Cancel"
-	cancel.position = Vector2(266, 104)
+	cancel.position = Vector2(266, 178)
 	cancel.size = Vector2(210, 68)
 	cancel.add_theme_font_size_override("font_size", 30)
 	cancel.pressed.connect(func() -> void:
@@ -213,6 +219,7 @@ func _build_ui() -> void:
 		_popup.visible = false
 		_rebuild())
 	_popup.add_child(cancel)
+	_tap_blockers.append(_popup)
 	# Night report panel: consequences by name, dismissed by hand.
 	_report_panel = Panel.new()
 	_report_panel.anchor_left = 0.5
@@ -245,6 +252,7 @@ func _build_ui() -> void:
 	ok_button.add_theme_font_size_override("font_size", 32)
 	ok_button.pressed.connect(func() -> void: _report_panel.visible = false)
 	_report_panel.add_child(ok_button)
+	_tap_blockers.append(_report_panel)
 
 
 func _show_report(text: String) -> void:
@@ -272,6 +280,7 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	button.add_theme_font_size_override("font_size", 29)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
+	_tap_blockers.append(button)
 	return button
 
 
@@ -425,9 +434,26 @@ func _input(event: InputEvent) -> void:
 	elif released:
 		var was_drag := _drag_dist > 16.0
 		_dragging = false
-		if was_drag or at.y > get_viewport().get_visible_rect().size.y - 460.0:
+		if was_drag or _tap_blocked(at):
 			return
 		_march_to(at)
+
+
+## A tap is eaten only by a visible control actually under
+## it. Pure over rects so the rule is pinned headless.
+static func point_blocked(at: Vector2, rects: Array) -> bool:
+	for rect in rects:
+		if (rect as Rect2).has_point(at):
+			return true
+	return false
+
+
+func _tap_blocked(at: Vector2) -> bool:
+	var rects: Array = []
+	for control in _tap_blockers:
+		if is_instance_valid(control) and control.visible:
+			rects.append(control.get_global_rect())
+	return point_blocked(at, rects)
 
 
 func _march_to(at: Vector2) -> void:
@@ -458,14 +484,16 @@ func _ask_march(cell: Vector2i) -> void:
 	var node: Dictionary = world.node_at(cell)
 	var where := String(node["name"]) if not node.is_empty() else "Open ground"
 	var cost: int = world.path_cost(cell)
+	var preview: String = world.node_preview(cell)
+	var body := ("\n" + preview) if preview != "" else ""
 	if cell == world.warband_pos:
-		_popup_label.text = "Already here: %s." % where
+		_popup_label.text = "Already here: %s.%s" % [where, body]
 		_march_button.disabled = true
 	elif cost > world.move_left:
-		_popup_label.text = "March to %s?\nCosts %d, only %d move left today." % [where, cost, world.move_left]
+		_popup_label.text = "March to %s?%s\nCosts %d, only %d move left today." % [where, body, cost, world.move_left]
 		_march_button.disabled = true
 	else:
-		_popup_label.text = "March to %s?\nCosts %d of %d move." % [where, cost, world.move_left]
+		_popup_label.text = "March to %s?%s\nCosts %d of %d move." % [where, body, cost, world.move_left]
 		_march_button.disabled = false
 	_popup.visible = true
 	_rebuild()
