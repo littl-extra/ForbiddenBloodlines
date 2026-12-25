@@ -49,7 +49,23 @@ static func is_wide(size: Vector2) -> bool:
 	return size.x > size.y
 
 
-static func layout(root_node: Node, size: Vector2) -> void:
+## Pure: shift a rect inside the safe area, size kept.
+## A rect wider than the safe area pins to its left edge.
+static func clamp_into(rect: Rect2, safe: Rect2) -> Vector2:
+	var shift := Vector2.ZERO
+	if rect.position.x < safe.position.x:
+		shift.x = safe.position.x - rect.position.x
+	elif rect.end.x > safe.end.x:
+		shift.x = safe.end.x - rect.end.x
+	if rect.position.y < safe.position.y:
+		shift.y = safe.position.y - rect.position.y
+	elif rect.end.y > safe.end.y:
+		shift.y = safe.end.y - rect.end.y
+	return shift
+
+
+static func layout(root_node: Node, size: Vector2,
+		safe: Rect2 = Rect2()) -> void:
 	if root_node == null:
 		return
 	for node in root_node.find_children("*", "Control", true, false):
@@ -74,6 +90,32 @@ static func layout(root_node: Node, size: Vector2) -> void:
 				size.y * 0.96 / c.size.y))
 			c.pivot_offset = c.size / 2.0
 			c.scale = Vector2(s, s)
+		# Notches and gesture bars: declared rects and
+		# top-level buttons shift inside the safe area.
+		# Nested panel children ride their panel.
+		if safe.size.x > 0.0 and (c.has_meta("wide_rect")
+				or (c is Button and c.get_parent() is CanvasLayer)):
+			if not c.has_meta("wide_rect"):
+				if not c.has_meta("authored_offsets"):
+					c.set_meta("authored_offsets", [c.offset_left,
+						c.offset_top, c.offset_right, c.offset_bottom])
+				var authored: Array = c.get_meta("authored_offsets")
+				c.offset_left = authored[0]
+				c.offset_top = authored[1]
+				c.offset_right = authored[2]
+				c.offset_bottom = authored[3]
+			var rect := Rect2(
+				Vector2(c.anchor_left * size.x + c.offset_left,
+					c.anchor_top * size.y + c.offset_top),
+				Vector2((c.anchor_right - c.anchor_left) * size.x
+						+ c.offset_right - c.offset_left,
+					(c.anchor_bottom - c.anchor_top) * size.y
+						+ c.offset_bottom - c.offset_top))
+			var shift := clamp_into(rect, safe)
+			c.offset_left += shift.x
+			c.offset_right += shift.x
+			c.offset_top += shift.y
+			c.offset_bottom += shift.y
 
 
 func _orient() -> void:
@@ -151,7 +193,15 @@ func _schedule_sweep() -> void:
 
 func _sweep() -> void:
 	_sweep_pending = false
-	layout(get_tree().current_scene,
-		get_viewport().get_visible_rect().size)
-	apply_to(get_tree().current_scene,
-		get_viewport().get_visible_rect().size)
+	var size := get_viewport().get_visible_rect().size
+	# Safe area arrives in window pixels; canvas coords
+	# scale by the stretch ratio. No notch, full rect,
+	# no shift.
+	var safe := Rect2(Vector2.ZERO, size)
+	var window_size := Vector2(get_window().size)
+	if window_size.x > 0.0 and window_size.y > 0.0:
+		var raw := Rect2(DisplayServer.get_display_safe_area())
+		var ratio := size / window_size
+		safe = Rect2(raw.position * ratio, raw.size * ratio)
+	layout(get_tree().current_scene, size, safe)
+	apply_to(get_tree().current_scene, size)

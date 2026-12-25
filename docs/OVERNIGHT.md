@@ -843,6 +843,19 @@ hashes reported. Still working at wake is the sign.
   functions. Phone verdict owed: Back feel per scene,
   background-and-return keeps the day.
 
+- Button-up slice 2 (2026-12-25): safe-area insets
+  clamp declared rects and top-level buttons inside
+  notch/gesture bounds, authored offsets restored
+  before each clamp so rotation never strands a shift;
+  button bounds/overlap suite test_layout at
+  720x1600, 1600x720, 1280x960 canvas (39 checks, CI
+  floor set, proven able to fail); export_presets.cfg
+  Android Debug/Release, vibrate permission, tests and
+  docs excluded. Suites 733 exact across seven suites,
+  six scenes boot clean, index 110 files, 616
+  functions. App icon still art-lane handover
+  (app_icon_chimera master banked, not integrated).
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

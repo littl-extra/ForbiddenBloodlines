@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 108,
+ "file_count": 110,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5056,
-   "bytes": 154178
+   "lines": 5098,
+   "bytes": 155648
   },
   {
    "path": "README.md",
@@ -235,6 +235,12 @@
    "refs": [
     "res://expedition.gd"
    ]
+  },
+  {
+   "path": "export_presets.cfg",
+   "kind": "cfg",
+   "lines": 67,
+   "bytes": 1623
   },
   {
    "path": "fusion_lab.gd",
@@ -1309,8 +1315,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 857,
-   "bytes": 44818,
+   "lines": 868,
+   "bytes": 45338,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2790,8 +2796,8 @@
   {
    "path": "src/screen_scale.gd",
    "kind": "gd",
-   "lines": 157,
-   "bytes": 5156,
+   "lines": 207,
+   "bytes": 7164,
    "functions": [
     {
      "name": "fit",
@@ -2805,51 +2811,52 @@
      "args": "size: Vector2"
     },
     {
-     "name": "layout",
-     "line": 52,
-     "args": "root_node: Node, size: Vector2"
+     "name": "clamp_into",
+     "line": 54,
+     "args": "rect: Rect2, safe: Rect2",
+     "doc": "Pure: shift a rect inside the safe area, size kept. A rect wider than the safe area pins to its left edge."
     },
     {
      "name": "_orient",
-     "line": 79,
+     "line": 121,
      "args": ""
     },
     {
      "name": "factor_for",
-     "line": 90,
+     "line": 132,
      "args": "size: Vector2",
      "doc": "Pure: the one factor every screen pays. Grow-only from the 720 short side, capped, junk size reads as the reference frame."
     },
     {
      "name": "font_for",
-     "line": 97,
+     "line": 139,
      "args": "base: int, size: Vector2",
      "doc": "Pure: an authored font size at a viewport size. Junk authored sizes pass through untouched."
     },
     {
      "name": "apply_to",
-     "line": 107,
+     "line": 149,
      "args": "root_node: Node, size: Vector2",
      "doc": "Sweep a subtree: every Control carrying a font size override is set from its authored size. Controls without an override (theme-sized rows) are left to their theme; opt-outs are left alone entirely."
     },
     {
      "name": "_ready",
-     "line": 129,
+     "line": 171,
      "args": ""
     },
     {
      "name": "_on_node_added",
-     "line": 137,
+     "line": 179,
      "args": "node: Node"
     },
     {
      "name": "_schedule_sweep",
-     "line": 142,
+     "line": 184,
      "args": ""
     },
     {
      "name": "_sweep",
-     "line": 152,
+     "line": 194,
      "args": ""
     }
    ],
@@ -3293,6 +3300,42 @@
    "doc": "Homestead gates: starter math, seed sustainability, station throughput, hens, meals and bond. Numbers from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd"
   },
   {
+   "path": "tests/test_layout.gd",
+   "kind": "gd",
+   "lines": 93,
+   "bytes": 2780,
+   "functions": [
+    {
+     "name": "check",
+     "line": 19,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 28,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 32,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Screen",
+    "SCENES",
+    "SIZES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://%s.tscn",
+    "res://src/screen_scale.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Button bounds and overlap at the three canvas shapes a player can hold: tall portrait, landscape, and the squarer wide frame between (a 960x720 window reads as a 1280x960 canvas under expand stretch). Every visible button must sit inside the canvas and clear neighbours."
+  },
+  {
    "path": "tests/test_signatures.gd",
    "kind": "gd",
    "lines": 351,
@@ -3335,8 +3378,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 61,
-   "bytes": 2765
+   "lines": 62,
+   "bytes": 2816
   },
   {
    "path": "addons/ui_kit/README.md",
