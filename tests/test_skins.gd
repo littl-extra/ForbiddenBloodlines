@@ -127,7 +127,7 @@ func _init() -> void:
 			and count_named(body, "PatternMark") == 0
 			and find_named(body, "ForbiddenCrown") == null)
 		check(bloodline + " visible meshes sane",
-			visible_meshes(body) <= 54)
+			visible_meshes(body) <= 62)
 		check(bloodline + " emissive ration held",
 			emissive_roles(body).size() <= 2)
 		body.free()
@@ -253,7 +253,7 @@ func _init() -> void:
 	check("forbidden emissive ration held",
 		emissive_roles(forbidden).size() <= 2)
 	check("forbidden visible meshes sane",
-		visible_meshes(forbidden) <= 62)
+		visible_meshes(forbidden) <= 66)
 	forbidden.free()
 	# A non-forbidden chimera gets no crown or veins.
 	var plain_chimera := Body.build(creature("pc", "fang", "briar",
@@ -466,7 +466,7 @@ func _init() -> void:
 				- Body.head_crown_lift(head_ids[i])) < 0.05
 			and absf(crown_node.position.x
 				- skull.position.x) < 0.05
-			and visible_meshes(crowned) <= 66)
+			and visible_meshes(crowned) <= 68)
 		root.remove_child(crowned)
 		crowned.free()
 
@@ -518,7 +518,7 @@ func _init() -> void:
 				limb_meshes += 1
 		check(limb_ids[i] + " mesh budget 7 to 16",
 			limb_meshes >= 7 and limb_meshes <= 16
-			and visible_meshes(wearer) <= 62)
+			and visible_meshes(wearer) <= 66)
 		root.remove_child(wearer)
 		wearer.free()
 	check("gait hooks keyed by limbs part",
@@ -609,6 +609,86 @@ func _init() -> void:
 	slither_h.free()
 	root.remove_child(standing_h)
 	standing_h.free()
+
+
+	# Tail silhouettes, last of the 24 parts: six tip shapes,
+	# foreign tails on a Shell body wear their own bloodline,
+	# pattern bleed still lands on the tail tip, mesh budget
+	# per tail, Tail socket hook for the rig wag preserved.
+	var tail_ids := ["smoke_veil", "pollen_puff", "upheave",
+		"mark", "tailwind", "siphon"]
+	var tail_bloodlines := ["kiln", "briar", "shell",
+		"fang", "gale", "mire"]
+	for i in range(tail_ids.size()):
+		var tparts: Dictionary = \
+			Bloodlines.OWN_PARTS["shell"].duplicate()
+		tparts["tail"] = tail_ids[i]
+		var second_t: String = tail_bloodlines[i]
+		var wearer_t := Body.build(creature("tw" + str(i),
+			"shell", "" if second_t == "shell" else second_t,
+			"Pebble Goat", tparts), true)
+		root.add_child(wearer_t)
+		var primary_t := mesh_mat(wearer_t, "TailMesh")
+		var accent_t := mesh_mat(wearer_t, "TailPartMesh")
+		check(tail_ids[i] + " stem and tip shapes build",
+			primary_t != null and accent_t != null)
+		check(tail_ids[i] + " wears own bloodline on shell",
+			String(primary_t.get_meta("skin_bloodline", ""))
+				== tail_bloodlines[i]
+			and String(accent_t.get_meta("skin_bloodline", ""))
+				== tail_bloodlines[i])
+		var tail_socket := find_named(wearer_t, "Tail")
+		var tail_meshes := 0
+		for child in tail_socket.get_children():
+			if child is MeshInstance3D:
+				tail_meshes += 1
+		check(tail_ids[i] + " mesh budget 5 to 9",
+			tail_meshes >= 5 and tail_meshes <= 9
+			and visible_meshes(wearer_t) <= 62)
+		check(tail_ids[i] + " wag socket and pattern tip",
+			tail_socket != null
+			and find_named(tail_socket, "TailMesh") != null
+			and (second_t == "shell"
+				or find_named(wearer_t, "PatternTailTip") != null))
+		root.remove_child(wearer_t)
+		wearer_t.free()
+	var sparts_t: Dictionary = \
+		Bloodlines.OWN_PARTS["mire"].duplicate()
+	sparts_t["tail"] = "upheave"
+	var slither_t := Body.build(creature("st1", "mire", "shell",
+		"Silt Eel", sparts_t), true)
+	root.add_child(slither_t)
+	var standing_tparts: Dictionary = \
+		Bloodlines.OWN_PARTS["shell"].duplicate()
+	var standing_t := Body.build(creature("st2", "shell", "",
+		"Pebble Goat", standing_tparts), true)
+	root.add_child(standing_t)
+	var slither_tip := find_named(slither_t, "TailPartMesh") as Node3D
+	var standing_tip := find_named(standing_t,
+		"TailPartMesh") as Node3D
+	check("slither tail drops below standing tail",
+		slither_tip.position.y < standing_tip.position.y - 0.15)
+	check("slither tail stretches further back",
+		slither_tip.position.x < standing_tip.position.x - 0.1)
+	check("slither foreign tail wears shell and pattern tip",
+		String(mesh_mat(slither_t, "TailMesh")
+			.get_meta("skin_bloodline", "")) == "shell"
+		and find_named(slither_t, "PatternTailTip") != null)
+	root.remove_child(slither_t)
+	slither_t.free()
+	root.remove_child(standing_t)
+	standing_t.free()
+	var unknown_parts: Dictionary = \
+		Bloodlines.OWN_PARTS["kiln"].duplicate()
+	unknown_parts["tail"] = "no_such_tail"
+	var unknown_t := Body.build(creature("ut1", "kiln", "",
+		"Ember Pup", unknown_parts), true)
+	root.add_child(unknown_t)
+	check("unknown tail falls back to plain tuft",
+		find_named(unknown_t, "TailMesh") != null
+		and find_named(unknown_t, "TailPartMesh") != null)
+	root.remove_child(unknown_t)
+	unknown_t.free()
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

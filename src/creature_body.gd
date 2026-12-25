@@ -833,7 +833,8 @@ static func _pattern_bleed(torso: Node3D, limbs_socket: Node3D,
 			tip_mat, Vector3(1.0, 0.75, 1.0))
 		tip.name = "PatternTip%d" % i
 	var tail_tip := _sphere_mat(tail_socket,
-		tail_base + Vector3(-0.52, 0.42, 0), 0.10, tip_mat)
+		tail_base + (Vector3(-0.61, 0.39, 0) if slither
+			else Vector3(-0.52, 0.42, 0)), 0.10, tip_mat)
 	tail_tip.name = "PatternTailTip"
 	return placed
 
@@ -1270,6 +1271,245 @@ static func _build_hide(socket: Node3D, hide_id: String,
 				child.position.x *= 1.18
 
 
+## Tail seat from a relative offset. Slither plan stretches
+## the tail long and low behind the ribbon body; standing
+## plans arc it up. The pattern tail tip seat in
+## _pattern_bleed mirrors these two plans.
+static func _tail_pos(base: Vector3, rel: Vector3,
+		slither: bool) -> Vector3:
+	if slither:
+		return base + Vector3(rel.x * 1.18, rel.y * 0.92, rel.z)
+	return base + rel
+
+
+## Six tail silhouettes per docs/ART.md, last of the 24
+## parts. The tip shape names the quick skill: smokestack
+## puffs, flower bud, stone club, red stinger flag, feather
+## vane fan, translucent siphon bulb. Own bloodline material
+## throughout so a foreign tail reads on any body. Named
+## TailMesh (stem) and TailPartMesh (tip shape); the whole
+## tail hangs on the Tail socket the rig wags. Mesh budget
+## five to eight per tail.
+static func _build_tail(socket: Node3D, tail_id: String,
+		tail_base: Vector3, dominant: String,
+		rim_color: Color, slither: bool) -> void:
+	var bloodline := part_bloodline(tail_id, dominant)
+	var tail_mat := _part_mat(tail_id, dominant, rim_color)
+	var lit_mat := _skin_mat("part", bloodline,
+		LIT.get(bloodline, Color.WHITE),
+		{"rim_color": rim_color})
+	match tail_id:
+		"smoke_veil":
+			# Smokestack: charred stack leaning back, grey
+			# puffs drifting up and away, ember flecks inside.
+			var stack := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.16, 0.14, 0),
+					slither), 0.11, 0.52, tail_mat,
+				Vector3(0, 0, 0.85))
+			stack.name = "TailMesh"
+			_torus_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.34, 0.32, 0),
+					slither), 0.07, 0.13, lit_mat,
+				Vector3(0, 0, 0.85))
+			var puff_mat := _skin_mat("part", bloodline,
+				Color(0.58, 0.57, 0.62),
+				{"alpha": 0.82, "rim_color": rim_color})
+			var puff_seats := [
+				[Vector3(-0.42, 0.44, 0.02), 0.20],
+				[Vector3(-0.58, 0.62, -0.08), 0.26],
+				[Vector3(-0.78, 0.82, 0.06), 0.32]]
+			for i in range(puff_seats.size()):
+				var puff := _sphere_mat(socket,
+					_tail_pos(tail_base, puff_seats[i][0],
+						slither), puff_seats[i][1], puff_mat,
+					Vector3(1.1, 0.85, 1.0))
+				if i == 2:
+					puff.name = "TailPartMesh"
+			var ember_mat := _skin_mat("glow", bloodline,
+				Color(1.0, 0.5, 0.12),
+				{"emissive": Color(1.0, 0.45, 0.10),
+				"emissive_energy": 0.6,
+				"emissive_role": "kiln"})
+			for offset in [Vector3(-0.58, 0.66, 0.14)]:
+				_sphere_mat(socket,
+					_tail_pos(tail_base, offset, slither),
+					0.045, ember_mat)
+		"pollen_puff":
+			# Flower bud: two stem segments curving up, five
+			# pink petals opening around a gold pollen heart,
+			# leaf pair at the stem base.
+			var stem := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.26, 0.24, 0),
+					slither), 0.055, 0.66, tail_mat,
+				Vector3(0, 0, 0.85))
+			stem.name = "TailMesh"
+			for side in [1.0]:
+				_box_mat(socket,
+					_tail_pos(tail_base,
+						Vector3(-0.22, 0.14, 0.14 * side),
+						slither), Vector3(0.26, 0.03, 0.12),
+					lit_mat, Vector3(0.5 * side, 0.4 * side, 0.5))
+			var petal_mat := _skin_mat("part", bloodline,
+				Color(0.96, 0.62, 0.78),
+				{"kind": "leaf", "rim_color": rim_color})
+			var bud_center := Vector3(-0.56, 0.52, 0)
+			for i in range(5):
+				var angle := TAU * float(i) / 5.0
+				_cone_mat(socket,
+					_tail_pos(tail_base, bud_center + Vector3(
+						-0.05, 0.13 * sin(angle),
+						0.16 * cos(angle)), slither),
+					0.115, 0.40, petal_mat,
+					Vector3(cos(angle) * 0.9, 0,
+						0.55 + 0.35 * sin(angle)))
+			var heart := _sphere_mat(socket,
+				_tail_pos(tail_base, bud_center, slither),
+				0.145, _skin_mat("glow", bloodline,
+					Color(0.98, 0.80, 0.30),
+					{"emissive": Color(0.95, 0.72, 0.22),
+					"emissive_energy": 0.35,
+					"emissive_role": "briar"}))
+			heart.name = "TailPartMesh"
+		"upheave":
+			# Club tail dragging low: thick two-segment drag,
+			# cracked mossy stone block at the end, furrow
+			# weight reads before the slam does.
+			var drag := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.20, 0.02, 0),
+					slither), 0.10, 0.52, tail_mat,
+				Vector3(0, 0, 1.25))
+			drag.name = "TailMesh"
+			_cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.44, 0.06, 0),
+					slither), 0.085, 0.34, tail_mat,
+				Vector3(0, 0, 1.45))
+			var block := _box_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.66, 0.16, 0),
+					slither), Vector3(0.44, 0.42, 0.44),
+				tail_mat, Vector3(0.12, 0.3, 0.10))
+			block.name = "TailPartMesh"
+			_box_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.86, 0.34, 0.14),
+					slither), Vector3(0.22, 0.20, 0.22),
+				tail_mat, Vector3(0.3, 0.5, 0.2))
+			var crack_mat := _skin_mat("part", bloodline,
+				Color(0.16, 0.15, 0.20),
+				{"kind": "stone", "rim_color": rim_color})
+			_box_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.66, 0.38, 0.05),
+					slither), Vector3(0.36, 0.035, 0.05),
+				crack_mat, Vector3(0, 0.4, 0.15))
+			var moss_mat := _skin_mat("part", bloodline,
+				Color(0.35, 0.60, 0.28),
+				{"kind": "leaf", "rim_color": rim_color})
+			for offset in [Vector3(-0.58, 0.40, -0.12)]:
+				_box_mat(socket,
+					_tail_pos(tail_base, offset, slither),
+					Vector3(0.18, 0.045, 0.14), moss_mat,
+					Vector3(0.2, 0.4, 0.1))
+		"mark":
+			# Thin hunting tail rising to a red stinger flag:
+			# two slim segments, dark bands, flag cone and
+			# pennant pointing back at the marked foe.
+			var whip := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.20, 0.14, 0),
+					slither), 0.045, 0.56, tail_mat,
+				Vector3(0, 0, 0.95))
+			whip.name = "TailMesh"
+			_cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.46, 0.38, 0),
+					slither), 0.035, 0.44, tail_mat,
+				Vector3(0, 0, 0.55))
+			var band_mat := _skin_mat("part", bloodline,
+				Color(0.20, 0.12, 0.28),
+				{"rim_color": rim_color})
+			for offset in [Vector3(-0.42, 0.36, 0)]:
+				_torus_mat(socket,
+					_tail_pos(tail_base, offset, slither),
+					0.028, 0.055, band_mat, Vector3(0, 0, 0.8))
+			var flag_mat := _skin_mat("part", bloodline,
+				Color(0.85, 0.15, 0.20),
+				{"rim_color": rim_color})
+			var stinger := _cone_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.64, 0.62, 0),
+					slither), 0.09, 0.36, flag_mat,
+				Vector3(0, 0, 0.85))
+			stinger.name = "TailPartMesh"
+			_box_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.78, 0.52, 0),
+					slither), Vector3(0.34, 0.16, 0.025),
+				flag_mat, Vector3(0, 0, -0.35))
+		"tailwind":
+			# Three feather vanes fanned wide, lit tips, so
+			# the gust reads from behind and from the side.
+			for i in range(3):
+				var spread := float(i - 1)
+				var vane := _box_mat(socket,
+					_tail_pos(tail_base, Vector3(
+						-0.42, 0.30 + 0.15 * spread,
+						0.22 * spread), slither),
+					Vector3(0.72, 0.035, 0.20), tail_mat,
+					Vector3(0.45 * spread, -0.42 * spread, 0.38))
+				if i == 1:
+					vane.name = "TailMesh"
+				var tip := _box_mat(socket,
+					_tail_pos(tail_base, Vector3(
+						-0.70, 0.42 + 0.17 * spread,
+						0.32 * spread), slither),
+					Vector3(0.30, 0.03, 0.16), lit_mat,
+					Vector3(0.45 * spread, -0.42 * spread, 0.38))
+				if i == 1:
+					tip.name = "TailPartMesh"
+		"siphon":
+			# Tube tail curling up to a translucent bulb
+			# reservoir, green fill inside, nozzle at the tip.
+			var tube := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.20, 0.12, 0),
+					slither), 0.06, 0.56, tail_mat,
+				Vector3(0, 0, 1.0))
+			tube.name = "TailMesh"
+			_cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.46, 0.32, 0),
+					slither), 0.05, 0.40, tail_mat,
+				Vector3(0, 0, 0.5))
+			var bulb := _sphere_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.64, 0.56, 0.16),
+					slither), 0.23,
+				_skin_mat("part", bloodline,
+					Color(0.55, 0.85, 0.45),
+					{"alpha": 0.72, "clearcoat": 0.8,
+					"roughness": 0.2, "rim_color": rim_color}),
+				Vector3(0.9, 1.15, 0.9))
+			bulb.name = "TailPartMesh"
+			_sphere_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.64, 0.47, 0.16),
+					slither), 0.155,
+				_skin_mat("glow", bloodline,
+					Color(0.45, 0.95, 0.35),
+					{"emissive": Color(0.40, 0.90, 0.30),
+					"emissive_energy": 0.4,
+					"emissive_role": "mire"}),
+				Vector3(0.9, 0.8, 0.9))
+			_cone_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.72, 0.74, 0.16),
+					slither), 0.055, 0.24, lit_mat,
+				Vector3(0, 0, 0.5))
+			for offset in [Vector3(-0.52, 0.68, 0.24)]:
+				_sphere_mat(socket,
+					_tail_pos(tail_base, offset, slither),
+					0.05, lit_mat)
+		_:
+			var plain := _cylinder_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.24, 0.16, 0),
+					slither), 0.06, 0.62, tail_mat,
+				Vector3(0, 0, 0.95))
+			plain.name = "TailMesh"
+			var tuft := _sphere_mat(socket,
+				_tail_pos(tail_base, Vector3(-0.52, 0.42, 0),
+					slither), 0.11, lit_mat)
+			tuft.name = "TailPartMesh"
+
+
 ## Build a body for a creature dictionary. Facing is +X local.
 ## Application order: plan, dominant material, species coat,
 ## hide, parts in their own bloodline colors, pattern bleed
@@ -1405,75 +1645,11 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	# part bloodline. Legs darken that color, never the body's.
 	_build_limbs(sockets["Limbs"], limbs, dominant,
 		rim_color, body_color)
-	# Tail: the quick skill, worn behind, own bloodline again.
+	# Tail: the quick skill, worn behind, six silhouettes in
+	# the tail part own bloodline, tip shape naming the skill.
 	var tail_id := String(parts.get("tail", ""))
-	var tail_bloodline := part_bloodline(tail_id, dominant)
-	var tail_mat := _part_mat(tail_id, dominant, rim_color)
-	var tail_lit_mat := _skin_mat("part", tail_bloodline,
-		LIT.get(tail_bloodline, Color.WHITE),
-		{"rim_color": rim_color})
-	match tail_id:
-		"smoke_veil":
-			var smoke := _sphere_mat(sockets["Tail"],
-				tail_base + Vector3(-0.25, 0.25, 0), 0.3,
-				_skin_mat("part", tail_bloodline,
-					Color(0.55, 0.55, 0.58),
-					{"alpha": 0.85, "rim_color": rim_color}))
-			smoke.name = "TailMesh"
-			_sphere_mat(sockets["Tail"],
-				tail_base + Vector3(-0.5, 0.45, 0.12), 0.22,
-				_skin_mat("part", tail_bloodline,
-					Color(0.65, 0.65, 0.68),
-					{"alpha": 0.8, "rim_color": rim_color}))
-		"pollen_puff":
-			var stem := _cylinder_mat(sockets["Tail"],
-				tail_base + Vector3(-0.18, 0.12, 0), 0.05, 0.5,
-				tail_mat, Vector3(0, 0, PI / 3.0))
-			stem.name = "TailMesh"
-			_sphere_mat(sockets["Tail"],
-				tail_base + Vector3(-0.42, 0.38, 0), 0.17,
-				_skin_mat("part", tail_bloodline,
-					Color(0.95, 0.75, 0.85),
-					{"kind": "leaf", "rim_color": rim_color}))
-		"upheave":
-			var club := _cylinder_mat(sockets["Tail"],
-				tail_base + Vector3(-0.25, 0.1, 0), 0.09, 0.6,
-				tail_mat, Vector3(0, 0, PI / 2.6))
-			club.name = "TailMesh"
-			_box_mat(sockets["Tail"],
-				tail_base + Vector3(-0.55, 0.32, 0),
-				Vector3(0.34, 0.34, 0.34), tail_mat)
-		"mark":
-			var mark_tail := _cylinder_mat(sockets["Tail"],
-				tail_base + Vector3(-0.25, 0.15, 0), 0.05, 0.65,
-				tail_mat, Vector3(0, 0, PI / 3.0))
-			mark_tail.name = "TailMesh"
-			_cone_mat(sockets["Tail"],
-				tail_base + Vector3(-0.55, 0.48, 0), 0.1, 0.3,
-				_skin_mat("part", tail_bloodline,
-					Color(0.85, 0.15, 0.2), {"rim_color": rim_color}))
-		"tailwind":
-			for i in range(3):
-				var vane := _box_mat(sockets["Tail"],
-					tail_base + Vector3(-0.35, 0.12 + 0.1 * i,
-						(i - 1) * 0.16),
-					Vector3(0.6, 0.04, 0.16), tail_mat,
-					Vector3(0, (i - 1) * 0.35, 0.3))
-				if i == 1:
-					vane.name = "TailMesh"
-		"siphon":
-			var tube := _cylinder_mat(sockets["Tail"],
-				tail_base + Vector3(-0.3, 0.2, 0), 0.06, 0.75,
-				tail_mat, Vector3(0, 0, PI / 3.2))
-			tube.name = "TailMesh"
-			_sphere_mat(sockets["Tail"],
-				tail_base + Vector3(-0.62, 0.52, 0), 0.12,
-				tail_lit_mat)
-		_:
-			var plain_tail := _cylinder_mat(sockets["Tail"],
-				tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55,
-				tail_mat, Vector3(0, 0, PI / 3.0))
-			plain_tail.name = "TailMesh"
+	_build_tail(sockets["Tail"], tail_id, tail_base, dominant,
+		rim_color, slither)
 
 	# Pattern bleed over the coat, shaped per second bloodline.
 	# Forbidden gold veins thread the marks; the signature

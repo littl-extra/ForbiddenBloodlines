@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 122,
+ "file_count": 123,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5859,
-   "bytes": 180498
+   "lines": 5865,
+   "bytes": 180811
   },
   {
    "path": "README.md",
@@ -2096,8 +2096,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2053,
-   "bytes": 76566,
+   "lines": 2229,
+   "bytes": 82972,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2175,7 +2175,7 @@
     },
     {
      "name": "_legs",
-     "line": 2047,
+     "line": 2223,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -3604,8 +3604,8 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 614,
-   "bytes": 24706,
+   "lines": 694,
+   "bytes": 27938,
    "functions": [
     {
      "name": "check",
@@ -5854,6 +5854,51 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on skin renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../skins_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
+  },
+  {
+   "path": "tools/tails_render.gd",
+   "kind": "gd",
+   "lines": 186,
+   "bytes": 6724,
+   "functions": [
+    {
+     "name": "_visible_meshes",
+     "line": 33,
+     "args": "node: Node, parent_visible: bool = true"
+    },
+    {
+     "name": "_shots",
+     "line": 43,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 149,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 153,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR",
+    "TAIL_IDS",
+    "TAIL_NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on tail silhouette renders: six pure tails, six foreign tails on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/tails_render.gd"
   },
   {
    "path": "assets/manifest.json",
