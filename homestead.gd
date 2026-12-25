@@ -6,6 +6,7 @@ extends Node3D
 ## Seasons stay off for v1.
 
 const Screen = preload("res://src/screen_scale.gd")
+const Backdrop = preload("res://src/backdrop.gd")
 const Homestead = preload("res://src/homestead.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
@@ -206,13 +207,14 @@ func _process(delta: float) -> void:
 
 
 func _build_stage() -> void:
+	Backdrop.install(self, "farm")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.40, 0.62, 0.82)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
@@ -547,7 +549,7 @@ func _rebuild_world() -> void:
 	_hens.clear()
 	_smoke_puffs.clear()
 	_mill_wheel = null
-	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(80.0, 0.4, 80.0), Color(0.32, 0.48, 0.24))
+	_box(_world, Vector3(1.5, -0.32, 1.5), Vector3(12.0, 0.4, 12.0), Color(0.32, 0.48, 0.24))
 	for fx in range(-1, 8):
 		_box(_world, Vector3(fx, 0.25, -1.2), Vector3(0.12, 0.5, 0.12), Color(0.45, 0.33, 0.22))
 	_box(_world, Vector3(3.0, 0.38, -1.2), Vector3(9.0, 0.08, 0.08), Color(0.50, 0.38, 0.25))

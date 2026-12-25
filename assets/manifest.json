@@ -1,0 +1,132 @@
+{
+  "assets": [
+    {
+      "path": "assets/backgrounds/bg_title_portrait.webp",
+      "source_master": "title_spire_plate.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 181488,
+      "sha256": "804d6b3a32aef3b3dc4c28b10a705c3558edf9c40de6ab0c013418c49f999cab"
+    },
+    {
+      "path": "assets/backgrounds/bg_title_wide.webp",
+      "source_master": "title_spire_plate_wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 201678,
+      "sha256": "bf9c8c6c3d59abeaecb3e0d608e77ef3cb9d9c1f1611e6c54efa8ba6a074a1d8"
+    },
+    {
+      "path": "assets/backgrounds/bg_battle_portrait.webp",
+      "source_master": "battle_horizon_plate.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 209182,
+      "sha256": "86af491303f2e3a820773220b4b404ea5e05656d1c98bb9b6fba70dc3bafe306"
+    },
+    {
+      "path": "assets/backgrounds/bg_battle_wide.webp",
+      "source_master": "battle_horizon_plate_wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 292094,
+      "sha256": "b996edc3b125b680715b1445e4943e53d1a7f91efd5ec06809adaf8ac877d7cc"
+    },
+    {
+      "path": "assets/backgrounds/bg_lab_portrait.webp",
+      "source_master": "lab_stage_plate.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 349990,
+      "sha256": "896f16207885a749c1b811f863055187e7e441e2aabd85239888ae60abaff175"
+    },
+    {
+      "path": "assets/backgrounds/bg_lab_wide.webp",
+      "source_master": "lab_stage_plate_wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 393182,
+      "sha256": "6542c1ad082a4400345674e2062e26b31089d4992adecbccd77d919dfe8ae88c"
+    },
+    {
+      "path": "assets/backgrounds/bg_farm_portrait.webp",
+      "source_master": "farm_horizon_plate.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 357524,
+      "sha256": "0383d8e5bbd786fbb00e6273a5a9ca8e347674283506ba5c60905aafe40bf168"
+    },
+    {
+      "path": "assets/backgrounds/bg_farm_wide.webp",
+      "source_master": "farm_horizon_plate_wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 380904,
+      "sha256": "f1587723ba4282e1b3d236b8591ed282094dff6f10aef50265deb80f5468525f"
+    },
+    {
+      "path": "assets/cards/card_frame.webp",
+      "source_master": "card_frame_master.webp",
+      "width": 1080,
+      "height": 1536,
+      "bytes": 235114,
+      "sha256": "d6ada8f6b6c8fd078af575f52584c73c964bf4e2d0f691115218e2723ac3c413"
+    },
+    {
+      "path": "assets/icons/emblem_kiln.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 50782,
+      "sha256": "3f8454af3118656bdb50a2dea9fd4866386578337db332453091623f3f90a618"
+    },
+    {
+      "path": "assets/icons/emblem_briar.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 54880,
+      "sha256": "430ebb9f9f6231d5ff45142c60ca8365ee5ca287cf413ac790e0b8992d54b182"
+    },
+    {
+      "path": "assets/icons/emblem_shell.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 55296,
+      "sha256": "f0ae4dc292b6f2c1dad95068fb1ef33a2988a383b1100a221309399c73b9eedf"
+    },
+    {
+      "path": "assets/icons/emblem_fang.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 44062,
+      "sha256": "fade028069e9fa81005c8224e9c1aaa6145aa0b47cb01531458d6e0f88d1e37b"
+    },
+    {
+      "path": "assets/icons/emblem_gale.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48736,
+      "sha256": "deed89a74fd81345768a60dffa311f0fe93a51382fd66b4cdb6740644e20f719"
+    },
+    {
+      "path": "assets/icons/emblem_mire.webp",
+      "source_master": "bloodline_emblems_sheet.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 45642,
+      "sha256": "6b815b2cb1706162f70f57ab5571ed91525c38adb40b9cdcbc6988b310d06992"
+    },
+    {
+      "path": "assets/app_icon.webp",
+      "source_master": "app_icon_chimera.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185700,
+      "sha256": "f0ac2d48b780e8f19265d086934208c3867260e9dcee1f4b5f623d11248e7712"
+    }
+  ]
+}

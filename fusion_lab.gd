@@ -4,6 +4,7 @@ extends Node3D
 ## Exact preview, no dice: what you see is what fusion makes.
 
 const Screen = preload("res://src/screen_scale.gd")
+const Backdrop = preload("res://src/backdrop.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -114,17 +115,19 @@ func _notification(what: int) -> void:
 
 
 func _build_stage() -> void:
+	Backdrop.install(self, "lab")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_energy = 1.15
+	sun.light_color = Color(1.0, 0.86, 0.64)
+	sun.light_energy = 1.1
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.16, 0.14, 0.34)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.75, 0.75, 0.85)
-	environment.ambient_light_energy = 0.75
+	environment.ambient_light_color = Color(0.55, 0.52, 0.82)
+	environment.ambient_light_energy = 0.7
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
@@ -356,7 +359,7 @@ func _rebuild() -> void:
 		child.queue_free()
 	var floor_mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
-	slab.size = Vector3(40.0, 0.35, 24.0)
+	slab.size = Vector3(10.0, 0.35, 7.0)
 	floor_mesh.mesh = slab
 	floor_mesh.position = Vector3(0, -0.2, 0)
 	var mat := StandardMaterial3D.new()

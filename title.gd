@@ -4,6 +4,7 @@ extends Node3D
 ## the Hero3D ui_kit addon, same toolbox as everything else.
 
 const Screen = preload("res://src/screen_scale.gd")
+const Backdrop = preload("res://src/backdrop.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -76,17 +77,19 @@ func _notification(what: int) -> void:
 
 
 func _build_stage() -> void:
+	Backdrop.install(self, "title")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -30, 0)
-	sun.light_energy = 1.2
+	sun.light_color = Color(1.0, 0.85, 0.62)
+	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.10, 0.09, 0.24)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.55, 0.55, 0.75)
-	environment.ambient_light_energy = 0.8
+	environment.ambient_light_color = Color(0.50, 0.48, 0.78)
+	environment.ambient_light_energy = 0.75
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
@@ -97,14 +100,14 @@ func _build_stage() -> void:
 	# Etched indigo floor, Jade Cocoon merge-stage mood.
 	var floor_mesh := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
-	disc.top_radius = 5.2
-	disc.bottom_radius = 5.6
+	disc.top_radius = 3.8
+	disc.bottom_radius = 4.2
 	disc.height = 0.3
 	disc.radial_segments = 48
 	floor_mesh.mesh = disc
 	floor_mesh.position = Vector3(0, -0.15, 0)
 	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.16, 0.14, 0.36)
+	floor_mat.albedo_color = Color(0.13, 0.11, 0.30)
 	floor_mesh.material_override = floor_mat
 	add_child(floor_mesh)
 	var ring := MeshInstance3D.new()
@@ -117,19 +120,8 @@ func _build_stage() -> void:
 	ring_mat.albedo_color = Color(0.95, 0.78, 0.35)
 	ring.material_override = ring_mat
 	add_child(ring)
-	# The Astral Spire looms behind.
-	var spire := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.15
-	cone.bottom_radius = 1.5
-	cone.height = 7.0
-	cone.radial_segments = 6
-	spire.mesh = cone
-	spire.position = Vector3(0, 3.5, -4.6)
-	var spire_mat := StandardMaterial3D.new()
-	spire_mat.albedo_color = Color(0.30, 0.26, 0.55)
-	spire.material_override = spire_mat
-	add_child(spire)
+	# The painted plate carries the Astral Spire now; the
+	# old cone spire came out so there are never two.
 	# Six bloodlines stand in an arc, alive and breathing.
 	var bloodlines := ["kiln", "briar", "shell", "fang", "gale", "mire"]
 	for i in range(bloodlines.size()):

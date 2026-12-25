@@ -5,6 +5,7 @@ extends Node3D
 ## data underneath. Pause, step, restart, Keep, Farm.
 
 const Screen = preload("res://src/screen_scale.gd")
+const Backdrop = preload("res://src/backdrop.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -126,17 +127,19 @@ func _notification(what: int) -> void:
 
 
 func _build_stage() -> void:
+	Backdrop.install(self, "battle")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_color = Color(1.0, 0.88, 0.66)
 	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.45, 0.65, 0.85)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.75, 0.8, 0.85)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_color = Color(0.62, 0.62, 0.82)
+	environment.ambient_light_energy = 0.72
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -1562,17 +1565,17 @@ func _rebuild_world() -> void:
 	# Ground slab under the grid.
 	var slab := MeshInstance3D.new()
 	var slab_mesh := BoxMesh.new()
-	slab_mesh.size = Vector3(80.0, 0.4, 80.0)
+	slab_mesh.size = Vector3(15.0, 0.4, 15.0)
 	slab.mesh = slab_mesh
 	slab.position = Vector3(0, -0.42, 0)
 	var slab_mat := StandardMaterial3D.new()
 	slab_mat.albedo_color = Color(0.28, 0.44, 0.24)
 	slab.material_override = slab_mat
 	_world.add_child(slab)
-	# Terrain apron: hexes run past the playable field to every
-	# edge of the screen. No void, ever.
-	for ay in range(-10, battle.grid_h + 10):
-		for ax in range(-10, battle.grid_w + 10):
+	# Terrain apron: a short lip past the playable field; the
+	# painted horizon plate carries the rest. No void, ever.
+	for ay in range(-2, battle.grid_h + 2):
+		for ax in range(-2, battle.grid_w + 2):
 			if ax >= 0 and ay >= 0 and ax < battle.grid_w and ay < battle.grid_h:
 				continue
 			var apos := Vector2i(ax, ay)

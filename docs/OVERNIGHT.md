@@ -856,6 +856,21 @@ hashes reported. Still working at wake is the sign.
   functions. App icon still art-lane handover
   (app_icon_chimera master banked, not integrated).
 
+- Art integration (art lane handover, landed main front
+  2026-12-25): painted backdrop plates portrait+wide for
+  title/battle/lab/farm, src/backdrop.gd cover + live
+  orientation swap + sky fallback, BG_CANVAS behind 3D,
+  ground trims, map/roster no plate pinned, emblems and
+  card frame asset-ready, app icon masked and wired
+  config/icon + launcher both presets, manifest hashes,
+  test_backdrop 47. Suites 780 exact across eight,
+  boots clean, index 114 files, 627 functions.
+  Dressing gaps queued: hard stage edges vs plates,
+  white HUD text over bright sky, title arc label crop
+  portrait, landscape Continue over subtitle, farm
+  portrait title clip. Next art task: species skins on
+  painted materials.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
