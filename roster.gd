@@ -170,7 +170,8 @@ func _process(delta: float) -> void:
 	if _portrait_root and not _portrait_ko:
 		# Swipe turns the creature (Micheal, 2026-12-25);
 		# idle turntable resumes, spin decays.
-		_portrait_root.rotation.y += delta * 0.55 + _card_spin
+		_portrait_root.rotation.y += delta \
+			* UiMotion.idle_turn_rate() + _card_spin
 		_card_spin = lerpf(_card_spin, 0.0, clampf(delta * 3.0, 0, 1))
 
 

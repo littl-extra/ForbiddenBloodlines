@@ -161,6 +161,55 @@ does not ship. Introduce the consumers.
   eyes all four hosts both orientations, every row
   plus Close visible. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
+- Marker pulses pay Reduce motion 2026-12-25
+  (watchdog): cache beacons, chevron, and brackets
+  honored the row; objective ring/beacon/beam, path
+  dots, Fight button pop, and the fight actor ring
+  pulsed through it. All settle now, one read per
+  map frame, world life keeps breathing. Baseline
+  red fixed same slice: march popup dropped the node
+  preview in both move branches (only Already-here
+  carried it) and the label clipped it under the
+  buttons; preview in every branch, label anchored
+  with real room, landscape rect tall enough. Pins
+  in test_maplove, test_battle_slice, test_expedition.
+  All 21 suites green, zero script errors (2,332
+  PASS); eyes march popup both orientations, preview
+  clear of buttons. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
+- Card, feed, turntable pay Reduce motion
+  2026-12-25 (watchdog): press, stamp, greet, and
+  banner honored the row; roster card flip, lab feed
+  hop and rising hearts, and the portrait idle
+  turntable moved through it. All settle now, hearts
+  still fade in place so feeding reads, swipe spin
+  stays the player's. Pins in test_animation with
+  row-off positive control. Baseline red same slice:
+  the 18:06 map landing re-dropped the march popup
+  preview (computed, then discarded for a bare cost
+  number) and the landscape popup height; both
+  restored on that tree, pins already in
+  test_expedition, no floor change. All 21 suites
+  green, zero script errors (2,336 PASS); eyes
+  Settings and march popup both orientations, every
+  row plus Close visible, preview clear of buttons.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
+
+- Fusion reveal pays Reduce motion 2026-12-25
+  (watchdog): press, stamp, greet, banner, card,
+  feed, turntable, markers, and air honored the row;
+  the fusion ceremony spun, hopped, overshot, and
+  burst through it. Now parents fade where they stand,
+  child holds center at rest, no burst, ring keeps its
+  gold without the swell, name holds still; fade, gold,
+  name, and tones still read. Pins in test_fusion with
+  row-off positive control, row pinned both ways so a
+  saved row cannot fake either side. All 21 suites
+  green, zero script errors (2,308 PASS); eyes Settings
+  all four hosts both orientations, every row plus
+  Close visible. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 

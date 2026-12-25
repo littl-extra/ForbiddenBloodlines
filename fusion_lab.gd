@@ -17,6 +17,7 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const Ambience = preload("res://src/ambience.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -92,6 +93,17 @@ static func reveal_pose(elapsed: float) -> Dictionary:
 		pose["child_spin"] = TAU * ease
 		pose["burst"] = clampf((t - 1.5) / 0.8, 0.0, 1.0)
 		pose["phase"] = "reveal" if t < REVEAL_TIME else "done"
+	# Reduce motion: the ceremony settles. Parents fade
+	# where they stand, the child holds center at rest,
+	# no spin, hop, overshoot, or flying burst. The fade,
+	# ring gold, name, and tones still read; movement is
+	# what the row removes, not the feedback.
+	if SettingsLive.reduce_motion():
+		pose["parent_in"] = 0.0
+		pose["child_scale"] = 1.0
+		pose["child_lift"] = 0.0
+		pose["child_spin"] = 0.0
+		pose["burst"] = 0.0
 	return pose
 
 ## Reference portrait frame. Stretch aspect is expand, so a
@@ -686,7 +698,9 @@ func _process(delta: float) -> void:
 	if _ring != null and is_instance_valid(_ring):
 		var flare := float(pose["ring_flare"])
 		var accent_flare := float(_accent.get("flare", 0.6))
-		_ring.scale = Vector3.ONE * (1.0 + 0.35 * flare * accent_flare)
+		# Reduce motion keeps the gold, drops the swell.
+		_ring.scale = Vector3.ONE if SettingsLive.reduce_motion() \
+			else Vector3.ONE * (1.0 + 0.35 * flare * accent_flare)
 		_ring_mat.albedo_color = Color(0.55, 0.85, 0.90).lerp(
 			Palette.BRIGHT_GOLD,
 			flare * (0.35 + 0.65 * float(_accent.get("gold", 0.25))))
@@ -750,7 +764,8 @@ func _process(delta: float) -> void:
 		UiMotion.stamp(_stamp_panel)
 	if _name_label != null and is_instance_valid(_name_label):
 		_name_label.position.y = CHILD_POS.y + 2.3 \
-			+ 0.3 * clampf((_reveal_t - 1.5) / 1.3, 0.0, 1.0)
+			+ (0.0 if SettingsLive.reduce_motion() else \
+			0.3 * clampf((_reveal_t - 1.5) / 1.3, 0.0, 1.0))
 	if _reveal_t >= REVEAL_TIME:
 		_reveal_t = -1.0
 		_celebrated = true
@@ -856,20 +871,21 @@ func _play_note(note: Dictionary) -> void:
 	if note.is_empty():
 		return
 	_tone(float(note["freq"]), float(note["dur"]),
-		float(note["slide"]), float(note["volume_db"]))
+		float(note["slide"]), float(note["volume_db"]), true)
 	if note.has("answer"):
 		var answer := create_tween()
 		answer.tween_interval(float(note["answer_delay"]))
 		answer.tween_callback(_tone.bind(
 			float(note["answer"]), float(note["dur"]),
 			float(note["slide"]),
-			float(note["volume_db"]) - 2.0))
+			float(note["volume_db"]) - 2.0, true))
 
 
 ## Tones play through the one bank in UiSound; this
 ## scene keeps only its note tables.
 func _tone(freq: float, dur: float, slide: float,
-		volume_db := 0.0) -> void:
+		volume_db := 0.0, music := false) -> void:
 	var sound = get_node_or_null("/root/UiSound")
 	if sound:
-		sound.play_tone(freq, dur, slide, "sine", volume_db)
+		sound.play_tone(freq, dur, slide, "sine", volume_db,
+			0.244, music)

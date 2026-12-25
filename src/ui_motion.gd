@@ -48,6 +48,8 @@ static func stamp_pose(t: float) -> Dictionary:
 ## scale_x bottoms at 0.72, never edge-on, so the painted
 ## frame and words never vanish mid gesture.
 static func card_pose(t: float, dir: int) -> Dictionary:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"slide": 0.0, "scale_x": 1.0, "alpha": 1.0}
 	if t < 0.0 or t >= CARD_TIME:
 		return {"slide": 0.0, "scale_x": 1.0, "alpha": 1.0}
 	var k := t / CARD_TIME
@@ -64,10 +66,26 @@ static func feed_pose(t: float) -> Dictionary:
 		return {"hop": 0.0, "heart_y": 0.0, "heart_alpha": 0.0,
 			"heart_scale": 1.0}
 	var k := t / FEED_TIME
+	# Reduce motion: no hop, no rising hearts. The hearts
+	# still fade in place so feeding reads; movement is
+	# what the row removes, not the feedback.
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"hop": 0.0, "heart_y": 0.0,
+			"heart_alpha": sin(clampf(k, 0.0, 1.0) * PI),
+			"heart_scale": 1.0}
 	return {"hop": 0.22 * sin(k * PI),
 		"heart_y": 0.85 * k,
 		"heart_alpha": sin(clampf(k, 0.0, 1.0) * PI),
 		"heart_scale": 0.8 + 0.45 * sin(k * PI)}
+
+
+## Roster portrait idle turntable rate. Reduce motion
+## stills the idle turn; a player's own swipe spin is
+## theirs and stays.
+static func idle_turn_rate() -> float:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return 0.0
+	return 0.55
 
 
 ## Merge ceremony accent: how hard the ring and crown answer

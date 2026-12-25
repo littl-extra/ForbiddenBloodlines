@@ -13,6 +13,7 @@ const MainScene = preload("res://main.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const RosterScene = preload("res://roster.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var passes := 0
 var fails := 0
@@ -832,6 +833,29 @@ func _run() -> void:
 	check("feed rests clean outside beat",
 		float(UiMotion.feed_pose(-1.0)["heart_alpha"]) == 0.0
 		and float(UiMotion.feed_pose(9.0)["hop"]) == 0.0)
+	# Reduce motion settles card, feed, and the roster
+	# turntable like every other UI pose. Positive
+	# control above: with the row off all three move.
+	var saved_reduce: bool = SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = true
+	var calm_card := UiMotion.card_pose(0.0, 1)
+	var calm_feed := UiMotion.feed_pose(
+		UiMotion.FEED_TIME * 0.5)
+	check("reduce motion settles card flip",
+		float(calm_card["slide"]) == 0.0
+		and float(calm_card["scale_x"]) == 1.0
+		and float(calm_card["alpha"]) == 1.0)
+	check("reduce motion settles feed, hearts still read",
+		float(calm_feed["hop"]) == 0.0
+		and float(calm_feed["heart_y"]) == 0.0
+		and float(calm_feed["heart_scale"]) == 1.0
+		and float(calm_feed["heart_alpha"]) > 0.9)
+	check("reduce motion stills idle turntable",
+		UiMotion.idle_turn_rate() == 0.0)
+	SettingsLive.res().reduce_motion = false
+	check("turntable turns with reduce motion off",
+		UiMotion.idle_turn_rate() > 0.0)
+	SettingsLive.res().reduce_motion = saved_reduce
 	var forb_accent := UiMotion.merge_accent(true, false)
 	var apex_accent := UiMotion.merge_accent(false, true)
 	var plain_accent := UiMotion.merge_accent(false, false)

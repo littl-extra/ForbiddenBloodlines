@@ -7,6 +7,7 @@ const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Ambience = preload("res://src/ambience.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var fails := 0
 var passes := 0
@@ -174,6 +175,8 @@ func _init() -> void:
 		and not scene._meal_btn.text.contains("_"))
 	# Fusion reveal ceremony: pure timeline, then the real
 	# confirmed fuse drives it to a held celebration.
+	var saved_reduce: bool = SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = false
 	var pose0: Dictionary = scene.reveal_pose(0.0)
 	var pose_merge: Dictionary = scene.reveal_pose(1.5)
 	var pose_pop: Dictionary = scene.reveal_pose(1.95)
@@ -195,6 +198,29 @@ func _init() -> void:
 		absf(float(pose_end["child_scale"]) - 1.0) < 0.001
 		and absf(float(pose_end["child_spin"]) - TAU) < 0.001
 		and String(pose_end["phase"]) == "done")
+	# Reduce motion settles the ceremony: no step-in,
+	# shrink, spin, hop, or burst at any beat, while the
+	# parent fade and ring flare still read. Positive
+	# control above: row off, all of it moves. Row state
+	# on disk is whatever the player saved, so pin both.
+	SettingsLive.res().reduce_motion = true
+	var calm_merge: Dictionary = scene.reveal_pose(1.5)
+	var calm_pop: Dictionary = scene.reveal_pose(1.95)
+	check("reduce motion settles fusion reveal, fade reads",
+		float(calm_merge["parent_in"]) == 0.0
+		and float(calm_merge["parent_alpha"]) == 0.0
+		and float(calm_merge["ring_flare"]) > 0.9
+		and float(calm_merge["child_scale"]) == 1.0
+		and float(calm_pop["child_scale"]) == 1.0
+		and float(calm_pop["child_lift"]) == 0.0
+		and float(calm_pop["child_spin"]) == 0.0
+		and float(calm_pop["burst"]) == 0.0
+		and String(calm_pop["phase"]) == "reveal")
+	SettingsLive.res().reduce_motion = false
+	check("fusion reveal moves with reduce motion off",
+		float(scene.reveal_pose(1.95)["child_spin"]) > 1.0
+		and float(scene.reveal_pose(1.95)["burst"]) > 0.0)
+	SettingsLive.res().reduce_motion = saved_reduce
 	scene._fuse()
 	scene._fuse()
 	check("confirmed fuse starts the ceremony, orders locked",
