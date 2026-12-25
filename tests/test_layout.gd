@@ -6,6 +6,7 @@ extends SceneTree
 ## button must sit inside the canvas and clear neighbours.
 
 const Screen = preload("res://src/screen_scale.gd")
+const RosterScene = preload("res://roster.gd")
 
 const SCENES := ["title", "expedition", "main",
 	"homestead", "fusion_lab", "roster"]
@@ -88,6 +89,45 @@ func _run() -> void:
 		root.remove_child(scene)
 		scene.queue_free()
 		await process_frame
+
+	# Roster landscape page centered like portrait:
+	# card dead center, arrows mirrored flanking it,
+	# Map and Squad matched opposite corners, counter
+	# centered above the card, at both wide canvases.
+	for size in [Vector2(1280, 720), Vector2(1600, 720),
+			Vector2(1280, 960)]:
+		var card := RosterScene.wide_rect("card", size)
+		var prev := RosterScene.wide_rect("prev", size)
+		var next := RosterScene.wide_rect("next", size)
+		var map_b := RosterScene.wide_rect("map", size)
+		var squad := RosterScene.wide_rect("squad", size)
+		var counter := RosterScene.wide_rect("counter", size)
+		var tag := "%dx%d" % [size.x, size.y]
+		check("roster card centered " + tag,
+			absf(card.get_center().x - size.x * 0.5) < 0.01
+			and absf(card.get_center().y - size.y * 0.5) < 0.01)
+		check("roster arrows flank mirrored " + tag,
+			prev.end.x < card.position.x
+			and next.position.x > card.end.x
+			and absf(prev.get_center().y
+				- card.get_center().y) < 0.01
+			and absf((size.x - prev.get_center().x)
+				- next.get_center().x) < 0.01
+			and prev.size == next.size)
+		check("roster map squad opposite matched " + tag,
+			map_b.size == squad.size
+			and absf(map_b.position.x
+				- (size.x - squad.end.x)) < 0.01
+			and map_b.position.y == squad.position.y)
+		check("roster counter centered above card " + tag,
+			absf(counter.get_center().x - size.x * 0.5) < 0.01
+			and counter.end.y <= card.position.y)
+	check("roster wide junk rect empty",
+		RosterScene.wide_rect("junk", Vector2(1280, 720))
+			== Rect2())
+	check("roster no title button",
+		not FileAccess.get_file_as_string("res://roster.gd")
+			.contains("\"Title\""))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

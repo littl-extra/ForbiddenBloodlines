@@ -39,7 +39,7 @@ jobs:
               test_expedition) floor=99 ;;
               test_empire) floor=111 ;;
               test_signatures) floor=43 ;;
-              test_layout) floor=39 ;;
+              test_layout) floor=53 ;;
               test_backdrop) floor=118 ;;
               test_skins) floor=276 ;;
               test_icons) floor=88 ;;

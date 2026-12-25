@@ -46,6 +46,43 @@ const SOCKET_Y := 0.672
 const REF_W := 720.0
 const REF_H := 1280.0
 
+## Landscape page, centered like portrait (Micheal,
+## 2026-12-25): card dead center, arrows flanking on
+## opposite sides, Map and Squad matched in opposite
+## top corners, counter centered above the card. Values
+## are Screen.wide rects: anchors then offsets. Pure
+## table, pinned by the layout suite. Portrait rects
+## stay where they were, untouched.
+const WIDE_LAYOUT := {
+	"card": [0.5, 0.5, 0.5, 0.5, -218.0, -310.0, 218.0, 310.0],
+	"prev": [0.5, 0.5, 0.5, 0.5, -366.0, -48.0, -270.0, 48.0],
+	"next": [0.5, 0.5, 0.5, 0.5, 270.0, -48.0, 366.0, 48.0],
+	"map": [0.0, 0.0, 0.0, 0.0, 56.0, 24.0, 296.0, 96.0],
+	"squad": [1.0, 0.0, 1.0, 0.0, -296.0, 24.0, -56.0, 96.0],
+	"counter": [0.5, 0.5, 0.5, 0.5, -60.0, -358.0, 60.0, -314.0],
+}
+
+
+## One landscape rect at a canvas size, pure.
+static func wide_rect(name: String, size: Vector2) -> Rect2:
+	var v: Array = WIDE_LAYOUT.get(name, [])
+	if v.size() != 8:
+		return Rect2()
+	return Rect2(
+		Vector2(float(v[0]) * size.x + float(v[4]),
+			float(v[1]) * size.y + float(v[5])),
+		Vector2((float(v[2]) - float(v[0])) * size.x
+			+ float(v[6]) - float(v[4]),
+			(float(v[3]) - float(v[1])) * size.y
+			+ float(v[7]) - float(v[5])))
+
+
+static func _wide(c: Control, name: String) -> void:
+	var v: Array = WIDE_LAYOUT[name]
+	Screen.wide(c, float(v[0]), float(v[1]), float(v[2]),
+		float(v[3]), float(v[4]), float(v[5]), float(v[6]),
+		float(v[7]))
+
 
 static func place(c: Control, anchor_l: float, anchor_t: float,
 		anchor_r: float, anchor_b: float, off_l: float,
@@ -66,8 +103,9 @@ static func place(c: Control, anchor_l: float, anchor_t: float,
 ## plan earns its shrink: wing span widest, slither long,
 ## pounce and mark tail long, burrow broad. Plinth always
 ## inside the window with margin, both orientations, at
-## any turntable angle. Camera offsets center the window,
-## not the screen: landscape card owns the right side.
+## any turntable angle. The card sits centered on the
+## page in both orientations, so the camera needs no
+## horizontal offset; vertical offset centers the window.
 static func frame_pose(wide: bool, limbs: String,
 		tail: String) -> Dictionary:
 	var factor := 1.0
@@ -86,13 +124,13 @@ static func frame_pose(wide: bool, limbs: String,
 		factor = minf(factor, 0.90)
 	elif tail == "tailwind" or tail == "smoke_veil":
 		factor = minf(factor, 0.94)
-	var body := (0.98 if wide else 1.02) * factor
+	var body := (1.30 if wide else 1.02) * factor
 	return {
 		"body_scale": body,
-		"plinth_scale": (0.82 if wide else 0.88) * minf(factor + 0.08, 1.0),
+		"plinth_scale": (1.08 if wide else 0.88) * minf(factor + 0.08, 1.0),
 		"root_x": 0.10 if limbs == "wings" else 0.0,
 		"root_y": 0.72 if wide else 0.60,
-		"cam_h": -4.55 if wide else 0.0,
+		"cam_h": 0.0,
 		"cam_v": -0.30 if wide else -0.55,
 	}
 
@@ -220,7 +258,7 @@ func _zone(c: Control, x0: float, y0: float, x1: float,
 ## so its words step down instead of clipping their zones.
 func _fs(base: int) -> int:
 	var wide := Screen.is_wide(get_viewport().get_visible_rect().size)
-	return int(round(float(base) * (0.76 if wide else 1.0)))
+	return int(round(float(base) * (0.68 if wide else 1.0)))
 
 
 func _card_label(text: String, x0: float, y0: float, x1: float,
@@ -276,7 +314,7 @@ func _build_ui() -> void:
 	style.bg_color = Color(0, 0, 0, 0)
 	_card.add_theme_stylebox_override("panel", style)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Screen.wide(_card, 1, 0, 1, 0, -512, 20, -24, 714)
+	_wide(_card, "card")
 	layer.add_child(_card)
 	_frame = TextureRect.new()
 	_frame.texture = load(FRAME_PATH)
@@ -291,7 +329,7 @@ func _build_ui() -> void:
 	prev.expand_icon = true
 	prev.tooltip_text = "Previous creature"
 	place(prev, 0.0, 1.0, 0.0, 1.0, 24, -164, 120, -70)
-	Screen.wide(prev, 0, 0, 0, 0, 150, 300, 246, 396)
+	_wide(prev, "prev")
 	prev.pressed.connect(func() -> void:
 		_index -= 1
 		_refresh()
@@ -307,20 +345,20 @@ func _build_ui() -> void:
 		_index += 1
 		_refresh()
 		_start_card_motion(1))
-	Screen.wide(next, 0, 0, 0, 0, 480, 300, 576, 396)
+	_wide(next, "next")
 	layer.add_child(next)
 	var back := ButtonStyle.apply(kit.button("Map", {"variant": "primary"}))
 	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
 	back.add_theme_font_size_override("font_size", 32)
 	back.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
-	Screen.wide(back, 0, 0, 0, 0, 24, 24, 174, 96)
+	_wide(back, "map")
 	layer.add_child(back)
 	_toggle = ButtonStyle.apply(kit.button("Squad / Work", {"variant": "primary"}))
 	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -84, 170, -18)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
-	Screen.wide(_toggle, .25, 1, .25, 1, -170, -90, 170, -26)
+	_wide(_toggle, "squad")
 	layer.add_child(_toggle)
 	get_viewport().size_changed.connect(_frame_body)
 	# Card words step down at landscape card size, so a flip
@@ -520,7 +558,7 @@ func _refresh() -> void:
 		Vector2(24, 30), 30, Color(0.85, 0.85, 0.95))
 	counter.name = "Counter"
 	place(counter, 0.0, 0.0, 0.0, 0.0, 24, 30, 180, 84)
-	Screen.wide(counter, .25, 0, .25, 0, -60, 120, 60, 174)
+	_wide(counter, "counter")
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 

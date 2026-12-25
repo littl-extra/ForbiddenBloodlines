@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 146,
+ "file_count": 147,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6917,
-   "bytes": 212676
+   "lines": 7066,
+   "bytes": 218189
   },
   {
    "path": "README.md",
@@ -444,8 +444,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1235,
-   "bytes": 47293,
+   "lines": 1240,
+   "bytes": 47504,
    "functions": [
     {
      "name": "_ready",
@@ -483,92 +483,92 @@
     },
     {
      "name": "_build_stage",
-     "line": 429,
+     "line": 430,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 461,
+     "line": 465,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 620,
+     "line": 624,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 629,
+     "line": 633,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 634,
+     "line": 638,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 642,
+     "line": 646,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 656,
+     "line": 660,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 664,
+     "line": 668,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 676,
+     "line": 680,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 688,
+     "line": 692,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 741,
+     "line": 745,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 749,
+     "line": 753,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 792,
+     "line": 797,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 821,
+     "line": 826,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1120,
+     "line": 1125,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1185,
+     "line": 1190,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1215,
+     "line": 1220,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -993,82 +993,93 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 535,
-   "bytes": 19484,
+   "lines": 573,
+   "bytes": 20726,
    "functions": [
     {
+     "name": "wide_rect",
+     "line": 67,
+     "args": "name: String, size: Vector2",
+     "doc": "One landscape rect at a canvas size, pure."
+    },
+    {
+     "name": "_wide",
+     "line": 80,
+     "args": "c: Control, name: String"
+    },
+    {
      "name": "_ready",
-     "line": 100,
+     "line": 138,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 107,
+     "line": 145,
      "args": "what: int",
      "doc": "Android Back goes up a screen: to the map."
     },
     {
      "name": "_process",
-     "line": 112,
+     "line": 150,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 138,
+     "line": 176,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 145,
+     "line": 183,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 198,
+     "line": 236,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_fs",
-     "line": 221,
+     "line": 259,
      "args": "base: int",
      "doc": "Font size at card scale: the landscape card is smaller, so its words step down instead of clipping their zones."
     },
     {
      "name": "_build_ui",
-     "line": 267,
+     "line": 305,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 334,
+     "line": 372,
      "args": "",
      "doc": "The body slides into the card window in both orientations."
     },
     {
      "name": "_apply_frame",
-     "line": 351,
+     "line": 389,
      "args": "pose: Dictionary",
      "doc": "Apply one framing pose to body root and plinth together."
     },
     {
      "name": "_start_card_motion",
-     "line": 370,
+     "line": 408,
      "args": "dir: int",
      "doc": "Card flip and slide on prev/next. Input never waits: arrows stay live mid slide and a new tap restarts the beat on the card it lands on. Rest state restores exact."
     },
     {
      "name": "_toggle_assignment",
-     "line": 379,
+     "line": 417,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 393,
+     "line": 431,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 528,
+     "line": 566,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1087,7 +1098,8 @@
     "SOCKET_X",
     "SOCKET_Y",
     "REF_W",
-    "REF_H"
+    "REF_H",
+    "WIDE_LAYOUT"
    ],
    "exports": [],
    "refs": [
@@ -1103,7 +1115,7 @@
     "res://src/ui_motion.gd"
    ],
    "extends": "Node3D",
-   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Painted card frame zones, fractions of the frame image measured on the master: banner parchment y .06 to .15, portrait window x .12 to .88 and y .17 to .62, four part sockets centered y .672, stat panel y .73 to .96. Every card child anchors by these fractions, so portrait and landscape cards share one layout at two sizes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18). Card window framing, pure and pinned. Window fractions x .12 to .88, y .17 to .62 of the painted frame. Body plan earns its shrink: wing span widest, slither long, pounce and mark tail long, burrow broad. Plinth always inside the window with margin, both orientations, at any turntable angle. Camera offsets center the window, not the screen: landscape card owns the right side."
+   "doc": "Monster cards. Painted frame, live 3D portrait turning on its plinth, stats as bars, four parts in their bloodline colors, signature, trait, bond, job and gambit program. One creature fills the card; arrows walk the roster. Painted card frame zones, fractions of the frame image measured on the master: banner parchment y .06 to .15, portrait window x .12 to .88 and y .17 to .62, four part sockets centered y .672, stat panel y .73 to .96. Every card child anchors by these fractions, so portrait and landscape cards share one layout at two sizes. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18). Landscape page, centered like portrait (Micheal, 2026-12-25): card dead center, arrows flanking on opposite sides, Map and Squad matched in opposite top corners, counter centered above the card. Values are Screen.wide rects: anchors then offsets. Pure table, pinned by the layout suite. Portrait rects stay where they were, untouched. One landscape rect at a canvas size, pure."
   },
   {
    "path": "roster.tscn",
@@ -4244,34 +4256,36 @@
   {
    "path": "tests/test_layout.gd",
    "kind": "gd",
-   "lines": 93,
-   "bytes": 2780,
+   "lines": 133,
+   "bytes": 4449,
    "functions": [
     {
      "name": "check",
-     "line": 19,
+     "line": 20,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 28,
+     "line": 29,
      "args": ""
     },
     {
      "name": "_run",
-     "line": 32,
+     "line": 33,
      "args": ""
     }
    ],
    "signals": [],
    "consts": [
     "Screen",
+    "RosterScene",
     "SCENES",
     "SIZES"
    ],
    "exports": [],
    "refs": [
     "res://%s.tscn",
+    "res://roster.gd",
     "res://src/screen_scale.gd"
    ],
    "extends": "SceneTree",
@@ -6934,6 +6948,46 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Eyes-on render walk: title, battle, lab, farm at one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/render_walk.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/render_walk.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/roster_center_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1776,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 18,
+     "args": "label: String"
+    },
+    {
+     "name": "_wait",
+     "line": 27,
+     "args": "frames: int"
+    },
+    {
+     "name": "_run",
+     "line": 32,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Roster centered-page render walk: all six starters landscape, one portrait proof that portrait is pinned. Usage under xvfb: godot --path . --resolution 1280x720 \\ -s tools/roster_center_render.gd -- landscape godot --path . --resolution 720x1280 \\ -s tools/roster_center_render.gd -- portrait"
   },
   {
    "path": "tools/roster_render.gd",
