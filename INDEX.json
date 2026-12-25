@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 150,
+ "file_count": 152,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 7120,
-   "bytes": 219416
+   "lines": 7364,
+   "bytes": 225867
   },
   {
    "path": "README.md",
@@ -459,8 +459,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1249,
-   "bytes": 47844,
+   "lines": 1248,
+   "bytes": 47634,
    "functions": [
     {
      "name": "_ready",
@@ -583,7 +583,7 @@
     },
     {
      "name": "_play_note",
-     "line": 1229,
+     "line": 1228,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1154,60 +1154,65 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 276,
-   "bytes": 10986,
+   "lines": 336,
+   "bytes": 14586,
    "functions": [
     {
      "name": "_ready",
-     "line": 45,
+     "line": 53,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 53,
+     "line": 61,
      "args": "_delta: float",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
      "name": "_notification",
-     "line": 57,
+     "line": 65,
      "args": "what: int"
     },
     {
      "name": "_build_stage",
-     "line": 70,
+     "line": 78,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 89,
+     "line": 97,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 219,
+     "line": 244,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_settings",
-     "line": 229,
+     "line": 254,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 238,
+     "line": 263,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 248,
+     "line": 273,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 256,
+     "line": 281,
      "args": ""
+    },
+    {
+     "name": "_show_compliance",
+     "line": 304,
+     "args": "key: String"
     }
    ],
    "signals": [],
@@ -1223,12 +1228,17 @@
     "SettingsPanel",
     "Settings",
     "CreatureBody",
+    "DevNews",
+    "ReleaseGate",
+    "COMPLIANCE",
     "REF_W",
     "REF_H"
    ],
    "exports": [],
    "refs": [
+    "res://addons/dev_news/dev_news.gd",
     "res://addons/pause_toolkit/pause_toolkit.gd",
+    "res://addons/release_gate/release_gate.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/title_logo.webp",
@@ -6618,6 +6628,67 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Greyscale patterns made in code, tinted by albedo. No image files. Same kind, same pixels, every run: grain is deterministic tileable value noise (wrapped hash lattice), never a shared RNG stream, so call order cannot change a pattern and mipmaps settle instead of shimmering the way per-pixel white noise did. Every pattern is built from modulo coordinates and periodic noise, so it tiles seamlessly in both axes. Unknown kinds fall back to ground rather than crashing a caller with a typo.  Four quality tiers. \"normal\" is the shipped 128px set and is frozen: its pixels do not change when higher work lands. \"best\" is 256px, the same patterns refined with micro-detail, and is frozen too. \"ultra\" is 512px, the best pattern refined once more. \"maximum\" is 1024px, the ultra pattern refined once more, behind set_quality() for a settings toggle. Caches are keyed by quality, so flipping back returns the exact objects from before; the cost is holding every built tier (about 1.7 MB normal, about 6.8 MB best, about 27 MB ultra, about 108 MB maximum, all kinds and normals, mipmaps included). Structural kinds get a normal map; soft kinds would just look embossed, so they stay flat and cheaper. Bas"
+  },
+  {
+   "path": "addons/dev_news/dev_news.gd",
+   "kind": "gd",
+   "lines": 29,
+   "bytes": 749,
+   "functions": [
+    {
+     "name": "text",
+     "line": 9,
+     "args": "version: String"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Dev News (Micheal 2026-12-22): short game description and the home for update notes on the title screen. Add new updates at the top of the Updates list. Keep discovery-layer secrets out; this is player-facing copy. Install: one preload line."
+  },
+  {
+   "path": "addons/release_gate/release_gate.gd",
+   "kind": "gd",
+   "lines": 109,
+   "bytes": 4152,
+   "functions": [
+    {
+     "name": "is_release_build",
+     "line": 40,
+     "args": "",
+     "doc": "Release template build (the Play AAB, a release APK/web export). Editor and debug exports are not release builds."
+    },
+    {
+     "name": "data_safety",
+     "line": 92,
+     "args": ""
+    },
+    {
+     "name": "cash_store_visible_now",
+     "line": 98,
+     "args": "",
+     "doc": "Current-build conveniences for call sites."
+    },
+    {
+     "name": "profile_state_text_now",
+     "line": 108,
+     "args": "signed_in: bool"
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "BILLING_WIRED",
+    "ADS_WIRED",
+    "PLAY_GAMES_WIRED",
+    "PRIVACY_CONTACT",
+    "PRIVACY_SUMMARY"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Release gate: what a store release build may show before the services behind it exist. Billing, rewarded ads, and Play Games sign-in are not wired yet (no SDK, internet permission off), so a release build hides their entry points instead of shipping placeholder purchase/ad/sign-in UI to Play, where it reads as misleading content. Debug and editor builds keep every surface visible: that is Micheal's phone and the pins.  Flipping a WIRED flag is the wiring landing, never a display tweak: the same landing must add the SDK, the internet permission, the privacy policy, and the data-safety / ads / IAP declarations in docs/PLAY_STORE.md. The pin (tests/test_release_gate_privacy.gd) fails if a flag flips while the preset still says internet=false.  One preload line per caller; delete the line and the call sites to uninstall. No autoload, no reach into game state: callers pass the one fact the gate needs (entitlement owned). Privacy contact (Micheal 2026-12-22). One address for the hosted policy draft, Play Console listing, and the title Privacy overlay, so the three cannot drift. In-app privacy summary, shown in Settings. Must stay true: saves are local user:// files, nothing leaves the de"
   },
   {
    "path": "tools/anim2_render.gd",

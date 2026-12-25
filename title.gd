@@ -16,6 +16,14 @@ const PauseToolkit = preload(
 const SettingsPanel = preload("res://src/settings_panel.gd")
 const Settings = preload("res://src/settings.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const DevNews = preload("res://addons/dev_news/dev_news.gd")
+const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
+const COMPLIANCE := {
+	"Privacy": "Privacy Policy\n\nForbidden Bloodlines collects nothing. There is no account, no advertising, no analytics, and no tracking, and this version does not connect to the internet.\n\nYour empire, settings, and creatures are saved only on this device, in the app's private storage, and are never sent anywhere. Uninstalling deletes that data. Starting a New Game replaces your empire.\n\nIf a future version adds accounts, purchases, ads, or any data collection, this policy will be updated before that version is released.\n\nContact: " + ReleaseGate.PRIVACY_CONTACT,
+	"Terms": "Terms of Use\n\nForbidden Bloodlines is provided as-is for your personal, non-commercial play. Your empire lives on this device; uninstalling deletes it.\n\nDo not redistribute, sell, or pass off the game, its art, or its music as your own.\n\nPlay fair, feed your creatures, and mind the Warlords.",
+	"Credits": "Credits\n\nForbidden Bloodlines\n\nDesign and direction\nMicheal Langille\n\nPartner in crime\nRook\n\nEngine: Godot\n\nFor everyone building an empire by hand.",
+}
+var _compliance_panel: PanelContainer
 
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
@@ -136,50 +144,67 @@ func _build_ui() -> void:
 		if gs != null and gs.expedition != null:
 			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
 		var cont := ButtonStyle.apply(kit.button(cont_label, {"variant": "primary"}))
-		cont.add_theme_font_size_override("font_size", 29)
+		cont.add_theme_font_size_override("font_size", 28)
 		cont.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file("res://homestead.tscn"))
 		menu.append(cont)
 	var new_game := ButtonStyle.apply(kit.button("New Game", {"variant": "primary" if not has_save else "default"}))
-	new_game.add_theme_font_size_override("font_size", 34)
+	new_game.add_theme_font_size_override("font_size", 23)
 	new_game.pressed.connect(func() -> void:
 		if has_save:
 			_show_panel(_confirm_panel)
 		else:
 			_start_new())
 	menu.append(new_game)
+	var settings_button := ButtonStyle.apply(kit.button("Settings", {}))
+	settings_button.add_theme_font_size_override("font_size", 23)
+	settings_button.pressed.connect(func() -> void:
+		_pause.open_from("title", func() -> void:
+			_pause.open_settings(_settings())
+			_confirm_panel.visible = false
+			_dim.visible = true))
+	menu.append(settings_button)
 	# One stack, both orientations. Portrait rides the
 	# bottom center; landscape rides the left under the
 	# title. Watch Endgame came off the door by Micheal's
 	# word, 2026-12-25; the demo stays in code, unlisted.
-	var heights := [84.0, 84.0]
-	var bottom := -56.0
+	var heights := [64.0, 50.0, 50.0]
+	var bottom := -124.0
 	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 440.0
+		var w := 340.0 if i == 0 and has_save else 300.0
 		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
-		bottom -= h + 16.0
+		bottom -= h + 10.0
 		layer.add_child(b)
 	var top := 368.0
 	for i in range(menu.size()):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
-		var w := 430.0
+		var w := 340.0 if i == 0 and has_save else 300.0
 		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
-		top += h + 14.0
-	# Sound door, top right inside the border: the game
-	# found its voice before its volume knob, and a new
-	# player should find the knob before the first battle.
-	var sound_button := ButtonStyle.apply(kit.button("Sound", {"variant": "ghost"}))
-	place(sound_button, 1.0, 0.0, 1.0, 0.0, -196, 24, -36, 84)
-	sound_button.add_theme_font_size_override("font_size", 27)
-	sound_button.pressed.connect(func() -> void:
-		_pause.open_from("title", func() -> void:
-			_pause.open_settings(_settings())
-			_confirm_panel.visible = false
-			_dim.visible = true))
-	layer.add_child(sound_button)
+		top += h + 10.0
+	# Compliance footer inside the frame, Scavenger
+	# standard: Privacy / Terms / Credits / Dev News.
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	place(footer, 0.0, 1.0, 1.0, 1.0, 40, -108, -40, -64)
+	for entry in [["Privacy Policy", "Privacy"], ["Terms of Use", "Terms"], ["Credits", "Credits"], ["Dev News", "DevNews"]]:
+		var fb := ButtonStyle.apply(kit.button(entry[0], {"variant": "ghost"}))
+		fb.custom_minimum_size = Vector2(152, 44)
+		fb.add_theme_font_size_override("font_size", 17)
+		var key: String = entry[1]
+		fb.pressed.connect(func() -> void: _show_compliance(key))
+		footer.add_child(fb)
+	layer.add_child(footer)
+	var build_label := Label.new()
+	build_label.text = "v" + String(ProjectSettings.get_setting("application/config/version", "0.1.0"))
+	build_label.add_theme_font_size_override("font_size", 15)
+	build_label.add_theme_color_override("font_color", Color.WHITE)
+	place(build_label, 1.0, 1.0, 1.0, 1.0, -120, -52, -40, -28)
+	build_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	layer.add_child(build_label)
 	# Modal discipline: a dim layer eats every tap outside the
 	# open panel, panels never stack, and each panel carries its
 	# own buttons inside its frame.
@@ -274,3 +299,38 @@ func _show_intro() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	box.add_child(go)
 	panel.visible = true
+
+
+func _show_compliance(key: String) -> void:
+	_dim.visible = true
+	if _compliance_panel != null:
+		_compliance_panel.queue_free()
+	var kit := UiKit.new(Palette.kit_config())
+	_compliance_panel = _panel(kit, _dim.get_parent(), Vector2(30, 240), Vector2(660, 630))
+	Screen.fit(_compliance_panel)
+	Screen.wide(_compliance_panel, .5, .5, .5, .5, -330, -315, 330, 315)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 20)
+	_compliance_panel.add_child(box)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	var body := kit.label("", {})
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 580
+	body.add_theme_font_size_override("font_size", 21)
+	if key == "DevNews":
+		body.text = DevNews.text(String(ProjectSettings.get_setting("application/config/version", "0.1.0")))
+	else:
+		body.text = COMPLIANCE[key]
+		if key == "Privacy":
+			body.text += "\n\n" + ReleaseGate.PRIVACY_SUMMARY
+	scroll.add_child(body)
+	var close := ButtonStyle.apply(kit.button("Close", {"variant": "primary"}))
+	close.custom_minimum_size = Vector2(240, 56)
+	close.add_theme_font_size_override("font_size", 24)
+	close.pressed.connect(func() -> void:
+		_compliance_panel.visible = false
+		_dim.visible = false)
+	box.add_child(close)
+	_compliance_panel.visible = true
