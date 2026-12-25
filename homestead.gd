@@ -537,6 +537,13 @@ func _bump_panel_fonts(node: Node) -> void:
 
 func _assign_demo_workers() -> void:
 	var gs = get_node_or_null("/root/GameState")
+	# Workers earned (FB-21): farm by hand until first
+	# capture grows the roster beyond the starters.
+	if gs != null and gs.homestead == farm \
+			and gs.roster().size() <= 3 and gs.codex.is_empty():
+		_message = "Workers come after your first capture. Hands first."
+		_refresh()
+		return
 	if gs != null and gs.homestead == farm:
 		var working := 0
 		for creature in gs.roster():

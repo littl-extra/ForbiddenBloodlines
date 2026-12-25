@@ -26,7 +26,7 @@ Three starters, manual Move then Act, tap blue tile,
 tap foe, Head/Tail/Keep/Net/Wait. No gambits, no
 Auto. Farm by hand: walk the actor, tend plots,
 collect eggs, queue Kitchen. Map: march by hand,
-fog, nearest den, craft first net. Not meant to win
+fog, nearest den, three nets in pantry, craft more. Not meant to win
 them all; smart positioning is the edge.
 Code: gambits/Auto hidden until first capture,
 manual move, walkable farm, 200x200 fogged map.
@@ -109,6 +109,20 @@ Missing: teeth. This is the lock that matters most.
   come later.
 - Every gate is a removal from a proven whole
   (build ceiling, then ration), never a promise.
+
+## Audit gaps (failure log FB-20..24, 2026-12-25)
+
+- FB-20 P0: gambit catalog ungated at first capture,
+  37 conditions/8 actions/AND-NOT all editable.
+  Micheal lock: ladder or open catalog.
+- FB-21 fixed: workers were assignable day one,
+  now gated behind first capture.
+- FB-22: farm full-size day one, no growth gates.
+  Open lock 4.
+- FB-23: Lab/Cards/Farm doors open fresh, nodes
+  claimable any order reach allows, objective is
+  advice not gate. Only Spire hard-gated.
+- FB-24: stale docs being corrected.
 
 ## Open locks for Micheal
 

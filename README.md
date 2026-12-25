@@ -31,9 +31,9 @@ lab, monster cards, save and load, all six bloodlines.
 - Your creatures are knocked out for a day, never lost.
 
 The main scene is the title screen: New Game, Continue, How to
-Play, Watch Endgame. Battles wait for your orders unless Auto is
-on. Across 100 varied demo seeds the squad wins about 72 and nets
-the Keep foe about 92.
+Play. Battles wait for your orders; gambits and Auto unlock
+at first capture. Manual smart play is the early edge; dumb
+Auto wins some demo seeds, not most.
 
 Slice 2 stands beside it: the homestead by hand. Sixteen plots,
 four hens, one mill, one oven, on the 720-second day clock with
