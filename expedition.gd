@@ -10,6 +10,8 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
+const Chatter = preload("res://src/chatter.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -50,6 +52,13 @@ var _march_points: Array = []
 var _march_s := 0.0
 var _march_total := 0.0
 var _marching := false
+# At rest the squad mutters runes like the title arc and
+# farm workers: one bubble at a time, quiet between, and
+# silence on the march so movement stays the signal.
+var _warband_bubbles: Array = []
+var _next_chatter := Chatter.FIRST_SEC
+var _last_speaker := -1
+var _chat_rng := RandomNumberGenerator.new()
 var _haptics: Node
 # Node defenders pacing their guard post, rebuilt with the
 # map: {body, base, kind, phase}. Presence mirrors the
@@ -353,6 +362,30 @@ func _process(delta: float) -> void:
 			_march_s = _march_total
 			_marching = false
 		_place_warband()
+	elif not _warband_bodies.is_empty():
+		# At rest the file is alive, not frozen: the lead
+		# watches a narrow arc, followers glance wider and
+		# shift their weight. Visual only; the hex, the
+		# tap, and Fight never read these offsets.
+		_place_warband()
+		for i in range(_warband_bodies.size()):
+			var body: Node3D = _warband_bodies[i]
+			if not is_instance_valid(body):
+				continue
+			var idle := warband_idle_pose(i, _pulse)
+			body.position += idle["offset"]
+			body.rotation.y += float(idle["heading"])
+	for bubble in _warband_bubbles:
+		if is_instance_valid(bubble):
+			TalkBubble.tick(bubble, _pulse)
+	if not _marching and _pulse >= _next_chatter:
+		var who := Chatter.pick(_warband_bubbles.size(),
+			_last_speaker, _chat_rng)
+		if who >= 0 and is_instance_valid(_warband_bubbles[who]):
+			_last_speaker = who
+			TalkBubble.show_content(_warband_bubbles[who],
+				TalkBubble.roll_content(_chat_rng), _pulse)
+		_next_chatter = _pulse + Chatter.gap(_chat_rng)
 	for guard in _defenders:
 		var body: Node3D = guard["body"]
 		if not is_instance_valid(body):
@@ -398,6 +431,26 @@ static func patrol_gait(kind: String) -> float:
 		"stronghold":
 			return 0.30
 	return 0.0
+
+
+## Pure: a warband member at rest. The lead watches a
+## narrow arc ahead; followers glance wider, each on its
+## own phase so the file never turns as one puppet. The
+## glance dwells at its extremes (shaped sine) instead of
+## sweeping like a radar, and the weight shift stays
+## inside a few centimeters so legs never read as steps.
+static func warband_idle_pose(index: int, time: float) -> Dictionary:
+	var lead := index <= 0
+	var amp := 0.16 if lead else 0.42
+	var rate := 0.45 if lead else 0.38
+	var phase := float(maxi(index, 0)) * 1.7
+	var s := sin(time * rate + phase)
+	var shaped := signf(s) * pow(absf(s), 0.6)
+	var sway := 0.015 if lead else 0.03
+	var offset := Vector3(
+		sway * sin(time * 0.5 + phase * 2.0), 0.0,
+		sway * cos(time * 0.42 + phase))
+	return {"heading": amp * shaped, "offset": offset}
 
 
 static func patrol_pose(kind: String, time: float,
@@ -447,6 +500,8 @@ func _sync_warband() -> void:
 		for body in _warband_bodies:
 			body.queue_free()
 		_warband_bodies = []
+		_warband_bubbles = []
+		_last_speaker = -1
 		for i in range(roster.size()):
 			var body := CreatureBody.build(roster[i])
 			body.scale = Vector3.ONE * (0.68 if i == 0 else 0.60)
@@ -456,6 +511,7 @@ func _sync_warband() -> void:
 				body.get_node("Nameplate").visible = false
 			_warband_layer.add_child(body)
 			_warband_bodies.append(body)
+			_warband_bubbles.append(TalkBubble.build(body, 2.35))
 	if not _marching:
 		_march_points = [hex_to_world(world.warband_pos) + Vector3(0, 0.03, 0)]
 		_march_total = 0.0

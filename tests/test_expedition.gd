@@ -334,6 +334,44 @@ func _init() -> void:
 			> scene.patrol_gait("stronghold")
 		and scene.patrol_gait("stronghold") > 0.0
 		and scene.patrol_gait("spire") == 0.0)
+	# Warband at rest: lead watches narrow, followers glance
+	# wider on their own phases, weight shift never a step.
+	var idle_bounded := true
+	var lead_max := 0.0
+	var follower_max := 0.0
+	for step in range(80):
+		var t := float(step) * 0.31
+		for index in range(4):
+			var idle: Dictionary = scene.warband_idle_pose(index, t)
+			if (idle["offset"] as Vector3).length() > 0.045:
+				idle_bounded = false
+			if index == 0:
+				lead_max = maxf(lead_max,
+					absf(float(idle["heading"])))
+			else:
+				follower_max = maxf(follower_max,
+					absf(float(idle["heading"])))
+	check("warband idle weight shift stays planted", idle_bounded)
+	check("lead watches narrow, followers glance wider",
+		lead_max > 0.05 and lead_max < 0.2
+		and follower_max > lead_max * 1.8
+		and follower_max <= 0.42)
+	check("idle phases differ down the file",
+		scene.warband_idle_pose(1, 2.0)["heading"]
+			!= scene.warband_idle_pose(2, 2.0)["heading"])
+	check("every warband member can mutter",
+		scene._warband_bubbles.size() == scene._warband_bodies.size()
+		and not scene._warband_bubbles.is_empty())
+	scene._marching = false
+	scene._next_chatter = 0.0
+	scene._last_speaker = -1
+	var idle_before: float = scene._warband_bodies[0].rotation.y
+	scene._process(1.3)
+	check("resting warband turns its head, not frozen",
+		absf(scene._warband_bodies[0].rotation.y - idle_before) > 0.01)
+	check("resting squad mutters, then quiet between lines",
+		scene._last_speaker >= 0
+		and scene._next_chatter > scene._pulse + 3.0)
 	check("map defenders stand their posts",
 		scene._defenders.size() >= 1)
 	if not scene._defenders.is_empty():

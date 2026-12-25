@@ -702,6 +702,20 @@ hashes reported. Still working at wake is the sign.
   raised to match. Phone verdict owed: defender stride at
   map zoom.
 
+- Warband idle life (queue 3, map life): the squad stood
+  frozen in file between marches, breathing only. At rest
+  the lead now watches a narrow arc while followers glance
+  wider on their own phases, dwell at the extremes, and
+  shift weight a few centimeters, never enough to read as
+  steps; one pure warband_idle_pose owns it, visual only,
+  hex and Fight never read it. The squad also mutters
+  runes through the same chatter scheduler as title and
+  farm, one bubble at a time, silent on the march.
+  Suites 643 exact (expedition 91), CI floor raised,
+  index rebuilt (108 files, 586 functions).
+  Phone verdict owed: glance width and bubble height
+  over the lead nameplate on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

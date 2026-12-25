@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4904,
-   "bytes": 148564
+   "lines": 4910,
+   "bytes": 148805
   },
   {
    "path": "README.md",
@@ -23,154 +23,166 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 910,
-   "bytes": 32582,
+   "lines": 981,
+   "bytes": 35279,
    "functions": [
     {
      "name": "_ready",
-     "line": 65,
-     "args": ""
-    },
-    {
-     "name": "_build_stage",
      "line": 74,
      "args": ""
     },
     {
+     "name": "_build_stage",
+     "line": 83,
+     "args": ""
+    },
+    {
      "name": "_build_ui",
-     "line": 98,
+     "line": 107,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 286,
+     "line": 295,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 295,
+     "line": 304,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 304,
+     "line": 313,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 324,
+     "line": 333,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 332,
+     "line": 341,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 345,
+     "line": 354,
      "args": "delta: float"
     },
     {
      "name": "defender_shown",
-     "line": 371,
+     "line": 404,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one."
     },
     {
+     "name": "patrol_gait",
+     "line": 425,
+     "args": "kind: String",
+     "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
+    },
+    {
+     "name": "warband_idle_pose",
+     "line": 442,
+     "args": "index: int, time: float",
+     "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
+    },
+    {
      "name": "_marching_roster",
-     "line": 415,
+     "line": 482,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 426,
+     "line": 493,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 455,
+     "line": 525,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 476,
+     "line": 546,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 487,
+     "line": 557,
      "args": "event: InputEvent"
     },
     {
      "name": "point_blocked",
-     "line": 536,
+     "line": 606,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 543,
+     "line": 613,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 551,
+     "line": 621,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 574,
+     "line": 644,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 597,
+     "line": 667,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 601,
+     "line": 671,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 608,
+     "line": 678,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 636,
+     "line": 706,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 672,
+     "line": 742,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 684,
+     "line": 754,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 699,
+     "line": 769,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 706,
+     "line": 776,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 735,
+     "line": 805,
      "args": ""
     }
    ],
@@ -182,14 +194,18 @@
     "Haptics",
     "Hud",
     "DawnBanner",
+    "TalkBubble",
+    "Chatter",
     "UiKit"
    ],
    "exports": [],
    "refs": [
     "res://addons/haptics/haptics.gd",
     "res://addons/hud_kit/hud_kit.gd",
+    "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
+    "res://src/chatter.gd",
     "res://src/creature_body.gd",
     "res://src/dawn_banner.gd",
     "res://src/expedition.gd"
@@ -1229,8 +1245,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 716,
-   "bytes": 37475,
+   "lines": 727,
+   "bytes": 37998,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1983,80 +1999,86 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 549,
-   "bytes": 20953,
+   "lines": 560,
+   "bytes": 21451,
    "functions": [
     {
      "name": "_ready",
-     "line": 35,
+     "line": 40,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 45,
+     "line": 50,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 53,
+     "line": 58,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 57,
+     "line": 62,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 125,
+     "line": 130,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 145,
+     "line": 150,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
+     "name": "moving_amount",
+     "line": 174,
+     "args": "speed: float, floor_amount: float",
+     "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
+    },
+    {
      "name": "play_capture_struggle",
-     "line": 292,
+     "line": 303,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 296,
+     "line": 307,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 300,
+     "line": 311,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 305,
+     "line": 316,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 310,
+     "line": 321,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 326,
+     "line": 337,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 333,
+     "line": 344,
      "args": "socket_name: String"
     },
     {
      "name": "_process",
-     "line": 337,
+     "line": 348,
      "args": "delta: float"
     }
    ],
@@ -2068,7 +2090,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node3D",
-   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
   },
   {
    "path": "src/creatures.gd",
@@ -2898,8 +2920,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1624,
-   "bytes": 77248,
+   "lines": 1633,
+   "bytes": 77697,
    "functions": [
     {
      "name": "check",
@@ -2993,8 +3015,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 372,
-   "bytes": 16389,
+   "lines": 418,
+   "bytes": 18224,
    "functions": [
     {
      "name": "check",
