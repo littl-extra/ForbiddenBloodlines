@@ -25,6 +25,8 @@ var _cam_offset := Vector3(5.7, 6.8, 6.0)
 var _cam_zoom := 1.0
 var _dragging := false
 var _resolved := false
+var auto_mode := false
+var _auto_button: Button
 var _world: Node3D
 var _bodies: Dictionary = {}
 
@@ -109,6 +111,13 @@ func _build_ui() -> void:
 	_button(layer, "Step", Vector2(200, 1140), func() -> void: _step())
 	_button(layer, "Restart", Vector2(370, 1140), func() -> void: _restart())
 	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
+	# Manual orders row. Hands first; Auto is the earned layer.
+	_button(layer, "Head", Vector2(30, 1040), func() -> void: _order("head"))
+	_button(layer, "Tail", Vector2(200, 1040), func() -> void: _order("tail"))
+	_button(layer, "Net", Vector2(370, 1040), func() -> void: _order("net"))
+	_auto_button = _button(layer, "Auto: off", Vector2(540, 1040), func() -> void:
+		auto_mode = not auto_mode
+		_auto_button.text = "Auto: on" if auto_mode else "Auto: off")
 	_button(layer, "Farm", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(370, 24), func() -> void:
@@ -239,10 +248,22 @@ func _process(delta: float) -> void:
 		return
 	if paused:
 		return
+	if not auto_mode:
+		var actor := battle.next_actor()
+		if actor != "" and battle.unit(actor)["team"] == "player":
+			return # your move, commander
 	_timer += delta
 	if _timer >= 0.9:
 		_timer = 0.0
 		_step()
+
+
+func _order(kind: String) -> void:
+	var actor := battle.next_actor()
+	if actor == "" or battle.unit(actor)["team"] != "player":
+		return
+	battle.act(actor, kind)
+	_refresh()
 
 
 func _step() -> void:

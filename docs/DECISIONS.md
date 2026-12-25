@@ -45,3 +45,20 @@ creature's tactics grow with the empire. Early gambits are simple
 (attack nearest, net the Keep), later ones are a real program
 (poise thresholds, height, status, ally HP). The editor shows
 locked lines as goals, not as missing UI.
+
+## Manual first, automation earned (2026-12-24, Micheal)
+
+In the beginning it is not auto-battle at all. The player gives
+orders by hand. Automation is earned, system by system, for
+everything: first gambit is "attack nearest", farm chores become
+worker jobs, marching becomes patrol teams. End state: teams of
+monsters auto-farming the map for resources and kills while the
+player fuses favorites for farming and fighting. Nobody watches
+a battle they have already solved.
+
+Endgame needs a real reason, not completionism or vanity.
+Candidate teeth, to lock with Micheal: Ascension Warlords that
+adapt to your most-used bloodline and gambits, territory that
+must be defended against rival empires, forbidden fusions that
+open new mechanics instead of bigger numbers, and seasonal
+Spire mutators that break last season's solved team.

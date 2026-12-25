@@ -902,7 +902,7 @@ func _move_toward(u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_h
 
 ## One full gambit turn: read lines top down, move, act, spend CT.
 ## Direct orders bypass this and call the pieces plainly.
-func act(actor_id: String) -> Dictionary:
+func act(actor_id: String, order: String = "") -> Dictionary:
 	var u := unit(actor_id)
 	var result := {"ok": false, "kind": "wait"}
 	if u.is_empty() or not alive(u):
@@ -923,7 +923,29 @@ func act(actor_id: String) -> Dictionary:
 	var head_type := String(Bloodlines.part(head).get("bloodline", u["dominant"]))
 	var action := ""
 	var target: Dictionary = {}
+	if order != "":
+		# Manual order from the player. Automation is earned;
+		# hands come first.
+		match order:
+			"head":
+				action = "head"
+				target = _preferred_foe(u, foes)
+			"tail":
+				action = "tail"
+				target = _preferred_foe(u, foes)
+			"net":
+				for foe in foes:
+					if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
+						action = "net"
+						target = foe
+						break
+				if action == "":
+					action = "wait"
+			_:
+				action = "wait"
 	for line in u["gambits"]:
+		if action != "":
+			break
 		match String(line.get("if", "")):
 			"stunned_keep_foe":
 				for foe in foes:
