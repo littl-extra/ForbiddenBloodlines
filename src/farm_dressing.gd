@@ -183,6 +183,10 @@ static func plot_rects() -> Array:
 static func build(parent: Node3D) -> void:
 	for piece in pieces():
 		var instance := MeshInstance3D.new()
+		# Named so farm life can find the ember glow and
+		# pulse it only while the oven really cooks.
+		instance.name = String(piece["name"])
+		instance.set_meta("piece_name", String(piece["name"]))
 		var size: Vector3 = piece["size"]
 		match String(piece["kind"]):
 			"sphere":

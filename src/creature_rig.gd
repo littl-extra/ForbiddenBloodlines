@@ -56,6 +56,11 @@ var _sig_name := ""
 ## stride, hop, wing beat, or slither wave for this limbs
 ## part, so feet plant where the ground says, at any speed.
 var _gait_phase := 0.0
+## Farm chore this body is working, set by the homestead
+## scene. Empty in battle: chore channels only ever ride
+## on a body the farm placed at a chore spot.
+var _chore_job := ""
+var _chore_phase := 0.0
 
 ## Seconds from net throw to the prey settling in it, and the
 ## victory hop's full arc. The scene hides a captured body only
@@ -777,67 +782,197 @@ static func eye_open(time: float, phase: float,
 	return 1.0 - 0.92 * pow(sin(k * PI), 1.5)
 
 
+## Smooth 0..1 ramp across a cycle window, for phased
+## chore cycles: anticipation, strike, bite, recover.
+static func _phase_k(cycle: float, start: float,
+		end: float) -> float:
+	return smoothstep(start, end, cycle)
+
+
 ## How a worker body works its chore on the farm. Pure math,
 ## pinned by the suite. offset is added to the chore spot,
 ## lean tips the body into the work (rotation.z, negative
 ## dips the head toward local +x, as travelling lean does),
-## turn offsets the scene's base facing (rotation.y). Every job reads differently at a glance:
-## digging dips, pouring holds a lean, milling pushes a
-## circle, cooking stirs a small one, hauling paces a line
-## and turns at the ends, guarding scans slow and still.
-## Unknown jobs idle in place: no invented work.
+## turn offsets the scene's base facing (rotation.y).
+## Socket channels ride on top in _process when the farm
+## sets a chore: head_pitch, head_yaw, tail_yaw,
+## tail_pitch, limb_swing, squash. bite is the strike
+## moment 0..1, spray the watering pour, prop_swing drives
+## the scene's hoe, spoon, or crate. Cycles are phased
+## with anticipation and bite, never sine wobble (the
+## hoe_tend_anim and watering_pose pattern). Field work
+## rotates till, sow, harvest sub-beats. Unknown jobs
+## idle in place: no invented work.
 static func chore_pose(job: String, time: float,
 		phase: float) -> Dictionary:
 	var pose := {"offset": Vector3.ZERO, "lean": 0.0,
-		"turn": 0.0}
+		"turn": 0.0, "head_pitch": 0.0, "head_yaw": 0.0,
+		"tail_yaw": 0.0, "tail_pitch": 0.0,
+		"limb_swing": 0.0, "squash": 1.0, "bite": 0.0,
+		"spray": 0.0, "prop_swing": 0.0, "sub_beat": ""}
 	var t := time + phase
 	match job:
 		"farm":
-			# Dig, lift, dig: a deep dip with a short shove.
-			var dig := pow(maxf(sin(t * 2.4), 0.0), 1.5)
-			pose["lean"] = -0.38 * dig
-			pose["offset"] = Vector3(0.10 * dig,
-				-0.06 * dig, 0.0)
+			# One 1.6 second cycle, three sub-beats in
+			# turn: till chop, sow scatter, harvest
+			# gather. The field hand does the whole
+			# plot loop, each beat shaped differently.
+			var cycle := fposmod(t / 1.6, 1.0)
+			var beat := int(floor(t / 1.6)) % 3
+			var lift := _phase_k(cycle, 0.0, 0.35) \
+				* (1.0 - _phase_k(cycle, 0.35, 0.5))
+			var strike := _phase_k(cycle, 0.35, 0.5) \
+				* (1.0 - _phase_k(cycle, 0.65, 0.95))
+			pose["bite"] = strike
+			match beat:
+				0:
+					pose["sub_beat"] = "till"
+					pose["lean"] = 0.12 * lift - 0.40 * strike
+					pose["offset"] = Vector3(
+						0.12 * strike, 0.05 * lift
+						- 0.06 * strike, 0.0)
+					pose["head_pitch"] = -0.35 * strike \
+						+ 0.15 * lift
+					pose["prop_swing"] = -1.1 * lift \
+						+ 1.3 * strike
+					pose["squash"] = 1.0 - 0.07 * strike
+					pose["tail_pitch"] = 0.3 * lift
+				1:
+					pose["sub_beat"] = "sow"
+					var scatter := sin(cycle * PI)
+					pose["lean"] = -0.18 * scatter
+					pose["turn"] = 0.45 * sin(cycle * TAU)
+					pose["head_yaw"] = 0.5 * sin(cycle * TAU)
+					pose["head_pitch"] = -0.25 * scatter
+					pose["prop_swing"] = 0.8 * sin(cycle * TAU)
+					pose["bite"] = scatter * 0.5
+				_:
+					pose["sub_beat"] = "harvest"
+					var gather := _phase_k(cycle, 0.1, 0.45) \
+						* (1.0 - _phase_k(cycle, 0.6, 0.9))
+					pose["lean"] = -0.34 * gather \
+						+ 0.08 * _phase_k(cycle, 0.6, 0.8) \
+						* (1.0 - _phase_k(cycle, 0.85, 1.0))
+					pose["offset"] = Vector3(0.08 * gather,
+						-0.05 * gather, 0.0)
+					pose["head_pitch"] = -0.4 * gather
+					pose["prop_swing"] = 0.9 * gather
+					pose["squash"] = 1.0 - 0.05 * gather
+					pose["tail_yaw"] = 0.4 * sin(cycle * TAU)
 		"water_brew":
 			# Pouring: lean held, swaying slow side to side
-			# as the water walks the row.
+			# as the water walks the row. Spray breathes
+			# with the sweep, strongest mid-pass.
+			var sweep := sin(t * 0.55)
 			pose["lean"] = -0.26 - 0.05 * sin(t * 1.1)
-			pose["turn"] = 0.30 * sin(t * 0.55)
-			pose["offset"] = Vector3(0.0, 0.0,
-				0.16 * sin(t * 0.55))
+			pose["turn"] = 0.30 * sweep
+			pose["offset"] = Vector3(0.0, 0.0, 0.16 * sweep)
+			pose["head_pitch"] = -0.30
+			pose["head_yaw"] = 0.35 * sweep
+			pose["spray"] = 0.55 + 0.45 * cos(t * 0.55)
+			pose["prop_swing"] = 0.35 * sweep
+			pose["tail_yaw"] = 0.3 * sin(t * 1.4)
 		"mill":
 			# Pushing the wheel round: the body walks a
-			# small circle, leaning into the push.
+			# small circle, leaning into the push, steps
+			# landing with the circle.
 			pose["offset"] = Vector3(0.22 * sin(t * 1.6),
 				0.03 * absf(sin(t * 3.2)),
 				0.22 * cos(t * 1.6))
 			pose["lean"] = -0.20
 			pose["turn"] = fposmod(t * 1.6 + PI * 0.25, TAU)
+			pose["head_pitch"] = -0.22
+			pose["limb_swing"] = 0.45 * sin(t * 3.2)
+			pose["squash"] = 1.0 - 0.03 * absf(sin(t * 3.2))
 		"cook":
 			# Stirring the pot: a tight circle, head-down
-			# lean, never leaving the stove.
+			# lean, spoon circling, never leaving the stove.
 			pose["offset"] = Vector3(0.07 * sin(t * 2.8),
 				0.0, 0.07 * cos(t * 2.8))
 			pose["lean"] = -0.30 - 0.04 * sin(t * 2.8)
 			pose["turn"] = 0.18 * sin(t * 1.4)
+			pose["head_pitch"] = -0.38 - 0.06 * sin(t * 2.8)
+			pose["prop_swing"] = sin(t * 2.8)
+			pose["tail_yaw"] = 0.25 * sin(t * 2.8)
 		"haul_mine":
-			# Pacing the haul line, turning at each end.
-			# The turn eases through the ends of the line
-			# instead of snapping.
+			# Pacing the haul line under a crate, turning
+			# at each end. The turn eases through the ends
+			# of the line instead of snapping.
 			var pace := sin(t * 0.9)
 			pose["offset"] = Vector3(0.55 * pace,
 				0.05 * absf(sin(t * 4.5)), 0.0)
 			pose["lean"] = -0.12
 			pose["turn"] = PI * 0.25 - PI * 0.5 \
 				* (1.0 - tanh(3.0 * cos(t * 0.9)) / tanh(3.0))
+			pose["limb_swing"] = 0.5 * sin(t * 4.5)
+			pose["head_pitch"] = -0.15
+			pose["tail_pitch"] = -0.2
+			pose["squash"] = 1.0 - 0.04 * absf(sin(t * 4.5))
+			pose["prop_swing"] = 0.12 * sin(t * 4.5)
 		"guard_hunt":
-			# On watch: planted, scanning slow, a small
-			# alert rise now and then. Stillness is the tell.
+			# On watch: planted, head scanning in snaps
+			# wider than the body turn, a small alert rise
+			# now and then. Stillness is the tell.
 			pose["turn"] = 0.65 * sin(t * 0.45)
 			pose["offset"] = Vector3(0.0,
 				0.05 * pow(maxf(sin(t * 0.9), 0.0), 6.0),
 				0.0)
+			pose["head_yaw"] = 0.75 * tanh(2.2 * sin(t * 0.45 + 0.4))
+			pose["head_pitch"] = 0.08
+			pose["tail_yaw"] = 0.15 * sin(t * 0.9)
+		"coop":
+			# Scattering feed and watching the hens take
+			# it: dip, scatter sweep, head down following
+			# the flock, then up again.
+			var cycle := fposmod(t / 2.2, 1.0)
+			var scatter := _phase_k(cycle, 0.15, 0.35) \
+				* (1.0 - _phase_k(cycle, 0.55, 0.85))
+			pose["lean"] = -0.28 * scatter
+			pose["turn"] = 0.4 * sin(cycle * TAU)
+			pose["head_pitch"] = -0.45 * scatter
+			pose["head_yaw"] = 0.4 * sin(cycle * TAU + 0.6)
+			pose["prop_swing"] = 1.0 * scatter
+			pose["bite"] = scatter
+			pose["tail_yaw"] = 0.35 * sin(t * 2.0)
+		"idle":
+			# Off the clock near its station: a slow
+			# wander oval, looking around, no work claimed.
+			pose["offset"] = Vector3(0.30 * sin(t * 0.35),
+				0.02 * absf(sin(t * 1.4)),
+				0.22 * cos(t * 0.35))
+			pose["turn"] = 0.8 * sin(t * 0.35 + 1.1)
+			pose["head_yaw"] = 0.45 * sin(t * 0.7)
+			pose["tail_yaw"] = 0.4 * sin(t * 1.8)
+			pose["limb_swing"] = 0.25 * sin(t * 1.4)
+		"rest":
+			# Settled in the shade: squash low, slow
+			# breath, head down, tail barely moving.
+			var breath := sin(t * 0.9)
+			pose["squash"] = 0.93 + 0.02 * breath
+			pose["lean"] = -0.06
+			pose["head_pitch"] = -0.28 + 0.05 * breath
+			pose["offset"] = Vector3(0.0, -0.04, 0.0)
+			pose["tail_yaw"] = 0.12 * sin(t * 0.9)
 	return pose
+
+
+## The farm places this body at a chore. Socket channels
+## from chore_pose ride over the bloodline idle in
+## _process; body offset, lean, and turn stay the scene's
+## write, so the spot truth lives in one place.
+func set_chore(job: String, phase: float,
+		time_now: float = -1.0) -> void:
+	_chore_job = job
+	_chore_phase = phase
+	# The scene's life clock and the rig clock must agree
+	# or the hoe bites after the body dips. Rebuilt bodies
+	# restart their rig clock; the scene hands its own over.
+	if time_now >= 0.0:
+		_time = time_now
+
+
+func chore_job() -> String:
+	return _chore_job
 
 
 func play_capture_struggle() -> void:
@@ -1588,6 +1723,22 @@ func _process(delta: float) -> void:
 	var hide := _socket("Hide")
 	if hide:
 		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
+	# Farm chore socket channels ride over the idle: the
+	# head works the chore, the tail answers, limbs swing
+	# the step, squash carries the effort. Battle bodies
+	# never carry a chore, so this is farm-only by state.
+	if _chore_job != "" and state == "idle":
+		var chore := chore_pose(_chore_job, _time, _chore_phase)
+		if head:
+			head.rotation.z += float(chore["head_pitch"])
+			head.rotation.y += float(chore["head_yaw"])
+		if tail:
+			tail.rotation.y += float(chore["tail_yaw"])
+			tail.rotation.z += float(chore["tail_pitch"])
+		if limbs:
+			limbs.rotation.z += float(chore["limb_swing"]) * 0.5
+			limbs.rotation.x += float(chore["limb_swing"]) * 0.3
+		rig.scale.y *= float(chore["squash"])
 	if state == "stun":
 		# The entry lurch hands over to the standing wobble.
 		var wobble := clampf(_state_t / 0.5, 0.0, 1.0)

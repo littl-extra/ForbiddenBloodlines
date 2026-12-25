@@ -22,6 +22,7 @@ const DawnBanner = preload("res://src/dawn_banner.gd")
 const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
+const FarmLife = preload("res://src/farm_life.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -47,6 +48,12 @@ var _worker_bodies: Array = []
 var _hens: Array = []
 var _mill_wheel: MeshInstance3D
 var _smoke_puffs: Array = []
+var _crop_stalks: Array = []
+var _ripples: Array = []
+var _ember_glow: MeshInstance3D
+var _wheel_speed := 0.0
+var _sun: DirectionalLight3D
+var _environment: Environment
 var _life_t := 0.0
 var _next_chatter := Chatter.FIRST_SEC
 var _last_speaker := -1
@@ -123,8 +130,25 @@ static func hen_pose(time: float, phase: float) -> Dictionary:
 	var peck := 0.0
 	if cycle < 0.36:
 		peck = pow(absf(sin(cycle / 0.36 * PI * 2.0)), 1.5)
+	# After the peck burst she scratches: one foot scrapes
+	# back, then the other, head up watching what turned
+	# up. Then a look-around with tail flicks. Peck,
+	# scratch, look: the whole hen day in one cycle.
+	var scratch := 0.0
+	var scratch_side := 1.0
+	if cycle >= 0.42 and cycle < 0.64:
+		var k := (cycle - 0.42) / 0.22
+		scratch = sin(k * PI) * absf(sin(k * PI * 4.0))
+		scratch_side = 1.0 if k < 0.5 else -1.0
+	var look := 0.0
+	if cycle >= 0.68:
+		look = sin((cycle - 0.68) / 0.32 * PI)
 	return {
 		"peck": peck,
+		"scratch": scratch,
+		"scratch_side": scratch_side,
+		"look": look,
+		"tail_flick": look * pow(absf(sin(t * 3.1)), 3.0),
 		"offset": Vector3(0.18 * sin(t * 0.31), 0.0,
 			0.18 * cos(t * 0.23)),
 		"turn": 0.9 * sin(t * 0.31 + 1.2),
@@ -137,6 +161,18 @@ static func hen_pose(time: float, phase: float) -> Dictionary:
 ## really queued, stillness means it is not.
 func _process(delta: float) -> void:
 	_life_t += delta
+	# Day-phase warmth: dawn and dusk run rose and low,
+	# midday is the palette farm row, late day deepens
+	# toward indigo. The clock is core truth; light only
+	# answers it.
+	if _sun != null and _environment != null:
+		var dl := FarmLife.day_light(farm.clock.fraction())
+		_sun.light_color = dl["sun"]
+		_sun.light_energy = float(dl["sun_energy"])
+		_sun.rotation_degrees.x = float(dl["sun_pitch_deg"])
+		_environment.ambient_light_color = dl["ambient"]
+		_environment.ambient_light_energy = \
+			float(dl["ambient_energy"])
 	if _avatar != null:
 		var to_target := _avatar_target - _avatar.position
 		to_target.y = 0.0
@@ -201,14 +237,28 @@ func _process(delta: float) -> void:
 			continue
 		if bool(entry.get("ko", false)):
 			continue # down at its post: no chore motion
+		# Honest effective job: miller and cook only work
+		# while their queue holds something, like the
+		# wheel, smoke, and ambience already tell it.
+		var effective := FarmLife.effective_job(
+			String(entry["job"]),
+			farm.station_queue("mill"),
+			farm.station_queue("oven"))
+		if effective != String(entry.get("effective", "")):
+			entry["effective"] = effective
+			body.call("set_chore", effective,
+				float(entry["phase"]), _life_t)
+			var prop: Node3D = entry.get("prop")
+			if prop != null and is_instance_valid(prop):
+				prop.visible = effective == String(entry["job"])
 		var pose := CreatureRig.chore_pose(
-			String(entry["job"]), _life_t,
-			float(entry["phase"]))
+			effective, _life_t, float(entry["phase"]))
 		body.position = (entry["home"] as Vector3) \
 			+ (pose["offset"] as Vector3)
 		body.rotation = Vector3(0.0,
-			-PI / 4.0 + float(pose["turn"]),
+			float(entry["facing"]) + float(pose["turn"]),
 			float(pose["lean"]))
+		_animate_prop(entry, pose)
 	for entry in _worker_bodies:
 		if is_instance_valid(entry["bubble"]):
 			TalkBubble.tick(entry["bubble"], _life_t)
@@ -238,29 +288,117 @@ func _process(delta: float) -> void:
 			+ (pose["offset"] as Vector3)
 		hen.rotation.y = float(pose["turn"])
 		var head: Node3D = entry["head"]
-		head.rotation.z = -0.85 * float(pose["peck"])
-		head.position.y = 0.48 - 0.22 * float(pose["peck"])
-	if _mill_wheel != null and is_instance_valid(_mill_wheel) \
-			and farm.station_queue("mill") > 0:
+		head.rotation.z = -0.85 * float(pose["peck"]) \
+			+ 0.18 * float(pose["look"])
+		head.rotation.y = 0.55 * float(pose["look"]) \
+			* sin(_life_t * 1.7 + float(entry["phase"]))
+		head.position.y = 0.48 - 0.22 * float(pose["peck"]) \
+			+ 0.05 * float(pose["look"])
+		var tail: Node3D = entry.get("tail")
+		if tail != null:
+			tail.rotation.z = -0.55 \
+				- 0.45 * float(pose["tail_flick"]) \
+				+ 0.25 * float(pose["peck"])
+		# Scratch: the working foot scrapes back fast,
+		# the other plants. Body rocks toward the plant.
+		var scratch := float(pose["scratch"])
+		var side := float(pose["scratch_side"])
+		hen.rotation.z = 0.10 * scratch * side
+		for foot_name in ["foot_l", "foot_r"]:
+			var foot: Node3D = entry.get(foot_name)
+			if foot == null:
+				continue
+			var mine: bool = (String(foot_name) == "foot_l") \
+				== (side > 0.0)
+			foot.position.x = -0.28 * scratch if mine else 0.0
+			foot.position.y = 0.03 + 0.05 * scratch if mine else 0.03
+	if _mill_wheel != null and is_instance_valid(_mill_wheel):
 		# The torus axis is Y; stand it up, then spin it in
 		# its own plane. Euler angles would tumble it.
-		_mill_spin += delta * 1.4
+		# Speed eases toward its truth: turning while
+		# grain waits, settling still when it empties.
+		# Spokes make the spin read; a bare torus turning
+		# is invisible.
+		_wheel_speed = FarmLife.wheel_speed(_wheel_speed,
+			farm.station_queue("mill") > 0, delta)
+		_mill_spin += delta * _wheel_speed
 		_mill_wheel.basis = Basis(Vector3.RIGHT, PI / 2.0) \
 			* Basis(Vector3.UP, _mill_spin)
 	for i in range(_smoke_puffs.size()):
 		var puff: MeshInstance3D = _smoke_puffs[i]
 		if not is_instance_valid(puff):
 			continue
-		var k := fposmod(_life_t * 0.35
-			+ float(i) / float(maxi(_smoke_puffs.size(), 1)),
-			1.0)
-		puff.position = Vector3(5.6 + 0.25 * k,
-			1.75 + 0.9 * k, 1.9)
-		var grow := 0.6 + 1.1 * k
-		puff.scale = Vector3.ONE * grow
+		# Born at the chimney top (FarmLife.SMOKE_ORIGIN).
+		# The old constant floated the smoke two and a
+		# half units south of the oven it claimed.
+		var sp := FarmLife.smoke_pose(_life_t, i,
+			_smoke_puffs.size())
+		puff.position = sp["pos"]
+		puff.scale = Vector3.ONE * float(sp["scale"])
 		var mat := puff.material_override as StandardMaterial3D
 		if mat != null:
-			mat.albedo_color.a = 0.55 * (1.0 - k)
+			mat.albedo_color.a = float(sp["alpha"])
+	if _ember_glow != null and is_instance_valid(_ember_glow):
+		var energy := FarmLife.ember_energy(_life_t,
+			farm.station_queue("oven") > 0)
+		_ember_glow.visible = energy > 0.0
+		var emat := _ember_glow.material_override \
+			as StandardMaterial3D
+		if emat != null:
+			emat.emission_energy_multiplier = energy
+	for entry in _crop_stalks:
+		var stalk: Node3D = entry["node"]
+		if not is_instance_valid(stalk):
+			continue
+		var sway := FarmLife.crop_sway(_life_t,
+			float(entry["phase"]), String(entry["stage"]))
+		stalk.rotation.z = sway
+		stalk.rotation.x = sway * 0.6
+	for i in range(_ripples.size()):
+		var ring: MeshInstance3D = _ripples[i]
+		if not is_instance_valid(ring):
+			continue
+		var rp := FarmLife.ripple_pose(_life_t, i)
+		var radius := float(rp["radius"])
+		ring.scale = Vector3(radius, 1.0, radius)
+		var rmat := ring.material_override as StandardMaterial3D
+		if rmat != null:
+			rmat.albedo_color.a = float(rp["alpha"])
+
+
+## Chore props ride the pose channels: the hoe swings
+## with the bite, spray arcs while pouring, the spoon
+## circles, the crate sways, feed dots scatter. Props
+## hide when the effective job is idle or rest: no tool
+## in hand, no work claimed.
+func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
+	var prop: Node3D = entry.get("prop")
+	if prop == null or not is_instance_valid(prop) \
+			or not prop.visible:
+		return
+	match String(entry["job"]):
+		"farm", "coop":
+			prop.rotation.z = -0.35 \
+				+ 0.65 * float(pose["prop_swing"])
+		"cook":
+			prop.rotation.y = 0.7 * float(pose["prop_swing"])
+			prop.rotation.z = -0.5 \
+				+ 0.18 * float(pose["prop_swing"])
+		"haul_mine":
+			prop.rotation.z = float(pose["prop_swing"])
+		"water_brew":
+			var spray := float(pose["spray"])
+			for i in range(prop.get_child_count()):
+				var drop := prop.get_child(i) as Node3D
+				var k := float(i) / float(maxi(
+					prop.get_child_count() - 1, 1))
+				drop.position = Vector3(0.55 + 1.05 * k,
+					0.95 + 0.38 * sin(k * PI) - 0.95 * k * k,
+					0.22 * sin(k * PI)
+					* float(pose["prop_swing"]))
+				var ds := spray * (1.0 - 0.45 * k)
+				drop.scale = Vector3.ONE * maxf(ds, 0.001)
+				drop.visible = spray > 0.08
 
 
 func _build_avatar() -> void:
@@ -290,10 +428,12 @@ func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
 	add_child(sun)
+	_sun = sun
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
 	Palette.apply_light("farm", sun, environment)
+	_environment = environment
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -670,6 +810,9 @@ func _rebuild_world() -> void:
 	_worker_bodies.clear()
 	_hens.clear()
 	_smoke_puffs.clear()
+	_crop_stalks.clear()
+	_ripples.clear()
+	_ember_glow = null
 	_mill_wheel = null
 	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Color(0.34, 0.50, 0.26))
 	# Zones per docs/FARM.md: house NW, fields west,
@@ -723,6 +866,26 @@ func _rebuild_world() -> void:
 	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
 	pond.material_override = pond_mat
 	_world.add_child(pond)
+	# Pond ripples: three rings born at the center,
+	# growing and fading in stagger. Water that moves
+	# reads as water; the reeds already mark the bank.
+	for ri in range(3):
+		var ring := MeshInstance3D.new()
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.90
+		ring_mesh.outer_radius = 1.0
+		ring.mesh = ring_mesh
+		ring.position = FarmLife.POND_CENTER \
+			+ Vector3(0, 0.0, 0)
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.albedo_color = Color(0.85, 0.93, 1.0, 0.4)
+		ring_mat.transparency = \
+			BaseMaterial3D.TRANSPARENCY_ALPHA
+		ring_mat.shading_mode = \
+			BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.material_override = ring_mat
+		_world.add_child(ring)
+		_ripples.append(ring)
 	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.0, 0, 7.5)]:
 		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Color(0.24, 0.48, 0.24))
 		_box(_world, spot + Vector3(0, 0.55, 0), Vector3(0.26, 1.1, 0.26), Color(0.40, 0.28, 0.18))
@@ -747,20 +910,60 @@ func _rebuild_world() -> void:
 			continue
 		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
 		if plot["state"] in ["growing", "ready"]:
-			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / 720.0, 0.08, 1.0)
-			var crop_color := Color(0.85, 0.70, 0.25) if plot["state"] == "ready" else Color(0.35, 0.65, 0.28)
+			# Growth stages read at phone size: sprout
+			# leaves, green cone, tall with a head, ready
+			# in crop color. Frac is core growth over the
+			# crop's own grow time, pepper included.
+			var crop := String(plot.get("crop", "wheat"))
+			var grow_total := float(Homestead.CROPS.get(
+				crop, {"grow_seconds": 720.0})["grow_seconds"])
+			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / grow_total, 0.0, 1.0)
+			var stage := FarmLife.crop_stage(
+				String(plot["state"]), frac)
+			var height := FarmLife.crop_height(stage, frac)
+			var crop_color := FarmLife.crop_color(crop, stage)
+			var stalk_i := 0
 			for offset in [Vector3(-0.45, 0, -0.45), Vector3(0.45, 0, -0.4), Vector3(0, 0, 0.45), Vector3(-0.4, 0, 0.4), Vector3(0.45, 0, 0.45), Vector3(-0.45, 0, 0.05)]:
-				var stalk := MeshInstance3D.new()
-				var cone := CylinderMesh.new()
-				cone.top_radius = 0.0
-				cone.bottom_radius = 0.16
-				cone.height = 1.05 * frac
-				stalk.mesh = cone
-				stalk.position = pos + offset + Vector3(0, 0.1 + 0.32 * frac, 0)
-				var mat := StandardMaterial3D.new()
-				mat.albedo_color = crop_color
-				stalk.material_override = mat
+				var stalk := Node3D.new()
+				stalk.position = pos + offset + Vector3(0, 0.12, 0)
 				_world.add_child(stalk)
+				if stage == "sprout":
+					_sphere(stalk, Vector3(-0.09, height, 0),
+						0.11, crop_color, Vector3(1.3, 0.55, 0.8))
+					_sphere(stalk, Vector3(0.09, height + 0.04, 0),
+						0.11, crop_color, Vector3(1.3, 0.55, 0.8))
+				else:
+					var cone := MeshInstance3D.new()
+					var cone_mesh := CylinderMesh.new()
+					cone_mesh.top_radius = 0.0
+					cone_mesh.bottom_radius = 0.16
+					cone_mesh.height = height
+					cone.mesh = cone_mesh
+					cone.position = Vector3(0, height * 0.5, 0)
+					var mat := StandardMaterial3D.new()
+					mat.albedo_color = crop_color
+					cone.material_override = mat
+					stalk.add_child(cone)
+					if stage in ["tall", "ready"]:
+						# The head names the crop: wheat
+						# grain, turnip shoulder, pepper
+						# fruit.
+						var head_color := crop_color
+						if crop == "wheat":
+							head_color = Color(0.92, 0.74, 0.28) \
+								if stage == "ready" \
+								else Color(0.72, 0.72, 0.34)
+						elif crop == "turnip":
+							head_color = Color(0.55, 0.42, 0.68)
+						elif crop == "ember_pepper":
+							head_color = Color(0.88, 0.30, 0.14)
+						_sphere(stalk, Vector3(0, height + 0.05, 0),
+							0.13, head_color,
+							Vector3(0.85, 1.25, 0.85))
+				_crop_stalks.append({"node": stalk,
+					"stage": stage,
+					"phase": float(i) * 0.9 + float(stalk_i) * 0.55})
+				stalk_i += 1
 	# Hens beside the plots, eggs waiting shown as white
 	# spheres. Each hen is one body with a head that pecks;
 	# her eggs stay put while she wanders her little circle.
@@ -778,7 +981,29 @@ func _rebuild_world() -> void:
 			Color(0.95, 0.93, 0.88))
 		_sphere(head, Vector3(0, 0.16, 0), 0.07,
 			Color(0.85, 0.2, 0.2))
+		# Tail up at the back, feet under her: the
+		# scratch and the flick need somewhere to live.
+		var tail := Node3D.new()
+		tail.position = Vector3(-0.26, 0.38, 0)
+		hen.add_child(tail)
+		var tail_mesh := MeshInstance3D.new()
+		var tail_cone := CylinderMesh.new()
+		tail_cone.top_radius = 0.0
+		tail_cone.bottom_radius = 0.13
+		tail_cone.height = 0.42
+		tail_mesh.mesh = tail_cone
+		tail_mesh.position = Vector3(-0.10, 0.16, 0)
+		tail_mesh.rotation.z = 0.7
+		var tail_mat := StandardMaterial3D.new()
+		tail_mat.albedo_color = Color(0.88, 0.84, 0.78)
+		tail_mesh.material_override = tail_mat
+		tail.add_child(tail_mesh)
+		var foot_l := _box(hen, Vector3(0, 0.03, 0.11),
+			Vector3(0.20, 0.05, 0.07), Color(0.90, 0.60, 0.20))
+		var foot_r := _box(hen, Vector3(0, 0.03, -0.11),
+			Vector3(0.20, 0.05, 0.07), Color(0.90, 0.60, 0.20))
 		_hens.append({"body": hen, "head": head,
+			"tail": tail, "foot_l": foot_l, "foot_r": foot_r,
 			"home": hen_pos, "phase": float(h) * 1.7})
 		for e in range(mini(int(farm.hens[h]["eggs_waiting"]), 3)):
 			_sphere(_world, hen_pos + Vector3(-0.35, 0.1, -0.18 + 0.18 * e), 0.09, Color.WHITE, Vector3(0.85, 1.1, 0.85))
@@ -796,47 +1021,151 @@ func _rebuild_world() -> void:
 	wheel_mat.albedo_color = Color(0.45, 0.33, 0.22)
 	wheel.material_override = wheel_mat
 	_world.add_child(wheel)
+	# Spokes and hub: a bare torus spinning is invisible,
+	# the cross is what the eye reads as turning.
+	_box(wheel, Vector3.ZERO, Vector3(0.92, 0.07, 0.10),
+		Color(0.52, 0.38, 0.24))
+	_box(wheel, Vector3.ZERO, Vector3(0.10, 0.07, 0.92),
+		Color(0.52, 0.38, 0.24))
+	_sphere(wheel, Vector3.ZERO, 0.13, Color(0.38, 0.27, 0.17))
 	_mill_wheel = wheel
 	_box(_world, Vector3(5.8, 0.65, -0.6), Vector3(1.5, 1.3, 1.5), Color(0.45, 0.38, 0.34))
 	_box(_world, Vector3(5.8, 1.6, -0.6), Vector3(0.4, 0.7, 0.4), Color(0.35, 0.30, 0.28))
 	if farm.station_queue("oven") > 0:
-		for puff_i in range(3):
+		for puff_i in range(4):
 			var puff := _sphere(_world,
-				Vector3(5.8, 2.15, -0.6), 0.18,
+				FarmLife.SMOKE_ORIGIN, 0.18,
 				Color(0.8, 0.8, 0.82, 0.55))
 			var puff_mat := puff.material_override \
 				as StandardMaterial3D
 			puff_mat.transparency = \
 				BaseMaterial3D.TRANSPARENCY_ALPHA
 			_smoke_puffs.append(puff)
-	# Worker bodies at their chores.
-	var spots := {
-		"farm": Vector3(-0.9, 0, 2.2), "water_brew": Vector3(1.2, 0, 4.7),
-		"mill": Vector3(4.1, 0, 3.9), "cook": Vector3(4.5, 0, 0.7),
-		"haul_mine": Vector3(3.0, 0, 4.9), "guard_hunt": Vector3(-1.1, 0, 0.4),
+	# Worker bodies at their chores. Spots and facing
+	# match the zones: field hands face the plots from
+	# the path edge, miller and cook face their station,
+	# the hauler paces between stations, the guard holds
+	# the gate. The old mill spot sat by the coop, a
+	# leftover from before the zone rebuild.
+	var facings := {
+		"farm": 2.7, "water_brew": 2.7, "mill": -0.45,
+		"cook": -0.45, "haul_mine": 0.0, "guard_hunt": 2.9,
+		"coop": 0.6, "idle": -0.8, "rest": -0.8,
 	}
 	var worker_i := 0
 	for worker in farm.workers:
 		var body := CreatureBody.build(worker)
 		body.scale = Vector3.ONE * 1.0
-		var home: Vector3 = spots.get(
-			String(worker.get("assigned_job", "")),
-			Vector3(1.5, 0, 4.6))
+		var job := String(worker.get("assigned_job", ""))
+		var home := FarmLife.worker_spot(job)
 		body.position = home
-		body.rotation.y = -PI / 4.0
+		body.rotation.y = float(facings.get(job, -PI / 4.0))
 		_world.add_child(body)
+		var phase := float(worker_i) * 2.3
+		var effective := FarmLife.effective_job(job,
+			farm.station_queue("mill"),
+			farm.station_queue("oven"))
+		body.call("set_chore", effective, phase, _life_t)
+		if int(worker.get("ko_days", 0)) > 0:
+			body.call("set_state", "ko")
+		var prop := _build_prop(job)
+		if prop != null:
+			body.add_child(prop)
+			prop.visible = effective == job
 		_worker_bodies.append({"body": body, "home": home,
 			"bubble": TalkBubble.build(body, 2.35),
-			"job": String(worker.get("assigned_job", "")),
+			"job": job, "effective": effective,
+			"facing": float(facings.get(job, -PI / 4.0)),
+			"prop": prop,
 			"ko": int(worker.get("ko_days", 0)) > 0,
-			"phase": float(worker_i) * 2.3})
+			"phase": phase})
 		worker_i += 1
 	# Purposeful dressing only: windows, porch, coop
 	# ramp and perch, station faces, path stones,
 	# gate mark, meadow shade, pond reeds, locked
 	# mow line. Table and law in src/farm_dressing.gd.
 	FarmDressing.build(_world)
+	# Scan by meta, not name: a rebuild queues the old
+	# world for deletion, so duplicate dressing names
+	# uniquify and a name lookup finds the dying copy.
+	_ember_glow = null
+	for child in _world.get_children():
+		if String(child.get_meta("piece_name", "")) \
+				== "oven_ember_glow" \
+				and not child.is_queued_for_deletion():
+			_ember_glow = child as MeshInstance3D
 	_refresh()
+
+
+## One bounded prop per chore, built once with the
+## body: hoe for the field hand, spray droplets for
+## the waterer, spoon for the cook, crate for the
+## hauler, feed dots at the coop. Nothing on a plot:
+## props ride the worker, spray lands on the path edge
+## side the worker already stands on.
+func _build_prop(job: String) -> Node3D:
+	var prop := Node3D.new()
+	prop.name = "ChoreProp"
+	match job:
+		"farm":
+			prop.position = Vector3(0.42, 0.72, 0)
+			var handle := MeshInstance3D.new()
+			var handle_mesh := CylinderMesh.new()
+			handle_mesh.top_radius = 0.035
+			handle_mesh.bottom_radius = 0.035
+			handle_mesh.height = 0.95
+			handle.mesh = handle_mesh
+			handle.position = Vector3(0.18, -0.30, 0)
+			handle.rotation.z = 0.5
+			var handle_mat := StandardMaterial3D.new()
+			handle_mat.albedo_color = Color(0.50, 0.36, 0.22)
+			handle.material_override = handle_mat
+			prop.add_child(handle)
+			_box(prop, Vector3(0.42, -0.68, 0),
+				Vector3(0.30, 0.07, 0.20),
+				Color(0.55, 0.58, 0.62))
+		"water_brew":
+			for i in range(7):
+				var drop := _sphere(prop, Vector3.ZERO, 0.055,
+					Color(0.45, 0.70, 0.95, 0.75))
+				var dmat := drop.material_override \
+					as StandardMaterial3D
+				dmat.transparency = \
+					BaseMaterial3D.TRANSPARENCY_ALPHA
+				dmat.shading_mode = \
+					BaseMaterial3D.SHADING_MODE_UNSHADED
+		"cook":
+			prop.position = Vector3(0.45, 0.78, 0)
+			var spoon := MeshInstance3D.new()
+			var spoon_mesh := CylinderMesh.new()
+			spoon_mesh.top_radius = 0.03
+			spoon_mesh.bottom_radius = 0.03
+			spoon_mesh.height = 0.80
+			spoon.mesh = spoon_mesh
+			spoon.position = Vector3(0.16, -0.28, 0)
+			spoon.rotation.z = 0.45
+			var spoon_mat := StandardMaterial3D.new()
+			spoon_mat.albedo_color = Color(0.62, 0.46, 0.30)
+			spoon.material_override = spoon_mat
+			prop.add_child(spoon)
+			_sphere(prop, Vector3(0.34, -0.62, 0), 0.09,
+				Color(0.70, 0.52, 0.34), Vector3(1.2, 0.5, 0.9))
+		"haul_mine":
+			prop.position = Vector3(-0.18, 1.02, 0)
+			_box(prop, Vector3.ZERO, Vector3(0.58, 0.52, 0.58),
+				Color(0.58, 0.44, 0.29))
+			_box(prop, Vector3(0, 0.28, 0),
+				Vector3(0.64, 0.08, 0.64),
+				Color(0.45, 0.33, 0.21))
+		"coop":
+			prop.position = Vector3(0.55, 0.06, 0)
+			for i in range(5):
+				_sphere(prop, Vector3(0.12 * float(i % 3),
+					0.0, 0.16 * float(i / 3) - 0.08), 0.045,
+					Color(0.92, 0.78, 0.42))
+		_:
+			return null
+	return prop
 
 
 func _refresh() -> void:
