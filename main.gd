@@ -2736,30 +2736,8 @@ func _refresh() -> void:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			tile.material_override = mat
 			_range_overlay.add_child(tile)
-		# FFT targeting: attack range glows red around the
-		# actor, move range blue. Reach is the head part's.
-		var reach: int = Bloodlines.head_reach(
-			String(actor["parts"].get("head", "")))
-		for ry in range(battle.grid_h):
-			for rx in range(battle.grid_w):
-				var rpos := Vector2i(rx, ry)
-				if Battle.dist(actor["pos"], rpos) > reach \
-						or rpos == actor["pos"]:
-					continue
-				var rtile := MeshInstance3D.new()
-				var rmesh := CylinderMesh.new()
-				rmesh.top_radius = 0.50
-				rmesh.bottom_radius = 0.50
-				rmesh.height = 0.09
-				rmesh.radial_segments = 6
-				rtile.mesh = rmesh
-				rtile.position = hex_to_world(rpos,
-					battle.level_at(rpos)) + Vector3(0, 0.07, 0)
-				var rmat := StandardMaterial3D.new()
-				rmat.albedo_color = Color(1.0, 0.28, 0.20, 0.34)
-				rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				rtile.material_override = rmat
-				_range_overlay.add_child(rtile)
+		# One color law: blue tiles are where you can move.
+		# Attack reads on the foe ring, no red tile wash.
 	# Terrain state shows in place: fire, briar, bog recolor, and
 	# a raised hex (Upheave) grows its cliff and tile to the new
 	# level instead of lying flat under a floating creature.
