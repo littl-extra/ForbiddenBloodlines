@@ -518,3 +518,19 @@ unchanged; phone verdict closes it.
 - One button does the next chore. Failure visible and free.
 - Automation earned, hands never confiscated.
 - Sexy closes on Micheal's screenshot, not on this doc.
+
+## True rebuild correction, 2026-12-25
+
+Micheal, on the first rebuild: still dead green outside,
+plastered over. He was right. That pass kept the yard
+footprint and far diagonal camera, laid a lighter yard
+rectangle over a huge outer meadow, and left empty green
+quadrants inside the fence. Deleted: outer meadow, yard
+grass rectangle, far camera. Zone ground now tiles fence
+to fence (house yard, rest meadow, field bed, expansion
+field, station apron, coop run, path), one narrow hedge
+strip past the fence, closer frontal camera with wider
+portrait field of view, farm fills the frame both
+orientations. Silo, net workbench, and feeding bowls
+joined the station and rest zones per the layout above.
+Phone verdict closes it.

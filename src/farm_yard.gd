@@ -1,18 +1,21 @@
 extends RefCounted
-## Farm yard presentation, rebuilt from scratch
-## (Micheal, 2026-12-25: delete the farm presentation
-## and build it correctly; dead green extension, menu
-## UI mess). Ground is one textured meadow that runs
-## past the fence to the plate horizon: no island slab,
-## no skirt, no light green mow lines anywhere. Zones
-## read by their ground: dark field bed west, packed
-## path center, stone station apron east, dirt coop
-## run and pond bank southeast, house terrace north,
-## gate south. Every piece names its job or it does
-## not land. Nothing sits on a plot; ground layers
-## under the field are soil, not props. Core truth in
-## src/homestead.gd is untouched; this file only
-## decides how the yard looks.
+## Farm yard presentation, true rebuild correction
+## (Micheal, 2026-12-25: still dead green outside,
+## plastered over; delete and build correctly).
+## Own prior miss: the first rebuild kept the yard
+## footprint and far diagonal camera, laid a lighter
+## yard rectangle over a huge outer meadow, and left
+## empty green quadrants inside the fence. Deleted:
+## outer meadow, yard grass rectangle, far camera.
+## Now zone ground tiles fence to fence with no plain
+## grass showing between zones: house yard NW, rest
+## meadow NE under its tree, field bed west, station
+## apron east, expansion field SW, coop run and pond
+## SE, path center, gate south. One narrow ground
+## strip past the fence carries hedge to the plate.
+## Camera is closer and frontal so the farm itself
+## fills the frame edge to edge. Nothing on a plot.
+## Core truth untouched; this file only looks.
 ##
 ## Coordinates are yard-local (the scene scales the
 ## world by 3): yard x -10.5..10.5, z -9.5..9.5,
@@ -30,23 +33,21 @@ const STONE := Color(0.52, 0.50, 0.46)
 const HEDGE := Color(0.150, 0.310, 0.195)
 const CANOPY_DARK := Color(0.196, 0.396, 0.243)
 
-## Yard footprint and the ground that outruns it.
-## The outer meadow is more than twice the yard in
-## each axis, so the frame edge always lands on
-## grass or plate, never on a slab side.
+## Yard footprint. Ground past the fence is a narrow
+## hedge strip only, never a field of empty green.
 const YARD_HALF := Vector2(10.5, 9.5)
-const GROUND_SIZE := Vector2(48.0, 42.0)
+const GROUND_SIZE := Vector2(24.5, 22.5)
 
 ## Fixed snap framing per orientation: the whole yard
 ## readable, ground filling the frame below the plate
 ## horizon. Zoom is a multiplier on the camera offset;
 ## pinch scales it, drag pans inside the clamp.
 const CAMERA := {
-	"portrait": {"zoom": 2.70, "target": Vector3(0, 0, 2.0)},
-	"landscape": {"zoom": 1.90, "target": Vector3(0, 0, 2.5)},
+	"portrait": {"zoom": 2.20, "target": Vector3(0, 0, 1.0), "fov": 88.0},
+	"landscape": {"zoom": 1.70, "target": Vector3(0, 0, 0.0), "fov": 75.0},
 }
-const CAM_OFFSET := Vector3(6.5, 12.5, 13.5)
-const PAN_CLAMP := Vector2(18.0, 15.0)
+const CAM_OFFSET := Vector3(0.8, 13.0, 14.5)
+const PAN_CLAMP := Vector2(9.0, 8.0)
 const ZOOM_MIN := 0.45
 const ZOOM_MAX := 1.35
 
@@ -79,71 +80,105 @@ static func _p(name: String, purpose: String, kind: String,
 
 static func pieces() -> Array:
 	var out: Array = []
-	# Ground: outer meadow first, yard grass over it.
-	# Textured grass, dawn meadow tones, no flat dead
-	# green and no ruled edge inside the frame.
-	out.append(_p("outer_meadow",
-		"meadow runs past the fence to the horizon",
-		"box", Vector3(0, -0.30, 0),
-		Vector3(GROUND_SIZE.x, 0.24, GROUND_SIZE.y),
-		Palette.YARD_GRASS.darkened(0.02), Vector3.ZERO, "grass"))
-	out.append(_p("yard_grass",
-		"yard grass is the ground every zone sits on",
-		"box", Vector3(0, -0.16, 0),
-		Vector3(YARD_HALF.x * 2.0, 0.16, YARD_HALF.y * 2.0),
-		Palette.YARD_GRASS.lightened(0.12),
-		Vector3.ZERO, "grass"))
-	# Field bed: dark soil under all sixteen plots so
-	# the gaps read as earth, never green grid lines.
-	out.append(_p("field_bed",
-		"dark soil bed under the plots, gaps read earth",
-		"box", Vector3(-5.05, -0.06, 0.95),
-		Vector3(9.1, 0.10, 9.1), Palette.PLOT_WET,
-		Vector3.ZERO, "dirt"))
-	# Paths: packed earth gate to house, cross path to
-	# the stations, worn lighter where feet land.
-	out.append(_p("main_path",
-		"packed path runs gate to house porch",
-		"box", Vector3(0, -0.05, 0),
-		Vector3(1.7, 0.08, 19.0), Palette.PATH_EARTH,
-		Vector3.ZERO, "dirt"))
-	out.append(_p("main_path_worn",
-		"worn center shows where feet actually go",
-		"box", Vector3(0, -0.03, 0),
-		Vector3(0.85, 0.08, 19.0),
-		Palette.PATH_EARTH.lightened(0.14),
-		Vector3.ZERO, "dirt"))
-	out.append(_p("cross_path",
-		"cross path joins fields to stations and coop",
-		"box", Vector3(4.8, -0.05, 1.0),
-		Vector3(11.2, 0.08, 1.45), Palette.PATH_EARTH,
+	# Zone ground tiles fence to fence. No plain grass
+	# layer under everything, no outer meadow: each
+	# quadrant is a named working surface meeting the
+	# next at the path or a zone seam.
+	out.append(_p("ground_strip",
+		"narrow strip past fence carries hedge to plate",
+		"box", Vector3(0, -0.34, 1.5),
+		Vector3(GROUND_SIZE.x, 0.24, 26.5),
+		Palette.MEADOW_DEEP, Vector3.ZERO, "grass"))
+	out.append(_p("house_yard",
+		"packed house yard grounds house porch and door",
+		"box", Vector3(-5.7, -0.10, -6.45),
+		Vector3(9.6, 0.14, 6.1),
+		Palette.PATH_EARTH.darkened(0.10),
 		Vector3.ZERO, "dirt"))
 	out.append(_p("house_terrace",
 		"stone terrace grounds the house and porch",
 		"box", Vector3(-6.0, -0.04, -6.2),
 		Vector3(6.4, 0.10, 4.6), STONE,
 		Vector3.ZERO, "cobble"))
+	out.append(_p("rest_meadow",
+		"rest meadow under tree is where squad rests",
+		"box", Vector3(5.7, -0.10, -7.05),
+		Vector3(9.6, 0.14, 4.9),
+		Palette.YARD_GRASS.darkened(0.06),
+		Vector3.ZERO, "grass"))
+	out.append(_p("field_bed",
+		"dark soil bed under plots, gaps read earth",
+		"box", Vector3(-5.7, -0.08, 1.1),
+		Vector3(9.6, 0.14, 9.0), Palette.PLOT_WET,
+		Vector3.ZERO, "dirt"))
+	out.append(_p("expansion_field",
+		"dry expansion field waits south of the plots",
+		"box", Vector3(-5.7, -0.10, 9.2),
+		Vector3(9.6, 0.14, 7.2), Palette.DRY_GRASS,
+		Vector3.ZERO, "grass"))
+	for row in range(6):
+		out.append(_p("expansion_furrow",
+			"furrow row marks expansion field as future beds",
+			"box", Vector3(-5.7, -0.02, 6.45 + row * 1.1),
+			Vector3(9.2, 0.06, 0.42),
+			Palette.PATH_EARTH.darkened(0.18),
+			Vector3.ZERO, "dirt"))
 	out.append(_p("station_apron",
-		"stone apron marks the mill and oven work yard",
-		"box", Vector3(5.8, -0.04, -1.9),
-		Vector3(4.6, 0.10, 5.6), STONE,
+		"stone apron is the mill and oven work yard",
+		"box", Vector3(5.7, -0.08, -1.2),
+		Vector3(9.6, 0.14, 6.8), STONE.darkened(0.08),
 		Vector3.ZERO, "cobble"))
 	out.append(_p("coop_run_dirt",
-		"scratched dirt is the hens run, not lawn",
-		"box", Vector3(5.6, -0.04, 6.4),
-		Vector3(4.4, 0.10, 4.2),
+		"scratched dirt run and pond bank southeast",
+		"box", Vector3(5.7, -0.10, 7.5),
+		Vector3(9.6, 0.14, 10.6),
 		Color(0.50, 0.40, 0.27), Vector3.ZERO, "dirt"))
 	out.append(_p("pond_bank",
 		"sandy bank rings the pond water",
-		"cyl", Vector3(8.2, -0.05, 7.4),
+		"cyl", Vector3(8.2, -0.02, 7.4),
 		Vector3(3.9, 0.10, 3.9),
 		Color(0.62, 0.54, 0.38), Vector3.ZERO, "sand"))
-	out.append(_p("meadow_rest_pad",
-		"soft meadow pad is where the squad rests",
-		"cyl", Vector3(7.0, -0.05, -6.6),
-		Vector3(5.2, 0.08, 5.2),
-		Palette.YARD_GRASS.lightened(0.10),
-		Vector3.ZERO, "grass"))
+	out.append(_p("main_path",
+		"packed path runs gate to house porch",
+		"box", Vector3(0, -0.03, 1.65),
+		Vector3(1.8, 0.10, 22.3), Palette.PATH_EARTH,
+		Vector3.ZERO, "dirt"))
+	out.append(_p("main_path_worn",
+		"worn center shows where feet actually go",
+		"box", Vector3(0, -0.01, 1.65),
+		Vector3(0.9, 0.08, 22.3),
+		Palette.PATH_EARTH.lightened(0.14),
+		Vector3.ZERO, "dirt"))
+	out.append(_p("cross_path",
+		"cross path joins fields to stations and coop",
+		"box", Vector3(4.8, -0.03, 1.0),
+		Vector3(11.4, 0.10, 1.45), Palette.PATH_EARTH,
+		Vector3.ZERO, "dirt"))
+	# Station yard furniture with jobs (docs/FARM.md):
+	# silo stores grain east, workbench crafts nets by
+	# the oven, feeding bowls row in the rest meadow.
+	out.append(_p("silo_body",
+		"silo stores grain beside the mill yard",
+		"cyl", Vector3(9.3, 1.05, -3.4),
+		Vector3(1.5, 2.1, 1.5), STONE))
+	out.append(_p("silo_roof",
+		"silo roof sheds rain off stored grain",
+		"cone", Vector3(9.3, 2.45, -3.4),
+		Vector3(1.8, 0.7, 1.8), ROOF))
+	out.append(_p("workbench_top",
+		"workbench is where nets get crafted",
+		"box", Vector3(8.9, 0.62, 0.9),
+		Vector3(1.9, 0.14, 0.8), WOOD))
+	for bx in [8.15, 9.65]:
+		out.append(_p("workbench_leg",
+			"leg carries the net workbench",
+			"box", Vector3(bx, 0.30, 0.9),
+			Vector3(0.14, 0.60, 0.70), WOOD_DARK))
+	for i in range(4):
+		out.append(_p("feeding_bowl",
+			"feeding bowl row serves resting creatures",
+			"cyl", Vector3(3.4 + i * 0.95, 0.10, -5.35),
+			Vector3(0.55, 0.20, 0.55), WOOD_DARK))
 	# Perimeter fence: posts and two rails, gate gap
 	# south. The fence is the yard edge; grass and
 	# hedge continue past it, so the yard sits in a
@@ -190,11 +225,11 @@ static func pieces() -> Array:
 	for gx in [-1.35, 1.35]:
 		out.append(_p("gate_post",
 			"gate post carries the arch over the exit",
-			"box", Vector3(gx, 0.95, 9.4),
-			Vector3(0.26, 1.9, 0.26), WOOD_DARK))
+			"box", Vector3(gx, 0.68, 9.4),
+			Vector3(0.26, 1.36, 0.26), WOOD_DARK))
 	out.append(_p("gate_lintel",
 		"lintel spans the gate opening",
-		"box", Vector3(0, 1.98, 9.4),
+		"box", Vector3(0, 1.44, 9.4),
 		Vector3(3.3, 0.24, 0.34), WOOD))
 	# Hedge and trees past the fence: the seam where
 	# ground meets plate is foliage, never a ruled
@@ -203,21 +238,21 @@ static func pieces() -> Array:
 	for hx in range(-13, 14, 1):
 		out.append(_p("north_hedge",
 			"hedge past the fence masks the horizon seam",
-			"sphere", Vector3(hx, 0.30, -11.8),
+			"sphere", Vector3(hx, 0.30, -10.9),
 			Vector3(3.0, 1.0, 2.4), HEDGE))
 	for hz in range(-9, 10, 4):
 		out.append(_p("side_hedge",
 			"hedge shoulder keeps the yard in its place",
-			"sphere", Vector3(-12.6, 0.36, hz),
+			"sphere", Vector3(-11.4, 0.36, hz),
 			Vector3(2.6, 1.3, 4.2), HEDGE))
 		out.append(_p("side_hedge",
 			"hedge shoulder keeps the yard in its place",
-			"sphere", Vector3(12.6, 0.36, hz),
+			"sphere", Vector3(11.4, 0.36, hz),
 			Vector3(2.6, 1.3, 4.2), HEDGE))
 	for tx in range(-15, 16, 5):
 		out.append(_p("distant_tree",
 			"distant tree breaks the horizon seam",
-			"cone", Vector3(tx, 1.5, -15.5),
+			"cone", Vector3(tx, 1.5, -13.0),
 			Vector3(2.6, 3.4, 2.6),
 			Color(0.170, 0.320, 0.240)))
 	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.2, 0, 7.6),
@@ -284,8 +319,11 @@ static func pieces() -> Array:
 
 ## Ground layers that run under plots by design.
 ## Everything else must clear every plot rect.
-const GROUND_NAMES := ["outer_meadow", "yard_grass",
-	"field_bed"]
+const GROUND_NAMES := ["ground_strip", "house_yard",
+	"rest_meadow", "field_bed", "expansion_field",
+	"expansion_furrow", "station_apron",
+	"coop_run_dirt", "pond_bank", "main_path",
+	"main_path_worn", "cross_path", "house_terrace"]
 
 
 static func build(parent: Node3D) -> void:

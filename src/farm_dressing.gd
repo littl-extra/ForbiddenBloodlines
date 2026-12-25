@@ -120,12 +120,12 @@ static func pieces() -> Array:
 	# Gate arch south: diamond over the lintel is the
 	# bloodline mark, lanterns mark the exit at dusk.
 	out.append(_p("gate_diamond", "diamond marks the gate as the exit",
-		"box", Vector3(0, 2.18, 9.4),
+		"box", Vector3(0, 1.64, 9.4),
 		Vector3(0.42, 0.42, 0.14), GOLD,
 		Vector3(0, 0, 45), 0.7))
 	for lx in [-1.2, 1.2]:
 		out.append(_p("gate_lantern", "lantern marks the gate at dusk",
-			"sphere", Vector3(lx, 1.55, 9.22),
+			"sphere", Vector3(lx, 1.12, 9.22),
 			Vector3(0.30, 0.36, 0.30), GLOW,
 			Vector3.ZERO, 1.8))
 	# One meadow tree, dressed: second canopy for

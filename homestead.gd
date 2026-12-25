@@ -427,6 +427,8 @@ func _apply_camera() -> void:
 	var zoom := float(FarmYard.camera_spec(wide)["zoom"]) \
 		* _cam_zoom \
 		* preload("res://src/settings_live.gd").camera_factor()
+	_camera.fov = float(FarmYard.camera_spec(wide).get(
+		"fov", 75.0))
 	_camera.position = _cam_target + FarmYard.CAM_OFFSET * zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 

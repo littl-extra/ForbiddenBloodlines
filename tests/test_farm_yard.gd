@@ -1,8 +1,8 @@
 extends SceneTree
-## Farm yard rebuild law: ground fills the frame, no
-## island, no dead green extension, no light green
-## lines, purposeful zones, one clean bottom bar.
-## Pins src/farm_yard.gd pure table and specs.
+## Farm true rebuild law (Micheal correction): farm
+## fills frame, no outer meadow, no yard rectangle,
+## no dead green quadrants, zone ground tiles fence
+## to fence, purposeful zones, one clean bottom bar.
 
 const FarmYard = preload("res://src/farm_yard.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
@@ -29,9 +29,11 @@ func _run() -> void:
 	var pieces: Array = FarmYard.pieces()
 	var rects: Array = FarmDressing.plot_rects()
 	check("yard table is not empty", pieces.size() > 40)
-	check("ground outruns yard more than twice",
-		FarmYard.GROUND_SIZE.x > FarmYard.YARD_HALF.x * 4.0
-		and FarmYard.GROUND_SIZE.y > FarmYard.YARD_HALF.y * 4.0)
+	check("ground strip past fence stays narrow",
+		FarmYard.GROUND_SIZE.x
+		< FarmYard.YARD_HALF.x * 2.0 + 5.0
+		and FarmYard.GROUND_SIZE.y
+		< FarmYard.YARD_HALF.y * 2.0 + 5.0)
 	var names := {}
 	var all_purpose := true
 	var touches_plot := false
@@ -44,8 +46,10 @@ func _run() -> void:
 			all_purpose = false
 		if name.contains("border") or name.contains("mow"):
 			border_lines = true
-		if name in ["outer_meadow", "yard_grass",
-				"field_bed", "main_path"] \
+		if name in ["house_yard", "rest_meadow",
+				"field_bed", "expansion_field",
+				"station_apron", "coop_run_dirt",
+				"main_path"] \
 				and String(piece["tex"]) != "":
 			textured_ground += 1
 		if name in FarmYard.GROUND_NAMES:
@@ -60,12 +64,29 @@ func _run() -> void:
 	check("every yard piece states its purpose", all_purpose)
 	check("nothing sits on any plot", not touches_plot)
 	check("no border or mow line pieces", not border_lines)
-	check("ground and path wear painted texture",
-		textured_ground == 4)
-	for needed in ["outer_meadow", "yard_grass", "field_bed",
+	check("every zone ground wears painted texture",
+		textured_ground == 7)
+	check("no outer meadow plaster", not names.has("outer_meadow"))
+	check("no yard grass rectangle", not names.has("yard_grass"))
+	# Zone pads tile the yard: summed pad area covers
+	# the fence rectangle, so no plain quadrant shows.
+	var zone_area := 0.0
+	for piece in pieces:
+		if String(piece["name"]) in ["house_yard",
+				"rest_meadow", "field_bed",
+				"expansion_field", "station_apron",
+				"coop_run_dirt", "main_path"]:
+			var sz: Vector3 = piece["size"]
+			zone_area += sz.x * sz.z
+	check("zone ground tiles fence to fence",
+		zone_area >= FarmYard.YARD_HALF.x * 2.0
+		* FarmYard.YARD_HALF.y * 2.0)
+	for needed in ["ground_strip", "house_yard",
+			"rest_meadow", "field_bed", "expansion_field",
 			"main_path", "cross_path", "house_terrace",
 			"station_apron", "coop_run_dirt", "pond_bank",
-			"meadow_rest_pad", "fence_rail", "gate_post",
+			"silo_body", "workbench_top", "feeding_bowl",
+			"fence_rail", "gate_post",
 			"gate_lintel", "north_hedge", "distant_tree",
 			"tree_canopy", "house_roof_ridge", "coop_stilt",
 			"mill_roof", "oven_brick_band", "locked_tuft"]:
@@ -81,7 +102,12 @@ func _run() -> void:
 	check("pinch range brackets the snap",
 		FarmYard.ZOOM_MIN < 1.0 and FarmYard.ZOOM_MAX > 1.0)
 	check("pan clamp stays in the yard",
-		FarmYard.PAN_CLAMP.x <= FarmYard.YARD_HALF.x * 3.0)
+		FarmYard.PAN_CLAMP.x <= FarmYard.YARD_HALF.x)
+	check("portrait fov wider than landscape",
+		float(portrait.get("fov", 75.0))
+		> float(landscape.get("fov", 75.0)))
+	check("camera frontal, not diagonal waste",
+		absf(FarmYard.CAM_OFFSET.x) < 2.0)
 	# UI standard: one bar, one button height, icons
 	# beside words, menu rows one height.
 	check("bottom bar holds one button row",
