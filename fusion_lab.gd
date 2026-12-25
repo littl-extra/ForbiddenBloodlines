@@ -5,6 +5,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -119,16 +120,11 @@ func _build_stage() -> void:
 	Backdrop.install(self, "lab")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_color = Color(1.0, 0.86, 0.64)
-	sun.light_energy = 1.1
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
-	environment.background_color = Color(0.16, 0.14, 0.34)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.55, 0.52, 0.82)
-	environment.ambient_light_energy = 0.7
+	Palette.apply_light("lab", sun, environment)
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
@@ -146,14 +142,14 @@ func _build_ui() -> void:
 	title.text = "Fusion Lab"
 	place(title, 0.0, 0.0, 1.0, 0.0, 30, 24, -540, 84)
 	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", Color.WHITE)
+	title.add_theme_color_override("font_color", Palette.CREAM)
 	layer.add_child(title)
 	_roster_label = Label.new()
 	place(_roster_label, 0.0, 0.0, 1.0, 0.0, 30, 90, -30, 390)
 	_roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_roster_label.add_theme_font_size_override("font_size", 26)
 	_roster_label.add_theme_color_override("font_color", Color(0.80, 0.90, 1.0))
-	_roster_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_roster_label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_roster_label.add_theme_constant_override("shadow_offset_x", 2)
 	_roster_label.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_roster_label, 0, 0, 0, 0, 30, 110, 430, 440)
@@ -162,8 +158,8 @@ func _build_ui() -> void:
 	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -450, -30, -255)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
-	_status.add_theme_color_override("font_color", Color.WHITE)
-	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_status.add_theme_color_override("font_color", Palette.CREAM)
+	_status.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_status, 0, 1, 0, 1, 30, -260, 460, -30)
@@ -204,7 +200,7 @@ func _build_ui() -> void:
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0) -> Button:
 	if _kit == null:
-		_kit = UiKit.new({"preset": "dark"})
+		_kit = UiKit.new(Palette.kit_config())
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	# The top row is a right-hand cluster beside the title;
 	# lower rows ride the bottom. Identical at 720x1280.
@@ -364,7 +360,7 @@ func _rebuild() -> void:
 	floor_mesh.mesh = slab
 	floor_mesh.position = Vector3(0, -0.2, 0)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.24, 0.22, 0.42)
+	mat.albedo_color = Palette.INDIGO_STONE.lightened(0.08)
 	floor_mesh.material_override = mat
 	_world.add_child(floor_mesh)
 	# Etched ring under the result, Jade Cocoon center stage.

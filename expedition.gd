@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -116,16 +117,12 @@ func _notification(what: int) -> void:
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	Backdrop.install(self, "map")
 	environment.background_mode = Environment.BG_CANVAS
-	environment.background_color = Color(0.24, 0.28, 0.48)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.82, 0.85)
-	environment.ambient_light_energy = 0.7
+	Palette.apply_light("map", sun, environment)
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -151,8 +148,8 @@ func _build_ui() -> void:
 	_title.offset_right = -30
 	_title.offset_bottom = 84
 	_title.add_theme_font_size_override("font_size", 36)
-	_title.add_theme_color_override("font_color", Color.WHITE)
-	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_color_override("font_color", Palette.CREAM)
+	_title.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
@@ -164,8 +161,8 @@ func _build_ui() -> void:
 	_objective.offset_bottom = 162
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.add_theme_font_size_override("font_size", 26)
-	_objective.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
-	_objective.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_objective.add_theme_color_override("font_color", Palette.BRIGHT_GOLD)
+	_objective.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_objective.add_theme_constant_override("shadow_offset_x", 2)
 	_objective.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_objective, 0, 0, 0, 0, 30, 72, 470, 190)
@@ -180,8 +177,8 @@ func _build_ui() -> void:
 	_status.offset_bottom = -188
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 25)
-	_status.add_theme_color_override("font_color", Color.WHITE)
-	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_status.add_theme_color_override("font_color", Palette.CREAM)
+	_status.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_status, 0, 1, 0, 1, 30, -244, 470, -188)
@@ -193,8 +190,8 @@ func _build_ui() -> void:
 	bar.offset_top = -168
 	bar.offset_bottom = -112
 	var bar_style := StyleBoxFlat.new()
-	bar_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
-	bar_style.border_color = Color(0.72, 0.58, 0.28)
+	bar_style.bg_color = Color(Palette.DEEP_INDIGO, 0.92)
+	bar_style.border_color = Palette.GOLD
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
 	Screen.wide(bar, 0, 1, 0, 1, 18, -168, 560, -112)
@@ -210,7 +207,7 @@ func _build_ui() -> void:
 	_resource_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_resource_bar.offset_top = -160
 	_resource_bar.add_theme_font_size_override("font_size", 24)
-	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
+	_resource_bar.add_theme_color_override("font_color", Palette.CREAM)
 	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -160, 550, -112)
 	layer.add_child(_resource_bar)
 	# Proper UI (Micheal, 2026-12-25): one bottom action
@@ -222,8 +219,8 @@ func _build_ui() -> void:
 	action_bar.anchor_bottom = 1.0
 	action_bar.offset_top = -104
 	var bar_style2 := StyleBoxFlat.new()
-	bar_style2.bg_color = Color(0.10, 0.10, 0.24, 0.94)
-	bar_style2.border_color = Color(0.72, 0.58, 0.28)
+	bar_style2.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
+	bar_style2.border_color = Palette.GOLD
 	bar_style2.border_width_top = 3
 	action_bar.add_theme_stylebox_override("panel", bar_style2)
 	layer.add_child(action_bar)
@@ -244,8 +241,8 @@ func _build_ui() -> void:
 	_menu_panel.offset_right = -24
 	_menu_panel.offset_bottom = -112
 	var menu_style := StyleBoxFlat.new()
-	menu_style.bg_color = Color(0.10, 0.10, 0.24, 0.96)
-	menu_style.border_color = Color(0.72, 0.58, 0.28)
+	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
+	menu_style.border_color = Palette.GOLD
 	menu_style.set_border_width_all(3)
 	menu_style.set_corner_radius_all(14)
 	_menu_panel.add_theme_stylebox_override("panel", menu_style)
@@ -300,8 +297,8 @@ func _build_ui() -> void:
 	_popup.offset_right = 250
 	_popup.offset_bottom = -450
 	var popup_style := StyleBoxFlat.new()
-	popup_style.bg_color = Color(0.10, 0.12, 0.20, 0.94)
-	popup_style.border_color = Color(0.72, 0.58, 0.28)
+	popup_style.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
+	popup_style.border_color = Palette.GOLD
 	popup_style.set_border_width_all(3)
 	popup_style.set_corner_radius_all(14)
 	_popup.add_theme_stylebox_override("panel", popup_style)
@@ -313,7 +310,7 @@ func _build_ui() -> void:
 	_popup_label.size = Vector2(452, 150)
 	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_popup_label.add_theme_font_size_override("font_size", 27)
-	_popup_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_popup_label.add_theme_color_override("font_color", Palette.CREAM)
 	_popup.add_child(_popup_label)
 	_march_button = Button.new()
 	_march_button.text = "March"
@@ -344,8 +341,8 @@ func _build_ui() -> void:
 	_report_panel.offset_right = 310
 	_report_panel.offset_bottom = 340
 	var report_style := StyleBoxFlat.new()
-	report_style.bg_color = Color(0.08, 0.10, 0.18, 0.97)
-	report_style.border_color = Color(0.72, 0.58, 0.28)
+	report_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
+	report_style.border_color = Palette.GOLD
 	report_style.set_border_width_all(3)
 	report_style.set_corner_radius_all(16)
 	_report_panel.add_theme_stylebox_override("panel", report_style)
@@ -357,7 +354,7 @@ func _build_ui() -> void:
 	_report_label.size = Vector2(556, 500)
 	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report_label.add_theme_font_size_override("font_size", 30)
-	_report_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_report_label.add_theme_color_override("font_color", Palette.CREAM)
 	_report_panel.add_child(_report_label)
 	var ok_button := Button.new()
 	ok_button.text = "Morning"
@@ -396,7 +393,7 @@ var _kit = null
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
-		_kit = UiKit.new({"preset": "dark"})
+		_kit = UiKit.new(Palette.kit_config())
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	var ax := 1.0 if pos.x >= 370.0 else 0.0
 	button.anchor_left = ax
@@ -950,7 +947,7 @@ static func terrain_color(pos: Vector2i) -> Color:
 			return Color(0.55, 0.50, 0.38)
 		_:
 			var shade := 0.13 * float(absi(pos.x * 31 + pos.y * 17) % 4) / 3.0
-			var base := Color(0.38, 0.58, 0.28)
+			var base := Color(0.30, 0.50, 0.24)
 			if (pos.x + pos.y) % 2 == 0:
 				base = base.lightened(0.07)
 			return base.darkened(shade)
@@ -979,7 +976,7 @@ func _build_static() -> void:
 			tile_colors.append(_tile_colors[_tile_colors.size() - 1])
 			fog_transforms.append(Transform3D(Basis.IDENTITY,
 				center + Vector3(0, 0.10, 0)))
-			fog_colors.append(Color(0.50, 0.58, 0.85, 0.44))
+			fog_colors.append(Palette.FOG_INDIGO)
 			if node_hexes.has(pos):
 				continue
 			var kind := Expedition.terrain_kind(pos)
@@ -1047,7 +1044,7 @@ func _build_static() -> void:
 	puff_mesh.radial_segments = 12
 	puff_mesh.rings = 6
 	var puff_mat := StandardMaterial3D.new()
-	puff_mat.albedo_color = Color(0.78, 0.84, 1.0, 0.16)
+	puff_mat.albedo_color = Color(Palette.DAWN_VIOLET.lightened(0.30), 0.16)
 	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in range(360):

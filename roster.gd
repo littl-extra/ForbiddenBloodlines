@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -85,20 +86,16 @@ func _roster() -> Array:
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -30, 0)
-	sun.light_energy = 1.25
 	add_child(sun)
 	var rim := DirectionalLight3D.new()
 	rim.rotation_degrees = Vector3(-20, 140, 0)
 	rim.light_energy = 0.7
-	rim.light_color = Color(0.75, 0.85, 1.0)
+	rim.light_color = Palette.DAWN_VIOLET.lightened(0.35)
 	add_child(rim)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.10, 0.09, 0.22)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.72, 0.72, 0.85)
-	environment.ambient_light_energy = 0.75
+	Palette.apply_light("roster", sun, environment)
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
@@ -143,7 +140,7 @@ func _label(layer: Node, text: String, pos: Vector2, size: int, color: Color) ->
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(label)
@@ -208,7 +205,7 @@ func _card_icon(path: String, cx: float, cy: float,
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var kit = UiKit.new({"preset": "dark"})
+	var kit = UiKit.new(Palette.kit_config())
 	_card = Panel.new()
 	# The painted frame is the card: 640x910 portrait, the
 	# same 0.703 aspect at 488x694 on the landscape right.
@@ -398,7 +395,7 @@ func _refresh() -> void:
 		var bar_bg := Panel.new()
 		_zone(bar_bg, 0.338, row_y + 0.007, 0.600, row_y + 0.021)
 		var bg_style := StyleBoxFlat.new()
-		bg_style.bg_color = Color(0.16, 0.16, 0.28, 0.9)
+		bg_style.bg_color = Color(Palette.DEEP_INDIGO, 0.9)
 		bg_style.set_corner_radius_all(6)
 		bar_bg.add_theme_stylebox_override("panel", bg_style)
 		bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
@@ -74,7 +75,7 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
-	environment.background_color = Color(0.10, 0.09, 0.24)
+	Palette.apply_light("title", null, environment)
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
@@ -82,7 +83,7 @@ func _build_stage() -> void:
 
 
 func _build_ui() -> void:
-	var kit := UiKit.new({"preset": "dark"})
+	var kit := UiKit.new(Palette.kit_config())
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	# Toolbox title_border frames the front door: gold vine and
@@ -118,7 +119,7 @@ func _build_ui() -> void:
 	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 400, -40, 444)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 29)
-	subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	subtitle.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	subtitle.add_theme_constant_override("shadow_offset_x", 2)
 	subtitle.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(subtitle, 0, 0, 0, 0, 56, 310, 720, 352)

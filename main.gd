@@ -6,6 +6,7 @@ extends Node3D
 
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
@@ -138,16 +139,11 @@ func _build_stage() -> void:
 	Backdrop.install(self, "battle")
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_color = Color(1.0, 0.88, 0.66)
-	sun.light_energy = 1.15
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
-	environment.background_color = Color(0.45, 0.65, 0.85)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.62, 0.82)
-	environment.ambient_light_energy = 0.72
+	Palette.apply_light("fight", sun, environment)
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
@@ -166,8 +162,8 @@ func _build_ui() -> void:
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title.add_theme_font_size_override("font_size", 34)
-	_title.add_theme_color_override("font_color", Color.WHITE)
-	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_color_override("font_color", Palette.CREAM)
+	_title.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_title, 1, 0, 1, 0, -520, 24, -30, 104)
@@ -176,8 +172,8 @@ func _build_ui() -> void:
 	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 96, -30, 280)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_timeline.add_theme_font_size_override("font_size", 20)
-	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
-	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_timeline.add_theme_color_override("font_color", Palette.SUN_GOLD)
+	_timeline.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_timeline, 0, 0, 0, 0, 30, 96, 460, 280)
@@ -188,8 +184,8 @@ func _build_ui() -> void:
 	_ct_panel = Panel.new()
 	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 96, 20, -150, 84)
 	var ct_style := StyleBoxFlat.new()
-	ct_style.bg_color = Color(0.10, 0.12, 0.22, 0.85)
-	ct_style.border_color = Color(0.72, 0.58, 0.28)
+	ct_style.bg_color = Color(Palette.DEEP_INDIGO, 0.85)
+	ct_style.border_color = Palette.GOLD
 	ct_style.set_border_width_all(2)
 	ct_style.set_corner_radius_all(10)
 	_ct_panel.add_theme_stylebox_override("panel", ct_style)
@@ -198,8 +194,8 @@ func _build_ui() -> void:
 	var card_panel := Panel.new()
 	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -386, -30, -236)
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color(0.10, 0.12, 0.20, 0.88)
-	card_style.border_color = Color(0.72, 0.58, 0.28)
+	card_style.bg_color = Color(Palette.DEEP_INDIGO, 0.88)
+	card_style.border_color = Palette.GOLD
 	card_style.set_border_width_all(3)
 	card_panel.add_theme_stylebox_override("panel", card_style)
 	Screen.wide(card_panel, 1, 0, 1, 0, -364, 120, -30, 270)
@@ -208,15 +204,15 @@ func _build_ui() -> void:
 	_card.position = Vector2(20, 14)
 	_card.size = Vector2(300, 126)
 	_card.add_theme_font_size_override("font_size", 27)
-	_card.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_card.add_theme_color_override("font_color", Palette.CREAM)
 	card_panel.add_child(_card)
 	# Log sits on its own panel above the orders row, last four
 	# lines, so it never paints over creatures or buttons.
 	var log_panel := Panel.new()
 	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -176, -18, -116)
 	var log_style := StyleBoxFlat.new()
-	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.72)
-	log_style.border_color = Color(0.72, 0.58, 0.28, 0.55)
+	log_style.bg_color = Color(Palette.DEEP_INDIGO, 0.72)
+	log_style.border_color = Color(Palette.GOLD, 0.55)
 	log_style.set_border_width_all(2)
 	log_style.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", log_style)
@@ -226,8 +222,8 @@ func _build_ui() -> void:
 	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
-	_log_label.add_theme_color_override("font_color", Color.WHITE)
-	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_log_label.add_theme_color_override("font_color", Palette.CREAM)
+	_log_label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	log_panel.add_child(_log_label)
@@ -240,8 +236,8 @@ func _build_ui() -> void:
 	action_bar.anchor_bottom = 1.0
 	action_bar.offset_top = -104
 	var action_style := StyleBoxFlat.new()
-	action_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
-	action_style.border_color = Color(0.72, 0.58, 0.28)
+	action_style.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
+	action_style.border_color = Palette.GOLD
 	action_style.border_width_top = 3
 	action_bar.add_theme_stylebox_override("panel", action_style)
 	layer.add_child(action_bar)
@@ -327,8 +323,8 @@ func _build_ui() -> void:
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
-	retreat_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
-	retreat_style.border_color = Color(0.95, 0.78, 0.35)
+	retreat_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
+	retreat_style.border_color = Palette.BRIGHT_GOLD
 	retreat_style.set_border_width_all(4)
 	retreat_style.set_corner_radius_all(18)
 	_retreat_panel.add_theme_stylebox_override("panel", retreat_style)
@@ -353,8 +349,8 @@ func _build_ui() -> void:
 	_victory_panel = Panel.new()
 	place(_victory_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 110)
 	var victory_style := StyleBoxFlat.new()
-	victory_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
-	victory_style.border_color = Color(0.95, 0.78, 0.35)
+	victory_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
+	victory_style.border_color = Palette.BRIGHT_GOLD
 	victory_style.set_border_width_all(4)
 	victory_style.set_corner_radius_all(18)
 	_victory_panel.add_theme_stylebox_override("panel", victory_style)
@@ -372,8 +368,8 @@ func _build_ui() -> void:
 	_editor = Panel.new()
 	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -560, 330, 300)
 	var editor_style := StyleBoxFlat.new()
-	editor_style.bg_color = Color(0.08, 0.10, 0.18, 0.96)
-	editor_style.border_color = Color(0.72, 0.58, 0.28)
+	editor_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
+	editor_style.border_color = Palette.GOLD
 	editor_style.set_border_width_all(3)
 	editor_style.set_corner_radius_all(14)
 	_editor.add_theme_stylebox_override("panel", editor_style)
@@ -387,7 +383,7 @@ func _build_ui() -> void:
 	_think_label.add_theme_font_size_override("font_size", 22)
 	_think_label.visible = false
 	_think_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
-	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_think_label.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(_think_label, 0, 0, 0, 0, 30, 186, 460, 300)
@@ -399,8 +395,8 @@ func _build_ui() -> void:
 	_pause_panel = Panel.new()
 	place(_pause_panel, 0.5, 0.5, 0.5, 0.5, -240, -184, 240, 184)
 	var pause_style := StyleBoxFlat.new()
-	pause_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
-	pause_style.border_color = Color(0.95, 0.78, 0.35)
+	pause_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
+	pause_style.border_color = Palette.BRIGHT_GOLD
 	pause_style.set_border_width_all(4)
 	pause_style.set_corner_radius_all(18)
 	_pause_panel.add_theme_stylebox_override("panel", pause_style)
@@ -508,7 +504,7 @@ func _close_editor() -> void:
 func _editor_button(text: String, pos: Vector2, size: Vector2,
 		font: int = 24) -> Button:
 	if _kit == null:
-		_kit = UiKit.new({"preset": "dark"})
+		_kit = UiKit.new(Palette.kit_config())
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "secondary"}))
 	button.position = pos
 	button.size = size
@@ -723,7 +719,7 @@ func _anchor_bottom(button: Button) -> void:
 
 func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
-		_kit = UiKit.new({"preset": "dark"})
+		_kit = UiKit.new(Palette.kit_config())
 	var button: Button = ButtonStyle.apply(_kit.button(text, {"variant": "primary"}))
 	button.position = pos
 	button.size = Vector2(150, 72)
@@ -1755,8 +1751,6 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			steps.tween_interval(0.14)
 	var body: Node3D = _bodies.get(actor)
 	var act_kind := String(result.get("kind", ""))
-	if body and act_kind == "hold" and body.has_method("play_hold"):
-		body.play_hold()
 	if body and act_kind == "tail" and body.has_method("play_tail"):
 		var tail_style := String(actor_unit["parts"].get("tail", ""))
 		var tail_target_body: Node3D = _bodies.get(
@@ -1779,7 +1773,7 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			body.position + Vector3(0, 0.85, 0),
 			target_body.position + Vector3(0, 0.65, 0))
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
-		target_body.play_hit(bool(result.get("crit", false)))
+		target_body.play_hit()
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
 	if String(result.get("kind", "")) == "net" and target_body and body:
 		var caught := bool(result.get("captured", false))
@@ -1814,18 +1808,16 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			target_body.position))
 	# Buzz order climbs crit, break, down, so when one hit does
 	# all three the longest pulse is the one the hand keeps.
-	# No floating words for crit, break or down: the body
-	# beat, the damage number and the burst carry it. Words
-	# live in the think label and the log.
 	if target_body and bool(result.get("crit", false)):
+		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
 		_big_beat("crit", target_body.position)
 	if target_body and bool(result.get("broke", false)):
-		if target_body.has_method("play_poise_break"):
-			target_body.play_poise_break()
+		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
 		_tone(300.0, 0.35, 900.0)
 		_big_beat("poise_broken", target_body.position)
 	if target_body and bool(result.get("target_down", false)):
+		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
 		_tone(140.0, 0.45, -200.0)
 		_big_beat("down", target_body.position)
 	if target_body and int(result.get("healed", 0)) > 0:
@@ -1887,7 +1879,7 @@ func _rebuild_world() -> void:
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.34, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.23, 0.36, 0.20)
+	ground_mat.albedo_color = Palette.MEADOW_DEEP
 	ground.material_override = ground_mat
 	_world.add_child(ground)
 	var patch_rng := RandomNumberGenerator.new()
@@ -2341,12 +2333,6 @@ func _refresh() -> void:
 		CreatureBody.apply_state_tells(body,
 			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
 			poison_stacks)
-		CreatureBody.apply_keep_tell(body, bool(u["keep"]))
-		if body.has_method("set_poise_stress"):
-			var poise_max := float(u["poise_max"])
-			body.set_poise_stress(
-				float(u["poise"]) / poise_max
-				if poise_max > 0.0 else 0.0)
 		CreatureBody.apply_hide_tell(body,
 			String(u["parts"].get("hide", "")),
 			battle.hide_passive_active(u))
@@ -2383,6 +2369,8 @@ func _refresh() -> void:
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
 			var flags := ""
+			if bool(u["keep"]):
+				flags += " KEEP"
 			if int(u["stun_turns"]) > 0:
 				flags += " STUNNED"
 			if u["ko"]:
@@ -2492,5 +2480,5 @@ func _refresh() -> void:
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]
-	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 2))
+	var lines: Array = battle.log_lines.slice(maxi(0, battle.log_lines.size() - 1))
 	_log_label.text = "\n".join(lines)

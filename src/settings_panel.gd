@@ -17,6 +17,7 @@ signal closed
 
 const Settings = preload("res://src/settings.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
+const Palette = preload("res://src/palette.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
 var _settings: Resource
@@ -38,7 +39,7 @@ func _init() -> void:
 	offset_right = 280
 	offset_bottom = 240
 	visible = false
-	var kit := UiKit.new({"preset": "dark"})
+	var kit := UiKit.new(Palette.kit_config())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 26)
 	add_child(box)
