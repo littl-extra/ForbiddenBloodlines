@@ -92,6 +92,15 @@ hashes reported. Still working at wake is the sign.
   just Pollen Puff and Ember Lob. Suites 311 exact
   (battle 112), CI floor raised to match.
 
+- Hex facing truth (battle audit diverges): facing is one
+  of the six axial hex directions, not cardinal. A diagonal
+  neighbor read front on even rows and side-on on odd rows;
+  now front is the facing hemisphere and behind the opposite
+  three on every row. Movement faces the last step walked,
+  head/tail/net all face their target, body rotation comes
+  from the core's facing_cartesian. Suites 318 exact
+  (battle 119), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

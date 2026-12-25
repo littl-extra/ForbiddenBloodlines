@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2595,
-   "bytes": 66009
+   "lines": 2619,
+   "bytes": 67513
   },
   {
    "path": "README.md",
@@ -321,8 +321,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 973,
-   "bytes": 36979,
+   "lines": 975,
+   "bytes": 37115,
    "functions": [
     {
      "name": "_ready",
@@ -923,8 +923,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1330,
-   "bytes": 47216,
+   "lines": 1370,
+   "bytes": 48703,
    "functions": [
     {
      "name": "_init",
@@ -1017,241 +1017,253 @@
      "doc": "One hex step from `from` that gets closest to `to`."
     },
     {
+     "name": "facing_cartesian",
+     "line": 293,
+     "args": "axial: Vector2i",
+     "doc": "Axial delta to pointy-top cartesian (x east, y south in rows). Every hex direction has the same length here, so plain dot products compare directions honestly."
+    },
+    {
+     "name": "hex_direction",
+     "line": 300,
+     "args": "from: Vector2i, to: Vector2i",
+     "doc": "The hex direction from one hex toward another, snapped to the nearest of the six. ZERO when from == to."
+    },
+    {
      "name": "_log",
-     "line": 281,
+     "line": 315,
      "args": "text: String"
     },
     {
      "name": "synergy_count",
-     "line": 287,
+     "line": 321,
      "args": "team: String, tag: String"
     },
     {
      "name": "synergy_active",
-     "line": 299,
+     "line": 333,
      "args": "team: String, tag: String"
     },
     {
      "name": "_heal",
-     "line": 309,
+     "line": 343,
      "args": "target: Dictionary, amount: int, source_team: String",
      "doc": "Every heal in battle goes through here, so Grove's \"healing +25%\" means all of it: Pollen Puff, Sap Skin, Siphon drain, World-Root ring, Ironroot regen. The source team is whose synergy counts. Returns the amount healed before the max-HP cap, for logs."
     },
     {
      "name": "_apply_burn",
-     "line": 320,
+     "line": 354,
      "args": "target: Dictionary, source_team: String",
      "doc": "Every burn in battle goes through here, so Blaze's \"burn lasts 1 turn longer\" means all of it: Ember Lob, Char Skin, Firestorm, Blood Furnace, and standing in a fire tile a Blaze squad laid. Returns whether it stuck."
     },
     {
      "name": "signature_name",
-     "line": 327,
+     "line": 361,
      "args": "u: Dictionary",
      "doc": "The pair of bloodlines sets the signature. Looked up, never stored, so a balance change updates every creature."
     },
     {
      "name": "_adjacent",
-     "line": 333,
+     "line": 367,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_neighbor",
-     "line": 337,
+     "line": 371,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_apply_opening_synergies",
-     "line": 341,
+     "line": 375,
      "args": ""
     },
     {
      "name": "shift_ct",
-     "line": 351,
+     "line": 385,
      "args": "id: String, amount: float"
     },
     {
      "name": "_ready_unit",
-     "line": 359,
+     "line": 393,
      "args": ""
     },
     {
      "name": "next_actor",
-     "line": 371,
+     "line": 405,
      "args": "",
      "doc": "Advance counters to the next actor. A stunned creature loses that turn here, which is the capture window closing; after the stun it gets one normal turn before its poise can fill again."
     },
     {
      "name": "winner",
-     "line": 403,
+     "line": 437,
      "args": ""
     },
     {
      "name": "move_points",
-     "line": 417,
+     "line": 451,
      "args": "u: Dictionary"
     },
     {
      "name": "_passable",
-     "line": 424,
+     "line": 458,
      "args": "u: Dictionary, pos: Vector2i, landing: bool"
     },
     {
      "name": "_reachable_all",
-     "line": 447,
+     "line": 481,
      "args": "u: Dictionary",
      "doc": "Dijkstra over the grid. Bog doubles entry cost, except Wings fly over it and Burrow passes under it. This raw map includes pass-through tiles; reachable() below keeps only tiles a creature may end its move on, and move_unit walks the raw map to paint the trail it actually crossed."
     },
     {
      "name": "reachable",
-     "line": 477,
+     "line": 511,
      "args": "u: Dictionary",
      "doc": "Tiles a creature may end its move on. Passing through a body is fine for Wings/Burrow; landing on one is not, and nobody lands in enemy thorns."
     },
     {
      "name": "_path",
-     "line": 489,
+     "line": 523,
      "args": "u: Dictionary, to: Vector2i",
      "doc": "The hexes a move crosses, start to landing, rebuilt from the Dijkstra costs: each step back goes to a neighbor whose cost plus the entry step equals this tile's cost."
     },
     {
      "name": "move_unit",
-     "line": 512,
+     "line": 546,
      "args": "id: String, to: Vector2i"
     },
     {
      "name": "signi",
-     "line": 552,
+     "line": 587,
      "args": "v: int"
     },
     {
      "name": "apply_status",
-     "line": 558,
+     "line": 593,
      "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
     },
     {
      "name": "_tick_statuses",
-     "line": 576,
+     "line": 611,
      "args": "u: Dictionary"
     },
     {
      "name": "_status_damage",
-     "line": 604,
+     "line": 639,
      "args": "u: Dictionary, amount: float, verb: String"
     },
     {
      "name": "_check_down",
-     "line": 614,
+     "line": 649,
      "args": "u: Dictionary"
     },
     {
      "name": "recover_next_day",
-     "line": 636,
+     "line": 671,
      "args": "",
      "doc": "Next day: knocked-out creatures wake at half HP."
     },
     {
      "name": "_facing_bonus",
-     "line": 649,
+     "line": 684,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "damage_preview",
-     "line": 656,
+     "line": 694,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
     },
     {
      "name": "poise_preview",
-     "line": 682,
+     "line": 720,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "head_attack",
-     "line": 700,
+     "line": 738,
      "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
      "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
     },
     {
      "name": "_signature_riders",
-     "line": 809,
+     "line": 847,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
     },
     {
      "name": "_shock",
-     "line": 860,
+     "line": 898,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_push",
-     "line": 870,
+     "line": 908,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 881,
+     "line": 919,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 891,
+     "line": 929,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 899,
+     "line": 937,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 954,
+     "line": 993,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 964,
+     "line": 1003,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 992,
+     "line": 1032,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1016,
+     "line": 1056,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_gambit_target",
-     "line": 1039,
+     "line": 1079,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1133,
+     "line": 1173,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1283,
+     "line": 1323,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1321,
+     "line": 1361,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1325,
+     "line": 1365,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1329,
+     "line": 1369,
      "args": ""
     }
    ],
@@ -1264,7 +1276,8 @@
     "COST_QUICK",
     "NET_REACH",
     "GAMBIT_CONDITIONS",
-    "GAMBIT_ACTIONS"
+    "GAMBIT_ACTIONS",
+    "HEX_DIRS"
    ],
    "exports": [],
    "refs": [
@@ -1977,8 +1990,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 590,
-   "bytes": 27638,
+   "lines": 631,
+   "bytes": 29454,
    "functions": [
     {
      "name": "check",

@@ -278,6 +278,40 @@ static func step_toward(from: Vector2i, to: Vector2i) -> Vector2i:
 	return best
 
 
+## Facing is one of the six axial hex directions, never a
+## cardinal: on a hex field a diagonal neighbor is front or
+## behind the same way on every row. Stored as an axial delta
+## (east is (1, 0), west is (-1, 0)); the scene turns it into
+## a body rotation through facing_cartesian, one truth.
+const HEX_DIRS := [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
+	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+
+
+## Axial delta to pointy-top cartesian (x east, y south in
+## rows). Every hex direction has the same length here, so
+## plain dot products compare directions honestly.
+static func facing_cartesian(axial: Vector2i) -> Vector2:
+	return Vector2(1.7320508 * (float(axial.x) + 0.5 * float(axial.y)),
+		1.5 * float(axial.y))
+
+
+## The hex direction from one hex toward another, snapped to
+## the nearest of the six. ZERO when from == to.
+static func hex_direction(from: Vector2i, to: Vector2i) -> Vector2i:
+	var rel := _axial(to) - _axial(from)
+	if rel == Vector2i.ZERO:
+		return Vector2i.ZERO
+	var cart := facing_cartesian(rel)
+	var best: Vector2i = HEX_DIRS[0]
+	var best_dot := -INF
+	for dir in HEX_DIRS:
+		var dot := cart.dot(facing_cartesian(dir))
+		if dot > best_dot:
+			best_dot = dot
+			best = dir
+	return best
+
+
 func _log(text: String) -> void:
 	log_lines.append(text)
 
@@ -518,8 +552,9 @@ func move_unit(id: String, to: Vector2i) -> bool:
 	var from: Vector2i = u["pos"]
 	var walked := _path(u, to) if to != from else []
 	if to != from:
-		var delta := to - from
-		u["facing"] = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+		# Face the way the last step walked, in hex directions.
+		var prev: Vector2i = walked[walked.size() - 2] if walked.size() > 1 else from
+		u["facing"] = hex_direction(prev, to)
 		# Trail limbs paint every hex crossed, not just the
 		# one left behind. The landing hex stays clean: the
 		# creature is standing there, not trailing through it.
@@ -647,10 +682,13 @@ func recover_next_day() -> void:
 # --- attacks -------------------------------------------------------
 
 func _facing_bonus(attacker: Dictionary, target: Dictionary) -> Dictionary:
-	var rel: Vector2i = attacker["pos"] - target["pos"]
-	var facing: Vector2i = target["facing"]
-	var dot := rel.x * facing.x + rel.y * facing.y
-	return {"behind": dot < 0, "front": dot > 0}
+	# True hex geometry: the attacker's axial offset against
+	# the target's hex facing. Front is the facing hemisphere
+	# (the facing hex and its two neighbors), behind is the
+	# opposite three; a perfectly side-on shot is neither.
+	var rel := _axial(attacker["pos"]) - _axial(target["pos"])
+	var dot := facing_cartesian(rel).dot(facing_cartesian(target["facing"]))
+	return {"behind": dot < -0.01, "front": dot > 0.01}
 
 
 func damage_preview(attacker: Dictionary, target: Dictionary, crit: bool = false) -> int:
@@ -889,9 +927,9 @@ func _pull(attacker: Dictionary, target: Dictionary) -> void:
 
 
 func _face_toward(u: Dictionary, pos: Vector2i) -> void:
-	var delta: Vector2i = pos - u["pos"]
-	if delta != Vector2i.ZERO:
-		u["facing"] = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+	var dir := hex_direction(u["pos"], pos)
+	if dir != Vector2i.ZERO:
+		u["facing"] = dir
 
 
 ## Tail skill, quick action. Target may be ally, foe, or self
@@ -906,6 +944,7 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 	if dist(actor["pos"], target["pos"]) > Bloodlines.tail_reach(tail, String(actor["trait"])):
 		result["reason"] = "out of reach"
 		return result
+	_face_toward(actor, target["pos"])
 	match tail:
 		"smoke_veil":
 			target["statuses"]["smoke_veil"] = 2
@@ -979,6 +1018,7 @@ func throw_net(actor_id: String, target_id: String) -> Dictionary:
 	if dist(actor["pos"], target["pos"]) > NET_REACH:
 		result["reason"] = "out of reach"
 		return result
+	_face_toward(actor, target["pos"])
 	nets -= 1
 	target["captured"] = true
 	target["assignment"] = "squad"

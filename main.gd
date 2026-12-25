@@ -914,8 +914,10 @@ func _refresh() -> void:
 		_body_targets[u["id"]] = hex_to_world(u["pos"], level) + Vector3(0, 0.03, 0)
 		if body.position == Vector3.ZERO:
 			body.position = _body_targets[u["id"]]
-		var facing: Vector2i = u["facing"]
-		body.rotation.y = -atan2(float(facing.y), float(facing.x))
+		# Facing is an axial hex direction; the core owns the
+		# geometry, the scene only turns it into a rotation.
+		var facing_cart: Vector2 = Battle.facing_cartesian(u["facing"])
+		body.rotation.y = -atan2(facing_cart.y, facing_cart.x)
 		if body.has_method("set_state"):
 			body.set_state("ko" if (u["ko"] or u["dead"]) else ("stun" if int(u["stun_turns"]) > 0 else "idle"))
 		var plate := body.get_node_or_null("Nameplate") as Label3D

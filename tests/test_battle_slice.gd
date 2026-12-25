@@ -214,6 +214,47 @@ func _init() -> void:
 	check("behind hits harder", behind["battle"].damage_preview(behind["att"], behind["def"])
 		> flat["battle"].damage_preview(flat["att"], flat["def"]))
 
+	# Hex facing: six axial directions, same read on every row.
+	# A diagonal neighbor used to read front on even rows and
+	# side-on on odd rows under cardinal facing.
+	var hex_ok := true
+	for center in [Vector2i(4, 2), Vector2i(4, 3)]:
+		for next in Battle.neighbors(center):
+			if Battle.hex_direction(center, next) != Battle._axial(next) - Battle._axial(center):
+				hex_ok = false
+	check("hex_direction names every neighbor exactly", hex_ok)
+	for row in [2, 3]:
+		var fb = Battle.new()
+		var def_pos := Vector2i(4, row)
+		var ne: Vector2i = def_pos + (Vector2i(0, -1) if row % 2 == 0 else Vector2i(1, -1))
+		var sw: Vector2i = def_pos + (Vector2i(-1, 1) if row % 2 == 0 else Vector2i(0, 1))
+		fb.setup([
+			Creatures.starter("kiln", ne, "att"),
+			Creatures.wild("fang", def_pos, _fixed_rng(), "def"),
+		], 8, 6)
+		fb.unit("def")["facing"] = Vector2i(1, 0) # facing east
+		check("diagonal front reads front on row %d" % row,
+			bool(fb._facing_bonus(fb.unit("att"), fb.unit("def"))["front"]))
+		fb.unit("att")["pos"] = sw
+		check("diagonal behind reads behind on row %d" % row,
+			bool(fb._facing_bonus(fb.unit("att"), fb.unit("def"))["behind"]))
+	var step_battle = Battle.new()
+	step_battle.setup([
+		Creatures.starter("kiln", Vector2i(2, 2), "att"),
+		Creatures.wild("fang", Vector2i(6, 2), _fixed_rng(), "def"),
+	], 8, 6)
+	step_battle.move_unit("att", Vector2i(2, 1))
+	check("moving diagonally faces the hex direction walked",
+		step_battle.unit("att")["facing"] == Vector2i(1, -1))
+	var tail_battle = Battle.new()
+	tail_battle.setup([
+		Creatures.starter("fang", Vector2i(2, 2), "att"),
+		Creatures.wild("kiln", Vector2i(2, 1), _fixed_rng(), "def"),
+	], 8, 6)
+	tail_battle.tail_skill("att", "def")
+	check("tail cast faces its target in hex directions",
+		tail_battle.unit("att")["facing"] == Vector2i(1, -1))
+
 	# Synergies: 3 aerial opens at +25 CT, 2 heavy cuts poise taken.
 	var aerial = Battle.new()
 	aerial.setup([
