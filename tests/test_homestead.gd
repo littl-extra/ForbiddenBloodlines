@@ -195,6 +195,24 @@ func _init() -> void:
 	await process_frame
 	check("homestead scene builds", scene.farm != null and scene.farm.plots.size() == 16)
 	check("homestead scene is 3D", scene is Node3D)
+	# Recipe truth: cost in words, can_queue matches the pantry.
+	var pantry = Homestead.new(7)
+	check("stew cost names 2 turnip", pantry.recipe_cost_line("turnip_stew") == "2 Turnip")
+	check("skewer cost names both inputs", pantry.recipe_cost_line("ember_pepper_skewer") == "Ember Pepper + Raw Meat")
+	check("unknown recipe has no cost line", pantry.recipe_cost_line("nope") == "" and not pantry.can_queue_recipe("nope"))
+	check("empty pantry cannot queue stew", not pantry.can_queue_recipe("turnip_stew"))
+	pantry.inventory["turnip"] = 2
+	check("stocked pantry can queue stew", pantry.can_queue_recipe("turnip_stew"))
+	check("queue spends through the same gate", pantry.queue_recipe("turnip_stew") and pantry.count("turnip") == 0)
+	# Scene buttons print cost, disable unpaid, workers name state.
+	var stew_btn: Button = null
+	for entry in scene._recipe_buttons:
+		if String(entry["recipe"]) == "turnip_stew":
+			stew_btn = entry["button"]
+	check("farm stew button prints its cost", stew_btn != null and stew_btn.text == "Stew\n2 Turnip")
+	check("farm stew button disabled with empty pantry", stew_btn != null and stew_btn.disabled == (not scene.farm.can_queue_recipe("turnip_stew")))
+	check("eggs button disabled with none waiting", scene._eggs_button.disabled)
+	check("workers button names the next state", scene._workers_button.text == "Assign\nworkers")
 	check("homestead camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()

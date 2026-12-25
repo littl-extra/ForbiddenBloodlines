@@ -152,13 +152,34 @@ func harvest(index: int) -> bool:
 
 # --- stations ------------------------------------------------------
 
-func queue_recipe(recipe_id: String) -> bool:
+## What a recipe costs, in words: "2 Turnip", "Ember Pepper + Raw Meat".
+## The farm buttons print this so cost is read before the tap.
+func recipe_cost_line(recipe_id: String) -> String:
+	if not RECIPES.has(recipe_id):
+		return ""
+	var parts: Array = []
+	for item in RECIPES[recipe_id]["inputs"]:
+		var amount := int(RECIPES[recipe_id]["inputs"][item])
+		var name := Bloodlines.display_name(item)
+		parts.append(name if amount == 1 else "%d %s" % [amount, name])
+	return " + ".join(parts)
+
+
+## True only when the pantry can pay right now. Buttons disable on
+## this; queue_recipe checks the same rule before spending.
+func can_queue_recipe(recipe_id: String) -> bool:
 	if not RECIPES.has(recipe_id):
 		return false
-	var recipe: Dictionary = RECIPES[recipe_id]
-	for item in recipe["inputs"]:
-		if count(item) < int(recipe["inputs"][item]):
+	for item in RECIPES[recipe_id]["inputs"]:
+		if count(item) < int(RECIPES[recipe_id]["inputs"][item]):
 			return false
+	return true
+
+
+func queue_recipe(recipe_id: String) -> bool:
+	if not can_queue_recipe(recipe_id):
+		return false
+	var recipe: Dictionary = RECIPES[recipe_id]
 	for item in recipe["inputs"]:
 		_add(item, -int(recipe["inputs"][item]))
 	stations[recipe["station"]]["queue"].append(recipe_id)

@@ -8,6 +8,7 @@ extends Node3D
 const Homestead = preload("res://src/homestead.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
+const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -19,6 +20,10 @@ var _sow_crop := "wheat"
 var _sow_button: Button
 var _report_panel: Panel
 var _report_label: Label
+var _kit = null
+var _recipe_buttons: Array = [] # {button, recipe, label}
+var _workers_button: Button
+var _eggs_button: Button
 
 
 func _ready() -> void:
@@ -76,28 +81,14 @@ func _build_ui() -> void:
 	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
 		_sow_button.text = "Sow: " + _sow_crop.replace("_", " "))
-	_button(layer, "Stew", Vector2(30, 890), func() -> void:
-		_message = "Cooking stew." if farm.queue_recipe("turnip_stew") else "Stew needs 2 turnips."
-		_refresh())
-	_button(layer, "Roast", Vector2(200, 890), func() -> void:
-		_message = "Roasting." if farm.queue_recipe("roast_meat") else "Roast needs raw meat."
-		_refresh())
-	_button(layer, "Skewer", Vector2(370, 890), func() -> void:
-		_message = "Skewering." if farm.queue_recipe("ember_pepper_skewer") else "Skewer needs pepper and meat."
-		_refresh())
-	_button(layer, "Elixir", Vector2(540, 890), func() -> void:
-		_message = "Brewing elixir." if farm.queue_recipe("elixir") else "Elixir needs turnip and egg."
-		_refresh())
-	_button(layer, "Mill", Vector2(30, 980), func() -> void:
-		_message = "Milling." if farm.queue_recipe("flour") else "No wheat to mill."
-		_refresh())
-	_button(layer, "Bake", Vector2(200, 980), func() -> void:
-		_message = "Baking." if farm.queue_recipe("bread") else "No flour to bake."
-		_refresh())
-	_button(layer, "Omelet", Vector2(370, 980), func() -> void:
-		_message = "Cooking." if farm.queue_recipe("omelet") else "Needs 2 eggs."
-		_refresh())
-	_button(layer, "Eggs", Vector2(540, 980), func() -> void:
+	_recipe_button(layer, "Stew", "turnip_stew", Vector2(30, 890), "Cooking stew.")
+	_recipe_button(layer, "Roast", "roast_meat", Vector2(200, 890), "Roasting.")
+	_recipe_button(layer, "Skewer", "ember_pepper_skewer", Vector2(370, 890), "Skewering.")
+	_recipe_button(layer, "Elixir", "elixir", Vector2(540, 890), "Brewing elixir.")
+	_recipe_button(layer, "Mill", "flour", Vector2(30, 980), "Milling.")
+	_recipe_button(layer, "Bake", "bread", Vector2(200, 980), "Baking.")
+	_recipe_button(layer, "Omelet", "omelet", Vector2(370, 980), "Cooking.")
+	_eggs_button = _button(layer, "Eggs", Vector2(540, 980), func() -> void:
 		_message = "Collected %d eggs." % farm.collect_eggs()
 		_refresh())
 	_button(layer, "+1 hour", Vector2(30, 1070), func() -> void:
@@ -115,7 +106,7 @@ func _build_ui() -> void:
 			farm.advance(left)
 			_message = "Day %d. Crops and stations ran." % farm.clock.day
 		_rebuild_world())
-	_button(layer, "Workers", Vector2(370, 1070), func() -> void:
+	_workers_button = _button(layer, "Assign\nworkers", Vector2(370, 1070), func() -> void:
 		_assign_demo_workers())
 	_button(layer, "Lab", Vector2(540, 1070), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
@@ -158,8 +149,7 @@ func _build_ui() -> void:
 	_report_label.add_theme_font_size_override("font_size", 30)
 	_report_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	_report_panel.add_child(_report_label)
-	var ok_button := Button.new()
-	ok_button.text = "Morning"
+	var ok_button := _kit_button("Morning")
 	ok_button.position = Vector2(180, 560)
 	ok_button.size = Vector2(260, 76)
 	ok_button.add_theme_font_size_override("font_size", 32)
@@ -172,15 +162,32 @@ func _show_report(text: String) -> void:
 	_report_panel.visible = true
 
 
+func _kit_button(text: String) -> Button:
+	if _kit == null:
+		_kit = UiKit.new({"preset": "dark"})
+	var button: Button = _kit.button(text, {"variant": "primary"})
+	button.add_theme_font_size_override("font_size", 29)
+	return button
+
+
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
+	var button := _kit_button(text)
 	button.position = pos
 	button.size = Vector2(150, 72)
-	button.add_theme_font_size_override("font_size", 29)
 	button.pressed.connect(on_press)
 	layer.add_child(button)
 	return button
+
+
+## A station button that prints its cost and disables when the
+## pantry cannot pay. The cost line is the reason, read at a glance.
+func _recipe_button(layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String) -> void:
+	var button := _button(layer, label, pos, func() -> void:
+		if farm.queue_recipe(recipe_id):
+			_message = done_message
+		_refresh())
+	button.add_theme_font_size_override("font_size", 23)
+	_recipe_buttons.append({"button": button, "recipe": recipe_id, "label": label})
 
 
 func _assign_demo_workers() -> void:
@@ -371,6 +378,27 @@ func _rebuild_world() -> void:
 
 
 func _refresh() -> void:
+	for entry in _recipe_buttons:
+		var recipe_id := String(entry["recipe"])
+		var button: Button = entry["button"]
+		button.text = "%s\n%s" % [entry["label"], farm.recipe_cost_line(recipe_id)]
+		button.disabled = not farm.can_queue_recipe(recipe_id)
+	if _eggs_button != null:
+		var waiting := 0
+		for hen in farm.hens:
+			waiting += int(hen["eggs_waiting"])
+		_eggs_button.text = "Eggs x%d" % waiting if waiting > 0 else "Eggs"
+		_eggs_button.disabled = waiting <= 0
+	if _workers_button != null:
+		var working: int = farm.workers.size()
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null and gs.homestead == farm:
+			working = 0
+			for creature in gs.roster():
+				if String(creature.get("assignment", "squad")) != "squad":
+					working += 1
+		_workers_button.text = "Recall\nworkers" if working > 0 else "Assign\nworkers"
+		_workers_button.add_theme_font_size_override("font_size", 25)
 	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
 	_status.text = "Seed %d  Wheat %d  Flour %d  Bread %d  Eggs %d  Meals %d\nMill queue %d  Oven queue %d  Workers %d\n%s" % [
 		farm.count("wheat_seed"), farm.count("wheat"), farm.count("flour"),

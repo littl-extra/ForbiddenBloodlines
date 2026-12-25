@@ -7,6 +7,7 @@ const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -18,6 +19,7 @@ var _fuse_armed := false
 var _parent_a_btn: Button
 var _parent_b_btn: Button
 var _meal_btn: Button
+var _kit = null
 
 
 func _ready() -> void:
@@ -69,7 +71,7 @@ func _build_ui() -> void:
 	layer.add_child(_roster_label)
 	_status = Label.new()
 	_status.position = Vector2(30, 830)
-	_status.size = Vector2(660, 260)
+	_status.size = Vector2(660, 195)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -102,8 +104,9 @@ func _build_ui() -> void:
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
+	if _kit == null:
+		_kit = UiKit.new({"preset": "dark"})
+	var button: Button = _kit.button(text, {"variant": "primary"})
 	button.position = pos
 	button.size = Vector2(150, 72)
 	button.add_theme_font_size_override("font_size", 30)

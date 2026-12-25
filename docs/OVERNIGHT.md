@@ -167,6 +167,16 @@ hashes reported. Still working at wake is the sign.
   workers, End day feeds) that action messages cannot
   overwrite. Suites 344 exact (empire 45), CI floor raised.
 
+- Farm + lab kit truth (menu audit 2): homestead and fusion lab
+  buttons now come from ui_kit like every other scene, no raw
+  grey left in either. Farm station buttons print their cost
+  (Stew / 2 Turnip) and disable when the pantry cannot pay, via
+  core recipe_cost_line/can_queue_recipe, the same gate
+  queue_recipe spends through. Eggs shows its count and disables
+  at none waiting; Workers reads Assign/Recall workers by state.
+  Lab status box stops above the parent row instead of sliding
+  under it. Suites 354 exact (homestead 62), CI floor raised.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
