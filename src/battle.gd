@@ -672,6 +672,13 @@ func move_unit(id: String, to: Vector2i) -> bool:
 				for pos in trail:
 					paint_tile("bog", pos, id)
 	u["pos"] = to
+	# Real hexes walked this act, detours included: the scene
+	# sounds one step per hex, so the count must be the road,
+	# not the crow-flies distance. Shoves set pos directly and
+	# never count as steps.
+	if to != from:
+		u["walk_steps"] = int(u.get("walk_steps", 0)) \
+			+ maxi(walked.size() - 1, 0)
 	u["moved_last_turn"] = to != from
 	if to != from:
 		u["slipstream_active"] = true
@@ -1616,9 +1623,10 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 
 func act(actor_id: String, order: String = "", order_target: String = "") -> Dictionary:
 	var u := unit(actor_id)
-	var result := {"ok": false, "kind": "wait"}
+	var result := {"ok": false, "kind": "wait", "moved_hexes": 0}
 	if u.is_empty() or not alive(u):
 		return result
+	u["walk_steps"] = 0
 	turn_count += 1
 	u["slipstream_active"] = false # protection ends at its next turn
 	u["shocked_since_turn"] = false
@@ -1783,6 +1791,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		u["statuses"]["root"] = int(u["statuses"]["root"]) - 1
 		if int(u["statuses"]["root"]) <= 0:
 			u["statuses"].erase("root")
+	result["moved_hexes"] = int(u.get("walk_steps", 0))
 	result["gambit_line"] = fired_line
 	result["gambit_if"] = fired_cond
 	result["gambit_text"] = fired_text

@@ -49,6 +49,8 @@ var _exit_button: Button
 var _return_button: Button
 var _retreat_panel: Panel
 var _tone_cache: Dictionary = {}
+var _music_clock := 0.0
+var _music_step := 0
 var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
@@ -642,6 +644,26 @@ func _process(delta: float) -> void:
 		var body: Node3D = _bodies[id]
 		if _body_targets.has(id):
 			body.position = body.position.lerp(_body_targets[id], clampf(delta * 5.0, 0.0, 1.0))
+	# Battle pulse: quiet, under the part sounds, and it stops
+	# the moment the fight is decided or paused. Tense (a squad
+	# member under half) adds the off-beat ping; see pulse_note.
+	if battle.winner() == "" and not paused:
+		_music_clock += delta
+		if _music_clock >= 0.52:
+			_music_clock = 0.0
+			_music_step += 1
+			var tense := false
+			for u in battle.units:
+				if u["team"] == "player" and battle.alive(u) \
+						and float(u["hp"]) * 2.0 < float(u["max_hp"]):
+					tense = true
+			var note := pulse_note(_music_step, tense)
+			if not note.is_empty():
+				_tone(float(note["freq"]), float(note["dur"]),
+					float(note["slide"]), String(note["wave"]),
+					float(note["volume_db"]))
+	else:
+		_music_clock = 0.0
 	if battle.winner() != "":
 		_resolve_pending()
 		return
@@ -785,6 +807,60 @@ static func state_tone(from_state: String, to_state: String) -> Dictionary:
 	return {}
 
 
+## Movement sounds like the limbs: wings flap soft, Blast Hop
+## boings, Burrow scrapes low, Rootstride knocks wood, Pounce
+## springs, Slither hisses. Alternate steps sit a touch lower,
+## left foot right foot. Pure table, pinned by the suite: all
+## six limbs distinct.
+static func move_tone(limbs_id: String, step: int) -> Dictionary:
+	var tone: Dictionary
+	match limbs_id:
+		"wings":
+			tone = {"freq": 520.0, "dur": 0.16, "slide": -260.0,
+				"wave": "sine"}
+		"blast_hop":
+			tone = {"freq": 240.0, "dur": 0.20, "slide": 520.0,
+				"wave": "sine"}
+		"burrow":
+			tone = {"freq": 130.0, "dur": 0.18, "slide": -60.0,
+				"wave": "noise"}
+		"rootstride":
+			tone = {"freq": 180.0, "dur": 0.12, "slide": -70.0,
+				"wave": "triangle"}
+		"pounce":
+			tone = {"freq": 330.0, "dur": 0.18, "slide": 640.0,
+				"wave": "triangle"}
+		"slither":
+			tone = {"freq": 900.0, "dur": 0.22, "slide": -500.0,
+				"wave": "noise"}
+		_:
+			tone = {"freq": 200.0, "dur": 0.10, "slide": -40.0,
+				"wave": "triangle"}
+	if step % 2 == 1:
+		tone["freq"] = float(tone["freq"]) * 0.92
+	return tone
+
+
+## The battle pulse: a quiet sixteen-step root pattern under
+## the fight, rests included, deterministic so the suite can
+## pin it. Tense adds a high ping on the off beats instead of
+## speeding up: danger you can hear without panic. Volume is
+## part of the note; music never shouts over a part sound.
+static func pulse_note(step: int, tense: bool) -> Dictionary:
+	if step < 0:
+		return {}
+	var roots := [110.0, 0.0, 110.0, 0.0, 130.8, 0.0, 110.0, 0.0,
+		98.0, 0.0, 98.0, 0.0, 146.8, 0.0, 130.8, 0.0]
+	var freq: float = roots[step % roots.size()]
+	if freq > 0.0:
+		return {"freq": freq, "dur": 0.34, "slide": -12.0,
+			"wave": "triangle", "volume_db": -23.0}
+	if tense and step % 4 == 3:
+		return {"freq": 880.0, "dur": 0.12, "slide": -180.0,
+			"wave": "sine", "volume_db": -26.0}
+	return {}
+
+
 func _state_sound(from_state: String, to_state: String) -> void:
 	var tone := state_tone(from_state, to_state)
 	if tone.is_empty():
@@ -807,7 +883,7 @@ func _play_part_tone(part_id: String) -> void:
 
 
 func _tone(freq: float, dur: float, slide: float = 0.0,
-		wave: String = "sine") -> void:
+		wave: String = "sine", volume_db: float = 0.0) -> void:
 	# The cache key carries slide and wave too: same pitch and
 	# length with a different slide is a different sound, and
 	# keying on pitch alone used to replay the first one cached.
@@ -835,6 +911,7 @@ func _tone(freq: float, dur: float, slide: float = 0.0,
 	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
 	_audio_next += 1
 	player.stream = _tone_cache[key]
+	player.volume_db = volume_db
 	player.play()
 
 
@@ -1154,6 +1231,21 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			_play_part_tone(String(actor_unit["parts"].get("tail", "")))
 		"net":
 			_tone(880.0, 0.30, 500.0)
+	# Movement sounds like the limbs doing it: one step per hex
+	# the core says was really walked (advance and retreat had
+	# no voice at all before this), capped so a long march does
+	# not machine-gun. Holding ground stays silent, truthfully.
+	var moved := int(result.get("moved_hexes", 0))
+	if moved > 0:
+		var limbs := String(actor_unit["parts"].get("limbs", ""))
+		var steps := create_tween()
+		for i in range(mini(moved, 6)):
+			var step_tone := move_tone(limbs, i)
+			steps.tween_callback(_tone.bind(
+				float(step_tone["freq"]), float(step_tone["dur"]),
+				float(step_tone["slide"]), String(step_tone["wave"]),
+				-15.0))
+			steps.tween_interval(0.14)
 	var body: Node3D = _bodies.get(actor)
 	var act_kind := String(result.get("kind", ""))
 	if body and body.has_method("play_attack") and act_kind in ["head", "tail", "net"]:

@@ -468,6 +468,47 @@ func _init() -> void:
 		and float(main_scene.state_tone("ko", "idle")["slide"]) > 0.0
 		and float(main_scene.state_tone("idle", "stun")["slide"]) < 0.0
 		and main_scene.state_tone("idle", "idle").is_empty())
+	# Movement sounds like the limbs: six distinct gaits, the
+	# off foot a touch lower, unknown limbs still step plainly.
+	var gaits := {}
+	for limbs_id in ["blast_hop", "rootstride", "burrow",
+			"pounce", "wings", "slither"]:
+		var gait: Dictionary = main_scene.move_tone(limbs_id, 0)
+		gaits["%s_%s_%s_%s" % [gait["freq"], gait["dur"],
+			gait["slide"], gait["wave"]]] = limbs_id
+	check("all six limbs move with distinct sounds",
+		gaits.size() == 6)
+	check("alternate step sits lower, unknown limbs step plain",
+		float(main_scene.move_tone("rootstride", 1)["freq"])
+			< float(main_scene.move_tone("rootstride", 0)["freq"])
+		and float(main_scene.move_tone("nope", 0)["freq"]) > 0.0)
+	# Battle pulse: deterministic sixteen-step loop with rests,
+	# quiet under part sounds; tense adds off-beat pings only.
+	check("battle pulse loops with rests and stays quiet",
+		main_scene.pulse_note(0, false) == main_scene.pulse_note(16, false)
+		and main_scene.pulse_note(1, false).is_empty()
+		and float(main_scene.pulse_note(0, false)["volume_db"]) <= -20.0
+		and main_scene.pulse_note(-1, true).is_empty())
+	check("tense pulse pings off beats, calm pulse rests there",
+		main_scene.pulse_note(3, false).is_empty()
+		and not main_scene.pulse_note(3, true).is_empty()
+		and main_scene.pulse_note(3, true)["freq"]
+			> main_scene.pulse_note(0, true)["freq"])
+	# Steps counted are hexes really walked this act: a far
+	# advance reports them, a wait reports none even after an
+	# earlier direct move left a count on the unit.
+	var march = Battle.new()
+	march.setup([
+		Creatures.starter("kiln", Vector2i(0, 3), "att"),
+		Creatures.wild("shell", Vector2i(8, 3), _fixed_rng(), "def"),
+	], 9, 7)
+	var march_result: Dictionary = march.act("att", "head")
+	check("act reports hexes really walked",
+		int(march_result.get("moved_hexes", 0)) > 0
+		and march.unit("att")["pos"] != Vector2i(0, 3))
+	var wait_result: Dictionary = march.act("att", "wait")
+	check("waiting walks no hexes and stays silent",
+		int(wait_result.get("moved_hexes", -1)) == 0)
 	# Capture is a struggle, not a vanish: quiet while the net
 	# flies, thrashing once it lands, settled crouch at the end.
 	var cap_fly: Dictionary = CreatureRig.capture_pose(0.3)

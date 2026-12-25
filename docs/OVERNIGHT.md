@@ -467,11 +467,24 @@ hashes reported. Still working at wake is the sign.
   Endgame demo program carries a compound line. Suites 534
   exact (battle 234), CI floor raised, index rebuilt.
 
+- Battle pulse + movement sound (battle audit remainder):
+  battles are no longer silent between part sounds. A quiet
+  sixteen-step root pulse runs under the fight, stops on
+  pause and the moment a winner is decided, and adds an
+  off-beat ping when a squad member drops under half, so
+  danger is audible. Movement sounds like the limbs doing
+  it: wings flap, Blast Hop boings, Burrow scrapes,
+  Rootstride knocks, Pounce springs, Slither hisses, one
+  step per hex the core says was really walked (detours
+  counted, shoves not steps, waiting silent), alternate
+  steps lower. Advance and retreat finally have a voice.
+  Suites 540 exact (battle 240), CI floor raised.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
-   BATTLE_AUDIT.md): endgame teeth, battle music/movement
-   sound, second-bloodline torso blend.
+   BATTLE_AUDIT.md): endgame teeth, second-bloodline
+   torso blend.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.
