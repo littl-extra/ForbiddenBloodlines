@@ -162,7 +162,7 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := _avatar.position + Vector3(5.6, 6.8, 5.6)
+		var cam_goal := _avatar.position + Vector3(6.4, 5.4, 6.4)
 		_camera.position = _camera.position.lerp(cam_goal,
 			clampf(delta * 2.5, 0.0, 1.0))
 		_camera.look_at(_avatar.position + Vector3(-0.6, 0, -0.6),
@@ -867,6 +867,70 @@ func _rebuild_world() -> void:
 		_world.add_child(bale_node)
 	_box(_world, Vector3(2.0, -0.12, 9.6), Vector3(1.2, 0.08, 4.6),
 		Color(0.55, 0.44, 0.30))
+	# Buildings with faces (farm love, 2026-12-25):
+	# windows glow, chimneys, windmill sails, furrows.
+	for win_pos in [Vector3(5.6, 0.85, -1.62), Vector3(7.4, 0.85, -1.62)]:
+		_box(_world, win_pos, Vector3(0.55, 0.55, 0.08),
+			Color(1.0, 0.82, 0.42))
+		_box(_world, win_pos + Vector3(0, 0, -0.03),
+			Vector3(0.65, 0.08, 0.05), Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(7.6, 2.0, -2.6), Vector3(0.42, 1.1, 0.42),
+		Color(0.55, 0.38, 0.32))
+	for puff in range(3):
+		_sphere(_world, Vector3(7.6 + puff * 0.22, 2.75 + puff * 0.34,
+			-2.6), 0.20 + puff * 0.07, Color(0.92, 0.92, 0.95, 0.75))
+	# Windmill tower with sails east of the house.
+	_box(_world, Vector3(8.6, 1.5, 1.2), Vector3(0.9, 3.0, 0.9),
+		Color(0.72, 0.62, 0.50))
+	var mill_roof := MeshInstance3D.new()
+	var mill_roof_mesh := CylinderMesh.new()
+	mill_roof_mesh.top_radius = 0.05
+	mill_roof_mesh.bottom_radius = 0.85
+	mill_roof_mesh.height = 0.8
+	mill_roof.mesh = mill_roof_mesh
+	mill_roof.position = Vector3(8.6, 3.35, 1.2)
+	var mill_roof_mat := StandardMaterial3D.new()
+	mill_roof_mat.albedo_color = Color(0.62, 0.30, 0.22)
+	mill_roof.material_override = mill_roof_mat
+	_world.add_child(mill_roof)
+	for sail in range(4):
+		var angle := float(sail) * PI / 2.0 + 0.4
+		_box(_world, Vector3(8.6 + cos(angle) * 0.85, 2.9 + sin(angle) * 0.85,
+			0.62), Vector3(1.5, 0.30, 0.06), Color(0.94, 0.90, 0.80))
+	_sphere(_world, Vector3(8.6, 2.9, 0.58), 0.16,
+		Color(0.45, 0.33, 0.22))
+	# Ground patches break the flat green everywhere.
+	var patch_rng := RandomNumberGenerator.new()
+	patch_rng.seed = 4242
+	for i in range(70):
+		var patch := MeshInstance3D.new()
+		var patch_mesh := CylinderMesh.new()
+		patch_mesh.top_radius = patch_rng.randf_range(0.5, 1.3)
+		patch_mesh.bottom_radius = patch_mesh.top_radius
+		patch_mesh.height = 0.04
+		patch.mesh = patch_mesh
+		patch.position = Vector3(patch_rng.randf_range(-8.0, 14.0),
+			-0.30, patch_rng.randf_range(-8.0, 14.0))
+		var patch_mat := StandardMaterial3D.new()
+		patch_mat.albedo_color = Color(0.30, 0.48, 0.24).darkened(
+			patch_rng.randf() * 0.22)
+		patch.material_override = patch_mat
+		_world.add_child(patch)
+	# Path stones.
+	for stone in range(9):
+		_sphere(_world, Vector3(-0.5 + stone * 0.55, -0.24,
+			4.55 + sin(float(stone)) * 0.14), 0.17,
+			Color(0.62, 0.60, 0.56))
+	# Pond reeds and lily pads.
+	for reed in range(7):
+		var reed_angle := float(reed) * 0.9
+		_box(_world, Vector3(8.3 + cos(reed_angle) * 1.15, 0.35,
+			5.6 + sin(reed_angle) * 1.15), Vector3(0.06, 0.7, 0.06),
+			Color(0.30, 0.55, 0.32))
+	for lily in range(4):
+		_sphere(_world, Vector3(7.9 + lily * 0.4, -0.20,
+			5.3 + float(lily % 2) * 0.55), 0.20,
+			Color(0.28, 0.52, 0.30))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
