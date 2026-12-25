@@ -114,7 +114,7 @@ func _ready() -> void:
 
 ## Android Back: close the open panel first, then up
 ## to the map.
-func _notification(what: int) -> void:
+## Android Back: close panel, then title. Farm is home.
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	if _recipe_panel != null and _recipe_panel.visible:
@@ -123,7 +123,7 @@ func _notification(what: int) -> void:
 	if _report_panel != null and _report_panel.visible:
 		_report_panel.visible = false
 		return
-	get_tree().change_scene_to_file("res://expedition.tscn")
+	get_tree().change_scene_to_file("res://title.tscn")
 
 
 ## A hen at her day: peck, peck, look around, shuffle a
