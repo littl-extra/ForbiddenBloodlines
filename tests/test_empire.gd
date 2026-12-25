@@ -119,5 +119,26 @@ func _init() -> void:
 	check("state word flags hungry",
 		GameState.state_word(gs3.roster()[2]) == "marching, hungry")
 
+	# Objective marker target: the ring points where the words
+	# point, and nowhere when the next step is not a place.
+	var gs4 = GameState.new()
+	gs4.new_game(11)
+	check("day one ring on Thorn Den", gs4.objective_target() == "den_briar")
+	gs4.expedition.node_by_id("den_briar")["respawn_days"] = 2
+	gs4.expedition.day = 2
+	check("empty den ring moves to a live den",
+		gs4.objective_target() in ["den_mire", "den_fang"])
+	gs4.expedition.move_left = 0
+	check("out of march, no ring", gs4.objective_target() == "")
+	gs4.expedition.move_left = 6
+	gs4.codex.append({"id": "past"})
+	check("after capture ring on farmstead",
+		gs4.objective_target() == "farmstead")
+	gs4.expedition.node_by_id("farmstead")["claimed"] = true
+	check("then ring on sawmill", gs4.objective_target() == "sawmill")
+	gs4.expedition.node_by_id("sawmill")["claimed"] = true
+	gs4.expedition.node_by_id("mine")["claimed"] = true
+	check("bond and fuse stage has no ring", gs4.objective_target() == "")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

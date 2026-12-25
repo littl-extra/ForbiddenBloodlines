@@ -33,20 +33,27 @@ hashes reported. Still working at wake is the sign.
   outranks assignment, job named, hungry flagged). Suites
   278 exact (empire 33).
 
+- 93e1bc3 eyes-on menu fixes + MENU_AUDIT.md (parallel
+  landing during this run, already piped).
+- Map clarity (audit 11+13): pulsing gold objective ring and
+  gold label on the node the objective names, one stage read
+  shared by words and ring (game_state.objective_target);
+  Fight disabled until a fight can start, status line names
+  why it waits; Net button reads Craft Net with its cost;
+  stone/cores/catalysts off the resource bar until first
+  owned. Suites 284 exact (empire 39).
+
 ## Queue
 
-1. Map button clarity: "Craft Net (1 wood, 1 fiber)", Fight
-   disabled off-node with reason, late resources hidden until
-   owned (audit 13). Objective node marker (audit 11).
-2. Battle audit remainder: divergences in BATTLE_AUDIT.md.
-3. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
+1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
+2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-4. Animation depth: capture net arc, KO/stun transitions,
+3. Animation depth: capture net arc, KO/stun transitions,
    signature tells, per-tail animation, map warband march.
-5. Sound depth: per-part one-shots, UI clicks, map ambience.
-6. Responsive battle/title layout (audit 18); farm teaching
+4. Sound depth: per-part one-shots, UI clicks, map ambience.
+5. Responsive battle/title layout (audit 18); farm teaching
    (audit 19); lab display names (audit 21 remainder).
-7. Auto-farm patrol ceiling, then progression rationing.
+6. Auto-farm patrol ceiling, then progression rationing.
 
 ## Rules
 

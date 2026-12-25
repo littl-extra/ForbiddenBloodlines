@@ -40,7 +40,10 @@ func new_game(seed_value: int = 20261224) -> void:
 
 ## The guided path for a new player: one objective at a time,
 ## read off real state, never a script that can desync.
-func objective() -> String:
+## One stage read for both the objective words and the map
+## marker, so the gold ring can never point somewhere the
+## text does not mean.
+func _objective_stage() -> String:
 	if expedition == null:
 		return ""
 	var roster_size: int = expedition.roster.size()
@@ -56,26 +59,87 @@ func objective() -> String:
 		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
 			marching += 1
 	if marching == 0:
-		return "Objective: nobody can march. Recall workers on the Farm, or End Day to recover."
+		return "recall"
 	if expedition.move_left <= 0:
-		return "Objective: out of march today. End Day: everyone eats, tomorrow you march."
+		return "end_day"
 	if roster_size <= 3 and codex.is_empty() and int(inventory.get("net", 0)) <= 0 and expedition.day > 1:
-		return "Objective: craft a Net (1 wood, 1 fiber), then capture a wild creature."
-	if roster_size <= 3 and codex.is_empty() and expedition.day == 1:
-		return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
+		return "craft_net"
 	if roster_size <= 3 and codex.is_empty():
-		return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
+		return "capture"
 	if claimed == 0:
-		return "Objective: claim the Old Farmstead. It pays fiber and seed every day."
+		return "claim_farmstead"
 	if claimed < 3:
-		return "Objective: claim the Sawmill and Crag Mine. Production feeds fusion."
+		return "claim_production"
 	if strongholds == 0:
-		return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
+		return "bond_fuse"
 	if strongholds == 1:
-		return "Objective: one stronghold left. Take it and the Spire opens."
+		return "stronghold_last"
 	if expedition.ascension_wins == 0:
-		return "Objective: the Astral Spire. Overthrow the Warlord."
-	return "Objective: Ascension %d. The Spire adapts. Fuse stranger." % (expedition.ascension_wins + 1)
+		return "spire"
+	return "ascension"
+
+
+func objective() -> String:
+	match _objective_stage():
+		"recall":
+			return "Objective: nobody can march. Recall workers on the Farm, or End Day to recover."
+		"end_day":
+			return "Objective: out of march today. End Day: everyone eats, tomorrow you march."
+		"craft_net":
+			return "Objective: craft a Net (1 wood, 1 fiber), then capture a wild creature."
+		"capture":
+			if expedition.day == 1:
+				return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
+			return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
+		"claim_farmstead":
+			return "Objective: claim the Old Farmstead. It pays fiber and seed every day."
+		"claim_production":
+			return "Objective: claim the Sawmill and Crag Mine. Production feeds fusion."
+		"bond_fuse":
+			return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
+		"stronghold_last":
+			return "Objective: one stronghold left. Take it and the Spire opens."
+		"spire":
+			return "Objective: the Astral Spire. Overthrow the Warlord."
+		"ascension":
+			return "Objective: Ascension %d. The Spire adapts. Fuse stranger." % (expedition.ascension_wins + 1)
+	return ""
+
+
+## The node the objective points at, or "" when the next step
+## is not a place (End Day, recall, bond and fuse). Capture
+## points at the nearest live den; day one names the Thorn
+## Den in words, so the ring stands there too.
+func objective_target() -> String:
+	match _objective_stage():
+		"capture", "craft_net":
+			var best := ""
+			var best_cost := 1 << 30
+			for node in expedition.nodes:
+				if String(node["kind"]) != "den" or int(node["respawn_days"]) > 0:
+					continue
+				if expedition.day == 1 and String(node["id"]) == "den_briar":
+					return "den_briar"
+				var cost: int = expedition.path_cost(node["pos"])
+				if cost < best_cost:
+					best_cost = cost
+					best = String(node["id"])
+			return best
+		"claim_farmstead":
+			return "farmstead"
+		"claim_production":
+			for node_id in ["sawmill", "mine"]:
+				if not bool(expedition.node_by_id(node_id)["claimed"]):
+					return node_id
+			return ""
+		"stronghold_last":
+			for node in expedition.nodes:
+				if String(node["kind"]) == "stronghold" and not bool(node["claimed"]):
+					return String(node["id"])
+			return ""
+		"spire", "ascension":
+			return "spire"
+	return ""
 
 
 func roster() -> Array:

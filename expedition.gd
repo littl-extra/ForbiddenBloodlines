@@ -28,6 +28,9 @@ var _march_button: Button
 var _objective: Label
 var _report_panel: Panel
 var _report_label: Label
+var _fight_button: Button
+var _objective_ring: MeshInstance3D
+var _pulse := 0.0
 
 
 func _ready() -> void:
@@ -118,7 +121,7 @@ func _build_ui() -> void:
 	_resource_bar.add_theme_font_size_override("font_size", 26)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
 	layer.add_child(_resource_bar)
-	_button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
+	_fight_button = _button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, -140), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.expedition == world:
@@ -129,9 +132,10 @@ func _build_ui() -> void:
 			var result: Dictionary = world.end_day()
 			_message = "Day %d begins." % int(result["day"])
 		_rebuild())
-	_button(layer, "Net", Vector2(370, -140), func() -> void:
-		_message = "Crafted a net." if world.craft_net() else "Net needs 1 wood and 1 fiber from nodes."
+	var craft_button := _button(layer, "Craft Net\n1 wood, 1 fiber", Vector2(370, -140), func() -> void:
+		_message = "Crafted a net." if world.craft_net() else "Craft Net needs 1 wood and 1 fiber. Claim the Sawmill and Old Farmstead."
 		_rebuild())
+	craft_button.add_theme_font_size_override("font_size", 23)
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(540, -318), func() -> void:
@@ -258,6 +262,13 @@ func _pan(relative: Vector2) -> void:
 	_cam_target -= right * relative.x * k
 	_cam_target += forward * relative.y * k
 	_apply_camera()
+
+
+func _process(delta: float) -> void:
+	_pulse += delta
+	if _objective_ring != null and is_instance_valid(_objective_ring):
+		var breathe := 1.0 + 0.07 * sin(_pulse * 3.0)
+		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
 
 
 func _input(event: InputEvent) -> void:
@@ -488,6 +499,11 @@ func _rebuild() -> void:
 	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0)]:
 		var base: Vector3 = hex_to_world(spot)
 		_cone(_world, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
+	var gs_early = get_node_or_null("/root/GameState")
+	var objective_id := ""
+	if gs_early != null and gs_early.expedition == world:
+		objective_id = gs_early.objective_target()
+	_objective_ring = null
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
 		var base: Vector3 = hex_to_world(pos)
@@ -532,9 +548,27 @@ func _rebuild() -> void:
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
 		label.render_priority = 10
-		label.modulate = Color.WHITE
+		label.modulate = Color(1.0, 0.85, 0.35) if String(node["id"]) == objective_id else Color.WHITE
 		label.outline_size = 10
 		_world.add_child(label)
+	if objective_id != "":
+		var target: Dictionary = world.node_by_id(objective_id)
+		if not target.is_empty():
+			_objective_ring = MeshInstance3D.new()
+			var ring_mesh := TorusMesh.new()
+			ring_mesh.inner_radius = 0.58
+			ring_mesh.outer_radius = 0.72
+			_objective_ring.mesh = ring_mesh
+			_objective_ring.position = hex_to_world(target["pos"]) + Vector3(0, 0.12, 0)
+			_objective_ring.rotation.x = PI / 2.0
+			var ring_mat := StandardMaterial3D.new()
+			ring_mat.albedo_color = Color(1.0, 0.82, 0.25)
+			ring_mat.emission_enabled = true
+			ring_mat.emission = Color(1.0, 0.75, 0.20)
+			ring_mat.emission_energy_multiplier = 0.7
+			_objective_ring.material_override = ring_mat
+			_objective_ring.name = "ObjectiveRing"
+			_world.add_child(_objective_ring)
 	if _pending_cell.x >= 0:
 		var marker := MeshInstance3D.new()
 		var ring := TorusMesh.new()
@@ -560,8 +594,32 @@ func _rebuild() -> void:
 	if gs != null and gs.expedition == world:
 		_objective.text = gs.objective()
 		summary = gs.roster_summary()
-	_status.text = "%s\n%s" % [summary, _message]
-	_resource_bar.text = "Wood %d  Fiber %d  Stone %d\nNets %d  Cores %d  Catalysts %d" % [
-		world.inventory["wood"], world.inventory["fiber"], world.inventory["stone"],
-		world.inventory["net"], world.inventory["heirloom_core"],
-		world.inventory["pristine_catalyst"], world.day]
+	# Fight only lights up where a fight can actually start,
+	# and the status line says why it waits.
+	var gate: Dictionary = world.can_fight(world.node_at(world.warband_pos))
+	var marching := 0
+	for creature in world.roster:
+		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
+			marching += 1
+	var fight_ready := bool(gate["ok"]) and marching > 0
+	if _fight_button != null:
+		_fight_button.disabled = not fight_ready
+	var status_text := "%s\n%s" % [summary, _message]
+	if not fight_ready:
+		var why := String(gate["reason"])
+		if marching == 0:
+			why = "nobody marching, recall workers on the Farm"
+		status_text += "\nFight waits: %s." % why
+	_status.text = status_text
+	# Late resources stay off the bar until first owned, so a
+	# day-one player reads only what the day can spend.
+	var top_parts: Array = ["Wood %d" % int(world.inventory["wood"]),
+		"Fiber %d" % int(world.inventory["fiber"])]
+	if int(world.inventory["stone"]) > 0:
+		top_parts.append("Stone %d" % int(world.inventory["stone"]))
+	var bottom_parts: Array = ["Nets %d" % int(world.inventory["net"])]
+	if int(world.inventory["heirloom_core"]) > 0:
+		bottom_parts.append("Cores %d" % int(world.inventory["heirloom_core"]))
+	if int(world.inventory["pristine_catalyst"]) > 0:
+		bottom_parts.append("Catalysts %d" % int(world.inventory["pristine_catalyst"]))
+	_resource_bar.text = "  ".join(top_parts) + "\n" + "  ".join(bottom_parts)
