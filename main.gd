@@ -618,6 +618,57 @@ func _floater(at: Vector3, text: String, color: Color) -> void:
 	tween.chain().tween_callback(label.queue_free)
 
 
+## The thrown net flies a real arc: ends meet the hands and the
+## prey, the middle rides high. Pure math, pinned by the suite.
+static func net_arc_point(from: Vector3, to: Vector3, t: float) -> Vector3:
+	var lift := 0.9 + from.distance_to(to) * 0.25
+	return from.lerp(to, t) + Vector3(0, sin(PI * clampf(t, 0.0, 1.0)) * lift, 0)
+
+
+## A visible net: gold ring and web cords that arc from thrower
+## to prey, open in flight, then settle and fade on the catch.
+## A failed net lands pale and slack instead.
+func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
+	var net := Node3D.new()
+	net.name = "NetArc"
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.85, 0.35, 0.95) if captured \
+		else Color(0.75, 0.75, 0.8, 0.8)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.52
+	torus.outer_radius = 0.62
+	ring.mesh = torus
+	ring.material_override = mat
+	net.add_child(ring)
+	for angle in [0.0, PI / 3.0, 2.0 * PI / 3.0]:
+		var cord := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(1.1, 0.03, 0.03)
+		cord.mesh = box
+		cord.material_override = mat
+		cord.rotation.y = angle
+		net.add_child(cord)
+	net.position = from
+	net.scale = Vector3.ONE * 0.45
+	_world.add_child(net)
+	var flight := create_tween()
+	flight.tween_method(
+		func(t: float) -> void:
+			if not is_instance_valid(net):
+				return
+			net.position = net_arc_point(from, to, t)
+			net.rotation.y = t * PI * 1.5
+			var open := 0.45 + 0.75 * sin(PI * clampf(t, 0.0, 1.0))
+			net.scale = Vector3.ONE * open,
+		0.0, 1.0, 0.55)
+	flight.tween_property(net, "scale", Vector3.ONE * 0.9, 0.18)
+	flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	flight.tween_callback(net.queue_free)
+
+
 func _animate_result(actor: String, result: Dictionary) -> void:
 	var actor_unit := battle.unit(actor)
 	var line := int(result.get("gambit_line", -1))
@@ -645,11 +696,18 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	if target_body and target_body.has_method("play_hit") and int(result.get("damage", 0)) > 0:
 		target_body.play_hit()
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
-	if String(result.get("kind", "")) == "net" and target_body:
-		if bool(result.get("captured", false)):
-			_floater(target_body.position, "NETTED", Color(0.6, 1.0, 0.7))
-		else:
-			_floater(target_body.position, "NET FAILED", Color(1.0, 0.6, 0.4))
+	if String(result.get("kind", "")) == "net" and target_body and body:
+		var caught := bool(result.get("captured", false))
+		_throw_net_visual(body.position + Vector3(0, 1.0, 0),
+			target_body.position + Vector3(0, 0.8, 0), caught)
+		# The verdict waits for the net to land.
+		var land := create_tween()
+		land.tween_interval(0.55)
+		land.tween_callback(_floater.bind(target_body.position,
+			"NETTED" if caught else "NET FAILED",
+			Color(0.6, 1.0, 0.7) if caught else Color(1.0, 0.6, 0.4)))
+		land.tween_callback(_tone.bind(1320.0 if caught else 320.0, 0.25,
+			600.0 if caught else -300.0))
 	if target_body and bool(result.get("crit", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)

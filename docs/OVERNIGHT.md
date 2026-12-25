@@ -119,6 +119,14 @@ hashes reported. Still working at wake is the sign.
   rules recorded in DESIGN. Suites 327 exact
   (battle 122, signatures 32), CI floors raised to match.
 
+- Capture net arc (animation queue): the Net order now throws
+  a visible gold ring-and-cords net on a real arc from thrower
+  to prey, opening and spinning in flight, settling and fading
+  on the catch; a failed net lands pale. The NETTED / NET
+  FAILED verdict and its chime wait for the net to land instead
+  of firing at the throw. Suites 330 exact (battle 125), CI
+  floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

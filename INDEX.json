@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2633,
-   "bytes": 68185
+   "lines": 2651,
+   "bytes": 69082
   },
   {
    "path": "README.md",
@@ -321,8 +321,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 975,
-   "bytes": 37115,
+   "lines": 1033,
+   "bytes": 39327,
    "functions": [
     {
      "name": "_ready",
@@ -440,45 +440,57 @@
      "args": "at: Vector3, text: String, color: Color"
     },
     {
+     "name": "net_arc_point",
+     "line": 623,
+     "args": "from: Vector3, to: Vector3, t: float",
+     "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
+    },
+    {
+     "name": "_throw_net_visual",
+     "line": 631,
+     "args": "from: Vector3, to: Vector3, captured: bool",
+     "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
+    },
+    {
      "name": "_animate_result",
-     "line": 621,
+     "line": 672,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 667,
+     "line": 725,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 675,
+     "line": 733,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 691,
+     "line": 749,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 701,
+     "line": 759,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 799,
+     "line": 857,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 808,
+     "line": 866,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 845,
+     "line": 903,
      "args": ""
     }
    ],
@@ -879,8 +891,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 131,
-   "bytes": 6961,
+   "lines": 150,
+   "bytes": 7915,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2009,8 +2021,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 649,
-   "bytes": 30399,
+   "lines": 662,
+   "bytes": 31088,
    "functions": [
     {
      "name": "check",

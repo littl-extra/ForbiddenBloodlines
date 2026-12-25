@@ -484,6 +484,19 @@ func _init() -> void:
 		shell != null and shell.visible
 		and (shell.material_override as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
 		and (shell.material_override as StandardMaterial3D).albedo_color.a < 0.6)
+	# Net truth: the thrown net is a visible arc, ends exact,
+	# middle high, and the visual node really enters the world.
+	var arc_from := Vector3(0, 1, 0)
+	var arc_to := Vector3(3, 1, 0)
+	check("net arc ends meet thrower and prey",
+		main_scene.net_arc_point(arc_from, arc_to, 0.0) == arc_from
+		and main_scene.net_arc_point(arc_from, arc_to, 1.0) == arc_to)
+	check("net arc rides high in the middle",
+		main_scene.net_arc_point(arc_from, arc_to, 0.5).y > 2.0)
+	main_scene._throw_net_visual(arc_from, arc_to, true)
+	var net_node = main_scene._world.get_node_or_null("NetArc")
+	check("thrown net enters the world with ring and cords",
+		net_node != null and net_node.get_child_count() == 4)
 	main_scene.queue_free()
 	await process_frame
 	# Limbs truth: Wings fly over anything, Burrow under bog.
