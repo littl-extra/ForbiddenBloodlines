@@ -1093,17 +1093,22 @@ func act(actor_id: String, order: String = "") -> Dictionary:
 			_move_toward(u, target["pos"], NET_REACH)
 			var net_result := throw_net(actor_id, String(target["id"]))
 			cost = COST_QUICK
-			result = {"ok": bool(net_result["ok"]), "kind": "net", "target": target["id"]}
+			result = {"ok": bool(net_result["ok"]), "kind": "net", "target": target["id"],
+				"captured": bool(target["captured"])}
 		"tail":
 			_move_toward(u, target["pos"], Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
 			var tail_result := tail_skill(actor_id, String(target["id"]))
 			cost = COST_QUICK
-			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"]}
+			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"],
+				"healed": int(tail_result.get("healed", 0))}
 		"head":
 			_move_toward(u, target["pos"], Bloodlines.head_reach(head))
 			if dist(u["pos"], target["pos"]) <= Bloodlines.head_reach(head):
 				var hit := head_attack(actor_id, String(target["id"]))
-				result = {"ok": bool(hit["ok"]), "kind": "head", "target": target["id"], "damage": hit["damage"]}
+				result = {"ok": bool(hit["ok"]), "kind": "head", "target": target["id"],
+					"damage": hit["damage"], "crit": bool(hit["crit"]),
+					"broke": bool(hit["broke"]),
+					"target_down": bool(target["ko"]) or bool(target["dead"])}
 			else:
 				_log("%s advances on %s." % [u["name"], target["name"]])
 				result = {"ok": true, "kind": "advance", "target": target["id"]}

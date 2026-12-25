@@ -31,6 +31,8 @@ var _editor: Panel
 var _editor_idx := 0
 var _think_label: Label
 var _audio: AudioStreamPlayer
+var _audio_pool: Array = []
+var _audio_next := 0
 var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
@@ -154,8 +156,11 @@ func _build_ui() -> void:
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_think_label)
-	_audio = AudioStreamPlayer.new()
-	add_child(_audio)
+	for i in range(6):
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_audio_pool.append(player)
+	_audio = _audio_pool[0]
 
 
 func _player_units() -> Array:
@@ -442,8 +447,10 @@ func _tone(freq: float, dur: float, slide: float = 0.0) -> void:
 		stream.mix_rate = rate
 		stream.data = data
 		_tone_cache[key] = stream
-	_audio.stream = _tone_cache[key]
-	_audio.play()
+	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
+	_audio_next += 1
+	player.stream = _tone_cache[key]
+	player.play()
 
 
 func _floater(at: Vector3, text: String, color: Color) -> void:
@@ -491,6 +498,18 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		_floater(target_body.position, "-%d" % int(result["damage"]), Color(1.0, 0.55, 0.4))
 	if String(result.get("kind", "")) == "net" and target_body:
 		_floater(target_body.position, "NETTED", Color(0.6, 1.0, 0.7))
+	if target_body and bool(result.get("crit", false)):
+		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
+		_tone(1200.0, 0.12, -800.0)
+	if target_body and bool(result.get("broke", false)):
+		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
+		_tone(300.0, 0.35, 900.0)
+	if target_body and bool(result.get("target_down", false)):
+		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
+		_tone(140.0, 0.45, -200.0)
+	if target_body and int(result.get("healed", 0)) > 0:
+		_floater(target_body.position, "+%d" % int(result["healed"]), Color(0.6, 1.0, 0.6))
+		_tone(660.0, 0.25, 500.0)
 
 
 func _step() -> void:
