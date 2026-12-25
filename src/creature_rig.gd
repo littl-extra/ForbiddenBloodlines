@@ -9,6 +9,8 @@ var _phase := 0.0
 var _time := 0.0
 var _attack_t := 0.0
 var _hit_t := 0.0
+var _prev_pos := Vector3.ZERO
+var _speed := 0.0
 
 
 func _ready() -> void:
@@ -57,6 +59,9 @@ func _socket(socket_name: String) -> Node3D:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if delta > 0.0:
+		_speed = lerpf(_speed, global_position.distance_to(_prev_pos) / delta, delta * 8.0)
+	_prev_pos = global_position
 	var rig := get_node_or_null("Rig") as Node3D
 	if rig == null:
 		return
@@ -68,7 +73,10 @@ func _process(delta: float) -> void:
 	rig.rotation.z = lerpf(rig.rotation.z, 0.0, delta * 8.0)
 	# Breathing bob and squash: alive, never still.
 	var breathe := sin(t)
-	rig.position.y = 0.03 + 0.035 * breathe
+	var moving := clampf(_speed / 2.5, 0.0, 1.0)
+	# Walk bob rides over breathing when the body glides hexes.
+	rig.position.y = 0.03 + 0.035 * breathe + moving * 0.07 * absf(sin(_time * 9.0 + _phase))
+	rig.rotation.z += moving * 0.06 * sin(_time * 9.0 + _phase)
 	rig.scale = Vector3(1.0 - 0.02 * breathe, 1.0 + 0.03 * breathe, 1.0 - 0.02 * breathe)
 	var head := _socket("Head")
 	if head:
@@ -76,13 +84,14 @@ func _process(delta: float) -> void:
 		head.rotation.y = 0.10 * sin(t * 0.6)
 	var tail := _socket("Tail")
 	if tail:
-		tail.rotation.y = 0.28 * sin(t * 2.6)
+		tail.rotation.y = (0.28 + 0.30 * moving) * sin(t * 2.6 + moving * _time * 4.0)
 		tail.rotation.z = 0.08 * sin(t * 2.6 + 1.2)
 	var limbs := _socket("Limbs")
 	if limbs:
-		# Wings flap, legs shift weight; same socket, one rhythm.
-		limbs.rotation.x = 0.10 * sin(t * 3.4)
-		limbs.rotation.z = 0.03 * sin(t)
+		# Wings flap, legs shift weight; moving, legs swing and
+		# wings beat harder. Same socket, one rhythm.
+		limbs.rotation.x = (0.10 + 0.35 * moving) * sin(t * 3.4 + moving * _time * 6.0)
+		limbs.rotation.z = 0.03 * sin(t) + moving * 0.30 * sin(_time * 9.0 + _phase)
 	var hide := _socket("Hide")
 	if hide:
 		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
