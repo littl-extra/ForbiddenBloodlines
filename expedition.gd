@@ -8,6 +8,7 @@ const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const IconSet = preload("res://src/icon_set.gd")
 const Palette = preload("res://src/palette.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -130,6 +131,9 @@ func _build_stage() -> void:
 	# the fallback shape, weather anchors move it by phase.
 	WeatherAir.apply_light(sun, environment,
 		_clock_fraction())
+	# Horizon melt: distant fog hexes fade into the plate
+	# sky by depth, explored ground stays crisp.
+	StageEdges.apply_map_fog(environment)
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()

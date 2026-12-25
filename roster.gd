@@ -12,6 +12,7 @@ const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 
 var _index := 0
 var _portrait_root: Node3D
@@ -303,6 +304,17 @@ func _card_icon(path: String, cx: float, cy: float,
 
 
 func _build_ui() -> void:
+	# Side fields: indigo stone melts in from both edges
+	# behind the centered card, so landscape sides read
+	# as a lit room, never dead void. Portrait hides most
+	# of it behind the card, which is fine.
+	var field_layer := CanvasLayer.new()
+	field_layer.layer = -5
+	add_child(field_layer)
+	StageEdges.gradient_field(field_layer,
+		0.0, 0.0, 0.5, 1.0, true)
+	StageEdges.gradient_field(field_layer,
+		0.5, 0.0, 1.0, 1.0, false)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var kit = UiKit.new(Palette.kit_config())

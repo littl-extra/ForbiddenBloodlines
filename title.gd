@@ -7,6 +7,7 @@ extends Node3D
 const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const Palette = preload("res://src/palette.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
@@ -103,6 +104,10 @@ func _build_ui() -> void:
 	# Toolbox title_border frames the front door: gold vine and
 	# indigo gems over the arc, under every control and modal.
 	# Pure draw, eats no taps; layout already lives inside it.
+	# Footer ground: night rises from the lower edge so
+	# footer doors and build number sit on indigo, not
+	# on the bright terrace paint.
+	StageEdges.bottom_gradient(layer)
 	var border = TitleBorder.new()
 	border.name = "TitleBorder"
 	border.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -192,7 +197,9 @@ func _build_ui() -> void:
 	var build_label := Label.new()
 	build_label.text = "v" + String(ProjectSettings.get_setting("application/config/version", "0.1.0"))
 	build_label.add_theme_font_size_override("font_size", 15)
-	build_label.add_theme_color_override("font_color", Color.WHITE)
+	build_label.add_theme_color_override("font_color",
+		Palette.MUTED_CREAM)
+	StageEdges.shadow_label(build_label)
 	place(build_label, 1.0, 1.0, 1.0, 1.0, -120, -52, -40, -28)
 	build_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	layer.add_child(build_label)

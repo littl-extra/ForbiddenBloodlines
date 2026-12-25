@@ -25,6 +25,7 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
 const FarmLife = preload("res://src/farm_life.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
@@ -223,7 +224,9 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		_camera.position = _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
+		var cam_goal := _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
+		_camera.position = _camera.position.lerp(cam_goal,
+			clampf(delta * 6.0, 0.0, 1.0))
 		_camera.look_at(_cam_target, Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
@@ -457,16 +460,20 @@ func _build_stage() -> void:
 	_weather.configure("farm", "", farm.clock.fraction(),
 		farm.clock.day, 20261224, Vector3(0, 1.3, 0),
 		Vector3(7.0, 1.5, 6.0))
-	# Ground continues past the yard, no slab edge.
+	# Ground melts into the plate: a yard-sized meadow
+	# plane under a grass bank and a gradient skirt that
+	# fades past the fence into the painted terraces.
+	# The yard edge is a bank now, never a floating slab.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(90, 80)
+	ground_mesh.size = Vector2(32, 29)
 	ground.mesh = ground_mesh
-	ground.position = Vector3(0, -0.54, 0)
+	ground.position = Vector3(0, -0.56, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Palette.MEADOW
+	ground_mat.albedo_color = Palette.MEADOW_DEEP
 	ground.material_override = ground_mat
 	add_child(ground)
+	StageEdges.dress(self, "farm")
 	_build_avatar()
 
 
@@ -777,22 +784,13 @@ func _rng() -> RandomNumberGenerator:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
-		_cam_zoom = clampf(_cam_zoom / event.factor, 0.65, 1.35)
+		_cam_zoom = clampf(_cam_zoom / event.factor, 0.35, 1.6)
 		return
 	if event is InputEventMouseMotion and _dragging:
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
-			var right := _camera.global_transform.basis.x
-			right.y = 0.0
-			right = right.normalized()
-			var forward := -_camera.global_transform.basis.z
-			forward.y = 0.0
-			forward = forward.normalized()
-			var k := 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
-			_cam_target -= right * event.relative.x * k
-			_cam_target += forward * event.relative.y * k
-			_cam_target.x = clampf(_cam_target.x, -6.0, 6.0)
-			_cam_target.z = clampf(_cam_target.z, -6.0, 6.0)
+			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -9.0, 9.0)
+			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -8.0, 8.0)
 		return
 	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):
@@ -820,7 +818,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 3.0
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 1.5
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(

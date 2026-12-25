@@ -9,6 +9,8 @@ const ButtonStyle = preload("res://src/button_style.gd")
 const IconSet = preload("res://src/icon_set.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const Palette = preload("res://src/palette.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -2321,9 +2323,12 @@ func _rebuild_world() -> void:
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.34, 0)
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.23, 0.36, 0.20)
+	ground_mat.albedo_color = Palette.MEADOW_DEEP
 	ground.material_override = ground_mat
 	_world.add_child(ground)
+	# Field edge melts into the continuing ground: a
+	# gradient skirt past the outer hexes, no mesa line.
+	StageEdges.dress(_world, "fight")
 	var patch_rng := RandomNumberGenerator.new()
 	patch_rng.seed = 31337
 	for i in range(130):
@@ -2340,8 +2345,14 @@ func _rebuild_world() -> void:
 		patch.mesh = patch_mesh
 		patch.position = Vector3(px, -0.31, pz)
 		var patch_mat := StandardMaterial3D.new()
-		patch_mat.albedo_color = Color(0.27, 0.42, 0.22).lerp(
-			Color(0.36, 0.34, 0.24), patch_rng.randf())
+		# Patches are ground stain, not discs: alpha lets
+		# the meadow through so no hard coin edge draws.
+		patch_mat.albedo_color = Color(
+			Color(0.27, 0.42, 0.22).lerp(
+				Color(0.36, 0.34, 0.24), patch_rng.randf()),
+			0.55)
+		patch_mat.transparency = \
+			BaseMaterial3D.TRANSPARENCY_ALPHA
 		patch.material_override = patch_mat
 		_world.add_child(patch)
 	for i in range(60):
@@ -2386,7 +2397,7 @@ func _rebuild_world() -> void:
 			cliff.mesh = cliff_mesh
 			cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
 			var cliff_mat := StandardMaterial3D.new()
-			cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
+			cliff_mat.albedo_color = Palette.CLIFF_EARTH.darkened(0.08 * float(level))
 			cliff.material_override = cliff_mat
 			cliff.name = "Cliff_%d_%d" % [x, y]
 			_world.add_child(cliff)

@@ -7,6 +7,7 @@ const Screen = preload("res://src/screen_scale.gd")
 const ButtonStyle = preload("res://src/button_style.gd")
 const IconSet = preload("res://src/icon_set.gd")
 const Palette = preload("res://src/palette.gd")
+const StageEdges = preload("res://src/stage_edges.gd")
 const Backdrop = preload("res://src/backdrop.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -157,6 +158,7 @@ func _build_ui() -> void:
 	place(title, 0.0, 0.0, 1.0, 0.0, 30, 24, -540, 84)
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Palette.CREAM)
+	StageEdges.shadow_label(title)
 	layer.add_child(title)
 	_roster_label = Label.new()
 	place(_roster_label, 0.0, 0.0, 1.0, 0.0, 30, 90, -30, 390)
@@ -459,13 +461,42 @@ func _rebuild() -> void:
 		child.queue_free()
 	var floor_mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
-	slab.size = Vector3(10.0, 0.35, 7.0)
+	slab.size = Vector3(8.8, 0.35, 6.4)
 	floor_mesh.mesh = slab
 	floor_mesh.position = Vector3(0, -0.2, 0)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Palette.INDIGO_STONE.lightened(0.08)
 	floor_mesh.material_override = mat
 	_world.add_child(floor_mesh)
+	# Dais, not a floating slab: a wider lower step, a
+	# quiet gold trim on the top edge, and a gradient
+	# skirt melting the stone into the painted floor.
+	var step := MeshInstance3D.new()
+	var step_mesh := BoxMesh.new()
+	step_mesh.size = Vector3(10.4, 0.22, 8.0)
+	step.mesh = step_mesh
+	step.position = Vector3(0, -0.46, 0)
+	var step_mat := StandardMaterial3D.new()
+	step_mat.albedo_color = Palette.DEEP_INDIGO.lightened(0.10)
+	step.material_override = step_mat
+	_world.add_child(step)
+	var trim_mat := StandardMaterial3D.new()
+	trim_mat.albedo_color = Palette.GOLD.darkened(0.15)
+	trim_mat.metallic = 0.5
+	trim_mat.roughness = 0.4
+	for edge in [
+			[Vector3(0, -0.01, -3.2), Vector3(8.8, 0.05, 0.09)],
+			[Vector3(0, -0.01, 3.2), Vector3(8.8, 0.05, 0.09)],
+			[Vector3(-4.4, -0.01, 0), Vector3(0.09, 0.05, 6.4)],
+			[Vector3(4.4, -0.01, 0), Vector3(0.09, 0.05, 6.4)]]:
+		var trim := MeshInstance3D.new()
+		var trim_mesh := BoxMesh.new()
+		trim_mesh.size = edge[1]
+		trim.mesh = trim_mesh
+		trim.position = edge[0]
+		trim.material_override = trim_mat
+		_world.add_child(trim)
+	StageEdges.dress(_world, "lab")
 	# Etched ring under the result, Jade Cocoon center stage.
 	_ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
