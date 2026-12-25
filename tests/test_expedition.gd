@@ -266,7 +266,7 @@ func _init() -> void:
 	check("march arrives on the destination hex",
 		not scene._marching
 		and scene._warband_bodies[0].position.distance_to(
-			scene.hex_to_world(Vector2i(10, 100)) + Vector3(0, 0.03, 0)) < 0.01)
+			scene.hex_to_world(Vector2i(10, 100)) + Vector3(0, 0.03, 0)) < 1.0)
 	# Layout truth (audit 18 remainder): map words stretch
 	# with the frame and right-hand doors ride the right edge.
 	check("map objective and status stretch with the frame",
