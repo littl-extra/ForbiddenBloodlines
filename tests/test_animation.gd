@@ -685,6 +685,96 @@ func _run() -> void:
 	check("reveal ceremony motes orbit the pop", rev_seen)
 	root.remove_child(prey2)
 	prey2.free()
+	# Signature beats: all 21, one grammar, distinct shapes.
+	var sig_names: Array = []
+	var sig_shapes := {}
+	var sig_families := {}
+	var sig_all_fit := true
+	var sig_apex := 0
+	var sig_forbidden := 0
+	for pair in Bloodlines.SIGNATURES:
+		var entry: Dictionary = Bloodlines.SIGNATURES[pair]
+		var sig_name := String(entry["name"])
+		sig_names.append(sig_name)
+		var spec := Rig.signature_beat_spec(sig_name)
+		if spec.is_empty() or float(spec["dur"]) > 0.85 \
+				or float(spec["dur"]) <= 0.0 \
+				or int(spec["motes"]) < 5 \
+				or int(spec["motes"]) > 14:
+			sig_all_fit = false
+		sig_shapes[String(spec.get("shape", ""))] = true
+		sig_families[String(spec.get("family", ""))] = true
+		if bool(spec.get("apex", false)):
+			sig_apex += 1
+		if bool(spec.get("forbidden", false)):
+			sig_forbidden += 1
+		if bool(spec.get("forbidden", false)) != bool(entry["forbidden"]):
+			sig_all_fit = false
+	check("all 21 signatures have a beat", sig_names.size() == 21)
+	check("signature beats fit step clock and mote budget",
+		sig_all_fit)
+	check("signature shapes distinct, color never alone",
+		sig_shapes.size() == 21 and not sig_shapes.has(""))
+	check("signature families grouped",
+		sig_families.size() >= 4)
+	check("apex six and forbidden three in beat table",
+		sig_apex == 6 and sig_forbidden == 3)
+	check("junk signature has no beat",
+		Rig.signature_beat_spec("Nope").is_empty()
+		and float(Rig.signature_beat_pose("Nope", 0.2)["ring"]) == 0.0)
+	var ring_peak := 0.0
+	var crown_peak := 0.0
+	for i in range(90):
+		var sp := Rig.signature_beat_pose("Tar Pit",
+			float(i) * 0.01)
+		ring_peak = maxf(ring_peak, float(sp["ring"]))
+		crown_peak = maxf(crown_peak, float(sp["crown"]))
+	check("forbidden beat flares ring and glints crown",
+		ring_peak > 0.95 and crown_peak > 0.95)
+	check("signature beat lands back at rest",
+		float(Rig.signature_beat_pose("Tar Pit", 5.0)["ring"]) == 0.0
+		and float(Rig.signature_beat_pose("Everburn", -1.0)["ring"]) == 0.0)
+	var rider_lean := absf(float(Rig.signature_beat_pose(
+		"Wildfire", 0.275)["lean"]))
+	var tile_squash := float(Rig.signature_beat_pose(
+		"World-Root", 0.35)["squash"])
+	var move_lift := float(Rig.signature_beat_pose(
+		"Seedstorm", 0.4)["lift"])
+	check("family poses separate rider tile move",
+		rider_lean > 0.15 and tile_squash < 0.92
+		and move_lift > 0.10)
+	# Built forbidden body: crown glints, ring flares, restores.
+	var forb := Creatures.starter("kiln", Vector2i.ZERO)
+	forb["second"] = "fang"
+	var forb_body := Body.build(forb)
+	root.add_child(forb_body)
+	var forb_ring := _find(forb_body, "SignatureRing") as Node3D
+	var forb_crown := _find(forb_body, "ForbiddenCrown") as Node3D
+	check("forbidden body wears ring and crown",
+		forb_ring != null and forb_crown != null)
+	forb_body.call("play_signature", "Blood Furnace")
+	var flare_seen := 0.0
+	var glint_seen := 0.0
+	for i in range(90):
+		forb_body.call("_process", 1.0 / 60.0)
+		flare_seen = maxf(flare_seen, forb_ring.scale.x)
+		glint_seen = maxf(glint_seen, forb_crown.scale.x)
+	check("forbidden beat flares ring and crown on body",
+		flare_seen > 1.35 and glint_seen > 1.25)
+	check("signature ring restores after beat",
+		absf(forb_ring.scale.x - 1.0) < 0.08)
+	root.remove_child(forb_body)
+	forb_body.free()
+	# Apex body wears both rings.
+	var thunder_creature := Creatures.starter("gale", Vector2i.ZERO)
+	thunder_creature["second"] = "gale"
+	var apex_body := Body.build(thunder_creature)
+	root.add_child(apex_body)
+	check("apex body wears double ring",
+		_find(apex_body, "SignatureRing") != null
+		and _find(apex_body, "SignatureRing2") != null)
+	root.remove_child(apex_body)
+	apex_body.free()
 	# Word floaters off the field in main.
 	var main_source := FileAccess.get_file_as_string(
 		"res://main.gd")
@@ -696,5 +786,7 @@ func _run() -> void:
 		main_source.contains("CaptureRevealCard"))
 	check("no net failed word floater",
 		not main_source.contains("\"NET FAILED\""))
+	check("no signature word floater",
+		not main_source.contains("_floater(body.position + Vector3(0, 0.85, 0), sig_name"))
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

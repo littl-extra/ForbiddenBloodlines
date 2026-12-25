@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 140,
+ "file_count": 141,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 6645,
-   "bytes": 203373
+   "lines": 6708,
+   "bytes": 205135
   },
   {
    "path": "README.md",
@@ -605,8 +605,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2733,
-   "bytes": 103049,
+   "lines": 2885,
+   "bytes": 108211,
    "functions": [
     {
      "name": "_ready",
@@ -860,56 +860,56 @@
     },
     {
      "name": "_signature_tell",
-     "line": 1915,
+     "line": 1916,
      "args": "unit_id: String, sig_name: String",
-     "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
+     "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 1947,
+     "line": 2099,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2068,
+     "line": 2220,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2076,
+     "line": 2228,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2092,
+     "line": 2244,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2102,
+     "line": 2254,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2291,
+     "line": 2443,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2300,
+     "line": 2452,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2342,
+     "line": 2494,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2408,
+     "line": 2560,
      "args": ""
     }
    ],
@@ -2354,192 +2354,204 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 1571,
-   "bytes": 56432,
+   "lines": 1745,
+   "bytes": 63093,
    "functions": [
     {
      "name": "_ready",
-     "line": 69,
+     "line": 71,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 79,
+     "line": 81,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 87,
+     "line": 89,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 91,
+     "line": 93,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 159,
+     "line": 161,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 179,
+     "line": 181,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "crack_pose",
-     "line": 280,
+     "line": 282,
      "args": "elapsed: float",
      "doc": "Poise crack recoil. Pure, pinned: a sharp backward snap that overshoots forward as it recovers, ring burst scale riding the same clock."
     },
     {
      "name": "hold_pose",
-     "line": 296,
+     "line": 298,
      "args": "elapsed: float",
      "doc": "Holding ground is a brace, not a freeze. Pure, pinned: crouch, lean into the front, settle, release."
     },
     {
      "name": "moving_amount",
-     "line": 403,
+     "line": 405,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
      "name": "stride_length",
-     "line": 410,
+     "line": 412,
      "args": "limbs: String",
      "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
     },
     {
      "name": "move_speed",
-     "line": 431,
+     "line": 433,
      "args": "limbs: String",
      "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
     },
     {
      "name": "move_duration",
-     "line": 453,
+     "line": 455,
      "args": "limbs: String, distance: float",
      "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
     },
     {
      "name": "move_ease",
-     "line": 461,
+     "line": 463,
      "args": "t: float",
      "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
     },
     {
      "name": "cadence_hz",
-     "line": 468,
+     "line": 470,
      "args": "limbs: String, speed: float",
      "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
     },
     {
      "name": "hop_pose",
-     "line": 475,
+     "line": 477,
      "args": "cycle: float",
      "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
     },
     {
      "name": "configure",
-     "line": 532,
+     "line": 534,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "play_capture_struggle",
-     "line": 841,
+     "line": 843,
      "args": ""
     },
     {
      "name": "reveal_pose",
-     "line": 851,
+     "line": 853,
      "args": "elapsed: float"
     },
     {
      "name": "play_reveal_ceremony",
-     "line": 865,
+     "line": 867,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 870,
+     "line": 872,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 874,
+     "line": 876,
      "args": "style: String = \"\""
     },
     {
      "name": "tail_duration",
-     "line": 881,
+     "line": 883,
      "args": "style: String",
      "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
     },
     {
      "name": "tail_beat_pose",
-     "line": 949,
+     "line": 951,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 995,
+     "line": 997,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 1003,
+     "line": 1005,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 1024,
+     "line": 1026,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 1036,
+     "line": 1038,
      "args": "crit: bool = false",
      "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
     },
     {
      "name": "play_poise_break",
-     "line": 1041,
+     "line": 1043,
      "args": ""
     },
     {
      "name": "play_hold",
-     "line": 1045,
+     "line": 1047,
      "args": ""
     },
     {
+     "name": "signature_beat_spec",
+     "line": 1056,
+     "args": "sig_name: String",
+     "doc": "Signature beats, all 21. One grammar: the ring flares in the signature color, forbidden pairs glint gold through the crown, apex pairs flare both rings. Shape and family differ per signature so color is never the only channel. Pure table, pinned: every name in the bloodline table has exactly one bea"
+    },
+    {
+     "name": "play_signature",
+     "line": 1185,
+     "args": "sig_name: String",
+     "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
+    },
+    {
      "name": "set_poise_stress",
-     "line": 1051,
+     "line": 1194,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1055,
+     "line": 1198,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1065,
+     "line": 1208,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1087,
+     "line": 1230,
      "args": "delta: float"
     }
    ],
@@ -3643,8 +3655,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 700,
-   "bytes": 28075,
+   "lines": 792,
+   "bytes": 31813,
    "functions": [
     {
      "name": "check",
@@ -6325,6 +6337,49 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation slice 5 renders: poise net window tell, net throw arc spin drape cinch struggle, reveal burst and card stamp, failed net bounce. Real battle scene, frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim5_render.gd"
+  },
+  {
+   "path": "tools/anim6_render.gd",
+   "kind": "gd",
+   "lines": 96,
+   "bytes": 3008,
+   "functions": [
+    {
+     "name": "_shot",
+     "line": 24,
+     "args": "path: String"
+    },
+    {
+     "name": "_wait",
+     "line": 31,
+     "args": "seconds: float"
+    },
+    {
+     "name": "_init",
+     "line": 37,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 41,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Creatures",
+    "OUT_DIR",
+    "BEATS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on animation slice 6 renders: signature beats in the real battle scene. Six beats across families, apex and forbidden included, frame strips portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim6_render.gd"
   },
   {
    "path": "tools/anim_render.gd",

@@ -50,6 +50,8 @@ var _hit_crit := false
 var _crack_t := 99.0
 var _hold_t := 99.0
 var _poise_frac := 0.0
+var _sig_t := 99.0
+var _sig_name := ""
 ## Distance-driven gait clock, radians. One full turn is one
 ## stride, hop, wing beat, or slither wave for this limbs
 ## part, so feet plant where the ground says, at any speed.
@@ -1045,6 +1047,147 @@ func play_poise_break() -> void:
 func play_hold() -> void:
 	_hold_t = 0.0
 
+## Signature beats, all 21. One grammar: the ring flares in
+## the signature color, forbidden pairs glint gold through
+## the crown, apex pairs flare both rings. Shape and family
+## differ per signature so color is never the only channel.
+## Pure table, pinned: every name in the bloodline table has
+## exactly one beat, every beat fits the 0.85 second step.
+static func signature_beat_spec(sig_name: String) -> Dictionary:
+	match sig_name:
+		"Everburn":
+			return {"family": "tile", "shape": "ignite_ring",
+				"color": Color(1.0, 0.42, 0.10), "dur": 0.70,
+				"motes": 10, "apex": true, "forbidden": false}
+		"World-Root":
+			return {"family": "tile", "shape": "sprout_ring",
+				"color": Color(0.35, 0.90, 0.35), "dur": 0.70,
+				"motes": 8, "apex": true, "forbidden": false}
+		"Immovable":
+			return {"family": "passive", "shape": "plate_lock",
+				"color": Color(0.75, 0.78, 0.95), "dur": 0.55,
+				"motes": 6, "apex": true, "forbidden": false}
+		"Alpha":
+			return {"family": "rider", "shape": "alpha_ring",
+				"color": Color(1.0, 0.30, 0.35), "dur": 0.60,
+				"motes": 8, "apex": true, "forbidden": false}
+		"Thunderhead":
+			return {"family": "storm", "shape": "arc_fan",
+				"color": Color(0.60, 0.85, 1.0), "dur": 0.60,
+				"motes": 9, "apex": true, "forbidden": false}
+		"Plaguebearer":
+			return {"family": "passive", "shape": "spore_puff",
+				"color": Color(0.55, 0.95, 0.40), "dur": 0.65,
+				"motes": 12, "apex": true, "forbidden": false}
+		"Wildfire":
+			return {"family": "rider", "shape": "flame_fan",
+				"color": Color(1.0, 0.55, 0.15), "dur": 0.55,
+				"motes": 10, "apex": false, "forbidden": false}
+		"Heat Sink":
+			return {"family": "passive", "shape": "drink_glow",
+				"color": Color(1.0, 0.65, 0.25), "dur": 0.50,
+				"motes": 6, "apex": false, "forbidden": false}
+		"Firestorm":
+			return {"family": "rider", "shape": "ember_column",
+				"color": Color(1.0, 0.48, 0.12), "dur": 0.65,
+				"motes": 14, "apex": false, "forbidden": false}
+		"Marsh Gas":
+			return {"family": "rider", "shape": "gas_cloud",
+				"color": Color(0.45, 0.95, 0.45), "dur": 0.60,
+				"motes": 8, "apex": false, "forbidden": false}
+		"Ironroot":
+			return {"family": "tile", "shape": "root_grip",
+				"color": Color(0.40, 0.75, 0.40), "dur": 0.65,
+				"motes": 6, "apex": false, "forbidden": false}
+		"Snare Hunter":
+			return {"family": "rider", "shape": "vine_snap",
+				"color": Color(0.30, 0.85, 0.30), "dur": 0.50,
+				"motes": 6, "apex": false, "forbidden": false}
+		"Overgrowth":
+			return {"family": "move", "shape": "sprout_bloom",
+				"color": Color(0.55, 1.0, 0.55), "dur": 0.60,
+				"motes": 9, "apex": false, "forbidden": false}
+		"Counterbite":
+			return {"family": "rider", "shape": "snap_lunge",
+				"color": Color(0.95, 0.90, 0.85), "dur": 0.45,
+				"motes": 5, "apex": false, "forbidden": false}
+		"Meteor":
+			return {"family": "rider", "shape": "meteor_streak",
+				"color": Color(1.0, 0.70, 0.30), "dur": 0.60,
+				"motes": 10, "apex": false, "forbidden": false}
+		"Raptor":
+			return {"family": "rider", "shape": "dive_streak",
+				"color": Color(0.75, 0.95, 1.0), "dur": 0.50,
+				"motes": 7, "apex": false, "forbidden": false}
+		"Septic Bite":
+			return {"family": "rider", "shape": "bubble_burst",
+				"color": Color(0.65, 0.95, 0.35), "dur": 0.50,
+				"motes": 10, "apex": false, "forbidden": false}
+		"Miasma":
+			return {"family": "move", "shape": "haze_trail",
+				"color": Color(0.50, 0.85, 0.55), "dur": 0.65,
+				"motes": 10, "apex": false, "forbidden": false}
+		"Blood Furnace":
+			return {"family": "rider", "shape": "drain_stream",
+				"color": Color(1.0, 0.78, 0.25), "dur": 0.80,
+				"motes": 12, "apex": false, "forbidden": true}
+		"Seedstorm":
+			return {"family": "move", "shape": "seed_scatter",
+				"color": Color(1.0, 0.85, 0.30), "dur": 0.80,
+				"motes": 14, "apex": false, "forbidden": true}
+		"Tar Pit":
+			return {"family": "tile", "shape": "tar_drag",
+				"color": Color(0.95, 0.72, 0.22), "dur": 0.80,
+				"motes": 8, "apex": false, "forbidden": true}
+	return {}
+
+
+## Body pose of a signature beat. Pure math, pinned. Rider
+## beats lean in, tile beats plant and widen, passive beats
+## brace, move and storm beats lift. ring is the flare
+## envelope, crown the forbidden glint, both peak mid beat
+## and land back at rest inside the step clock.
+static func signature_beat_pose(sig_name: String,
+		elapsed: float) -> Dictionary:
+	var pose := {"lift": 0.0, "lean": 0.0, "yaw": 0.0,
+		"squash": 1.0, "ring": 0.0, "crown": 0.0}
+	var spec := signature_beat_spec(sig_name)
+	if spec.is_empty() or elapsed < 0.0:
+		return pose
+	var dur := float(spec["dur"])
+	if elapsed >= dur:
+		return pose
+	var k := elapsed / dur
+	var e := sin(k * PI)
+	pose["ring"] = e
+	if bool(spec["forbidden"]):
+		pose["crown"] = e
+	match String(spec["family"]):
+		"rider":
+			pose["lean"] = -0.22 * e
+			pose["lift"] = 0.10 * e
+			pose["yaw"] = 0.18 * sin(k * PI * 2.0) * e
+		"tile":
+			pose["squash"] = 1.0 - 0.14 * e
+			pose["lift"] = -0.05 * e
+		"passive":
+			pose["squash"] = 1.0 - 0.08 * e
+			pose["lean"] = 0.12 * e
+		_:
+			pose["lift"] = 0.16 * e
+			pose["lean"] = -0.14 * e
+			pose["yaw"] = 0.25 * e
+	return pose
+
+
+## A signature fired; the core said so, the body shows it.
+## Junk names play nothing, never a crash, never a fake beat.
+func play_signature(sig_name: String) -> void:
+	if signature_beat_spec(sig_name).is_empty():
+		return
+	_sig_name = sig_name
+	_sig_t = 0.0
+
 
 ## Scene refresh hands over real poise; stress reads from
 ## 70 percent to the crack. Junk reads calm.
@@ -1092,6 +1235,7 @@ func _process(delta: float) -> void:
 	_victory_t += delta
 	_crack_t += delta
 	_hold_t += delta
+	_sig_t += delta
 	var here := global_position if is_inside_tree() else position
 	if delta > 0.0:
 		_speed = lerpf(_speed, here.distance_to(_prev_pos) / delta, delta * 8.0)
@@ -1569,3 +1713,33 @@ func _process(delta: float) -> void:
 		rig.scale.y *= float(win["squash"])
 		if tail:
 			tail.rotation.y += 0.5 * sin(_victory_t * 14.0)
+	# Signature beat rides on top, then hands the body back.
+	# The aura ring flares from its cached rest scale; apex
+	# flares both rings, forbidden glints the crown gold.
+	if _sig_name != "":
+		var sig_pose := signature_beat_pose(_sig_name, _sig_t)
+		var ring_k := float(sig_pose["ring"])
+		if ring_k > 0.0:
+			rig.position.y += float(sig_pose["lift"])
+			rig.rotation.z += float(sig_pose["lean"])
+			rig.rotation.y += float(sig_pose["yaw"])
+			rig.scale.y *= float(sig_pose["squash"])
+			for ring_name in ["SignatureRing", "SignatureRing2"]:
+				var sig_ring := get_node_or_null(ring_name) as Node3D
+				if sig_ring:
+					var rest := _tell_rest(sig_ring)
+					var flare := 1.0 + 0.55 * ring_k
+					sig_ring.scale = Vector3(
+						(rest["scale"] as Vector3).x * flare,
+						(rest["scale"] as Vector3).y,
+						(rest["scale"] as Vector3).z * flare)
+					sig_ring.rotation.y = _sig_t * 3.0
+			var crown_k := float(sig_pose["crown"])
+			if crown_k > 0.0 and head:
+				var crown := head.get_node_or_null(
+					"ForbiddenCrown") as Node3D
+				if crown:
+					var crest := _tell_rest(crown)
+					crown.scale = (crest["scale"] as Vector3) \
+						* (1.0 + 0.45 * crown_k)
+					crown.rotation.y = _sig_t * 6.0

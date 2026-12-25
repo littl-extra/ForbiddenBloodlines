@@ -1907,42 +1907,194 @@ func _part_effect_visual(part_id: String, from: Vector3,
 			fade.tween_callback(root.queue_free)
 
 
-## A signature that fired gets a moment: an expanding ring in
-## the second bloodline's color around the creature, its name
-## floating above the damage numbers, and a rising chime. The
-## core only reports signatures that actually did something,
-## so this never celebrates a plain hit.
+## A signature that fired gets its beat: ring flare grammar
+## on the body, shape geometry in the signature color, gold
+## crown glint on forbidden pairs, double ring on apex. No
+## floating word; the think label and log carry the name.
+## The core only reports signatures that actually did
+## something, so this never celebrates a plain hit.
 func _signature_tell(unit_id: String, sig_name: String) -> void:
 	var body: Node3D = _bodies.get(unit_id)
 	if body == null:
 		return
-	var unit := battle.unit(unit_id)
-	var color: Color = CreatureBody.COLORS.get(
-		String(unit.get("second", "")), Color(1.0, 0.85, 0.35))
-	color = color.lightened(0.35)
-	var ring := MeshInstance3D.new()
-	ring.name = "SignatureBurst"
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.55
-	torus.outer_radius = 0.66
-	ring.mesh = torus
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(color, 0.95)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring.material_override = mat
-	ring.position = body.position + Vector3(0, 0.55, 0)
-	ring.scale = Vector3.ONE * 0.5
-	_world.add_child(ring)
-	var burst := create_tween()
-	burst.set_parallel(true)
-	burst.tween_property(ring, "scale", Vector3.ONE * 1.9, 0.55)
-	burst.tween_property(ring, "position:y", ring.position.y + 0.9, 0.55)
-	burst.tween_property(mat, "albedo_color:a", 0.0, 0.55)
-	burst.chain().tween_callback(ring.queue_free)
-	_floater(body.position + Vector3(0, 0.85, 0), sig_name, color)
-	_tone(990.0, 0.28, 660.0, "triangle")
-
+	var spec := CreatureRig.signature_beat_spec(sig_name)
+	if spec.is_empty():
+		return
+	if body.has_method("play_signature"):
+		body.play_signature(sig_name)
+	var color: Color = spec["color"]
+	var dur := float(spec["dur"])
+	var shape := String(spec["shape"])
+	var at := body.position
+	var root := Node3D.new()
+	root.name = "SignatureBeat"
+	_world.add_child(root, true)
+	var mat := _effect_mat(color, 0.92)
+	var gold := _effect_mat(Color(1.0, 0.80, 0.28), 0.95)
+	# Shared grammar: expanding ground ring, doubled on apex,
+	# gold on forbidden. The eye learns one language.
+	var rings := 2 if bool(spec["apex"]) else 1
+	for r in range(rings):
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.50 + 0.18 * r
+		torus.outer_radius = 0.72 + 0.18 * r
+		ring.mesh = torus
+		ring.material_override = gold if bool(spec["forbidden"]) else mat
+		ring.position = at + Vector3(0, 0.22 + 0.18 * r, 0)
+		ring.scale = Vector3.ONE * 0.55
+		root.add_child(ring)
+		var grow := create_tween()
+		grow.set_parallel(true)
+		grow.tween_property(ring, "scale",
+			Vector3.ONE * (1.85 + 0.35 * r), dur)
+		grow.tween_property(ring, "rotation:y",
+			2.2 if r == 0 else -2.2, dur)
+	# Shape geometry per signature family. Bounded motes,
+	# halved phone counts, lifetimes inside the step clock.
+	var motes := int(spec["motes"])
+	match shape:
+		"ignite_ring", "sprout_ring", "root_grip", "tar_drag", \
+				"plate_lock", "alpha_ring":
+			# Ground shapes: cones or shards around the ring,
+			# sprouts lean out, plates stand, tar drags flat.
+			for i in range(motes):
+				var angle := TAU * float(i) / float(motes)
+				var spike := MeshInstance3D.new()
+				if shape in ["plate_lock", "tar_drag"]:
+					var box := BoxMesh.new()
+					box.size = Vector3(0.38, 0.60, 0.09) \
+						if shape == "plate_lock" else \
+						Vector3(0.55, 0.05, 0.16)
+					spike.mesh = box
+				else:
+					var cone := CylinderMesh.new()
+					cone.top_radius = 0.0
+					cone.bottom_radius = 0.13
+					cone.height = 0.72
+					spike.mesh = cone
+				spike.material_override = mat
+				var radius := 0.62
+				spike.position = at + Vector3(
+					cos(angle) * radius,
+					0.16 if shape != "tar_drag" else 0.05,
+					sin(angle) * radius)
+				spike.rotation.y = -angle
+				spike.scale = Vector3.ONE * 0.25
+				root.add_child(spike)
+				var rise := create_tween()
+				rise.set_parallel(true)
+				rise.tween_property(spike, "scale",
+					Vector3.ONE * 1.25, dur * 0.55)
+				rise.tween_property(spike, "position",
+					at + Vector3(cos(angle) * 0.95,
+						0.30 if shape != "tar_drag" else 0.05,
+						sin(angle) * 0.95), dur)
+		"arc_fan", "vine_snap":
+			# Fan of thin arcs over the body, snapping open.
+			for i in range(5):
+				var arc := MeshInstance3D.new()
+				var box2 := BoxMesh.new()
+				box2.size = Vector3(1.30, 0.07, 0.07)
+				arc.mesh = box2
+				arc.material_override = mat
+				arc.position = at + Vector3(0, 0.95, 0)
+				arc.rotation = Vector3(0,
+					TAU * float(i) / 5.0, 0.55)
+				arc.scale = Vector3.ONE * 0.3
+				root.add_child(arc)
+				var snap := create_tween()
+				snap.tween_property(arc, "scale",
+					Vector3.ONE * 1.3, dur * 0.45)
+				snap.tween_property(arc, "scale",
+					Vector3.ONE * 0.9, dur * 0.55)
+		"meteor_streak", "dive_streak", "snap_lunge", \
+				"drain_stream":
+			# One hero streak: falling, diving, lunging, or
+			# draining back up into the wearer.
+			var streak := MeshInstance3D.new()
+			var box3 := BoxMesh.new()
+			box3.size = Vector3(1.55, 0.15, 0.15)
+			streak.mesh = box3
+			streak.material_override = gold \
+				if bool(spec["forbidden"]) else mat
+			var from := at + Vector3(-1.15, 1.75, 0)
+			var to := at + Vector3(0.25, 0.55, 0)
+			if shape == "drain_stream":
+				from = at + Vector3(1.25, 0.45, 0)
+				to = at + Vector3(0, 0.95, 0)
+			elif shape == "snap_lunge":
+				from = at + Vector3(-0.45, 0.75, 0)
+				to = at + Vector3(0.75, 0.70, 0)
+			streak.position = from
+			streak.look_at_from_position(from, to, Vector3.UP)
+			streak.rotate_object_local(Vector3.UP, PI / 2.0)
+			root.add_child(streak)
+			var dive := create_tween()
+			dive.tween_property(streak, "position", to,
+				dur * 0.55)
+			dive.tween_property(streak, "scale",
+				Vector3.ONE * 0.4, dur * 0.45)
+			_effect_trail(from, to, 0.05, color,
+				mini(motes, 7), dur * 0.55)
+		_:
+			# Bursts, columns, clouds, blooms, haze, seeds:
+			# motes with a family trajectory. Columns rise,
+			# clouds billow wide, seeds scatter and fall,
+			# haze drifts sideways, bubbles pop upward.
+			for i in range(motes):
+				var mote := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				var big := shape in ["gas_cloud", "haze_trail",
+					"spore_puff"]
+				sphere.radius = 0.26 if big else 0.12
+				sphere.height = sphere.radius * 2.0
+				mote.mesh = sphere
+				mote.material_override = mat
+				var angle2 := TAU * float(i) / float(motes)
+				mote.position = at + Vector3(
+					cos(angle2) * 0.30, 0.55,
+					sin(angle2) * 0.30)
+				mote.scale = Vector3.ONE * 0.4
+				root.add_child(mote)
+				var out := at + Vector3(
+					cos(angle2) * 0.85, 1.25,
+					sin(angle2) * 0.85)
+				if shape == "ember_column":
+					out = at + Vector3(cos(angle2) * 0.35,
+						1.95, sin(angle2) * 0.35)
+				elif shape == "seed_scatter":
+					out = at + Vector3(cos(angle2) * 1.15,
+						0.12, sin(angle2) * 1.15)
+				elif shape == "haze_trail":
+					out = at + Vector3(-1.25,
+						0.65 + 0.12 * float(i % 3),
+						sin(angle2) * 0.55)
+				elif shape == "drink_glow":
+					out = at + Vector3(cos(angle2) * 0.18,
+						0.85, sin(angle2) * 0.18)
+				var fly := create_tween()
+				fly.set_parallel(true)
+				fly.tween_property(mote, "position", out, dur)
+				fly.tween_property(mote, "scale",
+					Vector3.ONE * (1.5 if big else 0.7), dur)
+	var fade := create_tween()
+	fade.tween_interval(dur * 0.55)
+	fade.tween_property(mat, "albedo_color:a", 0.0, dur * 0.45)
+	fade.parallel().tween_property(gold, "albedo_color:a",
+		0.0, dur * 0.45)
+	fade.chain().tween_callback(root.queue_free)
+	var pitch := 990.0
+	match String(spec["family"]):
+		"tile":
+			pitch = 660.0
+		"passive":
+			pitch = 740.0
+		"move", "storm":
+			pitch = 880.0
+	if bool(spec["forbidden"]):
+		pitch = 1180.0
+	_tone(pitch, 0.28, 420.0, "triangle")
 
 func _animate_result(actor: String, result: Dictionary) -> void:
 	var actor_unit := battle.unit(actor)
