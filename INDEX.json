@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 6232,
-   "bytes": 192070
+   "bytes": 192067
   },
   {
    "path": "README.md",
@@ -427,8 +427,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 856,
-   "bytes": 32929,
+   "lines": 881,
+   "bytes": 33943,
    "functions": [
     {
      "name": "_ready",
@@ -455,91 +455,91 @@
     },
     {
      "name": "_build_avatar",
-     "line": 250,
+     "line": 264,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 272,
+     "line": 286,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 306,
+     "line": 320,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 471,
+     "line": 485,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 480,
+     "line": 494,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 485,
+     "line": 499,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 493,
+     "line": 507,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 507,
+     "line": 521,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 515,
+     "line": 529,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 527,
+     "line": 541,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 539,
+     "line": 553,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 592,
+     "line": 606,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 600,
+     "line": 614,
      "args": "event: InputEvent",
      "doc": "Mouse only (touch arrives emulated), and only what no button or panel took: one tap tends one plot once."
     },
     {
      "name": "_box",
-     "line": 626,
+     "line": 640,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 655,
+     "line": 669,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 806,
+     "line": 831,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 836,
+     "line": 861,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }

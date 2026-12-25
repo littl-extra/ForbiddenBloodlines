@@ -156,6 +156,20 @@ func _process(delta: float) -> void:
 			if _pending_plot >= 0:
 				var index := _pending_plot
 				_pending_plot = -1
+				if index >= 4 and not bool(
+						farm.plots[index].get("unlocked", false)):
+					var gs2 = get_node_or_null("/root/GameState")
+					var wood := 0
+					if gs2 != null:
+						wood = int(gs2.inventory.get("wood", 0))
+					if wood >= 2:
+						gs2.inventory["wood"] = wood - 2
+						farm.plots[index]["unlocked"] = true
+						_message = "Cleared plot %d. Room to grow." % (index + 1)
+					else:
+						_message = "Locked land. Clear a plot for 2 wood."
+					_rebuild_world()
+					return
 				var did: String = farm.tend(index, _sow_crop)
 				_message = "Plot %d: %s." % [index + 1, did] \
 					if did != "" else \
@@ -714,6 +728,17 @@ func _rebuild_world() -> void:
 				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
 			"ready":
 				soil = Color(0.38, 0.28, 0.15)
+		if i >= 4 and not bool(plot.get("unlocked", false)):
+			# Start small (Micheal, 2026-12-25): locked
+			# land is grass with corner posts, room to
+			# grow. Tap it with 2 wood to clear a plot.
+			_box(_world, pos + Vector3(0, 0.02, 0),
+				Vector3(1.78, 0.14, 1.78), Color(0.36, 0.52, 0.28))
+			for corner in [Vector3(-0.8, 0, -0.8), Vector3(0.8, 0, -0.8),
+					Vector3(-0.8, 0, 0.8), Vector3(0.8, 0, 0.8)]:
+				_box(_world, pos + corner + Vector3(0, 0.3, 0),
+					Vector3(0.1, 0.6, 0.1), Color(0.45, 0.33, 0.22))
+			continue
 		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.78, 0.20, 1.78), soil)
 		if plot["state"] in ["growing", "ready"]:
 			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / 720.0, 0.08, 1.0)
