@@ -413,18 +413,18 @@ func _build_ui() -> void:
 	popup_style.set_corner_radius_all(14)
 	_popup.add_theme_stylebox_override("panel", popup_style)
 	_popup.visible = false
-	Screen.wide(_popup, .5, 1, .5, 1, -250, -370, 250, -100)
+	Screen.wide(_popup, .5, 1, .5, 1, -320, -190, 320, -100)
 	layer.add_child(_popup)
 	_popup_label = Label.new()
 	_popup_label.position = Vector2(24, 16)
-	_popup_label.size = Vector2(452, 150)
+	_popup_label.size = Vector2(620, 40)
 	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_popup_label.add_theme_font_size_override("font_size", 27)
 	_popup_label.add_theme_color_override("font_color", Palette.CREAM)
 	_popup.add_child(_popup_label)
 	_march_button = Button.new()
 	_march_button.text = "March"
-	_march_button.position = Vector2(24, 178)
+	_march_button.position = Vector2(24, 48)
 	_march_button.size = Vector2(210, 68)
 	_march_button.add_theme_font_size_override("font_size", 30)
 	IconSet.on_button(_march_button, "icon_ui_march", 40)
@@ -432,7 +432,7 @@ func _build_ui() -> void:
 	_popup.add_child(_march_button)
 	var cancel := Button.new()
 	cancel.text = "Cancel"
-	cancel.position = Vector2(266, 178)
+	cancel.position = Vector2(266, 48)
 	cancel.size = Vector2(210, 68)
 	cancel.add_theme_font_size_override("font_size", 30)
 	cancel.pressed.connect(func() -> void:
@@ -1043,12 +1043,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_camera()
 		return
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_cam_zoom *= 0.9
-			_apply_camera()
-			return
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_cam_zoom *= 1.1
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,
+				MOUSE_BUTTON_WHEEL_DOWN]:
+			_cam_zoom /= preload(
+				"res://src/settings_live.gd").wheel_factor(
+				event.button_index == MOUSE_BUTTON_WHEEL_UP)
 			_apply_camera()
 			return
 	var pressed := false
@@ -1145,10 +1144,10 @@ func _ask_march(cell: Vector2i) -> void:
 		_popup_label.text = "Already here: %s.%s" % [where, body]
 		_march_button.disabled = true
 	elif cost > world.move_left:
-		_popup_label.text = "March to %s?%s\nCosts %d, only %d move left today." % [where, body, cost, world.move_left]
+		_popup_label.text = "%s · %d move (only %d left)" % [where, cost, world.move_left]
 		_march_button.disabled = true
 	else:
-		_popup_label.text = "March to %s?%s\nCosts %d of %d move." % [where, body, cost, world.move_left]
+		_popup_label.text = "%s · %d move" % [where, cost]
 		_march_button.disabled = false
 	_popup.visible = true
 	_sync_marker()
