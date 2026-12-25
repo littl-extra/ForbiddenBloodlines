@@ -462,7 +462,7 @@ func _build_stage() -> void:
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(34, 30)
+	ground_mesh.size = Vector2(160, 160)
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.54, 0)
 	var ground_mat := StandardMaterial3D.new()
@@ -779,13 +779,22 @@ func _rng() -> RandomNumberGenerator:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
-		_cam_zoom = clampf(_cam_zoom / event.factor, 0.35, 1.6)
+		_cam_zoom = clampf(_cam_zoom / event.factor, 0.65, 1.35)
 		return
 	if event is InputEventMouseMotion and _dragging:
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
-			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -9.0, 9.0)
-			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -8.0, 8.0)
+			var right := _camera.global_transform.basis.x
+			right.y = 0.0
+			right = right.normalized()
+			var forward := -_camera.global_transform.basis.z
+			forward.y = 0.0
+			forward = forward.normalized()
+			var k := 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
+			_cam_target -= right * event.relative.x * k
+			_cam_target += forward * event.relative.y * k
+			_cam_target.x = clampf(_cam_target.x, -6.0, 6.0)
+			_cam_target.z = clampf(_cam_target.z, -6.0, 6.0)
 		return
 	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):
