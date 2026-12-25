@@ -681,6 +681,7 @@ func _place_warband() -> void:
 ## Mouse only: touch arrives emulated as mouse.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
+		_drag_dist = 999.0
 		_cam_zoom /= event.factor
 		_apply_camera()
 		return
@@ -711,7 +712,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_at = at
 		_drag_dist = 0.0
 	elif released:
-		var was_drag := not _dragging or _drag_dist > 16.0
+		var was_drag := not _dragging or _drag_dist > 48.0
 		_dragging = false
 		if was_drag or _tap_blocked(at):
 			return
@@ -1108,7 +1109,7 @@ func _rebuild() -> void:
 	_objective_ring = null
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
-		if not world.is_explored(pos) and not bool(node["claimed"]) and String(node["id"]) != objective_id:
+		if not world.is_explored(pos) and not bool(node["claimed"]):
 			continue
 		var base: Vector3 = hex_to_world(pos)
 		var claimed := bool(node["claimed"])
@@ -1193,9 +1194,17 @@ func _rebuild() -> void:
 		label.modulate = Color(1.0, 0.85, 0.35) if String(node["id"]) == objective_id else Color.WHITE
 		label.outline_size = 10
 		_dynamic.add_child(label)
+	# HoMM goodies: explored caches glint gold until taken.
+	for cell_key in world.explored:
+		var parts := String(cell_key).split(",")
+		var cell := Vector2i(int(parts[0]), int(parts[1]))
+		var cache := Expedition.cache_at(cell)
+		if cache != "" and not world.caches_taken.has("%d,%d" % [cell.x, cell.y]):
+			_box(_dynamic, hex_to_world(cell) + Vector3(0, 0.22, 0),
+				Vector3(0.34, 0.34, 0.34), Color(0.95, 0.78, 0.30))
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
-		if not target.is_empty():
+		if not target.is_empty() and world.is_explored(target["pos"]):
 			_objective_ring = MeshInstance3D.new()
 			var ring_mesh := TorusMesh.new()
 			ring_mesh.inner_radius = 0.58

@@ -27,6 +27,10 @@ const FarmLife = preload("res://src/farm_life.gd")
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
 var _camera: Camera3D
+var _cam_zoom := 0.72
+var _cam_target := Vector3(-0.5, 0, -0.5)
+var _dragging := false
+var _drag_dist := 0.0
 var _world: Node3D
 var _title: Label
 var _status: Label
@@ -214,11 +218,10 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := Vector3(10.5, 11.5, 10.5)
+		var cam_goal := _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
 		_camera.position = _camera.position.lerp(cam_goal,
-			clampf(delta * 2.5, 0.0, 1.0))
-		_camera.look_at(Vector3(-0.5, 0, -0.5),
-			Vector3.UP)
+			clampf(delta * 6.0, 0.0, 1.0))
+		_camera.look_at(_cam_target, Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
 	# schedule is pure (src/ambience); the farm feeds it
@@ -744,8 +747,25 @@ func _rng() -> RandomNumberGenerator:
 ## Mouse only (touch arrives emulated), and only what no
 ## button or panel took: one tap tends one plot once.
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed
+	if event is InputEventMagnifyGesture:
+		_drag_dist = 999.0
+		_cam_zoom = clampf(_cam_zoom / event.factor, 0.35, 1.6)
+		return
+	if event is InputEventMouseMotion and _dragging:
+		_drag_dist += event.relative.length()
+		if _drag_dist > 24.0:
+			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom, -9.0, 9.0)
+			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom, -8.0, 8.0)
+		return
+	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_dragging = true
+		_drag_dist = 0.0
+		return
+	_dragging = false
+	if _drag_dist > 48.0:
 		return
 	if _report_panel.visible or _recipe_panel.visible:
 		return
