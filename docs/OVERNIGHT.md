@@ -691,6 +691,17 @@ hashes reported. Still working at wake is the sign.
   Suites 633 exact (fusion 60), CI floor raised.
   Phone verdict owed: cost line wrap in the status box.
 
+- Defender legs work (animation queue 3): map defenders
+  paced their oval at near-zero real speed, so the rig read
+  them as standing and they glided with still legs. One
+  pure moving_amount gate in the rig takes a scene-set
+  gait floor; expedition sets it per kind through
+  patrol_gait (den quickest, warlord slowest). Battle and
+  the marching warband keep floor zero, speed tells truth.
+  Suites 637 exact (battle 268, expedition 85), CI floors
+  raised to match. Phone verdict owed: defender stride at
+  map zoom.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

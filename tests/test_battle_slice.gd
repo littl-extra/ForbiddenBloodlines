@@ -1160,6 +1160,15 @@ func _init() -> void:
 	check("blast hop arcs, burrow stays low, slither weaves",
 		hop_peak > 0.25 and burrow_peak < 0.05
 		and slither_lift == 0.0 and slither_sway > 0.2)
+	# Slow patrols still step: the gait floor keeps legs
+	# moving at near-zero real speed, never past full stride,
+	# and no floor means speed alone tells the truth.
+	check("gait floor keeps a slow patrol stepping",
+		CreatureRig.moving_amount(0.1, 0.45) == 0.45
+		and CreatureRig.moving_amount(0.1, 0.0) < 0.1)
+	check("gait amount clamps at full stride",
+		CreatureRig.moving_amount(9.0, 0.0) == 1.0
+		and CreatureRig.moving_amount(0.0, 2.0) == 1.0)
 	check("unknown limbs keep the generic walk",
 		float(CreatureRig.locomotion_pose("", 0.0, 1.0, 0.5)["lift"]) == 0.0
 		and float(CreatureRig.locomotion_pose("rootstride", 1.0, 0.4, 0.5)["swing"]) != 0.0)

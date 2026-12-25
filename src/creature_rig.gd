@@ -9,6 +9,11 @@ var state := "idle"
 ## Locomotion reads it: wings hover, slither sways, burrow
 ## sinks. Empty means the generic walk.
 var limbs_part := ""
+## Slowest gait this body shows while its scene moves it.
+## Map defenders pace a tiny oval: real speed reads near
+## zero, so without a floor they glide with still legs.
+## Battle and the warband leave it 0; speed tells truth.
+var gait_floor := 0.0
 ## Tier and species-plan scale the composer put on the Rig
 ## node. Breathing multiplies it, never replaces it: a tier 4
 ## Apex must stay bigger than a tier 1 wild while it idles.
@@ -164,6 +169,12 @@ static func victory_pose(elapsed: float) -> Dictionary:
 ## rotation.y, squash scales rig y, flap and swing turn the
 ## Limbs socket. Wings never touch ground; ground limbs are
 ## still at rest; slither travels by sway, not bob.
+## Pure: travel speed to gait amount. 2.5 u/s is a full
+## stride; a scene-set floor keeps slow patrols stepping.
+static func moving_amount(speed: float, floor_amount: float) -> float:
+	return clampf(maxf(speed / 2.5, floor_amount), 0.0, 1.0)
+
+
 static func locomotion_pose(limbs: String, moving: float,
 		time: float, phase: float) -> Dictionary:
 	var m := clampf(moving, 0.0, 1.0)
@@ -442,7 +453,7 @@ func _process(delta: float) -> void:
 	# Breathing bob and squash: alive, never still. Upright
 	# scales it, so a body still getting up does not idle yet.
 	var breathe := sin(t) * float(pose["upright"])
-	var moving := clampf(_speed / 2.5, 0.0, 1.0)
+	var moving := moving_amount(_speed, gait_floor)
 	# The limbs part owns the gait; breathing rides under it.
 	var gait := locomotion_pose(limbs_part, moving, _time, _phase)
 	rig.position.y = 0.03 + 0.035 * breathe + float(gait["lift"]) + float(pose["lift"])

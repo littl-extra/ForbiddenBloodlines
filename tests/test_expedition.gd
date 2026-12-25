@@ -328,12 +328,20 @@ func _init() -> void:
 	check("unknown kind does not patrol",
 		(scene.patrol_pose("spire", 3.0, 0.0)["offset"]
 			as Vector3) == Vector3.ZERO)
+	check("patrol gait matches patrol pace",
+		scene.patrol_gait("den") > scene.patrol_gait("mine")
+		and scene.patrol_gait("mine")
+			> scene.patrol_gait("stronghold")
+		and scene.patrol_gait("stronghold") > 0.0
+		and scene.patrol_gait("spire") == 0.0)
 	check("map defenders stand their posts",
 		scene._defenders.size() >= 1)
 	if not scene._defenders.is_empty():
 		var guard_body: Node3D = scene._defenders[0]["body"]
 		var guard_before := guard_body.position
 		scene._process(0.9)
+		check("map defender legs work while it paces",
+			float(guard_body.get("gait_floor")) > 0.0)
 		check("map defender paces instead of freezing",
 			guard_body.position.distance_to(guard_before) > 0.01)
 	# Dawn banner: a raid outranks the objective and holds

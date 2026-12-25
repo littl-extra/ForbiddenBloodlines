@@ -386,6 +386,20 @@ static func defender_shown(node: Dictionary) -> bool:
 ## turn at each end is a turn and not a snap. Dens pace
 ## quick, stronghold warlords slow and wide. The oval
 ## stays inside the hex (radius 0.56) around the post.
+## Pure: how hard a defender's legs work while it paces.
+## Dens pace quick, warlords slow and heavy; unknown kinds
+## never patrol, so they never step.
+static func patrol_gait(kind: String) -> float:
+	match kind:
+		"den":
+			return 0.45
+		"farmstead", "sawmill", "mine":
+			return 0.38
+		"stronghold":
+			return 0.30
+	return 0.0
+
+
 static func patrol_pose(kind: String, time: float,
 		phase: float) -> Dictionary:
 	var amp := 0.20
@@ -825,6 +839,7 @@ func _rebuild() -> void:
 			var post := base + Vector3(0.10, 0.03, 0.34)
 			guard_body.position = post
 			guard_body.get_node("Nameplate").visible = false
+			guard_body.set("gait_floor", patrol_gait(kind))
 			_world.add_child(guard_body)
 			_defenders.append({"body": guard_body,
 				"base": post, "kind": kind,
