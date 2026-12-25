@@ -176,10 +176,10 @@ func _process(delta: float) -> void:
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
 		# Camera follows the actor, yard stays framed.
-		var cam_goal := Vector3(3.0, 0, 2.2) + Vector3(7.0, 6.6, 7.0)
+		var cam_goal := Vector3(10.5, 11.5, 10.5)
 		_camera.position = _camera.position.lerp(cam_goal,
 			clampf(delta * 2.5, 0.0, 1.0))
-		_camera.look_at(Vector3(2.6, 0, 1.8),
+		_camera.look_at(Vector3(-0.5, 0, -0.5),
 			Vector3.UP)
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
@@ -307,9 +307,9 @@ func _build_stage() -> void:
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(11.5, 10.5)
+	ground_mesh.size = Vector2(21, 19)
 	ground.mesh = ground_mesh
-	ground.position = Vector3(3.0, -0.54, 2.2)
+	ground.position = Vector3(0, -0.54, 0)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.26, 0.42, 0.22)
 	ground.material_override = ground_mat
@@ -627,14 +627,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var cell := Vector2i(floori(hit.x / 1.9 + 0.5), floori(hit.z / 1.9 + 0.5))
+	var cell := Vector2i(floori((hit.x + 8.2) / 2.1 + 0.5), floori((hit.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(cell.x * 1.9, 0, cell.y * 1.9 + 1.55)
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7)
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
-			clampf(hit.x, -4.0, 13.0), 0, clampf(hit.z, -4.0, 13.0))
+			clampf(hit.x, -9.5, 9.5), 0, clampf(hit.z, -8.5, 8.5))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -673,53 +673,65 @@ func _rebuild_world() -> void:
 	_hens.clear()
 	_smoke_puffs.clear()
 	_mill_wheel = null
-	_box(_world, Vector3(3.0, -0.32, 2.2), Vector3(11.5, 0.4, 10.5), Color(0.34, 0.50, 0.26))
+	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Color(0.34, 0.50, 0.26))
+	# Zones per docs/FARM.md: house NW, fields west,
+	# path center, stations east, coop SE, pond SE,
+	# meadow NE, gate south. Perimeter fence only.
+	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Color(0.58, 0.47, 0.33))
+	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Color(0.58, 0.47, 0.33))
+	for fx in range(-10, 11, 2):
+		_box(_world, Vector3(fx, 0.3, -9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
+		if absi(fx) > 1:
+			_box(_world, Vector3(fx, 0.3, 9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
+	for fz in range(-8, 10, 2):
+		_box(_world, Vector3(-10.2, 0.3, fz), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
+		_box(_world, Vector3(10.2, 0.3, fz), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(-1.2, 0.9, 9.2), Vector3(0.22, 1.8, 0.22), Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(1.2, 0.9, 9.2), Vector3(0.22, 1.8, 0.22), Color(0.45, 0.33, 0.22))
+	_box(_world, Vector3(0, 1.85, 9.2), Vector3(2.8, 0.22, 0.3), Color(0.50, 0.38, 0.25))
+	# Coop east-south, hens live here.
+	_box(_world, Vector3(6.2, 0.55, 4.6), Vector3(2.2, 1.1, 1.6), Color(0.66, 0.48, 0.30))
+	_box(_world, Vector3(6.2, 1.25, 4.6), Vector3(2.5, 0.18, 1.9), Color(0.50, 0.32, 0.20))
+	_box(_world, Vector3(5.6, 0.4, 5.45), Vector3(0.6, 0.8, 0.08), Color(0.30, 0.20, 0.12))
 	# Dirt path gate to plots to stations, farmhouse north,
 	# pond east: the yard reads as a place, not a slab.
-	_box(_world, Vector3(2.0, -0.10, 5.6), Vector3(1.1, 0.06, 3.4),
-		Color(0.55, 0.44, 0.30))
-	_box(_world, Vector3(4.2, -0.10, 4.35), Vector3(5.4, 0.06, 1.0),
-		Color(0.55, 0.44, 0.30))
-	_box(_world, Vector3(1.5, 0.75, -2.6), Vector3(3.4, 1.5, 1.8),
+	_box(_world, Vector3(-6.0, 1.0, -7.0), Vector3(4.6, 2.0, 2.6),
 		Color(0.78, 0.68, 0.52))
 	var roof := MeshInstance3D.new()
 	var roof_mesh := CylinderMesh.new()
 	roof_mesh.top_radius = 0.0
-	roof_mesh.bottom_radius = 2.2
+	roof_mesh.bottom_radius = 3.0
 	roof_mesh.height = 1.1
 	roof_mesh.radial_segments = 4
 	roof.mesh = roof_mesh
-	roof.position = Vector3(1.5, 2.05, -2.6)
+	roof.position = Vector3(-6.0, 2.7, -7.0)
 	roof.rotation.y = PI / 4.0
 	roof.scale = Vector3(1.15, 1.0, 0.62)
 	var roof_mat := StandardMaterial3D.new()
 	roof_mat.albedo_color = Color(0.62, 0.30, 0.22)
 	roof.material_override = roof_mat
 	_world.add_child(roof)
-	_box(_world, Vector3(1.5, 0.55, -1.68), Vector3(0.7, 1.1, 0.08),
+	_box(_world, Vector3(-6.0, 0.75, -5.65), Vector3(0.9, 1.5, 0.08),
 		Color(0.40, 0.28, 0.18))
 	var pond := MeshInstance3D.new()
 	var pond_mesh := CylinderMesh.new()
-	pond_mesh.top_radius = 1.15
-	pond_mesh.bottom_radius = 1.15
+	pond_mesh.top_radius = 1.5
+	pond_mesh.bottom_radius = 1.5
 	pond_mesh.height = 0.08
 	pond_mesh.radial_segments = 20
 	pond.mesh = pond_mesh
-	pond.position = Vector3(7.6, -0.08, 5.8)
+	pond.position = Vector3(8.2, -0.08, 7.4)
 	var pond_mat := StandardMaterial3D.new()
 	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
 	pond.material_override = pond_mat
 	_world.add_child(pond)
-	for fx in range(-1, 8):
-		_box(_world, Vector3(fx, 0.25, -1.2), Vector3(0.12, 0.5, 0.12), Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(3.0, 0.38, -1.2), Vector3(9.0, 0.08, 0.08), Color(0.50, 0.38, 0.25))
-	for spot in [Vector3(-1.6, 0, 2.0), Vector3(7.2, 0, 0.5), Vector3(7.0, 0, 4.6)]:
-		_sphere(_world, spot + Vector3(0, 1.15, 0), 0.62, Color(0.24, 0.48, 0.24))
-		_box(_world, spot + Vector3(0, 0.35, 0), Vector3(0.18, 0.7, 0.18), Color(0.40, 0.28, 0.18))
+	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.0, 0, 7.5)]:
+		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Color(0.24, 0.48, 0.24))
+		_box(_world, spot + Vector3(0, 0.55, 0), Vector3(0.26, 1.1, 0.26), Color(0.40, 0.28, 0.18))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
-		var pos := Vector3(float(i % 4) * 1.9, 0, float(i / 4) * 1.9)
+		var pos := Vector3(-8.2 + float(i % 4) * 2.1, 0, -2.2 + float(i / 4) * 2.1)
 		var soil := Color(0.42, 0.32, 0.20)
 		match String(plot["state"]):
 			"tilled":
@@ -733,13 +745,9 @@ func _rebuild_world() -> void:
 			# land is grass with corner posts, room to
 			# grow. Tap it with 2 wood to clear a plot.
 			_box(_world, pos + Vector3(0, 0.02, 0),
-				Vector3(1.78, 0.14, 1.78), Color(0.36, 0.52, 0.28))
-			for corner in [Vector3(-0.8, 0, -0.8), Vector3(0.8, 0, -0.8),
-					Vector3(-0.8, 0, 0.8), Vector3(0.8, 0, 0.8)]:
-				_box(_world, pos + corner + Vector3(0, 0.3, 0),
-					Vector3(0.1, 0.6, 0.1), Color(0.45, 0.33, 0.22))
+				Vector3(1.95, 0.14, 1.95), Color(0.36, 0.52, 0.28))
 			continue
-		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.78, 0.20, 1.78), soil)
+		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
 		if plot["state"] in ["growing", "ready"]:
 			var frac := 1.0 if plot["state"] == "ready" else clampf(float(plot["growth"]) / 720.0, 0.08, 1.0)
 			var crop_color := Color(0.85, 0.70, 0.25) if plot["state"] == "ready" else Color(0.35, 0.65, 0.28)
@@ -759,7 +767,7 @@ func _rebuild_world() -> void:
 	# spheres. Each hen is one body with a head that pecks;
 	# her eggs stay put while she wanders her little circle.
 	for h in range(farm.hens.size()):
-		var hen_pos := Vector3(4.6, 0, 0.4 + 0.8 * h)
+		var hen_pos := Vector3(4.8 + float(h % 2) * 1.1, 0, 6.2 + float(h / 2) * 1.0)
 		var hen := Node3D.new()
 		hen.position = hen_pos
 		_world.add_child(hen)
@@ -777,13 +785,13 @@ func _rebuild_world() -> void:
 		for e in range(mini(int(farm.hens[h]["eggs_waiting"]), 3)):
 			_sphere(_world, hen_pos + Vector3(-0.35, 0.1, -0.18 + 0.18 * e), 0.09, Color.WHITE, Vector3(0.85, 1.1, 0.85))
 	# Mill and oven structures.
-	_box(_world, Vector3(5.6, 0.55, 3.4), Vector3(1.1, 1.1, 1.1), Color(0.55, 0.42, 0.30))
+	_box(_world, Vector3(5.8, 0.7, -3.2), Vector3(1.5, 1.4, 1.5), Color(0.55, 0.42, 0.30))
 	var wheel := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.32
 	torus.outer_radius = 0.48
 	wheel.mesh = torus
-	wheel.position = Vector3(5.6, 1.45, 3.4)
+	wheel.position = Vector3(5.8, 1.85, -3.2)
 	wheel.basis = Basis(Vector3.RIGHT, PI / 2.0) \
 		* Basis(Vector3.UP, _mill_spin)
 	var wheel_mat := StandardMaterial3D.new()
@@ -791,12 +799,12 @@ func _rebuild_world() -> void:
 	wheel.material_override = wheel_mat
 	_world.add_child(wheel)
 	_mill_wheel = wheel
-	_box(_world, Vector3(5.6, 0.5, 1.9), Vector3(1.1, 1.0, 1.1), Color(0.45, 0.38, 0.34))
-	_box(_world, Vector3(5.6, 1.25, 1.9), Vector3(0.34, 0.55, 0.34), Color(0.35, 0.30, 0.28))
+	_box(_world, Vector3(5.8, 0.65, -0.6), Vector3(1.5, 1.3, 1.5), Color(0.45, 0.38, 0.34))
+	_box(_world, Vector3(5.8, 1.6, -0.6), Vector3(0.4, 0.7, 0.4), Color(0.35, 0.30, 0.28))
 	if farm.station_queue("oven") > 0:
 		for puff_i in range(3):
 			var puff := _sphere(_world,
-				Vector3(5.6, 1.75, 1.9), 0.18,
+				Vector3(5.8, 2.15, -0.6), 0.18,
 				Color(0.8, 0.8, 0.82, 0.55))
 			var puff_mat := puff.material_override \
 				as StandardMaterial3D
