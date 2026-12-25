@@ -444,6 +444,44 @@ func _init() -> void:
 		and float(main_scene.state_tone("ko", "idle")["slide"]) > 0.0
 		and float(main_scene.state_tone("idle", "stun")["slide"]) < 0.0
 		and main_scene.state_tone("idle", "idle").is_empty())
+	# Capture is a struggle, not a vanish: quiet while the net
+	# flies, thrashing once it lands, settled crouch at the end.
+	var cap_fly: Dictionary = CreatureRig.capture_pose(0.3)
+	var cap_fight: Dictionary = CreatureRig.capture_pose(0.95)
+	var cap_done: Dictionary = CreatureRig.capture_pose(2.0)
+	check("capture struggle thrashes then settles",
+		float(cap_fly["shake"]) == 0.0
+		and absf(float(cap_fight["shake"])) > 0.1
+		and float(cap_done["shake"]) == 0.0
+		and float(cap_done["squash"]) < 0.9)
+	# Victory hop: crouch, airborne, land neutral; a delayed
+	# hop has not started yet.
+	var win_crouch: Dictionary = CreatureRig.victory_pose(0.1)
+	var win_air: Dictionary = CreatureRig.victory_pose(0.55)
+	var win_done: Dictionary = CreatureRig.victory_pose(2.0)
+	check("victory hop crouches, flies, lands",
+		float(win_crouch["squash"]) < 1.0
+		and float(win_air["lift"]) > 0.15
+		and float(win_done["lift"]) == 0.0
+		and float(CreatureRig.victory_pose(-0.3)["lift"]) == 0.0)
+	# A captured body stays on the field while it fights the
+	# net, and only leaves once the struggle is over.
+	var prey: Dictionary = {}
+	for u in main_scene.battle.units:
+		if u["team"] == "wild":
+			prey = u
+			break
+	prey["captured"] = true
+	main_scene._capture_pending[prey["id"]] = 1.0
+	main_scene._refresh()
+	check("captured prey visible during struggle",
+		main_scene._bodies[prey["id"]].visible)
+	main_scene._capture_pending.erase(prey["id"])
+	main_scene._refresh()
+	check("captured prey leaves after struggle",
+		not main_scene._bodies[prey["id"]].visible)
+	prey["captured"] = false
+	main_scene._refresh()
 	var think_battle = Battle.new()
 	think_battle.set_seed(11)
 	think_battle.setup(Creatures.demo_squad(11), 9, 12, {})

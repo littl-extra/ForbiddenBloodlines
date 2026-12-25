@@ -52,6 +52,9 @@ var _world: Node3D
 var _bodies: Dictionary = {}
 var _body_targets: Dictionary = {}
 var _body_states: Dictionary = {}
+## Captured prey stays on the field fighting the net until its
+## struggle settles; id -> seconds left on the field.
+var _capture_pending: Dictionary = {}
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -546,6 +549,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	for id in _capture_pending.keys():
+		_capture_pending[id] = float(_capture_pending[id]) - delta
+		if float(_capture_pending[id]) <= 0.0:
+			_capture_pending.erase(id)
+			var gone: Node3D = _bodies.get(id)
+			if gone and bool(battle.unit(id).get("captured", false)):
+				gone.visible = false
 	# Bodies glide between hexes; nobody teleports.
 	for id in _bodies:
 		var body: Node3D = _bodies[id]
@@ -813,7 +823,14 @@ func _throw_net_visual(from: Vector3, to: Vector3, captured: bool) -> void:
 			net.scale = Vector3.ONE * open,
 		0.0, 1.0, 0.55)
 	flight.tween_property(net, "scale", Vector3.ONE * 0.9, 0.18)
-	flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	if captured:
+		# Hold around the prey while it fights, then cinch shut
+		# and fade as the struggle settles.
+		flight.tween_interval(0.75)
+		flight.tween_property(net, "scale", Vector3.ONE * 0.55, 0.35)
+		flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
+	else:
+		flight.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.45)
 	flight.tween_callback(net.queue_free)
 
 
@@ -1075,9 +1092,23 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 		var caught := bool(result.get("captured", false))
 		_throw_net_visual(body.position + Vector3(0, 1.0, 0),
 			target_body.position + Vector3(0, 0.8, 0), caught)
-		# The verdict waits for the net to land.
 		var land := create_tween()
-		land.tween_interval(0.55)
+		if caught:
+			# The prey stays visible and fights the net; the
+			# verdict waits for the struggle to settle, with
+			# two rattles while it thrashes.
+			_capture_pending[target_id] = 1.85
+			target_body.visible = true
+			if target_body.has_method("play_capture_struggle"):
+				target_body.play_capture_struggle()
+			land.tween_interval(0.70)
+			land.tween_callback(_tone.bind(210.0, 0.16, -90.0, "triangle"))
+			land.tween_interval(0.38)
+			land.tween_callback(_tone.bind(175.0, 0.16, -70.0, "triangle"))
+			land.tween_interval(0.55)
+		else:
+			# The verdict waits for the net to land.
+			land.tween_interval(0.55)
 		land.tween_callback(_floater.bind(target_body.position,
 			"NETTED" if caught else "NET FAILED",
 			Color(0.6, 1.0, 0.7) if caught else Color(1.0, 0.6, 0.4)))
@@ -1342,7 +1373,7 @@ func _refresh() -> void:
 		var body: Node3D = _bodies.get(u["id"])
 		if body == null:
 			continue
-		body.visible = not bool(u["captured"])
+		body.visible = not bool(u["captured"]) or _capture_pending.has(u["id"])
 		CreatureBody.apply_status_tells(body, u["statuses"],
 			int(u["stun_turns"]) > 0 or bool(u["ko"]))
 		var level := battle.level_at(u["pos"])
@@ -1410,6 +1441,21 @@ func _refresh() -> void:
 				captured += 1
 		_victory_label.text = ("Victory!\nCaptured %d. The empire grows." % captured) if winner == "player" else "Defeat.\nKnocked out, never lost. Rest and return."
 		_victory_panel.visible = true
+		if winner == "player":
+			# The standing squad hops, staggered, never in
+			# lockstep; the knocked out rest through it.
+			var hop_idx := 0
+			for u in battle.units:
+				if u["team"] != "player" or u["ko"] or u["dead"]:
+					continue
+				var winner_body: Node3D = _bodies.get(u["id"])
+				if winner_body and winner_body.has_method("play_victory_hop"):
+					winner_body.play_victory_hop(0.16 * float(hop_idx))
+					hop_idx += 1
+			_tone(784.0, 0.22, 300.0, "triangle")
+			var fanfare := create_tween()
+			fanfare.tween_interval(0.18)
+			fanfare.tween_callback(_tone.bind(1046.0, 0.30, 400.0, "triangle"))
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [
 		battle.nets, battle.turn_count,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]

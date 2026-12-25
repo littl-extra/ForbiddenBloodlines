@@ -14,6 +14,14 @@ var _hit_t := 0.0
 var _prev_pos := Vector3.ZERO
 var _speed := 0.0
 var _attack_style := ""
+var _capture_t := 99.0
+var _victory_t := 99.0
+
+## Seconds from net throw to the prey settling in it, and the
+## victory hop's full arc. The scene hides a captured body only
+## after CAPTURE_TIME, so the net never lands on an empty hex.
+const CAPTURE_TIME := 1.70
+const VICTORY_TIME := 1.25
 
 
 func _ready() -> void:
@@ -100,6 +108,53 @@ static func transition_pose(from_state: String, to_state: String,
 	return pose
 
 
+## The prey fights the net: quiet while it flies (0.55s, the
+## scene's arc), then three thrashes that lose strength, then a
+## settled crouch. Pure math, pinned by the suite.
+static func capture_pose(elapsed: float) -> Dictionary:
+	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0, "shake": 0.0}
+	if elapsed < 0.55 or elapsed >= CAPTURE_TIME:
+		if elapsed >= CAPTURE_TIME:
+			pose["squash"] = 0.86
+		return pose
+	var k := (elapsed - 0.55) / (CAPTURE_TIME - 0.55)
+	var fight := sin(k * PI) * (1.0 - 0.55 * k)
+	pose["roll"] = 0.38 * sin(elapsed * 13.0) * fight
+	pose["shake"] = 0.55 * sin(elapsed * 17.0 + 1.0) * fight
+	pose["lift"] = 0.13 * absf(sin(elapsed * 9.0)) * fight
+	pose["squash"] = 1.0 - 0.16 * fight + 0.10 * sin(elapsed * 13.0) * fight
+	if k > 0.8:
+		pose["squash"] = lerpf(float(pose["squash"]), 0.86, (k - 0.8) / 0.2)
+	return pose
+
+
+## Winners hop: a crouch, two hops (second smaller), land
+## neutral. Delay is the caller's stagger, so a squad never
+## hops in lockstep. Pure math, pinned by the suite.
+static func victory_pose(elapsed: float) -> Dictionary:
+	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0, "shake": 0.0}
+	if elapsed < 0.0 or elapsed >= VICTORY_TIME:
+		return pose
+	var k := elapsed / VICTORY_TIME
+	if k < 0.16:
+		pose["squash"] = 1.0 - 0.20 * sin(k / 0.16 * PI * 0.5)
+		return pose
+	var hop := (k - 0.16) / 0.84
+	var arc := absf(sin(hop * PI * 2.0))
+	pose["lift"] = 0.42 * arc * (1.0 - 0.35 * hop)
+	pose["squash"] = 1.0 + 0.14 * arc - 0.12 * (1.0 - arc) * sin(hop * PI)
+	pose["roll"] = 0.10 * sin(hop * PI * 4.0) * (1.0 - hop)
+	return pose
+
+
+func play_capture_struggle() -> void:
+	_capture_t = 0.0
+
+
+func play_victory_hop(delay: float = 0.0) -> void:
+	_victory_t = -delay
+
+
 func play_attack(style: String = "") -> void:
 	_attack_style = style
 	_attack_t = 0.38
@@ -140,6 +195,8 @@ func _socket(socket_name: String) -> Node3D:
 func _process(delta: float) -> void:
 	_time += delta
 	_state_t += delta
+	_capture_t += delta
+	_victory_t += delta
 	if delta > 0.0:
 		_speed = lerpf(_speed, global_position.distance_to(_prev_pos) / delta, delta * 8.0)
 	_prev_pos = global_position
@@ -270,3 +327,22 @@ func _process(delta: float) -> void:
 	else:
 		# Shaking a stun off lives here when nothing hit it.
 		rig.rotation.y = float(pose["shake"])
+	if _capture_t < CAPTURE_TIME + 0.3:
+		# The net wins slowly: thrash overrides the stun wobble,
+		# head and tail fight hardest, then everything settles.
+		var cap := capture_pose(_capture_t)
+		rig.rotation.z = float(cap["roll"])
+		rig.rotation.y = float(cap["shake"])
+		rig.position.y = 0.03 + float(cap["lift"])
+		rig.scale.y = float(cap["squash"])
+		if head:
+			head.rotation.y = 0.6 * float(cap["shake"])
+		if tail:
+			tail.rotation.y = 1.2 * float(cap["shake"])
+	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
+		var win := victory_pose(_victory_t)
+		rig.position.y += float(win["lift"])
+		rig.rotation.z += float(win["roll"])
+		rig.scale.y *= float(win["squash"])
+		if tail:
+			tail.rotation.y += 0.5 * sin(_victory_t * 14.0)

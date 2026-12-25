@@ -253,12 +253,23 @@ hashes reported. Still working at wake is the sign.
   pure state_tone table. Suites 153 battle, CI floor raised,
   index rebuilt (56 files, 343 functions).
 
+- Capture struggle + victory hop (queue 3): captured prey no
+  longer vanishes the instant the net is thrown. It stays on
+  the field, quiet while the net flies, then thrashes against
+  it with decaying strength (head and tail hardest, net ring
+  holding then cinching shut, two rattle tones) and settles
+  into a crouch before leaving; NETTED waits for the settle.
+  Standing squad hops staggered on victory with a two-note
+  fanfare; the knocked out rest. Pure capture_pose/victory_pose
+  in the rig. Suites 398 exact (battle 157), CI floor raised,
+  index rebuilt.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-3. Animation depth: capture struggle in the net, victory hop.
+3. Animation depth: map/farm creature life, fusion reveal.
 4. Sound depth: UI clicks, map ambience.
 5. Auto-farm patrol ceiling, then progression rationing.
 

@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2778,
-   "bytes": 75484
+   "lines": 2813,
+   "bytes": 76798
   },
   {
    "path": "README.md",
@@ -362,222 +362,222 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1417,
-   "bytes": 53972,
+   "lines": 1463,
+   "bytes": 55887,
    "functions": [
     {
      "name": "_ready",
-     "line": 77,
+     "line": 80,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 87,
+     "line": 90,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 109,
+     "line": 112,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 264,
+     "line": 267,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 272,
+     "line": 275,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 279,
+     "line": 282,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 286,
+     "line": 289,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 302,
+     "line": 305,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 380,
+     "line": 383,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 407,
+     "line": 410,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 413,
+     "line": 416,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 425,
+     "line": 428,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 452,
+     "line": 455,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 463,
+     "line": 466,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 473,
+     "line": 476,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 498,
+     "line": 501,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 506,
+     "line": 509,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 519,
+     "line": 522,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 548,
+     "line": 551,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 569,
+     "line": 579,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 589,
+     "line": 599,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 612,
+     "line": 622,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 633,
+     "line": 643,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 665,
+     "line": 675,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
      "name": "state_tone",
-     "line": 681,
+     "line": 691,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "_state_sound",
-     "line": 697,
+     "line": 707,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 712,
+     "line": 722,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 750,
+     "line": 760,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 771,
+     "line": 781,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 779,
+     "line": 789,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 824,
+     "line": 841,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 861,
+     "line": 878,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1008,
+     "line": 1025,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1040,
+     "line": 1057,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1102,
+     "line": 1133,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1110,
+     "line": 1141,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1126,
+     "line": 1157,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1136,
+     "line": 1167,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1234,
+     "line": 1265,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1243,
+     "line": 1274,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_refresh",
-     "line": 1280,
+     "line": 1311,
      "args": ""
     }
    ],
@@ -600,7 +600,7 @@
     "res://src/creatures.gd"
    ],
    "extends": "Node3D",
-   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "main.tscn",
@@ -986,8 +986,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 260,
-   "bytes": 13805,
+   "lines": 273,
+   "bytes": 14498,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1598,67 +1598,92 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 272,
-   "bytes": 9430,
+   "lines": 348,
+   "bytes": 12217,
    "functions": [
     {
      "name": "_ready",
-     "line": 19,
+     "line": 27,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 26,
+     "line": 34,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 34,
+     "line": 42,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 38,
+     "line": 46,
      "args": "from_state: String, to_state: String"
     },
     {
+     "name": "capture_pose",
+     "line": 114,
+     "args": "elapsed: float",
+     "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
+    },
+    {
+     "name": "victory_pose",
+     "line": 134,
+     "args": "elapsed: float",
+     "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
+    },
+    {
+     "name": "play_capture_struggle",
+     "line": 150,
+     "args": ""
+    },
+    {
+     "name": "play_victory_hop",
+     "line": 154,
+     "args": "delay: float = 0.0"
+    },
+    {
      "name": "play_attack",
-     "line": 103,
+     "line": 158,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 108,
+     "line": 163,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 113,
+     "line": 168,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 129,
+     "line": 184,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 136,
+     "line": 191,
      "args": "socket_name: String"
     },
     {
      "name": "_process",
-     "line": 140,
+     "line": 195,
      "args": "delta: float"
     }
    ],
    "signals": [],
-   "consts": [],
+   "consts": [
+    "CAPTURE_TIME",
+    "VICTORY_TIME"
+   ],
    "exports": [],
    "refs": [],
    "extends": "Node3D",
-   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake."
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
   },
   {
    "path": "src/creatures.gd",
@@ -2165,8 +2190,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 846,
-   "bytes": 39962,
+   "lines": 884,
+   "bytes": 41552,
    "functions": [
     {
      "name": "check",
