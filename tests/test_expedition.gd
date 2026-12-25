@@ -285,6 +285,56 @@ func _init() -> void:
 		not scene._tap_blocked(Vector2(270, frame_h - 350.0)))
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
+	# Defenders pace their nodes: presence mirrors the fight
+	# gate, so a creature on a hex means a fight waits there.
+	var den_node := {"kind": "den", "bloodlines": ["briar"],
+		"respawn_days": 0, "claimed": false, "raided": false}
+	var empty_den := den_node.duplicate()
+	empty_den["respawn_days"] = 2
+	var claimed_mine := {"kind": "mine",
+		"bloodlines": ["shell"], "respawn_days": 0,
+		"claimed": true, "raided": false}
+	var raided_mine := claimed_mine.duplicate()
+	raided_mine["raided"] = true
+	check("defender presence mirrors the fight gate",
+		scene.defender_shown(den_node)
+		and not scene.defender_shown(empty_den)
+		and not scene.defender_shown(claimed_mine)
+		and scene.defender_shown(raided_mine)
+		and not scene.defender_shown({"kind": "homestead",
+			"bloodlines": [], "claimed": true})
+		and not scene.defender_shown({"kind": "spire",
+			"bloodlines": [], "claimed": false}))
+	var patrol_bounded := true
+	var patrol_faces_travel := true
+	for kind in ["den", "farmstead", "stronghold"]:
+		for step in range(40):
+			var t := float(step) * 0.37
+			var pose: Dictionary = scene.patrol_pose(kind, t, 1.1)
+			var ahead: Dictionary = scene.patrol_pose(
+				kind, t + 0.05, 1.1)
+			if (pose["offset"] as Vector3).length() > 0.27:
+				patrol_bounded = false
+			var travel: Vector3 = ahead["offset"] - pose["offset"]
+			var facing := Vector3(cos(float(pose["heading"])),
+				0.0, -sin(float(pose["heading"])))
+			if travel.length() > 0.001 \
+					and facing.dot(travel.normalized()) < 0.9:
+				patrol_faces_travel = false
+	check("defender patrol stays on its hex", patrol_bounded)
+	check("defender patrol faces its travel",
+		patrol_faces_travel)
+	check("unknown kind does not patrol",
+		(scene.patrol_pose("spire", 3.0, 0.0)["offset"]
+			as Vector3) == Vector3.ZERO)
+	check("map defenders stand their posts",
+		scene._defenders.size() >= 1)
+	if not scene._defenders.is_empty():
+		var guard_body: Node3D = scene._defenders[0]["body"]
+		var guard_before := guard_body.position
+		scene._process(0.9)
+		check("map defender paces instead of freezing",
+			guard_body.position.distance_to(guard_before) > 0.01)
 	scene.queue_free()
 	await process_frame
 

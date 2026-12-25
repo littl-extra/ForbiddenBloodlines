@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3634,
-   "bytes": 108505
+   "lines": 3646,
+   "bytes": 109121
   },
   {
    "path": "README.md",
@@ -23,142 +23,148 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 800,
-   "bytes": 28849,
+   "lines": 880,
+   "bytes": 31495,
    "functions": [
     {
      "name": "_ready",
-     "line": 54,
+     "line": 59,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 63,
+     "line": 68,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 87,
+     "line": 92,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 260,
+     "line": 265,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 269,
+     "line": 274,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_apply_camera",
-     "line": 289,
+     "line": 294,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 297,
+     "line": 302,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 310,
+     "line": 315,
      "args": "delta: float"
     },
     {
+     "name": "defender_shown",
+     "line": 341,
+     "args": "node: Dictionary",
+     "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one."
+    },
+    {
      "name": "_marching_roster",
-     "line": 325,
+     "line": 385,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 336,
+     "line": 396,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 365,
+     "line": 425,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 386,
+     "line": 446,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 397,
+     "line": 457,
      "args": "event: InputEvent"
     },
     {
      "name": "point_blocked",
-     "line": 446,
+     "line": 506,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 453,
+     "line": 513,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 461,
+     "line": 521,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 484,
+     "line": 544,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 507,
+     "line": 567,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 511,
+     "line": 571,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 518,
+     "line": 578,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 546,
+     "line": 606,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 582,
+     "line": 642,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 594,
+     "line": 654,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 609,
+     "line": 669,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "_hex_tile",
-     "line": 616,
+     "line": 676,
      "args": "pos: Vector2i, level: int, cap_color: Color"
     },
     {
      "name": "_rebuild",
-     "line": 645,
+     "line": 705,
      "args": ""
     }
    ],
@@ -2627,8 +2633,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 292,
-   "bytes": 12859,
+   "lines": 342,
+   "bytes": 14967,
    "functions": [
     {
      "name": "check",

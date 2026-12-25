@@ -49,6 +49,11 @@ var _march_s := 0.0
 var _march_total := 0.0
 var _marching := false
 var _haptics: Node
+# Node defenders pacing their guard post, rebuilt with the
+# map: {body, base, kind, phase}. Presence mirrors the
+# core's fight gate, so a creature on a hex means a fight
+# really waits there.
+var _defenders: Array = []
 
 
 func _ready() -> void:
@@ -318,6 +323,61 @@ func _process(delta: float) -> void:
 			_march_s = _march_total
 			_marching = false
 		_place_warband()
+	for guard in _defenders:
+		var body: Node3D = guard["body"]
+		if not is_instance_valid(body):
+			continue
+		var pose := patrol_pose(String(guard["kind"]),
+			_pulse, float(guard["phase"]))
+		body.position = guard["base"] + pose["offset"]
+		body.rotation.y = float(pose["heading"])
+
+
+## Pure: does a wild defender stand on this node? Mirrors
+## the core's fight gate (can_fight): dens only while
+## stocked, resource nodes and strongholds until claimed,
+## a raided node has its raiders back on it. Homestead
+## and Spire never show one.
+static func defender_shown(node: Dictionary) -> bool:
+	var kind := String(node.get("kind", ""))
+	if kind not in ["den", "farmstead", "sawmill", "mine",
+			"stronghold"]:
+		return false
+	if (node.get("bloodlines", []) as Array).is_empty():
+		return false
+	if kind == "den":
+		return int(node.get("respawn_days", 0)) <= 0
+	return not bool(node.get("claimed", false)) \
+		or bool(node.get("raided", false))
+
+
+## Pure: a defender's guard-post patrol, a flattened oval
+## in front of its building, heading along travel so the
+## turn at each end is a turn and not a snap. Dens pace
+## quick, stronghold warlords slow and wide. The oval
+## stays inside the hex (radius 0.56) around the post.
+static func patrol_pose(kind: String, time: float,
+		phase: float) -> Dictionary:
+	var amp := 0.20
+	var depth := 0.10
+	var rate := 0.55
+	match kind:
+		"farmstead", "sawmill", "mine":
+			amp = 0.22
+			rate = 0.45
+		"stronghold":
+			amp = 0.24
+			depth = 0.12
+			rate = 0.32
+		"den":
+			pass
+		_:
+			return {"offset": Vector3.ZERO, "heading": 0.0}
+	var a := time * rate + phase
+	var offset := Vector3(amp * sin(a), 0.0, depth * cos(a))
+	var travel := Vector2(amp * cos(a), -depth * sin(a))
+	return {"offset": offset,
+		"heading": -atan2(travel.y, travel.x)}
 
 
 ## Who is actually marching: squad assignment, awake. Workers
@@ -643,6 +703,7 @@ func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
 
 
 func _rebuild() -> void:
+	_defenders = []
 	for child in _world.get_children():
 		child.queue_free()
 	# Apron first: hex terrain past the map to every screen edge.
@@ -697,14 +758,6 @@ func _rebuild() -> void:
 				_cone(_world, base + Vector3(0, 0.95, 0), 0.55, 0.5, Color(0.55, 0.3, 0.2))
 			"den":
 				_cone(_world, base + Vector3(0, 0.3, 0), 0.42, 0.6, tint.darkened(0.2))
-				if int(node["respawn_days"]) <= 0 and not node["bloodlines"].is_empty():
-					var preview = {"id": "preview_%s" % node["id"], "name": node["name"],
-						"dominant": node["bloodlines"][0], "second": "", "parts": {}}
-					var body := CreatureBody.build(preview)
-					body.scale = Vector3.ONE * 0.55
-					body.position = base + Vector3(0.30, 0.03, 0.30)
-					body.get_node("Nameplate").visible = false
-					_world.add_child(body)
 			"farmstead":
 				_box(_world, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
 				_cone(_world, base + Vector3(0, 0.7, 0), 0.5, 0.4, Color(0.85, 0.7, 0.25))
@@ -719,6 +772,33 @@ func _rebuild() -> void:
 			"spire":
 				var spire_color := Color(0.75, 0.7, 0.95) if world.spire_unlocked() else Color(0.4, 0.4, 0.5)
 				_cone(_world, base + Vector3(0, 0.8, 0), 0.38, 1.6, spire_color)
+		# The first defender paces its guard post in front of
+		# the building: the Keep a den fight would flag, the
+		# lead guard on a resource node, the first warlord
+		# beast (real hybrid, real parts) on a stronghold.
+		if defender_shown(node):
+			var kind := String(node["kind"])
+			var preview: Dictionary
+			if kind == "stronghold":
+				var squad_kind := "swarm" \
+					if String(node["id"]) == "stronghold_swarm" \
+					else "wall"
+				preview = world.warlord_squad(squad_kind)[0]
+			else:
+				preview = {"id": "preview_%s" % node["id"],
+					"name": node["name"],
+					"dominant": node["bloodlines"][0],
+					"second": "", "parts": {}}
+			var guard_body := CreatureBody.build(preview)
+			guard_body.scale = Vector3.ONE \
+				* (0.72 if kind == "stronghold" else 0.55)
+			var post := base + Vector3(0.10, 0.03, 0.34)
+			guard_body.position = post
+			guard_body.get_node("Nameplate").visible = false
+			_world.add_child(guard_body)
+			_defenders.append({"body": guard_body,
+				"base": post, "kind": kind,
+				"phase": float(pos.x * 7 + pos.y * 13) * 0.37})
 		var label := Label3D.new()
 		label.text = node["name"]
 		label.position = base + Vector3(0, 1.62, 0)

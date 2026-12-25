@@ -547,6 +547,21 @@ hashes reported. Still working at wake is the sign.
   exact (battle 261), CI floor raised, index rebuilt.
   Phone verdict owed: ring size and pulse on device.
 
+- Map defenders patrol (queue 3, map life): a stocked den
+  showed one frozen preview and every other hostile node
+  showed nobody, so the map lied about where fights wait.
+  Now the first defender paces a guard post in front of
+  every hostile node (den Keep, resource lead guard,
+  stronghold first warlord beast with real hybrid parts,
+  bigger and slower), heading along travel, oval inside
+  the hex, phases staggered by node. Presence mirrors
+  can_fight exactly: empty dens and claimed nodes stand
+  empty, raided nodes get their raiders back. Pure
+  defender_shown/patrol_pose pinned. Suites 573 exact
+  (expedition 75), CI floor raised, index rebuilt
+  (83 files, 427 functions). Phone verdict owed: guard
+  post placement against buildings on device.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
