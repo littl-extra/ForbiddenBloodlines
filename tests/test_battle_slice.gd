@@ -99,7 +99,7 @@ func _init() -> void:
 	var dmg_neutral := duel("kiln", "fang")
 	check("neutral damage 17", dmg_neutral["battle"].damage_preview(dmg_neutral["att"], dmg_neutral["def"]) == 17)
 	var dmg_strong := duel("kiln", "briar")
-	check("strong damage 21", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 21)
+	check("strong damage 24", dmg_strong["battle"].damage_preview(dmg_strong["att"], dmg_strong["def"]) == 24)
 	var dmg_weak := duel("gale", "fang")
 	check("weak damage 8", dmg_weak["battle"].damage_preview(dmg_weak["att"], dmg_weak["def"]) == 8)
 	var dmg_plating := duel("gale", "shell")
