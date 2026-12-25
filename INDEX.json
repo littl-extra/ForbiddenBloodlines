@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 5141,
-   "bytes": 156687
+   "lines": 5268,
+   "bytes": 160296
   },
   {
    "path": "README.md",
@@ -990,55 +990,49 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 350,
-   "bytes": 15023,
+   "lines": 282,
+   "bytes": 12700,
    "functions": [
     {
      "name": "_ready",
-     "line": 58,
+     "line": 42,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 65,
+     "line": 49,
      "args": "what: int",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
      "name": "_build_stage",
-     "line": 79,
+     "line": 63,
      "args": ""
     },
     {
-     "name": "_process",
-     "line": 152,
-     "args": "delta: float",
-     "doc": "The arc mutters to itself: one runic bubble at a time, never the same voice twice running, quiet between."
-    },
-    {
      "name": "_build_ui",
-     "line": 166,
+     "line": 77,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 315,
+     "line": 247,
      "args": "panel: PanelContainer"
     },
     {
      "name": "_settings",
-     "line": 326,
+     "line": 258,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 335,
+     "line": 267,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 345,
+     "line": 277,
      "args": ""
     }
    ],
@@ -1046,13 +1040,8 @@
    "consts": [
     "Screen",
     "Backdrop",
-    "Bloodlines",
-    "CreatureBody",
-    "Creatures",
     "UiKit",
     "TitleBorder",
-    "TalkBubble",
-    "Chatter",
     "PauseToolkit",
     "SettingsPanel",
     "Settings",
@@ -1062,20 +1051,15 @@
    "exports": [],
    "refs": [
     "res://addons/pause_toolkit/pause_toolkit.gd",
-    "res://addons/talk_bubble/talk_bubble.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/backdrop.gd",
-    "res://src/bloodlines.gd",
-    "res://src/chatter.gd",
-    "res://src/creature_body.gd",
-    "res://src/creatures.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
     "res://src/settings_panel.gd"
    ],
    "extends": "Node3D",
-   "doc": "The front door. A new player walks in here: title, three creatures waiting, New Game or Continue. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else. Reference portrait frame; stretch aspect is expand, so the canvas can grow past 720x1280. Title controls anchor to their edges and center, identical at the reference size. A menu button centered sideways, riding the bottom edge."
+   "doc": "The front door. The painted plate is the title screen: art full frame, clean menu over it, nothing standing in front of the painting. Buttons come from the Hero3D ui_kit addon, same toolbox as everything else. Reference portrait frame; stretch aspect is expand, so the canvas can grow past 720x1280. Title controls anchor to their edges and center, identical at the reference size."
   },
   {
    "path": "title.tscn",
@@ -1323,8 +1307,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 881,
-   "bytes": 45953,
+   "lines": 896,
+   "bytes": 46673,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2857,8 +2841,8 @@
   {
    "path": "src/screen_scale.gd",
    "kind": "gd",
-   "lines": 207,
-   "bytes": 7164,
+   "lines": 212,
+   "bytes": 7345,
    "functions": [
     {
      "name": "fit",

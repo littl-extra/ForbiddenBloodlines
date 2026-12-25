@@ -203,5 +203,10 @@ func _sweep() -> void:
 		var raw := Rect2(DisplayServer.get_display_safe_area())
 		var ratio := size / window_size
 		safe = Rect2(raw.position * ratio, raw.size * ratio)
-	layout(get_tree().current_scene, size, safe)
-	apply_to(get_tree().current_scene, size)
+	# current_scene is null in render walks and probes;
+	# the tree root always holds the scene either way.
+	var scene_root: Node = get_tree().current_scene
+	if scene_root == null:
+		scene_root = get_tree().root
+	layout(scene_root, size, safe)
+	apply_to(scene_root, size)

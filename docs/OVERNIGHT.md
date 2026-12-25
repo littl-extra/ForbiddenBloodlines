@@ -871,6 +871,16 @@ hashes reported. Still working at wake is the sign.
   portrait title clip. Next art task: species skins on
   painted materials.
 
+- Title page pass (Micheal page-by-page, 2026-12-25):
+  title is art. Creature arc, labels, disc, ring, and
+  chatter removed; painted plate full frame, clean menu
+  stack bottom-center portrait, left column landscape
+  with the Spire clear on the right, subtitle clear of
+  the title, gift line inside the border. ScreenScale
+  sweep falls back to tree root when current_scene is
+  null, so render walks stop lying about landscape.
+  Suites 780 exact, renders eyes-checked both modes.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

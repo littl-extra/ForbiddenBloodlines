@@ -1,27 +1,18 @@
 extends Node3D
-## The front door. A new player walks in here: title, three
-## creatures waiting, New Game or Continue. Buttons come from
-## the Hero3D ui_kit addon, same toolbox as everything else.
+## The front door. The painted plate is the title screen:
+## art full frame, clean menu over it, nothing standing in
+## front of the painting. Buttons come from the Hero3D
+## ui_kit addon, same toolbox as everything else.
 
 const Screen = preload("res://src/screen_scale.gd")
 const Backdrop = preload("res://src/backdrop.gd")
-const Bloodlines = preload("res://src/bloodlines.gd")
-const CreatureBody = preload("res://src/creature_body.gd")
-const Creatures = preload("res://src/creatures.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const TitleBorder = preload("res://addons/title_border/title_border.gd")
-const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
-const Chatter = preload("res://src/chatter.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
 const Settings = preload("res://src/settings.gd")
 
-var _bubbles: Array = []
-var _chatter_t := 0.0
-var _next_chatter := Chatter.FIRST_SEC
-var _last_speaker := -1
-var _rng := RandomNumberGenerator.new()
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
@@ -48,13 +39,6 @@ static func place(c: Control, anchor_l: float, anchor_t: float,
 	c.offset_bottom = off_b
 
 
-## A menu button centered sideways, riding the bottom edge.
-static func place_menu_button(c: Control, ref_y: float,
-		width: float, height: float) -> void:
-	place(c, 0.5, 1.0, 0.5, 1.0, -width / 2.0, ref_y - REF_H,
-		width / 2.0, ref_y - REF_H + height)
-
-
 func _ready() -> void:
 	_build_stage()
 	_build_ui()
@@ -77,90 +61,17 @@ func _notification(what: int) -> void:
 
 
 func _build_stage() -> void:
+	# Art only. The plate carries the Spire, the sky, and
+	# the mood; no stage, no arc, nothing in front of it.
 	Backdrop.install(self, "title")
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -30, 0)
-	sun.light_color = Color(1.0, 0.85, 0.62)
-	sun.light_energy = 1.15
-	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CANVAS
 	environment.background_color = Color(0.10, 0.09, 0.24)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.50, 0.48, 0.78)
-	environment.ambient_light_energy = 0.75
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.fov = 50.0
 	add_child(camera)
-	camera.position = Vector3(0, 3.4, 8.5)
-	camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
-	# Etched indigo floor, Jade Cocoon merge-stage mood.
-	var floor_mesh := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 3.8
-	disc.bottom_radius = 4.2
-	disc.height = 0.3
-	disc.radial_segments = 48
-	floor_mesh.mesh = disc
-	floor_mesh.position = Vector3(0, -0.15, 0)
-	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.13, 0.11, 0.30)
-	floor_mesh.material_override = floor_mat
-	add_child(floor_mesh)
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 3.4
-	torus.outer_radius = 3.55
-	ring.mesh = torus
-	ring.position = Vector3(0, 0.03, 0)
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(0.95, 0.78, 0.35)
-	ring.material_override = ring_mat
-	add_child(ring)
-	# The painted plate carries the Astral Spire now; the
-	# old cone spire came out so there are never two.
-	# Six bloodlines stand in an arc, alive and breathing.
-	var bloodlines := ["kiln", "briar", "shell", "fang", "gale", "mire"]
-	for i in range(bloodlines.size()):
-		var angle := deg_to_rad(-50.0 + 20.0 * float(i))
-		var creature := Creatures.starter(bloodlines[i], Vector2i.ZERO, "title_%s" % bloodlines[i])
-		var body := CreatureBody.build(creature, true)
-		body.position = Vector3(sin(angle) * 2.55, 0.05, cos(angle) * 0.9 - 0.9)
-		body.rotation.y = -angle * 0.6
-		body.scale = Vector3.ONE * 0.82
-		add_child(body)
-		_bubbles.append(TalkBubble.build(body, 2.35))
-		# Name the bloodline under its creature, so the arc
-		# teaches the six before the first battle does.
-		var label := Label3D.new()
-		label.text = String(Bloodlines.NAMES.get(bloodlines[i], bloodlines[i]))
-		label.font_size = 64
-		label.pixel_size = 0.004
-		label.modulate = Color(0.98, 0.88, 0.55)
-		label.outline_size = 12
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.position = body.position + Vector3(0, -0.28, 0.25)
-		add_child(label)
-
-
-## The arc mutters to itself: one runic bubble at a time,
-## never the same voice twice running, quiet between.
-func _process(delta: float) -> void:
-	_chatter_t += delta
-	for bubble in _bubbles:
-		TalkBubble.tick(bubble, _chatter_t)
-	if _chatter_t < _next_chatter:
-		return
-	var who := Chatter.pick(_bubbles.size(), _last_speaker, _rng)
-	if who >= 0:
-		_last_speaker = who
-		TalkBubble.show_content(_bubbles[who],
-			TalkBubble.roll_content(_rng), _chatter_t)
-	_next_chatter = _chatter_t + Chatter.gap(_rng)
 
 
 func _build_ui() -> void:
@@ -186,52 +97,51 @@ func _build_ui() -> void:
 	border.gem_light = Color(0.72, 0.68, 1.0)
 	layer.add_child(border)
 	var title := kit.label("FORBIDDEN\nBLOODLINES", {"size": "title"})
-	place(title, 0.0, 0.0, 1.0, 0.0, 40, 70, -40, 260)
+	place(title, 0.0, 0.0, 1.0, 0.0, 40, 56, -40, 236)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 74)
+	title.add_theme_font_size_override("font_size", 72)
 	title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.55))
-	Screen.wide(title, 0, 0, 1, 0, 40, 30, -40, 210)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	title.add_theme_constant_override("shadow_offset_x", 3)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	# Landscape: title and menu take the left, the painted
+	# Spire keeps the right half of the frame.
+	Screen.wide(title, 0, 0, 0, 0, 52, 36, 720, 200)
 	layer.add_child(title)
 	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
-	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 280, -40, 330)
+	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 248, -40, 292)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 30)
-	Screen.wide(subtitle, 0, 0, 1, 0, 40, 205, -40, 250)
+	subtitle.add_theme_font_size_override("font_size", 29)
+	subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	subtitle.add_theme_constant_override("shadow_offset_x", 2)
+	subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(subtitle, 0, 0, 0, 0, 56, 218, 720, 260)
 	layer.add_child(subtitle)
 	var gs = get_node_or_null("/root/GameState")
 	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
-	var y := 820.0
+	var menu: Array = []
 	if has_save:
 		var cont_label := "Continue"
 		if gs != null and gs.expedition != null:
 			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
 		var cont := kit.button(cont_label, {"variant": "primary"})
-		place_menu_button(cont, y, 400, 84)
-		cont.add_theme_font_size_override("font_size", 30)
+		cont.add_theme_font_size_override("font_size", 29)
 		cont.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file("res://expedition.tscn"))
-		Screen.wide(cont, 1, 0, 1, 0, -600, 270, -40, 354)
-		layer.add_child(cont)
-		y += 104.0
+		menu.append(cont)
 	var new_game := kit.button("New Game", {"variant": "primary" if not has_save else "default"})
-	place_menu_button(new_game, y, 400, 84)
-	new_game.add_theme_font_size_override("font_size", 38)
+	new_game.add_theme_font_size_override("font_size", 34)
 	new_game.pressed.connect(func() -> void:
 		if has_save:
 			_show_panel(_confirm_panel)
 		else:
 			_start_new())
-	Screen.wide(new_game, 1, 0, 1, 0, -600, 370, -40, 454)
-	layer.add_child(new_game)
-	y += 104.0
+	menu.append(new_game)
 	var how := kit.button("How to Play", {})
-	place_menu_button(how, y, 400, 72)
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _show_panel(_how_panel))
-	Screen.wide(how, 1, 0, 1, 0, -600, 470, -40, 542)
-	layer.add_child(how)
+	menu.append(how)
 	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
-	place_menu_button(watch, y + 88, 300, 60)
 	watch.add_theme_font_size_override("font_size", 27)
 	watch.pressed.connect(func() -> void:
 		var gs2 = get_node_or_null("/root/GameState")
@@ -239,13 +149,35 @@ func _build_ui() -> void:
 			gs2.set_meta("watch_endgame", true)
 			gs2.pending_battle = {}
 		get_tree().change_scene_to_file("res://main.tscn"))
-	Screen.wide(watch, 1, 0, 1, 0, -470, 558, -170, 618)
-	layer.add_child(watch)
+	menu.append(watch)
+	# One stack, both orientations. Portrait rides the
+	# bottom center; landscape rides the left under the
+	# title. Last button is the small ghost, sized down.
+	var heights := [84.0, 84.0, 76.0, 60.0]
+	var bottom := -80.0
+	for i in range(menu.size() - 1, -1, -1):
+		var b: Button = menu[i]
+		var h: float = heights[i] if has_save else heights[i + 1]
+		var w := 300.0 if i == menu.size() - 1 else 440.0
+		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
+		bottom -= h + 16.0
+		layer.add_child(b)
+	var top := 296.0
+	for i in range(menu.size()):
+		var b: Button = menu[i]
+		var h: float = heights[i] if has_save else heights[i + 1]
+		var w := 300.0 if i == menu.size() - 1 else 430.0
+		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
+		top += h + 14.0
 	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
-	place(gift, 0.0, 1.0, 1.0, 1.0, 40, -70, -40, -26)
+	place(gift, 0.0, 1.0, 1.0, 1.0, 40, -64, -40, -28)
 	gift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gift.add_theme_font_size_override("font_size", 27)
-	gift.add_theme_color_override("font_color", Color(0.85, 0.80, 0.95))
+	gift.add_theme_font_size_override("font_size", 26)
+	gift.add_theme_color_override("font_color", Color(0.92, 0.88, 1.0))
+	gift.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	gift.add_theme_constant_override("shadow_offset_x", 2)
+	gift.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(gift, 0, 1, 0, 1, 56, -64, 560, -28)
 	layer.add_child(gift)
 	# Sound door, top right inside the border: the game
 	# found its voice before its volume knob, and a new
