@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 73,
+ "file_count": 78,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3217,
-   "bytes": 95295
+   "lines": 3409,
+   "bytes": 100809
   },
   {
    "path": "README.md",
@@ -437,251 +437,269 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1779,
-   "bytes": 67913,
+   "lines": 1841,
+   "bytes": 70058,
    "functions": [
     {
      "name": "_ready",
-     "line": 85,
+     "line": 88,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 95,
+     "line": 98,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 117,
+     "line": 120,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 272,
+     "line": 275,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 280,
+     "line": 283,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 287,
+     "line": 290,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 294,
+     "line": 297,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 310,
+     "line": 313,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 467,
+     "line": 470,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 495,
+     "line": 498,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 501,
+     "line": 504,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 513,
+     "line": 516,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 540,
+     "line": 543,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 551,
+     "line": 554,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 561,
+     "line": 564,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 586,
+     "line": 589,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 594,
+     "line": 597,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 607,
+     "line": 610,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 636,
+     "line": 639,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 684,
+     "line": 687,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 704,
+     "line": 707,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 727,
+     "line": 730,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 748,
+     "line": 751,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "tone_sample",
-     "line": 780,
+     "line": 783,
      "args": "wave: String, phase: float, frame: int",
      "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
     },
     {
      "name": "state_tone",
-     "line": 796,
+     "line": 799,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 817,
+     "line": 820,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 851,
+     "line": 854,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 873,
+     "line": 876,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
+     "name": "hitstop_frames",
+     "line": 896,
+     "args": "event: String",
+     "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
+    },
+    {
+     "name": "burst_spec",
+     "line": 911,
+     "args": "event: String",
+     "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
+    },
+    {
+     "name": "_big_beat",
+     "line": 931,
+     "args": "event: String, at: Vector3",
+     "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
+    },
+    {
      "name": "_buzz",
-     "line": 888,
+     "line": 947,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 898,
+     "line": 957,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 913,
+     "line": 972,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 952,
+     "line": 1011,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 973,
+     "line": 1032,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 981,
+     "line": 1040,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1033,
+     "line": 1092,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1070,
+     "line": 1129,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1217,
+     "line": 1276,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1249,
+     "line": 1308,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1352,
+     "line": 1414,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1360,
+     "line": 1422,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1376,
+     "line": 1438,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1386,
+     "line": 1448,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1484,
+     "line": 1546,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1493,
+     "line": 1555,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1535,
+     "line": 1597,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1601,
+     "line": 1663,
      "args": ""
     }
    ],
@@ -692,12 +710,16 @@
     "Creatures",
     "CreatureBody",
     "Haptics",
+    "FX",
+    "Hitstop",
     "REF_W",
     "REF_H",
     "UiKit"
    ],
    "exports": [],
    "refs": [
+    "res://addons/fx/fx.gd",
+    "res://addons/fx/hitstop.gd",
     "res://addons/haptics/haptics.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/battle.gd",
@@ -1094,8 +1116,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 529,
-   "bytes": 27868,
+   "lines": 544,
+   "bytes": 28667,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2470,8 +2492,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1497,
-   "bytes": 71425,
+   "lines": 1548,
+   "bytes": 73669,
    "functions": [
     {
      "name": "check",
@@ -2505,6 +2527,8 @@
    ],
    "exports": [],
    "refs": [
+    "res://addons/fx/fx.gd",
+    "res://addons/fx/hitstop.gd",
     "res://main.tscn",
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
@@ -3395,6 +3419,93 @@
   },
   {
    "path": "addons/haptics/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/fx/README.md",
+   "kind": "md",
+   "lines": 28,
+   "bytes": 1367,
+   "headings": [
+    "FX"
+   ],
+   "doc": "One-shot juice. Everything frees itself; the game just calls and forgets. `fx.gd` is static functions on a preloaded script, not an autoload or a `class_name`:"
+  },
+  {
+   "path": "addons/fx/fx.gd",
+   "kind": "gd",
+   "lines": 76,
+   "bytes": 2870,
+   "functions": [
+    {
+     "name": "damage_number",
+     "line": 12,
+     "args": "parent: Node, at: Vector3, text: String, color: Color = Color(1, 0.8, 0.2"
+    },
+    {
+     "name": "splat",
+     "line": 31,
+     "args": "parent: Node, at: Vector3, color: Color = Color(0.6, 0.05, 0.05",
+     "doc": "A flat mark left where the hit landed, riding just above the height in `at` so it sits on a raised hex top instead of buried under it. Fades over two seconds and frees itself."
+    },
+    {
+     "name": "burst",
+     "line": 49,
+     "args": "parent: Node, at: Vector3, color: Color = Color(1, 0.7, 0.2"
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "Node",
+   "doc": "One-shot juice: floating damage numbers, particle bursts, ground splats. Everything frees itself; the game just calls and forgets. Copied from the Hero3D toolbox fx addon (2026-12-25); the hero-specific fan/roundhouse/wand/slash shapes stayed in the toolbox, per ADDON_AUDIT. Local guards: splat rides the height it is given (hex tops are raised, a fixed ground y buried the mark), burst cleanup rides a tween bound to the burst itself so a scene exit mid-burst cannot call into a freed node, and damage numbers use this game's floater scale."
+  },
+  {
+   "path": "addons/fx/hitstop.gd",
+   "kind": "gd",
+   "lines": 33,
+   "bytes": 916,
+   "functions": [
+    {
+     "name": "freeze",
+     "line": 15,
+     "args": "frames := 3"
+    },
+    {
+     "name": "_physics_process",
+     "line": 22,
+     "args": "_delta: float"
+    },
+    {
+     "name": "_exit_tree",
+     "line": 30,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "Node",
+   "doc": "Slow the game to time_scale 0.05 for a few physics frames on a big hit; it is slow motion, not a freeze. Frame-counted, not timer-based. Copied from the Hero3D toolbox fx addon (2026-12-25) with the guards its own header named: freeze(0) or a negative count is a no-op instead of stranding time_scale at 0.05, leaving the tree mid-freeze restores time_scale so a scene exit can never slow the whole game, and a second freeze() while one runs is ignored instead of extending it."
+  },
+  {
+   "path": "addons/fx/plugin.cfg",
+   "kind": "cfg",
+   "lines": 6,
+   "bytes": 135
+  },
+  {
+   "path": "addons/fx/plugin.gd",
    "kind": "gd",
    "lines": 2,
    "bytes": 27,

@@ -513,6 +513,57 @@ func _init() -> void:
 	check("buzz rides the toolbox haptics node",
 		main_scene._haptics != null
 		and main_scene._haptics.get_parent() == main_scene)
+	# Hitstop: time catches on crit, holds longer on a break,
+	# longest on a knockout. The capture ceremony and ordinary
+	# hits never freeze; unknown events never freeze.
+	check("hitstop ladder climbs crit to knockout",
+		main_scene.hitstop_frames("crit") > 0
+		and main_scene.hitstop_frames("crit")
+			< main_scene.hitstop_frames("poise_broken")
+		and main_scene.hitstop_frames("poise_broken")
+			< main_scene.hitstop_frames("down"))
+	check("capture and ordinary hits never freeze time",
+		main_scene.hitstop_frames("netted") == 0
+		and main_scene.hitstop_frames("net_failed") == 0
+		and main_scene.hitstop_frames("head") == 0
+		and main_scene.hitstop_frames("") == 0)
+	# Bursts wear the floater colors and climb with the beat; a
+	# failed net puffs smaller than a catch; unknown throws none.
+	check("burst counts climb with the beat",
+		int(main_scene.burst_spec("net_failed")["count"])
+			< int(main_scene.burst_spec("crit")["count"])
+		and int(main_scene.burst_spec("crit")["count"])
+			< int(main_scene.burst_spec("poise_broken")["count"])
+		and int(main_scene.burst_spec("poise_broken")["count"])
+			< int(main_scene.burst_spec("down")["count"])
+		and int(main_scene.burst_spec("netted")["count"]) > 0
+		and main_scene.burst_spec("head").is_empty()
+		and main_scene.burst_spec("").is_empty())
+	# The toolbox hitstop guards: freeze(0) cannot strand
+	# time_scale, a real freeze slows, leaving the tree restores.
+	var Hitstop = load("res://addons/fx/hitstop.gd")
+	var stopper = Hitstop.new()
+	root.add_child(stopper)
+	stopper.freeze(0)
+	stopper.freeze(-3)
+	check("freeze of zero or less leaves time alone",
+		Engine.time_scale == 1.0)
+	stopper.freeze(3)
+	check("a real freeze slows time", Engine.time_scale < 1.0)
+	root.remove_child(stopper)
+	check("leaving the tree mid-freeze restores time",
+		Engine.time_scale == 1.0)
+	stopper.free()
+	# Splat rides the height it is given, so a mark on a raised
+	# hex top is not buried under the tile.
+	var FX = load("res://addons/fx/fx.gd")
+	var mark_host := Node3D.new()
+	root.add_child(mark_host)
+	var mark = FX.splat(mark_host, Vector3(1, 1.02, 2),
+		Color(0.85, 0.78, 0.65), 0.42)
+	check("splat sits on the raised hex it was given",
+		absf(mark.global_position.y - 1.05) < 0.001)
+	mark_host.free()
 	# Steps counted are hexes really walked this act: a far
 	# advance reports them, a wait reports none even after an
 	# earlier direct move left a count on the unit.

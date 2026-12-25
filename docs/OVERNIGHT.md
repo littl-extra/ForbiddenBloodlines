@@ -506,6 +506,22 @@ hashes reported. Still working at wake is the sign.
   owns the durations. Suites 551 exact (battle 250,
   expedition 69), CI floors raised, index rebuilt.
 
+- FX + hitstop (addon audit 3): the toolbox fx addon is in,
+  hero shapes left behind. One _big_beat gate owns the big
+  beats so hand, eye and clock cannot drift: crit, poise
+  break and knockout buzz, burst in their floater colors,
+  and catch time for 2/3/5 physics frames; break and
+  knockout kick dust off the hex; the net verdict bursts
+  green or pale with its buzz and never freezes over the
+  capture ceremony. Pure hitstop_frames/burst_spec tables
+  pinned beside haptic_ms. Guards the toolbox header named:
+  freeze(0) cannot strand time_scale, leaving the tree
+  mid-freeze restores it, splat rides the raised hex height
+  it is given instead of burying under the tile, burst
+  cleanup rides a tween bound to the burst. Suites 558
+  exact (battle 257), CI floor raised, index rebuilt
+  (78 files, 418 functions).
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

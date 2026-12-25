@@ -9,6 +9,8 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
+const FX = preload("res://addons/fx/fx.gd")
+const Hitstop = preload("res://addons/fx/hitstop.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -60,6 +62,7 @@ var _body_states: Dictionary = {}
 ## struggle settles; id -> seconds left on the field.
 var _capture_pending: Dictionary = {}
 var _haptics: Node
+var _hitstop: Node
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -885,6 +888,62 @@ static func haptic_ms(event: String) -> int:
 	return 0
 
 
+## The big beats also stop time for a breath: a crit catches,
+## a poise break holds longer, a knockout longest. The netted
+## capture never freezes, its struggle ceremony owns that time,
+## and ordinary hits never do, so the catch still means
+## something. Pure table, pinned; unknown events never freeze.
+static func hitstop_frames(event: String) -> int:
+	match event:
+		"crit":
+			return 2
+		"poise_broken":
+			return 3
+		"down":
+			return 5
+	return 0
+
+
+## And they burst in the color their floater already wears, so
+## eye, hand and clock all name the same beat. Count climbs
+## with the beat; a failed net puffs pale and small. Pure
+## table, pinned; unknown events throw nothing.
+static func burst_spec(event: String) -> Dictionary:
+	match event:
+		"crit":
+			return {"count": 18, "color": Color(1.0, 0.85, 0.3)}
+		"poise_broken":
+			return {"count": 26, "color": Color(0.7, 0.9, 1.0)}
+		"down":
+			return {"count": 32, "color": Color(1.0, 0.4, 0.4)}
+		"netted":
+			return {"count": 30, "color": Color(0.6, 1.0, 0.7)}
+		"net_failed":
+			return {"count": 10, "color": Color(0.75, 0.75, 0.8)}
+	return {}
+
+
+## One gate for a big beat at a body: buzz in the hand, burst
+## on screen, time catches where the table says. A poise break
+## and a knockout also kick dust off the hex they land on.
+## Callers name the event; the tables decide the rest, so the
+## three channels cannot drift apart.
+func _big_beat(event: String, at: Vector3) -> void:
+	_buzz(event)
+	var spec := burst_spec(event)
+	if not spec.is_empty() and _world:
+		FX.burst(_world, at + Vector3(0, 0.8, 0),
+			spec["color"], int(spec["count"]))
+		if event in ["poise_broken", "down"]:
+			FX.splat(_world, at, Color(0.85, 0.78, 0.65), 0.42)
+	var frames := hitstop_frames(event)
+	if frames > 0:
+		if _hitstop == null:
+			_hitstop = Hitstop.new()
+			add_child(_hitstop)
+		_hitstop.freeze(frames)
+
+
 func _buzz(event: String) -> void:
 	var ms := haptic_ms(event)
 	if ms <= 0:
@@ -1324,22 +1383,25 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 			Color(0.6, 1.0, 0.7) if caught else Color(1.0, 0.6, 0.4)))
 		land.tween_callback(_tone.bind(1320.0 if caught else 320.0, 0.25,
 			600.0 if caught else -300.0))
-		# The buzz lands with the verdict, not at the throw.
-		land.tween_callback(_buzz.bind("netted" if caught else "net_failed"))
+		# The beat lands with the verdict, not at the throw:
+		# buzz and burst together, no freeze over the ceremony.
+		land.tween_callback(_big_beat.bind(
+			"netted" if caught else "net_failed",
+			target_body.position))
 	# Buzz order climbs crit, break, down, so when one hit does
 	# all three the longest pulse is the one the hand keeps.
 	if target_body and bool(result.get("crit", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "CRIT", Color(1.0, 0.85, 0.3))
 		_tone(1200.0, 0.12, -800.0)
-		_buzz("crit")
+		_big_beat("crit", target_body.position)
 	if target_body and bool(result.get("broke", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "POISE BROKEN", Color(0.7, 0.9, 1.0))
 		_tone(300.0, 0.35, 900.0)
-		_buzz("poise_broken")
+		_big_beat("poise_broken", target_body.position)
 	if target_body and bool(result.get("target_down", false)):
 		_floater(target_body.position + Vector3(0, 0.5, 0), "DOWN", Color(1.0, 0.4, 0.4))
 		_tone(140.0, 0.45, -200.0)
-		_buzz("down")
+		_big_beat("down", target_body.position)
 	if target_body and int(result.get("healed", 0)) > 0:
 		_floater(target_body.position, "+%d" % int(result["healed"]), Color(0.6, 1.0, 0.6))
 		_tone(660.0, 0.25, 500.0)
