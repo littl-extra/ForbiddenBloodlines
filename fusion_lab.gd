@@ -3,6 +3,7 @@ extends Node3D
 ## leads, the child preview stands between them wearing its parts.
 ## Exact preview, no dice: what you see is what fusion makes.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -145,6 +146,7 @@ func _build_ui() -> void:
 	_roster_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_roster_label.add_theme_constant_override("shadow_offset_x", 2)
 	_roster_label.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_roster_label, 0, 0, 0, 0, 30, 110, 430, 440)
 	layer.add_child(_roster_label)
 	_status = Label.new()
 	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -450, -30, -255)
@@ -154,6 +156,7 @@ func _build_ui() -> void:
 	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_status, 0, 1, 0, 1, 30, -260, 460, -30)
 	layer.add_child(_status)
 	_meal_btn = _button(layer, "Meal", Vector2(30, 1140), func() -> void:
 		_end_celebration()
@@ -175,6 +178,18 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
+
+
+	var spots := {_parent_a_btn: Rect2(-350, -348, 320, 72),
+		_parent_b_btn: Rect2(-350, -264, 320, 72), _meal_btn: Rect2(-350, -180, 320, 72)}
+	for b in layer.get_children():
+		if b is Button and b.text == "Feed":
+			spots[b] = Rect2(-350, -96, 150, 72)
+		elif b is Button and b.text == "Fuse":
+			spots[b] = Rect2(-180, -96, 150, 72)
+	for b in spots:
+		var r: Rect2 = spots[b]
+		Screen.wide(b, 1, 1, 1, 1, r.position.x, r.position.y, r.end.x, r.end.y)
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0) -> Button:

@@ -4,6 +4,7 @@ extends Node3D
 ## signature, trait, bond, job and gambit program. One creature
 ## fills the card; arrows walk the roster.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const GameState = preload("res://src/game_state.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -139,6 +140,7 @@ func _build_ui() -> void:
 	style.set_border_width_all(4)
 	style.set_corner_radius_all(22)
 	_card.add_theme_stylebox_override("panel", style)
+	Screen.wide(_card, .5, 0, 1, 1, 0, 110, -24, -20)
 	layer.add_child(_card)
 	var prev := kit.button("<", {"variant": "primary"})
 	place(prev, 0.0, 0.0, 0.0, 0.0, 24, 300, 108, 410)
@@ -153,6 +155,7 @@ func _build_ui() -> void:
 	next.pressed.connect(func() -> void:
 		_index += 1
 		_refresh())
+	Screen.wide(next, .5, 0, .5, 0, -108, 300, -24, 410)
 	layer.add_child(next)
 	var back := kit.button("Map", {"variant": "primary"})
 	place(back, 1.0, 0.0, 1.0, 0.0, -180, 24, -30, 96)
@@ -174,7 +177,18 @@ func _build_ui() -> void:
 	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -70, 170, -6)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
+	Screen.wide(_toggle, .25, 1, .25, 1, -170, -90, 170, -26)
 	layer.add_child(_toggle)
+	get_viewport().size_changed.connect(_frame_body)
+	_frame_body()
+
+
+## Landscape puts the card on the right, so the body slides left.
+func _frame_body() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		cam.h_offset = 3.0 if Screen.is_wide(
+			get_viewport().get_visible_rect().size) else 0.0
 
 
 func _toggle_assignment() -> void:
@@ -279,4 +293,5 @@ func _refresh() -> void:
 	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()], Vector2(320, 500), 30, Color(0.85, 0.85, 0.95))
 	counter.name = "Counter"
 	place(counter, 0.5, 0.0, 0.5, 0.0, -60, 500, 60, 560)
+	Screen.wide(counter, .25, 0, .25, 0, -60, 540, 60, 600)
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

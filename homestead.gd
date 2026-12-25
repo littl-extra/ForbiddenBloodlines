@@ -5,6 +5,7 @@ extends Node3D
 ## Assign the demo crew and watch chores leave your hands.
 ## Seasons stay off for v1.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Homestead = preload("res://src/homestead.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
@@ -232,6 +233,7 @@ func _build_ui() -> void:
 	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_status, 0, 0, 0, 0, 30, 110, 430, 520)
 	layer.add_child(_status)
 	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
@@ -267,6 +269,7 @@ func _build_ui() -> void:
 		_rebuild_world())
 	_workers_button = _button(layer, "Assign\nworkers", Vector2(200, 980), func() -> void:
 		_assign_demo_workers())
+	_workers_button.add_theme_font_size_override("font_size", 20)
 	_button(layer, "Lab", Vector2(370, 980), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
@@ -282,6 +285,7 @@ func _build_ui() -> void:
 	hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	hint.add_theme_constant_override("shadow_offset_x", 2)
 	hint.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(hint, 0, 1, 0, 1, 30, -130, 560, -24)
 	layer.add_child(hint)
 	_button(layer, "Title", Vector2(540, 980), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
@@ -298,6 +302,7 @@ func _build_ui() -> void:
 	report_style.set_corner_radius_all(16)
 	_report_panel.add_theme_stylebox_override("panel", report_style)
 	_report_panel.visible = false
+	Screen.fit(_report_panel)
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
 	place(_report_label, 0.0, 0.0, 1.0, 1.0, 32, 28, -32, -140)
@@ -329,6 +334,18 @@ func _build_ui() -> void:
 	kitchen_style.set_content_margin_all(20)
 	_recipe_panel.add_theme_stylebox_override("panel", kitchen_style)
 	_recipe_panel.visible = false
+	Screen.fit(_recipe_panel)
+	# Landscape: the farm's buttons stack on the right edge.
+	var spots := {_kitchen_button: Rect2(-400, -430, 390, 84),
+		_eggs_button: Rect2(-400, -334, 190, 84), _workers_button: Rect2(-200, -238, 190, 84)}
+	var named := {"+1 hour": Rect2(-200, -334, 190, 84), "End day": Rect2(-400, -238, 190, 84),
+		"Lab": Rect2(-400, -108, 190, 84), "Title": Rect2(-200, -108, 190, 84)}
+	for b in layer.get_children():
+		if b is Button and named.has(b.text):
+			spots[b] = named[b.text]
+	for b in spots:
+		var r: Rect2 = spots[b]
+		Screen.wide(b, 1, 1, 1, 1, r.position.x, r.position.y, r.end.x, r.end.y)
 	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
 	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)
@@ -454,17 +471,15 @@ func _rng() -> RandomNumberGenerator:
 	return rng
 
 
-func _input(event: InputEvent) -> void:
-	var pressed := false
-	var at := Vector2.ZERO
-	if event is InputEventMouseButton and event.pressed:
-		pressed = true
-		at = event.position
-	elif event is InputEventScreenTouch and event.pressed:
-		pressed = true
-		at = event.position
-	if not pressed or at.y > 950.0:
+## Mouse only (touch arrives emulated), and only what no
+## button or panel took: one tap tends one plot once.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed
+			and event.button_index == MOUSE_BUTTON_LEFT):
 		return
+	if _report_panel.visible or _recipe_panel.visible:
+		return
+	var at: Vector2 = event.position
 	# Ray onto the ground plane, then to a plot cell.
 	var origin := _camera.project_ray_origin(at)
 	var direction := _camera.project_ray_normal(at)

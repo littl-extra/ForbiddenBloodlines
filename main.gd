@@ -4,6 +4,7 @@ extends Node3D
 ## driving. This scene only draws src/battle.gd; the core is pure
 ## data underneath. Pause, step, restart, Keep, Farm.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Battle = preload("res://src/battle.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -136,6 +137,7 @@ func _build_ui() -> void:
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_title, 1, 0, 1, 0, -520, 24, -30, 104)
 	layer.add_child(_title)
 	_timeline = Label.new()
 	place(_timeline, 0.0, 0.0, 1.0, 0.0, 30, 150, -30, 210)
@@ -145,6 +147,7 @@ func _build_ui() -> void:
 	_timeline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_timeline.add_theme_constant_override("shadow_offset_x", 2)
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_timeline, 0, 0, 0, 0, 30, 112, 460, 196)
 	layer.add_child(_timeline)
 	var card_panel := Panel.new()
 	place(card_panel, 1.0, 1.0, 1.0, 1.0, -364, -564, -30, -414)
@@ -153,6 +156,7 @@ func _build_ui() -> void:
 	card_style.border_color = Color(0.72, 0.58, 0.28)
 	card_style.set_border_width_all(3)
 	card_panel.add_theme_stylebox_override("panel", card_style)
+	Screen.wide(card_panel, 1, 0, 1, 0, -364, 120, -30, 270)
 	layer.add_child(card_panel)
 	_card = Label.new()
 	_card.position = Vector2(20, 14)
@@ -170,6 +174,7 @@ func _build_ui() -> void:
 	log_style.set_border_width_all(2)
 	log_style.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", log_style)
+	Screen.wide(log_panel, 0, 1, 0, 1, 18, -230, 480, -30)
 	layer.add_child(log_panel)
 	_log_label = Label.new()
 	place(_log_label, 0.0, 0.0, 1.0, 1.0, 12, 8, -12, -8)
@@ -199,6 +204,13 @@ func _build_ui() -> void:
 		_refresh())
 	for bottom_button in [_head_button, _tail_button, _net_button, _auto_button]:
 		_anchor_bottom(bottom_button)
+	# Landscape: orders stack under the thumb, board stays clear.
+	var spots := {_head_button: Vector2(-400, -356), _tail_button: Vector2(-210, -356),
+		_net_button: Vector2(-400, -232), _auto_button: Vector2(-210, -232),
+		_pause_button: Vector2(-400, -112), _keep_button: Vector2(-210, -112)}
+	for b in spots:
+		var p: Vector2 = spots[b]
+		Screen.wide(b, 1, 1, 1, 1, p.x, p.y, p.x + 190, p.y + 72)
 	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
@@ -207,6 +219,7 @@ func _build_ui() -> void:
 	# the map, and the Watch Endgame demo goes back to title.
 	_exit_button = _button(layer, "Retreat", Vector2(200, 24), func() -> void: _on_exit())
 	_exit_button.add_theme_font_size_override("font_size", 26)
+	Screen.wide(_exit_button, 0, 0, 0, 0, 250, 24, 400, 96)
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
@@ -261,6 +274,8 @@ func _build_ui() -> void:
 	editor_style.set_corner_radius_all(14)
 	_editor.add_theme_stylebox_override("panel", editor_style)
 	_editor.visible = false
+	Screen.fit(_editor)
+	Screen.wide(_editor, .5, .5, .5, .5, -330, -430, 330, 430)
 	layer.add_child(_editor)
 	_think_label = Label.new()
 	place(_think_label, 0.0, 0.0, 1.0, 0.0, 30, 216, -30, 286)
@@ -270,6 +285,7 @@ func _build_ui() -> void:
 	_think_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_think_label, 0, 0, 0, 0, 30, 200, 460, 330)
 	layer.add_child(_think_label)
 	# Pause is a panel now, not a bare toggle: Resume, and
 	# Sound as a subpanel whose Close returns here, still
@@ -679,32 +695,33 @@ func _pan(relative: Vector2) -> void:
 	_apply_camera()
 
 
-func _input(event: InputEvent) -> void:
+## Mouse events only: touch arrives emulated as mouse, so
+## one path serves both, and taps on UI never reach the board.
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_cam_zoom /= event.factor
 		_apply_camera()
-	elif event is InputEventScreenTouch:
-		_dragging = event.pressed and event.position.y < 1050.0
-		if event.pressed:
-			_press_pos = event.position
-			_press_drag = 0.0
-		elif _press_drag <= 16.0 and event.position.y < 950.0:
-			_tap_select(event.position)
-	elif event is InputEventScreenDrag and _dragging:
-		_press_drag += event.relative.length()
-		_pan(event.relative)
-	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_cam_zoom *= 0.9
 			_apply_camera()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			_cam_zoom *= 1.1
 			_apply_camera()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			_dragging = event.position.y < 1050.0
-	elif event is InputEventMouseButton and not event.pressed:
-		_dragging = false
+			if event.pressed:
+				_dragging = true
+				_press_pos = event.position
+				_press_drag = 0.0
+			else:
+				if _dragging and _press_drag <= 16.0:
+					_tap_select(event.position)
+				_dragging = false
 	elif event is InputEventMouseMotion and _dragging:
+		if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			_dragging = false
+			return
+		_press_drag += event.relative.length()
 		_pan(event.relative)
 
 

@@ -4,6 +4,7 @@ extends Node3D
 ## join the roster, wins claim nodes. End Day pays node yields,
 ## respawns dens, and risks raids on unguarded nodes.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
@@ -131,6 +132,7 @@ func _build_ui() -> void:
 	_objective.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	_objective.add_theme_constant_override("shadow_offset_x", 2)
 	_objective.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_objective, 0, 0, 0, 0, 30, 76, 500, 220)
 	layer.add_child(_objective)
 	_status = Label.new()
 	_status.anchor_top = 1.0
@@ -146,6 +148,7 @@ func _build_ui() -> void:
 	_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
+	Screen.wide(_status, 0, 1, 0, 1, 30, -420, 430, -100)
 	layer.add_child(_status)
 	var bar := Panel.new()
 	bar.anchor_top = 1.0
@@ -158,6 +161,7 @@ func _build_ui() -> void:
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
 	bar_style.set_border_width_all(3)
 	bar.add_theme_stylebox_override("panel", bar_style)
+	Screen.wide(bar, 0, 1, 0, 1, 18, -92, 620, -24)
 	layer.add_child(bar)
 	_tap_blockers.append(bar)
 	_resource_bar = Label.new()
@@ -171,6 +175,7 @@ func _build_ui() -> void:
 	_resource_bar.offset_top = -210
 	_resource_bar.add_theme_font_size_override("font_size", 24)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
+	Screen.wide(_resource_bar, 0, 1, 0, 1, 30, -88, 610, -24)
 	layer.add_child(_resource_bar)
 	_fight_button = _button(layer, "Fight", Vector2(30, -140), func() -> void: _fight())
 	_button(layer, "End day", Vector2(200, -140), func() -> void:
@@ -194,7 +199,7 @@ func _build_ui() -> void:
 	var craft_button := _button(layer, "Craft Net\n1 wood, 1 fiber", Vector2(370, -140), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Craft Net needs 1 wood and 1 fiber. Claim the Sawmill and Old Farmstead."
 		_rebuild())
-	craft_button.add_theme_font_size_override("font_size", 23)
+	craft_button.add_theme_font_size_override("font_size", 18)
 	_button(layer, "Farm", Vector2(540, -140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Lab", Vector2(540, -318), func() -> void:
@@ -207,6 +212,15 @@ func _build_ui() -> void:
 			gs.return_to_title(get_tree())
 		else:
 			get_tree().change_scene_to_file("res://title.tscn"))
+	# Landscape: two button columns on the right edge.
+	var spots := {"Fight": Vector2(-400, -396), "End day": Vector2(-200, -396),
+		"Craft Net\n1 wood, 1 fiber": Vector2(-400, -300), "Farm": Vector2(-200, -300),
+		"Lab": Vector2(-400, -200), "Cards": Vector2(-200, -200),
+		"Title": Vector2(-200, -108)}
+	for b in layer.get_children():
+		if b is Button and spots.has(b.text):
+			var p: Vector2 = spots[b.text]
+			Screen.wide(b, 1, 1, 1, 1, p.x, p.y, p.x + 190, p.y + 84)
 	# March confirmation popup.
 	_popup = Panel.new()
 	_popup.anchor_left = 0.5
@@ -224,6 +238,7 @@ func _build_ui() -> void:
 	popup_style.set_corner_radius_all(14)
 	_popup.add_theme_stylebox_override("panel", popup_style)
 	_popup.visible = false
+	Screen.wide(_popup, .5, .5, .5, .5, -250, -135, 250, 135)
 	layer.add_child(_popup)
 	_popup_label = Label.new()
 	_popup_label.position = Vector2(24, 16)
@@ -257,7 +272,7 @@ func _build_ui() -> void:
 	_report_panel.anchor_right = 0.5
 	_report_panel.anchor_bottom = 0.5
 	_report_panel.offset_left = -310
-	_report_panel.offset_top = -340
+	_report_panel.offset_top = -400
 	_report_panel.offset_right = 310
 	_report_panel.offset_bottom = 340
 	var report_style := StyleBoxFlat.new()
@@ -267,6 +282,7 @@ func _build_ui() -> void:
 	report_style.set_corner_radius_all(16)
 	_report_panel.add_theme_stylebox_override("panel", report_style)
 	_report_panel.visible = false
+	Screen.fit(_report_panel)
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
 	_report_label.position = Vector2(32, 28)
@@ -564,7 +580,8 @@ func _place_warband() -> void:
 		body.rotation.y = -atan2(dir.z, dir.x)
 
 
-func _input(event: InputEvent) -> void:
+## Mouse only: touch arrives emulated as mouse.
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_cam_zoom /= event.factor
 		_apply_camera()
@@ -585,14 +602,6 @@ func _input(event: InputEvent) -> void:
 		pressed = event.pressed
 		released = not event.pressed
 		at = event.position
-	elif event is InputEventScreenTouch:
-		pressed = event.pressed
-		released = not event.pressed
-		at = event.position
-	elif event is InputEventScreenDrag and _dragging:
-		_drag_dist += event.relative.length()
-		_pan(event.relative)
-		return
 	elif event is InputEventMouseMotion and _dragging:
 		_drag_dist += event.relative.length()
 		_pan(event.relative)
@@ -600,11 +609,11 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	if pressed:
-		_dragging = at.y < get_viewport().get_visible_rect().size.y - 150.0
+		_dragging = true
 		_press_at = at
 		_drag_dist = 0.0
 	elif released:
-		var was_drag := _drag_dist > 16.0
+		var was_drag := not _dragging or _drag_dist > 16.0
 		_dragging = false
 		if was_drag or _tap_blocked(at):
 			return

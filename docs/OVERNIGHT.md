@@ -814,6 +814,24 @@ hashes reported. Still working at wake is the sign.
   deterministic raids. Ruling in DECISIONS.md. Suites 691
   exact (empire 108), index 108 files, 601 functions.
 
+- Landscape + one-tap input (Claude Christmas patch 2,
+  Micheal's go, landed 2026-12-25): full sensor, canvas
+  swaps 720x1280 / 1280x720, ScreenScale.wide/fit rects,
+  portrait mostly unchanged, DECISIONS supersedes
+  "Portrait stays". Double-fire taps killed: emulated
+  mouse was on, touch plus mouse both fired; now one
+  _unhandled_input mouse path, taps no longer fall
+  through buttons/panels, fixed y cutoffs gone, desktop
+  click selects, pinch zoom on. Suites 691 exact, six
+  scenes boot clean, index 108 files, 606 functions.
+  Phone verdict owed: landscape framing every scene,
+  roster camera h_offset sign, farm landscape, touch
+  feel, Craft Net font 18 in portrait too.
+  Claude's not-done list, queued: export_presets/APK,
+  save on pause/close, Android Back closes panel then
+  goes up a screen, safe-area insets, shorter Craft Net
+  label, button-bounds test at 720x1600/1600x720/960x720.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

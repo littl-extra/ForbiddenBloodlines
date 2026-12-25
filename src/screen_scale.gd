@@ -9,9 +9,9 @@ extends Node
 ## phone-sized words in a wide frame, capped so fixed
 ## panels keep their words inside their frames. Text
 ## never shrinks below authored: readability is a
-## floor, not a suggestion. Landscape is not a layout
-## this game has; the project locks sensor portrait,
-## so rotation never strands a player sideways.
+## floor, not a suggestion. Landscape swaps the canvas
+## to 1280x720; screens declare a second rect with
+## wide() and tall panels shrink to fit with fit().
 ##
 ## The autoload sweeps the current scene whenever a
 ## Control is added or the viewport changes size, one
@@ -31,6 +31,57 @@ const AUTHORED_META := "authored_font_size"
 const OPT_OUT_META := "no_screen_scale"
 
 var _sweep_pending := false
+
+
+## Declare where a control sits in landscape. Portrait
+## keeps whatever the screen placed.
+static func wide(c: Control, al: float, at: float, ar: float, ab: float,
+		l: float, t: float, r: float, b: float) -> void:
+	c.set_meta("wide_rect", [al, at, ar, ab, l, t, r, b])
+
+
+## A centered panel that shrinks when the canvas is shorter.
+static func fit(c: Control) -> void:
+	c.set_meta("fit_canvas", true)
+
+
+static func is_wide(size: Vector2) -> bool:
+	return size.x > size.y
+
+
+static func layout(root_node: Node, size: Vector2) -> void:
+	if root_node == null:
+		return
+	for node in root_node.find_children("*", "Control", true, false):
+		var c := node as Control
+		if c.has_meta("wide_rect"):
+			if not c.has_meta("tall_rect"):
+				c.set_meta("tall_rect", [c.anchor_left, c.anchor_top,
+					c.anchor_right, c.anchor_bottom, c.offset_left,
+					c.offset_top, c.offset_right, c.offset_bottom])
+			var v: Array = c.get_meta(
+				"wide_rect" if is_wide(size) else "tall_rect")
+			c.anchor_left = v[0]
+			c.anchor_top = v[1]
+			c.anchor_right = v[2]
+			c.anchor_bottom = v[3]
+			c.offset_left = v[4]
+			c.offset_top = v[5]
+			c.offset_right = v[6]
+			c.offset_bottom = v[7]
+		if c.has_meta("fit_canvas") and c.size.x > 0.0 and c.size.y > 0.0:
+			var s := minf(1.0, minf(size.x * 0.96 / c.size.x,
+				size.y * 0.96 / c.size.y))
+			c.pivot_offset = c.size / 2.0
+			c.scale = Vector2(s, s)
+
+
+func _orient() -> void:
+	var window := get_window()
+	var target := Vector2i(1280, 720) if is_wide(Vector2(window.size)) \
+		else Vector2i(720, 1280)
+	if window.content_scale_size != target:
+		window.content_scale_size = target
 
 
 ## Pure: the one factor every screen pays. Grow-only
@@ -78,6 +129,8 @@ static func apply_to(root_node: Node, size: Vector2) -> void:
 func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	get_viewport().size_changed.connect(_schedule_sweep)
+	get_window().size_changed.connect(_orient)
+	_orient()
 	_schedule_sweep()
 
 
@@ -98,5 +151,7 @@ func _schedule_sweep() -> void:
 
 func _sweep() -> void:
 	_sweep_pending = false
+	layout(get_tree().current_scene,
+		get_viewport().get_visible_rect().size)
 	apply_to(get_tree().current_scene,
 		get_viewport().get_visible_rect().size)

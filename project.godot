@@ -23,11 +23,12 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=5
+window/handheld/orientation=6
 
 [input_devices]
 
 pointing/emulate_mouse_from_touch=true
+pointing/android/enable_pan_and_scale_gestures=true
 
 [physics]
 

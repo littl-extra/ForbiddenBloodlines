@@ -83,3 +83,9 @@ dice on load, not the deterministic restart. Determinism is
 for terrain and previews, where the player is promised the
 same field and the exact child. Where chance is the mechanic,
 chance stays chance.
+
+## Portrait and landscape both (2026-12-25)
+
+Supersedes "Portrait stays": both orientations were asked for on
+Christmas Day. Portrait layouts are unchanged; landscape uses a
+1280x720 canvas with per-control rects (ScreenScale.wide/fit).

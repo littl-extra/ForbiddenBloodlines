@@ -3,6 +3,7 @@ extends Node3D
 ## creatures waiting, New Game or Continue. Buttons come from
 ## the Hero3D ui_kit addon, same toolbox as everything else.
 
+const Screen = preload("res://src/screen_scale.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Creatures = preload("res://src/creatures.gd")
@@ -181,11 +182,13 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 74)
 	title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.55))
+	Screen.wide(title, 0, 0, 1, 0, 40, 30, -40, 210)
 	layer.add_child(title)
 	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
 	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 280, -40, 330)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 30)
+	Screen.wide(subtitle, 0, 0, 1, 0, 40, 205, -40, 250)
 	layer.add_child(subtitle)
 	var gs = get_node_or_null("/root/GameState")
 	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
@@ -196,9 +199,10 @@ func _build_ui() -> void:
 			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
 		var cont := kit.button(cont_label, {"variant": "primary"})
 		place_menu_button(cont, y, 400, 84)
-		cont.add_theme_font_size_override("font_size", 38)
+		cont.add_theme_font_size_override("font_size", 30)
 		cont.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file("res://expedition.tscn"))
+		Screen.wide(cont, 1, 0, 1, 0, -600, 270, -40, 354)
 		layer.add_child(cont)
 		y += 104.0
 	var new_game := kit.button("New Game", {"variant": "primary" if not has_save else "default"})
@@ -209,12 +213,14 @@ func _build_ui() -> void:
 			_show_panel(_confirm_panel)
 		else:
 			_start_new())
+	Screen.wide(new_game, 1, 0, 1, 0, -600, 370, -40, 454)
 	layer.add_child(new_game)
 	y += 104.0
 	var how := kit.button("How to Play", {})
 	place_menu_button(how, y, 400, 72)
 	how.add_theme_font_size_override("font_size", 32)
 	how.pressed.connect(func() -> void: _show_panel(_how_panel))
+	Screen.wide(how, 1, 0, 1, 0, -600, 470, -40, 542)
 	layer.add_child(how)
 	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
 	place_menu_button(watch, y + 88, 300, 60)
@@ -225,6 +231,7 @@ func _build_ui() -> void:
 			gs2.set_meta("watch_endgame", true)
 			gs2.pending_battle = {}
 		get_tree().change_scene_to_file("res://main.tscn"))
+	Screen.wide(watch, 1, 0, 1, 0, -470, 558, -170, 618)
 	layer.add_child(watch)
 	var gift := kit.label("Merry Christmas, Micheal. 🫶", {})
 	place(gift, 0.0, 1.0, 1.0, 1.0, 40, -70, -40, -26)
@@ -255,6 +262,8 @@ func _build_ui() -> void:
 	_dim.visible = false
 	layer.add_child(_dim)
 	_how_panel = _panel(kit, layer, Vector2(60, 240), Vector2(600, 780))
+	Screen.fit(_how_panel)
+	Screen.wide(_how_panel, .5, .5, .5, .5, -300, -390, 300, 390)
 	var how_box := VBoxContainer.new()
 	how_box.add_theme_constant_override("separation", 24)
 	_how_panel.add_child(how_box)
