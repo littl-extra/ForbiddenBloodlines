@@ -9,6 +9,7 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 
 var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
+var _dim: ColorRect
 
 
 func _ready() -> void:
@@ -122,7 +123,7 @@ func _build_ui() -> void:
 	new_game.add_theme_font_size_override("font_size", 38)
 	new_game.pressed.connect(func() -> void:
 		if has_save:
-			_confirm_panel.visible = true
+			_show_panel(_confirm_panel)
 		else:
 			_start_new())
 	layer.add_child(new_game)
@@ -131,7 +132,7 @@ func _build_ui() -> void:
 	how.position = Vector2(160, y)
 	how.size = Vector2(400, 72)
 	how.add_theme_font_size_override("font_size", 32)
-	how.pressed.connect(func() -> void: _how_panel.visible = true)
+	how.pressed.connect(func() -> void: _show_panel(_how_panel))
 	layer.add_child(how)
 	var watch := kit.button("Watch Endgame", {"variant": "ghost"})
 	watch.position = Vector2(210, y + 88)
@@ -151,41 +152,53 @@ func _build_ui() -> void:
 	gift.add_theme_font_size_override("font_size", 27)
 	gift.add_theme_color_override("font_color", Color(0.85, 0.80, 0.95))
 	layer.add_child(gift)
-	_how_panel = _panel(kit, layer, Vector2(60, 300), Vector2(600, 640))
-	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a den, tap Fight.\n2. In battle, your turn waits for you. Tap a foe, give Head or Tail orders.\n3. Fill a wild creature's poise bar (the blocks over its head) to stun it, then throw a Net. Captured creatures join you.\n4. Claim the farmstead, sawmill and mine. They pay every day.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
+	# Modal discipline: a dim layer eats every tap outside the
+	# open panel, panels never stack, and each panel carries its
+	# own buttons inside its frame.
+	_dim = ColorRect.new()
+	_dim.color = Color(0.02, 0.02, 0.08, 0.72)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim.visible = false
+	layer.add_child(_dim)
+	_how_panel = _panel(kit, layer, Vector2(60, 240), Vector2(600, 780))
+	var how_box := VBoxContainer.new()
+	how_box.add_theme_constant_override("separation", 24)
+	_how_panel.add_child(how_box)
+	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a hex, confirm March, then tap Fight. Marching spends move; End Day refills it.\n2. In battle, your turn waits for you. Tap a foe, give Head or Tail orders.\n3. Fill a wild creature's poise bar (the blocks over its head) to stun it, then throw a Net. Captured creatures join you.\n4. Claim the farmstead, sawmill and mine. They pay every day.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
 	how_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how_text.add_theme_font_size_override("font_size", 29)
-	_how_panel.add_child(how_text)
+	how_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	how_box.add_child(how_text)
 	var how_close := kit.button("Got it", {"variant": "primary"})
-	how_close.position = Vector2(210, 980)
-	how_close.size = Vector2(300, 72)
+	how_close.custom_minimum_size = Vector2(300, 72)
 	how_close.add_theme_font_size_override("font_size", 32)
-	how_close.pressed.connect(func() -> void: _how_panel.visible = false)
-	layer.add_child(how_close)
-	how_close.visible = false
-	_how_panel.visibility_changed.connect(func() -> void: how_close.visible = _how_panel.visible)
-	_confirm_panel = _panel(kit, layer, Vector2(80, 520), Vector2(560, 300))
+	how_close.pressed.connect(func() -> void: _show_panel(null))
+	how_box.add_child(how_close)
+	_confirm_panel = _panel(kit, layer, Vector2(80, 420), Vector2(560, 400))
+	var confirm_box := VBoxContainer.new()
+	confirm_box.add_theme_constant_override("separation", 24)
+	_confirm_panel.add_child(confirm_box)
 	var confirm_text := kit.label("Start over? Your current empire will be replaced.", {})
 	confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	confirm_text.add_theme_font_size_override("font_size", 32)
-	_confirm_panel.add_child(confirm_text)
+	confirm_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	confirm_box.add_child(confirm_text)
 	var yes := kit.button("Yes, new empire", {"variant": "primary"})
-	yes.position = Vector2(120, 850)
-	yes.size = Vector2(480, 76)
+	yes.custom_minimum_size = Vector2(480, 76)
 	yes.add_theme_font_size_override("font_size", 34)
 	yes.pressed.connect(_start_new)
-	layer.add_child(yes)
-	yes.visible = false
+	confirm_box.add_child(yes)
 	var cancel := kit.button("Keep my empire", {})
-	cancel.position = Vector2(120, 940)
-	cancel.size = Vector2(480, 76)
+	cancel.custom_minimum_size = Vector2(480, 76)
 	cancel.add_theme_font_size_override("font_size", 34)
-	cancel.pressed.connect(func() -> void: _confirm_panel.visible = false)
-	layer.add_child(cancel)
-	cancel.visible = false
-	_confirm_panel.visibility_changed.connect(func() -> void:
-		yes.visible = _confirm_panel.visible
-		cancel.visible = _confirm_panel.visible)
+	cancel.pressed.connect(func() -> void: _show_panel(null))
+	confirm_box.add_child(cancel)
+
+func _show_panel(panel: PanelContainer) -> void:
+	_how_panel.visible = panel == _how_panel
+	_confirm_panel.visible = panel == _confirm_panel
+	_dim.visible = panel != null
 
 
 func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:

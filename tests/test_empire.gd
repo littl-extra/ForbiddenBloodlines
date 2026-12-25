@@ -140,5 +140,18 @@ func _init() -> void:
 	gs4.expedition.node_by_id("mine")["claimed"] = true
 	check("bond and fuse stage has no ring", gs4.objective_target() == "")
 
+	# Retreat resolves as driven off: netted stay yours, the
+	# ground does not change hands, no claim is paid.
+	var gs5 = GameState.new()
+	gs5.new_game(13)
+	var rng5 = RandomNumberGenerator.new()
+	rng5.seed = 3
+	var farmstead: Dictionary = gs5.expedition.node_by_id("farmstead")
+	var netted: Dictionary = Creatures.wild("gale", Vector2i(6, 2), rng5, "cap_gale")
+	var retreat: Dictionary = gs5.expedition.resolve_battle(farmstead, false, [netted], 1)
+	check("retreat keeps netted creature", gs5.roster().size() == 4)
+	check("retreat claims nothing", not bool(retreat["claimed"]) and not bool(farmstead.get("claimed", false)))
+	check("retreat still pays meat for the dead", int(gs5.inventory.get("raw_meat", 0)) == 1)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

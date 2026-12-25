@@ -43,6 +43,16 @@ hashes reported. Still working at wake is the sign.
   stone/cores/catalysts off the resource bar until first
   owned. Suites 284 exact (empire 39).
 
+- Exit truth + title modals (menu audit 2,3,6): battle Map is
+  now Retreat mid-fight with a confirm, resolved as driven off
+  (netted stay yours, KO rests, nets spent count, no claim);
+  finished fight reads Map; Watch Endgame demo exits to Title
+  from both the top button and the victory panel. Title How to
+  Play and New Game confirm are true modals: dim layer eats
+  outside taps, panels never stack, buttons live inside their
+  frames; How to Play now teaches march confirm and move.
+  Suites 287 exact (empire 42), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.

@@ -44,6 +44,9 @@ var _press_pos := Vector2.ZERO
 var _press_drag := 0.0
 var _victory_panel: Panel
 var _victory_label: Label
+var _exit_button: Button
+var _return_button: Button
+var _retreat_panel: Panel
 var _tone_cache: Dictionary = {}
 var _world: Node3D
 var _bodies: Dictionary = {}
@@ -147,9 +150,38 @@ func _build_ui() -> void:
 	_button(layer, "Gambits", Vector2(30, 24), func() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
-	_button(layer, "Map", Vector2(200, 24), func() -> void:
-		_resolve_pending()
+	# Exit tells the truth: a real fight offers Retreat (with a
+	# confirm, resolved as driven off), a finished fight offers
+	# the map, and the Watch Endgame demo goes back to title.
+	_exit_button = _button(layer, "Retreat", Vector2(200, 24), func() -> void: _on_exit())
+	_exit_button.add_theme_font_size_override("font_size", 26)
+	_retreat_panel = Panel.new()
+	_retreat_panel.position = Vector2(90, 430)
+	_retreat_panel.size = Vector2(540, 340)
+	var retreat_style := StyleBoxFlat.new()
+	retreat_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
+	retreat_style.border_color = Color(0.95, 0.78, 0.35)
+	retreat_style.set_border_width_all(4)
+	retreat_style.set_corner_radius_all(18)
+	_retreat_panel.add_theme_stylebox_override("panel", retreat_style)
+	_retreat_panel.visible = false
+	layer.add_child(_retreat_panel)
+	var retreat_label := Label.new()
+	retreat_label.position = Vector2(30, 30)
+	retreat_label.size = Vector2(480, 130)
+	retreat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	retreat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retreat_label.add_theme_font_size_override("font_size", 32)
+	retreat_label.text = "Retreat? The wild keeps this ground. Creatures already netted stay yours; the knocked out rest a day."
+	_retreat_panel.add_child(retreat_label)
+	var retreat_yes := _button(_retreat_panel, "Retreat", Vector2(45, 190), func() -> void:
+		_resolve_pending(true)
 		get_tree().change_scene_to_file("res://expedition.tscn"))
+	retreat_yes.size = Vector2(210, 84)
+	var retreat_no := _button(_retreat_panel, "Keep fighting", Vector2(285, 190), func() -> void:
+		_retreat_panel.visible = false)
+	retreat_no.size = Vector2(210, 84)
+	retreat_no.add_theme_font_size_override("font_size", 26)
 	_victory_panel = Panel.new()
 	_victory_panel.position = Vector2(90, 430)
 	_victory_panel.size = Vector2(540, 320)
@@ -168,10 +200,8 @@ func _build_ui() -> void:
 	_victory_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_victory_label.add_theme_font_size_override("font_size", 36)
 	_victory_panel.add_child(_victory_label)
-	var return_btn := _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void:
-		_resolve_pending()
-		get_tree().change_scene_to_file("res://expedition.tscn"))
-	return_btn.size = Vector2(300, 84)
+	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void: _on_exit())
+	_return_button.size = Vector2(300, 84)
 	_editor = Panel.new()
 	_editor.position = Vector2(30, 200)
 	_editor.size = Vector2(660, 560)
@@ -389,8 +419,18 @@ func _toggle_keep() -> void:
 	_toggle_keep_selected()
 
 
-func _resolve_pending() -> void:
-	if _pending_node_id == "" or _resolved or battle.winner() == "":
+func _on_exit() -> void:
+	if _pending_node_id == "":
+		get_tree().change_scene_to_file("res://title.tscn")
+	elif battle.winner() != "":
+		_resolve_pending()
+		get_tree().change_scene_to_file("res://expedition.tscn")
+	else:
+		_retreat_panel.visible = true
+
+
+func _resolve_pending(force_loss: bool = false) -> void:
+	if _pending_node_id == "" or _resolved or (battle.winner() == "" and not force_loss):
 		return
 	_resolved = true
 	var gs = get_node_or_null("/root/GameState")
@@ -409,7 +449,7 @@ func _resolve_pending() -> void:
 				if creature["id"] == unit["id"]:
 					creature["ko_days"] = 1
 	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
-	gs.expedition.resolve_battle(node, battle.winner() == "player", captured, dead_wild)
+	gs.expedition.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
 	gs.pending_battle = {}
 	gs.save_game()
 
@@ -767,6 +807,10 @@ func _part_name(unit: Dictionary, slot: String) -> String:
 func _refresh_orders() -> void:
 	if _head_button == null:
 		return
+	if _exit_button != null:
+		_exit_button.text = "Title" if _pending_node_id == "" else ("Map" if battle.winner() != "" else "Retreat")
+	if _return_button != null:
+		_return_button.text = "Return to Title" if _pending_node_id == "" else "Return to Map"
 	var actor_id := battle.next_actor()
 	var actor: Dictionary = battle.unit(actor_id) if actor_id != "" else {}
 	var player_turn: bool = not auto_mode and battle.winner() == "" \
