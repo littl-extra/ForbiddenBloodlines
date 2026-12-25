@@ -129,22 +129,11 @@ func _build_ui() -> void:
 	place(logo, 0.0, 0.0, 1.0, 0.0, 40, 72, -40, 389)
 	Screen.wide(logo, 0, 0, 0, 0, 40, 24, 600, 301)
 	layer.add_child(logo)
-	var subtitle := kit.label("Capture. Work. Fuse. Overthrow the Spire.", {})
-	place(subtitle, 0.0, 0.0, 1.0, 0.0, 40, 400, -40, 444)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 29)
-	subtitle.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
-	subtitle.add_theme_constant_override("shadow_offset_x", 2)
-	subtitle.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(subtitle, 0, 0, 0, 0, 56, 310, 720, 352)
-	layer.add_child(subtitle)
 	var gs = get_node_or_null("/root/GameState")
 	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
 	var menu: Array = []
 	if has_save:
 		var cont_label := "Continue"
-		if gs != null and gs.expedition != null:
-			cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
 		var cont := ButtonStyle.apply(kit.button(cont_label, {"variant": "primary"}))
 		cont.add_theme_font_size_override("font_size", 28)
 		cont.pressed.connect(func() -> void:
@@ -179,13 +168,13 @@ func _build_ui() -> void:
 		place(b, 0.5, 1.0, 0.5, 1.0, -w / 2.0, bottom - h, w / 2.0, bottom)
 		bottom -= h + 10.0
 		layer.add_child(b)
-	var top := 368.0
-	for i in range(menu.size()):
+	var wide_bottom := -124.0
+	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
 		var h: float = heights[i] if has_save else heights[i + 1]
 		var w := 340.0
-		Screen.wide(b, 0, 0, 0, 0, 56, top, 56 + w, top + h)
-		top += h + 10.0
+		Screen.wide(b, 0, 1, 0, 1, 56, wide_bottom - h, 56 + w, wide_bottom)
+		wide_bottom -= h + 10.0
 	# Compliance footer inside the frame, Scavenger
 	# standard: Privacy / Terms / Credits / Dev News.
 	var footer := HBoxContainer.new()
