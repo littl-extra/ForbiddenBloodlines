@@ -17,6 +17,13 @@ const COLORS := {
 }
 
 
+static func _pivot(socket: Node3D, joint: Vector3) -> void:
+	for child in socket.get_children():
+		if child is Node3D:
+			child.position -= joint
+	socket.position = joint
+
+
 static func _mat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
@@ -230,6 +237,14 @@ static func build(creature: Dictionary) -> Node3D:
 		_:
 			_cylinder(sockets["Tail"], tail_base + Vector3(-0.22, 0.12, 0), 0.06, 0.55, body_color.darkened(0.15),
 				Vector3(0, 0, PI / 3.0))
+
+	# True joint pivots: move socket origin to the joint, shift
+	# children back, so rig rotations bend at neck, shoulder,
+	# hip and tail base instead of the ground.
+	_pivot(sockets["Head"], Vector3(0.5, 0.9, 0))
+	_pivot(sockets["Limbs"], Vector3(0, 0.45, 0))
+	_pivot(sockets["Tail"], Vector3(-0.5, 0.65, 0))
+	_pivot(sockets["Hide"], Vector3(0, 0.75, 0))
 
 	# Nameplate.
 	var label := Label3D.new()
