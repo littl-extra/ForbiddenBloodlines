@@ -105,7 +105,10 @@ func _build_ui() -> void:
 	var has_save := FileAccess.file_exists("user://forbidden_bloodlines_save.json")
 	var y := 820.0
 	if has_save:
-		var cont := kit.button("Continue", {"variant": "primary"})
+		var cont_label := "Continue"
+	if gs != null and gs.expedition != null:
+		cont_label = "Continue: Day %d, %d creatures" % [gs.expedition.day, gs.roster().size()]
+	var cont := kit.button(cont_label, {"variant": "primary"})
 		cont.position = Vector2(160, y)
 		cont.size = Vector2(400, 84)
 		cont.add_theme_font_size_override("font_size", 38)
@@ -173,7 +176,16 @@ func _build_ui() -> void:
 	yes.pressed.connect(_start_new)
 	layer.add_child(yes)
 	yes.visible = false
-	_confirm_panel.visibility_changed.connect(func() -> void: yes.visible = _confirm_panel.visible)
+	var cancel := kit.button("Keep my empire", {})
+	cancel.position = Vector2(120, 940)
+	cancel.size = Vector2(480, 76)
+	cancel.add_theme_font_size_override("font_size", 34)
+	cancel.pressed.connect(func() -> void: _confirm_panel.visible = false)
+	layer.add_child(cancel)
+	cancel.visible = false
+	_confirm_panel.visibility_changed.connect(func() -> void:
+		yes.visible = _confirm_panel.visible
+		cancel.visible = _confirm_panel.visible)
 
 
 func _panel(kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2) -> PanelContainer:

@@ -51,9 +51,19 @@ func objective() -> String:
 			claimed += 1
 		if node["kind"] == "stronghold" and bool(node["claimed"]):
 			strongholds += 1
-	if roster_size <= 3 and expedition.day == 1:
+	var marching := 0
+	for creature in expedition.roster:
+		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
+			marching += 1
+	if marching == 0:
+		return "Objective: nobody can march. Recall workers on the Farm, or End Day to recover."
+	if expedition.move_left <= 0:
+		return "Objective: out of march today. End Day: everyone eats, tomorrow you march."
+	if roster_size <= 3 and codex.is_empty() and int(inventory.get("net", 0)) <= 0 and expedition.day > 1:
+		return "Objective: craft a Net (1 wood, 1 fiber), then capture a wild creature."
+	if roster_size <= 3 and codex.is_empty() and expedition.day == 1:
 		return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
-	if roster_size <= 3:
+	if roster_size <= 3 and codex.is_empty():
 		return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
 	if claimed == 0:
 		return "Objective: claim the Old Farmstead. It pays fiber and seed every day."
