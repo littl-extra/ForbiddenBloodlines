@@ -15,6 +15,7 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
@@ -403,6 +404,9 @@ func _fire_dawn() -> void:
 	_hud.banner(String(_pending_dawn["text"]),
 		String(_pending_dawn["subtitle"]),
 		float(_pending_dawn["seconds"]))
+	# Arrival motion only; the banner still draws over the
+	# map and taps still march through it.
+	UiMotion.banner_in(_hud.get("_banner_panel"))
 	_pending_dawn = {}
 
 

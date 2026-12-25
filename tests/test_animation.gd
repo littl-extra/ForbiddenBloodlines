@@ -895,5 +895,53 @@ func _run() -> void:
 		float(RosterScene.frame_pose(true, "nonsense", "junk")["root_x"]) == 0.0
 		and float(RosterScene.frame_pose(false, "", "")["cam_h"]) == 0.0
 		and float(RosterScene.frame_pose(true, "wings", "tailwind")["cam_h"]) == 0.0)
+	# Dressing gaps: greet stagger, banner arrival, ally
+	# answer reads, painted capture frame, feather taper.
+	check("greet staggers and rests exact",
+		float(UiMotion.greet_pose(0.0, 2)["alpha"]) == 0.0
+		and float(UiMotion.greet_pose(9.0, 2)["alpha"]) == 1.0
+		and float(UiMotion.greet_pose(9.0, 2)["rise"]) == 0.0)
+	check("banner drops in and rests exact",
+		float(UiMotion.banner_pose(0.0)["drop"]) < 0.0
+		and float(UiMotion.banner_pose(9.0)["drop"]) == 0.0
+		and float(UiMotion.banner_pose(9.0)["alpha"]) == 1.0)
+	var alpha_pose := Rig.ally_answer_pose(
+		"alpha", 0.3, 0.6)
+	var counter_pose := Rig.ally_answer_pose(
+		"counterbite", 0.3, -0.6)
+	check("alpha heads turn, counterbite snaps",
+		float(alpha_pose["head_yaw"]) > 0.4
+		and float(counter_pose["head_yaw"]) < -0.4
+		and float(counter_pose["head_pitch"])
+		< float(alpha_pose["head_pitch"]))
+	check("ally answer junk and rest are calm",
+		float(Rig.ally_answer_pose(
+			"junk", 0.3, 0.6)["head_yaw"]) == 0.0
+		and float(Rig.ally_answer_pose(
+			"alpha", 9.0, 0.6)["head_yaw"]) == 0.0)
+	check("answer yaw faces the point, clamped",
+		absf(Rig.answer_yaw(Vector3.ZERO,
+			Vector3(1, 0, 0), 0.0)) < 0.01
+		and Rig.answer_yaw(Vector3.ZERO,
+			Vector3(-1, 0, 0), 0.0) <= 0.85)
+	var dressing_main := FileAccess.get_file_as_string(
+		"res://main.gd")
+	check("capture card wears painted frame",
+		dressing_main.contains(
+			"assets/cards/card_frame.webp")
+		and dressing_main.contains("PaintedFrame")
+		and main_source.contains("play_ally_answer"))
+	var body_source := FileAccess.get_file_as_string(
+		"res://src/creature_body.gd")
+	check("wing feathers layered taper",
+		body_source.contains("range(4)")
+		and body_source.contains("0.34 + 0.11"))
+	var title_source := FileAccess.get_file_as_string(
+		"res://title.gd")
+	var expedition_source := FileAccess.get_file_as_string(
+		"res://expedition.gd")
+	check("title greet and banner motion wired",
+		title_source.contains("StarterGreet")
+		and expedition_source.contains("banner_in"))
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

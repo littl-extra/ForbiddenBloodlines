@@ -52,6 +52,9 @@ var _hold_t := 99.0
 var _poise_frac := 0.0
 var _sig_t := 99.0
 var _sig_name := ""
+var _ally_t := 99.0
+var _ally_kind := ""
+var _ally_yaw := 0.0
 ## Distance-driven gait clock, radians. One full turn is one
 ## stride, hop, wing beat, or slither wave for this limbs
 ## part, so feet plant where the ground says, at any speed.
@@ -1324,6 +1327,49 @@ func play_signature(sig_name: String) -> void:
 	_sig_t = 0.0
 
 
+## Ally answer read: Alpha squad heads turn to the Alpha,
+## the Counterbite ally snaps its head at the attacker.
+## Event data names only the firing unit; the scene passes
+## who to answer from battle state and result context, so
+## nothing here invents a mechanic. Pure pose, pinned.
+static func ally_answer_pose(kind: String, t: float,
+		yaw: float) -> Dictionary:
+	var pose := {"head_yaw": 0.0, "head_pitch": 0.0,
+		"lift": 0.0}
+	if kind not in ["alpha", "counterbite"] or t < 0.0 \
+			or t >= 0.6:
+		return pose
+	var e := sin(t / 0.6 * PI)
+	pose["head_yaw"] = clampf(yaw, -0.85, 0.85) * e
+	if kind == "alpha":
+		pose["lift"] = 0.05 * e
+		pose["head_pitch"] = -0.10 * e
+	else:
+		pose["head_pitch"] = -0.28 * e
+		pose["lift"] = 0.03 * e
+	return pose
+
+
+## Head yaw that faces a world point from a body yaw.
+## Forward is local +x, matching body construction.
+static func answer_yaw(from_pos: Vector3, to_pos: Vector3,
+		body_yaw: float) -> float:
+	var delta := to_pos - from_pos
+	if delta.length() < 0.01:
+		return 0.0
+	var want := atan2(-delta.z, delta.x)
+	return clampf(wrapf(want - body_yaw, -PI, PI),
+		-0.85, 0.85)
+
+
+func play_ally_answer(kind: String, yaw: float) -> void:
+	if kind not in ["alpha", "counterbite"]:
+		return
+	_ally_kind = kind
+	_ally_yaw = yaw
+	_ally_t = 0.0
+
+
 ## Scene refresh hands over real poise; stress reads from
 ## 70 percent to the crack. Junk reads calm.
 func set_poise_stress(frac: float) -> void:
@@ -1371,6 +1417,7 @@ func _process(delta: float) -> void:
 	_crack_t += delta
 	_hold_t += delta
 	_sig_t += delta
+	_ally_t += delta
 	var here := global_position if is_inside_tree() else position
 	if delta > 0.0:
 		_speed = lerpf(_speed, here.distance_to(_prev_pos) / delta, delta * 8.0)
@@ -1695,6 +1742,12 @@ func _process(delta: float) -> void:
 				if arc_r:
 					var rest_a := _tell_rest(arc_r)
 					arc_r.scale = (rest_a["scale"] as Vector3) * swell
+	if head and _ally_t < 0.6:
+		var answer := ally_answer_pose(_ally_kind,
+			_ally_t, _ally_yaw)
+		head.rotation.y += float(answer["head_yaw"])
+		head.rotation.z += float(answer["head_pitch"])
+		rig.position.y += float(answer["lift"])
 	var tail := _socket("Tail")
 	if tail:
 		tail.rotation.y = (0.28 + 0.30 * moving

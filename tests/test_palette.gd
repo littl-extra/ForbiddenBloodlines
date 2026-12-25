@@ -107,5 +107,30 @@ func _init() -> void:
 		Palette.FOG_INDIGO.b > Palette.FOG_INDIGO.r)
 	check("fog carries alpha", Palette.FOG_INDIGO.a < 0.6)
 
+	# Farm ground family: locked palest, wet darkest,
+	# pond indigo-led, yard meadow kin, no neon left.
+	check("locked grass palest in field",
+		Palette.LOCKED_GRASS.get_luminance()
+		> Palette.YARD_GRASS.get_luminance() + 0.05
+		and Palette.LOCKED_GRASS.g < 0.65)
+	check("wet soil darkest plot read",
+		Palette.PLOT_WET.get_luminance()
+		< Palette.PLOT_TILLED.get_luminance()
+		and Palette.PLOT_TILLED.get_luminance()
+		< Palette.PLOT_DRY.get_luminance())
+	check("pond is dawn indigo water",
+		Palette.POND_WATER.b > Palette.POND_WATER.g
+		and Palette.POND_WATER.g > Palette.POND_WATER.r
+		and Palette.POND_WATER.b < 0.55)
+	check("yard grass meadow kin not neon",
+		Palette.YARD_GRASS.g > Palette.YARD_GRASS.r
+		and Palette.YARD_GRASS.g < 0.50
+		and Palette.CANOPY.g < 0.50)
+	var homestead_source := FileAccess.get_file_as_string(
+		"res://homestead.gd")
+	check("homestead wears farm swatches",
+		homestead_source.contains("Palette.LOCKED_GRASS")
+		and homestead_source.contains("Palette.POND_WATER")
+		and homestead_source.contains("Palette.PLOT_WET"))
 	print("RESULT palette passes=", passes, " fails=", fails)
 	quit(1 if fails > 0 else 0)

@@ -128,3 +128,82 @@ static func stamp(control: Control) -> void:
 	tween.tween_property(control, "rotation", 0.0, STAMP_TIME)
 	tween.tween_property(control, "modulate:a", 1.0,
 		STAMP_TIME * 0.4)
+
+
+const GREET_TIME := 0.9
+const BANNER_TIME := 0.55
+
+
+## Title starter greet: each medallion rises and fades in on
+## its own stagger, then rests exact. Subtle by law: the
+## plate is the title screen, the starters just say hello.
+static func greet_pose(t: float, index: int) -> Dictionary:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"alpha": 1.0, "rise": 0.0, "scale": 1.0}
+	var local := t - 0.14 * float(maxi(index, 0))
+	if local < 0.0:
+		return {"alpha": 0.0, "rise": 18.0, "scale": 0.92}
+	if local >= GREET_TIME:
+		return {"alpha": 1.0, "rise": 0.0, "scale": 1.0}
+	var k := local / GREET_TIME
+	var ease := 1.0 - pow(1.0 - k, 3.0)
+	return {"alpha": ease, "rise": 18.0 * (1.0 - ease),
+		"scale": lerpf(0.92, 1.0, ease)}
+
+
+## Expedition banner arrival: slides down a breath and
+## settles, alpha in only, never blocks a march tap.
+static func banner_pose(t: float) -> Dictionary:
+	if preload("res://src/settings_live.gd").reduce_motion():
+		return {"alpha": 1.0, "drop": 0.0, "scale": 1.0}
+	if t < 0.0:
+		return {"alpha": 0.0, "drop": -22.0, "scale": 0.97}
+	if t >= BANNER_TIME:
+		return {"alpha": 1.0, "drop": 0.0, "scale": 1.0}
+	var k := t / BANNER_TIME
+	var ease := 1.0 - pow(1.0 - k, 3.0)
+	return {"alpha": clampf(k * 2.2, 0.0, 1.0),
+		"drop": -22.0 * (1.0 - ease),
+		"scale": lerpf(0.97, 1.0, ease)}
+
+
+## Run the greet on one medallion. Rest state is exact:
+## alpha 1, no offset left behind.
+static func greet(control: Control, index: int) -> void:
+	if control == null or not is_instance_valid(control):
+		return
+	control.pivot_offset = control.size * 0.5
+	var base_top := control.offset_top
+	var base_bottom := control.offset_bottom
+	var tween := control.create_tween()
+	tween.tween_method(func(elapsed: float) -> void:
+		if not is_instance_valid(control):
+			return
+		var pose := greet_pose(elapsed, index)
+		control.modulate.a = float(pose["alpha"])
+		control.offset_top = base_top + float(pose["rise"])
+		control.offset_bottom = base_bottom \
+			+ float(pose["rise"])
+		control.scale = Vector2.ONE * float(pose["scale"]),
+		0.0, GREET_TIME + 0.14 * float(maxi(index, 0)),
+		GREET_TIME + 0.14 * float(maxi(index, 0)))
+
+
+## Run the banner arrival on the hud banner panel.
+static func banner_in(control: Control) -> void:
+	if control == null or not is_instance_valid(control):
+		return
+	control.pivot_offset = control.size * 0.5
+	var base_top := control.offset_top
+	var base_bottom := control.offset_bottom
+	var tween := control.create_tween()
+	tween.tween_method(func(elapsed: float) -> void:
+		if not is_instance_valid(control):
+			return
+		var pose := banner_pose(elapsed)
+		control.modulate.a = float(pose["alpha"])
+		control.offset_top = base_top + float(pose["drop"])
+		control.offset_bottom = base_bottom \
+			+ float(pose["drop"])
+		control.scale = Vector2.ONE * float(pose["scale"]),
+		0.0, BANNER_TIME, BANNER_TIME)

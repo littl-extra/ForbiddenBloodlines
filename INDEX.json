@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 167,
+ "file_count": 168,
  "files": [
   {
    "path": "INDEX.json",
@@ -23,210 +23,210 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1336,
-   "bytes": 47462,
+   "lines": 1340,
+   "bytes": 47656,
    "functions": [
     {
      "name": "_ready",
-     "line": 93,
+     "line": 94,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 105,
+     "line": 106,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 121,
+     "line": 122,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 160,
+     "line": 161,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 400,
+     "line": 401,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 409,
+     "line": 413,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 418,
+     "line": 422,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_end_day_pressed",
-     "line": 450,
+     "line": 454,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 470,
+     "line": 474,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 478,
+     "line": 482,
      "args": "relative: Vector2"
     },
     {
      "name": "_process",
-     "line": 491,
+     "line": 495,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 551,
+     "line": 555,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 558,
+     "line": 562,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 579,
+     "line": 583,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 596,
+     "line": 600,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 636,
+     "line": 640,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 647,
+     "line": 651,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 679,
+     "line": 683,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 700,
+     "line": 704,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 712,
+     "line": 716,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 768,
+     "line": 772,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 775,
+     "line": 779,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 783,
+     "line": 787,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 806,
+     "line": 810,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 829,
+     "line": 833,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 833,
+     "line": 837,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 840,
+     "line": 844,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 868,
+     "line": 872,
      "args": ""
     },
     {
      "name": "_box",
-     "line": 904,
+     "line": 908,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_cone",
-     "line": 916,
+     "line": 920,
      "args": "parent: Node3D, pos: Vector3, radius: float, height: float, color: Color"
     },
     {
      "name": "hex_to_world",
-     "line": 931,
+     "line": 935,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 960,
+     "line": 964,
      "args": "pos: Vector2i"
     },
     {
      "name": "_build_static",
-     "line": 981,
+     "line": 985,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1104,
+     "line": 1108,
      "args": "",
      "doc": "Fog paint over instance colors. Explored hexes show true terrain and no cap; the rest dim under mist."
     },
     {
      "name": "_clock_fraction",
-     "line": 1130,
+     "line": 1134,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1137,
+     "line": 1141,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 1283,
+     "line": 1287,
      "args": ""
     },
     {
      "name": "_refresh_ui",
-     "line": 1292,
+     "line": 1296,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -244,6 +244,7 @@
     "Haptics",
     "Hud",
     "DawnBanner",
+    "UiMotion",
     "TalkBubble",
     "Chatter",
     "Backdrop",
@@ -268,6 +269,7 @@
     "res://src/screen_scale.gd",
     "res://src/settings_live.gd",
     "res://src/stage_edges.gd",
+    "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -475,7 +477,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 1270,
-   "bytes": 49034,
+   "bytes": 48965,
    "functions": [
     {
      "name": "_ready",
@@ -669,8 +671,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 2954,
-   "bytes": 111096,
+   "lines": 2997,
+   "bytes": 112892,
    "functions": [
     {
      "name": "_ready",
@@ -919,67 +921,61 @@
     },
     {
      "name": "part_effect",
-     "line": 1643,
+     "line": 1653,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1680,
+     "line": 1690,
      "args": "color: Color, alpha: float"
     },
     {
-     "name": "_signature_tell",
-     "line": 1972,
-     "args": "unit_id: String, sig_name: String",
-     "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
-    },
-    {
      "name": "_animate_result",
-     "line": 2155,
+     "line": 2193,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2276,
+     "line": 2315,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2284,
+     "line": 2323,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2300,
+     "line": 2339,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2310,
+     "line": 2349,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2508,
+     "line": 2547,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2517,
+     "line": 2556,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2563,
+     "line": 2606,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2629,
+     "line": 2672,
      "args": ""
     }
    ],
@@ -1014,6 +1010,7 @@
     "res://addons/haptics/haptics.gd",
     "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://assets/cards/card_frame.webp",
     "res://src/backdrop.gd",
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
@@ -1183,64 +1180,64 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 361,
-   "bytes": 15281,
+   "lines": 385,
+   "bytes": 16228,
    "functions": [
     {
      "name": "_ready",
-     "line": 55,
+     "line": 56,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 64,
+     "line": 65,
      "args": "_delta: float",
      "doc": "Android Back: close the open panel first; at the root it saves and quits, the way the platform expects."
     },
     {
      "name": "_notification",
-     "line": 68,
+     "line": 69,
      "args": "what: int"
     },
     {
      "name": "_build_stage",
-     "line": 81,
+     "line": 82,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 100,
+     "line": 101,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 269,
+     "line": 293,
      "args": "panel: Control"
     },
     {
      "name": "_settings",
-     "line": 279,
+     "line": 303,
      "args": "",
      "doc": "The one settings resource: UiSound's, so the panel edits what every tone reads. Fallback only if the autoload is missing (headless scene probes)."
     },
     {
      "name": "_panel",
-     "line": 288,
+     "line": 312,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 298,
+     "line": 322,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 306,
+     "line": 330,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 329,
+     "line": 353,
      "args": "key: String"
     }
    ],
@@ -1259,6 +1256,7 @@
     "SettingsRes",
     "Settings",
     "CreatureBody",
+    "UiMotion",
     "DevNews",
     "ReleaseGate",
     "COMPLIANCE",
@@ -1274,6 +1272,7 @@
     "res://addons/save/settings_ui.gd",
     "res://addons/title_border/title_border.gd",
     "res://addons/ui_kit/ui_kit.gd",
+    "res://assets/icons/emblem_%s.webp",
     "res://assets/title_logo.webp",
     "res://src/backdrop.gd",
     "res://src/button_style.gd",
@@ -1283,6 +1282,7 @@
     "res://src/settings.gd",
     "res://src/settings_live.gd",
     "res://src/stage_edges.gd",
+    "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -2388,8 +2388,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2572,
-   "bytes": 96068,
+   "lines": 2583,
+   "bytes": 96577,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2473,13 +2473,13 @@
     },
     {
      "name": "_joint_limbs",
-     "line": 2490,
+     "line": 2501,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2566,
+     "line": 2577,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -2525,209 +2525,214 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 1896,
-   "bytes": 68864,
+   "lines": 1949,
+   "bytes": 70463,
    "functions": [
     {
      "name": "_ready",
-     "line": 76,
+     "line": 79,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 86,
+     "line": 89,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 94,
+     "line": 97,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 98,
+     "line": 101,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 166,
+     "line": 169,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 186,
+     "line": 189,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "crack_pose",
-     "line": 287,
+     "line": 290,
      "args": "elapsed: float",
      "doc": "Poise crack recoil. Pure, pinned: a sharp backward snap that overshoots forward as it recovers, ring burst scale riding the same clock."
     },
     {
      "name": "hold_pose",
-     "line": 303,
+     "line": 306,
      "args": "elapsed: float",
      "doc": "Holding ground is a brace, not a freeze. Pure, pinned: crouch, lean into the front, settle, release."
     },
     {
      "name": "moving_amount",
-     "line": 410,
+     "line": 413,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
      "name": "stride_length",
-     "line": 417,
+     "line": 420,
      "args": "limbs: String",
      "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
     },
     {
      "name": "move_speed",
-     "line": 438,
+     "line": 441,
      "args": "limbs: String",
      "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
     },
     {
      "name": "move_duration",
-     "line": 460,
+     "line": 463,
      "args": "limbs: String, distance: float",
      "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
     },
     {
      "name": "move_ease",
-     "line": 468,
+     "line": 471,
      "args": "t: float",
      "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
     },
     {
      "name": "cadence_hz",
-     "line": 475,
+     "line": 478,
      "args": "limbs: String, speed: float",
      "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
     },
     {
      "name": "hop_pose",
-     "line": 482,
+     "line": 485,
      "args": "cycle: float",
      "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
     },
     {
      "name": "configure",
-     "line": 539,
+     "line": 542,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "chore_job",
-     "line": 974,
+     "line": 977,
      "args": ""
     },
     {
      "name": "play_capture_struggle",
-     "line": 978,
+     "line": 981,
      "args": ""
     },
     {
      "name": "reveal_pose",
-     "line": 988,
+     "line": 991,
      "args": "elapsed: float"
     },
     {
      "name": "play_reveal_ceremony",
-     "line": 1002,
+     "line": 1005,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 1007,
+     "line": 1010,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 1011,
+     "line": 1014,
      "args": "style: String = \"\""
     },
     {
      "name": "tail_duration",
-     "line": 1018,
+     "line": 1021,
      "args": "style: String",
      "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
     },
     {
      "name": "tail_beat_pose",
-     "line": 1086,
+     "line": 1089,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 1132,
+     "line": 1135,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 1140,
+     "line": 1143,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 1161,
+     "line": 1164,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 1173,
+     "line": 1176,
      "args": "crit: bool = false",
      "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
     },
     {
      "name": "play_poise_break",
-     "line": 1178,
+     "line": 1181,
      "args": ""
     },
     {
      "name": "play_hold",
-     "line": 1182,
+     "line": 1185,
      "args": ""
     },
     {
      "name": "signature_beat_spec",
-     "line": 1191,
+     "line": 1194,
      "args": "sig_name: String",
      "doc": "Signature beats, all 21. One grammar: the ring flares in the signature color, forbidden pairs glint gold through the crown, apex pairs flare both rings. Shape and family differ per signature so color is never the only channel. Pure table, pinned: every name in the bloodline table has exactly one bea"
     },
     {
      "name": "play_signature",
-     "line": 1320,
+     "line": 1323,
      "args": "sig_name: String",
      "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
     },
     {
+     "name": "play_ally_answer",
+     "line": 1365,
+     "args": "kind: String, yaw: float"
+    },
+    {
      "name": "set_poise_stress",
-     "line": 1329,
+     "line": 1375,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1333,
+     "line": 1379,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1343,
+     "line": 1389,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1365,
+     "line": 1411,
      "args": "delta: float"
     }
    ],
@@ -2819,7 +2824,7 @@
    "path": "src/expedition.gd",
    "kind": "gd",
    "lines": 667,
-   "bytes": 23742,
+   "bytes": 23808,
    "functions": [
     {
      "name": "_init",
@@ -3011,7 +3016,7 @@
    "path": "src/farm_dressing.gd",
    "kind": "gd",
    "lines": 221,
-   "bytes": 8866,
+   "bytes": 8881,
    "functions": [
     {
      "name": "pieces",
@@ -3601,34 +3606,34 @@
   {
    "path": "src/palette.gd",
    "kind": "gd",
-   "lines": 143,
-   "bytes": 4574,
+   "lines": 161,
+   "bytes": 5469,
    "functions": [
     {
      "name": "scene_light",
-     "line": 68,
+     "line": 86,
      "args": "scene_name: String"
     },
     {
      "name": "kit_config",
-     "line": 110,
+     "line": 128,
      "args": "",
      "doc": "UiKit tokens in palette language. The kit dark preset accent is teal, which fights the plates; token overrides land after the preset, so this is the safe global tint. Buttons still get ButtonStyle on top, same swatches."
     },
     {
      "name": "contrast_ratio",
-     "line": 127,
+     "line": 145,
      "args": "a: Color, b: Color",
      "doc": "WCAG contrast ratio, pure. Text rules pin against this."
     },
     {
      "name": "_luminance",
-     "line": 135,
+     "line": 153,
      "args": "c: Color"
     },
     {
      "name": "_linear",
-     "line": 140,
+     "line": 158,
      "args": "v: float"
     }
    ],
@@ -3650,6 +3655,19 @@
     "FOG_INDIGO",
     "DISABLED_STONE",
     "TEXT_SHADOW",
+    "YARD_GRASS",
+    "LOCKED_GRASS",
+    "PATH_EARTH",
+    "PLOT_SOIL",
+    "PLOT_TILLED",
+    "PLOT_WET",
+    "PLOT_DRY",
+    "PLOT_READY",
+    "POND_WATER",
+    "POND_RIPPLE",
+    "CANOPY",
+    "DRY_GRASS",
+    "REED",
     "SCENE_LIGHT"
    ],
    "exports": [],
@@ -4037,8 +4055,8 @@
   {
    "path": "src/ui_motion.gd",
    "kind": "gd",
-   "lines": 130,
-   "bytes": 4800,
+   "lines": 209,
+   "bytes": 7660,
    "functions": [
     {
      "name": "press_pose",
@@ -4086,6 +4104,30 @@
      "line": 115,
      "args": "control: Control",
      "doc": "Stamp a control in: oversized to rest, alpha in, tiny tilt straightens. Non-blocking, mouse filter untouched."
+    },
+    {
+     "name": "greet_pose",
+     "line": 140,
+     "args": "t: float, index: int",
+     "doc": "Title starter greet: each medallion rises and fades in on its own stagger, then rests exact. Subtle by law: the plate is the title screen, the starters just say hello."
+    },
+    {
+     "name": "banner_pose",
+     "line": 156,
+     "args": "t: float",
+     "doc": "Expedition banner arrival: slides down a breath and settles, alpha in only, never blocks a march tap."
+    },
+    {
+     "name": "greet",
+     "line": 172,
+     "args": "control: Control, index: int",
+     "doc": "Run the greet on one medallion. Rest state is exact: alpha 1, no offset left behind."
+    },
+    {
+     "name": "banner_in",
+     "line": 193,
+     "args": "control: Control",
+     "doc": "Run the banner arrival on the hud banner panel."
     }
    ],
    "signals": [],
@@ -4093,7 +4135,9 @@
     "PRESS_TIME",
     "STAMP_TIME",
     "CARD_TIME",
-    "FEED_TIME"
+    "FEED_TIME",
+    "GREET_TIME",
+    "BANNER_TIME"
    ],
    "exports": [],
    "refs": [
@@ -4320,8 +4364,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 899,
-   "bytes": 36834,
+   "lines": 947,
+   "bytes": 38826,
    "functions": [
     {
      "name": "check",
@@ -4770,8 +4814,8 @@
   {
    "path": "tests/test_palette.gd",
    "kind": "gd",
-   "lines": 111,
-   "bytes": 3850,
+   "lines": 136,
+   "bytes": 4903,
    "functions": [
     {
      "name": "check",
@@ -7501,6 +7545,32 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation renders: six starters idling in their bloodline signatures and travelling in their limb gaits, frame strips over time, portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim_render.gd"
+  },
+  {
+   "path": "tools/dressing_render.gd",
+   "kind": "gd",
+   "lines": 52,
+   "bytes": 1468,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 10,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 14,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "SceneTree",
+   "doc": "Dressing gaps render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/dressing_render.gd -- portrait_farm Labels: portrait/landscape x farm/title/card."
   },
   {
    "path": "tools/edges_render.gd",

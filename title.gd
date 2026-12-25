@@ -18,6 +18,7 @@ const SettingsPanel = preload("res://addons/save/settings_ui.gd")
 const SettingsRes = preload("res://addons/save/settings.gd")
 const Settings = preload("res://src/settings.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 const DevNews = preload("res://addons/dev_news/dev_news.gd")
 const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
 const COMPLIANCE := {
@@ -180,6 +181,29 @@ func _build_ui() -> void:
 		var w := 340.0
 		Screen.wide(b, 0, 1, 0, 1, 56, wide_bottom - h, 56 + w, wide_bottom)
 		wide_bottom -= h + 10.0
+	# Starter greet: the three who wait at the farm say
+	# hello under the menu, medallions only, staggered rise.
+	# Nothing stands in front of the painting; these ride
+	# the menu ground and eat no taps.
+	var greet_x := -132.0
+	for gi in range(3):
+		var bloodline: String = ["kiln", "shell", "gale"][gi]
+		var medallion := TextureRect.new()
+		medallion.name = "StarterGreet"
+		medallion.texture = load(
+			"res://assets/icons/emblem_%s.webp" % bloodline)
+		medallion.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		medallion.stretch_mode = \
+			TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		medallion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		place(medallion, 0.5, 1.0, 0.5, 1.0,
+			greet_x, -452.0, greet_x + 84.0, -368.0)
+		Screen.wide(medallion, 0, 1, 0, 1,
+			56.0 + 96.0 * gi, -452.0,
+			140.0 + 96.0 * gi, -368.0)
+		layer.add_child(medallion)
+		UiMotion.greet(medallion, gi)
+		greet_x += 96.0
 	# Compliance footer inside the frame, Scavenger
 	# standard: Privacy / Terms / Credits / Dev News.
 	var footer := HBoxContainer.new()

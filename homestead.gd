@@ -725,7 +725,7 @@ func _assign_demo_workers() -> void:
 	# Workers earned (FB-21): farm by hand until first
 	# capture grows the roster beyond the starters.
 	if gs != null and gs.homestead == farm \
-			and gs.roster().size() <= 1 and gs.codex.is_empty():
+			and gs.roster().size() <= 3 and gs.codex.is_empty():
 		_message = "Workers come after your first capture. Hands first."
 		_refresh()
 		return
@@ -864,12 +864,12 @@ func _rebuild_world() -> void:
 	_ripples.clear()
 	_ember_glow = null
 	_mill_wheel = null
-	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Color(0.34, 0.50, 0.26))
+	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Palette.YARD_GRASS)
 	# Zones per docs/FARM.md: house NW, fields west,
 	# path center, stations east, coop SE, pond SE,
 	# meadow NE, gate south. Perimeter fence only.
-	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Color(0.58, 0.47, 0.33))
-	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Color(0.58, 0.47, 0.33))
+	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Palette.PATH_EARTH)
+	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Palette.PATH_EARTH)
 	for fx in range(-10, 11, 2):
 		_box(_world, Vector3(fx, 0.3, -9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
 		if absi(fx) > 1:
@@ -913,7 +913,7 @@ func _rebuild_world() -> void:
 	pond.mesh = pond_mesh
 	pond.position = Vector3(8.2, -0.08, 7.4)
 	var pond_mat := StandardMaterial3D.new()
-	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
+	pond_mat.albedo_color = Palette.POND_WATER
 	pond.material_override = pond_mat
 	_world.add_child(pond)
 	# Pond ripples: three rings born at the center,
@@ -928,7 +928,7 @@ func _rebuild_world() -> void:
 		ring.position = FarmLife.POND_CENTER \
 			+ Vector3(0, 0.0, 0)
 		var ring_mat := StandardMaterial3D.new()
-		ring_mat.albedo_color = Color(0.85, 0.93, 1.0, 0.4)
+		ring_mat.albedo_color = Palette.POND_RIPPLE
 		ring_mat.transparency = \
 			BaseMaterial3D.TRANSPARENCY_ALPHA
 		ring_mat.shading_mode = \
@@ -937,26 +937,26 @@ func _rebuild_world() -> void:
 		_world.add_child(ring)
 		_ripples.append(ring)
 	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.0, 0, 7.5)]:
-		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Color(0.24, 0.48, 0.24))
+		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Palette.CANOPY)
 		_box(_world, spot + Vector3(0, 0.55, 0), Vector3(0.26, 1.1, 0.26), Color(0.40, 0.28, 0.18))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
 		var pos := Vector3(-8.2 + float(i % 4) * 2.1, 0, -2.2 + float(i / 4) * 2.1)
-		var soil := Color(0.42, 0.32, 0.20)
+		var soil := Palette.PLOT_SOIL
 		match String(plot["state"]):
 			"tilled":
-				soil = Color(0.35, 0.24, 0.14)
+				soil = Palette.PLOT_TILLED
 			"growing":
-				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
+				soil = Palette.PLOT_WET if bool(plot["watered"]) else Palette.PLOT_DRY
 			"ready":
-				soil = Color(0.38, 0.28, 0.15)
+				soil = Palette.PLOT_READY
 		if i >= 4 and not bool(plot.get("unlocked", false)):
 			# Start small (Micheal, 2026-12-25): locked
 			# land is pale grass inside a mow line, room to
 			# grow. Tap it with 2 wood to clear a plot.
 			_box(_world, pos + Vector3(0, 0.02, 0),
-				Vector3(1.95, 0.14, 1.95), Color(0.50, 0.63, 0.30))
+				Vector3(1.95, 0.14, 1.95), Palette.LOCKED_GRASS)
 			continue
 		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
 		if plot["state"] in ["growing", "ready"]:

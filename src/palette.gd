@@ -22,6 +22,24 @@ const CLIFF_EARTH := Color(0.420, 0.329, 0.227)
 const FOG_INDIGO := Color(0.302, 0.337, 0.549, 0.44)
 const DISABLED_STONE := Color(0.161, 0.161, 0.220, 0.85)
 const TEXT_SHADOW := Color(0.020, 0.016, 0.063, 0.85)
+# Farm ground family: meadow and cliff earth pulled toward
+# dawn so plots, locked land, and pond sit in the plate
+# instead of neon green and pool blue. Locked grass stays
+# the palest read in the field (room to grow), wet soil the
+# darkest (watered truth), pond indigo-teal (dawn water).
+const YARD_GRASS := Color(0.278, 0.439, 0.243)
+const LOCKED_GRASS := Color(0.494, 0.604, 0.337)
+const PATH_EARTH := Color(0.520, 0.443, 0.341)
+const PLOT_SOIL := Color(0.388, 0.294, 0.188)
+const PLOT_TILLED := Color(0.322, 0.227, 0.141)
+const PLOT_WET := Color(0.251, 0.196, 0.145)
+const PLOT_DRY := Color(0.439, 0.337, 0.220)
+const PLOT_READY := Color(0.361, 0.271, 0.157)
+const POND_WATER := Color(0.180, 0.361, 0.478)
+const POND_RIPPLE := Color(0.780, 0.847, 0.910, 0.4)
+const CANOPY := Color(0.216, 0.427, 0.259)
+const DRY_GRASS := Color(0.541, 0.561, 0.310)
+const REED := Color(0.278, 0.510, 0.290)
 
 # Per-scene light. One warm sun, indigo ambient everywhere;
 # day scenes lift ambient, night and lab deepen it. Battle

@@ -2422,30 +2422,41 @@ static func _build_limbs(socket: Node3D, limbs: String,
 			# Two-segment wings: inner arm segment, outer
 			# feather fan in accent gradient, strong chest,
 			# small legs that never carry the hover.
-			var chest := _sphere_mat(socket,
-				Vector3(0.26, 0.60, 0), 0.20, leg_mat,
-				Vector3(1.0, 0.95, 0.85))
-			chest.name = "LimbsPartMesh"
+			# No chest sphere: the body is the chest, and
+			# the mesh budget belongs to layered feathers.
 			for side in [-1.0, 1.0]:
+				# Inner arm in two tapered steps, not one slab:
+				# shoulder thick, wrist thin, so the wing reads
+				# jointed before the feathers even start.
 				var inner := _box_mat(socket,
-					Vector3(-0.05, 0.98, 0.48 * side),
-					Vector3(0.52, 0.04, 0.50), leg_mat,
-					Vector3(0.45 * side, -0.15 * side, 0.15))
-				if side < 0.0:
-					inner.name = "LimbsMesh"
-				for i in range(3):
+					Vector3(0.02, 0.96, 0.40 * side),
+					Vector3(0.46, 0.045, 0.34), leg_mat,
+					Vector3(0.40 * side, -0.10 * side, 0.12))
+				inner.name = "LimbsMesh" if side < 0.0 \
+					else "LimbsPartMesh"
+				_box_mat(socket,
+					Vector3(-0.16, 1.03, 0.62 * side),
+					Vector3(0.38, 0.032, 0.26), leg_mat,
+					Vector3(0.52 * side, -0.22 * side, 0.20))
+				# Four layered feathers, longest at the tip
+				# row, each narrower and lighter than the last:
+				# a fan with a taper, never three equal slabs.
+				for i in range(4):
 					var feather_mat := _skin_mat("part",
 						bloodline,
 						base.lerp(LIT.get(bloodline, base),
-							0.10 + 0.22 * float(i)),
+							0.06 + 0.15 * float(i)),
 						{"rim_color": rim_color})
+					var flen := 0.34 + 0.11 * float(i)
 					_box_mat(socket,
-						Vector3(-0.26 - 0.06 * i,
-							1.08 + 0.05 * i,
-							(0.74 + 0.10 * i) * side),
-						Vector3(0.50, 0.035, 0.21), feather_mat,
-						Vector3(0.65 * side,
-							(-0.32 - 0.16 * i) * side, 0.28))
+						Vector3(-0.18 - 0.07 * i,
+							1.04 + 0.035 * i,
+							(0.70 + 0.085 * i) * side),
+						Vector3(flen, 0.026, 0.17 - 0.018 * i),
+						feather_mat,
+						Vector3(0.58 * side,
+							(-0.20 - 0.13 * i) * side,
+							0.22 + 0.05 * i))
 			_legs(socket, leg_mat, 0.34)
 		"slither":
 			# No legs, that is the point: fin ridge down

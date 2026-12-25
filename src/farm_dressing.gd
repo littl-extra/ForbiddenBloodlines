@@ -19,8 +19,8 @@ const STONE := Color(0.52, 0.50, 0.46)
 const GLOW := Color(1.0, 0.72, 0.32)
 const EMBER := Color(1.0, 0.45, 0.16)
 const GOLD := Color(0.85, 0.66, 0.28)
-const DRY_GRASS := Color(0.58, 0.60, 0.32)
-const REED := Color(0.30, 0.55, 0.30)
+const DRY_GRASS := Color(0.541, 0.561, 0.310)
+const REED := Color(0.278, 0.510, 0.290)
 const CATTAIL := Color(0.42, 0.28, 0.16)
 
 
@@ -132,16 +132,16 @@ static func pieces() -> Array:
 	# silhouette, shade ring and trough say rest here.
 	out.append(_p("meadow_canopy", "second canopy gives the tree silhouette",
 		"sphere", Vector3(7.75, 2.15, -6.55),
-		Vector3(1.5, 1.3, 1.5), Color(0.28, 0.52, 0.26)))
+		Vector3(1.5, 1.3, 1.5), Color(0.216, 0.427, 0.259)))
 	out.append(_p("meadow_shade_ring", "shade ring marks the rest spot",
 		"cyl", Vector3(7.0, 0.01, -7.0),
-		Vector3(3.1, 0.05, 3.1), Color(0.24, 0.40, 0.20)))
+		Vector3(3.1, 0.05, 3.1), Color(0.216, 0.373, 0.200)))
 	out.append(_p("meadow_trough", "trough is where resting creatures drink",
 		"box", Vector3(8.45, 0.24, -5.9),
 		Vector3(1.15, 0.42, 0.55), WOOD))
 	out.append(_p("meadow_trough_water", "water surface says trough, not crate",
 		"box", Vector3(8.45, 0.44, -5.9),
-		Vector3(1.0, 0.06, 0.42), Color(0.30, 0.55, 0.75)))
+		Vector3(1.0, 0.06, 0.42), Color(0.180, 0.361, 0.478)))
 	# Pond edge reeds: five only, north rim, so the
 	# flat disc reads as water with a bank. No more.
 	for i in range(5):
