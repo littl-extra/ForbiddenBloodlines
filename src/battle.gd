@@ -654,6 +654,22 @@ func _path(u: Dictionary, to: Vector2i) -> Array:
 	return path
 
 
+## Manual move (Micheal, 2026-12-25): FFT Move then Act.
+## The player picks the blue tile; the creature walks
+## there and still acts this turn from that tile. The
+## hand move suppresses auto-close in act().
+func manual_move(id: String, to: Vector2i) -> bool:
+	var u := unit(id)
+	if u.is_empty() or not alive(u):
+		return false
+	if bool(u.get("moved_by_hand", false)):
+		return false
+	if not move_unit(id, to):
+		return false
+	u["moved_by_hand"] = true
+	return true
+
+
 func move_unit(id: String, to: Vector2i) -> bool:
 	var u := unit(id)
 	if u.is_empty() or not alive(u):
@@ -1646,7 +1662,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	# Stillness is per turn: last turn's march must not deny
 	# this turn's hold. move_unit sets it again only on a
 	# real move, so wait/hold/head-in-place all count still.
-	u["moved_this_turn"] = false
+	u["moved_this_turn"] = bool(u.get("moved_by_hand", false))
 	_tick_statuses(u)
 	if not alive(u):
 		u["ct"] = float(u["ct"]) - COST_HEAD
@@ -1720,7 +1736,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		fired_cond = cond
 		fired_text = gambit_line_text(line)
 		if action == "take_ground":
-			_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
+			if not (order != "" and bool(u.get("moved_by_hand", false))):
+				_move_toward(u, target["pos"], Bloodlines.head_reach(head), true)
 			action = "head"
 	if order != "" and order_target != "":
 		var chosen := unit(order_target)
@@ -1743,20 +1760,23 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	var cost := COST_HEAD
 	match action:
 		"net":
-			_move_toward(u, target["pos"], NET_REACH)
+			if not (order != "" and bool(u.get("moved_by_hand", false))):
+				_move_toward(u, target["pos"], NET_REACH)
 			var net_result := throw_net(actor_id, String(target["id"]))
 			cost = COST_QUICK
 			result = {"ok": bool(net_result["ok"]), "kind": "net", "target": target["id"],
 				"captured": bool(target["captured"])}
 		"tail":
-			_move_toward(u, target["pos"], Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
+			if not (order != "" and bool(u.get("moved_by_hand", false))):
+				_move_toward(u, target["pos"], Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
 			var tail_result := tail_skill(actor_id, String(target["id"]))
 			cost = COST_QUICK
 			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"],
 				"healed": int(tail_result.get("healed", 0)),
 				"cleansed": (tail_result.get("cleansed", []) as Array).size()}
 		"head":
-			_move_toward(u, target["pos"], Bloodlines.head_reach(head))
+			if not (order != "" and bool(u.get("moved_by_hand", false))):
+				_move_toward(u, target["pos"], Bloodlines.head_reach(head))
 			if dist(u["pos"], target["pos"]) <= Bloodlines.head_reach(head):
 				var hit := head_attack(actor_id, String(target["id"]))
 				result = {"ok": bool(hit["ok"]), "kind": "head", "target": target["id"],
@@ -1794,7 +1814,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 			cost = COST_QUICK
 			result = {"ok": true, "kind": "retreat", "target": target["id"]}
 		"advance":
-			_move_toward(u, target["pos"], 1)
+			if not (order != "" and bool(u.get("moved_by_hand", false))):
+				_move_toward(u, target["pos"], 1)
 			_log("%s advances." % u["name"])
 			cost = COST_QUICK
 			result = {"ok": true, "kind": "advance", "target": target["id"]}

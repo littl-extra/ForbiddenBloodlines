@@ -39,6 +39,7 @@ var _dragging := false
 var _resolved := false
 var auto_mode := false
 var _auto_button: Button
+var _wait_button: Button
 var _gambits_button: Button
 var _head_button: Button
 var _tail_button: Button
@@ -243,6 +244,7 @@ func _build_ui() -> void:
 	_tail_button = _button(layer, "Tail", Vector2(156, 1040), func() -> void: _order("tail"))
 	_net_button = _button(layer, "Net", Vector2(296, 1040), func() -> void: _order("net"))
 	_keep_button = _button(layer, "Keep", Vector2(436, 1040), func() -> void: _toggle_keep())
+	_wait_button = _button(layer, "Wait", Vector2(436, 1040), func() -> void: _order("wait"))
 	_auto_button = _button(layer, "Auto: off", Vector2(576, 1040), func() -> void:
 		auto_mode = not auto_mode
 		_auto_button.text = "G Auto: on" if auto_mode else "Auto: off"
@@ -292,7 +294,8 @@ func _build_ui() -> void:
 	# Retreat, and Gambits/Auto only once earned. Visible
 	# buttons share the bar width evenly, both orientations.
 	var all_bar := [_head_button, _tail_button, _net_button,
-		_keep_button, _exit_button, _gambits_button, _auto_button]
+		_keep_button, _wait_button, _exit_button,
+		_gambits_button, _auto_button]
 	var visible_bar: Array = []
 	for b in all_bar:
 		if b.visible:
@@ -907,6 +910,28 @@ func _process(delta: float) -> void:
 
 
 func _tap_select(screen_pos: Vector2) -> void:
+	# FFT Move: tap a blue tile, actor walks there, then
+	# Head/Tail/Net/Wait from that tile.
+	if not auto_mode:
+		var actor_id := battle.next_actor()
+		if actor_id != "" and battle.unit(actor_id)["team"] == "player":
+			var actor: Dictionary = battle.unit(actor_id)
+			if not bool(actor.get("moved_by_hand", false)):
+				var best_tile := Vector2i(-1, -1)
+				var best_tile_d := 70.0
+				for pos in battle.reachable(actor):
+					if pos == actor["pos"]:
+						continue
+					var tile_screen := _camera.unproject_position(
+						hex_to_world(pos, battle.level_at(pos)))
+					var td := tile_screen.distance_to(screen_pos)
+					if td < best_tile_d:
+						best_tile_d = td
+						best_tile = pos
+				if best_tile.x >= 0 and battle.manual_move(actor_id, best_tile):
+					_tone(520.0, 0.10, 200.0, "sine")
+					_refresh()
+					return
 	var best := ""
 	var best_d := 110.0
 	for u in battle.units:
