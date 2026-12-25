@@ -45,7 +45,7 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(6.1, 7.3, 6.1)
+	camera.position = Vector3(5.7, 6.8, 5.7)
 	camera.fov = 50.0
 	add_child(camera)
 	camera.look_at(Vector3(0, 0, -0.3), Vector3.UP)
@@ -144,18 +144,7 @@ func _restart() -> void:
 	battle = Battle.new()
 	battle.set_seed(seed_value)
 	battle.nets = 3
-	# FFT plateau: broad tiers, chunky cliffs, height you can use.
-	var levels := {}
-	for row in range(2, 10):
-		levels[Vector2i(3, row)] = 1
-		levels[Vector2i(4, row)] = 2
-		levels[Vector2i(5, row)] = 1
-	for row in range(4, 8):
-		levels[Vector2i(4, row)] = 3
-	levels[Vector2i(2, 9)] = 1
-	levels[Vector2i(6, 2)] = 1
-	levels[Vector2i(1, 10)] = 1
-	levels[Vector2i(7, 10)] = 1
+	var levels := Battle.generate_levels(seed_value, 9, 12)
 	battle.setup(Creatures.demo_squad(seed_value), 9, 12, levels)
 	paused = false
 	if _pause_button:
@@ -255,6 +244,27 @@ func _rebuild_world() -> void:
 	slab_mat.albedo_color = Color(0.28, 0.44, 0.24)
 	slab.material_override = slab_mat
 	_world.add_child(slab)
+	# Terrain apron: hexes run past the playable field to every
+	# edge of the screen. No void, ever.
+	for ay in range(-5, battle.grid_h + 5):
+		for ax in range(-5, battle.grid_w + 5):
+			if ax >= 0 and ay >= 0 and ax < battle.grid_w and ay < battle.grid_h:
+				continue
+			var apos := Vector2i(ax, ay)
+			var alevel := absi(ax * 7 + ay * 13) % 2
+			var atop := hex_to_world(apos, alevel)
+			var apron := MeshInstance3D.new()
+			var apron_mesh := CylinderMesh.new()
+			apron_mesh.top_radius = 0.56
+			apron_mesh.bottom_radius = 0.58
+			apron_mesh.height = 0.30 + 0.34 * float(alevel)
+			apron_mesh.radial_segments = 6
+			apron.mesh = apron_mesh
+			apron.position = Vector3(atop.x, atop.y - apron_mesh.height / 2.0, atop.z)
+			var apron_mat := StandardMaterial3D.new()
+			apron_mat.albedo_color = Color(0.30, 0.47, 0.25).darkened(0.05 * float(absi(ax + ay) % 3))
+			apron.material_override = apron_mat
+			_world.add_child(apron)
 	for y in range(battle.grid_h):
 		for x in range(battle.grid_w):
 			var pos := Vector2i(x, y)

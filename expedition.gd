@@ -149,7 +149,8 @@ func _fight() -> void:
 		_message = "No empire state to fight from."
 		_rebuild()
 		return
-	var levels := {}
+	var levels := Battle.generate_levels(
+		gs.expedition.day * 100003 + node["id"].hash(), 9, 12)
 	if node["kind"] == "stronghold" and node["id"] == "stronghold_wall":
 		levels = {Vector2i(7, 3): 2, Vector2i(7, 7): 2, Vector2i(8, 5): 3, Vector2i(6, 5): 1}
 	gs.pending_battle = {

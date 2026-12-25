@@ -151,6 +151,41 @@ func allies_of(u: Dictionary) -> Array:
 	return out
 
 
+## Procedural terrain: seeded value noise smoothed into broad
+## plateau tiers 0-3. Spawn columns stay low so nobody starts
+## on a cliff; the middle rises. Same seed, same field, always.
+static func generate_levels(seed_value: int, w: int = 9, h: int = 12) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var coarse: Dictionary = {}
+	for cy in range(0, h, 3):
+		for cx in range(0, w, 3):
+			coarse[Vector2i(cx, cy)] = rng.randf()
+	var levels: Dictionary = {}
+	for y in range(h):
+		for x in range(w):
+			var gx := float(x) / 3.0
+			var gy := float(y) / 3.0
+			var x0 := int(gx) * 3
+			var y0 := int(gy) * 3
+			var fx := gx - float(int(gx))
+			var fy := gy - float(int(gy))
+			var v00: float = coarse.get(Vector2i(x0, y0), 0.5)
+			var v10: float = coarse.get(Vector2i(mini(x0 + 3, w - 1), y0), 0.5)
+			var v01: float = coarse.get(Vector2i(x0, mini(y0 + 3, h - 1)), 0.5)
+			var v11: float = coarse.get(Vector2i(mini(x0 + 3, w - 1), mini(y0 + 3, h - 1)), 0.5)
+			var value := lerpf(lerpf(v00, v10, fx), lerpf(v01, v11, fx), fy)
+			# Center bias: the fight climbs toward the middle.
+			var center := 1.0 - absf(float(x) - float(w - 1) / 2.0) / (float(w) / 2.0)
+			value = value * 0.65 + center * 0.45
+			var level := clampi(int(value * 3.4), 0, 3)
+			if x <= 1 or x >= w - 2:
+				level = mini(level, 1)
+			if level > 0:
+				levels[Vector2i(x, y)] = level
+	return levels
+
+
 func level_at(pos: Vector2i) -> int:
 	return clampi(int(levels.get(pos, 0)), 0, 3)
 

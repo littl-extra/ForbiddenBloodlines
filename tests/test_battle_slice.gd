@@ -265,6 +265,21 @@ func _init() -> void:
 	check("step toward closes distance",
 		Battle.dist(Battle.step_toward(Vector2i(1, 5), Vector2i(7, 5)), Vector2i(7, 5)) == 5)
 
+	# Procedural terrain: deterministic, tiered, spawn-safe.
+	var terrain_a := Battle.generate_levels(4242, 9, 12)
+	var terrain_b := Battle.generate_levels(4242, 9, 12)
+	check("procgen terrain deterministic", terrain_a == terrain_b)
+	check("procgen terrain differs by seed",
+		Battle.generate_levels(777, 9, 12) != terrain_a)
+	var max_level := 0
+	var spawn_high := false
+	for pos in terrain_a:
+		max_level = maxi(max_level, int(terrain_a[pos]))
+		if (pos.x <= 1 or pos.x >= 7) and int(terrain_a[pos]) > 1:
+			spawn_high = true
+	check("procgen terrain reaches high ground", max_level >= 2)
+	check("procgen spawn columns stay low", not spawn_high)
+
 	# Full demo battle runs to a winner on gambits alone.
 	var demo = Battle.new()
 	demo.set_seed(20261224)
