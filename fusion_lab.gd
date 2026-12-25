@@ -526,7 +526,7 @@ func _rebuild() -> void:
 	if gs != null and gs.expedition != null:
 		var lines: Array = ["Stored"]
 		for creature in gs.roster():
-			lines.append("%s  T%d bond %d" % [creature["name"], int(creature.get("tier", 1)), int(creature.get("bond", 0))])
+			lines.append("%s  T%d bond %d" % [creature["name"], 5 - int(creature.get("tier", 1)), int(creature.get("bond", 0))])
 		_roster_label.text = "\n".join(lines)
 	else:
 		_roster_label.text = "Stored\n%s\n%s" % [_parents[0]["name"], _parents[1]["name"]]
@@ -557,7 +557,7 @@ func _rebuild() -> void:
 		_status.text = "%s + %s, result in the ring.\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait: %s." % [
 			_parents[0]["name"], _parents[1]["name"],
 			Bloodlines.display_name(_meal), dominant_parent["name"],
-			child["name"], child["tier"],
+			child["name"], 5 - int(child["tier"]),
 			child["signature"], Bloodlines.display_name(child["immunity"]),
 			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],
 			child["stats"]["speed"], child["stats"]["poise"],

@@ -83,7 +83,7 @@ does not ship. Introduce the consumers.
 
 - Capture joins roster, gambits and Auto unlock.
   FFXII lines ON/OFF reorder, compound AND/NOT.
-  Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 bottom, tier 4 top.
+  Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 top best, starter Tier 4, fusion climbs 4 to 1.
 - Workers by bloodline job, honest spots, hungry
   half work never die, recall plain.
 - Claimed nodes pay daily, raids, Fang guarding.

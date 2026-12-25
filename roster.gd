@@ -483,7 +483,7 @@ func _refresh() -> void:
 	_frame.modulate = Color.WHITE.lerp(accent.lightened(0.45), 0.10)
 	# Name in the parchment banner, bloodline line under it
 	# flanked by the painted emblems.
-	var title := "%s  T%d" % [c["name"], int(c.get("tier", 1))]
+	var title := "%s  T%d" % [c["name"], 5 - int(c.get("tier", 1))]
 	_card_label(title, 0.16, 0.074, 0.84, 0.114, 35,
 		Color(0.17, 0.11, 0.32), HORIZONTAL_ALIGNMENT_CENTER, false)
 	var blood: String = String(Bloodlines.NAMES.get(dominant, dominant))

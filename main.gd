@@ -22,7 +22,6 @@ const Hitstop = preload("res://addons/fx/hitstop.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
-const Settings = preload("res://src/settings.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -82,7 +81,8 @@ var _body_states: Dictionary = {}
 var _capture_pending: Dictionary = {}
 var _pause_toolkit = PauseToolkit.new()
 var _pause_panel: Panel
-var _settings_panel: PanelContainer
+var _settings_panel: Control
+var _settings_res: Resource
 var _haptics: Node
 var _hitstop: Node
 
@@ -123,9 +123,7 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	if _settings_panel != null and _settings_panel.visible:
-		_settings_panel.visible = false
-		if paused:
-			_pause_panel.visible = true
+		_settings_panel.close()
 		return
 	if paused:
 		_set_paused(false)
@@ -438,8 +436,8 @@ func _build_ui() -> void:
 		"resume": func() -> void: _set_paused(false),
 		"settings": func() -> void:
 			_pause_panel.visible = false
-			_pause_toolkit.open_settings(_settings()),
-	}, [{"label": "Sound", "key": "settings"}], [])
+			_pause_toolkit.open_settings(_settings_res),
+	}, [{"label": "Settings", "key": "settings"}], [])
 	var entry_y := 104.0
 	for entry in entries:
 		var entry_button := _button(_pause_panel,
@@ -447,11 +445,23 @@ func _build_ui() -> void:
 		entry_button.size = Vector2(360, 84)
 		entry_button.add_theme_font_size_override("font_size", 34)
 		entry_y += 108.0
-	_settings_panel = SettingsPanel.new()
-	_pause_toolkit.build_settings_ui(layer, _settings_panel,
-		_settings(), Callable(), func() -> void:
-			if _pause_toolkit.take_origin() == "pause":
-				_pause_panel.visible = true)
+	# The one Settings surface, shared with the title.
+	# Closed returns to pause; the Title Screen door
+	# saves and goes home, same as the old sound panel.
+	var built: Dictionary = SettingsPanel.build(
+		self, layer, _pause_toolkit,
+		func() -> void:
+			if _pause_toolkit.take_origin() == "pause" and paused:
+				_pause_panel.visible = true,
+		func() -> void:
+			_settings_panel.close()
+			var gs = get_node_or_null("/root/GameState")
+			if gs != null and gs.empire_live:
+				gs.return_to_title(get_tree())
+			else:
+				get_tree().change_scene_to_file("res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 
 ## One gate for pause state, so the button word, the
@@ -476,16 +486,6 @@ func _toggle_pause() -> void:
 		_close_editor()
 	_set_paused(true)
 
-
-## The one settings resource: UiSound's, so the panel
-## edits what every tone reads.
-func _settings() -> Resource:
-	var sound = get_node_or_null("/root/UiSound")
-	if sound != null and sound.settings != null:
-		return sound.settings
-	var fresh = Settings.new()
-	fresh.load_settings()
-	return fresh
 
 
 func _player_units() -> Array:
@@ -683,10 +683,10 @@ func _refresh_editor() -> void:
 	# The cap is a goal, not missing UI: name what earns more.
 	if int(u.get("bond", 0)) < Battle.FULL_BOND:
 		warnings.append("%s reads %d lines (tier %d + 1). Full bond adds one; fusion raises tier." % [
-			u["name"], cap, int(u.get("tier", 1))])
+			u["name"], cap, 5 - int(u.get("tier", 1))])
 	else:
 		warnings.append("%s reads %d lines (tier %d + 1, full bond +1). Fusion raises tier." % [
-			u["name"], cap, int(u.get("tier", 1))])
+			u["name"], cap, 5 - int(u.get("tier", 1))])
 	if lines.size() > cap:
 		warnings.append("Lines past %d are locked, kept as written, and do not fire." % cap)
 	for i in range(mini(lines.size(), cap)):
