@@ -1,0 +1,119 @@
+# Forbidden Bloodlines: progression
+
+Micheal, 2026-12-25: start small, grow from there. Get a
+handle on progression before continuing, whole loop.
+This doc is the one map. VISION says why, DESIGN says
+what, DECISIONS says locked calls, GAMBITS/FARM say
+their systems. This says in what order the player
+earns them, what is code, what is draft, what is
+missing. Update it when a gate lands or moves.
+
+## The loop
+
+Capture by hand. Feed what you caught. Put workers on
+chores. Claim nodes that pay daily. Fuse bloodlines
+into stronger tiers. Beat Warlords, climb the Spire.
+Every stage hands one manual job to automation and
+opens one new manual job. Nobody watches a battle
+they have already solved; nobody is handed a system
+they have not earned.
+
+## Stages
+
+### Stage 0: Hands (day one)
+
+Three starters, manual Move then Act, tap blue tile,
+tap foe, Head/Tail/Keep/Net/Wait. No gambits, no
+Auto. Farm by hand: walk the actor, tend plots,
+collect eggs, queue Kitchen. Map: march by hand,
+fog, nearest den, craft first net. Not meant to win
+them all; smart positioning is the edge.
+Code: gambits/Auto hidden until first capture,
+manual move, walkable farm, 200x200 fogged map.
+
+### Stage 1: First capture, first worker
+
+Capture joins roster: gambits and Auto unlock
+(FFXII shape, ON/OFF lines, priority reorder).
+Assign workers: chores leave your hands one job at
+a time (Briar farms, Mire waters, Gale mills, Kiln
+cooks, Shell hauls, Fang hunts/guards). Claim first
+farmstead/sawmill/mine: daily yields, raids if
+unguarded. Bond grows by feeding favorites.
+Code: unlock, jobs, nodes, raids, guarding, bond.
+Draft: gambit condition/action earn sources beyond
+line cap (tier + 1, +1 full bond).
+
+### Stage 2: Fusion
+
+Full-bond pair fuses: meal picks dominant, parts
+chosen, exact preview, lineage codex. Tier 2, second
+bloodline, signature. Forbidden pairs need Heirloom
+Core. Squad cap grows with strongholds (4, +1 each,
+max 6). Deeper gambits: compound AND/NOT clauses.
+Code: fusion, signatures 21, squad cap, compound.
+Missing: fusion part picker UI, condition/action
+gating in editor (catalog open once unlocked).
+
+### Stage 3: Territory
+
+Both strongholds claimed, Spire unlocked. Warlord
+squads (swarm, artillery wall) cannot be netted.
+Guard coverage matters at distance. Auto-farm
+patrol teams: march/fight unwatched, report
+resources/kills/captures, stop on KO/nets/food.
+Code: strongholds, Spire gate, guarding.
+Missing: patrol/auto-farm ceiling system, then
+ration it. Travel days at 200x200 are the cost.
+
+### Stage 4: Spire and Ascension
+
+Spire win pays Pristine Catalyst + Heirloom Core,
+Ascension count rises. Tier 3/4 fusion, Apex and
+forbidden signatures, six-line gambit programs.
+Endgame teeth, gated on Micheal's lock: adaptive
+Warlords, territory defense, forbidden fusions
+opening mechanics, seasonal mutators. Not built
+unasked.
+Code: Spire rewards, tier math, line cap 6.
+Missing: teeth. This is the lock that matters most.
+
+## Gate table
+
+| System | Earned by | State |
+|---|---|---|
+| Gambits + Auto | first capture | code |
+| Gambit lines | tier + 1, +1 full bond | code |
+| Compound clauses | (open) | code, ungated |
+| Conditions/actions catalog | (open) | code, ungated |
+| Worker jobs | roster beyond squad | code |
+| Node yields | claim node | code |
+| Guarding | Fang worker post | code |
+| Fusion | full bond pair | code |
+| Forbidden fusion | Heirloom Core | code |
+| Squad cap 5/6 | strongholds | code |
+| Spire | both strongholds | code |
+| Patrol auto-farm | ? | missing |
+| Endgame teeth | Ascension | unbuilt, Micheal lock |
+| Seasons | after automation proven | off v1, locked |
+
+## Start small rules
+
+- UI shows only earned systems. Locked reads as a
+  goal with its earn source, never dead buttons.
+- Farm starts a yard, grows to empire: plots,
+  stations, workers, then territory pays it.
+- Map starts fog and one den in reach; continent
+  reveals by marching.
+- Fight starts hands and positioning; programs
+  come later.
+- Every gate is a removal from a proven whole
+  (build ceiling, then ration), never a promise.
+
+## Open locks for Micheal
+
+1. Gambit condition/action earn sources (GAMBITS.md
+   draft ladder) or keep catalog open after unlock.
+2. Patrol auto-farm earn point and stop rules.
+3. Endgame teeth pick.
+4. Farm growth gates: plot/station expansion costs.

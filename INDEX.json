@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 123,
+ "file_count": 124,
  "files": [
   {
    "path": "INDEX.json",
@@ -1190,8 +1190,8 @@
   {
    "path": "docs/DECISIONS.md",
    "kind": "md",
-   "lines": 103,
-   "bytes": 5016,
+   "lines": 116,
+   "bytes": 5566,
    "headings": [
     "Forbidden Bloodlines: locked calls",
     "Portrait, hexes, and scale (2026-12-24, Micheal)",
@@ -1200,7 +1200,8 @@
     "Build the ceiling, then ration it (2026-12-24, Micheal)",
     "Random stays random, no save scumming (2026-12-25, Micheal)",
     "Portrait and landscape both (2026-12-25)",
-    "Not meant to win them all; gambits earned (2026-12-25, Micheal)"
+    "Not meant to win them all; gambits earned (2026-12-25, Micheal)",
+    "Progression before continuing (2026-12-25, Micheal)"
    ],
    "doc": "Design source: `docs/DESIGN.md` (Creature Empire: Bloodline & Fusion Schema v2, 2026-12-24, from Micheal's phone folder)."
   },
@@ -1361,6 +1362,26 @@
     "Toolbox brief (Godot Spike, 2026-12-24)"
    ],
    "doc": "Micheal plays Christmas Day like a new player. Watchdog every 10 minutes (Micheal retimed 2026-12-24), one verified slice per run, suites before pipe, hashes reported. Still working at wake is the sign."
+  },
+  {
+   "path": "docs/PROGRESSION.md",
+   "kind": "md",
+   "lines": 119,
+   "bytes": 4313,
+   "headings": [
+    "Forbidden Bloodlines: progression",
+    "The loop",
+    "Stages",
+    "Stage 0: Hands (day one)",
+    "Stage 1: First capture, first worker",
+    "Stage 2: Fusion",
+    "Stage 3: Territory",
+    "Stage 4: Spire and Ascension",
+    "Gate table",
+    "Start small rules",
+    "Open locks for Micheal"
+   ],
+   "doc": "Micheal, 2026-12-25: start small, grow from there. Get a handle on progression before continuing, whole loop. This doc is the one map. VISION says why, DESIGN says what, DECISIONS says locked calls, GAMBITS/FARM say their systems. This says in what order the player earns them, what is code, what is draft, what is missing. Update it when a gate lands or moves."
   },
   {
    "path": "docs/REFERENCE.md",

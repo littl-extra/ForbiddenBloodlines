@@ -101,3 +101,16 @@ and the terrain between the lines matter. The first capture
 earns gambits and Auto together. Auto is a dumb pilot by
 design; smart manual play is the early edge, and the demo
 balance pin only asks Auto to win some seeds, not most.
+
+## Progression before continuing (2026-12-25, Micheal)
+
+Start small, grow from there. Whole loop handled in
+docs/PROGRESSION.md: stages Hands, First capture,
+Fusion, Territory, Spire/Ascension; gate table code
+vs draft vs missing; open locks listed there. Farm
+actor is tap-to-walk clicking (Rook call, Micheal
+delegated); empty/plain is the farm enemy, density
+landed 8dfaa62. Fight: 22x20 edge starts, manual
+Move then Act, single CT bar, one bottom bar,
+Auto/Gambits hidden until first capture. Map
+200x200 filled then fogged. All 24 parts done.
