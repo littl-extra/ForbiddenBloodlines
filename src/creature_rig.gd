@@ -9,6 +9,18 @@ var state := "idle"
 ## Locomotion reads it: wings hover, slither sways, burrow
 ## sinks. Empty means the generic walk.
 var limbs_part := ""
+## Identity the composer hands over in configure(): who this
+## body is, so idle and gait can read as its bloodline and
+## parts instead of one generic rhythm for the whole roster.
+var dominant := ""
+var second := ""
+var parts := {}
+var trait_id := ""
+var tier := 1
+var job := ""
+var _sockets := {}
+var _joints := {}
+var _joints_cached := false
 ## Slowest gait this body shows while its scene moves it.
 ## Map defenders pace a tiny oval: real speed reads near
 ## zero, so without a floor they glide with still legs.
@@ -175,6 +187,146 @@ static func moving_amount(speed: float, floor_amount: float) -> float:
 	return clampf(maxf(speed / 2.5, floor_amount), 0.0, 1.0)
 
 
+## Identity plumbing from the composer. Junk reads as a
+## generic creature, never a crash: unknown bloodlines get
+## the generic idle, missing parts the generic gait.
+func configure(identity: Dictionary) -> void:
+	dominant = String(identity.get("dominant", ""))
+	second = String(identity.get("second", ""))
+	var given_parts = identity.get("parts", {})
+	parts = given_parts.duplicate() if given_parts is Dictionary else {}
+	limbs_part = String(parts.get("limbs", limbs_part))
+	trait_id = String(identity.get("trait", ""))
+	tier = maxi(int(identity.get("tier", 1)), 1)
+	job = String(identity.get("job", ""))
+
+
+## Per-bloodline idle signature. Pure math, pinned by the
+## suite. Amplitudes clear the stills floor: head or body
+## rotation peaks past 0.15 rad, lift past 0.06, so six
+## idling starters name themselves from a burst still with
+## color ignored. Kiln pulses like a coal, Briar sways like
+## a tree, Shell settles slow and heavy, Fang scans in
+## snaps, Gale shuffles its wings, Mire weaves and bobs.
+static func idle_pose(bloodline: String, time: float,
+		phase: float, trait_name: String = "") -> Dictionary:
+	var pose := {"lift": 0.0, "lean": 0.0, "sway": 0.0,
+		"squash": 1.0, "head_yaw": 0.0, "head_pitch": 0.0,
+		"tail_amp": 0.0, "flap": 0.0}
+	var t := time + phase
+	match bloodline:
+		"kiln":
+			var pulse := pow(maxf(sin(t * 2.6), 0.0), 3.0)
+			pose["lift"] = 0.075 * pulse
+			pose["squash"] = 1.0 + 0.06 * pulse
+			pose["head_pitch"] = -0.20 * pulse
+			pose["tail_amp"] = 0.20 * pulse
+		"briar":
+			pose["lean"] = 0.17 * sin(t * 0.9)
+			pose["sway"] = 0.13 * sin(t * 0.9 + 0.6)
+			pose["head_yaw"] = 0.20 * sin(t * 0.9 - 0.8)
+			pose["lift"] = 0.03 * sin(t * 1.8)
+			pose["tail_amp"] = 0.25
+		"shell":
+			var settle := 0.5 + 0.5 * sin(t * 0.7)
+			pose["lift"] = -0.045 * settle
+			pose["squash"] = 1.0 - 0.055 * settle
+			pose["head_pitch"] = 0.18 * settle
+			pose["lean"] = 0.05 * sin(t * 0.7)
+		"fang":
+			pose["head_yaw"] = 0.55 * tanh(2.4 * sin(t * 1.25))
+			pose["lean"] = -0.09 - 0.05 * sin(t * 2.5)
+			pose["lift"] = -0.03 + 0.025 * sin(t * 5.0)
+			pose["tail_amp"] = 0.45
+		"gale":
+			var shuffle := pow(maxf(sin(t * 1.7), 0.0), 2.0)
+			pose["flap"] = 0.42 * shuffle
+			pose["lift"] = 0.07 * shuffle
+			pose["head_yaw"] = 0.22 * sin(t * 2.1)
+			pose["lean"] = -0.08 * shuffle
+		"mire":
+			pose["sway"] = 0.21 * sin(t * 1.4)
+			pose["lift"] = 0.055 * sin(t * 2.8)
+			pose["head_yaw"] = 0.26 * sin(t * 1.4 + 1.1)
+			pose["squash"] = 1.0 + 0.04 * sin(t * 2.8 + 0.7)
+			pose["tail_amp"] = 0.35
+		_:
+			pose["head_yaw"] = 0.10 * sin(t * 0.8)
+			pose["lift"] = 0.02 * sin(t * 2.2)
+	# Trait trims the signature, never replaces it.
+	var amp := 1.0
+	if trait_name == "quickblood":
+		amp = 1.18
+	elif trait_name == "tireless":
+		amp = 0.55
+	elif trait_name == "stonebelly":
+		pose["squash"] = float(pose["squash"]) - 0.03
+		pose["lift"] = float(pose["lift"]) - 0.02
+	if amp != 1.0:
+		for key in ["lift", "lean", "sway", "head_yaw",
+				"head_pitch", "tail_amp", "flap"]:
+			pose[key] = float(pose[key]) * amp
+		pose["squash"] = 1.0 + (float(pose["squash"]) - 1.0) * amp
+	return pose
+
+
+## Per-limb gait: one rotation per named joint the composer
+## built. Pure math, pinned by the suite. Diagonal pairs
+## step together for rootstride, burrow and pounce; blast
+## hop drives both hind legs as one piston pair against the
+## front pair; wings beat inner first with the outer fan
+## lagging and folding; slither sends a wave down the fin
+## ridge head to tail. Legs rest at zero when still, wings
+## and fins keep a small idle motion. Unknown limbs and
+## missing joints read as no motion, never a crash.
+static func limb_pose(limbs: String, moving: float,
+		time: float, phase: float) -> Dictionary:
+	var m := clampf(moving, 0.0, 1.0)
+	var out := {}
+	var t := time + phase
+	match limbs:
+		"wings":
+			var freq := 6.0 + 7.0 * m
+			var amp := 0.14 + 0.34 * m
+			var inner := amp * sin(time * freq + phase)
+			var outer := amp * 0.45 * sin(time * freq + phase - 0.75)
+			out["WingLInner"] = Vector3(inner, 0, 0)
+			out["WingRInner"] = Vector3(-inner, 0, 0)
+			out["WingLOuter"] = Vector3(outer, 0, 0)
+			out["WingROuter"] = Vector3(-outer, 0, 0)
+			_leg_swing(out, m, 0.18, 7.0, t)
+		"slither":
+			for i in range(4):
+				out["Fin%d" % i] = Vector3(0,
+					(0.14 + 0.30 * m) * sin(t * (2.2 + 2.2 * m) - float(i) * 0.9), 0)
+			out["SideFinL"] = Vector3((0.10 + 0.25 * m) * sin(t * 3.4), 0, 0)
+			out["SideFinR"] = Vector3(-(0.10 + 0.25 * m) * sin(t * 3.4), 0, 0)
+		"blast_hop":
+			var drive := m * 0.55 * sin(t * 5.2)
+			out["LegBL"] = Vector3(0, 0, drive)
+			out["LegBR"] = Vector3(0, 0, drive)
+			out["LegFL"] = Vector3(0, 0, -0.65 * drive)
+			out["LegFR"] = Vector3(0, 0, -0.65 * drive)
+		"rootstride":
+			_leg_swing(out, m, 0.48, 3.2, t)
+		"burrow":
+			_leg_swing(out, m, 0.38, 4.4, t)
+		"pounce":
+			_leg_swing(out, m, 0.58, 5.2, t)
+		_:
+			_leg_swing(out, m, 0.42, 9.0, t)
+	return out
+
+
+static func _leg_swing(out: Dictionary, m: float,
+		amp: float, freq: float, t: float) -> void:
+	var a := m * amp * sin(t * freq)
+	out["LegFL"] = Vector3(0, 0, a)
+	out["LegBR"] = Vector3(0, 0, a)
+	out["LegFR"] = Vector3(0, 0, -a)
+	out["LegBL"] = Vector3(0, 0, -a)
+
+
 static func locomotion_pose(limbs: String, moving: float,
 		time: float, phase: float) -> Dictionary:
 	var m := clampf(moving, 0.0, 1.0)
@@ -246,7 +398,8 @@ static func locomotion_pose(limbs: String, moving: float,
 ## stun flutters half-lidded, capture stares wide, victory
 ## squints happy. Unknown modes blink like idle.
 static func eye_open(time: float, phase: float,
-		mode: String) -> float:
+		mode: String, bloodline: String = "",
+		trait_name: String = "") -> float:
 	match mode:
 		"ko":
 			return 0.08
@@ -257,8 +410,18 @@ static func eye_open(time: float, phase: float,
 		"victory":
 			return 0.55 + 0.10 * sin(time * 6.0 + phase)
 	var period := 2.8 + 2.2 * fposmod(phase * 0.618, 1.0)
-	var local := fposmod(time + phase * 1.7, period)
+	# Shell blinks slow and long, Fang rare and fast,
+	# Tireless half-lidded calm stretches the period out.
 	var blink := 0.24
+	if bloodline == "shell":
+		period *= 1.7
+		blink = 0.42
+	elif bloodline == "fang":
+		period *= 1.45
+		blink = 0.15
+	if trait_name == "tireless":
+		period *= 1.5
+	var local := fposmod(time + phase * 1.7, period)
 	if local < period - blink:
 		return 1.0
 	var k := (local - (period - blink)) / blink
@@ -370,7 +533,35 @@ func _collect_meshes(node: Node, out: Array) -> void:
 
 
 func _socket(socket_name: String) -> Node3D:
-	return get_node_or_null("Rig/" + socket_name) as Node3D
+	if not _sockets.has(socket_name):
+		_sockets[socket_name] = get_node_or_null(
+			"Rig/" + socket_name) as Node3D
+	return _sockets[socket_name]
+
+
+## Named limb joints under the Limbs socket, cached once.
+## Bodies built before joints existed simply have none and
+## the socket gait carries them, as it always did.
+func _joint(joint_name: String) -> Node3D:
+	if not _joints_cached:
+		_joints_cached = true
+		var limbs := _socket("Limbs")
+		if limbs:
+			for joint_name2 in ["LegFL", "LegFR", "LegBL",
+					"LegBR", "WingLInner", "WingRInner",
+					"SideFinL", "SideFinR",
+					"Fin0", "Fin1", "Fin2", "Fin3"]:
+				var found := limbs.get_node_or_null(joint_name2) as Node3D
+				if found:
+					_joints[joint_name2] = found
+			for side_name in ["WingLOuter", "WingROuter"]:
+				var inner_name: String = String(side_name).replace("Outer", "Inner")
+				var inner := _joints.get(inner_name) as Node3D
+				if inner:
+					var outer := inner.get_node_or_null(side_name) as Node3D
+					if outer:
+						_joints[side_name] = outer
+	return _joints.get(joint_name) as Node3D
 
 
 func _process(delta: float) -> void:
@@ -393,7 +584,7 @@ func _process(delta: float) -> void:
 		eye_mode = "capture"
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
 		eye_mode = "victory"
-	var open_amount := eye_open(_time, _phase, eye_mode)
+	var open_amount := eye_open(_time, _phase, eye_mode, dominant, trait_id)
 	var head_socket := _socket("Head")
 	if head_socket:
 		for eye_name in ["EyeL", "EyeR"]:
@@ -499,23 +690,50 @@ func _process(delta: float) -> void:
 	var moving := moving_amount(_speed, gait_floor)
 	# The limbs part owns the gait; breathing rides under it.
 	var gait := locomotion_pose(limbs_part, moving, _time, _phase)
-	rig.position.y = 0.03 + 0.035 * breathe + float(gait["lift"]) + float(pose["lift"])
-	rig.rotation.z += float(gait["lean"])
+	# Bloodline idle signature rides under the gait and
+	# hands over as travel takes the body.
+	var idle := idle_pose(dominant, _time, _phase, trait_id)
+	var idle_weight := (1.0 - moving) * float(pose["upright"]) \
+		if state == "idle" else 0.0
+	rig.position.y = 0.03 + 0.035 * breathe + float(gait["lift"]) + float(pose["lift"]) \
+		+ float(idle["lift"]) * idle_weight
+	rig.rotation.z += float(gait["lean"]) \
+		+ float(idle["lean"]) * idle_weight
 	rig.scale = base_scale * Vector3(1.0 - 0.02 * breathe,
-		(1.0 + 0.03 * breathe) * float(pose["squash"]) * float(gait["squash"]),
+		(1.0 + 0.03 * breathe) * float(pose["squash"]) * float(gait["squash"]) \
+			* lerpf(1.0, float(idle["squash"]), idle_weight),
 		1.0 - 0.02 * breathe)
 	var head := _socket("Head")
 	if head:
-		head.rotation.z = 0.07 * sin(t * 1.4)
-		head.rotation.y = 0.10 * sin(t * 0.6)
+		head.rotation.z = 0.07 * sin(t * 1.4) \
+			+ float(idle["head_pitch"]) * idle_weight
+		head.rotation.y = 0.10 * sin(t * 0.6) \
+			+ float(idle["head_yaw"]) * idle_weight
 	var tail := _socket("Tail")
 	if tail:
-		tail.rotation.y = (0.28 + 0.30 * moving) * sin(t * 2.6 + moving * _time * 4.0)
+		tail.rotation.y = (0.28 + 0.30 * moving
+			+ float(idle["tail_amp"]) * idle_weight) \
+			* sin(t * 2.6 + moving * _time * 4.0)
 		tail.rotation.z = 0.08 * sin(t * 2.6 + 1.2)
 	var limbs := _socket("Limbs")
 	if limbs:
-		limbs.rotation.x = float(gait["flap"])
-		limbs.rotation.z = 0.03 * sin(t) + float(gait["swing"])
+		# Wing joints carry the beat now; the socket keeps a
+		# quarter of it as body language. Legs swing per
+		# joint, so the socket swing retires to a sway.
+		var has_wings := _joint("WingLInner") != null
+		limbs.rotation.x = float(gait["flap"]) * (0.25 if has_wings else 1.0)
+		limbs.rotation.z = 0.03 * sin(t) + float(gait["swing"]) * 0.3
+		var limb_rotations := limb_pose(limbs_part, moving, _time, _phase)
+		if has_wings and idle_weight > 0.0:
+			var shuffle := float(idle["flap"]) * idle_weight
+			limb_rotations["WingLInner"] = Vector3(
+				float((limb_rotations["WingLInner"] as Vector3).x) + shuffle, 0, 0)
+			limb_rotations["WingRInner"] = Vector3(
+				float((limb_rotations["WingRInner"] as Vector3).x) - shuffle, 0, 0)
+		for joint_name in limb_rotations:
+			var joint := _joint(String(joint_name))
+			if joint:
+				joint.rotation = limb_rotations[joint_name]
 	var hide := _socket("Hide")
 	if hide:
 		hide.scale = Vector3.ONE * (1.0 + 0.02 * sin(t + 0.5))
@@ -526,7 +744,8 @@ func _process(delta: float) -> void:
 			+ 0.16 * sin(_time * 7.0 + _phase) * wobble
 		if head:
 			head.rotation.z = -0.35 + 0.12 * sin(_time * 5.0)
-	rig.rotation.y = float(pose["shake"]) + float(gait["sway"])
+	rig.rotation.y = float(pose["shake"]) + float(gait["sway"]) \
+		+ float(idle["sway"]) * idle_weight
 	if _attack_t > 0.0:
 		_attack_t -= delta
 		var k := sin(clampf(_attack_t / 0.38, 0.0, 1.0) * PI)
@@ -581,7 +800,8 @@ func _process(delta: float) -> void:
 		rig.rotation.y = 0.25 * sin(_time * 40.0) * k
 	else:
 		# Shaking a stun off lives here when nothing hit it.
-		rig.rotation.y = float(pose["shake"]) + float(gait["sway"])
+		rig.rotation.y = float(pose["shake"]) + float(gait["sway"]) \
+			+ float(idle["sway"]) * idle_weight
 	if _capture_t < CAPTURE_TIME + 0.3:
 		# The net wins slowly: thrash overrides the stun wobble,
 		# head and tail fight hardest, then everything settles.

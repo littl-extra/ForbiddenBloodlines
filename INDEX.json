@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 127,
+ "file_count": 129,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
    "lines": 6050,
-   "bytes": 186269
+   "bytes": 186270
   },
   {
    "path": "README.md",
@@ -2172,8 +2172,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2229,
-   "bytes": 82972,
+   "lines": 2322,
+   "bytes": 86363,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2250,8 +2250,14 @@
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
+     "name": "_joint_limbs",
+     "line": 2240,
+     "args": "socket: Node3D, limbs: String",
+     "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
+    },
+    {
      "name": "_legs",
-     "line": 2223,
+     "line": 2316,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -2294,86 +2300,98 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 603,
-   "bytes": 22994,
+   "lines": 823,
+   "bytes": 31218,
    "functions": [
     {
      "name": "_ready",
-     "line": 40,
+     "line": 52,
      "args": ""
     },
     {
      "name": "set_state",
-     "line": 50,
+     "line": 62,
      "args": "next: String",
      "doc": "State changes are transitions, not teleports. Re-asserting the same state (the scene refreshes every frame of truth) must never restart the clock."
     },
     {
      "name": "transitioning",
-     "line": 58,
+     "line": 70,
      "args": ""
     },
     {
      "name": "transition_time",
-     "line": 62,
+     "line": 74,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "capture_pose",
-     "line": 130,
+     "line": 142,
      "args": "elapsed: float",
      "doc": "The prey fights the net: quiet while it flies (0.55s, the scene's arc), then three thrashes that lose strength, then a settled crouch. Pure math, pinned by the suite."
     },
     {
      "name": "victory_pose",
-     "line": 150,
+     "line": 162,
      "args": "elapsed: float",
      "doc": "Winners hop: a crouch, two hops (second smaller), land neutral. Delay is the caller's stagger, so a squad never hops in lockstep. Pure math, pinned by the suite."
     },
     {
      "name": "moving_amount",
-     "line": 174,
+     "line": 186,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
+     "name": "configure",
+     "line": 193,
+     "args": "identity: Dictionary",
+     "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
+    },
+    {
      "name": "play_capture_struggle",
-     "line": 331,
+     "line": 494,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 335,
+     "line": 498,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 339,
+     "line": 502,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 344,
+     "line": 507,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 349,
+     "line": 512,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 365,
+     "line": 528,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 372,
+     "line": 535,
      "args": "socket_name: String"
     },
     {
+     "name": "_joint",
+     "line": 545,
+     "args": "joint_name: String",
+     "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
+    },
+    {
      "name": "_process",
-     "line": 376,
+     "line": 567,
      "args": "delta: float"
     }
    ],
@@ -2385,7 +2403,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node3D",
-   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
+   "doc": "Procedural life for a creature body. No keyframes: breathing, head bob, tail wag, wing flap, squash, all math with a per- creature phase so a squad never moves in lockstep. States: idle, stun, ko. Impulses: attack lunge, hit shake. Which limbs part this body wears, set by the composer. Locomotion reads it: wings hover, slither sways, burrow sinks. Empty means the generic walk. Identity the composer hands over in configure(): who this body is, so idle and gait can read as its bloodline and parts instead of one generic rhythm for the whole roster. Slowest gait this body shows while its scene moves it. Map defenders pace a tiny oval: real speed reads near zero, so without a floor they glide with still legs. Battle and the warband leave it 0; speed tells truth. Tier and species-plan scale the composer put on the Rig node. Breathing multiplies it, never replaces it: a tier 4 Apex must stay bigger than a tier 1 wild while it idles. Seconds from net throw to the prey settling in it, and the victory hop's full arc. The scene hides a captured body only after CAPTURE_TIME, so the net never lands on an empty hex."
   },
   {
    "path": "src/creatures.gd",
@@ -3362,6 +3380,55 @@
    "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Player sound settings, loaded once here and read on every tone. The settings panel edit"
   },
   {
+   "path": "tests/test_animation.gd",
+   "kind": "gd",
+   "lines": 196,
+   "bytes": 7027,
+   "functions": [
+    {
+     "name": "check",
+     "line": 17,
+     "args": "label: String, ok: bool"
+    },
+    {
+     "name": "_init",
+     "line": 26,
+     "args": ""
+    },
+    {
+     "name": "_peak",
+     "line": 30,
+     "args": "bloodline: String, key: String"
+    },
+    {
+     "name": "_find",
+     "line": 38,
+     "args": "node: Node, node_name: String"
+    },
+    {
+     "name": "_run",
+     "line": 48,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Rig",
+    "Body",
+    "Creatures",
+    "Bloodlines"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creature_rig.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Animation depth first slice: rig identity, per-bloodline idle signatures, per-limb gait joints. Pure pose pins plus built-body integration: joints exist where the limbs part earns them, junk identity reads generic, tier scale survives idle, blink differs by bloodline."
+  },
+  {
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 120,
@@ -3716,8 +3783,8 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 694,
-   "bytes": 27938,
+   "lines": 700,
+   "bytes": 28168,
    "functions": [
     {
      "name": "check",
@@ -3787,8 +3854,8 @@
   {
    "path": ".github/workflows/tests.yml",
    "kind": "yml",
-   "lines": 65,
-   "bytes": 2971
+   "lines": 66,
+   "bytes": 3028
   },
   {
    "path": "addons/ui_kit/README.md",
@@ -5756,6 +5823,40 @@
    "refs": [],
    "extends": "RefCounted",
    "doc": "Greyscale patterns made in code, tinted by albedo. No image files. Same kind, same pixels, every run: grain is deterministic tileable value noise (wrapped hash lattice), never a shared RNG stream, so call order cannot change a pattern and mipmaps settle instead of shimmering the way per-pixel white noise did. Every pattern is built from modulo coordinates and periodic noise, so it tiles seamlessly in both axes. Unknown kinds fall back to ground rather than crashing a caller with a typo.  Four quality tiers. \"normal\" is the shipped 128px set and is frozen: its pixels do not change when higher work lands. \"best\" is 256px, the same patterns refined with micro-detail, and is frozen too. \"ultra\" is 512px, the best pattern refined once more. \"maximum\" is 1024px, the ultra pattern refined once more, behind set_quality() for a settings toggle. Caches are keyed by quality, so flipping back returns the exact objects from before; the cost is holding every built tier (about 1.7 MB normal, about 6.8 MB best, about 27 MB ultra, about 108 MB maximum, all kinds and normals, mipmaps included). Structural kinds get a normal map; soft kinds would just look embossed, so they stay flat and cheaper. Bas"
+  },
+  {
+   "path": "tools/anim_render.gd",
+   "kind": "gd",
+   "lines": 137,
+   "bytes": 4863,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 97,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 101,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Bloodlines",
+    "Creatures",
+    "OUT_DIR",
+    "NAMES"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/bloodlines.gd",
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on animation renders: six starters idling in their bloodline signatures and travelling in their limb gaits, frame strips over time, portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim_render.gd"
   },
   {
    "path": "tools/heads_render.gd",

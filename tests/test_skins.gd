@@ -511,11 +511,17 @@ func _init() -> void:
 			String(primary.get_meta("skin_bloodline", ""))
 			== limb_bloodlines[i])
 		var socket := find_named(wearer, "Limbs")
+		# Limb meshes nest under gait joints now; the budget
+		# counts every mesh in the socket, joints or not.
 		var limb_meshes := 0
-		for child in socket.get_children():
-			if child is MeshInstance3D and not String(
-					child.name).begins_with("PatternTip"):
-				limb_meshes += 1
+		var stack: Array = [socket]
+		while not stack.is_empty():
+			var node: Node = stack.pop_back()
+			for child in node.get_children():
+				stack.append(child)
+				if child is MeshInstance3D and not String(
+						child.name).begins_with("PatternTip"):
+					limb_meshes += 1
 		check(limb_ids[i] + " mesh budget 7 to 16",
 			limb_meshes >= 7 and limb_meshes <= 16
 			and visible_meshes(wearer) <= 66)

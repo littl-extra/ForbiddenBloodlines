@@ -1560,7 +1560,8 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	if quality == "portrait":
 		body_opts["clearcoat"] = 0.35
 	var body_mat := _skin_mat("body", dominant, body_color, body_opts)
-	var parts: Dictionary = creature.get("parts", {})
+	var given_parts = creature.get("parts", {})
+	var parts: Dictionary = given_parts if given_parts is Dictionary else {}
 	var limbs := String(parts.get("limbs", ""))
 	root.set("limbs_part", limbs)
 	var slither := limbs == "slither"
@@ -1684,6 +1685,11 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 				rig.scale *= entry["plan"]
 				break
 	root.set("base_scale", rig.scale)
+	root.call("configure", {"dominant": dominant,
+		"second": second, "parts": parts,
+		"trait": String(creature.get("trait", "")),
+		"tier": tier,
+		"job": String(creature.get("job", ""))})
 	if second != "":
 		var ring_color: Color = GOLD if forbidden else \
 			LIT.get(dominant, Color.WHITE) if apex else \
@@ -2218,6 +2224,93 @@ static func _build_limbs(socket: Node3D, limbs: String,
 					Vector3(0.55 * side, 0, 0.15))
 		_:
 			_legs(socket, leg_mat, 0.4)
+
+	_joint_limbs(socket, limbs)
+
+
+## Named limb joints for per-limb gait. Meshes are built in
+## body space first, then reparented under hip, shoulder or
+## fin joints with offsets preserved, so silhouettes do not
+## move a hair and the rig can swing each leg, beat each
+## wing segment, and wave the slither fin ridge. Seat
+## decides: low and wide is a leg quadrant, high and wide
+## is a wing segment, ridge fins stand on the spine line.
+## Center pieces (dirt skirt, wet trail, chest) stay on
+## the socket where they belong.
+static func _joint_limbs(socket: Node3D, limbs: String) -> void:
+	var meshes: Array = []
+	for child in socket.get_children():
+		if child is MeshInstance3D:
+			meshes.append(child)
+	var joints := {}
+	# Ridge fin order is read before any reparenting moves
+	# a seat, head to tail by x.
+	var fin_index := {}
+	if limbs == "slither":
+		var ridge: Array = []
+		for mesh in meshes:
+			if absf(mesh.position.z) < 0.12 and mesh.position.y > 0.45:
+				ridge.append(mesh)
+		ridge.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+			return a.position.x > b.position.x)
+		for i in range(ridge.size()):
+			fin_index[ridge[i]] = i
+	for mesh in meshes:
+		var pos: Vector3 = mesh.position
+		var joint_name := ""
+		var joint_at := Vector3.ZERO
+		var parent: Node3D = socket
+		if limbs == "wings" and pos.y > 0.80 and absf(pos.z) > 0.12:
+			var side := signf(pos.z)
+			var side_name := "L" if side > 0.0 else "R"
+			var inner_at := Vector3(0.0, 0.92, 0.22 * side)
+			var inner := _make_joint(socket, joints,
+				"Wing" + side_name + "Inner", inner_at)
+			if absf(pos.z) > 0.60:
+				joint_at = Vector3(-0.20, 1.02, 0.62 * side)
+				joint_name = "Wing" + side_name + "Outer"
+				parent = inner
+				var outer := _make_joint(parent, joints,
+					joint_name, joint_at - inner_at)
+				_reparent_to(socket, mesh, outer, joint_at)
+				continue
+			joint_name = "Wing" + side_name + "Inner"
+			joint_at = inner_at
+		elif limbs == "slither" and absf(pos.z) < 0.12 and pos.y > 0.45:
+			joint_name = "Fin%d" % int(fin_index.get(mesh, 0))
+			joint_at = Vector3(pos.x, 0.45, 0.0)
+		elif limbs == "slither" and absf(pos.z) > 0.30:
+			var side := signf(pos.z)
+			joint_name = "SideFinL" if side > 0.0 else "SideFinR"
+			joint_at = Vector3(pos.x, 0.30, 0.18 * side)
+		elif pos.y < 0.70 and absf(pos.z) > 0.12:
+			joint_name = "Leg" + ("F" if pos.x > 0.0 else "B") \
+				+ ("L" if pos.z > 0.0 else "R")
+			joint_at = Vector3(0.32 if pos.x > 0.0 else -0.32,
+				0.45, 0.26 * signf(pos.z))
+		if joint_name != "":
+			var joint := _make_joint(parent, joints, joint_name, joint_at)
+			_reparent_to(socket, mesh, joint, joint_at)
+
+
+static func _make_joint(parent: Node3D, joints: Dictionary,
+		joint_name: String, at: Vector3) -> Node3D:
+	if joints.has(joint_name):
+		return joints[joint_name]
+	var joint := Node3D.new()
+	joint.name = joint_name
+	joint.position = at
+	parent.add_child(joint)
+	joints[joint_name] = joint
+	return joint
+
+
+static func _reparent_to(socket: Node3D, mesh: Node3D,
+		joint: Node3D, joint_at: Vector3) -> void:
+	var pos: Vector3 = mesh.position
+	socket.remove_child(mesh)
+	joint.add_child(mesh)
+	mesh.position = pos - joint_at
 
 
 static func _legs(root: Node3D, mat: Material, height: float) -> void:
