@@ -16,7 +16,6 @@ const SettingsPanel = preload("res://src/settings_panel.gd")
 const Settings = preload("res://src/settings.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 
-var _how_panel: PanelContainer
 var _confirm_panel: PanelContainer
 var _dim: ColorRect
 var _pause = PauseToolkit.new()
@@ -57,8 +56,7 @@ func _process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	if (_how_panel != null and _how_panel.visible) \
-			or (_confirm_panel != null and _confirm_panel.visible) \
+	if (_confirm_panel != null and _confirm_panel.visible) \
 			or (_settings_panel != null and _settings_panel.visible):
 		_show_panel(null)
 		return
@@ -144,15 +142,11 @@ func _build_ui() -> void:
 		else:
 			_start_new())
 	menu.append(new_game)
-	var how := ButtonStyle.apply(kit.button("How to Play", {}))
-	how.add_theme_font_size_override("font_size", 32)
-	how.pressed.connect(func() -> void: _show_panel(_how_panel))
-	menu.append(how)
 	# One stack, both orientations. Portrait rides the
 	# bottom center; landscape rides the left under the
 	# title. Watch Endgame came off the door by Micheal's
 	# word, 2026-12-25; the demo stays in code, unlisted.
-	var heights := [84.0, 84.0, 76.0]
+	var heights := [84.0, 84.0]
 	var bottom := -56.0
 	for i in range(menu.size() - 1, -1, -1):
 		var b: Button = menu[i]
@@ -177,7 +171,6 @@ func _build_ui() -> void:
 	sound_button.pressed.connect(func() -> void:
 		_pause.open_from("title", func() -> void:
 			_pause.open_settings(_settings())
-			_how_panel.visible = false
 			_confirm_panel.visible = false
 			_dim.visible = true))
 	layer.add_child(sound_button)
@@ -190,22 +183,6 @@ func _build_ui() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.visible = false
 	layer.add_child(_dim)
-	_how_panel = _panel(kit, layer, Vector2(60, 240), Vector2(600, 780))
-	Screen.fit(_how_panel)
-	Screen.wide(_how_panel, .5, .5, .5, .5, -300, -390, 300, 390)
-	var how_box := VBoxContainer.new()
-	how_box.add_theme_constant_override("separation", 24)
-	_how_panel.add_child(how_box)
-	var how_text := kit.label("Your empire starts with three creatures.\n\n1. March the map. Tap a hex, confirm March, then tap Fight. Marching spends move; End Day refills it.\n2. In battle, the turn order strip shows who acts next; faster creatures come up sooner. Your turn waits for you. Tap a foe, give Head or Tail orders. Painted hexes (fire, briar, bog) wear an owner ring: gold is yours, red is theirs. Pips over a hex count the turns it has left; a tall crown never fades. Fire spreads through briar, and bog puts fire out.\n3. Fill a wild creature's poise pips (the gold row over its head, labeled poise) to stun it; they turn green when it is stunned, then Keep it and throw a Net. Captured creatures join you. A rare trait (about 1 in 20 wilds) shows on the body and names itself on the plate: fins, belly stone, stride bands, voice rings, a sprout, or a crescent. That one is worth the Net.\n4. Claim the farmstead, sawmill and mine. They pay every day, but an unguarded node can be raided in the night. Put a Fang on Guard and Hunt work at the Farm: it guards one claimed node per job rank, and a steel ring marks a guarded node.\n5. End Day: everyone eats. Favorite meals build bond.\n6. Full bond? Fuse two creatures into a chimera with a signature.\n7. Take both strongholds. Then the Astral Spire.\n\nAutomation is earned. Gambits come later; hands first.", {})
-	how_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	how_text.add_theme_font_size_override("font_size", 29)
-	how_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	how_box.add_child(how_text)
-	var how_close := ButtonStyle.apply(kit.button("Got it", {"variant": "primary"}))
-	how_close.custom_minimum_size = Vector2(300, 72)
-	how_close.add_theme_font_size_override("font_size", 32)
-	how_close.pressed.connect(func() -> void: _show_panel(null))
-	how_box.add_child(how_close)
 	_confirm_panel = _panel(kit, layer, Vector2(80, 420), Vector2(560, 400))
 	var confirm_box := VBoxContainer.new()
 	confirm_box.add_theme_constant_override("separation", 24)
@@ -234,7 +211,6 @@ func _build_ui() -> void:
 			_pause.take_origin())
 
 func _show_panel(panel: PanelContainer) -> void:
-	_how_panel.visible = panel == _how_panel
 	_confirm_panel.visible = panel == _confirm_panel
 	if _settings_panel != null:
 		_settings_panel.visible = panel == _settings_panel
