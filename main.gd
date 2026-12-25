@@ -75,6 +75,12 @@ var _actor_ring_id := ""
 var _ring_clock := 0.0
 var _press_pos := Vector2.ZERO
 var _press_drag := 0.0
+## Live touch points by index, for two-finger pinch.
+## Magnify gestures alone never reached the phone
+## (farm learned this first), so pinch is tracked
+## from raw touches; magnify/wheel stay desktop paths.
+var _touches := {}
+var _pinch_dist := 0.0
 var _victory_panel: Panel
 var _victory_label: Label
 var _exit_button: Button
@@ -941,10 +947,40 @@ func _pan(relative: Vector2) -> void:
 	_apply_camera()
 
 
-## Mouse events only: touch arrives emulated as mouse, so
-## one path serves both, and taps on UI never reach the board.
+## Two raw touches pinch (phone), magnify/wheel zoom
+## (desktop), one finger drags/taps as emulated mouse,
+## and taps on UI never reach the board. Pinch never
+## selects: press drag saturates.
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMagnifyGesture:
+	if _settings_panel != null and _settings_panel.visible:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+		if _touches.size() >= 2:
+			_dragging = false
+			_press_drag = 999.0
+			var pts: Array = _touches.values()
+			_pinch_dist = (pts[0] as Vector2).distance_to(
+				pts[1])
+		else:
+			_pinch_dist = 0.0
+	elif event is InputEventScreenDrag:
+		if _touches.has(event.index):
+			_touches[event.index] = event.position
+		if _touches.size() >= 2 and _pinch_dist > 0.0:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2) \
+				.distance_to(pts[1])
+			if dist > 0.0:
+				_cam_zoom /= preload(
+					"res://src/settings_live.gd") \
+					.pinch_factor(dist / _pinch_dist)
+				_pinch_dist = dist
+				_apply_camera()
+	elif event is InputEventMagnifyGesture:
 		_cam_zoom /= preload("res://src/settings_live.gd") \
 			.pinch_factor(event.factor)
 		_apply_camera()
@@ -957,14 +993,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_camera()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_dragging = true
+				_dragging = _touches.size() < 2
 				_press_pos = event.position
-				_press_drag = 0.0
+				if _dragging:
+					_press_drag = 0.0
 			else:
 				if _dragging and _press_drag <= 16.0:
 					_tap_select(event.position)
 				_dragging = false
 	elif event is InputEventMouseMotion and _dragging:
+		if _touches.size() >= 2:
+			return
 		if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
 			_dragging = false
 			return

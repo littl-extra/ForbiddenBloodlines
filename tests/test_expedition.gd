@@ -246,6 +246,31 @@ func _init() -> void:
 	var before_pan: Vector3 = scene._cam_target
 	scene._pan(Vector2(0, 60))
 	check("map drag pans camera", scene._cam_target != before_pan)
+	# Two-finger pinch is the phone zoom path (magnify
+	# alone never reached it): spread moves closer and
+	# the gesture can never read as a march tap.
+	scene._cam_zoom = 2.0
+	var touch_a := InputEventScreenTouch.new()
+	touch_a.index = 0
+	touch_a.pressed = true
+	touch_a.position = Vector2(100, 100)
+	scene._unhandled_input(touch_a)
+	var touch_b := InputEventScreenTouch.new()
+	touch_b.index = 1
+	touch_b.pressed = true
+	touch_b.position = Vector2(200, 100)
+	scene._unhandled_input(touch_b)
+	var spread := InputEventScreenDrag.new()
+	spread.index = 1
+	spread.position = Vector2(300, 100)
+	scene._unhandled_input(spread)
+	check("map two-finger pinch zooms, never marches",
+		scene._cam_zoom < 2.0 and not scene._dragging
+		and scene._drag_dist > 48.0)
+	touch_a.pressed = false
+	scene._unhandled_input(touch_a)
+	touch_b.pressed = false
+	scene._unhandled_input(touch_b)
 	scene._ask_march(Vector2i(10, 100))
 	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(10, 100))
 	scene._confirm_march()

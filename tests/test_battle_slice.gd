@@ -819,6 +819,32 @@ func _init() -> void:
 		and Engine.max_fps == battle_cap)
 	Engine.max_fps = 30
 	main_scene._set_paused(false)
+	# Two-finger pinch is the phone zoom path (magnify
+	# alone never reached it): spread moves closer and
+	# the gesture can never read as a select tap.
+	main_scene._cam_zoom = 2.0
+	var touch_a := InputEventScreenTouch.new()
+	touch_a.index = 0
+	touch_a.pressed = true
+	touch_a.position = Vector2(100, 100)
+	main_scene._unhandled_input(touch_a)
+	var touch_b := InputEventScreenTouch.new()
+	touch_b.index = 1
+	touch_b.pressed = true
+	touch_b.position = Vector2(200, 100)
+	main_scene._unhandled_input(touch_b)
+	var spread := InputEventScreenDrag.new()
+	spread.index = 1
+	spread.position = Vector2(300, 100)
+	main_scene._unhandled_input(spread)
+	check("fight two-finger pinch zooms, never selects",
+		main_scene._cam_zoom < 2.0
+		and not main_scene._dragging
+		and main_scene._press_drag > 16.0)
+	touch_a.pressed = false
+	main_scene._unhandled_input(touch_a)
+	touch_b.pressed = false
+	main_scene._unhandled_input(touch_b)
 	# Terrain truth: Upheave raises data, the hex mesh must grow.
 	var raise_pos := Vector2i(2, 2)
 	main_scene.battle.levels[raise_pos] = 3

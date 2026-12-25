@@ -132,6 +132,25 @@ does not ship. Introduce the consumers.
   plus Reset and Close visible. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Pinch reaches phone 2026-12-25 (watchdog): map
+  and fight zoomed only on magnify gestures, which
+  never reached the phone (farm learned first), so
+  pinch and its Sensitivity consumer were dead
+  there. Both now track two raw touches like farm:
+  spread zooms through pinch_factor, drag distance
+  saturates so pinch never marches or selects, pan
+  and tap refuse while two fingers are down, fight
+  input refuses behind Settings like map/farm.
+  A concurrent main-front landing overwrote the
+  map half mid-run; restored on that tree, pin red
+  would have caught it. Behavioral pins in
+  test_expedition and
+  test_battle_slice (real touch events, zoom moves).
+  All 20 suites green, zero script errors; eyes map
+  and battle Settings both orientations, every row
+  plus Close visible. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

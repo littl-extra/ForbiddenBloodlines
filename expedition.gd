@@ -43,6 +43,12 @@ var _cam_zoom := 1.15
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
+## Live touch points by index, for two-finger pinch.
+## Magnify gestures alone never reached the phone
+## (farm learned this first), so pinch is tracked
+## from raw touches; magnify/wheel stay desktop paths.
+var _touches := {}
+var _pinch_dist := 0.0
 var _pending_cell := Vector2i(-1, -1)
 var _popup: Panel
 var _popup_label: Label
@@ -1002,6 +1008,34 @@ func _place_warband() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _settings_panel != null and _settings_panel.visible:
 		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+		if _touches.size() >= 2:
+			_dragging = false
+			_drag_dist = 999.0
+			var pts: Array = _touches.values()
+			_pinch_dist = (pts[0] as Vector2).distance_to(
+				pts[1])
+		else:
+			_pinch_dist = 0.0
+		return
+	if event is InputEventScreenDrag:
+		if _touches.has(event.index):
+			_touches[event.index] = event.position
+		if _touches.size() >= 2 and _pinch_dist > 0.0:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2) \
+				.distance_to(pts[1])
+			if dist > 0.0:
+				_cam_zoom /= preload(
+					"res://src/settings_live.gd") \
+					.pinch_factor(dist / _pinch_dist)
+				_pinch_dist = dist
+				_apply_camera()
+		return
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
 		_cam_zoom /= preload("res://src/settings_live.gd") \
@@ -1025,15 +1059,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		released = not event.pressed
 		at = event.position
 	elif event is InputEventMouseMotion and _dragging:
+		if _touches.size() >= 2:
+			return
 		_drag_dist += event.relative.length()
 		_pan(event.relative)
 		return
 	else:
 		return
 	if pressed:
-		_dragging = true
+		_dragging = _touches.size() < 2
 		_press_at = at
-		_drag_dist = 0.0
+		if _dragging:
+			_drag_dist = 0.0
 	elif released:
 		var was_drag := not _dragging or _drag_dist > 48.0
 		_dragging = false
