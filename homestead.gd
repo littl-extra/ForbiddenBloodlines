@@ -44,9 +44,6 @@ var _next_chatter := Chatter.FIRST_SEC
 var _last_speaker := -1
 var _chat_rng := RandomNumberGenerator.new()
 var _mill_spin := 0.0
-var _audio_pool: Array = []
-var _audio_next := 0
-var _tone_cache := {}
 var _amb_clock := 0.0
 var _amb_step := 0
 # Dawn banner (hud_kit), same gate as the map: queued at
@@ -201,10 +198,6 @@ func _build_stage() -> void:
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
 	add_child(_world)
-	for i in range(4):
-		var player := AudioStreamPlayer.new()
-		add_child(player)
-		_audio_pool.append(player)
 
 
 func _build_ui() -> void:
@@ -626,30 +619,10 @@ func _play_note(note: Dictionary) -> void:
 			float(note["volume_db"]) - 2.0))
 
 
+## Tones play through the one bank in UiSound; this
+## scene keeps only its note tables.
 func _tone(freq: float, dur: float, slide: float,
-		volume_db := -16.0) -> void:
-	var key := "%d_%d_%d" % [int(freq), int(dur * 100), int(slide)]
-	if not _tone_cache.has(key):
-		var rate := 22050
-		var frames := int(rate * dur)
-		var data := PackedByteArray()
-		data.resize(frames * 2)
-		for i in range(frames):
-			var t := float(i) / rate
-			var env := sin(PI * float(i) / frames)
-			var sample := int(sin(TAU * (freq + slide * t) * t)
-				* 8000.0 * env)
-			data.encode_s16(i * 2, sample)
-		var stream := AudioStreamWAV.new()
-		stream.format = AudioStreamWAV.FORMAT_16_BITS
-		stream.mix_rate = rate
-		stream.data = data
-		_tone_cache[key] = stream
-	if _audio_pool.is_empty():
-		return
-	var player: AudioStreamPlayer = _audio_pool[
-		_audio_next % _audio_pool.size()]
-	_audio_next += 1
-	player.volume_db = volume_db
-	player.stream = _tone_cache[key]
-	player.play()
+		volume_db := 0.0) -> void:
+	var sound = get_node_or_null("/root/UiSound")
+	if sound:
+		sound.play_tone(freq, dur, slide, "sine", volume_db)

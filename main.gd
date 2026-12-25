@@ -39,9 +39,6 @@ var _keep_button: Button
 var _editor: Panel
 var _editor_idx := 0
 var _think_label: Label
-var _audio: AudioStreamPlayer
-var _audio_pool: Array = []
-var _audio_next := 0
 var _selected_target := ""
 var _target_ring: MeshInstance3D
 var _actor_ring: MeshInstance3D
@@ -55,7 +52,6 @@ var _victory_label: Label
 var _exit_button: Button
 var _return_button: Button
 var _retreat_panel: Panel
-var _tone_cache: Dictionary = {}
 var _music_clock := 0.0
 var _music_step := 0
 var _world: Node3D
@@ -269,11 +265,6 @@ func _build_ui() -> void:
 	_think_label.add_theme_constant_override("shadow_offset_x", 2)
 	_think_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_think_label)
-	for i in range(6):
-		var player := AudioStreamPlayer.new()
-		add_child(player)
-		_audio_pool.append(player)
-	_audio = _audio_pool[0]
 
 
 func _player_units() -> Array:
@@ -792,21 +783,6 @@ static func part_tone(part_id: String) -> Dictionary:
 	return {"freq": 440.0, "dur": 0.16, "slide": 0.0, "wave": "sine"}
 
 
-## One sample of a wave shape at a phase. Noise is a fixed hash
-## of the frame index, so a slash sounds the same every throw
-## and the suite can pin it. Always within -1..1.
-static func tone_sample(wave: String, phase: float, frame: int) -> float:
-	match wave:
-		"square":
-			return 0.55 if sin(phase) >= 0.0 else -0.55
-		"triangle":
-			return clampf(2.0 / PI * asin(sin(phase)), -1.0, 1.0)
-		"noise":
-			var h := (frame * 1103515245 + 12345) & 0x7fffffff
-			return float(h % 2000) / 1000.0 - 1.0
-	return sin(phase)
-
-
 ## A state change sounds like what the body does: the KO thud
 ## waits for the fall to land, a stun wobbles down, waking
 ## rises, shaking a stun off is a short bright wiggle. Pure
@@ -1015,37 +991,15 @@ func _play_part_tone(part_id: String) -> void:
 		float(tone["slide"]), String(tone["wave"]))
 
 
+## Battle tones play through the one bank in UiSound;
+## this scene keeps only its tables (part, state, pulse).
+## Amplitude 0.275 is the old battle renderer's 9000.
 func _tone(freq: float, dur: float, slide: float = 0.0,
 		wave: String = "sine", volume_db: float = 0.0) -> void:
-	# The cache key carries slide and wave too: same pitch and
-	# length with a different slide is a different sound, and
-	# keying on pitch alone used to replay the first one cached.
-	var key := "%d_%d_%d_%s" % [int(freq), int(dur * 100),
-		int(slide), wave]
-	if not _tone_cache.has(key):
-		var rate := 22050
-		var frames := int(rate * dur)
-		var data := PackedByteArray()
-		data.resize(frames * 2)
-		for i in range(frames):
-			var t := float(i) / rate
-			var f := freq + slide * t
-			var env := 1.0 - float(i) / frames
-			var sample := int(tone_sample(wave, TAU * f * t, i)
-				* 9000.0 * env)
-			data.encode_s16(i * 2, sample)
-		var stream := AudioStreamWAV.new()
-		stream.format = AudioStreamWAV.FORMAT_16_BITS
-		stream.mix_rate = rate
-		stream.data = data
-		_tone_cache[key] = stream
-	if _audio_pool.is_empty():
-		return
-	var player: AudioStreamPlayer = _audio_pool[_audio_next % _audio_pool.size()]
-	_audio_next += 1
-	player.stream = _tone_cache[key]
-	player.volume_db = volume_db
-	player.play()
+	var sound = get_node_or_null("/root/UiSound")
+	if sound:
+		sound.play_tone(freq, dur, slide, wave, volume_db,
+			0.275)
 
 
 func _floater(at: Vector3, text: String, color: Color) -> void:

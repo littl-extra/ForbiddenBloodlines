@@ -590,6 +590,24 @@ hashes reported. Still working at wake is the sign.
   rebuilt (89 files, 486 functions). Phone verdict owed:
   banner subtitle size on device.
 
+- One sound bank (addon audit 4, audio): the toolbox audio
+  addon is in verbatim (sound_bank, audio_manager, synth).
+  Battle, lab, farm, and UI each hand-rolled a tone cache
+  and player pool, three envelope shapes, and a slide that
+  swept double what the tables said. Now the UiSound
+  autoload owns one bank and a 16-player pool that outlives
+  scene changes, so a capture verdict is never cut off by
+  walking to the map. Scenes keep their note tables and ask
+  in table words; one pure synth_params gate translates
+  (Hz-per-second slide to end frequency, per-player dB
+  folded into the baked sample at each scene's old
+  amplitude, square scaled to its old 0.55, triangle reads
+  sine). Scenes resolve the autoload by node path, the
+  GameState house pattern, so headless suites compile.
+  Suites 596 exact (empire 68), CI floor raised, index
+  rebuilt. Phone verdict owed: part tones and lab chime
+  under the new envelope, triangle parts softer.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
@@ -597,8 +615,8 @@ hashes reported. Still working at wake is the sign.
    Micheal's lock (DECISIONS candidate text).
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
-   Next unlanded in audit order: audio,
-   recipe_panel, ui_scale, pause_toolkit, countdown_ring.
+   Next unlanded in audit order: recipe_panel,
+   ui_scale, pause_toolkit, countdown_ring.
 3. Animation depth: map/farm creature life.
 4. Auto-farm patrol ceiling, then progression rationing
    (unlock ladder gates are Micheal's to lock).

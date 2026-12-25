@@ -11,6 +11,7 @@ const Creatures = preload("res://src/creatures.gd")
 const Clock = preload("res://src/clock.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
+const UiSound = preload("res://src/ui_sound.gd")
 
 var fails := 0
 var passes := 0
@@ -797,18 +798,29 @@ func _init() -> void:
 		parts_heard == 12 and heard.size() == 12)
 	check("unknown part falls back to a plain tone",
 		float(main_scene.part_tone("nope")["freq"]) == 440.0)
-	check("wave samples stay bounded and noise is deterministic",
-		absf(main_scene.tone_sample("square", 1.0, 3)) <= 1.0
-		and absf(main_scene.tone_sample("triangle", 1.0, 3)) <= 1.0
-		and main_scene.tone_sample("noise", 0.0, 42)
-			== main_scene.tone_sample("noise", 9.0, 42))
+	# Every part wave renders through the one synth gate:
+	# square and noise keep their shape, triangle reads sine.
+	var waves_ok := true
+	for part_id in Bloodlines.PARTS:
+		if Bloodlines.PARTS[part_id]["slot"] in ["head", "tail"]:
+			var tone: Dictionary = main_scene.part_tone(part_id)
+			var params: Dictionary = UiSound.synth_params(
+				float(tone["freq"]), float(tone["dur"]),
+				float(tone["slide"]), String(tone["wave"]),
+				0.0, 0.275)
+			if params["wave"] not in ["sine", "square", "noise"] \
+					or float(params["volume"]) <= 0.0 \
+					or float(params["volume"]) > 0.9:
+				waves_ok = false
+	check("every part tone renders through the synth gate",
+		waves_ok)
 	# Cache truth: same pitch and length, different slide, is a
-	# different cached sound, not a replay of the first.
-	var cache_before: int = main_scene._tone_cache.size()
+	# different banked sound, not a replay of the first.
+	var cache_before: int = root.get_node("UiSound").cached_tones()
 	main_scene._tone(440.0, 0.10, 900.0)
 	main_scene._tone(440.0, 0.10, -900.0)
-	check("tone cache keys on slide, not pitch alone",
-		main_scene._tone_cache.size() == cache_before + 2)
+	check("tone bank keys on slide, not pitch alone",
+		root.get_node("UiSound").cached_tones() == cache_before + 2)
 	# Effect truth: every head and tail part shows itself with
 	# its own geometry and color, unknown parts get nothing.
 	var seen_fx := {}

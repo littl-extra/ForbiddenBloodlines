@@ -260,6 +260,39 @@ func _init() -> void:
 	ui_sound._hook(probe) # second hook must not double-click
 	probe.pressed.emit()
 	check("one press is one click", ui_sound._clicks == 1)
+	# One sound bank (toolbox audio): table slide is Hz per
+	# second, the synth wants an end frequency.
+	var rising: Dictionary = UiSound.synth_params(
+		440.0, 0.5, 440.0, "sine", 0.0, 0.25)
+	check("slide translates to an end frequency",
+		float(rising["slide"]) == 660.0
+		and float(rising["volume"]) == 0.25)
+	check("flat tone stays flat, hard dive floors low",
+		float(UiSound.synth_params(440.0, 0.5, 0.0,
+			"sine", 0.0, 0.25)["slide"]) == 0.0
+		and float(UiSound.synth_params(200.0, 0.5, -900.0,
+			"sine", 0.0, 0.25)["slide"]) == 20.0)
+	check("square scales, triangle and junk read sine",
+		absf(float(UiSound.synth_params(440.0, 0.2, 0.0,
+			"square", 0.0, 0.25)["volume"]) - 0.1375) < 0.001
+		and UiSound.synth_params(440.0, 0.2, 0.0,
+			"triangle", 0.0, 0.25)["wave"] == "sine"
+		and UiSound.synth_params(440.0, 0.2, 0.0,
+			"kazoo", 0.0, 0.25)["wave"] == "sine")
+	check("volume folds dB into the baked sample",
+		float(UiSound.synth_params(440.0, 0.2, 0.0,
+			"sine", -16.0, 0.25)["volume"])
+			< float(UiSound.synth_params(440.0, 0.2, 0.0,
+				"sine", 0.0, 0.25)["volume"]))
+	check("bank id separates slide, wave, and volume",
+		UiSound.tone_id(UiSound.synth_params(440.0, 0.2,
+			900.0, "sine", 0.0, 0.25))
+			!= UiSound.tone_id(UiSound.synth_params(440.0,
+				0.2, -900.0, "sine", 0.0, 0.25))
+		and UiSound.tone_id(UiSound.synth_params(440.0, 0.2,
+			0.0, "sine", 0.0, 0.25))
+			!= UiSound.tone_id(UiSound.synth_params(440.0,
+				0.2, 0.0, "sine", -16.0, 0.25)))
 	probe.queue_free()
 	ui_sound.queue_free()
 	await process_frame

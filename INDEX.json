@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 89,
+ "file_count": 95,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 3690,
-   "bytes": 111287
+   "lines": 4071,
+   "bytes": 120709
   },
   {
    "path": "README.md",
@@ -209,95 +209,95 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 620,
-   "bytes": 22965,
+   "lines": 594,
+   "bytes": 22205,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 55,
+     "line": 52,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 105,
+     "line": 102,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 112,
+     "line": 109,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 138,
+     "line": 131,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 187,
+     "line": 180,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 205,
+     "line": 198,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 214,
+     "line": 207,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 231,
+     "line": 224,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 257,
+     "line": 250,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 274,
+     "line": 267,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 286,
+     "line": 279,
      "args": ""
     },
     {
      "name": "_rebuild",
-     "line": 324,
+     "line": 317,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 414,
+     "line": 407,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 470,
+     "line": 463,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 558,
+     "line": 551,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 566,
+     "line": 559,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 581,
+     "line": 574,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -341,95 +341,95 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 655,
-   "bytes": 24683,
+   "lines": 628,
+   "bytes": 23918,
    "functions": [
     {
      "name": "_ready",
-     "line": 79,
+     "line": 76,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 93,
+     "line": 90,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 111,
+     "line": 108,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_build_stage",
-     "line": 184,
+     "line": 181,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 210,
+     "line": 203,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 315,
+     "line": 308,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 324,
+     "line": 317,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 329,
+     "line": 322,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 337,
+     "line": 330,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_recipe_button",
-     "line": 351,
+     "line": 344,
      "args": "layer: CanvasLayer, label: String, recipe_id: String, pos: Vector2, done_message: String",
      "doc": "A station button that prints its cost and disables when the pantry cannot pay. The cost line is the reason, read at a glance."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 360,
+     "line": 353,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 406,
+     "line": 399,
      "args": ""
     },
     {
      "name": "_input",
-     "line": 412,
+     "line": 405,
      "args": "event: InputEvent"
     },
     {
      "name": "_box",
-     "line": 440,
+     "line": 433,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 469,
+     "line": 462,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 583,
+     "line": 576,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 615,
+     "line": 608,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -477,281 +477,275 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 1908,
-   "bytes": 72652,
+   "lines": 1862,
+   "bytes": 71174,
    "functions": [
     {
      "name": "_ready",
-     "line": 92,
+     "line": 88,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 102,
+     "line": 98,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 124,
+     "line": 120,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 279,
+     "line": 270,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 287,
+     "line": 278,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 294,
+     "line": 285,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 301,
+     "line": 292,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 317,
+     "line": 308,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 474,
+     "line": 465,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 502,
+     "line": 493,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 508,
+     "line": 499,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 520,
+     "line": 511,
      "args": ""
     },
     {
      "name": "_toggle_keep",
-     "line": 547,
+     "line": 538,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 558,
+     "line": 549,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 568,
+     "line": 559,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 593,
+     "line": 584,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 601,
+     "line": 592,
      "args": "relative: Vector2"
     },
     {
      "name": "_input",
-     "line": 614,
+     "line": 605,
      "args": "event: InputEvent"
     },
     {
      "name": "_process",
-     "line": 643,
+     "line": 634,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 702,
+     "line": 693,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 722,
+     "line": 713,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 745,
+     "line": 736,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 766,
+     "line": 757,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
-     "name": "tone_sample",
-     "line": 798,
-     "args": "wave: String, phase: float, frame: int",
-     "doc": "One sample of a wave shape at a phase. Noise is a fixed hash of the frame index, so a slash sounds the same every throw and the suite can pin it. Always within -1..1."
-    },
-    {
      "name": "state_tone",
-     "line": 814,
+     "line": 790,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 835,
+     "line": 811,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 869,
+     "line": 845,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 891,
+     "line": 867,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 911,
+     "line": 887,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 926,
+     "line": 902,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 947,
+     "line": 923,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 960,
+     "line": 936,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 971,
+     "line": 947,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 987,
+     "line": 963,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 997,
+     "line": 973,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1012,
+     "line": 988,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1051,
+     "line": 1005,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1072,
+     "line": 1026,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_throw_net_visual",
-     "line": 1080,
+     "line": 1034,
      "args": "from: Vector3, to: Vector3, captured: bool",
      "doc": "A visible net: gold ring and web cords that arc from thrower to prey, open in flight, then settle and fade on the catch. A failed net lands pale and slack instead."
     },
     {
      "name": "part_effect",
-     "line": 1132,
+     "line": 1086,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1169,
+     "line": 1123,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 1316,
+     "line": 1270,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets a moment: an expanding ring in the second bloodline's color around the creature, its name floating above the damage numbers, and a rising chime. The core only reports signatures that actually did something, so this never celebrates a plain hit."
     },
     {
      "name": "_animate_result",
-     "line": 1348,
+     "line": 1302,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 1454,
+     "line": 1408,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 1462,
+     "line": 1416,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 1478,
+     "line": 1432,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 1488,
+     "line": 1442,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 1586,
+     "line": 1540,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 1595,
+     "line": 1549,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 1637,
+     "line": 1591,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 1703,
+     "line": 1657,
      "args": ""
     }
    ],
@@ -1178,8 +1172,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 599,
-   "bytes": 31435,
+   "lines": 614,
+   "bytes": 32213,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -2564,84 +2558,109 @@
   {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 131,
-   "bytes": 3928,
+   "lines": 188,
+   "bytes": 6164,
    "functions": [
     {
      "name": "click_kind",
-     "line": 26,
+     "line": 40,
      "args": "text: String",
      "doc": "Pure: which click a button label earns."
     },
     {
      "name": "click_tone",
-     "line": 35,
+     "line": 49,
      "args": "kind: String",
      "doc": "Pure: one tone table owns both clicks."
     },
     {
      "name": "ambience_note",
-     "line": 45,
+     "line": 59,
      "args": "step: int",
      "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
     },
     {
      "name": "_ready",
-     "line": 54,
+     "line": 68,
      "args": ""
     },
     {
      "name": "_hook_tree",
-     "line": 64,
+     "line": 74,
      "args": "node: Node"
     },
     {
      "name": "_hook",
-     "line": 70,
+     "line": 80,
      "args": "node: Node"
     },
     {
      "name": "_on_button_pressed",
-     "line": 78,
+     "line": 88,
      "args": "button: Button"
     },
     {
      "name": "_process",
-     "line": 85,
+     "line": 95,
      "args": "delta: float"
+    },
+    {
+     "name": "tone_id",
+     "line": 149,
+     "args": "params: Dictionary",
+     "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
+    },
+    {
+     "name": "_ensure_audio",
+     "line": 157,
+     "args": ""
+    },
+    {
+     "name": "cached_tones",
+     "line": 170,
+     "args": "",
+     "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
     }
    ],
    "signals": [],
-   "consts": [],
+   "consts": [
+    "SoundBank",
+    "AudioManager",
+    "Synth"
+   ],
    "exports": [],
-   "refs": [],
+   "refs": [
+    "res://addons/audio/audio_manager.gd",
+    "res://addons/audio/sound_bank.gd",
+    "res://addons/audio/synth.gd"
+   ],
    "extends": "Node",
-   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here. Pure: which click a button label earns."
+   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Pure: which click a button label earns."
   },
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1573,
-   "bytes": 74936,
+   "lines": 1585,
+   "bytes": 75401,
    "functions": [
     {
      "name": "check",
-     "line": 19,
+     "line": 20,
      "args": "label: String, ok: bool"
     },
     {
      "name": "duel",
-     "line": 27,
+     "line": 28,
      "args": "attacker: String, defender: String"
     },
     {
      "name": "_fixed_rng",
-     "line": 42,
+     "line": 43,
      "args": ""
     },
     {
      "name": "_init",
-     "line": 48,
+     "line": 49,
      "args": ""
     }
    ],
@@ -2652,7 +2671,8 @@
     "Creatures",
     "Clock",
     "CreatureBody",
-    "CreatureRig"
+    "CreatureRig",
+    "UiSound"
    ],
    "exports": [],
    "refs": [
@@ -2665,6 +2685,7 @@
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
+    "res://src/ui_sound.gd",
     "res://title.tscn"
    ],
    "extends": "SceneTree",
@@ -2673,8 +2694,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 284,
-   "bytes": 12227,
+   "lines": 317,
+   "bytes": 13703,
    "functions": [
     {
      "name": "check",
@@ -4066,6 +4087,201 @@
    "exports": [],
    "refs": [],
    "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/audio/README.md",
+   "kind": "md",
+   "lines": 54,
+   "bytes": 2760,
+   "headings": [
+    "Audio"
+   ],
+   "doc": "A sound bank and a pooled manager. Sounds overlap instead of cutting each other off, and an unknown id is silence, not a crash. Nothing here is an autoload or a `class_name`: preload the scripts and instantiate them, the way `demo/gym.gd` does."
+  },
+  {
+   "path": "addons/audio/audio_manager.gd",
+   "kind": "gd",
+   "lines": 163,
+   "bytes": 4845,
+   "functions": [
+    {
+     "name": "clean_bus",
+     "line": 28,
+     "args": "bus: String",
+     "doc": "A bus name the project does not have is Master, never an error spam or a silent dead route."
+    },
+    {
+     "name": "_ready",
+     "line": 39,
+     "args": ""
+    },
+    {
+     "name": "play",
+     "line": 58,
+     "args": "id: String"
+    },
+    {
+     "name": "play_at",
+     "line": 70,
+     "args": "id: String, position: Vector3"
+    },
+    {
+     "name": "play_music",
+     "line": 84,
+     "args": "stream: AudioStream"
+    },
+    {
+     "name": "play_playlist",
+     "line": 106,
+     "args": "streams: Array",
+     "doc": "Play a fixed-order playlist on loop: track one, track two, back to track one. Death and respawn never restart it."
+    },
+    {
+     "name": "_on_music_finished",
+     "line": 123,
+     "args": ""
+    },
+    {
+     "name": "stop_music",
+     "line": 131,
+     "args": ""
+    },
+    {
+     "name": "set_sfx_volume",
+     "line": 135,
+     "args": "v: float"
+    },
+    {
+     "name": "set_music_volume",
+     "line": 141,
+     "args": "v: float"
+    },
+    {
+     "name": "set_volume",
+     "line": 145,
+     "args": "v: float"
+    },
+    {
+     "name": "set_muted",
+     "line": 149,
+     "args": "muted: bool"
+    },
+    {
+     "name": "is_muted",
+     "line": 152,
+     "args": ""
+    },
+    {
+     "name": "active_players",
+     "line": 155,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [
+    "bank",
+    "sfx_count",
+    "spatial_count",
+    "sfx_bus",
+    "music_bus",
+    "spatial_max_distance",
+    "spatial_unit_size"
+   ],
+   "refs": [],
+   "extends": "Node",
+   "doc": "Pool of players so sounds overlap instead of cutting each other off, up to the pool size (8 SFX, 4 spatial by default): when every player is busy, player 0 is stolen and its sound is cut off. Unknown ids are ignored, so a missing sound is silence, not a crash. Bus routing is caller vars: sfx_bus/music_bus name AudioServer buses (\"SFX\"/\"Music\" in a game that has them); empty or unknown names fall back to Master, so a game with no bus layout still just works. spatial_max_distance/spatial_unit_size tune the 3D pool; junk values read safe defaults. A bus name the project does not have is Master, never an error spam or a silent dead route."
+  },
+  {
+   "path": "addons/audio/plugin.cfg",
+   "kind": "cfg",
+   "lines": 6,
+   "bytes": 152
+  },
+  {
+   "path": "addons/audio/plugin.gd",
+   "kind": "gd",
+   "lines": 2,
+   "bytes": 27,
+   "functions": [],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "EditorPlugin"
+  },
+  {
+   "path": "addons/audio/sound_bank.gd",
+   "kind": "gd",
+   "lines": 91,
+   "bytes": 3297,
+   "functions": [
+    {
+     "name": "tone",
+     "line": 15,
+     "args": "freq: float, duration: float, volume := 0.5"
+    },
+    {
+     "name": "load_file",
+     "line": 34,
+     "args": "id: String, path: String",
+     "doc": "Load one real file. Returns true when it loaded; a missing or unreadable file leaves the existing sound (or nothing) in place."
+    },
+    {
+     "name": "load_from_folder",
+     "line": 48,
+     "args": "folder: String",
+     "doc": "Load every .wav and .ogg in a folder, keyed by file name without the extension. A .json file holding sfxr parameters (with wave_type) is also loaded, through Synth.from_sfxr(). Returns how many loaded. Files that fail to load are skipped, so a bad file never breaks the rest."
+    },
+    {
+     "name": "make_placeholders",
+     "line": 71,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Synth"
+   ],
+   "exports": [
+    "sounds"
+   ],
+   "refs": [
+    "synth.gd"
+   ],
+   "extends": "Resource",
+   "doc": "id -> AudioStream. There is no built-in source order or default folder here; the caller decides the order (the gym calls make_placeholders() first, then load_from_folder(), so real files overwrite the synth placeholders). tone() is a plain-tone helper with no caller in the game. make_placeholders() replaces the whole sounds dictionary, so call it before loading files, not after. To design a sound by ear, use jsfxr (https://sfxr.me/) and export a .wav into the folder the caller loads from."
+  },
+  {
+   "path": "addons/audio/synth.gd",
+   "kind": "gd",
+   "lines": 243,
+   "bytes": 9501,
+   "functions": [
+    {
+     "name": "make",
+     "line": 15,
+     "args": "params: Dictionary"
+    },
+    {
+     "name": "preset",
+     "line": 66,
+     "args": "id: String",
+     "doc": "A small preset set, tuned by ear. Returns a finished stream, not the parameter set, so a variant means calling make() with its own numbers. An unknown id returns a plain 440 Hz sine."
+    },
+    {
+     "name": "from_sfxr",
+     "line": 115,
+     "args": "p: Dictionary",
+     "doc": "Build a stream from the JSON that sfxr.me shows. A port of jsfxr's engine (public domain, github.com/chr15m/jsfxr), output as 16-bit."
+    }
+   ],
+   "signals": [],
+   "consts": [],
+   "exports": [],
+   "refs": [],
+   "extends": "RefCounted",
+   "doc": "Procedural sounds, sfxr-style. make() builds an AudioStreamWAV from a small parameter set, so the game has real, designed sounds with no binary assets. The parameters are plain numbers, so a game can tune them in data or generate variations at runtime (a higher pitch for a bigger hit, a lower one for a heavier one). For sounds designed by ear, jsfxr (https://sfxr.me/) exports .wav files; drop those in the sounds folder and the SoundBank loads them instead of these. Params: wave (\"sine\", \"square\", \"saw\", \"noise\"; an unknown wave falls back to sine), freq (start Hz), slide (end Hz, 0 keeps it flat), duration (seconds), volume, attack (seconds to full volume), decay (seconds to fade out), seed (noise seed, default 12345)."
   }
  ]
 }

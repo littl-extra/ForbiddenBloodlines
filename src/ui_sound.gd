@@ -13,10 +13,24 @@ extends Node
 ## a deterministic schedule, quiet enough to sit under
 ## play. Battle, lab, and farm keep their own voices and
 ## get no ambience from here.
+##
+## This autoload also owns the game's one sound bank and
+## player pool (toolbox audio addon, copied verbatim).
+## Every scene used to hand-roll its own tone cache and
+## pool, three envelope shapes and a slide that meant
+## double what the tables said. Now a scene asks for a
+## tone in table words (start Hz, seconds, Hz-per-second
+## slide, wave, volume) and synth_params translates once:
+## the addon synth wants an end Hz and a baked volume.
+## The pool outlives scene changes, so a capture verdict
+## is never cut off by walking to the map.
 
-var _pool: Array = []
-var _next := 0
-var _cache: Dictionary = {}
+const SoundBank := preload("res://addons/audio/sound_bank.gd")
+const AudioManager := preload("res://addons/audio/audio_manager.gd")
+const Synth := preload("res://addons/audio/synth.gd")
+
+var _bank: Resource
+var _audio: Node
 var _clicks := 0
 var _ambience_clock := 0.0
 var _ambience_step := 0
@@ -52,11 +66,7 @@ static func ambience_note(step: int) -> Dictionary:
 
 
 func _ready() -> void:
-	for i in range(4):
-		var player := AudioStreamPlayer.new()
-		player.volume_db = -16.0
-		add_child(player)
-		_pool.append(player)
+	_ensure_audio()
 	get_tree().node_added.connect(_hook)
 	_hook_tree(get_tree().root)
 
@@ -78,8 +88,8 @@ func _hook(node: Node) -> void:
 func _on_button_pressed(button: Button) -> void:
 	_clicks += 1
 	var tone := click_tone(click_kind(button.text))
-	_tone(float(tone["freq"]), float(tone["dur"]),
-		float(tone["slide"]))
+	play_tone(float(tone["freq"]), float(tone["dur"]),
+		float(tone["slide"]), "sine", -16.0, 0.214)
 
 
 func _process(delta: float) -> void:
@@ -95,37 +105,84 @@ func _process(delta: float) -> void:
 	var note := ambience_note(_ambience_step)
 	if note.is_empty():
 		return
-	_tone(float(note["freq"]), float(note["dur"]),
-		float(note["slide"]), -24.0)
+	play_tone(float(note["freq"]), float(note["dur"]),
+		float(note["slide"]), "sine", -24.0, 0.214)
 	var answer := create_tween()
 	answer.tween_interval(0.14)
-	answer.tween_callback(_tone.bind(float(note["answer"]),
-		0.08, -200.0, -26.0))
+	answer.tween_callback(play_tone.bind(
+		float(note["answer"]), 0.08, -200.0, "sine",
+		-26.0, 0.214))
 
 
-func _tone(freq: float, dur: float, slide: float,
-		volume_db := -16.0) -> void:
-	var key := "%d_%d_%d" % [int(freq), int(dur * 100), int(slide)]
-	if not _cache.has(key):
-		var rate := 22050
-		var frames := int(rate * dur)
-		var data := PackedByteArray()
-		data.resize(frames * 2)
-		for i in range(frames):
-			var t := float(i) / rate
-			var env := sin(PI * float(i) / frames)
-			var sample := int(sin(TAU * (freq + slide * t) * t)
-				* 7000.0 * env)
-			data.encode_s16(i * 2, sample)
-		var stream := AudioStreamWAV.new()
-		stream.format = AudioStreamWAV.FORMAT_16_BITS
-		stream.mix_rate = rate
-		stream.data = data
-		_cache[key] = stream
-	if _pool.is_empty():
+## Pure: table words in, addon synth params out. Slide is
+## Hz per second in every tone table in this game; the
+## synth wants the end frequency, floored so a hard dive
+## lands low instead of wrapping. Volume folds the old
+## per-player dB into the baked sample at the caller's
+## amplitude. Square sat at 0.55 in the old renderer, so
+## it is scaled to match; triangle has no synth wave and
+## reads as sine, its near harmonic cousin. Unknown waves
+## are sine, never silence.
+static func synth_params(freq: float, dur: float,
+		slide: float, wave: String, volume_db: float,
+		amp: float) -> Dictionary:
+	var length := clampf(dur, 0.01, 2.0)
+	var end := 0.0
+	if slide != 0.0:
+		end = maxf(freq + slide * length, 20.0)
+	var shape := wave
+	var scale := 1.0
+	if shape == "square":
+		scale = 0.55
+	elif shape != "noise" and shape != "saw":
+		shape = "sine"
+	return {"wave": shape, "freq": maxf(freq, 20.0),
+		"slide": end, "duration": length,
+		"volume": clampf(amp * db_to_linear(volume_db)
+			* scale, 0.0, 0.9),
+		"attack": 0.008, "decay": length}
+
+
+## Pure: one bank id per distinct sound. Same pitch and
+## length with a different slide, wave, or volume is a
+## different sound, not a replay of the first cached.
+static func tone_id(params: Dictionary) -> String:
+	return "%s_%d_%d_%d_%d" % [params["wave"],
+		int(float(params["freq"])),
+		int(float(params["duration"]) * 100.0),
+		int(float(params["slide"])),
+		int(float(params["volume"]) * 1000.0)]
+
+
+func _ensure_audio() -> void:
+	if _audio != null:
 		return
-	var player: AudioStreamPlayer = _pool[_next % _pool.size()]
-	_next += 1
-	player.volume_db = volume_db
-	player.stream = _cache[key]
-	player.play()
+	_bank = SoundBank.new()
+	_audio = AudioManager.new()
+	_audio.bank = _bank
+	_audio.sfx_count = 16
+	_audio.spatial_count = 0
+	add_child(_audio)
+
+
+## How many distinct tones the bank holds. The suite pins
+## cache truth on this, not on a scene's private cache.
+func cached_tones() -> int:
+	return _bank.sounds.size() if _bank else 0
+
+
+## Play one tone in table words. First ask renders it into
+## the bank; after that it is a pooled one-shot, and an
+## unknown or unrenderable ask is silence, not a crash.
+func play_tone(freq: float, dur: float, slide: float,
+		wave: String = "sine", volume_db: float = 0.0,
+		amp: float = 0.244) -> void:
+	if not is_inside_tree():
+		return
+	_ensure_audio()
+	var params := synth_params(freq, dur, slide, wave,
+		volume_db, amp)
+	var id := tone_id(params)
+	if not _bank.sounds.has(id):
+		_bank.sounds[id] = Synth.make(params)
+	_audio.play(id)
