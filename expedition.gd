@@ -258,7 +258,7 @@ func _build_ui() -> void:
 			get_tree().change_scene_to_file("res://fusion_lab.tscn")],
 		["Cards", func() -> void:
 			get_tree().change_scene_to_file("res://roster.tscn")],
-		["Craft Net (wood+fiber)", func() -> void:
+		["Craft Net", func() -> void:
 			_message = "Crafted a net." if world.craft_net() \
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
