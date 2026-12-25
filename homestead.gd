@@ -27,7 +27,7 @@ const FarmLife = preload("res://src/farm_life.gd")
 var farm = Homestead.new()
 var _message := "Tap a plot: till, sow, water, harvest."
 var _camera: Camera3D
-var _cam_zoom := 0.72
+var _cam_zoom := 1.05
 var _cam_target := Vector3(-0.5, 0, -0.5)
 var _dragging := false
 var _drag_dist := 0.0
@@ -73,7 +73,7 @@ var _pending_dawn: Dictionary = {}
 # on the ground. Tap ground to walk, tap a plot and he
 # walks to it and does the chore on arrival.
 var _avatar: Node3D
-var _avatar_target := Vector3(2.0, 0, 5.2)
+var _avatar_target := Vector3(3.0, 0, 7.8)
 var _avatar_leg_l: MeshInstance3D
 var _avatar_leg_r: MeshInstance3D
 var _pending_plot := -1
@@ -182,7 +182,7 @@ func _process(delta: float) -> void:
 		to_target.y = 0.0
 		var dist := to_target.length()
 		if dist > 0.08:
-			var step := minf(dist, delta * 2.6)
+			var step := minf(dist, delta * 4.2)
 			_avatar.position += to_target.normalized() * step
 			_avatar.rotation.y = atan2(to_target.x, to_target.z)
 			var swing := sin(_life_t * 10.0) * 0.5
@@ -406,6 +406,7 @@ func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
 
 func _build_avatar() -> void:
 	_avatar = Node3D.new()
+	_avatar.scale = Vector3.ONE * 1.5
 	_avatar.position = _avatar_target
 	add_child(_avatar)
 	_box(_avatar, Vector3(0, 0.78, 0), Vector3(0.42, 0.62, 0.30),
@@ -444,11 +445,14 @@ func _build_stage() -> void:
 	add_child(_camera)
 	_camera.look_at(Vector3(1.5, 0, 1.5), Vector3.UP)
 	_world = Node3D.new()
+	# The yard itself is bigger (Micheal: no bandaids,
+	# not a zoom trick): zones scale 1.5x, 32x29 yard.
+	_world.scale = Vector3.ONE * 1.5
 	add_child(_world)
 	# Ground continues past the yard, no slab edge.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(21, 19)
+	ground_mesh.size = Vector2(34, 30)
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.54, 0)
 	var ground_mat := StandardMaterial3D.new()
@@ -779,14 +783,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if t < 0.0:
 		return
 	var hit := origin + direction * t
-	var cell := Vector2i(floori((hit.x + 8.2) / 2.1 + 0.5), floori((hit.z + 2.2) / 2.1 + 0.5))
+	var local := hit / 1.5
+	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7)
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 1.5
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
-			clampf(hit.x, -9.5, 9.5), 0, clampf(hit.z, -8.5, 8.5))
+			clampf(hit.x, -14.5, 14.5), 0, clampf(hit.z, -13.0, 13.0))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
