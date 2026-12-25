@@ -1629,5 +1629,53 @@ func _init() -> void:
 		Battle.gambit_line_text({"if": "foe_poisoned", "and": "foe_poised", "do": "tail"})
 			== "Foe: poisoned and Foe: poise over 70%")
 
+	# Eyes live: idle blinks briefly and rarely, phases never
+	# share a rhythm, KO sleeps shut, capture stares, stun
+	# flutters half-lidded, victory squints.
+	var eye_min := 1.0
+	var eye_open_samples := 0
+	var eye_samples := 0
+	var phases_desync := false
+	for i in range(600):
+		var et := float(i) * 0.02
+		var eo := CreatureRig.eye_open(et, 0.5, "idle")
+		eye_min = minf(eye_min, eo)
+		eye_samples += 1
+		if eo > 0.95:
+			eye_open_samples += 1
+		if absf(eo - CreatureRig.eye_open(et, 3.1, "idle")) > 0.5:
+			phases_desync = true
+	check("idle eyes blink shut briefly, open most of the time",
+		eye_min < 0.2
+		and float(eye_open_samples) / float(eye_samples) > 0.85)
+	check("creatures never blink in lockstep", phases_desync)
+	check("ko eyes shut, capture eyes wide",
+		CreatureRig.eye_open(1.0, 0.5, "ko") < 0.15
+		and CreatureRig.eye_open(1.0, 0.5, "capture") == 1.0)
+	var stun_ok := true
+	var victory_ok := true
+	for i in range(120):
+		var et2 := float(i) * 0.05
+		var so := CreatureRig.eye_open(et2, 0.5, "stun")
+		var vo := CreatureRig.eye_open(et2, 0.5, "victory")
+		stun_ok = stun_ok and so > 0.25 and so < 0.75
+		victory_ok = victory_ok and vo > 0.4 and vo < 0.75
+	check("stun flutters half-lidded, victory squints",
+		stun_ok and victory_ok)
+	check("unknown eye mode blinks like idle",
+		CreatureRig.eye_open(3.3, 0.5, "sparkly")
+		== CreatureRig.eye_open(3.3, 0.5, "idle"))
+	var eyed := CreatureBody.build({"id": "eyed", "name": "Eyed",
+		"dominant": "gale", "second": "mire", "tier": 1,
+		"parts": {"head": "arc_beak", "limbs": "wings",
+			"hide": "slipstream", "tail": "tailwind"}})
+	var eye_l = eyed.get_node_or_null("Rig/Head/EyeL")
+	var eye_r = eyed.get_node_or_null("Rig/Head/EyeR")
+	check("built body carries blinkable eye pivots",
+		eye_l != null and eye_r != null
+		and eye_l.get_child_count() == 4
+		and eye_r.get_child_count() == 4)
+	eyed.free()
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

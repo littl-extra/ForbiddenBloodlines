@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 4910,
-   "bytes": 148805
+   "lines": 4932,
+   "bytes": 150379
   },
   {
    "path": "README.md",
@@ -1245,8 +1245,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 727,
-   "bytes": 37998,
+   "lines": 741,
+   "bytes": 38693,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -1934,8 +1934,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 754,
-   "bytes": 30051,
+   "lines": 755,
+   "bytes": 30052,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -1973,7 +1973,7 @@
     },
     {
      "name": "_legs",
-     "line": 751,
+     "line": 752,
      "args": "root: Node3D, color: Color, height: float"
     }
    ],
@@ -1999,8 +1999,8 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 560,
-   "bytes": 21451,
+   "lines": 603,
+   "bytes": 22994,
    "functions": [
     {
      "name": "_ready",
@@ -2043,42 +2043,42 @@
     },
     {
      "name": "play_capture_struggle",
-     "line": 303,
+     "line": 331,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 307,
+     "line": 335,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 311,
+     "line": 339,
      "args": "style: String = \"\""
     },
     {
      "name": "play_hit",
-     "line": 316,
+     "line": 344,
      "args": ""
     },
     {
      "name": "_flash",
-     "line": 321,
+     "line": 349,
      "args": "dur: float"
     },
     {
      "name": "_collect_meshes",
-     "line": 337,
+     "line": 365,
      "args": "node: Node, out: Array"
     },
     {
      "name": "_socket",
-     "line": 344,
+     "line": 372,
      "args": "socket_name: String"
     },
     {
      "name": "_process",
-     "line": 348,
+     "line": 376,
      "args": "delta: float"
     }
    ],
@@ -2920,8 +2920,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1633,
-   "bytes": 77697,
+   "lines": 1681,
+   "bytes": 79564,
    "functions": [
     {
      "name": "check",

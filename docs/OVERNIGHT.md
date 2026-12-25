@@ -716,6 +716,19 @@ hashes reported. Still working at wake is the sign.
   Phone verdict owed: glance width and bubble height
   over the lead nameplate on device.
 
+- Eyes live (queue 3, creature life): eyes were glossy but
+  frozen, and a second black bead sat over each one hiding
+  the bloodline iris the build promised. Each eye now hangs
+  on a named pivot (white, iris, pupil, catchlight) and one
+  pure eye_open in the rig owns the lid: idle blinks brief
+  and rare on a per-creature clock (period and offset from
+  phase, never lockstep), KO sleeps shut, stun flutters
+  half-lidded, capture stares wide, victory squints. Eyes-on
+  render: mire-green iris reads on a Gale body, shut eye is
+  a clean slit. Suites 649 exact (battle 274), CI floor
+  raised, index rebuilt. Phone verdict owed: blink rate at
+  battle zoom.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

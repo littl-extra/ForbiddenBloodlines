@@ -376,14 +376,19 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 	var head_pos := Vector3(0.55, 0.95, 0) if not slither else Vector3(0.72, 0.48, 0)
 	_sphere(sockets["Head"], head_pos, 0.27, body_color.lightened(0.12))
 	# Eyes, glossy and alive: white, iris in the second
-	# bloodline (or dominant), dark pupil, catchlight.
+	# bloodline (or dominant), dark pupil, catchlight. Each
+	# eye hangs on its own named pivot so the rig can blink
+	# it (scale y) without moving where it sits.
 	var iris_color: Color = COLORS.get(String(look.get("iris", second if second != "" else dominant)), accent)
 	for side in [-1.0, 1.0]:
-		var eye_pos := head_pos + Vector3(0.20, 0.08, 0.16 * side)
-		_sphere(sockets["Head"], eye_pos, 0.075, Color(0.97, 0.97, 0.95))
-		_sphere(sockets["Head"], eye_pos + Vector3(0.045, 0.0, 0.02 * side), 0.048, iris_color.darkened(0.1))
-		_sphere(sockets["Head"], eye_pos + Vector3(0.075, 0.0, 0.03 * side), 0.026, Color(0.05, 0.05, 0.08))
-		_sphere(sockets["Head"], eye_pos + Vector3(0.085, 0.035, 0.045 * side), 0.014, Color.WHITE)
+		var eye := Node3D.new()
+		eye.name = "EyeL" if side < 0.0 else "EyeR"
+		eye.position = head_pos + Vector3(0.20, 0.08, 0.16 * side)
+		sockets["Head"].add_child(eye)
+		_sphere(eye, Vector3.ZERO, 0.075, Color(0.97, 0.97, 0.95))
+		_sphere(eye, Vector3(0.045, 0.0, 0.02 * side), 0.048, iris_color.darkened(0.1))
+		_sphere(eye, Vector3(0.075, 0.0, 0.03 * side), 0.026, Color(0.05, 0.05, 0.08))
+		_sphere(eye, Vector3(0.085, 0.035, 0.045 * side), 0.014, Color.WHITE)
 	match String(parts.get("head", "")):
 		"ember_lob":
 			_cone(sockets["Head"], head_pos + Vector3(0.1, 0.34, 0), 0.16, 0.42, Color(1.0, 0.5, 0.12))
@@ -404,10 +409,6 @@ static func build(creature: Dictionary, hide_plate: bool = false) -> Node3D:
 				Vector3(0, 0, -PI / 2.0))
 		"bile_spit":
 			_sphere(sockets["Head"], head_pos + Vector3(0.26, -0.12, 0), 0.16, accent.lightened(0.3))
-	# Eyes.
-	for side in [-1.0, 1.0]:
-		_sphere(sockets["Head"], head_pos + Vector3(0.2, 0.08, 0.17 * side), 0.045, Color(0.05, 0.05, 0.05))
-
 	# Limbs: how it moves, worn where it moves.
 	match limbs:
 		"wings":

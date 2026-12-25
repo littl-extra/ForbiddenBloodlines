@@ -237,6 +237,34 @@ static func locomotion_pose(limbs: String, moving: float,
 	return pose
 
 
+## How open the eyes are, 0.08 shut to 1.0 wide. Pure math,
+## pinned by the suite. Idle blinks on its own clock: the
+## period and offset both come from the creature's phase, so
+## a squad never blinks in lockstep and no two creatures
+## share a rhythm. The lid is shut only a blink's width of
+## each cycle. KO eyes stay shut (down, not dead: sleeping),
+## stun flutters half-lidded, capture stares wide, victory
+## squints happy. Unknown modes blink like idle.
+static func eye_open(time: float, phase: float,
+		mode: String) -> float:
+	match mode:
+		"ko":
+			return 0.08
+		"capture":
+			return 1.0
+		"stun":
+			return 0.48 + 0.18 * sin(time * 9.0 + phase)
+		"victory":
+			return 0.55 + 0.10 * sin(time * 6.0 + phase)
+	var period := 2.8 + 2.2 * fposmod(phase * 0.618, 1.0)
+	var local := fposmod(time + phase * 1.7, period)
+	var blink := 0.24
+	if local < period - blink:
+		return 1.0
+	var k := (local - (period - blink)) / blink
+	return 1.0 - 0.92 * pow(sin(k * PI), 1.5)
+
+
 ## How a worker body works its chore on the farm. Pure math,
 ## pinned by the suite. offset is added to the chore spot,
 ## lean tips the body into the work (rotation.z, negative
@@ -357,6 +385,21 @@ func _process(delta: float) -> void:
 	if rig == null:
 		return
 	var t := _time * 2.2 + _phase
+	# Eyes blink, flutter, shut, stare, or squint by mode.
+	# Applied before the KO early return so a downed body
+	# sleeps with its eyes shut instead of staring.
+	var eye_mode := state
+	if _capture_t < CAPTURE_TIME + 0.3:
+		eye_mode = "capture"
+	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
+		eye_mode = "victory"
+	var open_amount := eye_open(_time, _phase, eye_mode)
+	var head_socket := _socket("Head")
+	if head_socket:
+		for eye_name in ["EyeL", "EyeR"]:
+			var eye := head_socket.get_node_or_null(eye_name) as Node3D
+			if eye:
+				eye.scale.y = open_amount
 	# Status tells live on the root, outside the rig, so a KO
 	# fall never buries the stars. Each moves like its status.
 	var stars := get_node_or_null("StunTell") as Node3D
