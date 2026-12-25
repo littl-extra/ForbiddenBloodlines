@@ -565,7 +565,9 @@ func _apply_camera() -> void:
 	_cam_target.x = clampf(_cam_target.x, -96.0, 96.0)
 	_cam_target.z = clampf(_cam_target.z, -82.0, 82.0)
 	_cam_zoom = clampf(_cam_zoom, 0.5, 22.0)
-	_camera.position = _cam_target + _cam_offset * _cam_zoom
+	_camera.position = _cam_target + _cam_offset \
+		* preload("res://src/settings_live.gd") \
+			.effective_zoom(_cam_zoom)
 	_camera.look_at(_cam_target, Vector3.UP)
 
 
@@ -576,7 +578,9 @@ func _pan(relative: Vector2) -> void:
 	var forward := -_camera.global_transform.basis.z
 	forward.y = 0
 	forward = forward.normalized()
-	var k := 0.012 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
+	var k := 0.012 * preload("res://src/settings_live.gd") \
+		.effective_zoom(_cam_zoom) \
+		* preload("res://src/settings_live.gd").sensitivity()
 	_cam_target -= right * relative.x * k
 	_cam_target += forward * relative.y * k
 	_apply_camera()
@@ -959,6 +963,8 @@ func _place_warband() -> void:
 
 ## Mouse only: touch arrives emulated as mouse.
 func _unhandled_input(event: InputEvent) -> void:
+	if _settings_panel != null and _settings_panel.visible:
+		return
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
 		_cam_zoom /= preload("res://src/settings_live.gd") \

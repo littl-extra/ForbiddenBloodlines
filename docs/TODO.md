@@ -94,6 +94,16 @@ does not ship. Introduce the consumers.
   map both orientations, every row plus Close
   visible. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- Map door restored 2026-12-25 (watchdog): the
+  map-love landing overwrote expedition.gd from an
+  older staging base and dropped the map Menu
+  Settings door plus live Camera distance, leaving
+  test_expedition red (2 FAIL, script error abort).
+  Both restored on the map-love tree: Settings row
+  fifth in Menu, Close returns to Menu, Back closes
+  panel first, input refuses behind panel, effective
+  zoom live in _apply_camera and pan. Pins already
+  in test_expedition/test_empire, no floor change.
 
 ## 2. Title and first minute
 
