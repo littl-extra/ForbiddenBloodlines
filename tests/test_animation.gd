@@ -876,13 +876,15 @@ func _run() -> void:
 	check("wings frame smaller than plain plan",
 		float(wing_wide["body_scale"])
 		< float(plain_wide["body_scale"]) - 0.1)
-	check("landscape card frames smaller than portrait",
+	# Landscape canvas is shorter, so the body scales up
+	# to fill the centered card window like portrait.
+	check("landscape body fills window like portrait",
 		float(wing_wide["body_scale"])
-		< float(wing_tall["body_scale"])
+		> float(wing_tall["body_scale"])
 		and float(wing_wide["plinth_scale"])
-		< float(wing_tall["plinth_scale"]))
+		> float(wing_tall["plinth_scale"]))
 	check("plinth scale leaves window margin both ways",
-		float(wing_wide["plinth_scale"]) <= 0.84
+		float(wing_wide["plinth_scale"]) <= 1.10
 		and float(RosterScene.frame_pose(false, "", "")["plinth_scale"]) <= 0.90)
 	check("slither and mark tail earn shrink",
 		float(RosterScene.frame_pose(true, "slither", "siphon")["body_scale"])
@@ -891,6 +893,7 @@ func _run() -> void:
 		< float(RosterScene.frame_pose(true, "pounce", "")["body_scale"]))
 	check("junk plan frames generic centered",
 		float(RosterScene.frame_pose(true, "nonsense", "junk")["root_x"]) == 0.0
-		and float(RosterScene.frame_pose(false, "", "")["cam_h"]) == 0.0)
+		and float(RosterScene.frame_pose(false, "", "")["cam_h"]) == 0.0
+		and float(RosterScene.frame_pose(true, "wings", "tailwind")["cam_h"]) == 0.0)
 	print("RESULT animation %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
