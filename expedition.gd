@@ -15,6 +15,7 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const MapStructures = preload("res://src/map_structures.gd")
 const CacheBeacon = preload("res://src/cache_beacon.gd")
+const MarchChip = preload("res://src/march_chip.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
 const MapTerrain = preload("res://src/map_terrain.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
@@ -52,6 +53,14 @@ var _pinch_dist := 0.0
 var _pending_cell := Vector2i(-1, -1)
 var _popup: Panel
 var _popup_label: Label
+var _chip_state: Label
+var _chip_cost: Label
+var _chip_icon: TextureRect
+var _chip_state_icon: TextureRect
+var _chip_pointer: Panel
+var _chip_cancel: Button
+var _chip_spec: Dictionary = {}
+var _chip_wanted := false
 var _march_button: Button
 var _objective: Label
 var _report_panel: Panel
@@ -150,8 +159,8 @@ func _notification(what: int) -> void:
 	if _settings_panel != null and _settings_panel.visible:
 		_settings_panel.close()
 		return
-	if _popup != null and _popup.visible:
-		_popup.visible = false
+	if _popup != null and _chip_wanted:
+		_cancel_march()
 		return
 	if _report_panel != null and _report_panel.visible:
 		_report_panel.visible = false
@@ -396,56 +405,149 @@ func _build_ui() -> void:
 	action_bar.add_child(menu_button)
 	_place_bar_button(menu_button, 1.0, -264, -24)
 	_menu_button = menu_button
-	# March confirmation popup.
+	# March destination chip (Micheal, 2026-12-25):
+	# small, transparent, dropped over the place being
+	# walked to. Destination icon and name, one state
+	# line, move number, check and cross. No big panel.
+	# Placement is pure in src/march_chip.gd and follows
+	# the destination through pan, zoom, and orientation
+	# in _process; _ask_march only fills the read.
 	_popup = Panel.new()
-	_popup.anchor_left = 0.5
-	_popup.anchor_top = 1.0
-	_popup.anchor_right = 0.5
-	_popup.anchor_bottom = 1.0
-	_popup.offset_left = -250
-	_popup.offset_top = -720
-	_popup.offset_right = 250
-	_popup.offset_bottom = -450
-	var popup_style := StyleBoxFlat.new()
-	popup_style.bg_color = Color(Palette.DEEP_INDIGO, 0.94)
-	popup_style.border_color = Palette.GOLD
-	popup_style.set_border_width_all(3)
-	popup_style.set_corner_radius_all(14)
-	_popup.add_theme_stylebox_override("panel", popup_style)
+	_popup.name = "MarchChip"
+	_popup.size = MarchChip.SIZE
+	_popup.custom_minimum_size = MarchChip.SIZE
+	_popup.clip_contents = false
+	_popup.set_meta("no_screen_scale", true)
+	var chip_style := Palette.panel_style(MarchChip.ALPHA)
+	chip_style.set_corner_radius_all(18)
+	_popup.add_theme_stylebox_override("panel", chip_style)
 	_popup.visible = false
-	Screen.wide(_popup, .5, 1, .5, 1, -320, -230, 320, -100)
 	layer.add_child(_popup)
+	_chip_pointer = Panel.new()
+	_chip_pointer.name = "MarchChipPointer"
+	_chip_pointer.size = Vector2.ONE * MarchChip.POINTER_SIZE
+	_chip_pointer.pivot_offset = _chip_pointer.size * 0.5
+	_chip_pointer.rotation = PI / 4.0
+	_chip_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pointer_style := Palette.panel_style(MarchChip.ALPHA)
+	pointer_style.set_corner_radius_all(3)
+	_chip_pointer.add_theme_stylebox_override(
+		"panel", pointer_style)
+	_popup.add_child(_chip_pointer)
+	_chip_icon = TextureRect.new()
+	_chip_icon.name = "MarchChipIcon"
+	_chip_icon.position = Vector2(12, 10)
+	_chip_icon.size = Vector2(42, 42)
+	_chip_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_chip_icon.stretch_mode = \
+		TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_chip_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_popup.add_child(_chip_icon)
 	_popup_label = Label.new()
-	# Anchored to the panel, tall enough for the node
-	# preview under the march line: a 40px label clipped
-	# it and the buttons sat on the second line.
-	_popup_label.anchor_right = 1.0
-	_popup_label.offset_left = 24
-	_popup_label.offset_top = 16
-	_popup_label.offset_right = -24
-	_popup_label.offset_bottom = 144
-	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_popup_label.add_theme_font_size_override("font_size", 27)
-	_popup_label.add_theme_color_override("font_color", Palette.CREAM)
+	_popup_label.name = "MarchChipTitle"
+	_popup_label.set_meta("no_screen_scale", true)
+	_popup_label.position = Vector2(62, 8)
+	_popup_label.size = Vector2(176, 36)
+	_popup_label.text_overrun_behavior = \
+		TextServer.OVERRUN_TRIM_ELLIPSIS
+	_popup_label.vertical_alignment = \
+		VERTICAL_ALIGNMENT_CENTER
+	_popup_label.add_theme_font_size_override("font_size", 25)
+	_popup_label.add_theme_color_override(
+		"font_color", Palette.CREAM)
+	_popup_label.add_theme_color_override(
+		"font_shadow_color", Palette.TEXT_SHADOW)
+	_popup_label.add_theme_constant_override(
+		"shadow_offset_x", 2)
+	_popup_label.add_theme_constant_override(
+		"shadow_offset_y", 2)
+	_popup_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_popup.add_child(_popup_label)
-	_march_button = Button.new()
+	var cost_icon := TextureRect.new()
+	cost_icon.name = "MarchChipCostIcon"
+	cost_icon.texture = IconSet.texture("icon_ui_march", 34)
+	cost_icon.position = Vector2(246, 12)
+	cost_icon.size = Vector2(34, 34)
+	cost_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cost_icon.stretch_mode = \
+		TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cost_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_popup.add_child(cost_icon)
+	_chip_cost = Label.new()
+	_chip_cost.name = "MarchChipCost"
+	_chip_cost.set_meta("no_screen_scale", true)
+	_chip_cost.position = Vector2(282, 7)
+	_chip_cost.size = Vector2(72, 42)
+	_chip_cost.horizontal_alignment = \
+		HORIZONTAL_ALIGNMENT_RIGHT
+	_chip_cost.vertical_alignment = \
+		VERTICAL_ALIGNMENT_CENTER
+	_chip_cost.add_theme_font_size_override("font_size", 30)
+	_chip_cost.add_theme_color_override(
+		"font_color", Palette.BRIGHT_GOLD)
+	_chip_cost.add_theme_color_override(
+		"font_shadow_color", Palette.TEXT_SHADOW)
+	_chip_cost.add_theme_constant_override(
+		"shadow_offset_x", 2)
+	_chip_cost.add_theme_constant_override(
+		"shadow_offset_y", 2)
+	_chip_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_popup.add_child(_chip_cost)
+	_chip_state_icon = TextureRect.new()
+	_chip_state_icon.name = "MarchChipStateIcon"
+	_chip_state_icon.position = Vector2(14, 60)
+	_chip_state_icon.size = Vector2(32, 32)
+	_chip_state_icon.expand_mode = \
+		TextureRect.EXPAND_IGNORE_SIZE
+	_chip_state_icon.stretch_mode = \
+		TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_chip_state_icon.mouse_filter = \
+		Control.MOUSE_FILTER_IGNORE
+	_popup.add_child(_chip_state_icon)
+	_chip_state = Label.new()
+	_chip_state.name = "MarchChipState"
+	_chip_state.set_meta("no_screen_scale", true)
+	_chip_state.position = Vector2(52, 54)
+	_chip_state.size = Vector2(184, 48)
+	_chip_state.autowrap_mode = \
+		TextServer.AUTOWRAP_WORD_SMART
+	_chip_state.vertical_alignment = \
+		VERTICAL_ALIGNMENT_CENTER
+	_chip_state.add_theme_font_size_override("font_size", 20)
+	_chip_state.add_theme_color_override(
+		"font_color", Palette.MUTED_CREAM)
+	_chip_state.add_theme_color_override(
+		"font_shadow_color", Palette.TEXT_SHADOW)
+	_chip_state.add_theme_constant_override(
+		"shadow_offset_x", 2)
+	_chip_state.add_theme_constant_override(
+		"shadow_offset_y", 2)
+	_chip_state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_popup.add_child(_chip_state)
+	_march_button = ButtonStyle.apply(Button.new())
+	_march_button.name = "MarchChipConfirm"
+	_march_button.set_meta("no_screen_scale", true)
 	_march_button.text = "✓"
-	_march_button.position = Vector2(24, 168)
-	_march_button.size = Vector2(210, 68)
-	_march_button.add_theme_font_size_override("font_size", 30)
-	IconSet.on_button(_march_button, "icon_ui_march", 40)
+	_march_button.tooltip_text = "March"
+	_march_button.position = Vector2(242, 44)
+	_march_button.size = MarchChip.BUTTON_SIZE
+	_march_button.add_theme_font_size_override(
+		"font_size", 32)
+	_trim_chip_button(_march_button)
 	_march_button.pressed.connect(_confirm_march)
 	_popup.add_child(_march_button)
-	var cancel := Button.new()
-	cancel.text = "✕"
-	cancel.position = Vector2(266, 168)
-	cancel.size = Vector2(210, 68)
-	cancel.add_theme_font_size_override("font_size", 30)
-	cancel.pressed.connect(func() -> void:
-		_pending_cell = Vector2i(-1, -1)
-		_popup.visible = false
-		_sync_marker())
-	_popup.add_child(cancel)
+	_chip_cancel = ButtonStyle.apply(Button.new())
+	_chip_cancel.name = "MarchChipCancel"
+	_chip_cancel.set_meta("no_screen_scale", true)
+	_chip_cancel.text = "✕"
+	_chip_cancel.tooltip_text = "Cancel"
+	_chip_cancel.position = Vector2(304, 44)
+	_chip_cancel.size = MarchChip.BUTTON_SIZE
+	_chip_cancel.add_theme_font_size_override(
+		"font_size", 30)
+	_trim_chip_button(_chip_cancel)
+	_chip_cancel.pressed.connect(_cancel_march)
+	_popup.add_child(_chip_cancel)
 	_tap_blockers.append(_popup)
 	# Night report panel: consequences by name, dismissed by hand.
 	_report_panel = Panel.new()
@@ -541,6 +643,25 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 	layer.add_child(button)
 	_tap_blockers.append(button)
 	return button
+
+
+## Chip check/cross are square tap targets. The shared
+## button scheme carries tall content margins for bar
+## buttons; trim only those margins so minimum size
+## cannot stretch the square past the chip.
+func _trim_chip_button(button: Button) -> void:
+	button.custom_minimum_size = MarchChip.BUTTON_SIZE
+	for state in ["normal", "hover", "pressed", "focus",
+			"disabled"]:
+		var box := button.get_theme_stylebox(state) \
+			as StyleBoxFlat
+		if box != null:
+			var trimmed := box.duplicate() as StyleBoxFlat
+			trimmed.content_margin_top = 0
+			trimmed.content_margin_bottom = 0
+			button.add_theme_stylebox_override(
+				state, trimmed)
+	button.size = MarchChip.BUTTON_SIZE
 
 
 func _place_bar_button(button: Button, anchor: float,
@@ -724,6 +845,7 @@ func _process(delta: float) -> void:
 	if wide != _bar_wide:
 		_bar_wide = wide
 		_layout_bar(wide == 1)
+	_place_march_chip()
 	if _objective_ring != null and is_instance_valid(_objective_ring):
 		var breathe := 1.0 if reduce else 1.0 + 0.07 * sin(_pulse * 3.0)
 		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
@@ -1095,10 +1217,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _menu_panel.visible:
 			_menu_panel.visible = false
 			return
-		if _popup.visible:
-			_pending_cell = Vector2i(-1, -1)
-			_popup.visible = false
-			_sync_marker()
+		if _chip_wanted:
+			_cancel_march()
 			return
 		if _report_panel.visible:
 			_report_panel.visible = false
@@ -1149,22 +1269,90 @@ func _march_to(at: Vector2) -> void:
 
 func _ask_march(cell: Vector2i) -> void:
 	_pending_cell = cell
-	var node: Dictionary = world.node_at(cell)
-	var cache := Expedition.cache_at(cell) if world.explored.has(cell) else ""
-	var where := String(node["name"]) if not node.is_empty() else ("%s cache: collect %s" % [cache.capitalize(), cache] if cache != "" else Expedition.terrain_kind(cell).capitalize())
-	var cost: int = world.path_cost(cell)
-	var preview: String = world.node_preview(cell)
-	var body := ("\n" + preview) if preview != "" else ""
-	if cell == world.warband_pos:
-		_popup_label.text = "0"
-		_march_button.disabled = true
-	elif cost > world.move_left:
-		_popup_label.text = "%d / %d" % [cost, world.move_left]
-		_march_button.disabled = true
-	else:
-		_popup_label.text = "%d" % cost
-		_march_button.disabled = false
+	var explored: bool = world.is_explored(cell)
+	var node: Dictionary = world.node_at(cell) \
+		if explored else {}
+	var cache := Expedition.cache_at(cell) \
+		if explored else ""
+	var cache_key := "%d,%d" % [cell.x, cell.y]
+	var objective := false
+	if explored and not node.is_empty():
+		var gs = get_node_or_null("/root/GameState")
+		if gs != null and gs.expedition == world:
+			objective = gs.objective_target() == \
+				String(node.get("id", ""))
+	_chip_spec = MarchChip.spec({
+		"node": node,
+		"cache": cache,
+		"cache_taken": world.caches_taken.has(cache_key),
+		"terrain": Expedition.terrain_kind(cell),
+		"explored": explored,
+		"objective": objective,
+		"here": cell == world.warband_pos,
+		"cost": world.path_cost(cell),
+		"move_left": world.move_left,
+		"preview": world.node_preview(cell)
+			if explored else "",
+		"spire_unlocked": world.spire_unlocked(),
+	})
+	_popup_label.text = String(_chip_spec["title"])
+	_chip_state.text = String(_chip_spec["state"])
+	_chip_cost.text = String(_chip_spec["cost_text"])
+	_chip_icon.texture = IconSet.texture(
+		String(_chip_spec["icon"]), 42)
+	_chip_state_icon.texture = IconSet.texture(
+		String(_chip_spec["state_icon"]), 32)
+	_march_button.disabled = \
+		not bool(_chip_spec["can_confirm"])
+	_chip_wanted = true
+	_place_march_chip()
+	_sync_marker()
+
+
+## Anchor the chip over its destination hex. Called on
+## ask and every frame while wanted, so pan, pinch zoom,
+## and orientation flips carry it with the place. Edge
+## clamp and pointer slide are pure in march_chip.gd.
+func _place_march_chip() -> void:
+	if _popup == null or _camera == null \
+			or not _chip_wanted or _pending_cell.x < 0:
+		return
+	var at: Vector3 = hex_to_world(_pending_cell) \
+		+ Vector3(0, ground_y(_pending_cell) + 0.55, 0)
+	if _camera.is_position_behind(at):
+		_popup.visible = false
+		return
+	var anchor := _camera.unproject_position(at)
+	var view := get_viewport().get_visible_rect().size
+	# Safe band between title/objective words and the
+	# bottom action bar: edge destinations clamp there,
+	# pointer still slides toward the hex.
+	var wide := view.x > view.y
+	var safe_top := 118.0 if wide else 150.0
+	var safe_bottom := 104.0 if wide else 176.0
+	var safe := Rect2(
+		Vector2(MarchChip.EDGE_MARGIN, safe_top),
+		Vector2(view.x - MarchChip.EDGE_MARGIN * 2.0,
+			view.y - safe_top - safe_bottom))
+	var placed := MarchChip.place(anchor, view,
+		MarchChip.SIZE, safe)
+	_popup.position = placed["position"]
+	_popup.size = MarchChip.SIZE
+	var pointer_x := float(placed["pointer_x"])
+	_chip_pointer.position = Vector2(
+		pointer_x - MarchChip.POINTER_SIZE * 0.5,
+		-MarchChip.POINTER_SIZE * 0.5
+		if bool(placed["below"])
+		else MarchChip.SIZE.y
+			- MarchChip.POINTER_SIZE * 0.5)
 	_popup.visible = true
+
+
+func _cancel_march() -> void:
+	_pending_cell = Vector2i(-1, -1)
+	_chip_wanted = false
+	if _popup != null:
+		_popup.visible = false
 	_sync_marker()
 
 
@@ -1187,6 +1375,7 @@ func _confirm_march() -> void:
 		return
 	var cell := _pending_cell
 	_pending_cell = Vector2i(-1, -1)
+	_chip_wanted = false
 	_popup.visible = false
 	var result: Dictionary = world.move_to(cell)
 	if bool(result["ok"]):

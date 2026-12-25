@@ -7,6 +7,8 @@ extends SceneTree
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
+const MarchChip = preload("res://src/march_chip.gd")
 
 var fails := 0
 var passes := 0
@@ -271,8 +273,25 @@ func _init() -> void:
 	scene._unhandled_input(touch_a)
 	touch_b.pressed = false
 	scene._unhandled_input(touch_b)
+	# Wheel zoom pays Sensitivity like farm (flat 0.9
+	# was dead there): at sensitivity 2 the step beats
+	# the authored step, both directions.
+	var saved_sens: float = SettingsLive.res().sensitivity
+	SettingsLive.res().sensitivity = 2.0
+	scene._cam_zoom = 2.0
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	scene._unhandled_input(wheel)
+	var wheel_up_zoom: float = scene._cam_zoom
+	scene._cam_zoom = 2.0
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scene._unhandled_input(wheel)
+	check("map wheel zoom pays sensitivity",
+		wheel_up_zoom < 1.8 and scene._cam_zoom > 2.2)
+	SettingsLive.res().sensitivity = saved_sens
 	scene._ask_march(Vector2i(10, 100))
-	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(10, 100))
+	check("march chip asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(10, 100))
 	scene._confirm_march()
 	check("confirm marches", scene.world.warband_pos == Vector2i(10, 100) and not scene._popup.visible)
 	check("confirmed march buzzes through toolbox haptics",
@@ -325,12 +344,130 @@ func _init() -> void:
 		not scene._settings_panel.visible
 		and scene._menu_panel.visible)
 	scene._menu_panel.visible = false
+	# Micheal ruling 2026-12-25 replaces the march panel
+	# pins: small transparent chip over the destination,
+	# icon and name, short state, move number, check/cross.
+	scene.world.reveal(Vector2i(18, 88), 3)
+	scene._cam_target = scene.hex_to_world(Vector2i(18, 88))
+	scene._apply_camera()
 	scene._ask_march(Vector2i(18, 88))
-	check("march popup carries the node preview",
+	check("march chip carries destination and fight state",
 		scene._popup.visible
-		and scene._popup_label.text.contains("Wild here: 2 Briar, 1 Gale")
-		and scene._popup_label.text.contains("move"))
-	scene._popup.visible = false
+		and scene._popup_label.text == "Thorn Den"
+		and scene._chip_state.text.contains("Fight waits")
+		and scene._chip_state.text.contains(
+			"2 Briar, 1 Gale")
+		and scene._chip_cost.text != ""
+		and scene._chip_icon.texture != null
+		and scene._chip_state_icon.texture != null)
+	var chip_style := scene._popup.get_theme_stylebox(
+		"panel") as StyleBoxFlat
+	check("march chip size is small, no panel",
+		scene._popup.size == MarchChip.SIZE
+		and MarchChip.SIZE.x <= 380.0
+		and MarchChip.SIZE.y <= 112.0)
+	check("march chip ground is transparent",
+		chip_style.bg_color.a <= 0.72)
+	check("march chip check cross targets are clear",
+		scene._march_button.size == MarchChip.BUTTON_SIZE
+		and scene._chip_cancel.size == MarchChip.BUTTON_SIZE
+		and scene._march_button.text == "✓"
+		and scene._chip_cancel.text == "✕")
+	var chip_before: Vector2 = scene._popup.position
+	scene._pan(Vector2(90, 0))
+	scene._place_march_chip()
+	check("march chip follows camera pan",
+		scene._popup.visible
+		and scene._popup.position != chip_before)
+	scene._cam_zoom = 0.55
+	scene._apply_camera()
+	scene._place_march_chip()
+	var view_size: Vector2 = scene.get_viewport() \
+		.get_visible_rect().size
+	check("march chip clamps inside frame on zoom",
+		scene._popup.position.x >= MarchChip.EDGE_MARGIN - 0.1
+		and scene._popup.position.y >= MarchChip.EDGE_MARGIN - 0.1
+		and scene._popup.position.x + MarchChip.SIZE.x
+			<= view_size.x - MarchChip.EDGE_MARGIN + 0.1
+		and scene._popup.position.y + MarchChip.SIZE.y
+			<= view_size.y - MarchChip.EDGE_MARGIN + 0.1)
+	scene._chip_cancel.pressed.emit()
+	check("march chip cross cancels pending march",
+		not scene._popup.visible
+		and scene._pending_cell.x < 0
+		and not scene._chip_wanted)
+	# Pure chip spec: objective and fight clear, cache named,
+	# fog generic with positive controls either side.
+	var objective_spec := MarchChip.spec({
+		"node": {"id": "den_briar", "kind": "den",
+			"name": "Thorn Den", "respawn_days": 0},
+		"explored": true, "objective": true,
+		"cost": 12, "move_left": 30,
+		"preview": "Wild here: 2 Briar, 1 Gale. Keep."})
+	check("chip objective fight spec reads plain",
+		objective_spec["title"] == "Thorn Den"
+		and String(objective_spec["state"]).begins_with(
+			"Objective · Fight")
+		and objective_spec["icon"] == "icon_node_den"
+		and objective_spec["state_icon"]
+			== "icon_ui_objective"
+		and objective_spec["cost_text"] == "12"
+		and bool(objective_spec["can_confirm"]))
+	var cache_spec := MarchChip.spec({
+		"cache": "wood", "explored": true,
+		"cost": 3, "move_left": 30})
+	check("chip cache name icon and collect read",
+		cache_spec["title"] == "Wood cache"
+		and cache_spec["state"] == "Collect +2 Wood"
+		and cache_spec["icon"] == "icon_res_wood")
+	var fog_spec := MarchChip.spec({
+		"node": {"kind": "den", "name": "Thorn Den"},
+		"cache": "wood", "terrain": "forest",
+		"explored": false, "objective": true,
+		"cost": 12, "move_left": 30})
+	check("chip fog leaks no node cache terrain objective",
+		fog_spec["title"] == "Unexplored"
+		and fog_spec["state"] == "Into the fog"
+		and not bool(fog_spec["objective"])
+		and not bool(fog_spec["fight"]))
+	var rough_spec := MarchChip.spec({
+		"terrain": "bog", "explored": true,
+		"cost": 31, "move_left": 30})
+	check("chip rough terrain and short move read",
+		rough_spec["title"] == "Bog"
+		and String(rough_spec["state"]).contains("costs 2")
+		and rough_spec["cost_text"] == "31 / 30"
+		and not bool(rough_spec["can_confirm"]))
+	var here_spec := MarchChip.spec({
+		"here": true, "explored": true,
+		"cost": 0, "move_left": 30})
+	check("chip already here cannot confirm",
+		here_spec["title"] == "Already here"
+		and here_spec["cost_text"] == "0"
+		and not bool(here_spec["can_confirm"]))
+	var center_place := MarchChip.place(
+		Vector2(360, 640), Vector2(720, 1280))
+	var top_place := MarchChip.place(
+		Vector2(360, 40), Vector2(720, 1280))
+	var edge_place := MarchChip.place(
+		Vector2(719, 1279), Vector2(720, 1280))
+	var safe_place := MarchChip.place(
+		Vector2(719, 1279), Vector2(720, 1280),
+		MarchChip.SIZE, Rect2(12, 150, 696, 954))
+	check("chip placement respects title and bar safe band",
+		safe_place["position"].y
+			== 150.0 + 954.0 - MarchChip.SIZE.y)
+	check("chip placement above below and edge clamped",
+		not bool(center_place["below"])
+		and bool(top_place["below"])
+		and edge_place["position"].x
+			== 720.0 - MarchChip.SIZE.x
+				- MarchChip.EDGE_MARGIN
+		and edge_place["position"].y
+			== 1279.0 - MarchChip.ANCHOR_GAP
+				- MarchChip.SIZE.y
+		and float(edge_place["pointer_x"])
+			== MarchChip.SIZE.x - 28.0)
 	check("tap blocker rule is the rects, not a dead zone",
 		scene.point_blocked(Vector2(50, 50), [Rect2(0, 0, 100, 100)])
 		and not scene.point_blocked(Vector2(50, 150),

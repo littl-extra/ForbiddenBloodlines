@@ -67,7 +67,7 @@ func _run() -> void:
 		icons.size() == Beacon.KINDS.size())
 	check("cache labels distinct per kind",
 		labels.size() == Beacon.KINDS.size())
-	check("cache labels name the march popup words",
+	check("cache labels name the march chip words",
 		Beacon.label_for("wood") == "Wood cache"
 		and Beacon.label_for("fiber") == "Fiber cache"
 		and Beacon.label_for("stone") == "Stone cache")

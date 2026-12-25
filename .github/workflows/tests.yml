@@ -36,7 +36,7 @@ jobs:
               test_battle_slice) floor=277 ;;
               test_homestead) floor=107 ;;
               test_fusion) floor=61 ;;
-              test_expedition) floor=102 ;;
+              test_expedition) floor=117 ;;
               test_empire) floor=118 ;;
               test_signatures) floor=43 ;;
               test_layout) floor=53 ;;
