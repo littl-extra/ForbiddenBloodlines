@@ -529,12 +529,6 @@ func _build_ui() -> void:
 	hint.add_theme_constant_override("shadow_offset_y", 2)
 	Screen.wide(hint, 0, 1, 0, 1, 30, -130, 560, -24)
 	layer.add_child(hint)
-	var title_button := _button(layer, "Title", Vector2(540, 980), func() -> void:
-		var gs = get_node_or_null("/root/GameState")
-		if gs != null:
-			gs.return_to_title(get_tree())
-		else:
-			get_tree().change_scene_to_file("res://title.tscn"))
 	_report_panel = Panel.new()
 	place(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -340, 310, 340)
 	var report_style := StyleBoxFlat.new()
@@ -607,7 +601,7 @@ func _build_ui() -> void:
 		Screen.wide(b, 0, 1, 0, 1, 16 + i * 312, -96,
 			16 + i * 312 + 300, -8)
 	var menu_rows := [_workers_button, hour_button, end_button,
-		lab_button, map_button, title_button]
+		lab_button, map_button]
 	_workers_button.text = "Workers"
 	for i in range(menu_rows.size()):
 		var b: Button = menu_rows[i]

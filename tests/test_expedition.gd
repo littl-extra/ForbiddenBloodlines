@@ -279,7 +279,7 @@ func _init() -> void:
 			farm_door = control
 	check("map doors live in the Menu dropdown",
 		farm_door != null and not scene._menu_panel.visible
-		and scene._menu_panel.get_child_count() == 5
+		and scene._menu_panel.get_child_count() == 4
 		and scene._fight_button.anchor_left == 0.0)
 	scene._ask_march(Vector2i(18, 88))
 	check("march popup carries the node preview",

@@ -261,12 +261,6 @@ func _build_ui() -> void:
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
 			_refresh_ui()],
-		["Title", func() -> void:
-			var gs = get_node_or_null("/root/GameState")
-			if gs != null:
-				gs.return_to_title(get_tree())
-			else:
-				get_tree().change_scene_to_file("res://title.tscn")],
 	]
 	for i in range(menu_rows.size()):
 		var row: Array = menu_rows[i]

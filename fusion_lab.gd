@@ -172,12 +172,6 @@ func _build_ui() -> void:
 		_rebuild(), 320.0)
 	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
 	_button(layer, "Fuse", Vector2(540, 1140), func() -> void: _fuse())
-	_button(layer, "Title", Vector2(200, 24), func() -> void:
-		var gs = get_node_or_null("/root/GameState")
-		if gs != null:
-			gs.return_to_title(get_tree())
-		else:
-			get_tree().change_scene_to_file("res://title.tscn"))
 	_button(layer, "Farm", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
