@@ -67,7 +67,7 @@ Why it reads: Kiln burns Briar and cooks Shell. Briar roots split Shell and snar
 |  | Head (attack, 100 CT) | Limbs (movement) | Hide (passive) | Tail (quick, 50 CT) |
 | --- | --- | --- | --- | --- |
 | **Kiln** | Ember Lob: arc shot, Burn | Blast Hop: leap, leaves fire | Char Skin: burns melee attackers | Smoke Veil: the veiled creature cannot be hit by ranged heads for 2 turns |
-| **Briar** | Vine Lash: pull 1, Root | Rootstride: leaves briar | Sap Skin: regen | Pollen Puff: heal an ally |
+| **Briar** | Vine Lash: pull 1, Root | Rootstride: leaves briar | Sap Skin: regen | Pollen Puff: heal an ally and cleanse its harmful statuses |
 | **Shell** | Ram: heavy poise, push 1 | Burrow: passes under units | Plating: less frontal damage | Upheave: raise a tile 1 level |
 | **Fang** | Rend: Bleed, high crit | Pounce: leap onto a foe | Blood Scent: hurts wounded foes more | Mark: squad focuses target |
 | **Gale** | Arc Beak: Shock | Wings: fly over anything | Slipstream: evasive after moving | Tailwind: ally +25 CT |
@@ -94,7 +94,7 @@ Pounce leaps over bodies, enemy briar, and bog at normal move cost, but lands li
 
 **Reach.** Heads hit adjacent tiles, except Ember Lob (4), Bile Spit (3) and Vine Lash (2). Tail skills reach 3, Mark 5. Wings land to end a turn, so anyone can hit them.
 
-**Passives and skills.** Sap Skin regains 5% HP a turn. Pollen Puff heals 20%. Siphon heals what it deals. Blood Scent is +25% against foes under half HP. Slipstream takes 25% less damage until its next turn, if it moved.
+**Passives and skills.** Sap Skin regains 5% HP a turn. Pollen Puff heals 20% and cleanses: every harmful status (burn, poison, bleed, root, mark) comes off the target, gifts like Smoke Veil stay. That is the cleanse tail the `ally_statused` gambit line points at; the condition and the cleanse read one shared list, so they cannot disagree. Siphon heals what it deals. Blood Scent is +25% against foes under half HP. Slipstream takes 25% less damage until its next turn, if it moved.
 
 | Status | Effect | Victim’s turns |
 | --- | --- | --- |

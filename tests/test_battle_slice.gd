@@ -1255,5 +1255,34 @@ func _init() -> void:
 		bog_duel["def"]["statuses"].has("burn")
 		and not bog_duel["battle"].fire_tiles().has(Vector2i(4, 2)))
 
+	# Cleanse tail: Pollen Puff heals and washes every harmful
+	# status off, keeps the veil, and ally_statused then rests.
+	var cl := Battle.new()
+	cl.setup([
+		Creatures.starter("briar", Vector2i(2, 2), "healer"),
+		Creatures.starter("shell", Vector2i(2, 4), "ally"),
+		Creatures.wild("fang", Vector2i(5, 2), _fixed_rng(), "prey"),
+	], 9, 7)
+	var cl_ally: Dictionary = cl.unit("ally")
+	cl_ally["hp"] = int(cl_ally["max_hp"]) - 30
+	for status in Battle.HARMFUL_STATUSES:
+		cl.apply_status(cl_ally, status, 2)
+	cl_ally["statuses"]["smoke_veil"] = 2
+	var cl_result := cl.tail_skill("healer", "ally")
+	check("pollen puff cleanses every harmful status, keeps the veil",
+		bool(cl_result["ok"])
+		and (cl_result["cleansed"] as Array).size() == Battle.HARMFUL_STATUSES.size()
+		and cl_ally["statuses"].has("smoke_veil")
+		and cl_ally["statuses"].size() == 1)
+	check("pollen puff still heals while it cleanses",
+		int(cl_result["healed"]) > 0
+		and int(cl_ally["hp"]) > int(cl_ally["max_hp"]) - 30)
+	check("ally_statused rests after the cleanse",
+		cl._gambit_target(cl.unit("healer"), cl.foes_of(cl.unit("healer")),
+			"ally_statused", "briar").is_empty())
+	var cl_clean := cl.tail_skill("healer", "ally")
+	check("pollen on a clean ally cleanses nothing, still lands",
+		bool(cl_clean["ok"]) and (cl_clean["cleansed"] as Array).is_empty())
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

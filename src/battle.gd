@@ -18,6 +18,11 @@ const CT_FLOOR := -50.0
 const COST_HEAD := 100.0
 const COST_QUICK := 50.0
 const NET_REACH := 3
+## The harmful statuses, one list: the ally_statused gambit
+## condition counts these and Pollen Puff cleanses these, so
+## the condition and the cleanse can never disagree. Smoke
+## Veil is a gift, never on this list.
+const HARMFUL_STATUSES := ["burn", "poison", "bleed", "root", "mark"]
 
 var grid_w := 9
 var grid_h := 12
@@ -705,6 +710,20 @@ func apply_status(target: Dictionary, status: String, turns: int, source_id: Str
 	return true
 
 
+## Pollen Puff's cleanse: strip every harmful status, keep
+## gifts like Smoke Veil. Returns what came off, in
+## HARMFUL_STATUSES order, so the log and tests read plain.
+func cleanse_statuses(target: Dictionary) -> Array:
+	var removed: Array = []
+	for status in HARMFUL_STATUSES:
+		if target["statuses"].has(status):
+			target["statuses"].erase(status)
+			removed.append(status)
+	if removed.has("poison"):
+		target["poison_source"] = ""
+	return removed
+
+
 func _tick_statuses(u: Dictionary) -> void:
 	var statuses: Dictionary = u["statuses"]
 	if u["parts"].get("hide", "") == "sap_skin" and alive(u):
@@ -1100,6 +1119,11 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 				String(actor["team"]))
 			_log("%s heals %s for %d." % [actor["name"], target["name"], heal])
 			result["healed"] = heal
+			var cleansed := cleanse_statuses(target)
+			if not cleansed.is_empty():
+				_log("Pollen washes %s clean of %s." % [
+					target["name"], ", ".join(cleansed)])
+			result["cleansed"] = cleansed
 		"upheave":
 			var pos: Vector2i = target["pos"]
 			levels[pos] = mini(3, level_at(pos) + 1)
@@ -1447,7 +1471,7 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 			var hurt_count := 0
 			for ally in allies_of(u):
 				var count := 0
-				for status in ["burn", "poison", "bleed", "root", "mark"]:
+				for status in HARMFUL_STATUSES:
 					if ally["statuses"].has(status):
 						count += 1
 				if count > hurt_count:
@@ -1629,7 +1653,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 			var tail_result := tail_skill(actor_id, String(target["id"]))
 			cost = COST_QUICK
 			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"],
-				"healed": int(tail_result.get("healed", 0))}
+				"healed": int(tail_result.get("healed", 0)),
+				"cleansed": (tail_result.get("cleansed", []) as Array).size()}
 		"head":
 			_move_toward(u, target["pos"], Bloodlines.head_reach(head))
 			if dist(u["pos"], target["pos"]) <= Bloodlines.head_reach(head):

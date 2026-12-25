@@ -110,7 +110,7 @@ wants, earned by doing one capture by hand.
 - `foe_marked -> head` **[code]**
 - `foe_unmarked -> tail` (Mark tail applies the focus) **[code]**
 - `foe_unpoisoned -> head` (Bile Spit spreads instead of stacks) **[code]**
-- `ally_statused -> tail` (cleanse lines, when a cleanse tail exists) **[code]**
+- `ally_statused -> tail` (Pollen Puff is the cleanse tail: heal plus every harmful status off) **[code]**
 
 ### Stage 5: Poise and capture craft (both strongholds / Spire open)
 
@@ -195,7 +195,7 @@ wants, earned by doing one capture by hand.
 | `advance` | Move toward target without attacking | 50 | code |
 
 Tail skills by bloodline (design doc): Smoke Veil (Kiln),
-Pollen Puff heal (Briar), Upheave (Shell), Mark (Fang),
+Pollen Puff heal and cleanse (Briar), Upheave (Shell), Mark (Fang),
 Tailwind +25 CT (Gale), Siphon drain (Mire). A tail line only
 makes sense with the tail that serves it; the editor should
 warn, not block, when a line and a tail disagree. The editor

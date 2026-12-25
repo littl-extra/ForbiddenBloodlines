@@ -444,12 +444,22 @@ hashes reported. Still working at wake is the sign.
   Suites 519 exact (battle 219, signatures 40), CI floors
   raised, index rebuilt (65 files, 385 functions).
 
+- Cleanse tail (battle audit remainder): ally_statused
+  gambit lines pointed at a cleanse that did not exist.
+  Pollen Puff is now the cleanse tail: heal 20% plus every
+  harmful status (burn, poison, bleed, root, mark) washed
+  off, Smoke Veil kept. One HARMFUL_STATUSES list owns both
+  the condition count and the cleanse, so they cannot
+  disagree; CLEANSED floater and log line name it. DESIGN
+  and GAMBITS record the exact rule; audit banner updated.
+  Suites 523 exact (battle 223), CI floor raised.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in
-   BATTLE_AUDIT.md): cleanse tail, compound AND/NOT gambit
-   lines, endgame teeth, battle music/movement sound,
-   second-bloodline torso blend.
+   BATTLE_AUDIT.md): compound AND/NOT gambit lines, endgame
+   teeth, battle music/movement sound, second-bloodline
+   torso blend.
 2. Addon audit integrations (ADDON_AUDIT.md): Hero3D toolbox
    where it fits, runtime addons only in the shipped game.
 3. Animation depth: map/farm creature life.

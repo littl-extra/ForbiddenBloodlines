@@ -18,8 +18,7 @@
 > Ironroot, Plaguebearer, and Smoke Veil exact rules are now
 > recorded in DESIGN instead of hiding in code.
 >
-> Still open from this audit: no cleanse exists (ally_statused
-> lines wait for a cleanse tail), no compound AND/NOT gambit
+> Still open from this audit: no compound AND/NOT gambit
 > lines, endgame teeth (adaptive counters, territory defense,
 > Spire mutators) are candidate text only, battle music and
 > movement sounds are absent, and the second-bloodline blend

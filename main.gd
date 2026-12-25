@@ -1158,6 +1158,8 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	if target_body and int(result.get("healed", 0)) > 0:
 		_floater(target_body.position, "+%d" % int(result["healed"]), Color(0.6, 1.0, 0.6))
 		_tone(660.0, 0.25, 500.0)
+	if target_body and int(result.get("cleansed", 0)) > 0:
+		_floater(target_body.position + Vector3(0, 0.5, 0), "CLEANSED", Color(1.0, 0.85, 0.4))
 	for event in result.get("signature_events", []):
 		_signature_tell(String(event["unit"]), String(event["name"]))
 
