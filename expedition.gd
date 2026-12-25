@@ -21,6 +21,10 @@ var _cam_zoom := 1.0
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _drag_dist := 0.0
+var _pending_cell := Vector2i(-1, -1)
+var _popup: Panel
+var _popup_label: Label
+var _march_button: Button
 
 
 func _ready() -> void:
@@ -101,6 +105,42 @@ func _build_ui() -> void:
 		_rebuild())
 	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
+	# March confirmation popup.
+	_popup = Panel.new()
+	_popup.position = Vector2(110, 640)
+	_popup.size = Vector2(500, 190)
+	var popup_style := StyleBoxFlat.new()
+	popup_style.bg_color = Color(0.10, 0.12, 0.20, 0.94)
+	popup_style.border_color = Color(0.72, 0.58, 0.28)
+	popup_style.set_border_width_all(3)
+	popup_style.set_corner_radius_all(14)
+	_popup.add_theme_stylebox_override("panel", popup_style)
+	_popup.visible = false
+	layer.add_child(_popup)
+	_popup_label = Label.new()
+	_popup_label.position = Vector2(24, 16)
+	_popup_label.size = Vector2(452, 80)
+	_popup_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_popup_label.add_theme_font_size_override("font_size", 30)
+	_popup_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	_popup.add_child(_popup_label)
+	_march_button = Button.new()
+	_march_button.text = "March"
+	_march_button.position = Vector2(24, 104)
+	_march_button.size = Vector2(210, 68)
+	_march_button.add_theme_font_size_override("font_size", 30)
+	_march_button.pressed.connect(_confirm_march)
+	_popup.add_child(_march_button)
+	var cancel := Button.new()
+	cancel.text = "Cancel"
+	cancel.position = Vector2(266, 104)
+	cancel.size = Vector2(210, 68)
+	cancel.add_theme_font_size_override("font_size", 30)
+	cancel.pressed.connect(func() -> void:
+		_pending_cell = Vector2i(-1, -1)
+		_popup.visible = false
+		_rebuild())
+	_popup.add_child(cancel)
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable) -> Button:
@@ -200,6 +240,33 @@ func _march_to(at: Vector2) -> void:
 			if d < best:
 				best = d
 				cell = Vector2i(x, y)
+	_ask_march(cell)
+
+
+func _ask_march(cell: Vector2i) -> void:
+	_pending_cell = cell
+	var node: Dictionary = world.node_at(cell)
+	var where := String(node["name"]) if not node.is_empty() else "Open ground"
+	var cost: int = world.path_cost(cell)
+	if cell == world.warband_pos:
+		_popup_label.text = "Already here: %s." % where
+		_march_button.disabled = true
+	elif cost > world.move_left:
+		_popup_label.text = "March to %s?\nCosts %d, only %d move left today." % [where, cost, world.move_left]
+		_march_button.disabled = true
+	else:
+		_popup_label.text = "March to %s?\nCosts %d of %d move." % [where, cost, world.move_left]
+		_march_button.disabled = false
+	_popup.visible = true
+	_rebuild()
+
+
+func _confirm_march() -> void:
+	if _pending_cell.x < 0:
+		return
+	var cell := _pending_cell
+	_pending_cell = Vector2i(-1, -1)
+	_popup.visible = false
 	var result: Dictionary = world.move_to(cell)
 	if bool(result["ok"]):
 		var node: Dictionary = world.node_at(cell)
@@ -374,6 +441,18 @@ func _rebuild() -> void:
 		label.modulate = Color.WHITE
 		label.outline_size = 10
 		_world.add_child(label)
+	if _pending_cell.x >= 0:
+		var marker := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.42
+		ring.outer_radius = 0.54
+		marker.mesh = ring
+		marker.position = hex_to_world(_pending_cell) + Vector3(0, 0.10, 0)
+		marker.rotation.x = PI / 2.0
+		var marker_mat := StandardMaterial3D.new()
+		marker_mat.albedo_color = Color(1.0, 0.82, 0.25)
+		marker.material_override = marker_mat
+		_world.add_child(marker)
 	# Warband marker: your lead creature, standing on its tile.
 	if not world.roster.is_empty():
 		var lead := CreatureBody.build(world.roster[0])

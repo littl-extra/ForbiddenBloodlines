@@ -159,6 +159,10 @@ func _init() -> void:
 	var before_pan: Vector3 = scene._cam_target
 	scene._pan(Vector2(0, 60))
 	check("map drag pans camera", scene._cam_target != before_pan)
+	scene._ask_march(Vector2i(3, 4))
+	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(3, 4))
+	scene._confirm_march()
+	check("confirm marches", scene.world.warband_pos == Vector2i(3, 4) and not scene._popup.visible)
 	check("expedition camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	scene.queue_free()
