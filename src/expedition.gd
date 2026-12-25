@@ -224,15 +224,15 @@ func path_cost(target: Vector2i) -> int:
 
 
 ## Finds in the country: deterministic caches, roughly
-## one per 90 hexes, collected by marching onto them.
+## one per 30 hexes, collected by marching onto them.
 ## Reason to explore beyond the road.
 static func cache_at(pos: Vector2i) -> String:
-	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 90
+	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 30
 	if h == 0:
 		return "wood"
-	if h == 30:
+	if h == 10:
 		return "fiber"
-	if h == 60:
+	if h == 20:
 		return "stone"
 	return ""
 
