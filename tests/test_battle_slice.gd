@@ -349,10 +349,10 @@ func _init() -> void:
 	check("manual first, auto off", not main_scene.auto_mode)
 	var manual_battle = Battle.new()
 	manual_battle.setup_demo(7)
-	var actor: String = manual_battle.next_actor()
-	var ct_before: float = manual_battle.unit(actor)["ct"]
-	var waited: Dictionary = manual_battle.act(actor, "wait")
-	check("manual wait order", waited["kind"] == "wait" and manual_battle.unit(actor)["ct"] < ct_before)
+	var manual_actor: String = manual_battle.next_actor()
+	var ct_before: float = manual_battle.unit(manual_actor)["ct"]
+	var waited: Dictionary = manual_battle.act(manual_actor, "wait")
+	check("manual wait order", waited["kind"] == "wait" and manual_battle.unit(manual_actor)["ct"] < ct_before)
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
 	main_scene.queue_free()
