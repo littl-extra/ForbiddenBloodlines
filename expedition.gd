@@ -71,8 +71,10 @@ var _defenders: Array = []
 # only when state changes. A tap never rebuilds the map:
 # that was the slow pop-up (Micheal, 2026-12-25).
 var _dynamic: Node3D
-var _tile_mats: Dictionary = {}
-var _fog_caps: Dictionary = {}
+var _tile_mm: MultiMesh
+var _fog_mm: MultiMesh
+var _tile_colors := PackedColorArray()
+var _tile_centers := PackedVector3Array()
 var _fog_puffs: Array = []
 var _marker: MeshInstance3D
 # Dawn banner (hud_kit): queued at End Day, fired when the
@@ -379,9 +381,9 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable)
 
 
 func _apply_camera() -> void:
-	_cam_target.x = clampf(_cam_target.x, -7.0, 7.0)
-	_cam_target.z = clampf(_cam_target.z, -4.5, 4.5)
-	_cam_zoom = clampf(_cam_zoom, 0.5, 1.25)
+	_cam_target.x = clampf(_cam_target.x, -96.0, 96.0)
+	_cam_target.z = clampf(_cam_target.z, -82.0, 82.0)
+	_cam_zoom = clampf(_cam_zoom, 0.5, 22.0)
 	_camera.position = _cam_target + _cam_offset * _cam_zoom
 	_camera.look_at(_cam_target, Vector3.UP)
 
@@ -837,96 +839,144 @@ func _cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Co
 ## Odd-r pointy-top hex, same gapless tiling as battle.
 static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 	return Vector3(
-		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 7.5,
+		(float(pos.x) + 0.5 * float(pos.y & 1)) * 0.97 - 97.0,
 		0.30 * float(level),
-		float(pos.y) * 0.84 - 4.6)
+		float(pos.y) * 0.84 - 84.0)
 
 
-func _hex_tile(pos: Vector2i, level: int, cap_color: Color) -> void:
-	var top := hex_to_world(pos, level)
-	var cliff := MeshInstance3D.new()
-	var cliff_mesh := CylinderMesh.new()
-	cliff_mesh.top_radius = 0.56
-	cliff_mesh.bottom_radius = 0.58
-	cliff_mesh.height = 0.28 + 0.30 * float(level)
-	cliff_mesh.radial_segments = 6
-	cliff.mesh = cliff_mesh
-	cliff.position = Vector3(top.x, top.y - cliff_mesh.height / 2.0, top.z)
-	var cliff_mat := StandardMaterial3D.new()
-	cliff_mat.albedo_color = Color(0.42, 0.36, 0.28).darkened(0.08 * float(level))
-	cliff.material_override = cliff_mat
-	_world.add_child(cliff)
-	var cap := MeshInstance3D.new()
-	var cap_mesh := CylinderMesh.new()
-	cap_mesh.top_radius = 0.56
-	cap_mesh.bottom_radius = 0.56
-	cap_mesh.height = 0.09
-	cap_mesh.radial_segments = 6
-	cap.mesh = cap_mesh
-	cap.position = Vector3(top.x, top.y - 0.02, top.z)
-	var cap_mat := StandardMaterial3D.new()
-	cap_mat.albedo_color = cap_color
-	cap.material_override = cap_mat
-	cap.name = "Hex_%d_%d" % [pos.x, pos.y]
-	_world.add_child(cap)
-	if pos.x >= 0 and pos.y >= 0 and pos.x < Expedition.MAP_W \
-			and pos.y < Expedition.MAP_H:
-		_tile_mats[pos] = cap_mat
+## 40,000 hexes render as instanced meshes: one draw
+## for tiles, one for fog caps, one for decor cones.
+## Colors carry terrain and fog state; explored ground
+## pops, unexplored dims under mist. Built once; a
+## march repaints instance colors, never geometry.
+func _instanced(mesh: Mesh, mat: Material,
+		transforms: Array, colors: Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = transforms.size()
+	for i in range(transforms.size()):
+		mm.set_instance_transform(i, transforms[i])
+		mm.set_instance_color(i, colors[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = mat
+	_world.add_child(node)
+	return node
 
 
-## Ground, apron, forest, mountains: built once. Fog
-## repaints tile materials in place; nothing here is
-## freed or recreated on a tap, march, or End Day.
+static func terrain_color(pos: Vector2i) -> Color:
+	match Expedition.terrain_kind(pos):
+		"river":
+			return Color(0.20, 0.42, 0.72)
+		"road":
+			return Color(0.64, 0.52, 0.35)
+		"forest":
+			return Color(0.24, 0.44, 0.24)
+		"bog":
+			return Color(0.24, 0.44, 0.40)
+		"hill":
+			return Color(0.55, 0.50, 0.38)
+		_:
+			var shade := 0.04 * float(absi(pos.x * 31 + pos.y * 17) % 3)
+			return Color(0.36, 0.56, 0.29).darkened(shade)
+
+
 func _build_static() -> void:
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(31, 24)
+	plane.size = Vector2(260, 230)
 	ground.mesh = plane
-	ground.position = Vector3(0, -0.18, 0)
+	ground.position = Vector3(0, -0.32, 0)
 	var ground_mat := StandardMaterial3D.new()
 	ground_mat.albedo_color = Color(0.40, 0.48, 0.70)
 	ground.material_override = ground_mat
 	_world.add_child(ground)
-	for ay in range(-5, Expedition.MAP_H + 5):
-		for ax in range(-5, Expedition.MAP_W + 5):
-			if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W and ay < Expedition.MAP_H:
-				continue
-			_hex_tile(Vector2i(ax, ay), 0,
-				Color(0.44, 0.52, 0.74).darkened(0.05 * float(absi(ax + ay) % 3)))
+	var tile_transforms: Array = []
+	var tile_colors: Array = []
+	var fog_transforms: Array = []
+	var fog_colors: Array = []
+	var decor_transforms: Array = []
+	var decor_colors: Array = []
+	var node_hexes := {}
+	for node in world.nodes:
+		node_hexes[node["pos"]] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261224
 	for y in range(Expedition.MAP_H):
 		for x in range(Expedition.MAP_W):
-			_hex_tile(Vector2i(x, y), 0, Color(0.36, 0.56, 0.29))
-	for spot in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(5, 0), Vector2i(7, 0), Vector2i(0, 2), Vector2i(9, 2), Vector2i(5, 6), Vector2i(9, 6), Vector2i(13, 3), Vector2i(15, 7), Vector2i(4, 10), Vector2i(10, 10), Vector2i(14, 10), Vector2i(2, 9)]:
-		var base: Vector3 = hex_to_world(spot)
-		_cone(_dynamic, base + Vector3(0, 0.55, 0), 0.40, 1.1, Color(0.20, 0.42, 0.22))
-		_box(_dynamic, base + Vector3(0, 0.12, 0), Vector3(0.14, 0.3, 0.14), Color(0.40, 0.28, 0.18))
-	for spot in [Vector2i(1, 0), Vector2i(6, 0), Vector2i(8, 0), Vector2i(13, 0), Vector2i(15, 3), Vector2i(7, 11)]:
-		var base: Vector3 = hex_to_world(spot)
-		_cone(_dynamic, base + Vector3(0, 0.65, -0.15), 0.55, 1.3, Color(0.55, 0.52, 0.48))
-	_build_decor()
-	# Fog of war is mist, not black paint (Micheal,
-	# 2026-12-25): a translucent cap over every playable
-	# hex, shown while unexplored, plus soft puffs that
-	# drift over the dark. Terrain hints through.
+			var pos := Vector2i(x, y)
+			var center := hex_to_world(pos)
+			_tile_centers.append(center)
+			_tile_colors.append(terrain_color(pos))
+			tile_transforms.append(Transform3D(Basis.IDENTITY,
+				center + Vector3(0, -0.15, 0)))
+			tile_colors.append(_tile_colors[_tile_colors.size() - 1])
+			fog_transforms.append(Transform3D(Basis.IDENTITY,
+				center + Vector3(0, 0.10, 0)))
+			fog_colors.append(Color(0.50, 0.58, 0.85, 0.44))
+			if node_hexes.has(pos):
+				continue
+			var kind := Expedition.terrain_kind(pos)
+			if kind == "forest":
+				for i in range(2):
+					var at := center + Vector3(
+						rng.randf_range(-0.32, 0.32), 0.55,
+						rng.randf_range(-0.32, 0.32))
+					var sc := rng.randf_range(0.55, 0.9)
+					decor_transforms.append(Transform3D(
+						Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), at))
+					decor_colors.append(Color(0.18, 0.40, 0.20).lightened(
+						rng.randf_range(0.0, 0.12)))
+			elif kind == "hill":
+				var sc := rng.randf_range(1.0, 1.5)
+				decor_transforms.append(Transform3D(
+					Basis.IDENTITY.scaled(Vector3(sc, sc * 0.8, sc)),
+					center + Vector3(0, 0.35, 0)))
+				decor_colors.append(Color(0.52, 0.49, 0.45))
+			elif kind == "bog":
+				for i in range(2):
+					decor_transforms.append(Transform3D(
+						Basis.IDENTITY.scaled(Vector3(0.25, 0.5, 0.25)),
+						center + Vector3(rng.randf_range(-0.3, 0.3),
+							0.22, rng.randf_range(-0.3, 0.3))))
+					decor_colors.append(Color(0.30, 0.55, 0.45))
+			elif kind == "grass" and rng.randf() < 0.18:
+				decor_transforms.append(Transform3D(
+					Basis.IDENTITY.scaled(Vector3(0.7, 0.45, 0.7)),
+					center + Vector3(rng.randf_range(-0.3, 0.3),
+						0.16, rng.randf_range(-0.3, 0.3))))
+				decor_colors.append(Color(0.28, 0.50, 0.26))
+	var tile_mesh := CylinderMesh.new()
+	tile_mesh.top_radius = 0.56
+	tile_mesh.bottom_radius = 0.58
+	tile_mesh.height = 0.30
+	tile_mesh.radial_segments = 6
+	var tile_mat := StandardMaterial3D.new()
+	tile_mat.vertex_color_use_as_albedo = true
+	_tile_mm = _instanced(tile_mesh, tile_mat,
+		tile_transforms, tile_colors).multimesh
 	var fog_mesh := CylinderMesh.new()
 	fog_mesh.top_radius = 0.58
 	fog_mesh.bottom_radius = 0.58
 	fog_mesh.height = 0.10
 	fog_mesh.radial_segments = 6
 	var fog_mat := StandardMaterial3D.new()
-	fog_mat.albedo_color = Color(0.50, 0.58, 0.85, 0.44)
+	fog_mat.vertex_color_use_as_albedo = true
 	fog_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fog_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	for y in range(Expedition.MAP_H):
-		for x in range(Expedition.MAP_W):
-			var pos := Vector2i(x, y)
-			var cap := MeshInstance3D.new()
-			cap.mesh = fog_mesh
-			cap.material_override = fog_mat
-			var top := hex_to_world(pos)
-			cap.position = Vector3(top.x, 0.16, top.z)
-			_world.add_child(cap)
-			_fog_caps[pos] = cap
+	_fog_mm = _instanced(fog_mesh, fog_mat,
+		fog_transforms, fog_colors).multimesh
+	var cone_mesh := CylinderMesh.new()
+	cone_mesh.top_radius = 0.0
+	cone_mesh.bottom_radius = 0.34
+	cone_mesh.height = 1.1
+	cone_mesh.radial_segments = 8
+	var decor_mat := StandardMaterial3D.new()
+	decor_mat.vertex_color_use_as_albedo = true
+	_instanced(cone_mesh, decor_mat, decor_transforms, decor_colors)
+	# Drifting mist puffs over the whole country.
 	var puff_mesh := SphereMesh.new()
 	puff_mesh.radius = 0.5
 	puff_mesh.height = 1.0
@@ -936,21 +986,17 @@ func _build_static() -> void:
 	puff_mat.albedo_color = Color(0.78, 0.84, 1.0, 0.16)
 	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var puff_rng := RandomNumberGenerator.new()
-	puff_rng.seed = 20261225
-	for i in range(56):
-		var cell := Vector2i(puff_rng.randi_range(0, Expedition.MAP_W - 1),
-			puff_rng.randi_range(0, Expedition.MAP_H - 1))
+	for i in range(360):
+		var cell := Vector2i(rng.randi_range(0, Expedition.MAP_W - 1),
+			rng.randi_range(0, Expedition.MAP_H - 1))
 		var puff := MeshInstance3D.new()
 		puff.mesh = puff_mesh
 		puff.material_override = puff_mat
-		puff.scale = Vector3(2.6, 0.55, 1.9)
-		var base := hex_to_world(cell)
-		puff.position = base + Vector3(0, 0.42, 0)
+		puff.scale = Vector3(3.2, 0.6, 2.4)
+		puff.position = hex_to_world(cell) + Vector3(0, 0.5, 0)
 		_world.add_child(puff)
 		_fog_puffs.append({"node": puff, "cell": cell,
-			"base": puff.position,
-			"phase": puff_rng.randf() * TAU})
+			"base": puff.position, "phase": rng.randf() * TAU})
 	# Pending-march marker: one ring, moved, never rebuilt.
 	_marker = MeshInstance3D.new()
 	var ring := TorusMesh.new()
@@ -967,131 +1013,31 @@ func _build_static() -> void:
 	add_child(_marker)
 
 
-## The actual map under the fog: deterministic terrain
-## per hex, same every visit. River south with an east
-## bend, road east with a sawmill branch, bog where the
-## core charges double, forest and hill country between.
-static func terrain_kind(pos: Vector2i) -> String:
-	if pos.y == 11 or (pos.x == 13 and pos.y >= 8):
-		return "river"
-	if pos.y == 4 or (pos.x == 8 and pos.y >= 4 and pos.y <= 7) \
-			or (pos.x >= 12 and pos.y == 5):
-		return "road"
-	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 100
-	if h < 26:
-		return "forest"
-	if h < 36:
-		return "hill"
-	return "grass"
-
-
-static func terrain_color(pos: Vector2i, cost: int) -> Color:
-	if cost == 2:
-		return Color(0.24, 0.44, 0.40)
-	match terrain_kind(pos):
-		"river":
-			return Color(0.20, 0.42, 0.72)
-		"road":
-			return Color(0.64, 0.52, 0.35)
-		"forest":
-			return Color(0.24, 0.44, 0.24)
-		"hill":
-			return Color(0.55, 0.50, 0.38)
-		_:
-			var shade := 0.04 * float(absi(pos.x * 31 + pos.y * 17) % 3)
-			return Color(0.36, 0.56, 0.29).darkened(shade)
-
-
-## Trees, rocks, bushes, reeds on every hex that earns
-## them, so the fog lies over a built place and explored
-## ground reads as country, not checkerboard. Node,
-## road, and river hexes stay clear for structures and
-## marching. Apron gets fog-dark tree silhouettes so the
-## world continues past the map edge.
-func _build_decor() -> void:
-	var node_hexes := {}
-	for node in world.nodes:
-		node_hexes[node["pos"]] = true
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261224
-	for y in range(Expedition.MAP_H):
-		for x in range(Expedition.MAP_W):
-			var pos := Vector2i(x, y)
-			if node_hexes.has(pos):
-				continue
-			var kind := terrain_kind(pos)
-			var base := hex_to_world(pos)
-			if world.terrain_cost(pos) == 2:
-				for i in range(3):
-					_cone(_world, base + Vector3(
-						rng.randf_range(-0.3, 0.3), 0.22,
-						rng.randf_range(-0.3, 0.3)),
-						0.07, 0.45, Color(0.30, 0.55, 0.45))
-			elif kind == "forest":
-				for i in range(rng.randi_range(2, 3)):
-					var at := base + Vector3(
-						rng.randf_range(-0.32, 0.32), 0,
-						rng.randf_range(-0.32, 0.32))
-					_cone(_world, at + Vector3(0, 0.52, 0),
-						rng.randf_range(0.26, 0.38),
-						rng.randf_range(0.85, 1.25),
-						Color(0.18, 0.40, 0.20).lightened(
-							rng.randf_range(0.0, 0.12)))
-					_box(_world, at + Vector3(0, 0.10, 0),
-						Vector3(0.11, 0.24, 0.11),
-						Color(0.40, 0.28, 0.18))
-			elif kind == "hill":
-				_cone(_world, base + Vector3(
-					rng.randf_range(-0.15, 0.15), 0.34,
-					rng.randf_range(-0.15, 0.15)),
-					rng.randf_range(0.38, 0.52),
-					rng.randf_range(0.6, 0.95),
-					Color(0.52, 0.49, 0.45))
-				_cone(_world, base + Vector3(0.28, 0.18, 0.22),
-					0.20, 0.38, Color(0.46, 0.43, 0.40))
-			elif kind == "grass" and rng.randf() < 0.4:
-				var bush := MeshInstance3D.new()
-				var sphere := SphereMesh.new()
-				sphere.radius = 0.22
-				sphere.height = 0.44
-				sphere.radial_segments = 10
-				sphere.rings = 5
-				bush.mesh = sphere
-				bush.scale = Vector3(1.2, 0.7, 1.2)
-				bush.position = base + Vector3(
-					rng.randf_range(-0.3, 0.3), 0.14,
-					rng.randf_range(-0.3, 0.3))
-				var bush_mat := StandardMaterial3D.new()
-				bush_mat.albedo_color = Color(0.28, 0.50, 0.26)
-				bush.material_override = bush_mat
-				_world.add_child(bush)
-	for i in range(70):
-		var ax := rng.randi_range(-7, Expedition.MAP_W + 6)
-		var ay := rng.randi_range(-7, Expedition.MAP_H + 6)
-		if ax >= 0 and ay >= 0 and ax < Expedition.MAP_W \
-				and ay < Expedition.MAP_H:
-			continue
-		var base := hex_to_world(Vector2i(ax, ay))
-		_cone(_world, base + Vector3(0, 0.55, 0),
-			rng.randf_range(0.30, 0.45),
-			rng.randf_range(0.9, 1.4), Color(0.30, 0.38, 0.52))
-
-## Fog and terrain paint, in place on stored materials.
+## Fog paint over instance colors. Explored hexes show
+## true terrain and no cap; the rest dim under mist.
 func _paint_tiles() -> void:
-	for pos in _tile_mats:
-		var color := terrain_color(pos, world.terrain_cost(pos))
-		var explored: bool = world.is_explored(pos)
-		if not explored:
-			# Terrain hinted through mist, never a black slab.
-			color = color.darkened(0.45).lerp(
-				Color(0.30, 0.36, 0.52), 0.45)
-		(_tile_mats[pos] as StandardMaterial3D).albedo_color = color
-		if _fog_caps.has(pos):
-			(_fog_caps[pos] as MeshInstance3D).visible = not explored
+	if _tile_mm == null:
+		return
+	var explored := {}
+	for key in world.explored:
+		var parts := String(key).split(",")
+		if parts.size() == 2:
+			explored[int(parts[1]) * Expedition.MAP_W + int(parts[0])] = true
+	for i in range(_tile_colors.size()):
+		var color := _tile_colors[i]
+		if explored.has(i):
+			_tile_mm.set_instance_color(i, color)
+			_fog_mm.set_instance_transform(i, Transform3D(
+				Basis.IDENTITY.scaled(Vector3.ZERO),
+				_tile_centers[i]))
+		else:
+			_tile_mm.set_instance_color(i, color.darkened(0.45).lerp(
+				Color(0.30, 0.36, 0.52), 0.45))
+			_fog_mm.set_instance_transform(i, Transform3D(
+				Basis.IDENTITY, _tile_centers[i] + Vector3(0, 0.10, 0)))
 	for puff in _fog_puffs:
 		(puff["node"] as MeshInstance3D).visible = \
 			not world.is_explored(puff["cell"])
-
 
 ## State changed: repaint fog, rebuild structures and
 ## defenders, refresh words. Taps never call this.

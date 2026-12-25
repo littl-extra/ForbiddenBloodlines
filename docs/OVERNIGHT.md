@@ -904,6 +904,16 @@ hashes reported. Still working at wake is the sign.
   tap. Text trimmed: Day/Move header, one-line status
   and resources. Suites 781 exact, renders both modes.
 
+- 200x200 map (Micheal, 2026-12-25: "I want like
+  200 by 200 or something. filled in and then
+  fogged"): 40,000 hexes of deterministic country,
+  river winding through the middle, road east to the
+  Spire, forest/bog/hill fill, 17 places spread west
+  to east, move 30/day, reveal radius 7, A* marching.
+  Rendering instanced: tiles, fog caps, decor cones
+  one draw each; fog repaint is instance colors.
+  Horizon plates behind it. Suites 786 exact.
+
 ## Queue
 
 1. Battle audit still-open remainder (see banner in

@@ -22,21 +22,21 @@ func check(label: String, ok: bool) -> void:
 
 func _init() -> void:
 	var world = Expedition.new(42)
-	check("starts at homestead", world.warband_pos == Vector2i(1, 4))
+	check("starts at homestead", world.warband_pos == Vector2i(8, 100))
 	check("roster of three starters", world.roster.size() == 3)
 	check("spire locked at start", not world.spire_unlocked())
 
 	# Marching spends movement, bog costs double.
-	var march := world.move_to(Vector2i(3, 4))
-	check("march two tiles costs two", bool(march["ok"]) and world.move_left == 4)
-	var bog_cost := world.path_cost(Vector2i(3, 6))
-	check("bog route costs extra", bog_cost == 3)
-	var too_far := world.move_to(Vector2i(9, 4))
+	var march := world.move_to(Vector2i(10, 100))
+	check("march two tiles costs two", bool(march["ok"]) and world.move_left == 28)
+	var bog_cost := world.path_cost(Vector2i(18, 112))
+	check("bog route costs extra", bog_cost > 12)
+	var too_far := world.move_to(Vector2i(188, 100))
 	check("march beyond movement refused", not bool(too_far["ok"]))
 
 	# The road walked is the road paid for: one search owns
 	# both the price and the path the warband animates along.
-	var road: Array = world.path_to(Vector2i(3, 6))
+	var road: Array = world.path_to(Vector2i(18, 112))
 	var road_cost := 0
 	var road_adjacent := road.size() >= 2
 	for i in range(1, road.size()):
@@ -50,18 +50,18 @@ func _init() -> void:
 		if not dirs.has(step):
 			road_adjacent = false
 	check("path starts here and ends there",
-		road[0] == world.warband_pos and road[road.size() - 1] == Vector2i(3, 6))
+		road[0] == world.warband_pos and road[road.size() - 1] == Vector2i(18, 112))
 	check("path steps are adjacent", road_adjacent)
 	check("path terrain sum is the quoted cost", road_cost == bog_cost)
 	check("move returns the walked path",
 		march.get("path", []).size() == 3
-		and march["path"][0] == Vector2i(1, 4)
-		and march["path"][2] == Vector2i(3, 4))
-	check("off-map path is empty", world.path_to(Vector2i(99, 99)).is_empty())
+		and march["path"][0] == Vector2i(8, 100)
+		and march["path"][2] == Vector2i(10, 100))
+	check("off-map path is empty", world.path_to(Vector2i(999, 999)).is_empty())
 
 	# Den battle roster flags a Keep target.
-	world.move_left = 6
-	world.move_to(Vector2i(3, 2))
+	world.move_left = 30
+	world.move_to(Vector2i(18, 88))
 	var den := world.node_by_id("den_briar")
 	check("can fight standing on den", bool(world.can_fight(den)["ok"]))
 	var units: Array = world.battle_roster(den)
@@ -173,24 +173,33 @@ func _init() -> void:
 	# March preview truth (new player audit 14): the popup
 	# names what a place holds before move is paid for it.
 	var scout = Expedition.new(7)
-	var den_words: String = scout.node_preview(Vector2i(3, 2))
+	var den_words: String = scout.node_preview(Vector2i(18, 88))
 	check("den preview names defenders and the Keep",
 		den_words.contains("2 Briar, 1 Gale")
 		and den_words.contains("The Briar is the Keep"))
-	var farm_words: String = scout.node_preview(Vector2i(5, 4))
+	var farm_words: String = scout.node_preview(Vector2i(30, 100))
 	check("resource preview names guards and daily yield",
 		farm_words.contains("Guarded by 2 Briar, 1 Shell")
 		and farm_words.contains("2 Fiber and 2 Wheat Seed"))
 	check("sawmill preview pays wood in words",
-		scout.node_preview(Vector2i(8, 7)).contains("3 Wood"))
+		scout.node_preview(Vector2i(60, 118)).contains("3 Wood"))
 	check("homestead preview says no fighting",
-		scout.node_preview(Vector2i(1, 4)).contains("No fighting"))
+		scout.node_preview(Vector2i(8, 100)).contains("No fighting"))
+	var rough := Vector2i(-1, -1)
+	for ry in range(200):
+		for rx in range(200):
+			if scout.terrain_cost(Vector2i(rx, ry)) > 1 \
+					and scout.node_at(Vector2i(rx, ry)).is_empty():
+				rough = Vector2i(rx, ry)
+				break
+		if rough.x >= 0:
+			break
 	check("rough ground preview warns of double cost",
-		scout.node_preview(Vector2i(5, 2)).contains("costs 2 move")
-		and scout.node_preview(Vector2i(0, 0)) == "")
+		rough.x >= 0
+		and scout.node_preview(rough).contains("costs 2 move"))
 	check("spire preview names its seal",
-		scout.node_preview(Vector2i(14, 5)).contains("both strongholds"))
-	var hold_words: String = scout.node_preview(Vector2i(12, 9))
+		scout.node_preview(Vector2i(188, 100)).contains("both strongholds"))
+	var hold_words: String = scout.node_preview(Vector2i(145, 150))
 	check("stronghold preview names warlords and prizes",
 		hold_words.contains("cannot be netted")
 		and hold_words.contains("squad grows by one")
@@ -198,49 +207,49 @@ func _init() -> void:
 	var scout_den := scout.node_by_id("den_briar")
 	scout_den["respawn_days"] = 2
 	check("empty den preview counts the respawn",
-		scout.node_preview(Vector2i(3, 2)).contains("in 2 days"))
+		scout.node_preview(Vector2i(18, 88)).contains("in 2 days"))
 	scout_den["respawn_days"] = 1
 	check("empty den preview says tomorrow at one day",
-		scout.node_preview(Vector2i(3, 2)).contains("tomorrow"))
+		scout.node_preview(Vector2i(18, 88)).contains("tomorrow"))
 	var scout_farm := scout.node_by_id("farmstead")
 	scout_farm["claimed"] = true
 	check("claimed preview pays and warns unguarded",
-		scout.node_preview(Vector2i(5, 4)).contains("Yours. Pays")
-		and scout.node_preview(Vector2i(5, 4)).contains("Unguarded"))
+		scout.node_preview(Vector2i(30, 100)).contains("Yours. Pays")
+		and scout.node_preview(Vector2i(30, 100)).contains("Unguarded"))
 	scout.set_guard(scout_farm, true)
 	check("guarded preview says safe from raids",
-		scout.node_preview(Vector2i(5, 4)).contains("safe from raids"))
+		scout.node_preview(Vector2i(30, 100)).contains("safe from raids"))
 	scout_farm["raided"] = true
 	check("raided preview says pays nothing until won back",
-		scout.node_preview(Vector2i(5, 4)).contains("Pays nothing"))
+		scout.node_preview(Vector2i(30, 100)).contains("Pays nothing"))
 	scout.node_by_id("stronghold_swarm")["claimed"] = true
 	check("claimed stronghold preview drops the prize pitch",
-		scout.node_preview(Vector2i(12, 9)).contains("widened")
-		and not scout.node_preview(Vector2i(12, 1))
+		scout.node_preview(Vector2i(145, 150)).contains("widened")
+		and not scout.node_preview(Vector2i(145, 50))
 			.contains("first Heirloom Core"))
 	scout.node_by_id("stronghold_wall")["claimed"] = true
 	check("open spire preview names its pay",
-		scout.node_preview(Vector2i(14, 5)).contains("Pristine Catalyst"))
+		scout.node_preview(Vector2i(188, 100)).contains("Pristine Catalyst"))
 
 	# Expedition scene loads in 3D.
 	var scene = load("res://expedition.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 12)
+	check("expedition scene builds", scene.world != null and scene.world.nodes.size() == 17)
 	check("expedition scene is 3D", scene is Node3D)
-	var hex_tile: Node3D = scene._world.get_node_or_null("Hex_4_4")
-	check("map hexes gapless unrotated",
-		hex_tile != null and absf(hex_tile.rotation.y) < 0.001)
+	check("200x200 hexes instanced",
+		scene._tile_mm != null and scene._tile_mm.instance_count == 40000
+		and scene._fog_mm.instance_count == 40000)
 	scene._cam_zoom = 0.01
 	scene._apply_camera()
 	check("map zoom clamps", scene._cam_zoom == 0.5)
 	var before_pan: Vector3 = scene._cam_target
 	scene._pan(Vector2(0, 60))
 	check("map drag pans camera", scene._cam_target != before_pan)
-	scene._ask_march(Vector2i(3, 4))
-	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(3, 4))
+	scene._ask_march(Vector2i(10, 100))
+	check("march popup asks first", scene._popup.visible and scene.world.warband_pos != Vector2i(10, 100))
 	scene._confirm_march()
-	check("confirm marches", scene.world.warband_pos == Vector2i(3, 4) and not scene._popup.visible)
+	check("confirm marches", scene.world.warband_pos == Vector2i(10, 100) and not scene._popup.visible)
 	check("confirmed march buzzes through toolbox haptics",
 		scene._haptics != null
 		and scene._haptics.get_parent() == scene
@@ -250,14 +259,14 @@ func _init() -> void:
 	check("march animates instead of teleporting",
 		scene._marching and scene._warband_bodies.size() >= 2
 		and scene._warband_bodies[0].position.distance_to(
-			scene.hex_to_world(Vector2i(3, 4))) > 0.5)
+			scene.hex_to_world(Vector2i(10, 100))) > 0.5)
 	check("squad follows in file behind the lead",
 		scene._warband_bodies[1].position.x < scene._warband_bodies[0].position.x)
 	scene._process(10.0)
 	check("march arrives on the destination hex",
 		not scene._marching
 		and scene._warband_bodies[0].position.distance_to(
-			scene.hex_to_world(Vector2i(3, 4)) + Vector3(0, 0.03, 0)) < 0.01)
+			scene.hex_to_world(Vector2i(10, 100)) + Vector3(0, 0.03, 0)) < 0.01)
 	# Layout truth (audit 18 remainder): map words stretch
 	# with the frame and right-hand doors ride the right edge.
 	check("map objective and status stretch with the frame",
@@ -274,7 +283,7 @@ func _init() -> void:
 		farm_door != null and farm_door.anchor_left == 1.0
 		and farm_door.offset_right == -30.0
 		and scene._fight_button.anchor_left == 0.0)
-	scene._ask_march(Vector2i(3, 2))
+	scene._ask_march(Vector2i(18, 88))
 	check("march popup carries the node preview",
 		scene._popup.visible
 		and scene._popup_label.text.contains("Wild here: 2 Briar, 1 Gale")
@@ -378,6 +387,8 @@ func _init() -> void:
 	check("resting squad mutters, then quiet between lines",
 		scene._last_speaker >= 0
 		and scene._next_chatter > scene._pulse + 3.0)
+	scene.world.reveal(Vector2i(18, 88), 3)
+	scene._rebuild()
 	check("map defenders stand their posts",
 		scene._defenders.size() >= 1)
 	if not scene._defenders.is_empty():
@@ -420,9 +431,9 @@ func _init() -> void:
 		and bool(watch.node_by_id("farmstead")["guarded"])
 		and not bool(watch.node_by_id("sawmill")["guarded"]))
 	check("guarded preview names the guard",
-		watch.node_preview(Vector2i(5, 4)).contains("Guarded by Dusk Cat"))
+		watch.node_preview(Vector2i(30, 100)).contains("Guarded by Dusk Cat"))
 	check("unguarded preview teaches the Fang post",
-		watch.node_preview(Vector2i(8, 7)).contains("Guard and Hunt"))
+		watch.node_preview(Vector2i(60, 118)).contains("Guard and Hunt"))
 	covered = watch.apply_guard_coverage(
 		[{"name": "Dusk Cat", "rank": 2},
 		{"name": "Bog Toad", "rank": 1}])

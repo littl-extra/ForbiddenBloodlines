@@ -9,12 +9,17 @@ extends RefCounted
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 
-const MAP_W := 16
-const MAP_H := 12
-const MOVE_PER_DAY := 6
+# 200x200 filled country, fogged whole (Micheal,
+# 2026-12-25: "I want like 200 by 200 or something.
+# filled in and then fogged"). Crossing is a journey
+# of days; the road east is the spine.
+const MAP_W := 200
+const MAP_H := 200
+const MOVE_PER_DAY := 30
+const REVEAL_RADIUS := 7
 
 var day := 1
-var warband_pos := Vector2i(1, 4)
+var warband_pos := Vector2i(8, 100)
 var move_left := MOVE_PER_DAY
 var roster: Array = []
 var inventory: Dictionary = {"net": 3, "wood": 0, "stone": 0, "fiber": 0,
@@ -37,7 +42,7 @@ func _init(seed_value: int = 20261224) -> void:
 	for creature in roster:
 		creature["bond"] = 0
 	_build_map()
-	reveal(warband_pos, 2)
+	reveal(warband_pos, REVEAL_RADIUS)
 
 
 func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
@@ -52,29 +57,37 @@ func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
 
 
 func _build_map() -> void:
-	# 16x12 since Micheal's map page (2026-12-25): the
-	# old 10x8 read tiny and explored in a day. Start and
-	# first dens keep their hexes; the east is real road.
+	# Places spread over 200x200 country: home west,
+	# first dens and farmstead a day out, resources and
+	# dens through the middle, strongholds east, Spire
+	# at the far edge of the road.
 	nodes = [
-		_node("homestead", "homestead", Vector2i(1, 4), [], {}, "Homestead"),
-		_node("den_briar", "den", Vector2i(3, 2), ["briar", "briar", "gale"], {}, "Thorn Den"),
-		_node("den_mire", "den", Vector2i(3, 6), ["mire", "mire", "briar"], {}, "Bog Den"),
-		_node("farmstead", "farmstead", Vector2i(5, 4), ["briar", "shell", "briar"],
+		_node("homestead", "homestead", Vector2i(8, 100), [], {}, "Homestead"),
+		_node("den_briar", "den", Vector2i(18, 88), ["briar", "briar", "gale"], {}, "Thorn Den"),
+		_node("den_mire", "den", Vector2i(18, 112), ["mire", "mire", "briar"], {}, "Bog Den"),
+		_node("farmstead", "farmstead", Vector2i(30, 100), ["briar", "shell", "briar"],
 			{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"),
-		_node("den_fang", "den", Vector2i(8, 2), ["fang", "gale", "fang"], {}, "Dusk Den"),
-		_node("den_kiln", "den", Vector2i(6, 9), ["kiln", "kiln", "fang"], {}, "Ember Den"),
-		_node("sawmill", "sawmill", Vector2i(8, 7), ["gale", "briar", "gale"],
+		_node("den_fang", "den", Vector2i(55, 70), ["fang", "gale", "fang"], {}, "Dusk Den"),
+		_node("den_kiln", "den", Vector2i(45, 135), ["kiln", "kiln", "fang"], {}, "Ember Den"),
+		_node("sawmill", "sawmill", Vector2i(60, 118), ["gale", "briar", "gale"],
 			{"wood": 3}, "Sawmill"),
-		_node("mine", "mine", Vector2i(10, 4), ["shell", "kiln", "shell"],
+		_node("den_gale", "den", Vector2i(72, 52), ["gale", "gale", "mire"], {}, "Squall Den"),
+		_node("mine", "mine", Vector2i(85, 95), ["shell", "kiln", "shell"],
 			{"stone": 3}, "Crag Mine"),
-		_node("den_shell", "den", Vector2i(11, 8), ["shell", "shell", "mire"], {}, "Crag Den"),
-		_node("stronghold_swarm", "stronghold", Vector2i(12, 9), ["gale", "mire"],
+		_node("farmstead_east", "farmstead", Vector2i(95, 72), ["briar", "gale", "briar"],
+			{"fiber": 2, "wheat_seed": 2}, "River Farmstead"),
+		_node("den_shell", "den", Vector2i(98, 132), ["shell", "shell", "mire"], {}, "Crag Den"),
+		_node("sawmill_east", "sawmill", Vector2i(118, 118), ["gale", "kiln", "gale"],
+			{"wood": 3}, "Pine Sawmill"),
+		_node("mine_east", "mine", Vector2i(128, 80), ["shell", "fang", "shell"],
+			{"stone": 3}, "Deep Mine"),
+		_node("den_fang_east", "den", Vector2i(150, 100), ["fang", "fang", "kiln"], {}, "Night Den"),
+		_node("stronghold_swarm", "stronghold", Vector2i(145, 150), ["gale", "mire"],
 			{}, "Swarm Stronghold"),
-		_node("stronghold_wall", "stronghold", Vector2i(12, 1), ["shell", "kiln"],
+		_node("stronghold_wall", "stronghold", Vector2i(145, 50), ["shell", "kiln"],
 			{}, "Artillery Stronghold"),
-		_node("spire", "spire", Vector2i(14, 5), [], {}, "Astral Spire"),
+		_node("spire", "spire", Vector2i(188, 100), [], {}, "Astral Spire"),
 	]
-
 
 func node_at(pos: Vector2i) -> Dictionary:
 	for node in nodes:
@@ -90,15 +103,54 @@ func node_by_id(id: String) -> Dictionary:
 	return {}
 
 
-func terrain_cost(pos: Vector2i) -> int:
-	# Bog and thicket cost double; the map reads at a glance.
-	if pos in [Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6),
-			Vector2i(5, 2), Vector2i(5, 3), Vector2i(7, 8),
-			Vector2i(7, 9), Vector2i(9, 3), Vector2i(10, 8),
-			Vector2i(11, 8), Vector2i(13, 6), Vector2i(6, 10)]:
-		return 2
-	return 1
+## The filled country: deterministic geography every
+## visit. A river winds north-south through the middle,
+## the road runs east from home to the Spire with
+## branches to the sawmill and strongholds, forest and
+## bog and hill country fill everything between.
+static func _noise(pos: Vector2i, cell: int) -> float:
+	var gx := pos.x / cell
+	var gy := pos.y / cell
+	var fx := float(pos.x % cell) / float(cell)
+	var fy := float(pos.y % cell) / float(cell)
+	var corners: Array = []
+	for dy in range(2):
+		for dx in range(2):
+			var h := absi((gx + dx) * 73856093 ^ (gy + dy) * 19349663) % 1000
+			corners.append(float(h) / 1000.0)
+	var top: float = lerpf(corners[0], corners[1], fx)
+	var bottom: float = lerpf(corners[2], corners[3], fx)
+	return lerpf(top, bottom, fy)
 
+
+static func terrain_kind(pos: Vector2i) -> String:
+	var river_x := 105 + int(16.0 * sin(float(pos.y) * 0.045))
+	if absi(pos.x - river_x) <= 1 and pos.y != 100:
+		return "river"
+	if (pos.y == 100 and pos.x >= 8 and pos.x <= 188) \
+			or (pos.x == 60 and pos.y >= 100 and pos.y <= 118) \
+			or (pos.x == 145 and pos.y >= 50 and pos.y <= 150):
+		return "road"
+	var wet := _noise(pos, 14)
+	if wet > 0.74:
+		return "bog"
+	var woods := _noise(pos + Vector2i(500, 0), 11)
+	if woods > 0.58:
+		return "forest"
+	if _noise(pos + Vector2i(0, 500), 9) > 0.72:
+		return "hill"
+	return "grass"
+
+
+func terrain_cost(pos: Vector2i) -> int:
+	# Bog, thicket, and river crossings cost double;
+	# road and open grass are cheap. The map reads
+	# at a glance and the road is worth finding.
+	match terrain_kind(pos):
+		"bog", "forest", "river":
+			return 2
+		_:
+			return 1
 
 func in_bounds(pos: Vector2i) -> bool:
 	return pos.x >= 0 and pos.x < MAP_W and pos.y >= 0 and pos.y < MAP_H
@@ -110,13 +162,25 @@ func in_bounds(pos: Vector2i) -> bool:
 func path_to(target: Vector2i) -> Array:
 	if not in_bounds(target):
 		return []
+	if target == warband_pos:
+		return [warband_pos]
 	var dist := {warband_pos: 0}
 	var parent := {}
-	var frontier: Array = [warband_pos]
-	while not frontier.is_empty():
-		var current: Vector2i = frontier.pop_front()
-		# Hex adjacency, same odd-r table as battle:
-		# marching walks the hexes it stands on.
+	var open: Array = [warband_pos]
+	var f_score := {warband_pos: _hex_distance(warband_pos, target)}
+	var closed := {}
+	while not open.is_empty():
+		var best := 0
+		for i in range(1, open.size()):
+			if int(f_score[open[i]]) < int(f_score[open[best]]):
+				best = i
+		var current: Vector2i = open[best]
+		open.remove_at(best)
+		if current == target:
+			break
+		if closed.has(current):
+			continue
+		closed[current] = true
 		var dirs: Array = [Vector2i(1, 0), Vector2i(1, -1),
 			Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1),
 			Vector2i(1, 1)] if (current.y & 1) == 1 else \
@@ -124,13 +188,14 @@ func path_to(target: Vector2i) -> Array:
 			Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
 		for step in dirs:
 			var next: Vector2i = current + step
-			if not in_bounds(next):
+			if not in_bounds(next) or closed.has(next):
 				continue
 			var cost := int(dist[current]) + terrain_cost(next)
 			if not dist.has(next) or cost < int(dist[next]):
 				dist[next] = cost
 				parent[next] = current
-				frontier.append(next)
+				f_score[next] = cost + _hex_distance(next, target)
+				open.append(next)
 	if not dist.has(target):
 		return []
 	var path: Array = [target]
@@ -140,6 +205,14 @@ func path_to(target: Vector2i) -> Array:
 		path.push_front(cursor)
 	return path
 
+
+static func _hex_distance(a: Vector2i, b: Vector2i) -> int:
+	var aq := a.x - (a.y - (a.y & 1)) / 2
+	var bq := b.x - (b.y - (b.y & 1)) / 2
+	var ar := a.y
+	var br := b.y
+	return (absi(aq - bq) + absi(ar - br)
+		+ absi((aq + ar) - (bq + br))) / 2
 
 ## Cheapest path cost over terrain costs.
 func path_cost(target: Vector2i) -> int:
@@ -163,7 +236,7 @@ func move_to(target: Vector2i) -> Dictionary:
 		return {"ok": false, "reason": "not enough movement today", "cost": cost}
 	move_left -= cost
 	warband_pos = target
-	reveal(target, 2)
+	reveal(target, REVEAL_RADIUS)
 	return {"ok": true, "cost": cost, "move_left": move_left, "path": path}
 
 
