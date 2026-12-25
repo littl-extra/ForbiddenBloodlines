@@ -29,6 +29,8 @@ const SoundBank := preload("res://addons/audio/sound_bank.gd")
 const AudioManager := preload("res://addons/audio/audio_manager.gd")
 const Synth := preload("res://addons/audio/synth.gd")
 const Settings := preload("res://src/settings.gd")
+const SettingsLive := preload("res://src/settings_live.gd")
+const ToolboxSettings := preload("res://addons/save/settings.gd")
 
 ## Player sound settings, loaded once here and read on
 ## every tone. The settings panel edits this same
@@ -72,10 +74,29 @@ static func ambience_note(step: int) -> Dictionary:
 		"answer": base * 1.26}
 
 
+## Pure seam, one SFX truth: the panel row (toolbox
+## file) owns the value, this resource is its consumer
+## cache. Sync only on a real difference, persist, and
+## never touch mute or air. Junk reads the row default.
+static func sync_sfx_volume(own: Resource, sfx: float) -> bool:
+	var target := clampf(sfx, 0.0, 1.0) if is_finite(sfx) \
+		else float(ToolboxSettings.DEFAULTS["sfx_volume"])
+	if absf(float(own.volume) - target) < 0.0001:
+		return false
+	own.set_volume(target)
+	return true
+
+
 func _ready() -> void:
 	if settings == null:
 		settings = Settings.new()
 		settings.load_settings()
+		# Boot sync: fresh install showed SFX 80% on the
+		# row while gain paid the own file's 100% until
+		# the first Save. The row is the truth from boot.
+		var toolbox = ToolboxSettings.new()
+		toolbox.load_settings()
+		sync_sfx_volume(settings, toolbox.sfx_volume)
 	_ensure_audio()
 	get_tree().node_added.connect(_hook)
 	_hook_tree(get_tree().root)
@@ -116,12 +137,12 @@ func _process(delta: float) -> void:
 	if note.is_empty():
 		return
 	play_tone(float(note["freq"]), float(note["dur"]),
-		float(note["slide"]), "sine", -24.0, 0.214)
+		float(note["slide"]), "sine", -24.0, 0.214, true)
 	var answer := create_tween()
 	answer.tween_interval(0.14)
 	answer.tween_callback(play_tone.bind(
 		float(note["answer"]), 0.08, -200.0, "sine",
-		-26.0, 0.214))
+		-26.0, 0.214, true))
 
 
 ## Pure: table words in, addon synth params out. Slide is
@@ -184,14 +205,19 @@ func cached_tones() -> int:
 ## Play one tone in table words. First ask renders it into
 ## the bank; after that it is a pooled one-shot, and an
 ## unknown or unrenderable ask is silence, not a crash.
+## Music tones (battle pulse, ambience) pay the music
+## slider on top of the one sound gate; clicks and part
+## tones are effects and never do.
 func play_tone(freq: float, dur: float, slide: float,
 		wave: String = "sine", volume_db: float = 0.0,
-		amp: float = 0.244) -> void:
+		amp: float = 0.244, music: bool = false) -> void:
 	if not is_inside_tree():
 		return
 	var gain := 1.0
 	if settings != null:
 		gain = settings.gain()
+	if music:
+		gain *= SettingsLive.music_gain()
 	if gain <= 0.0:
 		return # muted or zero: silence, nothing rendered
 	_ensure_audio()

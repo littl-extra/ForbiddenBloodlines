@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9195,
-   "bytes": 285128
+   "lines": 9276,
+   "bytes": 289112
   },
   {
    "path": "README.md",
@@ -520,8 +520,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1385,
-   "bytes": 51247,
+   "lines": 1405,
+   "bytes": 51912,
    "functions": [
     {
      "name": "_ready",
@@ -616,35 +616,41 @@
      "args": ""
     },
     {
+     "name": "_notification",
+     "line": 846,
+     "args": "what: int",
+     "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
+    },
+    {
      "name": "_unhandled_input",
-     "line": 848,
+     "line": 868,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 943,
+     "line": 963,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 972,
+     "line": 992,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1271,
+     "line": 1291,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1336,
+     "line": 1356,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1364,
+     "line": 1384,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -725,8 +731,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3253,
-   "bytes": 121991,
+   "lines": 3254,
+   "bytes": 122100,
    "functions": [
     {
      "name": "_ready",
@@ -741,295 +747,295 @@
     },
     {
      "name": "_build_stage",
-     "line": 156,
+     "line": 157,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 182,
+     "line": 183,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 527,
+     "line": 528,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 538,
+     "line": 539,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 547,
+     "line": 548,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 555,
+     "line": 556,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 562,
+     "line": 563,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 569,
+     "line": 570,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 597,
+     "line": 598,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 778,
+     "line": 779,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 806,
+     "line": 807,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_button",
-     "line": 812,
+     "line": 813,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 824,
+     "line": 825,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 854,
+     "line": 855,
      "args": "",
      "doc": "Bloodline air names whose country the fight is in: the first wild foe's dominant line, frozen at fight start because fights take no world time."
     },
     {
      "name": "_toggle_keep",
-     "line": 873,
+     "line": 874,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 884,
+     "line": 885,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 894,
+     "line": 895,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 919,
+     "line": 920,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 929,
+     "line": 930,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 945,
+     "line": 946,
      "args": "event: InputEvent",
      "doc": "Mouse events only: touch arrives emulated as mouse, so one path serves both, and taps on UI never reach the board."
     },
     {
      "name": "_process",
-     "line": 974,
+     "line": 975,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1072,
+     "line": 1073,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 1114,
+     "line": 1115,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 1137,
+     "line": 1138,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1158,
+     "line": 1159,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1191,
+     "line": 1192,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "move_tone",
-     "line": 1212,
+     "line": 1213,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1246,
+     "line": 1247,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1268,
+     "line": 1269,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1288,
+     "line": 1289,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1303,
+     "line": 1304,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1324,
+     "line": 1325,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "actor_ring_pulse",
-     "line": 1337,
+     "line": 1338,
      "args": "t: float",
      "doc": "The ring breathes, never lunges: a five percent swell on a slow sine, bounded whatever clock it is fed."
     },
     {
      "name": "_big_beat",
-     "line": 1348,
+     "line": 1349,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1378,
+     "line": 1379,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1388,
+     "line": 1389,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1403,
+     "line": 1404,
      "args": "part_id: String"
     },
     {
      "name": "_floater",
-     "line": 1421,
+     "line": 1422,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1442,
+     "line": 1443,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "net_pose",
-     "line": 1452,
+     "line": 1453,
      "args": "elapsed: float, captured: bool",
      "doc": "The net beat as data, catalog pattern from unlock reveal: flight opens and spins, drape drops the dome over the prey, struggle shakes while the rim cinches in, reveal fades the cords as the card stamps. A failed net bounces off slack. Pure math, pinned by the suite."
     },
     {
      "name": "reveal_card_pose",
-     "line": 1502,
+     "line": 1503,
      "args": "elapsed: float",
      "doc": "The reveal card stamp as data: slams in oversized, overshoots under, settles, holds, fades. The word NETTED lives on this card and nowhere on the field."
     },
     {
      "name": "_capture_reveal",
-     "line": 1639,
+     "line": 1640,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1727,
+     "line": 1728,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1764,
+     "line": 1765,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2056,
+     "line": 2057,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2239,
+     "line": 2240,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2360,
+     "line": 2361,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2368,
+     "line": 2369,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2384,
+     "line": 2385,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2394,
+     "line": 2395,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2555,
+     "line": 2556,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2564,
+     "line": 2565,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2632,
+     "line": 2633,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2698,
+     "line": 2699,
      "args": ""
     }
    ],
@@ -1235,8 +1241,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 329,
-   "bytes": 14030,
+   "lines": 339,
+   "bytes": 14351,
    "functions": [
     {
      "name": "_ready",
@@ -1256,37 +1262,37 @@
     },
     {
      "name": "_build_stage",
-     "line": 82,
+     "line": 92,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 101,
+     "line": 111,
      "args": ""
     },
     {
      "name": "_show_panel",
-     "line": 248,
+     "line": 258,
      "args": "panel: Control"
     },
     {
      "name": "_panel",
-     "line": 256,
+     "line": 266,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 266,
+     "line": 276,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 274,
+     "line": 284,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 297,
+     "line": 307,
      "args": "key: String"
     }
    ],
@@ -1669,8 +1675,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 192,
-   "bytes": 7889,
+   "lines": 229,
+   "bytes": 9742,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4229,8 +4235,8 @@
   {
    "path": "src/settings.gd",
    "kind": "gd",
-   "lines": 114,
-   "bytes": 3556,
+   "lines": 124,
+   "bytes": 3870,
    "functions": [
     {
      "name": "clean",
@@ -4294,8 +4300,14 @@
      "args": "value: bool"
     },
     {
+     "name": "reset_extras",
+     "line": 111,
+     "args": "",
+     "doc": "Reset to Defaults covers the extra rows too: air back to full, mute lifted, persisted at once. Volume is not touched here; the SFX row owns it and the panel's applied callback syncs it from the reset resource."
+    },
+    {
      "name": "cycle_weather_air",
-     "line": 110,
+     "line": 120,
      "args": "",
      "doc": "Cycle full to reduced to off and back, persist at once. The panel refreshes live air on the press; scenes that read the saved mode rebuild under the new word."
     }
@@ -4392,18 +4404,18 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 101,
-   "bytes": 4015,
+   "lines": 113,
+   "bytes": 4496,
    "functions": [
     {
      "name": "_refresh_air",
-     "line": 85,
+     "line": 97,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 95,
+     "line": 107,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4602,66 +4614,72 @@
   {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 209,
-   "bytes": 6996,
+   "lines": 229,
+   "bytes": 7820,
    "functions": [
     {
      "name": "click_kind",
-     "line": 48,
+     "line": 49,
      "args": "text: String",
      "doc": "Pure: which click a button label earns."
     },
     {
      "name": "click_tone",
-     "line": 57,
+     "line": 58,
      "args": "kind: String",
      "doc": "Pure: one tone table owns both clicks."
     },
     {
      "name": "ambience_note",
-     "line": 67,
+     "line": 68,
      "args": "step: int",
      "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
     },
     {
+     "name": "sync_sfx_volume",
+     "line": 81,
+     "args": "own: Resource, sfx: float",
+     "doc": "Pure seam, one SFX truth: the panel row (toolbox file) owns the value, this resource is its consumer cache. Sync only on a real difference, persist, and never touch mute or air. Junk reads the row default."
+    },
+    {
      "name": "_ready",
-     "line": 76,
+     "line": 90,
      "args": ""
     },
     {
      "name": "_hook_tree",
-     "line": 85,
+     "line": 105,
      "args": "node: Node"
     },
     {
      "name": "_hook",
-     "line": 91,
+     "line": 111,
      "args": "node: Node"
     },
     {
      "name": "_on_button_pressed",
-     "line": 99,
+     "line": 119,
      "args": "button: Button"
     },
     {
      "name": "_process",
-     "line": 106,
+     "line": 126,
      "args": "delta: float"
     },
     {
      "name": "tone_id",
-     "line": 160,
+     "line": 180,
      "args": "params: Dictionary",
      "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
     },
     {
      "name": "_ensure_audio",
-     "line": 168,
+     "line": 188,
      "args": ""
     },
     {
      "name": "cached_tones",
-     "line": 181,
+     "line": 201,
      "args": "",
      "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
     }
@@ -4672,13 +4690,15 @@
     "AudioManager",
     "Synth",
     "Settings",
-    "SettingsLive"
+    "SettingsLive",
+    "ToolboxSettings"
    ],
    "exports": [],
    "refs": [
     "res://addons/audio/audio_manager.gd",
     "res://addons/audio/sound_bank.gd",
     "res://addons/audio/synth.gd",
+    "res://addons/save/settings.gd",
     "res://src/settings.gd",
     "res://src/settings_live.gd"
    ],
@@ -4986,8 +5006,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1726,
-   "bytes": 81861,
+   "lines": 1762,
+   "bytes": 83309,
    "functions": [
     {
      "name": "check",
@@ -5040,8 +5060,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 698,
-   "bytes": 29680,
+   "lines": 740,
+   "bytes": 31303,
    "functions": [
     {
      "name": "check",
@@ -5271,8 +5291,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 528,
-   "bytes": 22554,
+   "lines": 544,
+   "bytes": 23187,
    "functions": [
     {
      "name": "check",

@@ -118,6 +118,19 @@ does not ship. Introduce the consumers.
   both orientations, every row plus Close visible.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
+- Reset and boot truth 2026-12-25 (watchdog): Reset
+  to Defaults reset only the toolbox rows; Air and
+  mute in the own file survived a reset claiming
+  defaults. Reset now also returns Air to Full,
+  lifts mute, refreshes label and live air. Boot had
+  the same split: row showed SFX 80% while UiSound
+  gain paid the own file's 100% until first Save;
+  UiSound now syncs its cache from the row at boot,
+  mute and air untouched. Pins in test_empire. All
+  20 suites green, zero script errors; eyes title,
+  farm, map, battle both orientations, every row
+  plus Reset and Close visible. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

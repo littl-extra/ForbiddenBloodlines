@@ -455,6 +455,48 @@ func _init() -> void:
 	(panel.find_child("TitleDoor", true, false) as Button) \
 		.pressed.emit()
 	check("title door reaches the host", bool(door_flag[0]))
+	# One SFX truth at boot: the row value syncs into the
+	# consumer cache, mute and air untouched, no write
+	# when already equal, junk reads the row default.
+	var sync_probe = Settings.new()
+	sync_probe.path = "user://test_settings_probe.json"
+	sync_probe.volume = 1.0
+	sync_probe.muted = true
+	sync_probe.weather_air = "off"
+	var synced := UiSound.sync_sfx_volume(sync_probe, 0.8)
+	var resynced := UiSound.sync_sfx_volume(sync_probe, 0.8)
+	sync_probe.volume = 0.3
+	var junk_synced := UiSound.sync_sfx_volume(
+		sync_probe, NAN)
+	check("boot sync pays the row, keeps mute and air",
+		synced and not resynced and junk_synced
+		and absf(sync_probe.volume - 0.8) < 0.0001
+		and sync_probe.muted
+		and sync_probe.weather_air == "off")
+	# Reset to Defaults covers the extra rows: Air back
+	# to Full and mute lifted, not just the toolbox rows.
+	var own_live = root.get_node("UiSound").settings
+	var prior_air: String = own_live.weather_air
+	var prior_muted: bool = own_live.muted
+	var prior_volume: float = own_live.volume
+	own_live.weather_air = "off"
+	own_live.muted = true
+	own_live.save_settings()
+	surface_pause.open_settings(surface_res)
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	var air_row := panel.find_child("AirRow", true, false) \
+		as Button
+	check("reset defaults air and mute too",
+		own_live.weather_air == "full"
+		and not own_live.muted
+		and air_row.text == "Air: Full"
+		and absf(surface_res.sfx_volume - 0.8) < 0.0001
+		and absf(own_live.volume - 0.8) < 0.0001)
+	panel.close()
+	own_live.weather_air = prior_air
+	own_live.muted = prior_muted
+	own_live.set_volume(prior_volume)
 	# Landscape fit (TODO 1): every row on screen without
 	# scrolling, Close inside the viewport, both ways up.
 	surface_pause.open_settings(surface_res)

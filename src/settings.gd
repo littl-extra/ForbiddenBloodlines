@@ -104,8 +104,19 @@ func set_muted(value: bool) -> bool:
 	return save_settings()
 
 
+## Reset to Defaults covers the extra rows too: air back
+## to full, mute lifted, persisted at once. Volume is not
+## touched here; the SFX row owns it and the panel's
+## applied callback syncs it from the reset resource.
+func reset_extras() -> bool:
+	weather_air = "full"
+	muted = false
+	return save_settings()
+
+
 ## Cycle full to reduced to off and back, persist at once.
-## Takes effect next scene entry, where air rebuilds.
+## The panel refreshes live air on the press; scenes that
+## read the saved mode rebuild under the new word.
 func cycle_weather_air() -> bool:
 	var order := ["full", "reduced", "off"]
 	var next := (order.find(weather_air) + 1) % order.size()

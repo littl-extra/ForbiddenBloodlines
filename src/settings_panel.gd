@@ -71,6 +71,18 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		_refresh_air(host))
 	air.text = _own(host).weather_word()
 	panel.add_extra_row(air)
+	# Reset to Defaults resets the toolbox rows and emits
+	# applied; the extra rows live in the own file, so
+	# without this the Air row and mute survived a reset
+	# that claimed defaults. Runs after the toolbox reset
+	# (connected first), refreshes label and live air.
+	var reset = panel.find_child("Reset", true, false)
+	if reset != null:
+		reset.pressed.connect(func() -> void:
+			var own = _own(host)
+			own.reset_extras()
+			air.text = own.weather_word()
+			_refresh_air(host))
 	var title_door := ButtonStyle.apply(
 		kit.button("Title Screen", {}))
 	title_door.name = "TitleDoor"
