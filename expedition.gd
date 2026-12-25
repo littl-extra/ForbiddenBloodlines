@@ -12,10 +12,11 @@ const StageEdges = preload("res://src/stage_edges.gd")
 const Expedition = preload("res://src/expedition.gd")
 const Battle = preload("res://src/battle.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
+const PlayerAvatar = preload("res://src/player_avatar.gd")
+const MapStructures = preload("res://src/map_structures.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
-const UiMotion = preload("res://src/ui_motion.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
@@ -404,9 +405,6 @@ func _fire_dawn() -> void:
 	_hud.banner(String(_pending_dawn["text"]),
 		String(_pending_dawn["subtitle"]),
 		float(_pending_dawn["seconds"]))
-	# Arrival motion only; the banner still draws over the
-	# map and taps still march through it.
-	UiMotion.banner_in(_hud.get("_banner_panel"))
 	_pending_dawn = {}
 
 
@@ -498,12 +496,17 @@ func _process(delta: float) -> void:
 		var breathe := 1.0 + 0.07 * sin(_pulse * 3.0)
 		_objective_ring.scale = Vector3(breathe, breathe, 1.0)
 	if _marching:
+		if not _warband_bodies.is_empty() \
+				and is_instance_valid(_warband_bodies[0]):
+			_warband_bodies[0].set_walk_speed(1.0)
 		_march_s += delta * 1.9
 		if _march_s >= _march_total:
 			_march_s = _march_total
 			_marching = false
 		_place_warband()
 	elif not _warband_bodies.is_empty():
+		if is_instance_valid(_warband_bodies[0]):
+			_warband_bodies[0].set_walk_speed(0.0)
 		# At rest the file is alive, not frozen: the lead
 		# watches a narrow arc, followers glance wider and
 		# shift their weight. Visual only; the hex, the
@@ -650,7 +653,7 @@ func _marching_roster() -> Array:
 
 func _sync_warband() -> void:
 	var roster := _marching_roster()
-	var signature := ""
+	var signature := "you;"
 	for creature in roster:
 		signature += "%s;" % String(creature.get("id", ""))
 	if signature != _warband_signature:
@@ -660,6 +663,13 @@ func _sync_warband() -> void:
 		_warband_bodies = []
 		_warband_bubbles = []
 		_last_speaker = -1
+		# You lead the file, net coiled on the arm;
+		# your creatures march behind you.
+		var avatar := PlayerAvatar.build("map")
+		avatar.get_node("Nameplate").pixel_size = 0.0026
+		_warband_layer.add_child(avatar)
+		_warband_bodies.append(avatar)
+		_warband_bubbles.append(TalkBubble.build(avatar, 2.35))
 		for i in range(roster.size()):
 			var body := CreatureBody.build(roster[i])
 			body.scale = Vector3.ONE * (0.68 if i == 0 else 0.60)
@@ -708,6 +718,10 @@ func _place_warband() -> void:
 		var sample := _march_sample(_march_s - float(i) * 0.62)
 		var body: Node3D = _warband_bodies[i]
 		body.position = sample[0]
+		if i == 0:
+			# You stand front-right of the file, never
+			# hidden inside the structure on your hex.
+			body.position += Vector3(0.30, 0, 0.30)
 		var dir: Vector3 = sample[1]
 		body.rotation.y = -atan2(dir.z, dir.x)
 
@@ -903,32 +917,6 @@ func _fight() -> void:
 		"levels": levels,
 	}
 	get_tree().change_scene_to_file("res://main.tscn")
-
-
-func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
-	var instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	instance.mesh = mesh
-	instance.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	instance.material_override = mat
-	parent.add_child(instance)
-
-
-func _cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
-	var instance := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = radius
-	mesh.height = height
-	instance.mesh = mesh
-	instance.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	instance.material_override = mat
-	parent.add_child(instance)
 
 
 ## Odd-r pointy-top hex, same gapless tiling as battle.
@@ -1154,34 +1142,18 @@ func _rebuild() -> void:
 	_objective_ring = null
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
-		if not world.is_explored(pos) and not bool(node["claimed"]):
+		# Fog law: structures only where explored, or
+		# claimed and so known. Nothing unexplored
+		# shows a silhouette through mist. Table and
+		# predicate in src/map_structures.gd.
+		if not MapStructures.structure_shown(node,
+				world.is_explored(pos)):
 			continue
 		var base: Vector3 = hex_to_world(pos)
 		var claimed := bool(node["claimed"])
 		var raided := bool(node["raided"])
-		var tint := Color(0.85, 0.65, 0.25) if claimed else Color(0.55, 0.45, 0.40)
-		if raided:
-			tint = Color(0.75, 0.25, 0.20)
-		match String(node["kind"]):
-			"homestead":
-				_box(_dynamic, base + Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), Color(0.65, 0.5, 0.35))
-				_cone(_dynamic, base + Vector3(0, 0.95, 0), 0.55, 0.5, Color(0.55, 0.3, 0.2))
-			"den":
-				_cone(_dynamic, base + Vector3(0, 0.3, 0), 0.42, 0.6, tint.darkened(0.2))
-			"farmstead":
-				_box(_dynamic, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
-				_cone(_dynamic, base + Vector3(0, 0.7, 0), 0.5, 0.4, Color(0.85, 0.7, 0.25))
-			"sawmill":
-				_box(_dynamic, base + Vector3(0, 0.3, 0), Vector3(0.7, 0.6, 0.7), tint)
-				_cone(_dynamic, base + Vector3(0, 0.85, 0), 0.4, 0.5, Color(0.3, 0.55, 0.3))
-			"mine":
-				_cone(_dynamic, base + Vector3(0, 0.45, 0), 0.55, 0.9, tint.darkened(0.1))
-			"stronghold":
-				_box(_dynamic, base + Vector3(0, 0.42, 0), Vector3(0.68, 0.85, 0.68), tint)
-				_cone(_dynamic, base + Vector3(0, 1.05, 0), 0.40, 0.45, Color(0.3, 0.28, 0.35))
-			"spire":
-				var spire_color := Color(0.75, 0.7, 0.95) if world.spire_unlocked() else Color(0.4, 0.4, 0.5)
-				_cone(_dynamic, base + Vector3(0, 0.8, 0), 0.38, 1.6, spire_color)
+		MapStructures.build(_dynamic, String(node["kind"]),
+			base, claimed, raided, world.spire_unlocked())
 		# The first defender paces its guard post in front of
 		# the building: the Keep a den fight would flag, the
 		# lead guard on a resource node, the first warlord
@@ -1230,7 +1202,7 @@ func _rebuild() -> void:
 			_dynamic.add_child(guard_ring)
 		var label := Label3D.new()
 		label.text = node["name"]
-		label.position = base + Vector3(0, 1.62, 0)
+		label.position = base + Vector3(0, MapStructures.label_height(String(node["kind"])), 0)
 		label.font_size = 48
 		label.pixel_size = 0.0042
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1245,7 +1217,7 @@ func _rebuild() -> void:
 		node_icon.name = "NodeIcon_%s" % node["id"]
 		node_icon.texture = IconSet.texture(
 			IconSet.node_icon(String(node["kind"])), 128)
-		node_icon.position = base + Vector3(0, 2.25, 0)
+		node_icon.position = base + Vector3(0, MapStructures.label_height(String(node["kind"])) + 0.63, 0)
 		node_icon.pixel_size = 0.0042
 		node_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		node_icon.no_depth_test = true
@@ -1257,9 +1229,12 @@ func _rebuild() -> void:
 		var parts := String(cell_key).split(",")
 		var cell := Vector2i(int(parts[0]), int(parts[1]))
 		var cache := Expedition.cache_at(cell)
-		if cache != "" and not world.caches_taken.has("%d,%d" % [cell.x, cell.y]):
-			_box(_dynamic, hex_to_world(cell) + Vector3(0, 0.22, 0),
-				Vector3(0.34, 0.34, 0.34), Color(0.95, 0.78, 0.30))
+		if cache != "" and MapStructures.cache_shown(
+				world.is_explored(cell),
+				world.caches_taken.has(
+				"%d,%d" % [cell.x, cell.y])):
+			MapStructures.build(_dynamic, "cache",
+				hex_to_world(cell))
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
 		if not target.is_empty() and world.is_explored(target["pos"]):

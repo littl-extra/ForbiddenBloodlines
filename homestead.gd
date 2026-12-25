@@ -23,6 +23,8 @@ const DawnBanner = preload("res://src/dawn_banner.gd")
 const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
+const FarmBuildings = preload("res://src/farm_buildings.gd")
+const PlayerAvatar = preload("res://src/player_avatar.gd")
 const FarmLife = preload("res://src/farm_life.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const StageEdges = preload("res://src/stage_edges.gd")
@@ -78,8 +80,6 @@ var _pending_dawn: Dictionary = {}
 # walks to it and does the chore on arrival.
 var _avatar: Node3D
 var _avatar_target := Vector3(3.0, 0, 7.8)
-var _avatar_leg_l: MeshInstance3D
-var _avatar_leg_r: MeshInstance3D
 var _pending_plot := -1
 
 ## Reference portrait frame. Stretch aspect is expand, so a
@@ -191,16 +191,10 @@ func _process(delta: float) -> void:
 			var step := minf(dist, delta * 4.2)
 			_avatar.position += to_target.normalized() * step
 			_avatar.rotation.y = atan2(to_target.x, to_target.z)
-			var swing := sin(_life_t * 10.0) * 0.5
-			if _avatar_leg_l != null:
-				_avatar_leg_l.rotation.x = swing
-				_avatar_leg_r.rotation.x = -swing
-			_avatar.position.y = absf(sin(_life_t * 10.0)) * 0.05
+			_avatar.set_walk_speed(1.0)
 		else:
 			_avatar.position.y = 0.0
-			if _avatar_leg_l != null:
-				_avatar_leg_l.rotation.x = 0.0
-				_avatar_leg_r.rotation.x = 0.0
+			_avatar.set_walk_speed(0.0)
 			if _pending_plot >= 0:
 				var index := _pending_plot
 				_pending_plot = -1
@@ -411,26 +405,12 @@ func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
 
 
 func _build_avatar() -> void:
-	_avatar = Node3D.new()
-	_avatar.scale = Vector3.ONE * 3.0
+	# You, built by the character creator, net coiled
+	# on the throwing arm. One body farm, map, fight;
+	# table and poses in src/player_avatar.gd.
+	_avatar = PlayerAvatar.build("farm")
 	_avatar.position = _avatar_target
 	add_child(_avatar)
-	_box(_avatar, Vector3(0, 0.78, 0), Vector3(0.42, 0.62, 0.30),
-		Color(0.30, 0.42, 0.68))
-	_sphere(_avatar, Vector3(0, 1.28, 0), 0.21,
-		Color(0.92, 0.72, 0.55))
-	_box(_avatar, Vector3(0, 1.46, 0), Vector3(0.58, 0.07, 0.58),
-		Color(0.85, 0.68, 0.30))
-	_box(_avatar, Vector3(0, 1.56, 0), Vector3(0.34, 0.16, 0.34),
-		Color(0.85, 0.68, 0.30))
-	_box(_avatar, Vector3(-0.30, 0.82, 0), Vector3(0.14, 0.52, 0.14),
-		Color(0.30, 0.42, 0.68))
-	_box(_avatar, Vector3(0.30, 0.82, 0), Vector3(0.14, 0.52, 0.14),
-		Color(0.30, 0.42, 0.68))
-	_avatar_leg_l = _box(_avatar, Vector3(-0.12, 0.26, 0),
-		Vector3(0.16, 0.52, 0.16), Color(0.36, 0.28, 0.20))
-	_avatar_leg_r = _box(_avatar, Vector3(0.12, 0.26, 0),
-		Vector3(0.16, 0.52, 0.16), Color(0.36, 0.28, 0.20))
 
 
 func _build_stage() -> void:
@@ -466,7 +446,7 @@ func _build_stage() -> void:
 	# The yard edge is a bank now, never a floating slab.
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(32, 29)
+	ground_mesh.size = Vector2(120, 110)
 	ground.mesh = ground_mesh
 	ground.position = Vector3(0, -0.56, 0)
 	var ground_mat := StandardMaterial3D.new()
@@ -725,7 +705,7 @@ func _assign_demo_workers() -> void:
 	# Workers earned (FB-21): farm by hand until first
 	# capture grows the roster beyond the starters.
 	if gs != null and gs.homestead == farm \
-			and gs.roster().size() <= 3 and gs.codex.is_empty():
+			and gs.roster().size() <= 1 and gs.codex.is_empty():
 		_message = "Workers come after your first capture. Hands first."
 		_refresh()
 		return
@@ -864,12 +844,12 @@ func _rebuild_world() -> void:
 	_ripples.clear()
 	_ember_glow = null
 	_mill_wheel = null
-	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Palette.YARD_GRASS)
+	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Palette.MEADOW)
 	# Zones per docs/FARM.md: house NW, fields west,
 	# path center, stations east, coop SE, pond SE,
 	# meadow NE, gate south. Perimeter fence only.
-	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Palette.PATH_EARTH)
-	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Palette.PATH_EARTH)
+	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Color(0.58, 0.47, 0.33))
+	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Color(0.58, 0.47, 0.33))
 	for fx in range(-10, 11, 2):
 		_box(_world, Vector3(fx, 0.3, -9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
 		if absi(fx) > 1:
@@ -913,7 +893,7 @@ func _rebuild_world() -> void:
 	pond.mesh = pond_mesh
 	pond.position = Vector3(8.2, -0.08, 7.4)
 	var pond_mat := StandardMaterial3D.new()
-	pond_mat.albedo_color = Palette.POND_WATER
+	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
 	pond.material_override = pond_mat
 	_world.add_child(pond)
 	# Pond ripples: three rings born at the center,
@@ -928,7 +908,7 @@ func _rebuild_world() -> void:
 		ring.position = FarmLife.POND_CENTER \
 			+ Vector3(0, 0.0, 0)
 		var ring_mat := StandardMaterial3D.new()
-		ring_mat.albedo_color = Palette.POND_RIPPLE
+		ring_mat.albedo_color = Color(0.85, 0.93, 1.0, 0.4)
 		ring_mat.transparency = \
 			BaseMaterial3D.TRANSPARENCY_ALPHA
 		ring_mat.shading_mode = \
@@ -937,26 +917,28 @@ func _rebuild_world() -> void:
 		_world.add_child(ring)
 		_ripples.append(ring)
 	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.0, 0, 7.5)]:
-		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Palette.CANOPY)
+		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Color(0.24, 0.48, 0.24))
 		_box(_world, spot + Vector3(0, 0.55, 0), Vector3(0.26, 1.1, 0.26), Color(0.40, 0.28, 0.18))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
 		var pos := Vector3(-8.2 + float(i % 4) * 2.1, 0, -2.2 + float(i / 4) * 2.1)
-		var soil := Palette.PLOT_SOIL
+		var soil := Color(0.42, 0.32, 0.20)
 		match String(plot["state"]):
 			"tilled":
-				soil = Palette.PLOT_TILLED
+				soil = Color(0.35, 0.24, 0.14)
 			"growing":
-				soil = Palette.PLOT_WET if bool(plot["watered"]) else Palette.PLOT_DRY
+				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
 			"ready":
-				soil = Palette.PLOT_READY
+				soil = Color(0.38, 0.28, 0.15)
 		if i >= 4 and not bool(plot.get("unlocked", false)):
 			# Start small (Micheal, 2026-12-25): locked
-			# land is pale grass inside a mow line, room to
-			# grow. Tap it with 2 wood to clear a plot.
+			# land is dry meadow inside a mow line, room
+			# to grow, never dead green. Tap it with
+			# 2 wood to clear a plot; the sign by the
+			# path names the price.
 			_box(_world, pos + Vector3(0, 0.02, 0),
-				Vector3(1.95, 0.14, 1.95), Palette.LOCKED_GRASS)
+				Vector3(1.95, 0.14, 1.95), Color(0.44, 0.50, 0.27))
 			continue
 		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
 		if plot["state"] in ["growing", "ready"]:
@@ -1135,6 +1117,7 @@ func _rebuild_world() -> void:
 	# gate mark, meadow shade, pond reeds, locked
 	# mow line. Table and law in src/farm_dressing.gd.
 	FarmDressing.build(_world)
+	FarmBuildings.build(_world)
 	# Scan by meta, not name: a rebuild queues the old
 	# world for deletion, so duplicate dressing names
 	# uniquify and a name lookup finds the dying copy.

@@ -16,12 +16,14 @@ const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
+const PlayerAvatar = preload("res://src/player_avatar.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const FX = preload("res://addons/fx/fx.gd")
 const Hitstop = preload("res://addons/fx/hitstop.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
+const Settings = preload("res://src/settings.gd")
 
 var battle = Battle.new()
 var paused := false
@@ -81,8 +83,7 @@ var _body_states: Dictionary = {}
 var _capture_pending: Dictionary = {}
 var _pause_toolkit = PauseToolkit.new()
 var _pause_panel: Panel
-var _settings_panel: Control
-var _settings_res: Resource
+var _settings_panel: PanelContainer
 var _haptics: Node
 var _hitstop: Node
 
@@ -123,7 +124,9 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	if _settings_panel != null and _settings_panel.visible:
-		_settings_panel.close()
+		_settings_panel.visible = false
+		if paused:
+			_pause_panel.visible = true
 		return
 	if paused:
 		_set_paused(false)
@@ -436,8 +439,8 @@ func _build_ui() -> void:
 		"resume": func() -> void: _set_paused(false),
 		"settings": func() -> void:
 			_pause_panel.visible = false
-			_pause_toolkit.open_settings(_settings_res),
-	}, [{"label": "Settings", "key": "settings"}], [])
+			_pause_toolkit.open_settings(_settings()),
+	}, [{"label": "Sound", "key": "settings"}], [])
 	var entry_y := 104.0
 	for entry in entries:
 		var entry_button := _button(_pause_panel,
@@ -445,23 +448,11 @@ func _build_ui() -> void:
 		entry_button.size = Vector2(360, 84)
 		entry_button.add_theme_font_size_override("font_size", 34)
 		entry_y += 108.0
-	# The one Settings surface, shared with the title.
-	# Closed returns to pause; the Title Screen door
-	# saves and goes home, same as the old sound panel.
-	var built: Dictionary = SettingsPanel.build(
-		self, layer, _pause_toolkit,
-		func() -> void:
-			if _pause_toolkit.take_origin() == "pause" and paused:
-				_pause_panel.visible = true,
-		func() -> void:
-			_settings_panel.close()
-			var gs = get_node_or_null("/root/GameState")
-			if gs != null and gs.empire_live:
-				gs.return_to_title(get_tree())
-			else:
-				get_tree().change_scene_to_file("res://title.tscn"))
-	_settings_panel = built["panel"]
-	_settings_res = built["res"]
+	_settings_panel = SettingsPanel.new()
+	_pause_toolkit.build_settings_ui(layer, _settings_panel,
+		_settings(), Callable(), func() -> void:
+			if _pause_toolkit.take_origin() == "pause":
+				_pause_panel.visible = true)
 
 
 ## One gate for pause state, so the button word, the
@@ -486,6 +477,16 @@ func _toggle_pause() -> void:
 		_close_editor()
 	_set_paused(true)
 
+
+## The one settings resource: UiSound's, so the panel
+## edits what every tone reads.
+func _settings() -> Resource:
+	var sound = get_node_or_null("/root/UiSound")
+	if sound != null and sound.settings != null:
+		return sound.settings
+	var fresh = Settings.new()
+	fresh.load_settings()
+	return fresh
 
 
 func _player_units() -> Array:
@@ -1574,65 +1575,55 @@ func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 30
 	add_child(layer)
-	# Full painted frame, same art as the roster card: the
-	# capture moment wears the card it just earned. NETTED
-	# rides the top banner, emblem sits in the portrait
-	# window, name and tier land on the lower panel.
-	var card := Control.new()
+	var card := Panel.new()
 	card.name = "CaptureRevealCard"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	place(card, 0.5, 0.42, 0.5, 0.42, -147, -209, 147, 209)
-	Screen.wide(card, 0.5, 0.5, 0.5, 0.5, -126, -179, 126, 179)
+	place(card, 0.5, 0.30, 0.5, 0.30, -215, -95, 215, 95)
+	Screen.wide(card, 0.5, 0.42, 0.5, 0.42, -215, -95, 215, 95)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.09, 0.26, 0.94)
+	style.border_color = Color(1.0, 0.84, 0.25)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(18)
+	card.add_theme_stylebox_override("panel", style)
 	layer.add_child(card)
-	var frame := TextureRect.new()
-	frame.name = "PaintedFrame"
-	frame.texture = load("res://assets/cards/card_frame.webp")
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.stretch_mode = TextureRect.STRETCH_SCALE
-	place(frame, 0, 0, 1, 1, 0, 0, 0, 0)
-	card.add_child(frame)
 	var emblem_path := "res://assets/icons/emblem_%s.webp" \
 		% String(unit.get("dominant", "kiln"))
 	if ResourceLoader.exists(emblem_path):
 		var emblem := TextureRect.new()
-		emblem.name = "RevealEmblem"
 		emblem.texture = load(emblem_path)
 		emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		place(emblem, 0.5, 0.40, 0.5, 0.40, -62, -62, 62, 62)
+		place(emblem, 0, 0, 0, 0, 18, 18, 118, 118)
 		card.add_child(emblem)
 	var stamp := Label.new()
 	stamp.text = "NETTED"
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stamp.add_theme_font_size_override("font_size", 30)
 	stamp.add_theme_color_override("font_color",
-		Color(0.16, 0.35, 0.20))
-	place(stamp, 0.12, 0.045, 0.88, 0.045, 0, 0, 0, 40)
+		Color(0.6, 1.0, 0.7))
+	place(stamp, 0, 0, 1, 0, 125, 12, -12, 52)
 	card.add_child(stamp)
 	var name_label := Label.new()
 	name_label.text = String(unit.get("name", "Creature"))
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 34)
+	name_label.add_theme_font_size_override("font_size", 40)
 	name_label.add_theme_color_override("font_color",
-		Palette.CREAM)
-	place(name_label, 0.08, 0.74, 0.92, 0.74, 0, 0, 0, 44)
+		Color(1.0, 0.94, 0.82))
+	place(name_label, 0, 0, 1, 0, 125, 50, -12, 102)
 	card.add_child(name_label)
 	var sub := Label.new()
 	sub.text = "%s, tier %d. Yours now." % [
 		Bloodlines.display_name(String(unit.get("dominant",
 			"kiln"))), int(unit.get("tier", 1))]
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 19)
 	sub.add_theme_color_override("font_color",
-		Palette.MUTED_CREAM)
-	place(sub, 0.08, 0.85, 0.92, 0.85, 0, 0, 0, 28)
+		Color(0.82, 0.85, 1.0))
+	place(sub, 0, 0, 1, 0, 125, 104, -12, 140)
 	card.add_child(sub)
-	card.pivot_offset = Vector2(147, 209)
+	card.pivot_offset = Vector2(215, 95)
 	var stamp_tween := create_tween()
 	stamp_tween.tween_method(
 		func(elapsed: float) -> void:
@@ -1979,8 +1970,7 @@ func _part_effect_visual(part_id: String, from: Vector3,
 ## floating word; the think label and log carry the name.
 ## The core only reports signatures that actually did
 ## something, so this never celebrates a plain hit.
-func _signature_tell(unit_id: String, sig_name: String,
-		actor_id: String = "") -> void:
+func _signature_tell(unit_id: String, sig_name: String) -> void:
 	var body: Node3D = _bodies.get(unit_id)
 	if body == null:
 		return
@@ -1989,33 +1979,6 @@ func _signature_tell(unit_id: String, sig_name: String,
 		return
 	if body.has_method("play_signature"):
 		body.play_signature(sig_name)
-	# Ally reads from data already on the table: Alpha
-	# hurried its adjacent allies, so their heads turn to
-	# it; Counterbite struck the actor, so its head snaps
-	# at the actor. No core change, no invented target.
-	if sig_name == "Alpha" and battle != null:
-		var alpha_unit: Dictionary = battle.unit(unit_id)
-		for ally in battle.allies_of(alpha_unit):
-			if String(ally["id"]) == unit_id:
-				continue
-			var ally_body: Node3D = _bodies.get(
-				String(ally["id"]))
-			if ally_body == null:
-				continue
-			if ally_body.position.distance_to(
-					body.position) > 1.35:
-				continue
-			if ally_body.has_method("play_ally_answer"):
-				ally_body.play_ally_answer("alpha",
-					CreatureRig.answer_yaw(
-						ally_body.position, body.position,
-						ally_body.rotation.y))
-	elif sig_name == "Counterbite" and actor_id != "":
-		var actor_body: Node3D = _bodies.get(actor_id)
-		if actor_body and body.has_method("play_ally_answer"):
-			body.play_ally_answer("counterbite",
-				CreatureRig.answer_yaw(body.position,
-					actor_body.position, body.rotation.y))
 	var color: Color = spec["color"]
 	var dur := float(spec["dur"])
 	var shape := String(spec["shape"])
@@ -2308,8 +2271,7 @@ func _animate_result(actor: String, result: Dictionary) -> void:
 	if target_body and int(result.get("cleansed", 0)) > 0:
 		_floater(target_body.position + Vector3(0, 0.5, 0), "CLEANSED", Color(1.0, 0.85, 0.4))
 	for event in result.get("signature_events", []):
-		_signature_tell(String(event["unit"]),
-			String(event["name"]), actor)
+		_signature_tell(String(event["unit"]), String(event["name"]))
 
 
 func _step() -> void:
@@ -2537,8 +2499,14 @@ func _rebuild_world() -> void:
 		canopy.material_override = canopy_mat
 		_world.add_child(canopy)
 	for u in battle.units:
-		var body := CreatureBody.build(u)
-		body.scale = Vector3.ONE * 0.85
+		# You fight as yourself, net coiled on the arm;
+		# your creature stands beside you, one start.
+		var body: Node3D
+		if bool(u.get("player_avatar", false)):
+			body = PlayerAvatar.build("fight")
+		else:
+			body = CreatureBody.build(u)
+			body.scale = Vector3.ONE * 0.85
 		_world.add_child(body)
 		_bodies[u["id"]] = body
 	_refresh()

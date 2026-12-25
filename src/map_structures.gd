@@ -1,0 +1,378 @@
+extends RefCounted
+## Map structures, readable silhouettes, honest fog
+## (Micheal, 2026-12-25). Each node kind wears its own
+## shape inside one hex: house, barn and silo, saw
+## disc and logs, mine mouth in rock, twin-tower
+## stronghold, crystal spire, burrow den, glinting
+## cache chest. Indigo Dawn roles, claimed gold,
+## raided rose, locked spire dim until both
+## strongholds fall. Presentation only: which nodes
+## exist, who holds them, and what is explored stays
+## core truth in src/expedition.gd.
+##
+## Fog law, pinned: a structure shows only where the
+## hex is explored or the node is claimed and so
+## known. Unexplored unclaimed ground shows nothing,
+## never a silhouette through mist. Caches glint only
+## on explored hexes, same as core already pays them.
+
+const Palette = preload("res://src/palette.gd")
+
+const KINDS := ["homestead", "farmstead", "sawmill",
+	"mine", "stronghold", "spire", "den", "cache"]
+
+
+## The fog gate, pure. Claimed means known: your own
+## places never hide from you. Everything else waits
+## for explored ground.
+static func structure_shown(node: Dictionary,
+		explored: bool) -> bool:
+	if node.is_empty():
+		return false
+	return explored or bool(node.get("claimed", false))
+
+
+static func cache_shown(explored: bool,
+		taken: bool) -> bool:
+	return explored and not taken
+
+
+## Color roles resolve in one place so claimed and
+## raided read the same on every kind: gold trim when
+## yours, dawn rose banner when raided, dim crystal
+## while the Spire gate holds.
+static func role_color(role: String, claimed: bool,
+		raided: bool, spire_unlocked: bool) -> Color:
+	match role:
+		"wall":
+			return Color(0.85, 0.76, 0.60)
+		"wall_dark":
+			return Color(0.62, 0.54, 0.42)
+		"roof":
+			return Palette.INDIGO_STONE
+		"roof_warm":
+			return Color(0.62, 0.30, 0.22)
+		"wood":
+			return Color(0.45, 0.33, 0.22)
+		"wood_dark":
+			return Color(0.34, 0.24, 0.15)
+		"stone":
+			return Color(0.52, 0.50, 0.46)
+		"stone_dark":
+			return Color(0.38, 0.37, 0.40)
+		"dark":
+			return Color(0.13, 0.10, 0.16)
+		"glow":
+			return Color(1.0, 0.72, 0.32)
+		"steel":
+			return Color(0.66, 0.72, 0.80)
+		"trim":
+			if raided:
+				return Palette.DAWN_ROSE
+			return Palette.BRIGHT_GOLD if claimed \
+				else Palette.GOLD
+		"banner":
+			if raided:
+				return Palette.DAWN_ROSE
+			return Palette.INDIGO_RAISED if claimed \
+				else Color(0.36, 0.30, 0.34)
+		"crystal":
+			return Color(0.72, 0.68, 0.98) \
+				if spire_unlocked \
+				else Color(0.36, 0.36, 0.48)
+		"earth":
+			return Palette.CLIFF_EARTH
+		"moss":
+			return Palette.MEADOW
+	return Color.WHITE
+
+
+static func _p(name: String, purpose: String, kind: String,
+		pos: Vector3, size: Vector3, role: String,
+		rot := Vector3.ZERO, emission := 0.0) -> Dictionary:
+	return {"name": name, "purpose": purpose, "kind": kind,
+		"pos": pos, "size": size, "role": role,
+		"rot": rot, "emission": emission}
+
+
+## Silhouette table per kind, offsets from hex center,
+## footprint inside the 0.56 hex radius. Height is
+## identity: spire tallest, den lowest, stronghold
+## widest. Tests pin all three so kinds cannot drift
+## back into one box with a cone.
+static func pieces(kind: String) -> Array:
+	var out: Array = []
+	match kind:
+		"homestead":
+			out.append(_p("house_body",
+				"cream house is home ground", "box",
+				Vector3(0, 0.34, 0),
+				Vector3(0.72, 0.68, 0.62), "wall"))
+			out.append(_p("house_roof",
+				"indigo roof caps the house", "cone",
+				Vector3(0, 0.92, 0),
+				Vector3(1.02, 0.52, 0.88), "roof"))
+			out.append(_p("house_chimney",
+				"chimney says the hearth is lit", "box",
+				Vector3(-0.22, 1.05, -0.10),
+				Vector3(0.16, 0.42, 0.16), "stone_dark"))
+			out.append(_p("house_window",
+				"warm window faces the road", "box",
+				Vector3(0.16, 0.38, 0.33),
+				Vector3(0.20, 0.24, 0.05), "glow",
+				Vector3.ZERO, 1.5))
+			out.append(_p("house_door",
+				"door faces the road home", "box",
+				Vector3(-0.16, 0.28, 0.33),
+				Vector3(0.20, 0.44, 0.05), "wood_dark"))
+			out.append(_p("house_banner",
+				"banner marks claimed home ground", "box",
+				Vector3(0.40, 0.72, 0.18),
+				Vector3(0.05, 0.44, 0.26), "banner"))
+		"farmstead":
+			out.append(_p("barn_body",
+				"wide barn is a working farmstead", "box",
+				Vector3(-0.08, 0.30, 0),
+				Vector3(0.78, 0.60, 0.60), "roof_warm"))
+			out.append(_p("barn_roof",
+				"steep roof sheds weather off hay", "cone",
+				Vector3(-0.08, 0.82, 0),
+				Vector3(1.02, 0.48, 0.84), "wood_dark"))
+			out.append(_p("barn_door",
+				"big barn door takes a cart", "box",
+				Vector3(-0.08, 0.26, 0.32),
+				Vector3(0.34, 0.46, 0.05), "wood_dark"))
+			out.append(_p("silo",
+				"silo stores the farmstead yield", "cyl",
+				Vector3(0.38, 0.52, -0.14),
+				Vector3(0.30, 1.04, 0.30), "stone"))
+			out.append(_p("silo_cap",
+				"silo cap keeps grain dry", "cone",
+				Vector3(0.38, 1.16, -0.14),
+				Vector3(0.40, 0.26, 0.40), "trim"))
+			out.append(_p("fence_rail",
+				"fence rail pens the farmyard", "box",
+				Vector3(0.05, 0.20, 0.44),
+				Vector3(0.85, 0.07, 0.07), "wood"))
+		"sawmill":
+			out.append(_p("mill_shed",
+				"open shed houses the saw", "box",
+				Vector3(-0.12, 0.32, -0.08),
+				Vector3(0.66, 0.64, 0.58), "wood"))
+			out.append(_p("mill_roof",
+				"lean roof keeps the blade dry", "box",
+				Vector3(-0.12, 0.72, -0.08),
+				Vector3(0.82, 0.10, 0.74), "roof",
+				Vector3(0, 0, 7)))
+			out.append(_p("saw_disc",
+				"steel saw disc names the sawmill", "cyl",
+				Vector3(0.30, 0.48, 0.22),
+				Vector3(0.62, 0.06, 0.62), "steel",
+				Vector3(90, 0, 0)))
+			out.append(_p("saw_hub",
+				"gold hub is the saw axle", "sphere",
+				Vector3(0.30, 0.48, 0.27),
+				Vector3(0.16, 0.16, 0.16), "trim"))
+			for i in range(3):
+				out.append(_p("log_stack",
+					"stacked logs are what the mill eats",
+					"cyl",
+					Vector3(-0.34 + 0.20 * float(i % 2),
+						0.13 + 0.20 * float(i / 2),
+						0.36),
+					Vector3(0.19, 0.62, 0.19), "wood",
+					Vector3(0, 0, 90)))
+		"mine":
+			out.append(_p("mine_rock",
+				"rock face is the mine hill", "cone",
+				Vector3(0, 0.52, -0.06),
+				Vector3(1.05, 1.04, 0.95), "stone_dark"))
+			out.append(_p("mine_mouth",
+				"dark mouth is the shaft entrance", "box",
+				Vector3(0, 0.30, 0.34),
+				Vector3(0.40, 0.52, 0.10), "dark"))
+			out.append(_p("mine_frame_top",
+				"timber frame holds the shaft mouth", "box",
+				Vector3(0, 0.60, 0.38),
+				Vector3(0.56, 0.12, 0.10), "wood_dark"))
+			for sx in [-0.26, 0.26]:
+				out.append(_p("mine_frame_post",
+					"timber post props the shaft mouth",
+					"box", Vector3(sx, 0.30, 0.38),
+					Vector3(0.11, 0.60, 0.10), "wood_dark"))
+			out.append(_p("mine_cart",
+				"ore cart waits on the rails", "box",
+				Vector3(0.34, 0.18, 0.42),
+				Vector3(0.34, 0.24, 0.26), "wood"))
+			out.append(_p("mine_glint",
+				"gold glint in the cart is the yield",
+				"box", Vector3(0.34, 0.34, 0.42),
+				Vector3(0.16, 0.16, 0.16), "trim",
+				Vector3(0, 30, 45), 0.7))
+		"stronghold":
+			out.append(_p("keep_wall",
+				"keep wall joins the towers", "box",
+				Vector3(0, 0.44, -0.10),
+				Vector3(0.92, 0.88, 0.55), "stone"))
+			for sx in [-0.38, 0.38]:
+				out.append(_p("tower",
+					"twin towers name the stronghold",
+					"cyl", Vector3(sx, 0.62, 0.16),
+					Vector3(0.40, 1.24, 0.40), "stone_dark"))
+				out.append(_p("tower_cap",
+					"indigo cap roofs the tower", "cone",
+					Vector3(sx, 1.42, 0.16),
+					Vector3(0.54, 0.40, 0.54), "roof"))
+			out.append(_p("keep_gate",
+				"dark gate is the only way in", "box",
+				Vector3(0, 0.30, 0.20),
+				Vector3(0.34, 0.58, 0.08), "dark"))
+			out.append(_p("keep_banner",
+				"banner over the gate shows the holder",
+				"box", Vector3(0, 0.92, 0.20),
+				Vector3(0.30, 0.44, 0.06), "banner"))
+			out.append(_p("keep_banner_diamond",
+				"diamond on the banner is the holder mark",
+				"box", Vector3(0, 0.92, 0.25),
+				Vector3(0.17, 0.17, 0.05), "trim",
+				Vector3(0, 0, 45), 0.5))
+		"spire":
+			out.append(_p("spire_base",
+				"stone base roots the crystal", "cyl",
+				Vector3(0, 0.16, 0),
+				Vector3(0.78, 0.32, 0.78), "stone_dark"))
+			out.append(_p("spire_crystal",
+				"tall crystal is the Astral Spire", "cone",
+				Vector3(0, 1.12, 0),
+				Vector3(0.62, 1.95, 0.62), "crystal",
+				Vector3.ZERO, 0.85))
+			out.append(_p("spire_shard",
+				"floating shard orbits the spire", "cone",
+				Vector3(0.42, 1.30, 0.18),
+				Vector3(0.24, 0.62, 0.24), "crystal",
+				Vector3(0, 0, 24), 0.85))
+			out.append(_p("spire_ring",
+				"gold ring marks the gate terms", "cyl",
+				Vector3(0, 0.36, 0),
+				Vector3(0.92, 0.07, 0.92), "trim",
+				Vector3.ZERO, 0.55))
+		"den":
+			out.append(_p("den_mound",
+				"low earth mound is the burrow", "sphere",
+				Vector3(0, 0.10, -0.05),
+				Vector3(0.95, 0.55, 0.85), "earth"))
+			out.append(_p("den_mouth",
+				"dark burrow mouth faces the road", "sphere",
+				Vector3(0, 0.20, 0.34),
+				Vector3(0.46, 0.42, 0.24), "dark"))
+			for i in range(3):
+				out.append(_p("den_thorn",
+					"thorns guard the den mouth", "cone",
+					Vector3(-0.34 + 0.34 * float(i), 0.34,
+						0.30),
+					Vector3(0.16, 0.52, 0.16), "moss",
+					Vector3(18, 0, -14 + 14 * float(i))))
+			out.append(_p("den_bone",
+				"bone by the mouth warns of residents",
+				"cyl", Vector3(0.36, 0.10, 0.42),
+				Vector3(0.09, 0.42, 0.09), "wall",
+				Vector3(90, 0, 35)))
+		"cache":
+			out.append(_p("cache_chest",
+				"chest body holds the find", "box",
+				Vector3(0, 0.20, 0),
+				Vector3(0.52, 0.36, 0.40), "wood_dark"))
+			out.append(_p("cache_lid",
+				"curved lid caps the chest", "cyl",
+				Vector3(0, 0.40, 0),
+				Vector3(0.40, 0.54, 0.40), "wood",
+				Vector3(0, 0, 90)))
+			out.append(_p("cache_band",
+				"gold band straps the chest shut", "box",
+				Vector3(0, 0.28, 0),
+				Vector3(0.14, 0.52, 0.44), "trim",
+				Vector3.ZERO, 0.5))
+			out.append(_p("cache_glint",
+				"glint diamond says worth the walk", "box",
+				Vector3(0, 0.78, 0),
+				Vector3(0.20, 0.20, 0.20), "trim",
+				Vector3(0, 0, 45), 1.1))
+	return out
+
+
+## Tallest piece top per kind, pure, so labels and
+## icons clear the silhouette instead of crossing it.
+static func height_of(kind: String) -> float:
+	var top := 0.0
+	for piece in pieces(kind):
+		var pos: Vector3 = piece["pos"]
+		var size: Vector3 = piece["size"]
+		top = maxf(top, pos.y + size.y * 0.5)
+	return top
+
+
+static func label_height(kind: String) -> float:
+	return height_of(kind) + 0.42
+
+
+## Build one structure at a hex center. Caller owns
+## the fog gate: only call where structure_shown or
+## cache_shown already said yes.
+static func build(parent: Node3D, kind: String,
+		base: Vector3, claimed: bool = false,
+		raided: bool = false,
+		spire_unlocked: bool = false) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Structure_%s" % kind
+	root.position = base
+	parent.add_child(root)
+	for piece in pieces(kind):
+		var instance := MeshInstance3D.new()
+		instance.name = String(piece["name"])
+		var size: Vector3 = piece["size"]
+		match String(piece["kind"]):
+			"sphere":
+				var mesh := SphereMesh.new()
+				mesh.radius = 0.5
+				mesh.height = 1.0
+				instance.mesh = mesh
+				instance.scale = size
+			"cyl":
+				var mesh := CylinderMesh.new()
+				mesh.top_radius = size.x * 0.5
+				mesh.bottom_radius = size.x * 0.5
+				mesh.height = size.y
+				mesh.radial_segments = 14
+				instance.mesh = mesh
+				if size.z != size.x:
+					instance.scale = Vector3(1, 1,
+						size.z / size.x)
+			"cone":
+				var mesh := CylinderMesh.new()
+				mesh.top_radius = 0.0
+				mesh.bottom_radius = size.x * 0.5
+				mesh.height = size.y
+				mesh.radial_segments = 6
+				instance.mesh = mesh
+				if size.z != size.x:
+					instance.scale = Vector3(1, 1,
+						size.z / size.x)
+			_:
+				var mesh := BoxMesh.new()
+				mesh.size = size
+				instance.mesh = mesh
+		instance.position = piece["pos"]
+		instance.rotation_degrees = piece["rot"]
+		var color := role_color(String(piece["role"]),
+			claimed, raided, spire_unlocked)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.82
+		var emission := float(piece["emission"])
+		if emission > 0.0:
+			mat.emission_enabled = true
+			mat.emission = color
+			mat.emission_energy_multiplier = emission
+		instance.material_override = mat
+		root.add_child(instance)
+	return root
