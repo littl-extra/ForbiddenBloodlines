@@ -27,13 +27,15 @@ const FarmBuildings = preload("res://src/farm_buildings.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const FarmLife = preload("res://src/farm_life.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
-const StageEdges = preload("res://src/stage_edges.gd")
+const FarmYard = preload("res://src/farm_yard.gd")
+const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
-var _message := "Tap a plot: till, sow, water, harvest."
+var _message := "Tap ground to walk. Tap a plot to till, sow, water, harvest."
 var _camera: Camera3D
-var _cam_zoom := 1.25 * preload("res://src/settings_live.gd").camera_factor()
-var _cam_target := Vector3(-0.5, 0, -0.5)
+var _cam_zoom := 1.0
+var _cam_target := Vector3(0, 0, 2.0)
+var _cam_wide := false
 var _dragging := false
 var _drag_dist := 0.0
 var _world: Node3D
@@ -49,6 +51,7 @@ var _kitchen_button: Button
 var _recipe_panel = null
 var _workers_button: Button
 var _eggs_button: Button
+var _menu_panel: Panel
 ## Farm life, rebuilt with the world: worker bodies working
 ## their chores, hens pecking, the mill wheel turning while
 ## grain waits, oven smoke while something cooks. Entries
@@ -79,7 +82,7 @@ var _pending_dawn: Dictionary = {}
 # on the ground. Tap ground to walk, tap a plot and he
 # walks to it and does the chore on arrival.
 var _avatar: Node3D
-var _avatar_target := Vector3(3.0, 0, 7.8)
+var _avatar_target := Vector3(0, 0, 17.0)
 var _pending_plot := -1
 
 ## Reference portrait frame. Stretch aspect is expand, so a
@@ -122,6 +125,9 @@ func _notification(what: int) -> void:
 		return
 	if _report_panel != null and _report_panel.visible:
 		_report_panel.visible = false
+		return
+	if _menu_panel != null and _menu_panel.visible:
+		_menu_panel.visible = false
 		return
 	get_tree().change_scene_to_file("res://title.tscn")
 
@@ -217,9 +223,7 @@ func _process(delta: float) -> void:
 					if did != "" else \
 					"Plot %d needs time or seed." % (index + 1)
 				_rebuild_world()
-		# Camera follows the actor, yard stays framed.
-		_camera.position = _cam_target + Vector3(11.0, 12.0, 11.0) * _cam_zoom
-		_camera.look_at(_cam_target, Vector3.UP)
+		_apply_camera()
 	# Ambience: hens cluck, the oven crackles only while it
 	# cooks, the mill creaks only while grain waits. The
 	# schedule is pure (src/ambience); the farm feeds it
@@ -402,6 +406,31 @@ func _animate_prop(entry: Dictionary, pose: Dictionary) -> void:
 				drop.visible = spray > 0.08
 
 
+## Fixed snap framing (src/farm_yard.gd CAMERA): the
+## whole yard readable, ground filling the frame, in
+## both orientations. Pinch scales the snap, drag pans
+## inside the yard clamp, orientation flip re-snaps.
+func _apply_camera() -> void:
+	if _camera == null:
+		return
+	var size := get_viewport().get_visible_rect().size
+	var wide := size.x > size.y
+	if wide != _cam_wide:
+		_cam_wide = wide
+		_cam_target = FarmYard.camera_spec(wide)["target"]
+	_cam_zoom = clampf(_cam_zoom, FarmYard.ZOOM_MIN,
+		FarmYard.ZOOM_MAX)
+	_cam_target.x = clampf(_cam_target.x,
+		-FarmYard.PAN_CLAMP.x, FarmYard.PAN_CLAMP.x)
+	_cam_target.z = clampf(_cam_target.z,
+		-FarmYard.PAN_CLAMP.y, FarmYard.PAN_CLAMP.y)
+	var zoom := float(FarmYard.camera_spec(wide)["zoom"]) \
+		* _cam_zoom \
+		* preload("res://src/settings_live.gd").camera_factor()
+	_camera.position = _cam_target + FarmYard.CAM_OFFSET * zoom
+	_camera.look_at(_cam_target, Vector3.UP)
+
+
 func _build_avatar() -> void:
 	# You, built by the character creator, net coiled
 	# on the throwing arm. One body farm, map, fight;
@@ -438,64 +467,69 @@ func _build_stage() -> void:
 	_weather.configure("farm", "", farm.clock.fraction(),
 		farm.clock.day, 20261224, Vector3(0, 1.3, 0),
 		Vector3(7.0, 1.5, 6.0))
-	# Ground melts into the plate: a yard-sized meadow
-	# plane under a grass bank and a gradient skirt that
-	# fades past the fence into the painted terraces.
-	# The yard edge is a bank now, never a floating slab.
-	var ground := MeshInstance3D.new()
-	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(120, 110)
-	ground.mesh = ground_mesh
-	ground.position = Vector3(0, -0.56, 0)
-	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Palette.MEADOW_DEEP
-	ground.material_override = ground_mat
-	add_child(ground)
-	StageEdges.dress(self, "farm")
+	# Ground lives in the yard table (src/farm_yard.gd):
+	# textured meadow past the fence to the horizon.
+	# No island slab, no skirt, no dead green extension.
 	_build_avatar()
+	_apply_camera()
 
 
 func _build_ui() -> void:
+	# One clean surface (Micheal, 2026-12-25: menu UI
+	# mess; docs/STANDARDS.md same type, same height,
+	# plain words). Top panel carries day, stores, and
+	# the objective line. One bottom bar: Sow, Kitchen,
+	# Creatures, Menu, icons beside words. Menu rows
+	# open above the bar. No floating hint, no overlap.
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var top_panel := Panel.new()
+	place(top_panel, 0.0, 0.0, 1.0, 0.0, 14, 12, -14,
+		12 + FarmYard.UI["top_panel_height"])
+	top_panel.add_theme_stylebox_override("panel",
+		Palette.panel_style(0.88))
+	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Screen.wide(top_panel, 0, 0, 0, 0, 14, 12, 634,
+		12 + FarmYard.UI["top_panel_height"])
+	layer.add_child(top_panel)
 	_title = Label.new()
-	place(_title, 0.0, 0.0, 1.0, 0.0, 30, 20, -30, 76)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 36)
+	place(_title, 0.0, 0.0, 1.0, 0.0, 22, 8, -22, 52)
+	_title.add_theme_font_size_override("font_size", 29)
 	_title.add_theme_color_override("font_color", Palette.CREAM)
-	_title.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
-	_title.add_theme_constant_override("shadow_offset_x", 2)
-	_title.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(_title)
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.add_child(_title)
 	_status = Label.new()
-	place(_status, 0.0, 0.0, 1.0, 0.0, 30, 84, -30, 200)
+	place(_status, 0.0, 0.0, 1.0, 0.0, 22, 52, -22, 126)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 27)
-	_status.add_theme_color_override("font_color", Palette.CREAM)
-	_status.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
-	_status.add_theme_constant_override("shadow_offset_x", 2)
-	_status.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_status, 0, 0, 0, 0, 30, 110, 430, 520)
-	layer.add_child(_status)
-	_sow_button = _button(layer, "Sow: wheat", Vector2(30, 24), func() -> void:
+	_status.add_theme_font_size_override("font_size", 24)
+	_status.add_theme_color_override("font_color",
+		Palette.BRIGHT_GOLD)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.add_child(_status)
+	_sow_button = _kit_button("Sow: wheat")
+	_sow_button.pressed.connect(func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
 		_sow_button.text = "Sow: " + _sow_crop.replace("_", " ")
 		IconSet.on_button(_sow_button, IconSet.meal_icon(
 			{"wheat": "wheat", "turnip": "turnip_stew",
 			"ember_pepper": "ember_pepper_skewer"}.get(
-				_sow_crop, "wheat")), 32, true))
+				_sow_crop, "wheat")), FarmYard.UI["icon_size"], true))
 	# One Kitchen door instead of seven cost-only buttons: the
 	# recipe panel shows have against need, whose favorite a
 	# meal is, and what is already queued, before any tap spends.
-	_kitchen_button = _button(layer, "Kitchen", Vector2(30, 890), func() -> void:
-		_open_kitchen(), 320.0)
-	_eggs_button = _button(layer, "Creatures", Vector2(370, 890), func() -> void:
+	_kitchen_button = _kit_button("Kitchen")
+	_kitchen_button.pressed.connect(func() -> void:
+		_open_kitchen())
+	_eggs_button = _kit_button("Creatures")
+	_eggs_button.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://roster.tscn"))
-	var hour_button := _button(layer, "Wait an hour", Vector2(540, 890), func() -> void:
+	var hour_button := _kit_button("Wait an hour")
+	hour_button.pressed.connect(func() -> void:
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
-	var end_button := _button(layer, "Sleep: new day", Vector2(30, 980), func() -> void:
+	var end_button := _kit_button("Sleep: new day")
+	end_button.pressed.connect(func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -512,26 +546,15 @@ func _build_ui() -> void:
 			_pending_dawn = DawnBanner.spec(farm.clock.day, [], "")
 			_fire_dawn()
 		_rebuild_world())
-	_workers_button = _button(layer, "Assign\nworkers", Vector2(200, 980), func() -> void:
+	_workers_button = _kit_button("Put creatures to work")
+	_workers_button.pressed.connect(func() -> void:
 		_assign_demo_workers())
-	_workers_button.add_theme_font_size_override("font_size", 20)
-	var lab_button := _button(layer, "Fusion Lab", Vector2(370, 980), func() -> void:
+	var lab_button := _kit_button("Fusion Lab")
+	lab_button.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	var map_button := _button(layer, "Map", Vector2(540, 24), func() -> void:
+	var map_button := _kit_button("Map")
+	map_button.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://expedition.tscn"))
-	# The farm teaches standing still: this hint never gets
-	# overwritten by the last action's message.
-	var hint := Label.new()
-	hint.text = "Tap ground to walk, tap a plot to work it."
-	place(hint, 0.0, 1.0, 1.0, 1.0, 30, -190, -30, -110)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 25)
-	hint.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
-	hint.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
-	hint.add_theme_constant_override("shadow_offset_x", 2)
-	hint.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(hint, 0, 1, 0, 1, 30, -130, 560, -24)
-	layer.add_child(hint)
 	_report_panel = Panel.new()
 	place(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -340, 310, 340)
 	var report_style := StyleBoxFlat.new()
@@ -574,54 +597,88 @@ func _build_ui() -> void:
 	_recipe_panel.add_theme_stylebox_override("panel", kitchen_style)
 	_recipe_panel.visible = false
 	Screen.fit(_recipe_panel)
-	# One bar, Menu dropdown (Micheal, 2026-12-25): same
-	# shape as map and fight. Bar: Sow, Kitchen, Eggs,
-	# Menu. Menu: Workers, +1 hour, End Day, Lab, Map,
-	# Title. Nothing scattered, title unclipped.
+	# Bottom bar panel plus four equal doors. Landscape
+	# stretches the same bar across the wide frame; the
+	# buttons stay one height, one font, icons beside
+	# words in both orientations.
+	var bar_panel := Panel.new()
+	place(bar_panel, 0.0, 1.0, 1.0, 1.0, 0,
+		-FarmYard.UI["bar_height"], 0, 0)
+	bar_panel.add_theme_stylebox_override("panel",
+		Palette.panel_style(0.94))
+	bar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Screen.wide(bar_panel, 0, 1, 1, 1, 0,
+		-FarmYard.UI["bar_height"], 0, 0)
+	layer.add_child(bar_panel)
 	var menu_panel := Panel.new()
-	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -378, -420, -18, -76)
-	var menu_style := StyleBoxFlat.new()
-	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.97)
-	menu_style.border_color = Palette.GOLD
-	menu_style.set_border_width_all(3)
-	menu_style.set_corner_radius_all(14)
-	menu_panel.add_theme_stylebox_override("panel", menu_style)
+	_menu_panel = menu_panel
+	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -392,
+		-FarmYard.UI["bar_height"] - 332, -14,
+		-FarmYard.UI["bar_height"] - 10)
+	menu_panel.add_theme_stylebox_override("panel",
+		Palette.panel_style(0.97))
 	menu_panel.visible = false
-	Screen.wide(menu_panel, 1, 1, 1, 1, -378, -420, -18, -76)
 	layer.add_child(menu_panel)
 	var menu_button := _kit_button("Menu")
 	menu_button.pressed.connect(func() -> void:
 		menu_panel.visible = not menu_panel.visible)
 	layer.add_child(menu_button)
-	var bar := [_sow_button, _kitchen_button, _eggs_button, menu_button]
+	var bar := [_sow_button, _kitchen_button, _eggs_button,
+		menu_button]
 	for i in range(bar.size()):
 		var b: Button = bar[i]
-		place(b, 0.0, 1.0, 0.0, 1.0, 16 + i * 172, -72,
-			16 + i * 172 + 164, -8)
-		b.add_theme_font_size_override("font_size", 20)
+		if b.get_parent() == null:
+			layer.add_child(b)
+		var x := 14.0 + float(i) * 174.0
+		place(b, 0.0, 1.0, 0.0, 1.0, x,
+			-FarmYard.UI["bar_height"] + 12, x + 162,
+			-12)
+		b.add_theme_font_size_override("font_size",
+			FarmYard.UI["button_font"])
 		b.clip_text = true
 		b.custom_minimum_size = Vector2.ZERO
-		Screen.wide(b, 0, 1, 0, 1, 16 + i * 264, -72,
-			16 + i * 264 + 252, -8)
+		var wx := 18.0 + float(i) * 314.0
+		Screen.wide(b, 0, 1, 0, 1, wx,
+			-FarmYard.UI["bar_height"] + 12, wx + 296, -12)
 	var _gs = get_node_or_null("/root/GameState")
 	lab_button.visible = _gs != null and _gs.expedition != null and _gs.roster().size() >= 3
 	var menu_rows := [_workers_button, hour_button, end_button,
 		lab_button, map_button]
-	_workers_button.text = "Put creatures to work"
+	# Hidden doors leave no gap: rows pack from the top
+	# and the panel height follows the visible count.
+	menu_rows = menu_rows.filter(func(b: Button) -> bool:
+		return b.visible)
+	var menu_h := 28.0 + float(menu_rows.size()) \
+		* (FarmYard.UI["menu_row_height"] + 6.0) - 6.0
+	place(menu_panel, 1.0, 1.0, 1.0, 1.0, -392,
+		-FarmYard.UI["bar_height"] - 10.0 - menu_h, -14,
+		-FarmYard.UI["bar_height"] - 10.0)
+	Screen.wide(menu_panel, 1, 1, 1, 1, -392,
+		-FarmYard.UI["bar_height"] - 10.0 - menu_h, -14,
+		-FarmYard.UI["bar_height"] - 10.0)
+	layer.move_child(menu_panel, -1)
 	for i in range(menu_rows.size()):
 		var b: Button = menu_rows[i]
-		b.reparent(menu_panel)
-		place(b, 0.0, 0.0, 1.0, 0.0, 14, 14 + i * 64, -14, 14 + i * 64 + 56)
-		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(func() -> void: menu_panel.visible = false)
-	# Painted door and station faces beside the plain
-	# words: sow crop, oven, creatures, and the menu rows
-	# wear the job they open. No world sprites on the
-	# farm; station faces already read, clutter law.
-	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"), 32, true)
-	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"), 32, true)
-	IconSet.on_button(_eggs_button, "icon_ui_keep", 32, true)
-	IconSet.on_button(menu_button, "icon_ui_settings", 32, true)
+		menu_panel.add_child(b)
+		place(b, 0.0, 0.0, 1.0, 0.0, 14,
+			14 + i * (FarmYard.UI["menu_row_height"] + 6),
+			-14,
+			14 + i * (FarmYard.UI["menu_row_height"] + 6)
+			+ FarmYard.UI["menu_row_height"])
+		b.add_theme_font_size_override("font_size",
+			FarmYard.UI["menu_font"])
+		b.pressed.connect(func() -> void:
+			menu_panel.visible = false)
+	# Painted faces beside the plain words: sow crop,
+	# oven, creatures, menu rows wear the job they open.
+	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"),
+		FarmYard.UI["icon_size"], true)
+	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"),
+		FarmYard.UI["icon_size"], true)
+	IconSet.on_button(_eggs_button, "icon_ui_keep",
+		FarmYard.UI["icon_size"], true)
+	IconSet.on_button(menu_button, "icon_ui_settings",
+		FarmYard.UI["icon_size"], true)
 	IconSet.on_button(_workers_button, IconSet.job_icon("haul"), 36)
 	IconSet.on_button(hour_button, IconSet.action_icon("wait"), 36)
 	IconSet.on_button(end_button, "icon_ui_end_day", 36)
@@ -764,13 +821,14 @@ func _rng() -> RandomNumberGenerator:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_drag_dist = 999.0
-		_cam_zoom = clampf(_cam_zoom / event.factor, 0.35, 1.6)
+		_cam_zoom = clampf(_cam_zoom / event.factor, FarmYard.ZOOM_MIN, FarmYard.ZOOM_MAX)
 		return
 	if event is InputEventMouseMotion and _dragging:
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
-			_cam_target.x = clampf(_cam_target.x - event.relative.x * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -9.0, 9.0)
-			_cam_target.z = clampf(_cam_target.z - event.relative.y * 0.02 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity(), -8.0, 8.0)
+			_cam_target.x -= event.relative.x * 0.045 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
+			_cam_target.z -= event.relative.y * 0.045 * _cam_zoom * preload("res://src/settings_live.gd").sensitivity()
+			_apply_camera()
 		return
 	if not (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT):
@@ -798,11 +856,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
 	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
 		_pending_plot = cell.y * 4 + cell.x
-		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.7) * 1.5
+		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.45) * 3.0
 	else:
 		_pending_plot = -1
 		_avatar_target = Vector3(
-			clampf(hit.x, -28.0, 28.0), 0, clampf(hit.z, -25.0, 25.0))
+			clampf(hit.x, -30.0, 30.0), 0, clampf(hit.z, -27.0, 27.0))
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -844,22 +902,10 @@ func _rebuild_world() -> void:
 	_ripples.clear()
 	_ember_glow = null
 	_mill_wheel = null
-	_box(_world, Vector3(0, -0.32, 0), Vector3(21.0, 0.4, 19.0), Palette.MEADOW)
-	# Zones per docs/FARM.md: house NW, fields west,
-	# path center, stations east, coop SE, pond SE,
-	# meadow NE, gate south. Perimeter fence only.
-	_box(_world, Vector3(0, -0.10, 0), Vector3(1.6, 0.06, 18.0), Color(0.58, 0.47, 0.33))
-	_box(_world, Vector3(0, -0.10, 1.0), Vector3(19.0, 0.06, 1.4), Color(0.58, 0.47, 0.33))
-	for fx in range(-10, 11, 2):
-		_box(_world, Vector3(fx, 0.3, -9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
-		if absi(fx) > 1:
-			_box(_world, Vector3(fx, 0.3, 9.2), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
-	for fz in range(-8, 10, 2):
-		_box(_world, Vector3(-10.2, 0.3, fz), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
-		_box(_world, Vector3(10.2, 0.3, fz), Vector3(0.14, 0.6, 0.14), Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(-1.2, 0.9, 9.2), Vector3(0.22, 1.8, 0.22), Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(1.2, 0.9, 9.2), Vector3(0.22, 1.8, 0.22), Color(0.45, 0.33, 0.22))
-	_box(_world, Vector3(0, 1.85, 9.2), Vector3(2.8, 0.22, 0.3), Color(0.50, 0.38, 0.25))
+	# Yard from scratch (src/farm_yard.gd): textured
+	# ground past the fence, zone pads, paths, fence,
+	# hedge, trees, gate. No slab, no mow lines.
+	FarmYard.build(_world)
 	# Coop east-south, hens live here.
 	_box(_world, Vector3(6.2, 0.55, 4.6), Vector3(2.2, 1.1, 1.6), Color(0.66, 0.48, 0.30))
 	_box(_world, Vector3(6.2, 1.25, 4.6), Vector3(2.5, 0.18, 1.9), Color(0.50, 0.32, 0.20))
@@ -867,7 +913,7 @@ func _rebuild_world() -> void:
 	# Dirt path gate to plots to stations, farmhouse north,
 	# pond east: the yard reads as a place, not a slab.
 	_box(_world, Vector3(-6.0, 1.0, -7.0), Vector3(4.6, 2.0, 2.6),
-		Color(0.78, 0.68, 0.52))
+		Color(0.85, 0.76, 0.60))
 	var roof := MeshInstance3D.new()
 	var roof_mesh := CylinderMesh.new()
 	roof_mesh.top_radius = 0.0
@@ -893,7 +939,7 @@ func _rebuild_world() -> void:
 	pond.mesh = pond_mesh
 	pond.position = Vector3(8.2, -0.08, 7.4)
 	var pond_mat := StandardMaterial3D.new()
-	pond_mat.albedo_color = Color(0.25, 0.50, 0.72)
+	pond_mat.albedo_color = Palette.POND_WATER
 	pond.material_override = pond_mat
 	_world.add_child(pond)
 	# Pond ripples: three rings born at the center,
@@ -908,7 +954,7 @@ func _rebuild_world() -> void:
 		ring.position = FarmLife.POND_CENTER \
 			+ Vector3(0, 0.0, 0)
 		var ring_mat := StandardMaterial3D.new()
-		ring_mat.albedo_color = Color(0.85, 0.93, 1.0, 0.4)
+		ring_mat.albedo_color = Palette.POND_RIPPLE
 		ring_mat.transparency = \
 			BaseMaterial3D.TRANSPARENCY_ALPHA
 		ring_mat.shading_mode = \
@@ -916,31 +962,34 @@ func _rebuild_world() -> void:
 		ring.material_override = ring_mat
 		_world.add_child(ring)
 		_ripples.append(ring)
-	for spot in [Vector3(7.0, 0, -7.0), Vector3(-9.0, 0, 7.5)]:
-		_sphere(_world, spot + Vector3(0, 1.7, 0), 1.05, Color(0.24, 0.48, 0.24))
-		_box(_world, spot + Vector3(0, 0.55, 0), Vector3(0.26, 1.1, 0.26), Color(0.40, 0.28, 0.18))
 	# Plots: soil state and crop growth worn in 3D.
 	for i in range(farm.plots.size()):
 		var plot: Dictionary = farm.plots[i]
 		var pos := Vector3(-8.2 + float(i % 4) * 2.1, 0, -2.2 + float(i / 4) * 2.1)
-		var soil := Color(0.42, 0.32, 0.20)
+		var soil := Palette.PLOT_SOIL
 		match String(plot["state"]):
 			"tilled":
-				soil = Color(0.35, 0.24, 0.14)
+				soil = Palette.PLOT_TILLED
 			"growing":
-				soil = Color(0.30, 0.22, 0.13) if bool(plot["watered"]) else Color(0.45, 0.35, 0.22)
+				soil = Palette.PLOT_WET if bool(plot["watered"]) else Palette.PLOT_DRY
 			"ready":
-				soil = Color(0.38, 0.28, 0.15)
+				soil = Palette.PLOT_READY
 		if i >= 4 and not bool(plot.get("unlocked", false)):
-			# Start small (Micheal, 2026-12-25): locked
-			# land is dry meadow inside a mow line, room
-			# to grow, never dead green. Tap it with
-			# 2 wood to clear a plot; the sign by the
-			# path names the price.
-			_box(_world, pos + Vector3(0, 0.02, 0),
-				Vector3(1.95, 0.14, 1.95), Color(0.44, 0.50, 0.27))
+			# Locked land is dry grass at ground level,
+			# palest read in the field, tufts and sign
+			# name it room to grow. No mow lines, no
+			# slab. Tap it with 2 wood to clear a plot.
+			var locked := _box(_world,
+				pos + Vector3(0, -0.01, 0),
+				Vector3(1.98, 0.08, 1.98),
+				Palette.LOCKED_GRASS)
+			locked.material_override = Textures.material(
+				"grass", Palette.LOCKED_GRASS, 1.6, false)
 			continue
-		_box(_world, pos + Vector3(0, 0.02, 0), Vector3(1.95, 0.20, 1.95), soil)
+		var bed := _box(_world, pos + Vector3(0, 0.02, 0),
+			Vector3(1.95, 0.20, 1.95), soil)
+		bed.material_override = Textures.material(
+			"dirt", soil, 1.6, false)
 		if plot["state"] in ["growing", "ready"]:
 			# Growth stages read at phone size: sprout
 			# leaves, green cone, tall with a head, ready
@@ -1220,12 +1269,11 @@ func _refresh() -> void:
 				if String(creature.get("assignment", "squad")) != "squad":
 					working += 1
 		_workers_button.text = "Recall creatures" if working > 0 else "Put creatures to work"
-		_workers_button.add_theme_font_size_override("font_size", 25)
-	_title.text = "Homestead  Day %d  %d%%" % [farm.clock.day, int(farm.clock.fraction() * 100.0)]
-	_status.text = "Seed %d · Bread %d · Meals %d
-%s" % [
-		farm.count("wheat_seed"), farm.count("bread"),
-		farm.meals_available(), _message]
+		_workers_button.add_theme_font_size_override("font_size", FarmYard.UI["menu_font"])
+	_title.text = "Day %d · Seed %d · Bread %d · Meals %d" % [
+		farm.clock.day, farm.count("wheat_seed"),
+		farm.count("bread"), farm.meals_available()]
+	_status.text = _message
 
 
 ## Play one ambience note (and its answer, when it has one).

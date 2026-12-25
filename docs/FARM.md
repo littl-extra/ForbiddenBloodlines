@@ -492,6 +492,23 @@ headlines.
    Micheal standing in his farm at golden hour, everything
    moving. That is the verdict shot.
 
+## Presentation rebuild, 2026-12-25
+
+Micheal: delete the farm presentation and build it
+correctly; dead green extension, menu UI mess. The
+yard now builds from src/farm_yard.gd: textured
+meadow past the fence to the plate horizon, no island
+slab, no skirt, no light green mow lines. Zones read
+by ground: dark field bed, packed path, stone station
+apron, dirt coop run, pond bank, house terrace, gate
+south. Locked land is dry grass with tufts and the
+clear-cost sign, no border lines. Camera is a fixed
+snap per orientation with pinch and clamped pan.
+UI is one top objective panel and one bottom bar,
+Sow, Kitchen, Creatures, Menu, icons beside words,
+menu rows above the bar, no floating hint. Core truth
+unchanged; phone verdict closes it.
+
 ## Laws
 
 - Rules live in `src/homestead.gd`. Presentation never

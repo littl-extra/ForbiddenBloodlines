@@ -27,8 +27,8 @@ const TEXT_SHADOW := Color(0.020, 0.016, 0.063, 0.85)
 # instead of neon green and pool blue. Locked grass stays
 # the palest read in the field (room to grow), wet soil the
 # darkest (watered truth), pond indigo-teal (dawn water).
-const YARD_GRASS := Color(0.278, 0.439, 0.243)
-const LOCKED_GRASS := Color(0.494, 0.604, 0.337)
+const YARD_GRASS := Color(0.320, 0.480, 0.270)
+const LOCKED_GRASS := Color(0.580, 0.580, 0.340)
 const PATH_EARTH := Color(0.520, 0.443, 0.341)
 const PLOT_SOIL := Color(0.388, 0.294, 0.188)
 const PLOT_TILLED := Color(0.322, 0.227, 0.141)

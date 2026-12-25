@@ -70,11 +70,27 @@ func _run() -> void:
 			"oven_mouth", "oven_ember_glow", "oven_hearth",
 			"gate_diamond", "gate_lantern",
 			"meadow_canopy", "meadow_shade_ring",
-			"meadow_trough", "locked_border_north",
-			"locked_border_south", "locked_border_west"]:
+			"meadow_trough"]:
 		check("dressing has " + needed, names.has(needed))
-	check("no east locked border, path bounds it",
-		not names.has("locked_border_east"))
+	check("no locked border lines anywhere",
+		not names.has("locked_border_north")
+		and not names.has("locked_border_south")
+		and not names.has("locked_border_west")
+		and not names.has("locked_border_east"))
+	var lanterns := 0
+	var perch_posts := 0
+	var ember_named := false
+	for piece in pieces:
+		if String(piece["name"]) == "gate_lantern":
+			lanterns += 1
+		if String(piece["name"]) == "coop_perch_post":
+			perch_posts += 1
+		if String(piece["name"]) == "oven_ember_glow" \
+				and float(piece["emission"]) > 0.0:
+			ember_named = true
+	check("gate lanterns pair the arch", lanterns == 2)
+	check("coop perch posts pair the bar", perch_posts == 2)
+	check("oven ember glow is the named piece", ember_named)
 	# Build wears the table: one node per piece.
 	var parent := Node3D.new()
 	root.add_child(parent)

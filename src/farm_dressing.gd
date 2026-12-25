@@ -120,12 +120,12 @@ static func pieces() -> Array:
 	# Gate arch south: diamond over the lintel is the
 	# bloodline mark, lanterns mark the exit at dusk.
 	out.append(_p("gate_diamond", "diamond marks the gate as the exit",
-		"box", Vector3(0, 2.18, 9.2),
+		"box", Vector3(0, 2.18, 9.4),
 		Vector3(0.42, 0.42, 0.14), GOLD,
 		Vector3(0, 0, 45), 0.7))
 	for lx in [-1.2, 1.2]:
 		out.append(_p("gate_lantern", "lantern marks the gate at dusk",
-			"sphere", Vector3(lx, 1.55, 9.05),
+			"sphere", Vector3(lx, 1.55, 9.22),
 			Vector3(0.30, 0.36, 0.30), GLOW,
 			Vector3.ZERO, 1.8))
 	# One meadow tree, dressed: second canopy for
@@ -153,19 +153,9 @@ static func pieces() -> Array:
 		out.append(_p("pond_cattail", "cattail head makes the reed read",
 			"cyl", Vector3(rx + 0.05 * float(i - 2), 0.92, 6.18),
 			Vector3(0.11, 0.30, 0.11), CATTAIL))
-	# Locked field border: dry-grass mow line around
-	# the locked block only, outside every plot, so
-	# locked land reads as room to grow, not yard.
-	out.append(_p("locked_border_north", "mow line marks locked land",
-		"box", Vector3(-5.05, 0.03, -1.15),
-		Vector3(8.9, 0.07, 0.12), DRY_GRASS))
-	out.append(_p("locked_border_south", "mow line marks locked land",
-		"box", Vector3(-5.05, 0.03, 5.32),
-		Vector3(8.9, 0.07, 0.30), DRY_GRASS))
-	out.append(_p("locked_border_west", "mow line marks locked land",
-		"box", Vector3(-9.42, 0.03, 2.0),
-		Vector3(0.30, 0.07, 6.9), DRY_GRASS))
-	# No east border: the path itself bounds the field.
+	# Locked land carries no border lines (Micheal,
+	# 2026-12-25: no light green lines). Dry grass,
+	# tufts, stakes, and the clear-cost sign name it.
 	return out
 
 
