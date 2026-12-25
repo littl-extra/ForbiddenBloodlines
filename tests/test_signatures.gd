@@ -191,6 +191,39 @@ func _init() -> void:
 	b.head_attack("pb", "foe", {"no_crit": true})
 	check("plague spreads on death", b.unit("foe2")["statuses"].has("poison"))
 
+	# Miasma: Shock spreads the target's poison, a plain hit
+	# does not, and a blocked shock spreads nothing.
+	b = Battle.new()
+	b.setup([hybrid("mi", "gale", "mire", "player", Vector2i(2, 2)),
+		plain("foe", "kiln", "wild", Vector2i(3, 2)),
+		plain("foe2", "kiln", "wild", Vector2i(3, 3))])
+	b.apply_status(b.unit("foe"), "poison", 3, "mi")
+	b.unit("mi")["parts"]["head"] = "rend"
+	b.head_attack("mi", "foe", {"no_crit": true})
+	check("miasma plain hit does not spread",
+		not b.unit("foe2")["statuses"].has("poison"))
+	b.unit("mi")["parts"]["head"] = "arc_beak"
+	b.head_attack("mi", "foe", {"no_crit": true})
+	check("miasma shock spreads poison",
+		b.unit("foe2")["statuses"].has("poison"))
+	b = Battle.new()
+	b.setup([hybrid("mi", "gale", "mire", "player", Vector2i(2, 2)),
+		plain("foe", "kiln", "wild", Vector2i(3, 2)),
+		plain("foe2", "kiln", "wild", Vector2i(3, 3))])
+	b.apply_status(b.unit("foe"), "poison", 3, "mi")
+	b.unit("foe")["shocked_since_turn"] = true
+	b.head_attack("mi", "foe", {"no_crit": true})
+	check("miasma locked shock does not spread",
+		not b.unit("foe2")["statuses"].has("poison"))
+	b = Battle.new()
+	b.setup([hybrid("mi", "gale", "mire", "player", Vector2i(2, 2)),
+		hybrid("foe", "kiln", "gale", "wild", Vector2i(3, 2)),
+		plain("foe2", "kiln", "wild", Vector2i(3, 3))])
+	b.apply_status(b.unit("foe"), "poison", 3, "mi")
+	b.head_attack("mi", "foe", {"no_crit": true})
+	check("miasma immune shock does not spread",
+		not b.unit("foe2")["statuses"].has("poison"))
+
 	# Raptor moves again after a poise break.
 	b = Battle.new()
 	b.setup([hybrid("rp", "fang", "gale", "player", Vector2i(2, 2)),

@@ -780,6 +780,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 		Bloodlines.part(head).get("name", head), dmg,
 		" (crit)" if crit else ""])
 	# Part riders.
+	var shocked := false
 	match head:
 		"ember_lob":
 			_apply_burn(target, String(attacker["team"]))
@@ -792,10 +793,10 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 		"rend":
 			apply_status(target, "bleed", 2)
 		"arc_beak":
-			_shock(attacker, target)
+			shocked = _shock(attacker, target)
 		"bile_spit":
 			apply_status(target, "poison", 3, attacker_id)
-	_signature_riders(attacker, target, crit)
+	_signature_riders(attacker, target, crit, shocked)
 	var raptor_above := signature_name(attacker) == "Raptor" and level_at(attacker["pos"]) > level_at(target["pos"])
 	if reach == 1 and target["parts"].get("hide", "") == "char_skin" and alive(attacker) and not raptor_above:
 		if _apply_burn(attacker, String(target["team"])):
@@ -844,7 +845,7 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 
 ## Signature riders on a head hit. Each signature supplies its
 ## own effect; none needs a specific part to work.
-func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool) -> void:
+func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false) -> void:
 	match signature_name(attacker):
 		"Everburn":
 			var permanent := 0
@@ -886,23 +887,30 @@ func _signature_riders(attacker: Dictionary, target: Dictionary, crit: bool) -> 
 				target["hp"] = int(target["hp"]) - pop
 				_log("Septic bite pops poison on %s for %d." % [target["name"], pop])
 		"Miasma":
-			if target["statuses"].has("poison"):
+			# Design: Shock spreads the target's Poison. A plain
+			# head hit does not; the shock must actually land
+			# (immunity and the lock limit both stop the spread).
+			if shocked and target["statuses"].has("poison"):
 				for foe in foes_of(attacker):
-					if foe["id"] != target["id"] and _adjacent(target["pos"], foe["pos"]):
-						apply_status(foe, "poison", 3, String(attacker["id"]))
+					if foe["id"] != target["id"] and _adjacent(target["pos"], foe["pos"]) and alive(foe):
+						if apply_status(foe, "poison", 3, String(attacker["id"])):
+							_log("Miasma spreads %s's poison to %s." % [target["name"], foe["name"]])
 		"Blood Furnace":
 			if target["statuses"].has("bleed"):
 				_apply_burn(target, String(attacker["team"]))
 
 
-func _shock(attacker: Dictionary, target: Dictionary) -> void:
+## Returns true only when the shock lands, so riders that key
+## off Shock (Miasma) do not fire through immunity or the lock.
+func _shock(attacker: Dictionary, target: Dictionary) -> bool:
 	if Bloodlines.immunity_for(String(target["second"])) == "shock":
-		return
+		return false
 	if bool(target["shocked_since_turn"]):
-		return # lock limit: once between the victim's turns
+		return false # lock limit: once between the victim's turns
 	target["shocked_since_turn"] = true
 	shift_ct(String(target["id"]), -20.0)
 	_log("Shock knocks 20 CT off %s." % target["name"])
+	return true
 
 
 func _push(attacker: Dictionary, target: Dictionary) -> void:

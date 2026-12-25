@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 2619,
-   "bytes": 67513
+   "lines": 2632,
+   "bytes": 68025
   },
   {
    "path": "README.md",
@@ -879,8 +879,8 @@
   {
    "path": "docs/OVERNIGHT.md",
    "kind": "md",
-   "lines": 115,
-   "bytes": 6163,
+   "lines": 131,
+   "bytes": 6961,
    "headings": [
     "Overnight polish queue",
     "Landed",
@@ -923,8 +923,8 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 1370,
-   "bytes": 48703,
+   "lines": 1378,
+   "bytes": 49196,
    "functions": [
     {
      "name": "_init",
@@ -1184,86 +1184,87 @@
     },
     {
      "name": "_signature_riders",
-     "line": 847,
-     "args": "attacker: Dictionary, target: Dictionary, crit: bool",
+     "line": 848,
+     "args": "attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work."
     },
     {
      "name": "_shock",
-     "line": 898,
-     "args": "attacker: Dictionary, target: Dictionary"
+     "line": 905,
+     "args": "attacker: Dictionary, target: Dictionary",
+     "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 908,
+     "line": 916,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 919,
+     "line": 927,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 929,
+     "line": 937,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 937,
+     "line": 945,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 993,
+     "line": 1001,
      "args": "",
      "doc": "The foe a Net order would capture right now: flagged Keep and stunned. Empty when no capture is on the table. The battle UI reads this same rule to enable its Net button, so the button and the core can never disagree."
     },
     {
      "name": "throw_net",
-     "line": 1003,
+     "line": 1011,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1032,
+     "line": 1040,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1056,
+     "line": 1064,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_gambit_target",
-     "line": 1079,
+     "line": 1087,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1173,
+     "line": 1181,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1323,
+     "line": 1331,
      "args": "u: Dictionary"
     },
     {
      "name": "fire_tiles",
-     "line": 1361,
+     "line": 1369,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 1365,
+     "line": 1373,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 1369,
+     "line": 1377,
      "args": ""
     }
    ],
@@ -2163,8 +2164,8 @@
   {
    "path": "tests/test_signatures.gd",
    "kind": "gd",
-   "lines": 204,
-   "bytes": 8557,
+   "lines": 237,
+   "bytes": 10048,
    "functions": [
     {
      "name": "check",

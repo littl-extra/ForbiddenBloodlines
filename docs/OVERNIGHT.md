@@ -101,6 +101,13 @@ hashes reported. Still working at wake is the sign.
   from the core's facing_cartesian. Suites 318 exact
   (battle 119), CI floor raised to match.
 
+- Miasma truth (battle audit diverges): poison spreads only
+  when Shock actually lands, per DESIGN. _shock returns
+  whether it landed; immunity and the once-between-turns lock
+  both stop the spread, a plain head hit spreads nothing, and
+  the spread now names itself in the log. Suites 322 exact
+  (signatures 30), CI floor raised to match.
+
 ## Queue
 
 1. Battle audit remainder: divergences in BATTLE_AUDIT.md.
