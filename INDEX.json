@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 9412,
-   "bytes": 294037
+   "bytes": 294233
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 1849,
-   "bytes": 64822,
+   "lines": 1848,
+   "bytes": 64776,
    "functions": [
     {
      "name": "_ready",
@@ -153,116 +153,116 @@
     },
     {
      "name": "point_blocked",
-     "line": 1098,
+     "line": 1097,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1105,
+     "line": 1104,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 1113,
+     "line": 1112,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 1136,
+     "line": 1135,
      "args": "cell: Vector2i"
     },
     {
      "name": "march_haptic_ms",
-     "line": 1160,
+     "line": 1159,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1164,
+     "line": 1163,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1171,
+     "line": 1170,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1199,
+     "line": 1198,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1236,
+     "line": 1235,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1265,
+     "line": 1264,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1271,
+     "line": 1270,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1279,
+     "line": 1278,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1293,
+     "line": 1292,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1356,
+     "line": 1355,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1400,
+     "line": 1399,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1521,
+     "line": 1520,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1582,
+     "line": 1581,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1589,
+     "line": 1588,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 1772,
+     "line": 1771,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 1783,
+     "line": 1782,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 1804,
+     "line": 1803,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -735,7 +735,7 @@
    "path": "main.gd",
    "kind": "gd",
    "lines": 3293,
-   "bytes": 123329,
+   "bytes": 123351,
    "functions": [
     {
      "name": "_ready",
@@ -1678,8 +1678,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 248,
-   "bytes": 10600,
+   "lines": 259,
+   "bytes": 11130,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4383,8 +4383,8 @@
   {
    "path": "src/settings_live.gd",
    "kind": "gd",
-   "lines": 97,
-   "bytes": 2861,
+   "lines": 111,
+   "bytes": 3340,
    "functions": [
     {
      "name": "res",
@@ -4438,8 +4438,19 @@
      "args": "factor: float"
     },
     {
+     "name": "wheel_factor_for",
+     "line": 92,
+     "args": "up: bool, sens: float",
+     "doc": "Pure: mouse wheel zoom step under sensitivity. Farm wheel already paid the row; map and fight wheel paid a flat 0.9/1.1, so the row was dead there. Authored step is exact at sensitivity 1, symmetric both ways: zoom divides by this, like pinch."
+    },
+    {
+     "name": "wheel_factor",
+     "line": 97,
+     "args": "up: bool"
+    },
+    {
      "name": "quality_name",
-     "line": 96,
+     "line": 110,
      "args": ""
     }
    ],
@@ -5059,27 +5070,27 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1788,
-   "bytes": 84225,
+   "lines": 1806,
+   "bytes": 84994,
    "functions": [
     {
      "name": "check",
-     "line": 20,
+     "line": 21,
      "args": "label: String, ok: bool"
     },
     {
      "name": "duel",
-     "line": 28,
+     "line": 29,
      "args": "attacker: String, defender: String"
     },
     {
      "name": "_fixed_rng",
-     "line": 43,
+     "line": 44,
      "args": ""
     },
     {
      "name": "_init",
-     "line": 49,
+     "line": 50,
      "args": ""
     }
    ],
@@ -5091,7 +5102,8 @@
     "Clock",
     "CreatureBody",
     "CreatureRig",
-    "UiSound"
+    "UiSound",
+    "SettingsLive"
    ],
    "exports": [],
    "refs": [
@@ -5104,6 +5116,7 @@
     "res://src/creature_body.gd",
     "res://src/creature_rig.gd",
     "res://src/creatures.gd",
+    "res://src/settings_live.gd",
     "res://src/ui_sound.gd",
     "res://title.tscn"
    ],
@@ -5155,8 +5168,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 740,
-   "bytes": 31303,
+   "lines": 753,
+   "bytes": 31912,
    "functions": [
     {
      "name": "check",
@@ -5203,17 +5216,17 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 521,
-   "bytes": 22360,
+   "lines": 539,
+   "bytes": 23097,
    "functions": [
     {
      "name": "check",
-     "line": 15,
+     "line": 16,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 23,
+     "line": 24,
      "args": ""
     }
    ],
@@ -5221,14 +5234,16 @@
    "consts": [
     "Expedition",
     "Battle",
-    "DawnBanner"
+    "DawnBanner",
+    "SettingsLive"
    ],
    "exports": [],
    "refs": [
     "res://expedition.tscn",
     "res://src/battle.gd",
     "res://src/dawn_banner.gd",
-    "res://src/expedition.gd"
+    "res://src/expedition.gd",
+    "res://src/settings_live.gd"
    ],
    "extends": "SceneTree",
    "doc": "Expedition gates: marching, claiming, yields, raids, respawn, stronghold rewards, Spire gate, Warlord squads that cannot be netted. Rules from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_expedition.gd"

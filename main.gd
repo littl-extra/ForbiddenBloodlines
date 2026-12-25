@@ -985,11 +985,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			.pinch_factor(event.factor)
 		_apply_camera()
 	elif event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			_cam_zoom *= 0.9
-			_apply_camera()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			_cam_zoom *= 1.1
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,
+				MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
+			_cam_zoom /= preload(
+				"res://src/settings_live.gd").wheel_factor(
+				event.button_index == MOUSE_BUTTON_WHEEL_UP)
 			_apply_camera()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:

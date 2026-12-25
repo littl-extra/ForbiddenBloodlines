@@ -150,6 +150,17 @@ does not ship. Introduce the consumers.
   and battle Settings both orientations, every row
   plus Close visible. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
+- Wheel pays Sensitivity 2026-12-25 (watchdog): farm
+  wheel zoom read the row, map and fight wheel paid
+  a flat 0.9/1.1, so Sensitivity was dead there.
+  Both now divide by SettingsLive.wheel_factor,
+  authored step exact at sensitivity 1. Pure pin in
+  test_empire, behavioral wheel pins in
+  test_expedition and test_battle_slice. All 21
+  suites green, zero script errors (2,329 PASS);
+  eyes all four hosts both orientations, every row
+  plus Close visible. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 
