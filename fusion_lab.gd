@@ -38,7 +38,8 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 3.4, 6.6)
+	camera.position = Vector3(0, 2.7, 5.9)
+	camera.fov = 52.0
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
 	_world = Node3D.new()
@@ -50,12 +51,12 @@ func _build_ui() -> void:
 	add_child(layer)
 	var title := Label.new()
 	title.text = "Fusion Lab"
-	title.position = Vector2(30, 24)
+	title.position = Vector2(24, 14)
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(title)
 	_roster_label = Label.new()
-	_roster_label.position = Vector2(30, 90)
+	_roster_label.position = Vector2(24, 76)
 	_roster_label.size = Vector2(300, 300)
 	_roster_label.add_theme_font_size_override("font_size", 26)
 	_roster_label.add_theme_color_override("font_color", Color(0.80, 0.90, 1.0))
@@ -64,8 +65,8 @@ func _build_ui() -> void:
 	_roster_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_roster_label)
 	_status = Label.new()
-	_status.position = Vector2(30, 830)
-	_status.size = Vector2(660, 260)
+	_status.position = Vector2(300, 452)
+	_status.size = Vector2(900, 168)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -73,13 +74,13 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
-	_button(layer, "Meal", Vector2(30, 1140), func() -> void:
+	_button(layer, "Meal", Vector2(24, 632), func() -> void:
 		var favorites := _favorite_meals()
 		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
 		_rebuild())
-	_button(layer, "Feed", Vector2(200, 1140), func() -> void: _feed())
-	_button(layer, "Fuse", Vector2(370, 1140), func() -> void: _fuse())
-	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
+	_button(layer, "Feed", Vector2(194, 632), func() -> void: _feed())
+	_button(layer, "Fuse", Vector2(364, 632), func() -> void: _fuse())
+	_button(layer, "Farm", Vector2(534, 632), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 
 
@@ -179,7 +180,7 @@ func _rebuild() -> void:
 		child.queue_free()
 	var floor_mesh := MeshInstance3D.new()
 	var slab := BoxMesh.new()
-	slab.size = Vector3(9.0, 0.35, 5.0)
+	slab.size = Vector3(40.0, 0.35, 24.0)
 	floor_mesh.mesh = slab
 	floor_mesh.position = Vector3(0, -0.2, 0)
 	var mat := StandardMaterial3D.new()

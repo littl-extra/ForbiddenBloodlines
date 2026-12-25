@@ -37,14 +37,15 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.35, 0.55, 0.75)
+	environment.background_color = Color(0.45, 0.65, 0.85)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.75, 0.8, 0.85)
 	environment.ambient_light_energy = 0.7
 	env.environment = environment
 	add_child(env)
 	var camera := Camera3D.new()
-	camera.position = Vector3(8.4, 7.4, 8.4)
+	camera.position = Vector3(7.8, 6.6, 7.8)
+	camera.fov = 52.0
 	add_child(camera)
 	camera.look_at(Vector3(3.5, 0, 2.5), Vector3.UP)
 	_world = Node3D.new()
@@ -55,7 +56,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(30, 24)
+	_title.position = Vector2(24, 14)
 	_title.add_theme_font_size_override("font_size", 34)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -63,8 +64,8 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_timeline = Label.new()
-	_timeline.position = Vector2(30, 150)
-	_timeline.size = Vector2(660, 60)
+	_timeline.position = Vector2(24, 58)
+	_timeline.size = Vector2(1232, 40)
 	_timeline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_timeline.add_theme_font_size_override("font_size", 26)
 	_timeline.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
@@ -73,8 +74,8 @@ func _build_ui() -> void:
 	_timeline.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_timeline)
 	_log_label = Label.new()
-	_log_label.position = Vector2(30, 880)
-	_log_label.size = Vector2(660, 230)
+	_log_label.position = Vector2(24, 452)
+	_log_label.size = Vector2(640, 168)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.add_theme_font_size_override("font_size", 24)
 	_log_label.add_theme_color_override("font_color", Color.WHITE)
@@ -82,17 +83,17 @@ func _build_ui() -> void:
 	_log_label.add_theme_constant_override("shadow_offset_x", 2)
 	_log_label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_log_label)
-	_pause_button = _button(layer, "Pause", Vector2(30, 1140), func() -> void:
+	_pause_button = _button(layer, "Pause", Vector2(24, 632), func() -> void:
 		paused = not paused
 		_pause_button.text = "Resume" if paused else "Pause")
-	_button(layer, "Step", Vector2(200, 1140), func() -> void: _step())
-	_button(layer, "Restart", Vector2(370, 1140), func() -> void: _restart())
-	_button(layer, "Keep", Vector2(540, 1140), func() -> void: _toggle_keep())
-	_button(layer, "Farm", Vector2(540, 24), func() -> void:
+	_button(layer, "Step", Vector2(194, 632), func() -> void: _step())
+	_button(layer, "Restart", Vector2(364, 632), func() -> void: _restart())
+	_button(layer, "Keep", Vector2(534, 632), func() -> void: _toggle_keep())
+	_button(layer, "Farm", Vector2(1106, 14), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
-	_button(layer, "Lab", Vector2(370, 24), func() -> void:
+	_button(layer, "Lab", Vector2(936, 14), func() -> void:
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
-	_button(layer, "Map", Vector2(200, 24), func() -> void:
+	_button(layer, "Map", Vector2(766, 14), func() -> void:
 		_resolve_pending()
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 
@@ -209,11 +210,11 @@ func _rebuild_world() -> void:
 	# Ground slab under the grid.
 	var slab := MeshInstance3D.new()
 	var slab_mesh := BoxMesh.new()
-	slab_mesh.size = Vector3(9.4, 0.4, 7.4)
+	slab_mesh.size = Vector3(80.0, 0.4, 80.0)
 	slab.mesh = slab_mesh
 	slab.position = Vector3(3.5, -0.42, 2.5)
 	var slab_mat := StandardMaterial3D.new()
-	slab_mat.albedo_color = Color(0.25, 0.35, 0.20)
+	slab_mat.albedo_color = Color(0.28, 0.44, 0.24)
 	slab.material_override = slab_mat
 	_world.add_child(slab)
 	for y in range(battle.grid_h):
@@ -317,7 +318,7 @@ func _refresh() -> void:
 				flags += " STUNNED"
 			if u["ko"]:
 				flags += " KO"
-			plate.text = "%s %d/%d CT%d%s" % [u["name"], u["hp"], u["max_hp"], int(u["ct"]), flags]
+			plate.text = "%s %d/%d%s" % [u["name"], u["hp"], u["max_hp"], flags]
 			plate.modulate = Color(1.0, 0.88, 0.45) if flags != "" else Color.WHITE
 	var winner := battle.winner()
 	_title.text = "Forbidden Bloodlines  Nets %d  Turns %d%s" % [

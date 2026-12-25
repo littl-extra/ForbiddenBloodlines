@@ -41,7 +41,8 @@ func _build_stage() -> void:
 	env.environment = environment
 	add_child(env)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(9.6, 9.2, 9.6)
+	_camera.position = Vector3(8.8, 8.0, 8.8)
+	_camera.fov = 52.0
 	add_child(_camera)
 	_camera.look_at(Vector3(4.5, 0, 3.5), Vector3.UP)
 	_world = Node3D.new()
@@ -52,7 +53,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(30, 24)
+	_title.position = Vector2(24, 14)
 	_title.add_theme_font_size_override("font_size", 36)
 	_title.add_theme_color_override("font_color", Color.WHITE)
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -60,8 +61,8 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
 	_status = Label.new()
-	_status.position = Vector2(30, 850)
-	_status.size = Vector2(660, 230)
+	_status.position = Vector2(24, 500)
+	_status.size = Vector2(700, 90)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 27)
 	_status.add_theme_color_override("font_color", Color.WHITE)
@@ -70,8 +71,8 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_status)
 	var bar := Panel.new()
-	bar.position = Vector2(0, 1062)
-	bar.size = Vector2(720, 64)
+	bar.position = Vector2(0, 656)
+	bar.size = Vector2(1280, 64)
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.16, 0.24, 0.14, 0.92)
 	bar_style.border_color = Color(0.72, 0.58, 0.28)
@@ -79,21 +80,21 @@ func _build_ui() -> void:
 	bar.add_theme_stylebox_override("panel", bar_style)
 	layer.add_child(bar)
 	_resource_bar = Label.new()
-	_resource_bar.position = Vector2(24, 1076)
+	_resource_bar.position = Vector2(24, 670)
 	_resource_bar.add_theme_font_size_override("font_size", 30)
 	_resource_bar.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
 	layer.add_child(_resource_bar)
-	_button(layer, "Fight", Vector2(30, 1140), func() -> void: _fight())
-	_button(layer, "End day", Vector2(200, 1140), func() -> void:
+	_button(layer, "Fight", Vector2(24, 576), func() -> void: _fight())
+	_button(layer, "End day", Vector2(194, 576), func() -> void:
 		var gs = get_node_or_null("/root/GameState")
 		var result: Dictionary = gs.end_day()["expedition"] if gs != null and gs.expedition == world else world.end_day()
 		_message = "Day %d. Yields %s.%s" % [result["day"], str(result["yields"]),
 			" Raided: %s." % ", ".join(result["raided"]) if not result["raided"].is_empty() else ""]
 		_rebuild())
-	_button(layer, "Net", Vector2(370, 1140), func() -> void:
+	_button(layer, "Net", Vector2(364, 576), func() -> void:
 		_message = "Crafted a net." if world.craft_net() else "Net needs 1 wood and 1 fiber from nodes."
 		_rebuild())
-	_button(layer, "Farm", Vector2(540, 1140), func() -> void:
+	_button(layer, "Farm", Vector2(534, 576), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 
 
@@ -197,6 +198,7 @@ func _rebuild() -> void:
 			if (x + y) % 2 == 0:
 				color = color.lightened(0.05)
 			_box(_world, Vector3(x, -0.08, y), Vector3(0.96, 0.16, 0.96), color)
+	_box(_world, Vector3(4.5, -0.35, 3.5), Vector3(80.0, 0.4, 80.0), Color(0.30, 0.47, 0.25))
 	# HoMM dressing: dirt road west to east, river south, forest
 	# clumps and mountains north. Terrain variety carries the map.
 	for x in range(Expedition.MAP_W):
@@ -228,6 +230,7 @@ func _rebuild() -> void:
 					var body := CreatureBody.build(preview)
 					body.scale = Vector3.ONE * 0.85
 					body.position = base + Vector3(0.18, 0.05, 0.18)
+					body.get_node("Nameplate").visible = false
 					_world.add_child(body)
 			"farmstead":
 				_box(_world, base + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.6), tint)
@@ -246,8 +249,8 @@ func _rebuild() -> void:
 		var label := Label3D.new()
 		label.text = node["name"]
 		label.position = base + Vector3(0, 1.55, 0)
-		label.font_size = 64
-		label.pixel_size = 0.005
+		label.font_size = 48
+		label.pixel_size = 0.0038
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = Color.WHITE
 		label.outline_size = 10
@@ -257,6 +260,7 @@ func _rebuild() -> void:
 		var lead := CreatureBody.build(world.roster[0])
 		lead.scale = Vector3.ONE * 1.35
 		lead.position = Vector3(world.warband_pos.x, 0.05, world.warband_pos.y)
+		lead.get_node("Nameplate").pixel_size = 0.0026
 		_world.add_child(lead)
 	_title.text = "Expedition  Day %d  Move %d" % [world.day, world.move_left]
 	_status.text = "Roster %d creatures marching and working.\n%s" % [world.roster.size(), _message]

@@ -137,8 +137,10 @@ static func build(creature: Dictionary) -> Node3D:
 	match limbs:
 		"wings":
 			for side in [-1.0, 1.0]:
-				_box(root, Vector3(-0.05, 0.95, 0.62 * side), Vector3(0.7, 0.04, 0.85), accent,
-					Vector3(0.45 * side, 0.2 * side, 0))
+				_box(root, Vector3(-0.08, 0.92, 0.42 * side), Vector3(0.58, 0.035, 0.46), accent,
+					Vector3(0.38 * side, 0.18 * side, 0.12))
+				_box(root, Vector3(-0.22, 1.02, 0.72 * side), Vector3(0.42, 0.03, 0.34), accent.lightened(0.18),
+					Vector3(0.55 * side, 0.30 * side, 0.22))
 			_legs(root, body_color.darkened(0.2), 0.34)
 		"blast_hop":
 			_legs(root, body_color.darkened(0.2), 0.55)
@@ -193,9 +195,9 @@ static func build(creature: Dictionary) -> Node3D:
 	var label := Label3D.new()
 	label.name = "Nameplate"
 	label.text = String(creature.get("name", ""))
-	label.position = Vector3(0, 1.75, 0)
-	label.font_size = 64
-	label.pixel_size = 0.006
+	label.position = Vector3(0, 1.62, 0)
+	label.font_size = 48
+	label.pixel_size = 0.0030
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color.WHITE
 	label.outline_size = 12
