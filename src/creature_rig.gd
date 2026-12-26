@@ -166,8 +166,17 @@ static func transition_pose(from_state: String, to_state: String,
 ## The prey fights the net: quiet while it flies (0.55s, the
 ## scene's arc), then three thrashes that lose strength, then a
 ## settled crouch. Pure math, pinned by the suite.
-static func capture_pose(elapsed: float) -> Dictionary:
+static func capture_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0, "shake": 0.0}
+	# Reduce motion: no thrash. The prey settles into
+	# the same crouch the struggle ends in, so the
+	# capture still reads on the body.
+	if reduce:
+		if elapsed >= 0.55:
+			pose["squash"] = lerpf(1.0, 0.86,
+				clampf((elapsed - 0.55) / 0.30, 0.0, 1.0))
+		return pose
 	if elapsed < 0.55 or elapsed >= CAPTURE_TIME:
 		if elapsed >= CAPTURE_TIME:
 			pose["squash"] = 0.86
@@ -990,9 +999,14 @@ func play_capture_struggle() -> void:
 const REVEAL_TIME := 0.95
 
 
-static func reveal_pose(elapsed: float) -> Dictionary:
+static func reveal_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"lift": 0.0, "squash": 1.0, "yaw": 0.0,
 		"roll": 0.0}
+	# Reduce motion: no proud pop or quarter turn; the
+	# card, ring, and tones carry the reveal.
+	if reduce:
+		return pose
 	if elapsed < 0.0 or elapsed >= REVEAL_TIME:
 		return pose
 	var k := elapsed / REVEAL_TIME
@@ -1503,7 +1517,14 @@ func _process(delta: float) -> void:
 	# slow gold while the stun is fat, fast and red on the
 	# last turn, bobbing down toward the prey it names.
 	var net_window := get_node_or_null("NetWindowTell") as Node3D
-	if net_window and net_window.visible:
+	if net_window and net_window.visible and preload(
+			"res://src/settings_live.gd").reduce_motion():
+		# Marker holds still; urgency still reads in
+		# its color and cords, set by apply_net_window.
+		net_window.scale = Vector3.ONE
+		net_window.rotation.y = 0.0
+		net_window.position.y = 2.05
+	elif net_window and net_window.visible:
 		var hz := float(net_window.get_meta("pulse_hz", 2.0))
 		var urgency := float(net_window.get_meta("urgency", 0.0))
 		var pulse := 0.5 + 0.5 * sin(_time * TAU * hz)
@@ -1536,7 +1557,9 @@ func _process(delta: float) -> void:
 				0.0, 1.0)
 			var cinch_s := lerpf(1.45, 0.92, cinch_k)
 			capture_tell.scale = Vector3(cinch_s, 1.0, cinch_s)
-			capture_tell.rotation.y = _time * 1.2
+			capture_tell.rotation.y = 0.0 if preload(
+				"res://src/settings_live.gd") \
+				.reduce_motion() else _time * 1.2
 	var victory_tell := get_node_or_null("VictoryTell") as Node3D
 	if victory_tell:
 		victory_tell.visible = _victory_t >= 0.0 \
@@ -1894,7 +1917,9 @@ func _process(delta: float) -> void:
 	if _capture_t < CAPTURE_TIME + 0.3 and _reveal_t >= REVEAL_TIME:
 		# The net wins slowly: thrash overrides the stun wobble,
 		# head and tail fight hardest, then everything settles.
-		var cap := capture_pose(_capture_t)
+		var cap := capture_pose(_capture_t,
+			preload("res://src/settings_live.gd")
+				.reduce_motion())
 		rig.rotation.z = float(cap["roll"])
 		rig.rotation.y = float(cap["shake"])
 		rig.position.y = 0.03 + float(cap["lift"])
@@ -1904,14 +1929,17 @@ func _process(delta: float) -> void:
 		if tail:
 			tail.rotation.y = 1.2 * float(cap["shake"])
 	elif _reveal_t < REVEAL_TIME:
-		var rev := reveal_pose(_reveal_t)
+		var rev := reveal_pose(_reveal_t,
+			preload("res://src/settings_live.gd")
+				.reduce_motion())
 		rig.position.y = 0.03 + float(rev["lift"])
 		rig.rotation.z = float(rev["roll"])
 		rig.rotation.y = float(rev["yaw"])
 		rig.scale.y = base_scale.y * float(rev["squash"])
 		if head:
 			head.rotation.y = -0.4 * float(rev["yaw"])
-		if tail:
+		if tail and not preload(
+				"res://src/settings_live.gd").reduce_motion():
 			tail.rotation.y = 0.8 * sin(_reveal_t * 16.0) \
 				* (1.0 - _reveal_t / REVEAL_TIME)
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:

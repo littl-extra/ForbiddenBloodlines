@@ -1503,7 +1503,21 @@ static func net_arc_point(from: Vector3, to: Vector3, t: float) -> Vector3:
 ## prey, struggle shakes while the rim cinches in, reveal
 ## fades the cords as the card stamps. A failed net bounces
 ## off slack. Pure math, pinned by the suite.
-static func net_pose(elapsed: float, captured: bool) -> Dictionary:
+static func net_pose(elapsed: float, captured: bool,
+		reduce: bool = false) -> Dictionary:
+	var pose := _net_pose_motion(elapsed, captured)
+	# Reduce motion: no spin, struggle shake, or failed
+	# bounce. The arc, drape, cinch, and fade still read;
+	# movement is what the row removes, not feedback.
+	if reduce:
+		pose["spin"] = 0.0
+		pose["shake"] = 0.0
+		pose["bounce"] = 0.0
+	return pose
+
+
+static func _net_pose_motion(elapsed: float,
+		captured: bool) -> Dictionary:
 	var pose := {"phase": "flight", "open": 0.45, "drape": 0.0,
 		"cinch": 0.0, "spin": 0.0, "alpha": 0.95, "shake": 0.0,
 		"bounce": 0.0}
@@ -1553,7 +1567,15 @@ static func net_pose(elapsed: float, captured: bool) -> Dictionary:
 ## The reveal card stamp as data: slams in oversized,
 ## overshoots under, settles, holds, fades. The word
 ## NETTED lives on this card and nowhere on the field.
-static func reveal_card_pose(elapsed: float) -> Dictionary:
+static func reveal_card_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
+	# Reduce motion: the card holds at rest, no slam,
+	# overshoot, or tilt; the fade still reads.
+	if reduce:
+		return {"scale": 1.0, "rot": 0.0,
+			"alpha": 0.0 if elapsed < 0.0 else
+				1.0 - clampf((elapsed - 1.25) / 0.45,
+					0.0, 1.0)}
 	var pose := {"scale": 1.6, "alpha": 0.0, "rot": -0.12}
 	if elapsed < 0.0:
 		return pose
@@ -1654,12 +1676,14 @@ func _throw_net_visual(from: Vector3, to: Vector3,
 		Color(1.0, 0.85, 0.35) if captured \
 			else Color(0.75, 0.75, 0.8), 6, 0.55)
 	var total := 2.05 if captured else 1.0
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
 	var flight := create_tween()
 	flight.tween_method(
 		func(elapsed: float) -> void:
 			if not is_instance_valid(net):
 				return
-			var pose := net_pose(elapsed, captured)
+			var pose := net_pose(elapsed, captured, reduce)
 			var open := float(pose["open"])
 			net.scale = Vector3(open,
 				0.16 + 0.92 * float(pose["drape"]), open)
@@ -1692,8 +1716,11 @@ func _throw_net_visual(from: Vector3, to: Vector3,
 ## card, never floating over the field.
 func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 	_big_beat("netted", at)
-	FX.burst(_world, at + Vector3(0, 1.0, 0),
-		Color(1.0, 0.85, 0.35), 22)
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
+	if not reduce:
+		FX.burst(_world, at + Vector3(0, 1.0, 0),
+			Color(1.0, 0.85, 0.35), 22)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.55
@@ -1705,8 +1732,11 @@ func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 	_world.add_child(ring)
 	var expand := create_tween()
 	expand.set_parallel(true)
-	expand.tween_property(ring, "scale", Vector3(2.4, 1.0, 2.4),
-		0.65)
+	# Reduce motion: the ring holds its size and only
+	# fades, like the fusion ring keeps its gold.
+	if not reduce:
+		expand.tween_property(ring, "scale",
+			Vector3(2.4, 1.0, 2.4), 0.65)
 	expand.tween_property(rmat, "albedo_color:a", 0.0, 0.65)
 	expand.chain().tween_callback(ring.queue_free)
 	var layer := CanvasLayer.new()
@@ -1766,7 +1796,7 @@ func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 		func(elapsed: float) -> void:
 			if not is_instance_valid(card):
 				return
-			var pose := reveal_card_pose(elapsed)
+			var pose := reveal_card_pose(elapsed, reduce)
 			card.scale = Vector2.ONE * float(pose["scale"])
 			card.rotation = float(pose["rot"])
 			card.modulate.a = float(pose["alpha"]),

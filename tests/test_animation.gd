@@ -666,6 +666,36 @@ func _run() -> void:
 		and float(stamp2["alpha"]) == 1.0)
 	check("reveal card fades clean",
 		float(stamp3["alpha"]) < 0.05)
+	# Reduce motion settles the capture ceremony: net
+	# spin/shake/bounce, card stamp, prey thrash and
+	# proud pop. Row-off pins above are the positive
+	# control; arc, cinch, crouch, and fade still read.
+	var calm_flight := MainScene.net_pose(0.30, true, true)
+	var calm_struggle := MainScene.net_pose(1.20, true, true)
+	var calm_failed := MainScene.net_pose(0.80, false, true)
+	check("reduce motion settles net, cinch reads",
+		float(calm_flight["spin"]) == 0.0
+		and float(calm_struggle["shake"]) == 0.0
+		and float(calm_struggle["cinch"]) > 0.2
+		and float(calm_failed["bounce"]) == 0.0
+		and float(calm_failed["alpha"]) < 0.6)
+	var netted_calm_card := MainScene.reveal_card_pose(0.08, true)
+	var netted_calm_card_end := MainScene.reveal_card_pose(1.75, true)
+	check("reduce motion holds reveal card, fade reads",
+		float(netted_calm_card["scale"]) == 1.0
+		and float(netted_calm_card["rot"]) == 0.0
+		and float(netted_calm_card["alpha"]) == 1.0
+		and float(netted_calm_card_end["alpha"]) < 0.05)
+	var calm_cap := Rig.capture_pose(1.20, true)
+	var calm_rev := Rig.reveal_pose(0.40, true)
+	check("reduce motion settles prey, crouch reads",
+		float(calm_cap["shake"]) == 0.0
+		and float(calm_cap["roll"]) == 0.0
+		and float(calm_cap["lift"]) == 0.0
+		and absf(float(calm_cap["squash"]) - 0.86) < 0.01
+		and float(calm_rev["lift"]) == 0.0
+		and float(calm_rev["yaw"]) == 0.0
+		and float(calm_rev["squash"]) == 1.0)
 	var rev_peak := 0.0
 	for i in range(60):
 		rev_peak = maxf(rev_peak, float(
@@ -853,13 +883,13 @@ func _run() -> void:
 	# control above: with the row off all three move.
 	var saved_reduce: bool = SettingsLive.res().reduce_motion
 	SettingsLive.res().reduce_motion = true
-	var calm_card := UiMotion.card_pose(0.0, 1)
+	var calm_net_card := UiMotion.card_pose(0.0, 1)
 	var calm_feed := UiMotion.feed_pose(
 		UiMotion.FEED_TIME * 0.5)
 	check("reduce motion settles card flip",
-		float(calm_card["slide"]) == 0.0
-		and float(calm_card["scale_x"]) == 1.0
-		and float(calm_card["alpha"]) == 1.0)
+		float(calm_net_card["slide"]) == 0.0
+		and float(calm_net_card["scale_x"]) == 1.0
+		and float(calm_net_card["alpha"]) == 1.0)
 	check("reduce motion settles feed, hearts still read",
 		float(calm_feed["hop"]) == 0.0
 		and float(calm_feed["heart_y"]) == 0.0

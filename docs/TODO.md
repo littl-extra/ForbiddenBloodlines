@@ -278,6 +278,21 @@ does not ship. Introduce the consumers.
   orientations). LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
 
+- Capture ceremony pays Reduce motion 2026-12-25
+  (watchdog): fusion, victory, floaters, markers, and
+  talk bubbles honored the row; the net still spun,
+  shook, and bounced, the NETTED card slammed in
+  tilted, the prey thrashed and popped proud, and the
+  net-window marker pulsed and spun. All settle now:
+  arc, drape, cinch, settled crouch, ring fade, card
+  fade, and tones still read, no burst or ring swell.
+  Pins in test_animation with row-off positive
+  controls. All 21 suites green, zero script errors
+  (2,362 PASS); eyes Settings battle both
+  orientations, every row plus Close visible (renders
+  all four hosts both orientations). LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
