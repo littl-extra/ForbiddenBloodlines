@@ -473,7 +473,12 @@ static func _apply_live(host: Node, res: Resource) -> void:
 	CreatureBody.repin_quality()
 	var sound = host.get_node_or_null("/root/UiSound")
 	if sound != null and sound.settings != null:
-		sound.settings.set_volume(res.sfx_volume)
+		# Live only: preview and applied move the gain,
+		# Save/Close persist it with the extra rows.
+		# set_volume here wrote the own file on every
+		# preview tick, splitting SFX from every row
+		# that only lands on save.
+		sound.settings.set_volume_live(res.sfx_volume)
 	_refresh_air(host)
 	# Camera distance previews like volume: the resource
 	# adopted above only moves a camera when the host

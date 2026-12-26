@@ -931,6 +931,24 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Preview writes no file 2026-12-26 (watchdog):
+  rows previewed live with no file write claimed, but
+  the live apply persisted the own volume cache on
+  every drag tick, so SFX alone survived an app kill
+  mid-preview while every other row reverted, and a
+  Save failed face could stand over a volume that had
+  already landed. Live gain moves through
+  set_volume_live now; Save, Close, and Reset persist
+  it with the extra rows. Pin in test_empire, red
+  before green, save-persists positive control. 22 of
+  23 suites green, zero script errors (2,756 PASS);
+  eyes title portrait and battle landscape, every row
+  plus Save, Reset, and Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

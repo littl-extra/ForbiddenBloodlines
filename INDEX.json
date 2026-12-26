@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10217,
-   "bytes": 322617
+   "lines": 10222,
+   "bytes": 322693
   },
   {
    "path": "README.md",
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1006,
-   "bytes": 47315,
+   "lines": 1029,
+   "bytes": 48430,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4502,8 +4502,8 @@
   {
    "path": "src/settings.gd",
    "kind": "gd",
-   "lines": 140,
-   "bytes": 4357,
+   "lines": 150,
+   "bytes": 4728,
    "functions": [
     {
      "name": "clean",
@@ -4556,30 +4556,36 @@
      "args": ""
     },
     {
+     "name": "set_volume_live",
+     "line": 109,
+     "args": "value: float",
+     "doc": "Live cache only, no write: the panel preview moves gain while the player chooses, and Save/Close own persistence through save_settings like every row. Persisting here wrote the file on every drag tick and let SFX alone survive an app kill mid-preview while every other row reverted."
+    },
+    {
      "name": "set_volume",
-     "line": 105,
+     "line": 116,
      "args": "value: float",
      "doc": "Setters clamp, persist, and report whether the write landed. The panel previews only on a landed change."
     },
     {
      "name": "set_muted",
-     "line": 111,
+     "line": 121,
      "args": "value: bool"
     },
     {
      "name": "set_vibration",
-     "line": 116,
+     "line": 126,
      "args": "value: bool"
     },
     {
      "name": "reset_extras",
-     "line": 126,
+     "line": 136,
      "args": "",
      "doc": "Reset to Defaults covers the extra rows too: air back to full, mute lifted, vibration back on, persisted at once. Volume is not touched here; the SFX row owns it and the panel's applied callback syncs it from the reset resource."
     },
     {
      "name": "cycle_weather_air",
-     "line": 136,
+     "line": 146,
      "args": "",
      "doc": "Cycle full to reduced to off and back, persist at once. The panel refreshes live air on the press; scenes that read the saved mode rebuild under the new word."
     }
@@ -4715,8 +4721,8 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 583,
-   "bytes": 22366,
+   "lines": 588,
+   "bytes": 22592,
    "functions": [
     {
      "name": "_arrow_icon",
@@ -4732,47 +4738,47 @@
     },
     {
      "name": "preview_tone",
-     "line": 509,
+     "line": 514,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 521,
+     "line": 526,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 525,
+     "line": 530,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 537,
+     "line": 542,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 544,
+     "line": 549,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 548,
+     "line": 553,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 555,
+     "line": 560,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 577,
+     "line": 582,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5523,8 +5529,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1559,
-   "bytes": 64483,
+   "lines": 1586,
+   "bytes": 65619,
    "functions": [
     {
      "name": "check",

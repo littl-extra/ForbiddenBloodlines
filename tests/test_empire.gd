@@ -777,6 +777,33 @@ func _init() -> void:
 		and absf(SettingsLive.music_gain()
 			- SettingsLive.music_gain_for(saved_music))
 			< 0.001)
+	# Preview writes no file: the live apply persisted
+	# the own volume cache on every drag tick, so SFX
+	# alone survived an app kill mid-preview while every
+	# other row reverted, and a failed Save face could
+	# stand over a volume that had already landed. Live
+	# gain moves, disk holds, Save persists (positive
+	# control). Rows and cache restored.
+	var disk_preview = Settings.new()
+	disk_preview.load_settings()
+	var disk_before: float = disk_preview.volume
+	var preview_target := 0.35 \
+		if absf(disk_before - 0.35) > 0.01 else 0.45
+	panel._sfx.value = preview_target
+	disk_preview.load_settings()
+	var preview_unwritten: bool = \
+		absf(own_preview.volume - preview_target) < 0.001 \
+		and absf(disk_preview.volume - disk_before) < 0.001
+	# _save directly, not the button: its click would
+	# cache the blip voice the next check counts.
+	panel._save()
+	disk_preview.load_settings()
+	var save_persists: bool = \
+		absf(disk_preview.volume - preview_target) < 0.001
+	panel._sfx.value = saved_sfx
+	own_preview.set_volume(prior_own_volume)
+	check("preview writes no file, save persists volume",
+		preview_unwritten and save_persists)
 	# Gain preview alone is still blind: nothing sounds
 	# while a volume slider drags. Releasing the drag
 	# plays one tone at the new gain, each row paying

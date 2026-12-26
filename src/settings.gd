@@ -9,8 +9,9 @@ extends Resource
 ## Sound is the first setting because the game found its
 ## voice before it found a volume knob: clicks, part
 ## tones, battle pulse, farm and lab ambience all ask
-## UiSound, and UiSound asks gain() here. One gate, so
-## mute means every scene, not the scene you muted in.
+## UiSound. Volume here is the SFX slider's cache;
+## music pays its own slider in UiSound, and mute here
+## still means every scene, not the scene you muted in.
 
 const AtomicJson = preload("res://addons/atomic_json/atomic_json.gd")
 const SaveClean = preload("res://addons/save_clean/save_clean.gd")
@@ -23,6 +24,10 @@ var muted := false
 ## Weather air presentation: full, reduced, or off. Air is
 ## never rules, so this lives with preferences, not the save.
 var weather_air := "full"
+## Battle big beats and confirmed marches buzz the phone.
+## Sound Off never silenced that; vibration is its own
+## door, default on like the shipped buzz.
+var vibration := true
 ## Where this instance persists. Tests point it at a
 ## scratch file; the game never moves it.
 var path := PATH
@@ -38,6 +43,8 @@ static func clean(raw: Dictionary) -> Dictionary:
 		"muted": SaveClean.bool_field(raw, "muted", false),
 		"weather_air": clean_weather_air(
 			raw.get("weather_air")),
+		"vibration": SaveClean.bool_field(
+			raw, "vibration", true),
 	}
 
 
@@ -49,7 +56,7 @@ static func clean_weather_air(raw) -> String:
 		else "full"
 
 
-## Pure: the one multiplier every tone pays. Muted and
+## Pure: the multiplier an effects tone pays. Muted and
 ## zero volume are the same silence.
 static func gain_for(vol: float, is_muted: bool) -> float:
 	if is_muted or not is_finite(vol):
@@ -75,7 +82,8 @@ func weather_word() -> String:
 
 func to_dict() -> Dictionary:
 	return {"volume": volume, "muted": muted,
-		"weather_air": weather_air}
+		"weather_air": weather_air,
+		"vibration": vibration}
 
 
 ## PauseToolkit calls this before every open, so the
@@ -85,17 +93,28 @@ func load_settings() -> void:
 	volume = float(values["volume"])
 	muted = bool(values["muted"])
 	weather_air = String(values["weather_air"])
+	vibration = bool(values["vibration"])
 
 
 func save_settings() -> bool:
 	return AtomicJson.write(path, to_dict())
 
 
+## Live cache only, no write: the panel preview moves
+## gain while the player chooses, and Save/Close own
+## persistence through save_settings like every row.
+## Persisting here wrote the file on every drag tick
+## and let SFX alone survive an app kill mid-preview
+## while every other row reverted.
+func set_volume_live(value: float) -> void:
+	volume = clampf(value, 0.0, 1.0) if is_finite(value) \
+		else DEFAULT_VOLUME
+
+
 ## Setters clamp, persist, and report whether the write
 ## landed. The panel previews only on a landed change.
 func set_volume(value: float) -> bool:
-	volume = clampf(value, 0.0, 1.0) if is_finite(value) \
-		else DEFAULT_VOLUME
+	set_volume_live(value)
 	return save_settings()
 
 
@@ -104,13 +123,20 @@ func set_muted(value: bool) -> bool:
 	return save_settings()
 
 
+func set_vibration(value: bool) -> bool:
+	vibration = value
+	return save_settings()
+
+
 ## Reset to Defaults covers the extra rows too: air back
-## to full, mute lifted, persisted at once. Volume is not
+## to full, mute lifted, vibration back on, persisted
+## at once. Volume is not
 ## touched here; the SFX row owns it and the panel's
 ## applied callback syncs it from the reset resource.
 func reset_extras() -> bool:
 	weather_air = "full"
 	muted = false
+	vibration = true
 	return save_settings()
 
 
