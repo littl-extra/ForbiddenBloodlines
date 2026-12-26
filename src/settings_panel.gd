@@ -144,6 +144,15 @@ static func _apply_live(host: Node, res: Resource) -> void:
 	if sound != null and sound.settings != null:
 		sound.settings.set_volume(res.sfx_volume)
 	_refresh_air(host)
+	# Camera distance previews like volume: the resource
+	# adopted above only moves a camera when the host
+	# reapplies it, and hosts did that on Close, so
+	# dragging the row showed nothing until the panel
+	# left. Farm, map, and battle hosts carry
+	# _apply_camera; title, roster, and lab have no
+	# camera row to move.
+	if host.has_method("_apply_camera"):
+		host.call("_apply_camera")
 
 
 ## Copy widget intent into the resource and apply it,

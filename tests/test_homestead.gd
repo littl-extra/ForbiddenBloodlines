@@ -238,6 +238,21 @@ func _init() -> void:
 		and scene._settings_res.frame_cap == farm_cap
 		and Engine.max_fps == farm_cap)
 	Engine.max_fps = 30
+	# Camera distance previews while the panel is open,
+	# like volume: dragging the row moves the farm
+	# camera behind the panel, not only on Close.
+	farm_settings.pressed.emit()
+	var cam_before: Vector3 = scene._camera.position
+	var dist_before: float = scene._settings_panel._dist.value
+	scene._settings_panel._dist.value = \
+		30.0 if dist_before < 20.0 else 6.0
+	var cam_previewed: bool = scene._settings_panel.visible \
+		and scene._camera.position.distance_to(cam_before) > 0.5
+	scene._settings_panel._dist.value = dist_before
+	check("camera distance previews live before close",
+		cam_previewed
+		and scene._camera.position.distance_to(cam_before) < 0.01)
+	scene._settings_panel.close()
 	scene._menu_panel.visible = false
 	# Recipe truth: cost in words, can_queue matches the pantry.
 	var pantry = Homestead.new(7)
