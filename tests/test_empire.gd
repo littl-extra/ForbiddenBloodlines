@@ -1211,14 +1211,29 @@ func _init() -> void:
 		and air_row.text == "Air: Full"
 		and absf(surface_res.sfx_volume - 0.8) < 0.0001
 		and absf(own_live.volume - 0.8) < 0.0001)
+	# Sound answers in the ear like Vibration answers
+	# in the hand: turning it back On clicks once (the
+	# factory handler unmutes before the click hook,
+	# connected when the row entered the tree, fires),
+	# turning it Off stays silent. Unpinned, a reorder
+	# would mute the On press exactly as Reset's click
+	# was muted before its blip.
+	var ui_sound_row = root.get_node("UiSound")
+	var tones_sound_before: int = \
+		ui_sound_row.tones_played()
 	sound_row.pressed.emit()
 	var muted_live: bool = own_live.muted \
 		and sound_row.text == "Sound: Off" \
-		and own_live.gain() == 0.0
+		and own_live.gain() == 0.0 \
+		and ui_sound_row.tones_played() \
+			== tones_sound_before
+	tones_sound_before = ui_sound_row.tones_played()
 	sound_row.pressed.emit()
 	check("sound row mutes and unmutes live",
 		muted_live and not own_live.muted
-		and sound_row.text == "Sound: On")
+		and sound_row.text == "Sound: On"
+		and ui_sound_row.tones_played()
+			== tones_sound_before + 1)
 	panel.close()
 	own_live.set_muted(true)
 	surface_pause.open_settings(surface_res)

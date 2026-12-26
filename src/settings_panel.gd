@@ -120,7 +120,14 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# Mute lived in the own file with no door: Reset
 	# lifted it, nothing could set or clear it, so a
 	# muted player had no way back short of defaults.
-	# Sound row toggles it live, like Air.
+	# Sound row toggles it live, like Air. Connection
+	# order is load-bearing: this handler connects
+	# before the row enters the tree, so it unmutes
+	# before UiSound's click hook (connected on
+	# node_added) fires, and turning Sound back On
+	# answers with its click. Reorder that and the On
+	# press goes silent, the Reset-click class; the
+	# pin in test_empire holds both directions.
 	var sound_row := ButtonStyle.apply(
 		kit.button("Sound: On", {}))
 	sound_row.name = "SoundRow"
