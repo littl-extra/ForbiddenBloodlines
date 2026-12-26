@@ -33,7 +33,8 @@ const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
 ## toolkit's origin decides where Close returns.
 static func build(host: Node, layer: CanvasLayer, pause,
 		on_closed: Callable,
-		on_title_door: Callable) -> Dictionary:
+		on_title_door: Callable,
+		show_title_door := true) -> Dictionary:
 	var panel = SettingsUi.new()
 	var res = SettingsRes.new()
 	res.load_settings()
@@ -98,18 +99,24 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			air.text = own.weather_word()
 			sound_row.text = _sound_word(own)
 			_refresh_air(host))
-	var title_door := ButtonStyle.apply(
-		kit.button("Title Screen", {}))
-	title_door.name = "TitleDoor"
-	title_door.custom_minimum_size = Vector2(300, 56)
-	# The door leaves the scene from farm, map, and
-	# battle, so it closes first like Back/Close:
-	# slider intent saves and applies before the host
-	# changes scene, never dropped on the way out.
-	title_door.pressed.connect(func() -> void:
-		panel.close()
-		on_title_door.call())
-	panel.add_extra_row(title_door)
+	# No Title Screen door on the title itself: the
+	# player is already home, so the row would be a
+	# dead button that only closes the panel, the same
+	# dead-door class as Controls above. Every other
+	# host carries it.
+	if show_title_door:
+		var title_door := ButtonStyle.apply(
+			kit.button("Title Screen", {}))
+		title_door.name = "TitleDoor"
+		title_door.custom_minimum_size = Vector2(300, 56)
+		# The door leaves the scene from farm, map, and
+		# battle, so it closes first like Back/Close:
+		# slider intent saves and applies before the host
+		# changes scene, never dropped on the way out.
+		title_door.pressed.connect(func() -> void:
+			panel.close()
+			on_title_door.call())
+		panel.add_extra_row(title_door)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

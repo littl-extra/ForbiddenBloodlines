@@ -243,15 +243,15 @@ func _build_ui() -> void:
 	cancel.pressed.connect(func() -> void: _show_panel(null))
 	confirm_box.add_child(cancel)
 	# The one Settings surface, shared with battle pause.
-	# Closed returns to the title; the factory closes
-	# before the Title Screen door, so here the door
-	# itself is a no-op, the player is already home.
+	# Closed returns to the title. No Title Screen door
+	# here: the player is already home, and a door that
+	# only closes the panel reads as a dead button.
 	var built: Dictionary = SettingsPanel.build(
 		self, layer, _pause,
 		func() -> void:
 			_dim.visible = false
 			_pause.take_origin(),
-		func() -> void: pass)
+		func() -> void: pass, false)
 	_settings_panel = built["panel"]
 	_settings_res = built["res"]
 

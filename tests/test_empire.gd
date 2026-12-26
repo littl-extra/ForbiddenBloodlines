@@ -495,6 +495,23 @@ func _init() -> void:
 		bool(door_flag[0]) and not panel.visible
 		and surface_res.frame_cap == 30
 		and Engine.max_fps == 30)
+	# On the title itself the door is a dead button:
+	# the player is already home and a press only
+	# closes the panel. The title host builds without
+	# it; every other row still ships. The check above
+	# is the positive control: default builds carry it.
+	var home_pause = PauseToolkit.new()
+	var home_built: Dictionary = SettingsPanel.build(
+		root, layer, home_pause,
+		func() -> void: pass,
+		func() -> void: pass, false)
+	var home_panel = home_built["panel"]
+	await process_frame
+	check("title host carries no dead title door",
+		home_panel.find_child("TitleDoor", true, false) == null
+		and home_panel.find_child("SoundRow", true, false) != null
+		and home_panel.find_child("AirRow", true, false) != null
+		and home_panel.find_child("PrivacySummary", true, false) != null)
 	# One SFX truth at boot: the row value syncs into the
 	# consumer cache, mute and air untouched, no write
 	# when already equal, junk reads the row default.
