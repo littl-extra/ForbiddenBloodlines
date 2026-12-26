@@ -1811,7 +1811,7 @@ func _rebuild() -> void:
 	_objective_beacon = null
 	_objective_beam = null
 	for child in _dynamic.get_children():
-		_world.remove_child(child)
+		_dynamic.remove_child(child)
 		child.queue_free()
 	var gs_early = get_node_or_null("/root/GameState")
 	var objective_id := ""
@@ -2052,7 +2052,7 @@ func _refresh_ui() -> void:
 	if int(world.inventory["pristine_catalyst"]) > 0:
 		rows.append(["pristine_catalyst", "Catalysts"])
 	for child in _resource_bar.get_children():
-		_world.remove_child(child)
+		_resource_bar.remove_child(child)
 		child.queue_free()
 	for row in rows:
 		var chip := IconSet.chip(IconSet.resource_icon(row[0]),
