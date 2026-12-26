@@ -475,6 +475,26 @@ func _init() -> void:
 	check("settings surface builds hidden with its resource",
 		not panel.visible and surface_res != null
 		and surface_res.frame_cap in [30, 60, 0])
+	# Every scene builds a fresh resource from the file,
+	# but the live cache kept pointing at the last
+	# scene's panel resource: preview or failed-save
+	# values the file never took kept paying consumers
+	# while the new panel showed saved truth, until a
+	# row change or close re-adopted. Build adopts its
+	# resource, so panel and consumers share one truth
+	# from scene entry. First surface is the stale
+	# positive control; restore it after.
+	SettingsLive.adopt(surface_res)
+	var layer2 := CanvasLayer.new()
+	root.add_child(layer2)
+	var built2: Dictionary = SettingsPanel.build(
+		root, layer2, PauseToolkit.new(),
+		func() -> void: pass, func() -> void: pass)
+	check("new scene settings build adopts live truth",
+		SettingsLive.res() == built2["res"]
+		and SettingsLive.res() != surface_res)
+	SettingsLive.adopt(surface_res)
+	layer2.queue_free()
 	check("settings surface carries air, privacy, title door",
 		panel.find_child("SoundRow", true, false) != null
 		and panel.find_child("VibrationRow", true, false) != null

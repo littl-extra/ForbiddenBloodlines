@@ -949,6 +949,26 @@ does not ship. Introduce the consumers.
   closes item 1. Baseline red unchanged, not this
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
+- Build adopts live truth 2026-12-26 (watchdog):
+  every scene builds a fresh Settings resource from
+  the file, but the live consumer cache kept pointing
+  at the last scene's panel resource (adopt ran only
+  on apply), so preview or failed-save values the
+  file never took kept paying consumers while the new
+  panel showed saved truth, until a row change or
+  Close re-adopted. The factory adopts its resource
+  at build now: panel and consumers share one truth
+  from scene entry. Pin in test_empire, red before
+  green, stale first surface as positive control.
+  22 of 23 suites green, zero script errors (2,757
+  PASS); eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 

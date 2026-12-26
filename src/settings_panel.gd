@@ -43,6 +43,14 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	var panel = SettingsUi.new()
 	var res = SettingsRes.new()
 	res.load_settings()
+	# Adopt at build, not only on apply: every scene
+	# builds a fresh resource from the file, but the
+	# live cache kept pointing at the last scene's
+	# panel resource, so preview or failed-save values
+	# the file never took kept paying consumers while
+	# this panel showed saved truth. One resource from
+	# scene entry, panel and consumers together.
+	SettingsLive.adopt(res)
 	pause.build_settings_ui(layer, panel, res, func() -> void:
 		_apply_live(host, res),
 		on_closed)
