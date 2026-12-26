@@ -887,6 +887,27 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Extra rows answer their own failed write
+  2026-12-26 (watchdog): Sound, Vibration, and Air
+  persist to the own file on their press, and that
+  write's failure was swallowed whole: the label
+  flipped, Save read plain, Close left over a toolbox
+  save that never touched the own file, and the row
+  silently reverted next launch. A failed extra press
+  (Reset's extras included) now reads Save failed at
+  once, and Save and every exit retry the own write
+  through one extra-save seam, holding the first exit
+  like any failed save. Pin in test_empire, red before
+  green, good-path extra presses as positive control.
+  21 of 22 suites green, zero script errors (2,629
+  PASS), scene boots clean; eyes title portrait and
+  battle landscape, every row plus Save and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main front
+  owns that slice.
 
 ## 2. Title and first minute
 

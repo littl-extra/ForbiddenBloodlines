@@ -31,6 +31,11 @@ var _save_button: Button
 var _exit_armed := false
 ## Test seam: empty pays the resource's own path.
 var _save_path := ""
+## Extra rows may persist to a second file on their own
+## press (Sound/Vibration/Air). Save and every exit pay
+## this retry too, or a failed extra write reverts next
+## launch under a Saved face that never touched it.
+var _extra_save: Callable
 var _panel: PanelContainer
 var _box: VBoxContainer
 ## Slider -> [value Label, format word]. A slider with
@@ -212,6 +217,21 @@ func note_row_changed() -> void:
 	_exit_armed = false
 
 
+## The factory's extra rows persist on their press;
+## their retry rides Save and every exit through here.
+func set_extra_save(retry: Callable) -> void:
+	_extra_save = retry
+
+
+## An extra row's own write failed on its press: say so
+## on the Save face at once, label flip or not. The
+## exit stays unarmed, so Close retries the write and
+## holds once like any failed save before leaving.
+func note_save_failed() -> void:
+	if _save_button != null:
+		_save_button.text = save_word(false)
+
+
 func bind(settings: Resource) -> void:
 	_settings = settings
 	_refresh()
@@ -343,6 +363,8 @@ func _save() -> bool:
 	_settings.frame_cap = _frames.get_selected_id()
 	var ok: bool = _settings.save(_save_path) \
 		if _save_path != "" else _settings.save()
+	if _extra_save.is_valid():
+		ok = bool(_extra_save.call()) and ok
 	applied.emit()
 	return ok
 

@@ -95,8 +95,9 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	sound_row.custom_minimum_size = Vector2(300, 56)
 	sound_row.pressed.connect(func() -> void:
 		var own = _own(host)
-		own.set_muted(not own.muted)
-		sound_row.text = _sound_word(own))
+		var landed: bool = own.set_muted(not own.muted)
+		sound_row.text = _sound_word(own)
+		_note_extra_press(panel, landed))
 	sound_row.text = _sound_word(_own(host))
 	# Battle big beats and confirmed marches buzz the
 	# phone, but no row could stop it: Sound Off muted
@@ -108,9 +109,11 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	vibration_row.custom_minimum_size = Vector2(300, 56)
 	vibration_row.pressed.connect(func() -> void:
 		var own = _own(host)
-		own.set_vibration(not own.vibration)
+		var landed: bool = own.set_vibration(
+			not own.vibration)
 		Haptics.enabled = bool(own.vibration)
 		vibration_row.text = _vibration_word(own)
+		_note_extra_press(panel, landed)
 		# Turning it on answers in the hand, like a
 		# volume release blip answers in the ear: the
 		# label alone cannot tell the player the buzz
@@ -139,20 +142,19 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	air.custom_minimum_size = Vector2(300, 56)
 	air.pressed.connect(func() -> void:
 		var own = _own(host)
-		own.cycle_weather_air()
+		var landed: bool = own.cycle_weather_air()
 		air.text = _air_word(host, res)
-		_refresh_air(host))
+		_refresh_air(host)
+		_note_extra_press(panel, landed))
 	air.text = _air_word(host, res)
 	panel.add_extra_row(air)
-	# Save answers on its face until a row changes, but
-	# the rearm lived in the toolbox rows only: Sound,
-	# Vibration, and Air presses left Saved (or Save
-	# failed) standing over a change it never answered
-	# for. Extra rows are rows; their presses pay the
-	# same seam, face and failed-exit disarm together.
-	for extra in [sound_row, vibration_row, air]:
-		extra.pressed.connect(func() -> void:
-			panel.note_row_changed())
+	# Save and every exit retry the extra rows' own
+	# file too: their presses persist at once, but a
+	# failed press used to leave over a toolbox save
+	# that never touched that file, reverting silently
+	# next launch. One retry seam, both files answered.
+	panel.set_extra_save(func() -> bool:
+		return _own(host).save_settings())
 	# Reduce motion caps Full air at Reduced live, so
 	# toggling it restates the Air row at once; connected
 	# after the preview above, which adopts the toggle
@@ -169,12 +171,16 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	if reset != null:
 		reset.pressed.connect(func() -> void:
 			var own = _own(host)
-			own.reset_extras()
+			var landed: bool = own.reset_extras()
 			Haptics.enabled = bool(own.vibration)
 			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own)
 			vibration_row.text = _vibration_word(own)
-			_refresh_air(host))
+			_refresh_air(host)
+			# Toolbox reset already rearmed the face;
+			# a failed extras write says so over it.
+			if not landed:
+				panel.note_save_failed())
 	# No Title Screen door on the title itself: the
 	# player is already home, so the row would be a
 	# dead button that only closes the panel, the same
@@ -534,6 +540,18 @@ static func _refresh_air(host: Node) -> void:
 			true, false):
 		if node.has_method("refresh_saved_mode"):
 			node.refresh_saved_mode()
+
+
+## One extra-row press, answered whole: the row-change
+## seam first (Save face restated, failed exit disarmed),
+## then a failed own-file write says Save failed over
+## it. The label already flipped live; without this the
+## press looked saved and reverted next launch.
+static func _note_extra_press(panel: Control,
+		landed: bool) -> void:
+	panel.note_row_changed()
+	if not landed:
+		panel.note_save_failed()
 
 
 ## The UiSound/air settings: UiSound's own resource, so

@@ -919,6 +919,35 @@ func _init() -> void:
 		and extra_second
 		and not reset_first and not reset_retry
 		and reset_second and not panel.visible)
+	# The extra rows write their own file on the press,
+	# and that write's failure was swallowed whole: the
+	# label flipped, Save read plain, Close left over a
+	# toolbox save that never touched the own file, and
+	# the row silently reverted next launch. A failed
+	# extra press reads Save failed at once, Close
+	# retries the own write and holds while it fails,
+	# and leaves once it lands. Good-path extra presses
+	# above are the positive control.
+	surface_pause.open_settings(surface_res)
+	var own_path_before: String = own_preview.path
+	own_preview.save_settings()
+	own_preview.path = own_path_before \
+		+ "/watchdog/settings.json"
+	var muted_before_own_fail: bool = own_preview.muted
+	(panel.find_child("SoundRow", true, false) as Button) \
+		.pressed.emit()
+	var own_press_warned: bool = \
+		save_button.text == "Save failed" and panel.visible
+	var own_first_exit: bool = panel.close()
+	var own_held: bool = not own_first_exit \
+		and panel.visible \
+		and save_button.text == "Save failed"
+	own_preview.path = own_path_before
+	var own_retry_exit: bool = panel.close()
+	own_preview.set_muted(muted_before_own_fail)
+	check("extra row save failure warns and holds exit",
+		own_press_warned and own_held
+		and own_retry_exit and not panel.visible)
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without

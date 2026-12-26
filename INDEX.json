@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10092,
-   "bytes": 318943
+   "lines": 10166,
+   "bytes": 321032
   },
   {
    "path": "README.md",
@@ -4709,64 +4709,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 548,
-   "bytes": 21070,
+   "lines": 566,
+   "bytes": 21707,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 369,
+     "line": 375,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 447,
+     "line": 453,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 486,
+     "line": 492,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 498,
+     "line": 504,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 502,
+     "line": 508,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 514,
+     "line": 520,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 521,
+     "line": 527,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 525,
+     "line": 531,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 532,
+     "line": 538,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 542,
+     "line": 560,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -8305,83 +8305,95 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 447,
-   "bytes": 16184,
+   "lines": 469,
+   "bytes": 16986,
    "functions": [
     {
      "name": "_ready",
-     "line": 42,
+     "line": 47,
      "args": ""
     },
     {
      "name": "add_extra_row",
-     "line": 198,
+     "line": 203,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "note_row_changed",
-     "line": 209,
+     "line": 214,
      "args": "",
      "doc": "A row changed after Save answered: restate the action word and disarm a failed exit, so the next exit retries the write instead of leaving over a change no save ever answered for. Extra rows the factory adds pay this same seam; restating only the button face left their changes armed to leave."
     },
     {
+     "name": "set_extra_save",
+     "line": 222,
+     "args": "retry: Callable",
+     "doc": "The factory's extra rows persist on their press; their retry rides Save and every exit through here."
+    },
+    {
+     "name": "note_save_failed",
+     "line": 230,
+     "args": "",
+     "doc": "An extra row's own write failed on its press: say so on the Save face at once, label flip or not. The exit stays unarmed, so Close retries the write and holds once like any failed save before leaving."
+    },
+    {
      "name": "bind",
-     "line": 215,
+     "line": 235,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 219,
+     "line": 239,
      "args": ""
     },
     {
      "name": "close",
-     "line": 236,
+     "line": 256,
      "args": "",
      "doc": "True when the panel actually left. Save answered on its face, but every exit swallowed the same failure: Close, Back, and the Title door hid the panel exactly as if the write had landed, and the rows silently reverted next launch. A failed exit now stays open reading Save failed; pressing an exit ag"
     },
     {
      "name": "value_word",
-     "line": 253,
+     "line": 273,
      "args": "value: float, format: String",
      "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 295,
+     "line": 315,
      "args": ""
     },
     {
      "name": "save_word",
-     "line": 328,
+     "line": 348,
      "args": "ok: bool",
      "doc": "Pure: the Save button's answer. A failed write reads failed in plain words, never dressed as saved."
     },
     {
      "name": "_save",
-     "line": 332,
+     "line": 352,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 349,
+     "line": 371,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 366,
+     "line": 388,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 372,
+     "line": 394,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 407,
+     "line": 429,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
@@ -8402,7 +8414,7 @@
     "res://addons/fat_slider/fat_slider.gd"
    ],
    "extends": "Control",
-   "doc": "Change the settings in game. bind(settings), open(), close(). Save writes the file and emits applied even when the write fails, so the game re-applies values that may not have saved. The locale buttons emit locale_requested; the game owns the Localizer. A failed save on an exit press arms the next exit: the first press stays and says Save failed, the second leaves anyway, so a full disk can warn the player but never trap them in Settings. Test seam: empty pays the resource's own path. Slider -> [value Label, format word]. A slider with no readout cannot be read plain: 80 and 85 percent look the same on the track, and the player setting sensitivity or camera distance is guessing."
+   "doc": "Change the settings in game. bind(settings), open(), close(). Save writes the file and emits applied even when the write fails, so the game re-applies values that may not have saved. The locale buttons emit locale_requested; the game owns the Localizer. A failed save on an exit press arms the next exit: the first press stays and says Save failed, the second leaves anyway, so a full disk can warn the player but never trap them in Settings. Test seam: empty pays the resource's own path. Extra rows may persist to a second file on their own press (Sound/Vibration/Air). Save and every exit pay this retry too, or a failed extra write reverts next launch under a Saved face that never touched it. Slider -> [value Label, format word]. A slider with no readout cannot be read plain: 80 and 85 percent look the same on the track, and the player setting sensitivity or camera distance is guessing."
   },
   {
    "path": "addons/character_creator/README.md",
