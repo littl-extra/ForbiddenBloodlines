@@ -1681,7 +1681,7 @@ func _build_static() -> void:
 	puff_mat.albedo_color = Color(Palette.DAWN_VIOLET.lightened(0.30), 0.10)
 	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	for i in range(360):
+	for i in range(0):
 		var cell := Vector2i(rng.randi_range(0, Expedition.MAP_W - 1),
 			rng.randi_range(0, Expedition.MAP_H - 1))
 		var puff := MeshInstance3D.new()
