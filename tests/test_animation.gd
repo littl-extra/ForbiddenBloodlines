@@ -492,6 +492,20 @@ func _run() -> void:
 		> 0.001)
 	check("junk status tell rests",
 		float(Rig.status_tell_pose("nonsense", 1.0, 0.0)["scale"]) == 1.0)
+	# Reduce motion: every status tell rests visible; the
+	# moves-while-it-persists checks above are row-off proof.
+	for status in ["burn", "poison", "bleed", "root", "mark",
+			"smoke_veil", "slow", "hold"]:
+		var status_calm := true
+		for i in range(120):
+			var sp := Rig.status_tell_pose(status,
+				float(i) * 0.05, 0.7, 2, true)
+			if float(sp["scale"]) != 1.0 \
+					or float(sp["lift"]) != 0.0 \
+					or float(sp["spin"]) != 0.0 \
+					or float(sp["sway"]) != 0.0:
+				status_calm = false
+		check(status + " tell settles under reduce motion", status_calm)
 	# Trait beats: every trait flares, then rests.
 	for trait_name in ["quickblood", "stonebelly", "longstride",
 			"far_voice", "green_thumb", "tireless"]:
@@ -508,6 +522,22 @@ func _run() -> void:
 	check("no trait, no beat",
 		float(Rig.trait_beat_pose("", 1.0, 0.0)["beat"]) == 0.0
 		and float(Rig.trait_beat_pose("nonsense", 1.0, 0.0)["beat"]) == 0.0)
+	# Reduce motion: trait tells rest, no flare, no body join.
+	for trait_name in ["quickblood", "stonebelly", "longstride",
+			"far_voice", "green_thumb", "tireless"]:
+		var trait_calm := true
+		for i in range(400):
+			var tp := Rig.trait_beat_pose(trait_name,
+				float(i) * 0.05, 0.7, true)
+			if float(tp["beat"]) != 0.0 \
+					or float(tp["tell_scale"]) != 1.0 \
+					or float(tp["tell_lift"]) != 0.0 \
+					or float(tp["tell_spin"]) != 0.0 \
+					or float(tp["squash"]) != 1.0 \
+					or float(tp["lean"]) != 0.0:
+				trait_calm = false
+		check(trait_name + " trait settles under reduce motion",
+			trait_calm)
 	# Built bodies: every slice 4 tell exists, clean shows none.
 	var clean := Body.build(Creatures.starter("briar", Vector2i.ZERO))
 	for tell_name in ["HitFlashTell", "PoiseCrackTell", "KeepTell",
@@ -546,6 +576,45 @@ func _run() -> void:
 	Body.apply_state_tells(clean, 0, 0, 0)
 	check("shield dome clears at zero pool",
 		not (_find(clean, "ShieldTell") as Node3D).visible)
+	# Reduce motion, behavioral: persistent tells stay
+	# visible and hold still; row off they move again.
+	# Row pinned both ways so a saved row cannot fake it.
+	var saved_tell_reduce: bool = \
+		SettingsLive.res().reduce_motion
+	root.add_child(clean)
+	Body.apply_status_tells(clean, {"mark": 2, "burn": 1}, true)
+	Body.apply_keep_tell(clean, true)
+	Body.apply_state_tells(clean, 3, 12, 2)
+	SettingsLive.res().reduce_motion = true
+	for i in range(30):
+		clean.call("_process", 1.0 / 60.0)
+	var calm_rots := {}
+	for tell_name in ["MarkTell", "StunTell", "ShieldTell",
+			"HeatTell"]:
+		calm_rots[tell_name] = \
+			(_find(clean, tell_name) as Node3D).rotation.y
+	for i in range(60):
+		clean.call("_process", 1.0 / 60.0)
+	var tells_calm := true
+	for tell_name in calm_rots:
+		var tell := _find(clean, tell_name) as Node3D
+		if not tell.visible \
+				or tell.rotation.y != float(calm_rots[tell_name]):
+			tells_calm = false
+	check("persistent tells hold still under reduce motion",
+		tells_calm
+		and (_find(clean, "KeepTell") as Node3D).scale \
+			== Vector3.ONE)
+	SettingsLive.res().reduce_motion = false
+	var mark_before := \
+		(_find(clean, "MarkTell") as Node3D).rotation.y
+	for i in range(60):
+		clean.call("_process", 1.0 / 60.0)
+	check("persistent tells move with reduce motion off",
+		(_find(clean, "MarkTell") as Node3D).rotation.y \
+			!= mark_before)
+	SettingsLive.res().reduce_motion = saved_tell_reduce
+	root.remove_child(clean)
 	clean.free()
 	# Overlay flash never mutates a body material.
 	var victim := Body.build(Creatures.starter("kiln", Vector2i.ZERO))

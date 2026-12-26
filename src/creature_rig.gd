@@ -334,11 +334,12 @@ static func hold_pose(elapsed: float) -> Dictionary:
 ## tell_scale, tell_lift and tell_spin drive the tell node;
 ## squash and lean let the body join its own tell.
 static func trait_beat_pose(trait_name: String, time: float,
-		phase: float) -> Dictionary:
+		phase: float, reduce: bool = false) -> Dictionary:
 	var pose := {"tell_scale": 1.0, "tell_lift": 0.0,
 		"tell_spin": 0.0, "squash": 1.0, "lean": 0.0,
 		"beat": 0.0}
-	if trait_name == "":
+	# Reduce motion: the tell rests visible, no flare.
+	if trait_name == "" or reduce or not is_finite(time):
 		return pose
 	var cycle := fposmod(time * 0.31 + phase * 0.37, 1.0)
 	if cycle > 0.22:
@@ -375,9 +376,14 @@ static func trait_beat_pose(trait_name: String, time: float,
 ## together, never color alone. scale, lift, spin and sway
 ## drive the tell node from its rest transform.
 static func status_tell_pose(status: String, time: float,
-		phase: float, stacks: int = 1) -> Dictionary:
+		phase: float, stacks: int = 1,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"scale": 1.0, "lift": 0.0, "spin": 0.0,
 		"sway": 0.0}
+	# Reduce motion: the tell rests visible at its rest
+	# transform; the status still reads, the motion goes.
+	if reduce or not is_finite(time):
+		return pose
 	var t := time + phase
 	match status:
 		"burn":
@@ -1461,10 +1467,17 @@ func _process(delta: float) -> void:
 				eye.scale.y = open_amount
 	# Status tells live on the root, outside the rig, so a KO
 	# fall never buries the stars. Each moves like its status.
+	# Reduce motion settles every persistent tell below to
+	# rest, visible: markers hold still like the net window,
+	# world life (breathing, gait) keeps breathing.
+	var reduce: bool = preload(
+		"res://src/settings_live.gd").reduce_motion()
 	var stars := get_node_or_null("StunTell") as Node3D
 	if stars and stars.visible:
-		stars.rotation.y = _time * 3.2 + _phase
-		stars.position.y = 1.35 + 0.06 * sin(_time * 5.0 + _phase)
+		stars.rotation.y = 0.0 if reduce \
+			else _time * 3.2 + _phase
+		stars.position.y = 1.35 if reduce else 1.35 \
+			+ 0.06 * sin(_time * 5.0 + _phase)
 	# Every persistent status moves like itself for exactly
 	# as long as it persists: mark spins and points, smoke
 	# cloud turns, burn licks, poison bubbles faster per
@@ -1487,7 +1500,7 @@ func _process(delta: float) -> void:
 			continue
 		var stacks := int(tell.get_meta("stacks", 1))
 		var sp := status_tell_pose(String(status), _time,
-			_phase, stacks)
+			_phase, stacks, reduce)
 		var rest := _tell_rest(tell)
 		tell.scale = (rest["scale"] as Vector3) \
 			* float(sp["scale"])
@@ -1501,7 +1514,7 @@ func _process(delta: float) -> void:
 	var smoke := get_node_or_null("SmokeShell") as Node3D
 	if smoke and smoke.visible:
 		var smoke_pose := status_tell_pose("smoke_veil",
-			_time, _phase)
+			_time, _phase, 1, reduce)
 		var puffs := smoke.get_node_or_null("SmokePuffs") as Node3D
 		if puffs:
 			puffs.rotation.y = float(smoke_pose["spin"])
@@ -1510,7 +1523,8 @@ func _process(delta: float) -> void:
 	# Keep heart pulses double-time, a heartbeat promise.
 	var keep_heart := get_node_or_null("KeepTell") as Node3D
 	if keep_heart and keep_heart.visible:
-		var beat := pow(absf(sin(_time * 3.4 + _phase)), 3.0)
+		var beat := 0.0 if reduce else pow(
+			absf(sin(_time * 3.4 + _phase)), 3.0)
 		keep_heart.scale = Vector3.ONE * (1.0 + 0.28 * beat)
 		keep_heart.position.y = 1.78 + 0.06 * beat
 	# Net window ring pulses at the urgency the body set:
@@ -1540,7 +1554,10 @@ func _process(delta: float) -> void:
 		if ko_tell.visible:
 			for i in range(ko_tell.get_child_count()):
 				var zed := ko_tell.get_child(i) as Node3D
-				var zk := fposmod(_time * 0.28 \
+				# Reduce motion: Zs hold their staggered
+				# rest spots instead of drifting up.
+				var zk := fposmod((0.0 if reduce \
+					else _time * 0.28) \
 					+ float(i) / 3.0 + _phase * 0.1, 1.0)
 				zed.position = Vector3(0.35 + 0.25 * zk,
 					1.05 + 0.85 * zk, 0.15 * sin(zk * PI))
@@ -1607,14 +1624,18 @@ func _process(delta: float) -> void:
 	# apply_state_tells set from the real pool.
 	var heat := get_node_or_null("HeatTell") as Node3D
 	if heat and heat.visible:
-		heat.rotation.y = _time * 2.6 + _phase
-		heat.position.y = 0.05 * sin(_time * 6.0 + _phase)
+		heat.rotation.y = 0.0 if reduce \
+			else _time * 2.6 + _phase
+		heat.position.y = 0.0 if reduce else 0.05 \
+			* sin(_time * 6.0 + _phase)
 	var shield_dome := get_node_or_null("ShieldTell") as Node3D
 	if shield_dome and shield_dome.visible:
 		var base := float(shield_dome.get_meta("base_scale", 1.0))
 		shield_dome.scale = Vector3.ONE * base \
-			* (1.0 + 0.03 * sin(_time * 2.0 + _phase))
-		shield_dome.rotation.y = _time * 0.8 + _phase
+			* (1.0 if reduce else 1.0 \
+			+ 0.03 * sin(_time * 2.0 + _phase))
+		shield_dome.rotation.y = 0.0 if reduce \
+			else _time * 0.8 + _phase
 	# Hide tells move like their passive: char flickers fast,
 	# sap motes rise and settle, plating glints in a slow
 	# breath, scent wisps reach and pull back, the slipstream
@@ -1622,29 +1643,39 @@ func _process(delta: float) -> void:
 	var char_tell := get_node_or_null("CharTell") as Node3D
 	if char_tell and char_tell.visible:
 		char_tell.scale = Vector3.ONE \
-			* (1.0 + 0.22 * sin(_time * 13.0 + _phase))
+			* (1.0 if reduce else 1.0 \
+			+ 0.22 * sin(_time * 13.0 + _phase))
 	var sap_tell := get_node_or_null("SapTell") as Node3D
 	if sap_tell and sap_tell.visible:
-		sap_tell.position.y = 0.10 * (0.5 + 0.5 * sin(_time * 1.8 + _phase))
+		sap_tell.position.y = 0.05 if reduce else 0.10 \
+			* (0.5 + 0.5 * sin(_time * 1.8 + _phase))
 		sap_tell.scale = Vector3.ONE \
-			* (1.0 + 0.15 * sin(_time * 3.6 + _phase))
+			* (1.0 if reduce else 1.0 \
+			+ 0.15 * sin(_time * 3.6 + _phase))
 	var plating_tell := get_node_or_null("PlatingTell") as Node3D
 	if plating_tell and plating_tell.visible:
 		plating_tell.scale = Vector3.ONE \
-			* (1.0 + 0.04 * sin(_time * 2.0 + _phase))
+			* (1.0 if reduce else 1.0 \
+			+ 0.04 * sin(_time * 2.0 + _phase))
 	var scent_tell := get_node_or_null("BloodScentTell") as Node3D
 	if scent_tell and scent_tell.visible:
-		scent_tell.position.x = 0.10 * sin(_time * 2.8 + _phase)
-		scent_tell.position.y = 0.05 * sin(_time * 4.2 + _phase)
+		scent_tell.position.x = 0.0 if reduce else 0.10 \
+			* sin(_time * 2.8 + _phase)
+		scent_tell.position.y = 0.0 if reduce else 0.05 \
+			* sin(_time * 4.2 + _phase)
 	var slip_tell := get_node_or_null("SlipstreamTell") as Node3D
 	if slip_tell and slip_tell.visible:
-		slip_tell.position.x = -0.08 * (0.5 + 0.5 * sin(_time * 5.0 + _phase))
-		slip_tell.position.y = 0.04 * sin(_time * 6.0 + _phase)
+		slip_tell.position.x = -0.04 if reduce else -0.08 \
+			* (0.5 + 0.5 * sin(_time * 5.0 + _phase))
+		slip_tell.position.y = 0.0 if reduce else 0.04 \
+			* sin(_time * 6.0 + _phase)
 	var ooze_tell := get_node_or_null("OozeTell") as Node3D
 	if ooze_tell and ooze_tell.visible:
-		ooze_tell.position.y = -0.08 * (0.5 + 0.5 * sin(_time * 1.4 + _phase))
+		ooze_tell.position.y = -0.04 if reduce else -0.08 \
+			* (0.5 + 0.5 * sin(_time * 1.4 + _phase))
 		ooze_tell.scale = Vector3(1.0,
-			1.0 + 0.25 * sin(_time * 1.4 + _phase), 1.0)
+			1.0 if reduce else 1.0 \
+			+ 0.25 * sin(_time * 1.4 + _phase), 1.0)
 	# Trait tells beat on a slow clock: the tell flares and
 	# the body joins it below. Rest transforms cached, so a
 	# beat always lands back exactly where it started.
@@ -1655,7 +1686,8 @@ func _process(delta: float) -> void:
 		"far_voice": "FarVoiceTell",
 		"green_thumb": "GreenThumbTell",
 		"tireless": "TirelessTell"}
-	var trait_beat := trait_beat_pose(trait_id, _time, _phase)
+	var trait_beat := trait_beat_pose(trait_id, _time,
+		_phase, reduce)
 	if trait_nodes.has(trait_id):
 		var trait_tell := get_node_or_null(
 			String(trait_nodes[trait_id])) as Node3D

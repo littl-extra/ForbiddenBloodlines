@@ -309,6 +309,22 @@ does not ship. Introduce the consumers.
   Settings all four hosts both orientations, every
   row plus Close visible. LANDED-HEADLESS, main
   front pipes, phone verdict closes item 1.
+- Persistent tells pay Reduce motion 2026-12-25
+  (watchdog): net window, capture, and victory tells
+  settled under the row; the persistent markers beside
+  them still spun and pulsed through it: stun stars,
+  status tells (burn/poison/bleed/root/mark/smoke/
+  slow/hold), keep heart, KO Zs, heat orbit, shield
+  dome, hide tells, and trait flares. All rest visible
+  now, one row read per rig frame, world life keeps
+  breathing. Pure pins per status and trait plus
+  behavioral pin in test_animation, row pinned both
+  ways with row-off positive control. All 21 suites
+  green, zero script errors (2,380 PASS); eyes
+  Settings battle portrait and title landscape, every
+  row plus Close visible (renders all four hosts both
+  orientations). LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 
