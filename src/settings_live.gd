@@ -23,6 +23,15 @@ static func refresh() -> void:
 	_cached = null
 
 
+## Adopt the panel's own resource as the live truth, so a
+## row previewed mid-drag is what every consumer reads
+## before Save/Close writes it. One resource, no drift
+## between the panel and the cache.
+static func adopt(resource: Resource) -> void:
+	if resource != null:
+		_cached = resource
+
+
 static func sensitivity() -> float:
 	return clampf(float(res().sensitivity), 0.2, 3.0)
 

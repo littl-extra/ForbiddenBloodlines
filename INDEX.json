@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 622,
-   "bytes": 28673,
+   "lines": 637,
+   "bytes": 29403,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4476,8 +4476,8 @@
   {
    "path": "src/settings_live.gd",
    "kind": "gd",
-   "lines": 144,
-   "bytes": 4600,
+   "lines": 153,
+   "bytes": 4896,
    "functions": [
     {
      "name": "res",
@@ -4490,76 +4490,82 @@
      "args": ""
     },
     {
+     "name": "adopt",
+     "line": 30,
+     "args": "resource: Resource",
+     "doc": "Adopt the panel's own resource as the live truth, so a row previewed mid-drag is what every consumer reads before Save/Close writes it. One resource, no drift between the panel and the cache."
+    },
+    {
      "name": "sensitivity",
-     "line": 26,
+     "line": 35,
      "args": ""
     },
     {
      "name": "camera_factor_for",
-     "line": 30,
+     "line": 39,
      "args": "distance: float"
     },
     {
      "name": "camera_factor",
-     "line": 40,
+     "line": 49,
      "args": ""
     },
     {
      "name": "effective_zoom",
-     "line": 54,
+     "line": 63,
      "args": "base_zoom: float"
     },
     {
      "name": "reduce_motion",
-     "line": 58,
+     "line": 67,
      "args": ""
     },
     {
      "name": "music_gain_for",
-     "line": 66,
+     "line": 75,
      "args": "volume: float",
      "doc": "Pure: music slider to tone gain. The authored tables were tuned at the default slider, so default reads exactly 1, zero is silence, full is louder, never a surprise quieting for players who never touched it."
     },
     {
      "name": "music_gain",
-     "line": 73,
+     "line": 82,
      "args": ""
     },
     {
      "name": "pinch_factor",
-     "line": 87,
+     "line": 96,
      "args": "factor: float"
     },
     {
      "name": "wheel_factor_for",
-     "line": 96,
+     "line": 105,
      "args": "up: bool, sens: float",
      "doc": "Pure: mouse wheel zoom step under sensitivity. Farm wheel already paid the row; map and fight wheel paid a flat 0.9/1.1, so the row was dead there. Authored step is exact at sensitivity 1, symmetric both ways: zoom divides by this, like pinch."
     },
     {
      "name": "wheel_factor",
-     "line": 101,
+     "line": 110,
      "args": "up: bool"
     },
     {
      "name": "drag_turn",
-     "line": 116,
+     "line": 125,
      "args": "relative_x: float"
     },
     {
      "name": "quality_name",
-     "line": 129,
+     "line": 138,
      "args": ""
     },
     {
      "name": "creator_tier_for",
-     "line": 139,
+     "line": 148,
      "args": "quality: int",
      "doc": "Pure: Quality row to character_creator tier for the player body. The avatar built at a hardcoded medium, so the row moved every creature's skin and never touched you. Default row (ultra) keeps medium exact, the body already shipped; one step down and one up. Creator ultra/max stay preview candy, nev"
     },
     {
      "name": "creator_tier",
-     "line": 143,
+     "line": 152,
      "args": ""
     }
    ],
@@ -4577,24 +4583,30 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 152,
-   "bytes": 5966,
+   "lines": 189,
+   "bytes": 7445,
    "functions": [
     {
+     "name": "_apply_live",
+     "line": 139,
+     "args": "host: Node, res: Resource",
+     "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
+    },
+    {
      "name": "_sound_word",
-     "line": 130,
+     "line": 167,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_refresh_air",
-     "line": 136,
+     "line": 173,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 146,
+     "line": 183,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4624,7 +4636,7 @@
     "res://src/settings_live.gd"
    ],
    "extends": "RefCounted",
-   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
+   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved"
   },
   {
    "path": "src/skin_data.gd",
@@ -5291,8 +5303,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 960,
-   "bytes": 40376,
+   "lines": 979,
+   "bytes": 41137,
    "functions": [
     {
      "name": "check",

@@ -510,6 +510,25 @@ func _init() -> void:
 		and panel.value_word(NAN, "percent") == "--"
 		and panel.value_word(1.05, "times") == "1.05x"
 		and panel.value_word(9.5, "plain") == "9.5")
+	# Rows preview live while open: dragging volume is
+	# audible before Close, like Sound and Air already
+	# were. Restore both rows and the consumer cache.
+	var own_preview = root.get_node("UiSound").settings
+	var prior_own_volume: float = own_preview.volume
+	var saved_music: float = panel._music.value
+	panel._sfx.value = 0.35
+	panel._music.value = 0.3
+	var preview_live: bool = panel.visible \
+		and absf(own_preview.volume - 0.35) < 0.001 \
+		and absf(SettingsLive.music_gain() - 0.5) < 0.001
+	panel._sfx.value = saved_sfx
+	panel._music.value = saved_music
+	own_preview.set_volume(prior_own_volume)
+	check("volume rows preview live before close",
+		preview_live
+		and absf(SettingsLive.music_gain()
+			- SettingsLive.music_gain_for(saved_music))
+			< 0.001)
 	panel._frames.selected = 1
 	panel.close()
 	check("close saves, applies frame cap, and reports",

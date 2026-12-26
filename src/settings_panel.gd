@@ -39,17 +39,23 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	var res = SettingsRes.new()
 	res.load_settings()
 	pause.build_settings_ui(layer, panel, res, func() -> void:
-		res.apply()
-		SettingsLive.refresh()
-		CreatureBody.repin_quality()
-		var sound = host.get_node_or_null("/root/UiSound")
-		if sound != null and sound.settings != null:
-			sound.settings.set_volume(res.sfx_volume)
-		# Air row and Reduce motion cap apply live: the
-		# scene's air rebuilds under the new saved mode
-		# on Save/Close, not next scene entry.
-		_refresh_air(host),
+		_apply_live(host, res),
 		on_closed)
+	# Rows preview live while the panel is open: Sound and
+	# Air already did, but the sliders and options only
+	# applied on Save/Close, so a player dragging volume
+	# heard nothing change and could not judge the value
+	# they were setting. Close still saves, as before.
+	var preview := func(_v = null) -> void:
+		if panel.visible:
+			_preview(host, panel, res)
+	panel._sfx.value_changed.connect(preview)
+	panel._music.value_changed.connect(preview)
+	panel._sens.value_changed.connect(preview)
+	panel._dist.value_changed.connect(preview)
+	panel._quality.item_selected.connect(preview)
+	panel._frames.item_selected.connect(preview)
+	panel._motion.toggled.connect(preview)
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
 	var controls = panel.find_child("Controls", true, false)
@@ -123,6 +129,37 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			air.text = own.weather_word()
 			sound_row.text = _sound_word(own))
 	return {"panel": panel, "res": res}
+
+
+## Apply the resource to every consumer now: frame cap
+## and buses, the live cache every row reader pays,
+## quality tier, UiSound gain, and scene air under the
+## Reduce motion cap. Save/Close and live preview share
+## this one path, so previewed truth is saved truth.
+static func _apply_live(host: Node, res: Resource) -> void:
+	res.apply()
+	SettingsLive.adopt(res)
+	CreatureBody.repin_quality()
+	var sound = host.get_node_or_null("/root/UiSound")
+	if sound != null and sound.settings != null:
+		sound.settings.set_volume(res.sfx_volume)
+	_refresh_air(host)
+
+
+## Copy widget intent into the resource and apply it,
+## without writing the file: Close/Back/Save still own
+## persistence, preview only makes the row audible and
+## visible while the player is choosing it.
+static func _preview(host: Node, panel: Control,
+		res: Resource) -> void:
+	res.sfx_volume = panel._sfx.value
+	res.music_volume = panel._music.value
+	res.sensitivity = panel._sens.value
+	res.camera_distance = panel._dist.value
+	res.quality = panel._quality.selected
+	res.reduce_motion = panel._motion.button_pressed
+	res.frame_cap = panel._frames.get_selected_id()
+	_apply_live(host, res)
 
 
 ## Plain toggle word; sound_word's percent duplicates

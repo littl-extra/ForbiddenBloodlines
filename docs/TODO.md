@@ -525,6 +525,21 @@ does not ship. Introduce the consumers.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
 
+- Rows preview live 2026-12-25 (watchdog): Sound and
+  Air applied on press, but sliders and options only
+  applied on Save/Close, so dragging volume changed
+  nothing audible and the player set it blind. Every
+  row now previews through the one apply path while
+  the panel is open (panel resource adopted as live
+  truth, no file write); Close/Back/Save still own
+  persistence. Pin in test_empire (drag SFX and Music,
+  consumers move before close, restore exact). All 21
+  suites green, zero script errors (2,457 PASS); eyes
+  title portrait and battle landscape, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
