@@ -18,6 +18,9 @@ const Ambience = preload("res://src/ambience.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 
 var _meal := "bread" # Shell favorite: Shell leads
 var _world: Node3D
@@ -54,6 +57,9 @@ var _stamp_label: Label
 var _feed_t := -1.0
 var _feed_hearts: Array = []
 var _feed_slots: Array = []
+var _pause = PauseToolkit.new()
+var _settings_panel: Control
+var _settings_res: Resource
 
 const REVEAL_TIME := 2.8
 const RING_POS := Vector3(0, 0.06, 0.9)
@@ -135,10 +141,16 @@ func _ready() -> void:
 	_rebuild()
 
 
-## Android Back goes up a screen: to the map.
+## Android Back closes Settings first through close(),
+## so Back saves and applies like Close (TODO 1); at the
+## root it goes up a screen, to the farm.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file("res://homestead.tscn")
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
+		return
+	get_tree().change_scene_to_file("res://homestead.tscn")
 
 
 func _build_stage() -> void:
@@ -200,6 +212,14 @@ func _build_ui() -> void:
 		_rebuild(), 320.0)
 	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
 	_button(layer, "Fuse", Vector2(540, 1140), func() -> void: _fuse())
+	# Settings door (TODO 1): the one surface lived on
+	# title, farm, map, battle, and roster; the lab had
+	# no way to volume or motion. Top row gap between
+	# the title and Farm, both orientations; joins
+	# _buttons, so the ceremony locks it with the orders.
+	_button(layer, "Settings", Vector2(200, 24), func() -> void:
+		_pause.open_from("lab", func() -> void:
+			_pause.open_settings(_settings_res)))
 	_button(layer, "Farm", Vector2(370, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
@@ -262,6 +282,20 @@ func _build_ui() -> void:
 	for b in spots:
 		var r: Rect2 = spots[b]
 		Screen.wide(b, 1, 1, 1, 1, r.position.x, r.position.y, r.end.x, r.end.y)
+	# Own layer over the orders and stamp. Close returns
+	# to the lab; Air and Reduce motion refresh the lab
+	# air live through the factory, like every host.
+	var settings_layer := CanvasLayer.new()
+	settings_layer.layer = 5
+	add_child(settings_layer)
+	var built: Dictionary = SettingsPanel.build(
+		self, settings_layer, _pause,
+		func() -> void: _pause.take_origin(),
+		func() -> void:
+			get_tree().change_scene_to_file(
+				"res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 
 
 func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0) -> Button:

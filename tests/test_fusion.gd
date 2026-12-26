@@ -189,6 +189,34 @@ func _init() -> void:
 	check("lab meal button names the meal",
 		scene._meal_btn.text.begins_with("Meal: ")
 		and not scene._meal_btn.text.contains("_"))
+	# Settings door in the lab (TODO 1): same surface,
+	# Close returns to the lab, Back saves like Close.
+	var lab_settings: Button = null
+	for control in scene.find_children("*", "Button",
+			true, false):
+		if control.text == "Settings":
+			lab_settings = control
+	check("lab carries Settings, panel hidden",
+		lab_settings != null
+		and not scene._settings_panel.visible)
+	lab_settings.pressed.emit()
+	check("lab Settings opens the one surface",
+		scene._settings_panel.visible)
+	scene._settings_panel.close()
+	check("lab Settings close returns to lab",
+		not scene._settings_panel.visible)
+	lab_settings.pressed.emit()
+	scene._settings_panel._frames.selected = \
+		0 if scene._settings_res.frame_cap == 60 else 1
+	var lab_cap: int = scene._settings_panel._frames \
+		.get_selected_id()
+	scene._notification(
+		Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("lab Back saves Settings, stays in lab",
+		not scene._settings_panel.visible
+		and scene._settings_res.frame_cap == lab_cap
+		and Engine.max_fps == lab_cap)
+	Engine.max_fps = 30
 	# Fusion reveal ceremony: pure timeline, then the real
 	# confirmed fuse drives it to a held celebration.
 	var saved_reduce: bool = SettingsLive.res().reduce_motion

@@ -385,6 +385,25 @@ does not ship. Introduce the consumers.
   INDEX regenerated. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
 
+- Roster and lab doors 2026-12-25 (watchdog): the one
+  surface lived on title, farm, map, and battle; the
+  card page and the lab had no way to volume or motion.
+  Both carry Settings through the same factory now:
+  roster top center portrait, bottom left landscape,
+  clear of card, arrows, counter, Map, and Squad; lab
+  in the top row gap between title and Farm, locked
+  with the orders during the ceremony. Close returns
+  to the page, Back closes the panel first and saves,
+  roster swipe refuses behind the panel, panel rides
+  its own layer so a card refresh never draws over it.
+  Pins in test_empire, test_fusion, and test_layout;
+  render tool covers all six hosts. All 21 suites
+  green, zero script errors (2,401 PASS); eyes roster
+  and lab both orientations, every row plus Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

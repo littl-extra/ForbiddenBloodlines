@@ -1,6 +1,7 @@
 extends SceneTree
 ## Eyes-on Settings surface from every host: title,
-## farm Menu, map Menu, battle pause, one orientation
+## farm Menu, map Menu, battle pause, roster card, lab,
+## one orientation
 ## per run. Usage under xvfb:
 ## godot --path . --resolution 720x1280 \
 ##   -s tools/settings_render.gd -- portrait
@@ -24,11 +25,14 @@ func _run() -> void:
 	if orientation == "landscape":
 		size = Vector2i(1280, 720)
 	root.size = size
-	for scene_name in ["title", "farm", "map", "battle"]:
+	for scene_name in ["title", "farm", "map", "battle",
+			"roster", "lab"]:
 		var packed: PackedScene = load(
 			"res://title.tscn" if scene_name == "title"
 			else "res://homestead.tscn" if scene_name == "farm"
 			else "res://expedition.tscn" if scene_name == "map"
+			else "res://roster.tscn" if scene_name == "roster"
+			else "res://fusion_lab.tscn" if scene_name == "lab"
 			else "res://main.tscn")
 		var scene = packed.instantiate()
 		root.add_child(scene)
@@ -41,7 +45,7 @@ func _run() -> void:
 		if scene_name == "title":
 			scene._dim.visible = true
 			scene._pause.open_settings(scene._settings_res)
-		elif scene_name in ["farm", "map"]:
+		elif scene_name in ["farm", "map", "roster", "lab"]:
 			scene._pause.open_settings(scene._settings_res)
 		else:
 			scene._pause_toolkit.open_settings(

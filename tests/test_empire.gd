@@ -322,6 +322,34 @@ func _init() -> void:
 	for entry in cards._labels:
 		card_words_inside = card_words_inside and (entry.get_parent() == cards._card or entry.name == "Counter")
 	check("card words live inside the card", card_words_inside)
+	# Settings door on the card page (TODO 1): same
+	# surface, Close returns to the card, Back saves.
+	var card_settings: Button = null
+	for control in cards.find_children("*", "Button",
+			true, false):
+		if control.text == "Settings":
+			card_settings = control
+	check("roster carries Settings, panel hidden",
+		card_settings != null
+		and not cards._settings_panel.visible)
+	card_settings.pressed.emit()
+	check("roster Settings opens the one surface",
+		cards._settings_panel.visible)
+	cards._settings_panel.close()
+	check("roster Settings close returns to card",
+		not cards._settings_panel.visible)
+	card_settings.pressed.emit()
+	cards._settings_panel._frames.selected = \
+		0 if cards._settings_res.frame_cap == 60 else 1
+	var card_cap: int = cards._settings_panel._frames \
+		.get_selected_id()
+	cards._notification(
+		Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("roster Back saves Settings, stays on card",
+		not cards._settings_panel.visible
+		and cards._settings_res.frame_cap == card_cap
+		and Engine.max_fps == card_cap)
+	Engine.max_fps = 30
 	cards.queue_free()
 	await process_frame
 

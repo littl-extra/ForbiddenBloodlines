@@ -353,130 +353,130 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 919,
-   "bytes": 34271,
+   "lines": 953,
+   "bytes": 35623,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 70,
+     "line": 76,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 131,
+     "line": 137,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 139,
+     "line": 147,
      "args": "what: int",
-     "doc": "Android Back goes up a screen: to the map."
+     "doc": "Android Back closes Settings first through close(), so Back saves and applies like Close (TODO 1); at the root it goes up a screen, to the farm."
     },
     {
      "name": "_build_stage",
-     "line": 144,
+     "line": 156,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 165,
+     "line": 177,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 267,
+     "line": 301,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 285,
+     "line": 319,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 294,
+     "line": 328,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 311,
+     "line": 345,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 342,
+     "line": 376,
      "args": ""
     },
     {
      "name": "_inventory",
-     "line": 362,
+     "line": 396,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
      "name": "_preview",
-     "line": 369,
+     "line": 403,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 381,
+     "line": 415,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 427,
+     "line": 461,
      "args": "",
      "doc": "Ceremony motes in the light pool, accent from the first parent's bloodline. Rebuilds only on a line change."
     },
     {
      "name": "_refresh_sockets",
-     "line": 441,
+     "line": 475,
      "args": "",
      "doc": "Socket chips wear the preview child's parts when the ring can fuse, else parent A's, so the row never lies about a child that does not exist yet."
     },
     {
      "name": "_rebuild",
-     "line": 466,
+     "line": 500,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 595,
+     "line": 629,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 692,
+     "line": 726,
      "args": "delta: float"
     },
     {
      "name": "_start_feed_beat",
-     "line": 807,
+     "line": 841,
      "args": "slots: Array",
      "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
     },
     {
      "name": "_process_feed",
-     "line": 840,
+     "line": 874,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 875,
+     "line": 909,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 883,
+     "line": 917,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 898,
+     "line": 932,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -498,6 +498,8 @@
     "UiMotion",
     "WeatherAir",
     "SettingsLive",
+    "PauseToolkit",
+    "SettingsPanel",
     "REVEAL_TIME",
     "RING_POS",
     "CHILD_POS",
@@ -507,6 +509,7 @@
    ],
    "exports": [],
    "refs": [
+    "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://src/ambience.gd",
     "res://src/backdrop.gd",
@@ -519,6 +522,7 @@
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
     "res://src/settings_live.gd",
+    "res://src/settings_panel.gd",
     "res://src/stage_edges.gd",
     "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
@@ -1116,93 +1120,93 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 595,
-   "bytes": 21682,
+   "lines": 643,
+   "bytes": 23513,
    "functions": [
     {
      "name": "wide_rect",
-     "line": 69,
+     "line": 77,
      "args": "name: String, size: Vector2",
      "doc": "One landscape rect at a canvas size, pure."
     },
     {
      "name": "_wide",
-     "line": 82,
+     "line": 90,
      "args": "c: Control, name: String"
     },
     {
      "name": "_ready",
-     "line": 140,
+     "line": 148,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 147,
+     "line": 157,
      "args": "what: int",
-     "doc": "Android Back goes up a screen: to the map."
+     "doc": "Android Back closes Settings first through close(), so Back saves and applies like Close (TODO 1); at the root it goes up a screen, to the farm."
     },
     {
      "name": "_process",
-     "line": 152,
+     "line": 166,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 179,
+     "line": 193,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 186,
+     "line": 200,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 239,
+     "line": 253,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_fs",
-     "line": 262,
+     "line": 276,
      "args": "base: int",
      "doc": "Font size at card scale: the landscape card is smaller, so its words step down instead of clipping their zones."
     },
     {
      "name": "_build_ui",
-     "line": 308,
+     "line": 322,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 386,
+     "line": 430,
      "args": "",
      "doc": "The body slides into the card window in both orientations."
     },
     {
      "name": "_apply_frame",
-     "line": 403,
+     "line": 447,
      "args": "pose: Dictionary",
      "doc": "Apply one framing pose to body root and plinth together."
     },
     {
      "name": "_start_card_motion",
-     "line": 422,
+     "line": 466,
      "args": "dir: int",
      "doc": "Card flip and slide on prev/next. Input never waits: arrows stay live mid slide and a new tap restarts the beat on the card it lands on. Rest state restores exact."
     },
     {
      "name": "_toggle_assignment",
-     "line": 431,
+     "line": 475,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 445,
+     "line": 489,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 585,
+     "line": 629,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1219,6 +1223,8 @@
     "UiMotion",
     "StageEdges",
     "SettingsLive",
+    "PauseToolkit",
+    "SettingsPanel",
     "FRAME_PATH",
     "SOCKET_X",
     "SOCKET_Y",
@@ -1228,6 +1234,7 @@
    ],
    "exports": [],
    "refs": [
+    "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/icons/icon_action_advance.webp",
     "res://assets/icons/icon_action_retreat.webp",
@@ -1238,6 +1245,7 @@
     "res://src/palette.gd",
     "res://src/screen_scale.gd",
     "res://src/settings_live.gd",
+    "res://src/settings_panel.gd",
     "res://src/stage_edges.gd",
     "res://src/ui_motion.gd"
    ],
@@ -5207,8 +5215,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 825,
-   "bytes": 34884,
+   "lines": 853,
+   "bytes": 35937,
    "functions": [
     {
      "name": "check",
@@ -5406,8 +5414,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 349,
-   "bytes": 16129,
+   "lines": 377,
+   "bytes": 17164,
    "functions": [
     {
      "name": "check",
@@ -5524,8 +5532,8 @@
   {
    "path": "tests/test_layout.gd",
    "kind": "gd",
-   "lines": 133,
-   "bytes": 4449,
+   "lines": 143,
+   "bytes": 4863,
    "functions": [
     {
      "name": "check",
@@ -9355,17 +9363,17 @@
   {
    "path": "tools/settings_render.gd",
    "kind": "gd",
-   "lines": 66,
-   "bytes": 2091,
+   "lines": 70,
+   "bytes": 2258,
    "functions": [
     {
      "name": "_init",
-     "line": 14,
+     "line": 15,
      "args": ""
     },
     {
      "name": "_run",
-     "line": 18,
+     "line": 19,
      "args": ""
     }
    ],
@@ -9378,7 +9386,7 @@
     "res://title.tscn"
    ],
    "extends": "SceneTree",
-   "doc": "Eyes-on Settings surface from every host: title, farm Menu, map Menu, battle pause, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/settings_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/settings_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+   "doc": "Eyes-on Settings surface from every host: title, farm Menu, map Menu, battle pause, roster card, lab, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/settings_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/settings_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
   },
   {
    "path": "tools/skins_render.gd",

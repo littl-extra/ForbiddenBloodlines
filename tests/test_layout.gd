@@ -102,6 +102,7 @@ func _run() -> void:
 		var map_b := RosterScene.wide_rect("map", size)
 		var squad := RosterScene.wide_rect("squad", size)
 		var counter := RosterScene.wide_rect("counter", size)
+		var settings_b := RosterScene.wide_rect("settings", size)
 		var tag := "%dx%d" % [size.x, size.y]
 		check("roster card centered " + tag,
 			absf(card.get_center().x - size.x * 0.5) < 0.01
@@ -119,6 +120,15 @@ func _run() -> void:
 			and absf(map_b.position.x
 				- (size.x - squad.end.x)) < 0.01
 			and map_b.position.y == squad.position.y)
+		check("roster settings clear of page " + tag,
+			settings_b.position.x >= 0.0
+			and settings_b.end.y <= size.y
+			and not settings_b.intersects(card)
+			and not settings_b.intersects(prev)
+			and not settings_b.intersects(next)
+			and not settings_b.intersects(map_b)
+			and not settings_b.intersects(squad)
+			and not settings_b.intersects(counter))
 		check("roster counter centered above card " + tag,
 			absf(counter.get_center().x - size.x * 0.5) < 0.01
 			and counter.end.y <= card.position.y)

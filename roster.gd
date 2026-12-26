@@ -14,6 +14,9 @@ const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const StageEdges = preload("res://src/stage_edges.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
+const PauseToolkit = preload(
+	"res://addons/pause_toolkit/pause_toolkit.gd")
+const SettingsPanel = preload("res://src/settings_panel.gd")
 
 var _index := 0
 var _portrait_root: Node3D
@@ -30,6 +33,10 @@ var _card_base := Vector2.ZERO
 var _plinth_root: Node3D
 var _frame_root_x := 0.0
 var _frame_now: Dictionary = {}
+var _layer: CanvasLayer
+var _pause = PauseToolkit.new()
+var _settings_panel: Control
+var _settings_res: Resource
 
 ## Painted card frame zones, fractions of the frame image
 ## measured on the master: banner parchment y .06 to .15,
@@ -62,6 +69,7 @@ const WIDE_LAYOUT := {
 	"map": [0.0, 0.0, 0.0, 0.0, 56.0, 24.0, 296.0, 96.0],
 	"squad": [1.0, 0.0, 1.0, 0.0, -296.0, 24.0, -56.0, 96.0],
 	"counter": [0.5, 0.5, 0.5, 0.5, -60.0, -358.0, 60.0, -314.0],
+	"settings": [0.0, 1.0, 0.0, 1.0, 56.0, -96.0, 296.0, -24.0],
 }
 
 
@@ -143,10 +151,16 @@ func _ready() -> void:
 	_refresh()
 
 
-## Android Back goes up a screen: to the map.
+## Android Back closes Settings first through close(),
+## so Back saves and applies like Close (TODO 1); at the
+## root it goes up a screen, to the farm.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file("res://homestead.tscn")
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _settings_panel != null and _settings_panel.visible:
+		_settings_panel.close()
+		return
+	get_tree().change_scene_to_file("res://homestead.tscn")
 
 
 func _process(delta: float) -> void:
@@ -318,6 +332,7 @@ func _build_ui() -> void:
 	StageEdges.gradient_field(field_layer,
 		0.5, 0.0, 1.0, 1.0, false)
 	var layer := CanvasLayer.new()
+	_layer = layer
 	add_child(layer)
 	var kit = UiKit.new(Palette.kit_config())
 	_card = Panel.new()
@@ -368,12 +383,41 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_wide(back, "map")
 	layer.add_child(back)
+	# Settings door (TODO 1): the one surface lived on
+	# title, farm, map, and battle; the card page had no
+	# way to volume or motion. Portrait it sits top
+	# center between counter and Map, above the card;
+	# landscape bottom left, clear of card and arrows.
+	var settings := ButtonStyle.apply(
+		kit.button("Settings", {"variant": "primary"}))
+	settings.name = "SettingsButton"
+	place(settings, 0.5, 0.0, 0.5, 0.0, -75, 24, 75, 96)
+	settings.add_theme_font_size_override("font_size", 28)
+	settings.pressed.connect(func() -> void:
+		_pause.open_from("roster", func() -> void:
+			_pause.open_settings(_settings_res)))
+	_wide(settings, "settings")
+	layer.add_child(settings)
 	_toggle = ButtonStyle.apply(kit.button("Squad / Work", {"variant": "primary"}))
 	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -84, 170, -18)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
 	_wide(_toggle, "squad")
 	layer.add_child(_toggle)
+	# Own layer over the card: a refresh while open
+	# re-lays card words in the main layer, never over
+	# the panel. Close returns to the card page.
+	var settings_layer := CanvasLayer.new()
+	settings_layer.layer = 5
+	add_child(settings_layer)
+	var built: Dictionary = SettingsPanel.build(
+		self, settings_layer, _pause,
+		func() -> void: _pause.take_origin(),
+		func() -> void:
+			get_tree().change_scene_to_file(
+				"res://title.tscn"))
+	_settings_panel = built["panel"]
+	_settings_res = built["res"]
 	get_viewport().size_changed.connect(_frame_body)
 	# Card words step down at landscape card size, so a flip
 	# re-lays the card text at the new scale.
@@ -449,7 +493,7 @@ func _refresh() -> void:
 		label.queue_free()
 	_labels.clear()
 	var roster := _roster()
-	var layer := get_child(get_child_count() - 1)
+	var layer := _layer
 	if roster.is_empty():
 		_portrait_ko = false
 		if _toggle != null:
@@ -583,6 +627,10 @@ func _refresh() -> void:
 
 ## Swipe/drag anywhere on the card turns the creature.
 func _unhandled_input(event: InputEvent) -> void:
+	# Swipe refuses behind Settings, like farm/map taps.
+	if _settings_panel != null and _settings_panel.visible:
+		_card_dragging = false
+		return
 	if event is InputEventMouseButton \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		_card_dragging = event.pressed
