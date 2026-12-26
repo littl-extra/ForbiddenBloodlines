@@ -26,6 +26,8 @@ const Palette = preload("res://src/palette.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
+const FatScrollbar = preload(
+	"res://addons/fat_scrollbar/fat_scrollbar.gd")
 
 
 ## Build and host the surface. Returns
@@ -186,6 +188,20 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		if button != null and not button.has_meta(
 				"ui_motion_press"):
 			ButtonStyle.apply_base(button)
+	# The scrollbar was the last plain piece: landscape
+	# overflow showed a full-height pale blue bar beside
+	# the indigo and gold panel, a third language on the
+	# surface. Same fat thumb, palette colors: deep track,
+	# gold grabber, brighter under the finger.
+	for node in panel.find_children("*", "ScrollContainer",
+			true, false):
+		FatScrollbar.apply(node as ScrollContainer,
+			FatScrollbar.WIDTH, {
+				"track": Color(Palette.DEEP_INDIGO, 0.9),
+				"grabber": Color(Palette.GOLD, 0.95),
+				"grabber_highlight": Palette.BRIGHT_GOLD,
+				"grabber_pressed": Palette.SUN_GOLD,
+			})
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

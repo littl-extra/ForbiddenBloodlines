@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9776,
-   "bytes": 306765
+   "lines": 9787,
+   "bytes": 307330
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 740,
-   "bytes": 34410,
+   "lines": 758,
+   "bytes": 35257,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4623,52 +4623,52 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 296,
-   "bytes": 11801,
+   "lines": 312,
+   "bytes": 12466,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 203,
+     "line": 219,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 242,
+     "line": 258,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "_play_preview_tone",
-     "line": 250,
+     "line": 266,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 262,
+     "line": 278,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 269,
+     "line": 285,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 273,
+     "line": 289,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 280,
+     "line": 296,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 290,
+     "line": 306,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4684,10 +4684,12 @@
     "Palette",
     "UiKit",
     "ReleaseGate",
-    "Haptics"
+    "Haptics",
+    "FatScrollbar"
    ],
    "exports": [],
    "refs": [
+    "res://addons/fat_scrollbar/fat_scrollbar.gd",
     "res://addons/haptics/haptics.gd",
     "res://addons/release_gate/release_gate.gd",
     "res://addons/save/settings.gd",
@@ -5369,8 +5371,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1159,
-   "bytes": 48041,
+   "lines": 1180,
+   "bytes": 49001,
    "functions": [
     {
      "name": "check",

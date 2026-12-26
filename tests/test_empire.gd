@@ -507,6 +507,27 @@ func _init() -> void:
 					!= sound_style.border_color:
 			all_styled = false
 	check("settings buttons share one scheme", all_styled)
+	# Scrollbar joins the scheme: landscape overflow
+	# showed a pale blue fat bar beside the indigo/gold
+	# panel. Grabber pays the buttons' gold border (the
+	# positive control above), track stays deep.
+	var settings_scroll = panel.find_children("*",
+		"ScrollContainer", true, false)
+	var scroll_bar: VScrollBar = (settings_scroll[0]
+		as ScrollContainer).get_v_scroll_bar() \
+		if not settings_scroll.is_empty() else null
+	var grabber_style := scroll_bar.get_theme_stylebox(
+		"grabber") as StyleBoxFlat if scroll_bar else null
+	var track_style := scroll_bar.get_theme_stylebox(
+		"scroll") as StyleBoxFlat if scroll_bar else null
+	check("settings scrollbar shares the scheme",
+		grabber_style != null and track_style != null
+		and Color(grabber_style.bg_color,
+			sound_style.border_color.a)
+			== sound_style.border_color
+		and track_style.bg_color.get_luminance()
+			< grabber_style.bg_color.get_luminance()
+		and scroll_bar.custom_minimum_size.x >= 48.0)
 	# Click hook, same sibling class: option and check
 	# rows pressed silent while Buttons clicked. Real
 	# nodes through the autoload hook, Button as the
