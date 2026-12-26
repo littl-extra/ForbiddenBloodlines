@@ -568,7 +568,7 @@ func _build_ui() -> void:
 	report_style.set_corner_radius_all(16)
 	_report_panel.add_theme_stylebox_override("panel", report_style)
 	_report_panel.visible = false
-	Screen.fit(_report_panel)
+	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -330, 310, 330)
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
 	_report_label.position = Vector2(32, 28)
