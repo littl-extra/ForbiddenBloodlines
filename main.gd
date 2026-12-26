@@ -1247,6 +1247,21 @@ static func state_tone(from_state: String, to_state: String) -> Dictionary:
 	return {}
 
 
+## The victory fanfare is music, not an effect: both
+## notes pay the Music row like the battle pulse, so
+## turning music down quiets the celebration too. Part
+## and state tones stay effects. Pure table, pinned.
+static func fanfare_notes() -> Array:
+	return [
+		{"freq": 784.0, "dur": 0.22, "slide": 300.0,
+			"wave": "triangle", "delay": 0.0,
+			"music": true},
+		{"freq": 1046.0, "dur": 0.30, "slide": 400.0,
+			"wave": "triangle", "delay": 0.18,
+			"music": true},
+	]
+
+
 ## Movement sounds like the limbs: wings flap soft, Blast Hop
 ## boings, Burrow scrapes low, Rootstride knocks wood, Pounce
 ## springs, Slither hisses. Alternate steps sit a touch lower,
@@ -3348,10 +3363,21 @@ func _refresh() -> void:
 				if winner_body and winner_body.has_method("play_victory_hop"):
 					winner_body.play_victory_hop(0.16 * float(hop_idx))
 					hop_idx += 1
-			_tone(784.0, 0.22, 300.0, "triangle")
-			var fanfare := create_tween()
-			fanfare.tween_interval(0.18)
-			fanfare.tween_callback(_tone.bind(1046.0, 0.30, 400.0, "triangle"))
+			for note in fanfare_notes():
+				if float(note["delay"]) <= 0.0:
+					_tone(float(note["freq"]),
+						float(note["dur"]),
+						float(note["slide"]),
+						String(note["wave"]), 0.0, true)
+				else:
+					var fanfare := create_tween()
+					fanfare.tween_interval(
+						float(note["delay"]))
+					fanfare.tween_callback(_tone.bind(
+						float(note["freq"]),
+						float(note["dur"]),
+						float(note["slide"]),
+						String(note["wave"]), 0.0, true))
 	_title.text = "Nets %d%s" % [
 		battle.nets,
 		"  Squad wins." if winner == "player" else ("  Wild wins." if winner == "wild" else "")]

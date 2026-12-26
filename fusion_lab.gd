@@ -645,20 +645,48 @@ func _start_reveal(child: Dictionary) -> void:
 		mote.position = CHILD_POS
 		_world.add_child(mote)
 		_motes.append(mote)
-	_tone(220.0, 0.9, 330.0)
-	_tone(330.0, 0.9, 440.0)
-	var tween := create_tween()
-	tween.tween_interval(1.5)
-	tween.tween_callback(func() -> void:
-		_tone(523.0, 0.35, 0.0)
-		_tone(659.0, 0.35, 0.0))
-	tween.tween_interval(0.16)
-	tween.tween_callback(func() -> void: _tone(784.0, 0.4, 0.0))
-	tween.tween_interval(0.16)
-	tween.tween_callback(func() -> void:
-		_tone(float(_accent.get("tone", 1046.0)), 0.55, 0.0)
-		if String(_reveal_child.get("second", "")) != "":
-			_tone(1318.0, 0.7, 0.0))
+	for note in reveal_notes(
+			float(_accent.get("tone", 1046.0)),
+			String(_reveal_child.get("second", "")) != ""):
+		var delay := float(note["delay"])
+		if delay <= 0.0:
+			_tone(float(note["freq"]), float(note["dur"]),
+				float(note["slide"]), 0.0, true)
+		else:
+			var answer := create_tween()
+			answer.tween_interval(delay)
+			answer.tween_callback(_tone.bind(
+				float(note["freq"]), float(note["dur"]),
+				float(note["slide"]), 0.0, true))
+
+
+## The reveal arpeggio is music, not an effect: every
+## note pays the Music row like ambience and the battle
+## pulse, so a player who turned music down is not
+## blasted by the ceremony. Pure table, pinned; junk
+## accent reads the plain signature tone.
+static func reveal_notes(accent_tone: float,
+		has_second: bool) -> Array:
+	var accent := accent_tone if is_finite(accent_tone) \
+		and accent_tone > 0.0 else 1046.0
+	var notes := [
+		{"freq": 220.0, "dur": 0.9, "slide": 330.0,
+			"delay": 0.0, "music": true},
+		{"freq": 330.0, "dur": 0.9, "slide": 440.0,
+			"delay": 0.0, "music": true},
+		{"freq": 523.0, "dur": 0.35, "slide": 0.0,
+			"delay": 1.5, "music": true},
+		{"freq": 659.0, "dur": 0.35, "slide": 0.0,
+			"delay": 1.5, "music": true},
+		{"freq": 784.0, "dur": 0.4, "slide": 0.0,
+			"delay": 1.66, "music": true},
+		{"freq": accent, "dur": 0.55, "slide": 0.0,
+			"delay": 1.82, "music": true},
+	]
+	if has_second:
+		notes.append({"freq": 1318.0, "dur": 0.7,
+			"slide": 0.0, "delay": 1.82, "music": true})
+	return notes
 
 
 func _process(delta: float) -> void:

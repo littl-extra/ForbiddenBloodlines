@@ -498,6 +498,15 @@ func _init() -> void:
 		and main_scene.pulse_note(1, false).is_empty()
 		and float(main_scene.pulse_note(0, false)["volume_db"]) <= -20.0
 		and main_scene.pulse_note(-1, true).is_empty())
+	# Victory fanfare pays the Music row (TODO 1); part
+	# tones stay effects, the positive control.
+	var fanfare: Array = main_scene.fanfare_notes()
+	check("victory fanfare pays music row, parts stay sfx",
+		fanfare.size() == 2
+		and bool(fanfare[0]["music"])
+		and bool(fanfare[1]["music"])
+		and float(fanfare[1]["delay"]) > 0.0
+		and not main_scene.part_tone("ram").has("music"))
 	check("tense pulse pings off beats, calm pulse rests there",
 		main_scene.pulse_note(3, false).is_empty()
 		and not main_scene.pulse_note(3, true).is_empty()

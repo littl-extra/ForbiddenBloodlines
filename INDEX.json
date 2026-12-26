@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9525,
-   "bytes": 298279
+   "lines": 9507,
+   "bytes": 297432
   },
   {
    "path": "README.md",
@@ -353,8 +353,8 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 891,
-   "bytes": 33273,
+   "lines": 919,
+   "bytes": 34271,
    "functions": [
     {
      "name": "reveal_pose",
@@ -449,34 +449,34 @@
     },
     {
      "name": "_process",
-     "line": 664,
+     "line": 692,
      "args": "delta: float"
     },
     {
      "name": "_start_feed_beat",
-     "line": 779,
+     "line": 807,
      "args": "slots: Array",
      "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
     },
     {
      "name": "_process_feed",
-     "line": 812,
+     "line": 840,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 847,
+     "line": 875,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 855,
+     "line": 883,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 870,
+     "line": 898,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -750,8 +750,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3359,
-   "bytes": 125582,
+   "lines": 3385,
+   "bytes": 126336,
    "functions": [
     {
      "name": "_ready",
@@ -901,148 +901,154 @@
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
+     "name": "fanfare_notes",
+     "line": 1254,
+     "args": "",
+     "doc": "The victory fanfare is music, not an effect: both notes pay the Music row like the battle pulse, so turning music down quiets the celebration too. Part and state tones stay effects. Pure table, pinned."
+    },
+    {
      "name": "move_tone",
-     "line": 1255,
+     "line": 1270,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1289,
+     "line": 1304,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1311,
+     "line": 1326,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1331,
+     "line": 1346,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1346,
+     "line": 1361,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1377,
+     "line": 1392,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "_big_beat",
-     "line": 1403,
+     "line": 1418,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1441,
+     "line": 1456,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1451,
+     "line": 1466,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1466,
+     "line": 1481,
      "args": "part_id: String"
     },
     {
      "name": "floater_rise",
-     "line": 1487,
+     "line": 1502,
      "args": "reduce: bool = false",
      "doc": "Damage and heal numbers rise and fade. Reduce motion holds the number where it landed; the fade still reads, like the feed hearts. Pure, pinned by the suite."
     },
     {
      "name": "_floater",
-     "line": 1491,
+     "line": 1506,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1515,
+     "line": 1530,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_capture_reveal",
-     "line": 1736,
+     "line": 1751,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1831,
+     "line": 1846,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1868,
+     "line": 1883,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2160,
+     "line": 2175,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2343,
+     "line": 2358,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2464,
+     "line": 2479,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2472,
+     "line": 2487,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2488,
+     "line": 2503,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2498,
+     "line": 2513,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2660,
+     "line": 2675,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2669,
+     "line": 2684,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2737,
+     "line": 2752,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2803,
+     "line": 2818,
      "args": ""
     }
    ],
@@ -1684,8 +1690,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 439,
-   "bytes": 19802,
+   "lines": 454,
+   "bytes": 20530,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5103,8 +5109,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1843,
-   "bytes": 86691,
+   "lines": 1852,
+   "bytes": 87072,
    "functions": [
     {
      "name": "check",
@@ -5400,8 +5406,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 333,
-   "bytes": 15424,
+   "lines": 349,
+   "bytes": 16129,
    "functions": [
     {
      "name": "check",

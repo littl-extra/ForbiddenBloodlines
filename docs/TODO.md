@@ -357,6 +357,21 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Ceremony tones pay Music 2026-12-25 (watchdog):
+  ambience and the battle pulse paid the Music row;
+  the fusion reveal arpeggio and victory fanfare
+  paid SFX only, so turning music down still left
+  the ceremonies at full blast. Both are pure note
+  tables now, every note music, timing unchanged;
+  part and state tones stay effects. Pins in
+  test_fusion and test_battle_slice with effects
+  positive control. All 21 suites green, zero script
+  errors (2,390 PASS); eyes Settings title portrait
+  and battle landscape, every row plus Close visible
+  (renders all four hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

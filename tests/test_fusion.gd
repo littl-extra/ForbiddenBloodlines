@@ -147,6 +147,22 @@ func _init() -> void:
 	var scene = load("res://fusion_lab.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
+	# Reveal arpeggio pays the Music row (TODO 1): every
+	# note music, second bloodline adds the high note,
+	# junk accent reads the plain tone, delays ordered.
+	var reveal_plain: Array = scene.reveal_notes(1046.0, false)
+	var reveal_second: Array = scene.reveal_notes(NAN, true)
+	var reveal_music := reveal_plain.size() == 6 \
+		and reveal_second.size() == 7
+	var reveal_delay := 0.0
+	for note in reveal_second:
+		reveal_music = reveal_music and bool(note["music"]) \
+			and float(note["delay"]) >= reveal_delay
+		reveal_delay = float(note["delay"])
+	check("fusion reveal notes pay music row",
+		reveal_music
+		and float(reveal_second[5]["freq"]) == 1046.0
+		and float(reveal_second[6]["freq"]) == 1318.0)
 	check("fusion lab builds", scene._result.get("ok", false))
 	check("fusion lab is 3D", scene is Node3D)
 	var lab_cam: Camera3D = null
