@@ -193,6 +193,17 @@ static func part_icon(part_id: String, slot: String = "") -> String:
 	return GENERIC
 
 
+## Face for a battle unit in the CT strip and cards.
+## You wear the ranger cloak, your real painted face,
+## never a creature head borrowed from kiln parts.
+## Creatures wear their own head part.
+static func unit_icon(u: Dictionary) -> String:
+	if bool(u.get("player_avatar", false)):
+		return "icon_gear_cloak"
+	var parts: Dictionary = u.get("parts", {})
+	return part_icon(String(parts.get("head", "")), "head")
+
+
 static func action_icon(action_id: String) -> String:
 	return String(ACTIONS.get(action_id, GENERIC))
 

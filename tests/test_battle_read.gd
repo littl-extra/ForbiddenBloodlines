@@ -61,21 +61,22 @@ func _init() -> void:
 	check("queue junk actor ignored",
 		BattleRead.queue_order(overshoot, "ghost")[0] == "ember")
 
-	# Chips: NOW gold, NEXT named, sides bordered.
-	var now := BattleRead.chip_spec(0, "wild")
-	check("now chip says NOW", now["tag"] == "NOW")
-	check("now chip gold whoever acts",
+	# CT strip icons only (Micheal ruling 2026-12-26):
+	# actor gold ring, sides bordered, no tags or names.
+	var now := BattleRead.strip_spec(0, "wild")
+	check("strip actor ring", bool(now["ring"]))
+	check("strip actor gold whoever acts",
 		now["fill"] == BattleRead.ACTOR)
-	var next := BattleRead.chip_spec(1, "player")
-	check("next chip says NEXT", next["tag"] == "NEXT")
-	check("next chip border is side blue",
+	var next := BattleRead.strip_spec(1, "player")
+	check("strip next no ring", not bool(next["ring"]))
+	check("strip next border is side blue",
 		next["border"] == BattleRead.PLAYER)
-	var third := BattleRead.chip_spec(2, "wild")
-	check("third chip numbered", third["tag"] == "3")
+	var third := BattleRead.strip_spec(2, "wild")
+	check("strip face small", int(third["face_px"]) == 40)
 	check("wild border is rose",
 		third["border"] == BattleRead.WILD)
 	check("junk team border muted, never gold",
-		BattleRead.chip_spec(3, "spectator")["border"]
+		BattleRead.strip_spec(3, "spectator")["border"]
 			!= BattleRead.ACTOR)
 	check("chip width shares panel",
 		absf(BattleRead.chip_width(480.0, 6) - 80.0) < 0.01)
@@ -128,7 +129,7 @@ func _init() -> void:
 	check("status words name stun", words.contains("STUNNED"))
 	check("status words name poison stacks",
 		words.contains("POISON x3"))
-	check("status words name keep", words.contains("KEEP"))
+	check("status words never name keep", not words.contains("KEEP"))
 	check("status words name shield and heat",
 		words.contains("SHIELD 7") and words.contains("HEAT x2"))
 	check("clean unit status words empty",
@@ -185,37 +186,35 @@ func _init() -> void:
 	check("capture ready but moved far says move closer",
 		not bool(cap_blocked["net_enabled"])
 		and cap_blocked["net_state"] == "move closer")
-	var cap_keep_first := BattleRead.capture_state({
-		"player_turn": true, "nets": 3,
-		"stunned_name": "Squall Jay", "any_wild": true})
-	check("capture stunned unflagged says keep first",
-		cap_keep_first["net_state"] == "Keep first"
-		and bool(cap_keep_first["keep_enabled"])
-		and String(cap_keep_first["keep_state"]).contains("Squall"))
+	# Keep dead by ruling: one Net verb, stun is the step.
+	var cap_stun_first := BattleRead.capture_state({
+		"player_turn": true, "nets": 3, "any_wild": true})
+	check("capture awake foe says stun first no keep verb",
+		cap_stun_first["net_state"] == "stun a foe first"
+		and not cap_stun_first.has("keep_state"))
 	var cap_stun := BattleRead.capture_state({
 		"player_turn": true, "nets": 3,
-		"keep_name": "Moss Stag", "any_wild": true})
-	check("capture flagged awake says stun named foe",
+		"selected_name": "Moss Stag", "selected_wild": true,
+		"any_wild": true})
+	check("capture selected awake says stun named foe",
 		String(cap_stun["net_state"]).contains("stun Moss"))
 	var cap_plain := BattleRead.capture_state({
 		"player_turn": true, "nets": 3, "any_wild": true})
-	check("capture plain path keep then stun, flag nearest",
-		cap_plain["net_state"] == "Keep, then stun"
-		and cap_plain["keep_state"] == "flag nearest"
-		and bool(cap_plain["keep_enabled"]))
+	check("capture plain path stun a foe first",
+		cap_plain["net_state"] == "stun a foe first"
+		and not bool(cap_plain["net_enabled"]))
 	var cap_selected := BattleRead.capture_state({
 		"player_turn": true, "nets": 3,
 		"selected_name": "Thorn Hare", "selected_wild": true,
 		"any_wild": true})
-	check("capture selected foe flagged by name",
-		String(cap_selected["keep_state"]).contains("Thorn"))
+	check("capture selected foe stun by name",
+		String(cap_selected["net_state"]).contains("Thorn"))
 	var cap_flagged := BattleRead.capture_state({
 		"player_turn": true, "nets": 3,
-		"selected_name": "Thorn Hare", "selected_wild": true,
-		"selected_keep": true, "any_wild": true})
-	check("capture flagged foe unkeep offered",
-		cap_flagged["keep_title"] == "Unkeep"
-		and cap_flagged["keep_state"] == "flagged")
+		"ready_name": "Thorn Hare", "any_wild": true})
+	check("capture stunned foe catch offered no flag",
+		cap_flagged["net_state"] == "catch Thorn"
+		and bool(cap_flagged["net_enabled"]))
 	var cap_no_nets := BattleRead.capture_state({
 		"player_turn": true, "nets": 0,
 		"ready_name": "Pebble Goat", "any_wild": true})
@@ -225,22 +224,21 @@ func _init() -> void:
 	var cap_wild_turn := BattleRead.capture_state({
 		"player_turn": false, "nets": 3,
 		"ready_name": "Pebble Goat", "any_wild": true})
-	check("capture wild turn both buttons say so",
+	check("capture wild turn net says so",
 		cap_wild_turn["net_state"] == "not your turn"
-		and cap_wild_turn["keep_state"] == "not your turn"
-		and not bool(cap_wild_turn["net_enabled"])
-		and not bool(cap_wild_turn["keep_enabled"]))
+		and not cap_wild_turn.has("keep_state")
+		and not bool(cap_wild_turn["net_enabled"]))
 	var cap_none := BattleRead.capture_state({
 		"player_turn": true, "nets": 3, "any_wild": false})
 	check("capture no wild foe plain",
-		cap_none["keep_state"] == "no wild foe"
-		and not bool(cap_none["keep_enabled"]))
-	# Order titles: Strike/Shove only ever mean You.
+		cap_none["net_state"] == "no wild foe"
+		and not bool(cap_none["net_enabled"]))
+	# Order titles: Strike/Club only ever mean You.
 	var titles_you := BattleRead.order_titles(
 		{"player_avatar": true}, "Ember Lob", "Smoke Veil")
-	check("avatar titles strike shove",
+	check("avatar titles strike club",
 		titles_you["head"] == "Strike"
-		and titles_you["tail"] == "Shove")
+		and titles_you["tail"] == "Club")
 	var titles_creature := BattleRead.order_titles(
 		{"player_avatar": false}, "Ember Lob", "Smoke Veil")
 	check("creature titles own parts never strike",
@@ -249,7 +247,7 @@ func _init() -> void:
 	check("empty actor titles plain head tail",
 		BattleRead.order_titles({}, "x", "y")["head"] == "Head")
 	check("warlord mini word never net it",
-		BattleRead.mini_word({"stun_turns": 1, "keep": true,
+		BattleRead.mini_word({"stun_turns": 1,
 			"wild": true, "warlord": true}) == "STUNNED")
 
 	# Preview and chevron.
@@ -279,8 +277,8 @@ func _init() -> void:
 		main_src.contains("src/battle_read.gd"))
 	check("main queue from spec order",
 		main_src.contains("BattleRead.queue_order"))
-	check("main chips from spec",
-		main_src.contains("BattleRead.chip_spec"))
+	check("main strip from spec",
+		main_src.contains("BattleRead.strip_spec"))
 	check("main capture state from spec",
 		main_src.contains("BattleRead.capture_state"))
 	check("main order titles from spec",
@@ -319,22 +317,22 @@ func _init() -> void:
 		BattleRead.plate_mode(false, false, true) == "full")
 	check("bystander plate mini",
 		BattleRead.plate_mode(false, false, false) == "mini")
-	check("mini word net moment",
-		BattleRead.mini_word({"stun_turns": 1, "keep": true,
+	check("mini word net moment any stunned wild",
+		BattleRead.mini_word({"stun_turns": 1,
 			"wild": true}) == "NET IT")
 	check("mini word stunned plain",
 		BattleRead.mini_word({"stun_turns": 1}) == "STUNNED")
-	check("mini word keep plain",
-		BattleRead.mini_word({"keep": true}) == "KEEP")
+	check("mini word no keep word",
+		BattleRead.mini_word({"keep": true}) == "")
 	check("mini word ko",
 		BattleRead.mini_word({"ko": true,
 			"stun_turns": 1}) == "KO")
 	check("mini word quiet when nothing to say",
 		BattleRead.mini_word({"statuses": {"poison": {}},
 			"trait": "stonebelly"}) == "")
-	check("chip names now next only",
-		BattleRead.chip_shows_name(0)
-			and BattleRead.chip_shows_name(1)
+	check("strip faces carry no names",
+		not BattleRead.chip_shows_name(0)
+			and not BattleRead.chip_shows_name(1)
 			and not BattleRead.chip_shows_name(2)
 			and not BattleRead.chip_shows_name(7))
 
@@ -378,8 +376,8 @@ func _init() -> void:
 		main_src.contains("BattleRead.mini_word"))
 	check("main skill why from spec",
 		main_src.contains("BattleRead.skill_why"))
-	check("main chip names from spec",
-		main_src.contains("BattleRead.chip_shows_name"))
+	check("main strip faces from spec",
+		main_src.contains("IconSet.unit_icon"))
 
 	# Bottom orders: portrait two readable rows,
 	# landscape one compact row, no hint or log row.

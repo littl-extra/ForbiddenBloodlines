@@ -100,7 +100,7 @@ static func shield_scale(shield: int) -> float:
 	return 0.82 + 0.33 * clampf(float(shield) / 20.0, 0.0, 1.0)
 
 
-## Keep is a promise shape, not a word: a heart pulses over
+## Net moment shape, not a word: a heart pulses over a stunned wild foe,
 ## the flagged foe for exactly as long as the flag holds.
 static func apply_keep_tell(root: Node3D, keep: bool) -> void:
 	var heart := root.get_node_or_null("KeepTell")
@@ -108,7 +108,7 @@ static func apply_keep_tell(root: Node3D, keep: bool) -> void:
 		heart.visible = keep
 
 
-## The net window, pure: open only on a stunned Keep foe the
+## The net window, pure: open only on a stunned wild foe the
 ## core would let a net take. Urgency climbs as the stun
 ## runs out, so the last turn pulses fastest and reddest.
 static func net_window_spec(ready: bool,

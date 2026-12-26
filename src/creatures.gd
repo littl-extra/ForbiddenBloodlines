@@ -138,14 +138,13 @@ static func starter(bloodline: String, pos: Vector2i, id: String = "") -> Dictio
 	}
 
 
-## Slice 1 demo: Kiln, Shell and Gale against their own wheel,
-## one wild flagged Keep so the Net comes out.
+## Slice 1 demo: Kiln, Shell and Gale against their own wheel.
+## Any stunned wild foe nets; no flag step.
 static func demo_squad(seed_value: int = 20261224) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var keep_wild := wild("shell", Vector2i(20, 10), rng, "wild_shell")
-	keep_wild["keep"] = true
-	# Base stats on the Keep target so the demo capture reads clean.
+	# Base stats on the demo prey so the capture reads clean.
 	keep_wild["stats"] = species_base("shell", 0)
 	keep_wild["trait"] = ""
 	return [

@@ -61,7 +61,7 @@ func _init() -> void:
 		and march["path"][2] == Vector2i(10, 100))
 	check("off-map path is empty", world.path_to(Vector2i(999, 999)).is_empty())
 
-	# Den battle roster flags a Keep target.
+	# Den battle roster: any wild nets, no flag.
 	world.move_left = 30
 	world.move_to(Vector2i(18, 88))
 	var den := world.node_by_id("den_briar")
@@ -77,8 +77,9 @@ func _init() -> void:
 	for unit in units:
 		if bool(unit.get("keep", false)):
 			keep_count += 1
+		if bool(unit.get("wild", false)):
 			keep_unit = unit
-	check("one wild flagged keep", keep_count == 1)
+	check("no wild flagged, capture needs no flag", keep_count == 0)
 
 	# Capture joins roster, den respawns in two days.
 	var captured := [keep_unit]
@@ -182,9 +183,9 @@ func _init() -> void:
 	# names what a place holds before move is paid for it.
 	var scout = Expedition.new(7)
 	var den_words: String = scout.node_preview(Vector2i(18, 88))
-	check("den preview names defenders and the Keep",
+	check("den preview names defenders and capture",
 		den_words.contains("1 Briar")
-		and den_words.contains("The Briar is the Keep"))
+		and den_words.contains("Stun one, net it"))
 	var farm_words: String = scout.node_preview(Vector2i(30, 100))
 	check("resource preview names guards and daily yield",
 		farm_words.contains("Guarded by 2 Briar, 1 Shell")
@@ -413,7 +414,7 @@ func _init() -> void:
 			"name": "Thorn Den", "respawn_days": 0},
 		"explored": true, "objective": true,
 		"cost": 12, "move_left": 30,
-		"preview": "Wild here: 2 Briar, 1 Gale. Keep."})
+		"preview": "Wild here: 2 Briar, 1 Gale. Stun one."})
 	check("chip objective spec is name and wild only",
 		objective_spec["title"] == "Thorn Den"
 		and String(objective_spec["state"])

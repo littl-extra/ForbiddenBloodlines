@@ -297,7 +297,7 @@ func spire_unlocked() -> bool:
 
 ## What a place holds, in words, before the player pays move
 ## to learn it the hard way (new player audit 14). One read
-## owns the march popup: defenders and the Keep, daily yield,
+## owns the march popup: defenders and capture, daily yield,
 ## claimed/raided/empty state, warlord and Spire terms. The
 ## scene adds only the name and the march cost.
 func node_preview(pos: Vector2i) -> String:
@@ -314,10 +314,9 @@ func node_preview(pos: Vector2i) -> String:
 				var days := int(node["respawn_days"])
 				return "Empty den. Wild return %s." % (
 					"tomorrow" if days == 1 else "in %d days" % days)
-			return "Wild here: %s. The %s is the Keep: break " \
-				% [_defenders_line(node),
-				Bloodlines.display_name(String(node["bloodlines"][0]))] \
-				+ "its poise, stun it, net it to capture."
+			return "Wild here: %s. Stun one, net it, " \
+				% _defenders_line(node) \
+				+ "it joins you."
 		"stronghold":
 			if bool(node["claimed"]):
 				return "Claimed. It widened your marching squad."
@@ -355,7 +354,7 @@ func node_preview(pos: Vector2i) -> String:
 
 
 ## "2 Briar, 1 Gale", in the order the fight fields them, so
-## the first name is the Keep the battle flags.
+## the order the fight fields them.
 func _defenders_line(node: Dictionary) -> String:
 	var order: Array = []
 	var counts := {}
@@ -462,7 +461,7 @@ func squad_cap() -> int:
 
 
 ## Battle roster for a node: your marching squad against its
-## defenders, first defender flagged Keep where capture is legal.
+## defenders. Any stunned wild foe can be netted; no flag.
 func battle_roster(node: Dictionary) -> Array:
 	var units: Array = []
 	var spots := [Vector2i(1, 7), Vector2i(1, 10), Vector2i(1, 13),
@@ -498,8 +497,6 @@ func battle_roster(node: Dictionary) -> Array:
 		_capture_serial += 1
 		var wild = Creatures.wild(String(bloodlines[i]), wild_spots[i % wild_spots.size()],
 			_rng, "wild_%s_%d" % [node["id"], _capture_serial])
-		if i == 0:
-			wild["keep"] = true
 		units.append(wild)
 	return units
 

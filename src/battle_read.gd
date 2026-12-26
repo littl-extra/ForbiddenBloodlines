@@ -79,21 +79,21 @@ static func queue_order(units: Array,
 	return ids
 
 
-## One queue chip: NOW for the actor, NEXT for the unit
-## after, then plain order numbers. The actor chip is
-## gold filled with dark words; every other chip is
-## indigo with a side-color border, so side reads even
-## when two creatures share a species name.
-static func chip_spec(index: int, team: String) -> Dictionary:
+## CT strip (Micheal, 2026-12-26: CT massive, no
+## cards, icons only). One small face per unit in
+## acting order, side-color border, gold ring on the
+## actor, thin CT fill under the face. No tag, no
+## name, no card. Names live on the actor line and
+## the plates; the strip answers who is next only.
+const STRIP_FACE_PX := 40
+const STRIP_H := 56
+
+static func strip_spec(index: int, team: String) -> Dictionary:
 	if index <= 0:
-		return {"tag": "NOW", "fill": ACTOR,
-			"border": Color(1.0, 0.95, 0.70), "word": PANEL,
-			"scale": 1.12}
-	return {
-		"tag": "NEXT" if index == 1 else str(index + 1),
-		"fill": PANEL, "border": side_color(team),
-		"word": CREAM, "scale": 1.0,
-	}
+		return {"fill": ACTOR, "border": Color(1.0, 0.95, 0.70),
+			"ring": true, "face_px": STRIP_FACE_PX}
+	return {"fill": PANEL, "border": side_color(team),
+		"ring": false, "face_px": STRIP_FACE_PX}
 
 
 ## Names in chips and plates stay one short line.
@@ -168,8 +168,6 @@ static func status_words(u: Dictionary) -> String:
 		words.append("SHIELD %d" % int(u["shield"]))
 	if int(u.get("heat_stacks", 0)) > 0:
 		words.append("HEAT x%d" % int(u["heat_stacks"]))
-	if bool(u.get("keep", false)):
-		words.append("KEEP")
 	return " · ".join(words)
 
 
@@ -220,12 +218,10 @@ static func terrain_color(level: int, kind: String = "") -> Color:
 
 
 ## Capture path in plain button words (Micheal,
-## 2026-12-26): Net had no visible way in. The two
-## capture buttons now say the exact next step and
-## who it is for, so no log or hint bar has to teach
-## it. Ready means the core would capture on tap:
-## stunned, flagged Keep, wild, not a warlord, nets
-## in hand, and either in reach or free to move in.
+## 2026-12-26: Keep useless, go). One verb: Net.
+## Any stunned wild foe is the moment; before that
+## the button says the plain next step, fill poise.
+## Ready means the core would capture on tap.
 static func capture_state(state: Dictionary) -> Dictionary:
 	var player_turn := bool(state.get("player_turn", false))
 	var nets := int(state.get("nets", 0))
@@ -236,13 +232,8 @@ static func capture_state(state: Dictionary) -> Dictionary:
 	var selected := String(
 		state.get("selected_name", "")).split(" ")[0]
 	var selected_wild := bool(state.get("selected_wild", false))
-	var selected_keep := bool(state.get("selected_keep", false))
-	var stunned := String(
-		state.get("stunned_name", "")).split(" ")[0]
-	var keep_foe := String(
-		state.get("keep_name", "")).split(" ")[0]
 	var any_wild := bool(state.get("any_wild", false))
-	var net_state := "Keep, then stun"
+	var net_state := "stun a foe first"
 	var net_enabled := false
 	if nets <= 0:
 		net_state = "no nets"
@@ -254,49 +245,27 @@ static func capture_state(state: Dictionary) -> Dictionary:
 		else:
 			net_state = "catch " + ready
 			net_enabled = true
-	elif stunned != "":
-		net_state = "Keep first"
-	elif keep_foe != "":
-		net_state = "stun " + keep_foe
-	var keep_state := "flag capture"
-	var keep_enabled := false
-	var keep_title := "Keep"
-	if not player_turn:
-		keep_state = "not your turn"
-	elif selected_wild and selected_keep:
-		keep_title = "Unkeep"
-		keep_state = "flagged"
-		keep_enabled = true
-	elif selected_wild:
-		keep_state = "flag " + selected
-		keep_enabled = true
-	elif stunned != "":
-		keep_state = "flag " + stunned
-		keep_enabled = true
-	elif any_wild:
-		keep_state = "flag nearest"
-		keep_enabled = true
-	else:
-		keep_state = "no wild foe"
+	elif selected_wild and selected != "":
+		net_state = "stun " + selected
+	elif not any_wild:
+		net_state = "no wild foe"
 	return {
 		"net_enabled": net_enabled,
 		"net_state": net_state,
-		"keep_enabled": keep_enabled,
-		"keep_state": keep_state,
-		"keep_title": keep_title,
 	}
 
 
 ## Skill button titles from the acting unit only.
-## Strike and Shove belong to You, never to a creature
+## Strike and Club belong to You, never to a creature
 ## whose turn it is; a creature wears its own Head
-## and Tail part names, wild or yours.
+## and Tail part names, wild or yours. Shove is dead:
+## it veiled an ally and pushed nothing.
 static func order_titles(actor: Dictionary,
 		head_name: String, tail_name: String) -> Dictionary:
 	if actor.is_empty():
 		return {"head": "Head", "tail": "Tail"}
 	if bool(actor.get("player_avatar", false)):
-		return {"head": "Strike", "tail": "Shove"}
+		return {"head": "Strike", "tail": "Club"}
 	return {
 		"head": "Head · " + head_name,
 		"tail": "Tail · " + tail_name,
@@ -332,21 +301,17 @@ static func plate_mode(is_actor: bool, is_target: bool,
 
 
 ## The one word a mini plate may carry. Capture state
-## outranks everything: stunned plus Keep is the net
+## outranks everything: a stunned wild foe is the net
 ## moment and says so. Trait and long status lists
 ## never print here; the target card owns those.
 static func mini_word(u: Dictionary) -> String:
 	if bool(u.get("ko", false)) or bool(u.get("dead", false)):
 		return "KO"
-	var stunned := int(u.get("stun_turns", 0)) > 0
-	if stunned and bool(u.get("keep", false)) \
-			and bool(u.get("wild", false)) \
-			and not bool(u.get("warlord", false)):
-		return "NET IT"
-	if stunned:
+	if int(u.get("stun_turns", 0)) > 0:
+		if bool(u.get("wild", false)) \
+				and not bool(u.get("warlord", false)):
+			return "NET IT"
 		return "STUNNED"
-	if bool(u.get("keep", false)):
-		return "KEEP"
 	return ""
 
 
@@ -364,7 +329,7 @@ const HEAD_WHY := {
 	"bile_spit": "poison stacks",
 }
 const TAIL_WHY := {
-	"smoke_veil": "veil ally",
+	"smoke_veil": "hide ally from ranged hits",
 	"pollen_puff": "heal and cleanse ally",
 	"upheave": "raise foe ground",
 	"mark": "mark foe, squad hits harder",
@@ -404,11 +369,10 @@ static func skill_why(slot: String, part_id: String,
 	return line
 
 
-## Queue chips carry face, tag, and CT only. Names in
-## every chip repeated the plates and truncated to
-## noise; NOW and NEXT names live on the actor card.
+## Strip faces carry no names at all. Six truncated
+## names repeated the plates as noise.
 static func chip_shows_name(index: int) -> bool:
-	return index <= 1
+	return false
 
 
 ## Actor chevron bob: fast, small, bounded. Reduce
@@ -419,7 +383,7 @@ static func chevron_offset(t: float, reduce_motion: bool) -> float:
 	return 0.09 * (0.5 + 0.5 * sin(t * 6.0))
 
 
-## Queue chip width inside the panel: every living unit
+## Strip face width inside the panel: every living unit
 ## up to the cap shares the row, never overflow.
 static func chip_width(panel_w: float, count: int) -> float:
 	if not is_finite(panel_w) or panel_w <= 0.0 or count <= 0:

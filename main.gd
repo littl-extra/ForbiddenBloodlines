@@ -65,7 +65,6 @@ var _gambits_button: Button
 var _head_button: Button
 var _tail_button: Button
 var _net_button: Button
-var _keep_button: Button
 var _editor: Panel
 var _editor_idx := 0
 var _selected_target := ""
@@ -204,79 +203,77 @@ func _build_ui() -> void:
 	_timeline = Label.new()
 	_timeline.visible = false
 	layer.add_child(_timeline)
-	# Turn queue (battle readability): face chips in acting
-	# order across the top. Gold NOW chip is the actor,
-	# NEXT follows, side color borders say whose creature
-	# is whose even when species names repeat. The old
-	# anonymous CT dots could not answer who acts next.
+	# CT strip (Micheal, 2026-12-26: massive, no cards,
+	# icons only). Small faces in acting order, side
+	# border, gold ring on the actor. Nothing else.
 	_ct_panel = Panel.new()
-	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 92, 14, -162, 112)
+	place(_ct_panel, 0.0, 0.0, 1.0, 0.0, 92, 12, -162, 12 + BattleRead.STRIP_H + 12)
 	var ct_style := StyleBoxFlat.new()
 	ct_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
 	ct_style.border_color = Color(0.72, 0.58, 0.28)
 	ct_style.set_border_width_all(2)
 	ct_style.set_corner_radius_all(12)
 	_ct_panel.add_theme_stylebox_override("panel", ct_style)
-	Screen.wide(_ct_panel, 0, 0, 1, 0, 92, 14, -182, 112)
+	Screen.wide(_ct_panel, 0, 0, 1, 0, 92, 12, -688, 12 + BattleRead.STRIP_H + 12)
 	layer.add_child(_ct_panel)
 	# Actor card under the queue, left: face, name, HP bar,
 	# poise. It used to sit over the order bar in portrait.
 	_card_panel = Panel.new()
-	place(_card_panel, 0.0, 0.0, 0.0, 0.0, 16, 122, 404, 218)
+	place(_card_panel, 0.0, 0.0, 0.0, 0.0, 16, 88, 356, 152)
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
 	card_style.border_color = BattleRead.ACTOR
 	card_style.set_border_width_all(3)
 	card_style.set_corner_radius_all(12)
 	_card_panel.add_theme_stylebox_override("panel", card_style)
-	Screen.wide(_card_panel, 0, 0, 0, 0, 16, 122, 470, 218)
+	Screen.wide(_card_panel, 0, 0, 0, 0, 16, 88, 380, 152)
 	layer.add_child(_card_panel)
 	_card_icon = TextureRect.new()
-	_card_icon.position = Vector2(10, 12)
-	_card_icon.size = Vector2(64, 64)
+	_card_icon.position = Vector2(8, 8)
+	_card_icon.size = Vector2(48, 48)
 	_card_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_card_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_card_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card_panel.add_child(_card_icon)
 	_card = Label.new()
-	_card.position = Vector2(84, 8)
-	_card.size = Vector2(296, 56)
+	_card.position = Vector2(64, 6)
+	_card.size = Vector2(316, 30)
 	_card.add_theme_font_size_override("font_size", 23)
 	_card.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
 	_card_panel.add_child(_card)
 	var card_hp_bg := ColorRect.new()
 	card_hp_bg.color = BattleRead.HP_TRACK
-	card_hp_bg.position = Vector2(84, 74)
-	card_hp_bg.size = Vector2(200, 10)
+	card_hp_bg.position = Vector2(64, 42)
+	card_hp_bg.size = Vector2(270, 10)
 	_card_panel.add_child(card_hp_bg)
 	_card_hp_fill = ColorRect.new()
-	_card_hp_fill.position = Vector2(84, 74)
-	_card_hp_fill.size = Vector2(200, 10)
+	_card_hp_fill.position = Vector2(64, 42)
+	_card_hp_fill.size = Vector2(270, 10)
 	_card_panel.add_child(_card_hp_fill)
 	# Target card right of the actor card, only when a foe
 	# is tapped: face, HP, poise, status, Head preview.
 	_target_panel = Panel.new()
-	place(_target_panel, 1.0, 0.0, 1.0, 0.0, -316, 122, -16, 218)
+	place(_target_panel, 1.0, 0.0, 1.0, 0.0, -316, 88, -16, 184)
 	var target_style := StyleBoxFlat.new()
 	target_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
 	target_style.border_color = BattleRead.TARGET
 	target_style.set_border_width_all(3)
 	target_style.set_corner_radius_all(12)
 	_target_panel.add_theme_stylebox_override("panel", target_style)
-	Screen.wide(_target_panel, 1, 0, 1, 0, -470, 122, -16, 218)
+	Screen.wide(_target_panel, 1, 0, 1, 0, -470, 88, -16, 184)
 	_target_panel.visible = false
 	layer.add_child(_target_panel)
 	_target_icon = TextureRect.new()
-	_target_icon.position = Vector2(10, 12)
-	_target_icon.size = Vector2(64, 64)
+	_target_icon.position = Vector2(8, 8)
+	_target_icon.size = Vector2(48, 48)
 	_target_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_target_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_target_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_target_panel.add_child(_target_icon)
 	_target_label = Label.new()
-	_target_label.position = Vector2(84, 6)
-	_target_label.size = Vector2(216, 76)
+	_target_label.position = Vector2(64, 6)
+	_target_label.size = Vector2(236, 84)
 	_target_label.add_theme_font_size_override("font_size", 17)
 	_target_label.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
@@ -308,7 +305,6 @@ func _build_ui() -> void:
 	_head_button = _button(layer, "Head", Vector2(16, 1040), func() -> void: _order("head"))
 	_tail_button = _button(layer, "Tail", Vector2(156, 1040), func() -> void: _order("tail"))
 	_net_button = _button(layer, "Net", Vector2(296, 1040), func() -> void: _order("net"))
-	_keep_button = _button(layer, "Keep", Vector2(436, 1040), func() -> void: _toggle_keep())
 	_wait_button = _button(layer, "Wait", Vector2(436, 1040), func() -> void: _order("wait"))
 	_auto_button = _button(layer, "Auto", Vector2(576, 1040), func() -> void:
 		auto_mode = not auto_mode
@@ -331,7 +327,7 @@ func _build_ui() -> void:
 		auto_mode = false
 	_exit_button = _button(layer, "Retreat", Vector2(576, 1040), func() -> void: _on_exit())
 	for b in [_head_button, _tail_button, _net_button,
-			_keep_button, _wait_button, _exit_button,
+			_wait_button, _exit_button,
 			_gambits_button, _auto_button]:
 		layer.remove_child(b)
 		_action_bar.add_child(b)
@@ -344,7 +340,6 @@ func _build_ui() -> void:
 	_why_head = _head_button.get_node("OrderWhy") as Label
 	_why_tail = _tail_button.get_node("OrderWhy") as Label
 	_dress_utility_button(_net_button, "Net", "net")
-	_dress_utility_button(_keep_button, "Keep", "keep")
 	_dress_utility_button(_wait_button, "Wait", "wait")
 	_dress_utility_button(_exit_button, "Retreat", "retreat")
 	_dress_utility_button(_gambits_button, "Gambits", "gambits")
@@ -861,7 +856,7 @@ func _layout_order_buttons() -> void:
 	var view := get_viewport().get_visible_rect().size
 	_orders_wide = view.x > view.y
 	var utility: Array = []
-	for b in [_net_button, _keep_button, _wait_button,
+	for b in [_net_button, _wait_button,
 			_exit_button, _gambits_button, _auto_button]:
 		if b != null and b.visible:
 			utility.append(b)
@@ -935,7 +930,7 @@ func _layout_order_buttons() -> void:
 ## button style alone left bright icons on dead orders.
 func _paint_order_buttons() -> void:
 	for b in [_head_button, _tail_button, _net_button,
-			_keep_button, _wait_button, _exit_button,
+			_wait_button, _exit_button,
 			_gambits_button, _auto_button]:
 		if b == null:
 			continue
@@ -1006,49 +1001,6 @@ func _refresh_weather() -> void:
 	_weather.configure("fight", line, fraction, day,
 		20261224, Vector3(-2.5, 1.1, 0),
 		Vector3(6.5, 1.5, 5.0))
-
-
-func _toggle_keep() -> void:
-	# Keep is the visible first capture step, never a
-	# hidden tap-then-flag puzzle (Micheal, 2026-12-26).
-	# With a wild foe tapped it flags that foe. With
-	# none tapped it flags the stunned wild foe first,
-	# else the nearest wild foe to the actor, and
-	# selects it so the target card and Net state name
-	# the same creature. Warlord creatures cannot be
-	# netted, so they are never offered.
-	var selected: Dictionary = battle.unit(_selected_target) \
-		if _selected_target != "" else {}
-	if not selected.is_empty() and bool(selected.get("wild", false)) \
-			and battle.alive(selected) \
-			and not bool(selected.get("warlord", false)):
-		_toggle_keep_selected()
-		return
-	var actor: Dictionary = battle.unit(battle.next_actor())
-	var best: Dictionary = {}
-	var best_score := 999999
-	for u in battle.units:
-		if not bool(u.get("wild", false)) or not battle.alive(u) \
-				or bool(u.get("warlord", false)):
-			continue
-		var score := 0
-		if int(u.get("stun_turns", 0)) <= 0:
-			score += 10000
-		if bool(u.get("keep", false)):
-			score += 1000
-		if not actor.is_empty():
-			score += Battle.dist(actor["pos"], u["pos"])
-		if score < best_score:
-			best_score = score
-			best = u
-	if best.is_empty():
-		_tone(160.0, 0.12, -120.0, "square")
-		return
-	_selected_target = String(best["id"])
-	if bool(best.get("keep", false)):
-		_refresh()
-		return
-	_toggle_keep_selected()
 
 
 func _on_exit() -> void:
@@ -1330,18 +1282,6 @@ func _tap_select(screen_pos: Vector2) -> void:
 			best_d = d
 			best = String(u["id"])
 	_selected_target = best
-	_refresh()
-
-
-func _toggle_keep_selected() -> void:
-	var u := battle.unit(_selected_target)
-	if u.is_empty() or not bool(u["wild"]) \
-			or bool(u.get("warlord", false)):
-		_tone(160.0, 0.12, -120.0, "square")
-		return
-	u["keep"] = not bool(u["keep"])
-	_tone(1180.0 if u["keep"] else 620.0, 0.14,
-		500.0 if u["keep"] else -300.0)
 	_refresh()
 
 
@@ -2956,24 +2896,11 @@ func _refresh_orders(actor_id: String = "") -> void:
 	var selected_wild: bool = not selected.is_empty() \
 		and bool(selected["wild"]) and battle.alive(selected) \
 		and not bool(selected.get("warlord", false))
-	var stunned_name := ""
-	var keep_name := ""
 	var any_wild := false
-	var stunned_dist := 999
-	var keep_dist := 999
 	for u in battle.units:
-		if not bool(u.get("wild", false)) or not battle.alive(u) \
-				or bool(u.get("warlord", false)):
-			continue
-		any_wild = true
-		var d := Battle.dist(actor["pos"], u["pos"]) \
-			if not actor.is_empty() else 0
-		if int(u.get("stun_turns", 0)) > 0 and d < stunned_dist:
-			stunned_dist = d
-			stunned_name = String(u["name"])
-		if bool(u.get("keep", false)) and d < keep_dist:
-			keep_dist = d
-			keep_name = String(u["name"])
+		if bool(u.get("wild", false)) and battle.alive(u) \
+				and not bool(u.get("warlord", false)):
+			any_wild = true
 	var capture := BattleRead.capture_state({
 		"player_turn": player_turn,
 		"nets": battle.nets,
@@ -2981,24 +2908,17 @@ func _refresh_orders(actor_id: String = "") -> void:
 		"ready_blocked": ready_blocked,
 		"selected_name": String(selected.get("name", "")),
 		"selected_wild": selected_wild,
-		"selected_keep": selected_wild \
-			and bool(selected.get("keep", false)),
-		"stunned_name": stunned_name,
-		"keep_name": keep_name,
 		"any_wild": any_wild,
 	})
 	_order_title(_net_button).text = "Net x%d" % battle.nets
 	_net_button.disabled = not bool(capture["net_enabled"])
 	_order_state(_net_button).text = String(capture["net_state"])
-	_keep_button.disabled = not bool(capture["keep_enabled"])
-	_order_title(_keep_button).text = String(capture["keep_title"])
-	_order_state(_keep_button).text = String(capture["keep_state"])
 	_order_state(_wait_button).text = "end turn" \
 		if player_turn else "not your turn"
 	_order_state(_gambits_button).text = "edit lines"
 	_order_state(_auto_button).text = "on" if auto_mode else "off"
 	# Titles and faces from the NOW actor only, yours or
-	# wild. Strike/Shove can only ever mean You.
+	# wild. Strike/Club can only ever mean You.
 	var titles := BattleRead.order_titles(actor,
 		_part_name(actor, "head") if not actor.is_empty() else "Head",
 		_part_name(actor, "tail") if not actor.is_empty() else "Tail")
@@ -3008,9 +2928,9 @@ func _refresh_orders(actor_id: String = "") -> void:
 		if _orders_wide else BattleRead.SKILL_ICON_PX
 	if not actor.is_empty() and bool(actor.get("player_avatar", false)):
 		_order_icon(_head_button).texture = IconSet.texture(
-			IconSet.action_icon("head"), icon_px)
+			IconSet.part_icon("ember_lob", "head"), icon_px)
 		_order_icon(_tail_button).texture = IconSet.texture(
-			IconSet.action_icon("tail"), icon_px)
+			IconSet.gear_icon("net_coil"), icon_px)
 	elif not actor.is_empty():
 		_order_icon(_head_button).texture = IconSet.texture(
 			IconSet.part_icon(
@@ -3027,8 +2947,20 @@ func _refresh_orders(actor_id: String = "") -> void:
 			_why_head.text = ""
 			_why_tail.text = ""
 		elif bool(actor.get("player_avatar", false)):
-			_why_head.text = "hit beside you, stun with poise"
-			_why_tail.text = "push a foe back"
+			# Words match core: Strike is your ember lob,
+			# Club is poise only. No Shove lie.
+			var foe_txt := ""
+			if not selected.is_empty() and battle.alive(selected) \
+					and selected["team"] != actor["team"]:
+				var d2 := Battle.dist(actor["pos"], selected["pos"])
+				if d2 <= 4:
+					foe_txt = ", %d dmg +%d poise" % [
+						battle.damage_preview(actor, selected),
+						int(roundf(battle.poise_preview(actor, selected)))]
+				else:
+					foe_txt = ", out of reach"
+			_why_head.text = "burn, reach 4" + foe_txt
+			_why_tail.text = "poise only, no damage, reach 2"
 		else:
 			var head_id := String(actor["parts"].get("head", ""))
 			var tail_id := String(actor["parts"].get("tail", ""))
@@ -3162,101 +3094,66 @@ func _refresh() -> void:
 	for oid in order_ids:
 		order.append(battle.unit(String(oid)))
 	if _ct_panel != null:
-		# Face queue: chips in acting order, gold NOW,
-		# NEXT after, side borders, CT mini bar under
-		# each face. Who acts and who follows reads
-		# without decoding a single number.
+		# Icons only: face, side border, gold ring on the
+		# actor, thin CT fill. You wear the cloak face.
 		for child in _ct_panel.get_children():
 			_ct_panel.remove_child(child)
 			child.queue_free()
 		var panel_w := maxf(_ct_panel.size.x - 16.0, 240.0)
 		var shown := mini(order.size(), BattleRead.QUEUE_MAX)
-		var chip_w := BattleRead.chip_width(panel_w, shown)
+		var chip_w := minf(BattleRead.chip_width(panel_w, shown), 76.0)
+		var strip_x := 8.0 + maxf(panel_w - chip_w * float(shown), 0.0) / 2.0
 		for idx in range(shown):
 			var u: Dictionary = order[idx]
-			var spec := BattleRead.chip_spec(idx,
+			var spec := BattleRead.strip_spec(idx,
 				String(u["team"]))
 			var chip := Panel.new()
-			chip.position = Vector2(8 + idx * chip_w + 2, 8)
-			chip.size = Vector2(chip_w - 4, 82)
+			chip.name = "StripFace"
+			chip.position = Vector2(strip_x + idx * chip_w + 2, 6)
+			chip.size = Vector2(chip_w - 4, BattleRead.STRIP_H)
 			var chip_style := StyleBoxFlat.new()
 			chip_style.bg_color = spec["fill"]
 			chip_style.border_color = spec["border"]
-			chip_style.set_border_width_all(3 if idx == 0 else 2)
+			chip_style.set_border_width_all(4 if bool(spec["ring"]) else 2)
 			chip_style.set_corner_radius_all(10)
 			chip.add_theme_stylebox_override("panel", chip_style)
 			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_ct_panel.add_child(chip)
 			var face := TextureRect.new()
-			face.texture = IconSet.texture(IconSet.part_icon(
-				String(u["parts"].get("head", "")), "head"), 44)
-			face.position = Vector2(chip_w / 2.0 - 20, 17)
+			face.name = "StripIcon"
+			face.texture = IconSet.texture(IconSet.unit_icon(u), 44)
+			face.position = Vector2(chip_w / 2.0 - 24, 4)
 			face.size = Vector2(40, 40)
 			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			face.stretch_mode = \
 				TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			chip.add_child(face)
-			var tag := Label.new()
-			tag.text = String(spec["tag"])
-			tag.position = Vector2(2, 0)
-			tag.size = Vector2(chip_w - 8, 20)
-			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			tag.add_theme_font_size_override("font_size",
-				17 if idx == 0 else 14)
-			tag.add_theme_color_override("font_color",
-				spec["word"] if idx == 0 else spec["border"])
-			chip.add_child(tag)
-			var nm := Label.new()
-			# Names only on NOW and NEXT chips; the rest
-			# are face, side border, and CT. Six truncated
-			# names repeated the plates as noise.
-			nm.text = BattleRead.short_name(String(u["name"]),
-				8 if chip_w < 92.0 else 13) \
-				if BattleRead.chip_shows_name(idx) else ""
-			if not BattleRead.chip_shows_name(idx):
-				face.position = Vector2(chip_w / 2.0 - 24, 24)
-				face.size = Vector2(48, 48)
-			nm.position = Vector2(2, 55)
-			nm.size = Vector2(chip_w - 8, 22)
-			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			nm.clip_text = true
-			nm.add_theme_font_size_override("font_size", 15)
-			nm.add_theme_color_override("font_color",
-				spec["word"])
-			chip.add_child(nm)
 			var ct_bg := ColorRect.new()
 			ct_bg.color = Color(0, 0, 0, 0.45)
-			ct_bg.position = Vector2(6, 75)
-			ct_bg.size = Vector2(chip_w - 16, 5)
+			ct_bg.position = Vector2(6, BattleRead.STRIP_H - 9)
+			ct_bg.size = Vector2(chip_w - 16, 4)
 			chip.add_child(ct_bg)
 			var ct_fill := ColorRect.new()
 			ct_fill.color = BattleRead.ACTOR if idx == 0 \
 				else BattleRead.side_color(String(u["team"]))
-			ct_fill.position = Vector2(6, 75)
+			ct_fill.position = Vector2(6, BattleRead.STRIP_H - 9)
 			ct_fill.size = Vector2((chip_w - 16) * clampf(
-				float(u.get("ct", 0.0)) / 100.0, 0.0, 1.0), 5)
+				float(u.get("ct", 0.0)) / 100.0, 0.0, 1.0), 4)
 			chip.add_child(ct_fill)
 	if not order.is_empty():
 		var actor_card: Dictionary = order[0]
 		var side_word := "Your turn" \
 			if actor_card["team"] == "player" else "Wild turn"
-		_card.text = "NOW  %s  Lv %d\n%s · %s%s · Height %d" % [
-			actor_card["name"], int(actor_card.get("level", 1)),
-			side_word,
-			String(actor_card["dominant"]).capitalize(),
-			("/" + String(actor_card["second"]).capitalize()) \
-				if String(actor_card.get("second", "")) != "" else "",
-			battle.level_at(actor_card["pos"])]
+		_card.text = "%s · %s" % [actor_card["name"], side_word]
 		if _card_icon != null:
 			_card_icon.texture = IconSet.texture(
-				IconSet.part_icon(String(
-					actor_card["parts"].get("head", "")), "head"), 64)
+				IconSet.unit_icon(actor_card), 48)
 		if _card_hp_fill != null:
 			var frac := BattleRead.hp_frac(
 				float(actor_card["hp"]),
 				float(actor_card["max_hp"]))
-			_card_hp_fill.size.x = 200.0 * frac
+			_card_hp_fill.size.x = 270.0 * frac
 			_card_hp_fill.color = BattleRead.hp_color(frac,
 				String(actor_card["team"]))
 		if _card_panel != null:
@@ -3308,10 +3205,7 @@ func _refresh() -> void:
 					"Strike" if bool(actor_now.get(
 						"player_avatar", false)) else "Head")]
 			if _target_icon != null:
-				_target_icon.texture = IconSet.texture(
-					IconSet.part_icon(String(
-						sel_card["parts"].get("head", "")),
-						"head"), 64)
+				_target_icon.texture = IconSet.texture(IconSet.unit_icon(sel_card), 48)
 	if _range_overlay != null:
 		_range_overlay.queue_free()
 	_range_overlay = Node3D.new()
@@ -3421,6 +3315,11 @@ func _refresh() -> void:
 		if body == null:
 			continue
 		body.visible = not bool(u["captured"]) or _capture_pending.has(u["id"])
+		# Heart over a stunned wild foe: net it now.
+		CreatureBody.apply_keep_tell(body,
+			bool(u.get("wild", false))
+			and int(u.get("stun_turns", 0)) > 0
+			and not bool(u.get("warlord", false)))
 		CreatureBody.apply_status_tells(body, u["statuses"],
 			int(u["stun_turns"]) > 0 or bool(u["ko"]))
 		var poison_stacks := 0
@@ -3429,8 +3328,7 @@ func _refresh() -> void:
 		CreatureBody.apply_state_tells(body,
 			int(u.get("heat_stacks", 0)), int(u.get("shield", 0)),
 			poison_stacks)
-		CreatureBody.apply_keep_tell(body, bool(u["keep"]))
-		# The net window reads on the field: gold ring over
+			# The net window reads on the field: gold ring over
 		# exactly the foe net_ready_foe names, pulse urgency
 		# from its remaining stun. Same truth as the button.
 		var ready_foe := battle.net_ready_foe()

@@ -1948,7 +1948,7 @@ func _rebuild() -> void:
 		MapStructures.build(_dynamic, String(node["kind"]),
 			base, claimed, raided, world.spire_unlocked())
 		# The first defender paces its guard post in front of
-		# the building: the Keep a den fight would flag, the
+		# the building: the lead wild a den fight fields, the
 		# lead guard on a resource node, the first warlord
 		# beast (real hybrid, real parts) on a stronghold.
 		if defender_shown(node):

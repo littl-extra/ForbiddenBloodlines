@@ -200,12 +200,19 @@ static func damage_mult(attack_type: String, defender_dominant: String) -> float
 			return 1.0
 
 
+## Capture math (Micheal, 2026-12-26: zero net
+## opportunity, died first). Sim over every starter
+## and You against every wild species base: strong
+## 1.5, weak 0.7 with base poise 24 lands the stun
+## in 1 to 4 hits, always before the kill hits.
+## The old 1.75/0.5 spread needed 6 weak hits and
+## tied the kill at kiln into gale.
 static func poise_mult(attack_type: String, defender_dominant: String) -> float:
 	match matchup(attack_type, defender_dominant):
 		1:
-			return 1.75
+			return 1.5
 		-1:
-			return 0.5
+			return 0.7
 		_:
 			return 1.0
 

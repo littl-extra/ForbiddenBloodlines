@@ -28,6 +28,8 @@ const CT_FLOOR := -50.0
 const COST_HEAD := 100.0
 const COST_QUICK := 50.0
 const NET_REACH := 3
+const CLUB_REACH := 2
+const CLUB_POISE := 20.0
 ## The harmful statuses, one list: the ally_statused gambit
 ## condition counts these and Pollen Puff cleanses these, so
 ## the condition and the cleanse can never disagree. Smoke
@@ -137,7 +139,7 @@ func add_unit(u: Dictionary) -> Dictionary:
 const GAMBIT_CONDITIONS := [
 	{"id": "always_nearest", "label": "Foe: nearest", "tier": 0},
 	{"id": "foe_weakest", "label": "Foe: weakest", "tier": 1},
-	{"id": "stunned_keep_foe", "label": "Keep foe: stunned", "tier": 1},
+	{"id": "stunned_keep_foe", "label": "Foe: stunned, net it", "tier": 1},
 	{"id": "foe_stunned", "label": "Foe: stunned", "tier": 1},
 	{"id": "foe_weak_to_head", "label": "Foe: weak to my head", "tier": 2},
 	{"id": "ally_under_half", "label": "Ally: HP under half", "tier": 2},
@@ -159,8 +161,8 @@ const GAMBIT_CONDITIONS := [
 	{"id": "foe_unmarked", "label": "Foe: unmarked", "tier": 2},
 	{"id": "foe_unpoisoned", "label": "Foe: unpoisoned", "tier": 2},
 	{"id": "ally_statused", "label": "Ally: harmful status", "tier": 3},
-	{"id": "keep_foe_poised", "label": "Keep foe: poise over 70%", "tier": 3},
-	{"id": "keep_foe_healthy", "label": "Keep foe: HP over half", "tier": 3},
+	{"id": "keep_foe_poised", "label": "Foe: poise over 70%", "tier": 3},
+	{"id": "keep_foe_healthy", "label": "Foe: HP over half", "tier": 3},
 	{"id": "no_nets_left", "label": "No nets left", "tier": 3},
 	{"id": "rare_trait_foe", "label": "Foe: rare trait", "tier": 3},
 	{"id": "foe_on_fire_tile", "label": "Foe: standing in fire", "tier": 4},
@@ -169,7 +171,7 @@ const GAMBIT_CONDITIONS := [
 	{"id": "foe_next_turn_soon", "label": "Foe: acts soon", "tier": 4},
 	{"id": "self_on_fire_tile", "label": "Self: standing in fire", "tier": 4},
 	{"id": "foe_is_warlord", "label": "Foe: warlord creature", "tier": 4},
-	{"id": "only_keep_left", "label": "Only the Keep foe left", "tier": 4},
+	{"id": "only_keep_left", "label": "Only one foe left", "tier": 4},
 	{"id": "foes_outnumber_us", "label": "Foes outnumber us", "tier": 4},
 	{"id": "ally_count_down", "label": "An ally is down", "tier": 4},
 ]
@@ -865,14 +867,18 @@ func damage_preview(attacker: Dictionary, target: Dictionary, crit: bool = false
 		mult *= 0.75
 	var raw := float(attacker["power"]) * mult
 	if crit:
-		raw *= 2.0
+		# Crit is 1.5x, never 2x: sim showed fang crit
+		# one-shot a full HP Squall Jay (64 into 57),
+		# zero net opportunity by dice. Crit also
+		# fills poise half again in head_attack.
+		raw *= 1.5
 	return maxi(1, int(roundf(raw)) - int(target["guard"]))
 
 
 func poise_preview(attacker: Dictionary, target: Dictionary) -> float:
 	var head := String(attacker["parts"].get("head", ""))
 	var attack_type := String(Bloodlines.part(head).get("bloodline", attacker["dominant"]))
-	var base := 30.0 if head == "ram" else 20.0
+	var base := 34.0 if head == "ram" else 24.0
 	var height := clampi(level_at(attacker["pos"]) - level_at(target["pos"]), 0, 2)
 	var amount := base * Bloodlines.poise_mult(attack_type, String(target["dominant"]))
 	amount *= 1.0 + 0.10 * float(height)
@@ -908,6 +914,8 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 	var crit := bool(opts.get("force_crit", false)) or (not bool(opts.get("no_crit", false)) and _rng.randf() < crit_chance)
 	var dmg := damage_preview(attacker, target, crit)
 	var poise_hit := poise_preview(attacker, target)
+	if crit:
+		poise_hit *= 1.5
 	var will_break := not bool(target["stun_gate"]) and int(target["stun_turns"]) == 0 \
 		and float(target["poise"]) + poise_hit >= float(target["poise_max"])
 	if will_break:
@@ -971,10 +979,18 @@ func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) 
 		result["poise"] = poise_hit
 		if new_poise >= float(target["poise_max"]):
 			target["poise"] = 0.0
-			var window := 1
+			# Real window (sim, 2026-12-26): stun 1 with
+			# random CT phase gave zero player actions
+			# in a third of breaks, the foe was about to
+			# act and ate the stun before anyone could
+			# net. Break resets CT to 0 and stuns 2
+			# lost turns: the window always holds real
+			# player turns. Hunter synergy adds one.
+			var window := 2
 			if bool(target["wild"]) and synergy_active(String(attacker["team"]), "hunter"):
-				window = 2
+				window = 3
 			target["stun_turns"] = window
+			target["ct"] = minf(float(target["ct"]), 0.0)
 			result["broke"] = true
 			_log("%s's poise breaks. Capture window open." % target["name"] if bool(target["wild"]) else "%s's poise breaks." % target["name"])
 			if signature_name(attacker) == "Raptor":
@@ -1140,6 +1156,31 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 	if actor.is_empty() or target.is_empty() or not alive(actor) or not alive(target):
 		return result
 	var tail := String(actor["parts"].get("tail", ""))
+	# Your second verb is the Club (Micheal, 2026-12-26:
+	# Shove did nothing, silly). Poise only, no damage,
+	# reach 2: you fill the bar without killing the
+	# creature you came to catch. Capture is your job.
+	if bool(actor.get("player_avatar", false)):
+		if dist(actor["pos"], target["pos"]) > CLUB_REACH:
+			result["reason"] = "out of reach"
+			return result
+		_face_toward(actor, target["pos"])
+		if int(target["stun_turns"]) == 0 and alive(target):
+			var new_poise := float(target["poise"]) + CLUB_POISE
+			if bool(target["stun_gate"]):
+				new_poise = minf(new_poise, float(target["poise_max"]) - 1.0)
+			target["poise"] = new_poise
+			result["poise"] = CLUB_POISE
+			if new_poise >= float(target["poise_max"]):
+				target["poise"] = 0.0
+				target["stun_turns"] = 2
+				target["ct"] = minf(float(target["ct"]), 0.0)
+				result["broke"] = true
+				_log("%s clubs %s dizzy. Capture window open." % [actor["name"], target["name"]])
+			else:
+				_log("%s clubs %s. Poise +%d, no damage." % [actor["name"], target["name"], int(CLUB_POISE)])
+		result["ok"] = true
+		return result
 	if dist(actor["pos"], target["pos"]) > Bloodlines.tail_reach(tail, String(actor["trait"])):
 		result["reason"] = "out of reach"
 		return result
@@ -1179,7 +1220,8 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 			_log("%s siphons %d from %s." % [actor["name"], dmg, target["name"]])
 			target["poise"] = float(target["poise"]) + 10.0
 			if float(target["poise"]) >= float(target["poise_max"]) and not bool(target["stun_gate"]) and int(target["stun_turns"]) <= 0:
-				target["stun_turns"] = 1
+				target["stun_turns"] = 2
+				target["ct"] = minf(float(target["ct"]), 0.0)
 				target["poise"] = 0.0
 				_log("%s is poise-broken. Stunned." % target["name"])
 			_check_down(target)
@@ -1190,13 +1232,16 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 	return result
 
 
-## The foe a Net order would capture right now: flagged Keep and
-## stunned. Empty when no capture is on the table. The battle UI
-## reads this same rule to enable its Net button, so the button
-## and the core can never disagree.
+## The foe a Net order would capture right now: any stunned
+## wild foe. Keep is dead (Micheal, 2026-12-26: useless, go):
+## the flag gate meant only the first defender could ever be
+## netted and every other stunned foe was a zero window.
+## The battle UI reads this same rule to enable its Net
+## button, so the button and the core can never disagree.
 func net_ready_foe() -> Dictionary:
 	for u in units:
-		if bool(u["wild"]) and bool(u["keep"]) and int(u["stun_turns"]) > 0 and alive(u):
+		if bool(u["wild"]) and not bool(u.get("warlord", false)) \
+				and int(u["stun_turns"]) > 0 and alive(u):
 			return u
 	return {}
 
@@ -1236,15 +1281,11 @@ func throw_net(actor_id: String, target_id: String) -> Dictionary:
 func _preferred_foe(u: Dictionary, candidates: Array) -> Dictionary:
 	if candidates.is_empty():
 		return {}
-	# Keep first (capture intent), then marked, then focus fire on
-	# the weakest, then nearest. A squad that spreads damage across
-	# three healthy foes loses to one that finishes a target.
+	# Marked first, then focus fire on the weakest, then
+	# nearest. A squad that spreads damage across three
+	# healthy foes loses to one that finishes a target.
 	var pool := candidates.duplicate()
 	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var a_keep := 1 if bool(a["keep"]) else 0
-		var b_keep := 1 if bool(b["keep"]) else 0
-		if a_keep != b_keep:
-			return a_keep > b_keep
 		var a_mark := 1 if a["statuses"].has("mark") else 0
 		var b_mark := 1 if b["statuses"].has("mark") else 0
 		if a_mark != b_mark:
@@ -1420,7 +1461,7 @@ func gambit_line_warning(u: Dictionary, line: Dictionary) -> String:
 	if not known_action:
 		return "Unknown action: this line never fires."
 	if action == "net" and cond != "stunned_keep_foe":
-		return "Nets only fire on a stunned Keep foe."
+		return "Nets only fire on a stunned foe."
 	if action == "tail":
 		var tail := String(u["parts"].get("tail", ""))
 		var side := tail_side(tail)
@@ -1452,8 +1493,10 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 		"foe_weakest":
 			return _preferred_foe(u, foes)
 		"stunned_keep_foe":
+			# Id kept for saved lines; Keep gate is dead,
+			# any stunned wild foe is the net moment.
 			for foe in foes:
-				if bool(foe["keep"]) and int(foe["stun_turns"]) > 0:
+				if bool(foe["wild"]) and int(foe["stun_turns"]) > 0:
 					return foe
 		"foe_stunned":
 			var stunned: Array = []
@@ -1584,11 +1627,11 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 			return hurt
 		"keep_foe_poised":
 			for foe in foes:
-				if bool(foe["keep"]) and float(foe["poise"]) > 0.7 * float(foe["poise_max"]):
+				if float(foe["poise"]) > 0.7 * float(foe["poise_max"]):
 					return foe
 		"keep_foe_healthy":
 			for foe in foes:
-				if bool(foe["keep"]) and int(foe["hp"]) * 2 > int(foe["max_hp"]):
+				if int(foe["hp"]) * 2 > int(foe["max_hp"]):
 					return foe
 		"no_nets_left":
 			if nets <= 0:
@@ -1637,7 +1680,7 @@ func _gambit_target(u: Dictionary, foes: Array, cond: String, head_type: String)
 					warlords.append(foe)
 			return _preferred_foe(u, warlords)
 		"only_keep_left":
-			if foes.size() == 1 and bool(foes[0]["keep"]):
+			if foes.size() == 1:
 				return foes[0]
 		"foes_outnumber_us":
 			if foes.size() > allies_of(u).size():
@@ -1687,7 +1730,8 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				target = _preferred_foe(u, foes)
 			"tail":
 				action = "tail"
-				if tail_side(String(u["parts"].get("tail", ""))) == "ally":
+				# Your Club names a foe, never an ally.
+				if not bool(u.get("player_avatar", false)) and tail_side(String(u["parts"].get("tail", ""))) == "ally":
 					target = u
 					for ally in allies_of(u):
 						if float(ally["hp"]) / float(ally["max_hp"]) < float(target["hp"]) / float(target["max_hp"]):
@@ -1729,7 +1773,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 		if not gambit_line_fires(u, foes, found, line, head_type):
 			continue
 		var line_action := String(line.get("do", "head"))
-		if line_action == "net" and not (bool(found.get("keep", false)) and int(found.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player" and bool(found.get("wild", false)) and not bool(found.get("warlord", false))):
+		if line_action == "net" and not (int(found.get("stun_turns", 0)) > 0 and nets > 0 and u["team"] == "player" and bool(found.get("wild", false)) and not bool(found.get("warlord", false))):
 			continue
 		action = line_action
 		target = found
@@ -1747,9 +1791,14 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	if action == "":
 		action = "head"
 		target = _preferred_foe(u, foes)
-	# Keep rule: once the Keep foe is stunned, the squad stops
-	# hurting it. Net it or hit something else.
-	if action == "head" and bool(target.get("keep", false)) and int(target.get("stun_turns", 0)) > 0:
+	# Capture promise: once a wild foe is stunned, the squad
+	# stops hurting it on its own. Net it or hit something
+	# else. Overkill is deliberate only: a foe the player
+	# tapped by name (order_target) may still be hit.
+	if action == "head" and u["team"] == "player" \
+			and bool(target.get("wild", false)) \
+			and int(target.get("stun_turns", 0)) > 0 \
+			and order_target != String(target.get("id", "")):
 		var others: Array = []
 		for foe in foes:
 			if foe["id"] != target["id"]:
@@ -1769,7 +1818,7 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 				"captured": bool(target["captured"])}
 		"tail":
 			if not (order != "" and bool(u.get("moved_by_hand", false))):
-				_move_toward(u, target["pos"], Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
+				_move_toward(u, target["pos"], CLUB_REACH if bool(u.get("player_avatar", false)) else Bloodlines.tail_reach(String(u["parts"].get("tail", "")), String(u["trait"])))
 			var tail_result := tail_skill(actor_id, String(target["id"]))
 			cost = COST_QUICK
 			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"],

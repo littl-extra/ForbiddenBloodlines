@@ -56,7 +56,7 @@ func _init() -> void:
 	check("kiln loses mire", Bloodlines.matchup("kiln", "mire") == -1)
 	check("mire beats kiln (wheel wraps)", Bloodlines.matchup("mire", "kiln") == 1)
 	check("strong damage x1.25", Bloodlines.damage_mult("kiln", "briar") == 1.25)
-	check("weak poise x0.5", Bloodlines.poise_mult("kiln", "mire") == 0.5)
+	check("weak poise x0.7 capture math", Bloodlines.poise_mult("kiln", "mire") == 0.7)
 
 	# Signatures: 21 pairs, forbidden are the opposites.
 	check("21 signatures", Bloodlines.SIGNATURES.size() == 21)
@@ -69,22 +69,21 @@ func _init() -> void:
 	check("wild has no signature", Bloodlines.signature_for("kiln", "").is_empty())
 	check("mire second grants poison immunity", Bloodlines.immunity_for("mire") == "poison")
 
-	# Poise math at base stats: 2 strong, 3 neutral, 5 weak hits.
+	# Poise math at base stats, capture tune: 2 strong, 2 neutral, 3 weak hits.
 	var strong := duel("kiln", "shell")
 	strong["battle"].head_attack("att", "def", {"no_crit": true})
 	var broke2: Dictionary = strong["battle"].head_attack("att", "def", {"no_crit": true})
 	check("strong head breaks poise in 2", bool(broke2["broke"]))
 	check("filling hit cannot kill", int(strong["def"]["hp"]) >= 1)
-	check("broken wild is stunned", int(strong["def"]["stun_turns"]) == 1)
+	check("broken wild stunned two turns", int(strong["def"]["stun_turns"]) == 2)
 
 	var neutral := duel("shell", "fang") # shell even with fang... ram is shell type
 	# Ram reach 1, adjacent already. Shell vs fang is strong on the
 	# wheel, so use gale vs shell (weak) and kiln vs fang (even).
 	neutral = duel("kiln", "fang")
 	neutral["battle"].head_attack("att", "def", {"no_crit": true})
-	neutral["battle"].head_attack("att", "def", {"no_crit": true})
 	var broke3: Dictionary = neutral["battle"].head_attack("att", "def", {"no_crit": true})
-	check("neutral head breaks poise in 3", bool(broke3["broke"]))
+	check("neutral head breaks poise in 2", bool(broke3["broke"]))
 
 	var weak := duel("gale", "shell")
 	var broke_at := 0
@@ -93,7 +92,7 @@ func _init() -> void:
 		if bool(hit["broke"]):
 			broke_at = i
 			break
-	check("weak head breaks poise in 5", broke_at == 5)
+	check("weak head breaks poise in 3", broke_at == 3)
 	check("weak attacker did not kill first", int(weak["def"]["hp"]) >= 1)
 
 	# Damage: Ember power lean 27, guard 10. Neutral 17, strong 23, weak 8.
@@ -157,14 +156,19 @@ func _init() -> void:
 	gate["def"]["speed"] = 10
 	gate["att"]["speed"] = 10
 	var actor: String = gate["battle"].next_actor()
-	check("stunned wild loses its turn", actor == "att" and int(gate["def"]["stun_turns"]) == 0)
+	check("stunned wild loses its turn, window holds",
+		actor == "att" and int(gate["def"]["stun_turns"]) == 1)
+	gate["def"]["ct"] = 100.0
+	gate["att"]["ct"] = 0.0
+	actor = gate["battle"].next_actor()
+	check("stunned wild loses second turn", actor == "att" and int(gate["def"]["stun_turns"]) == 0)
 	check("stun gate armed after stun", bool(gate["def"]["stun_gate"]))
 	gate["def"]["hp"] = 67
 	gate["battle"].head_attack("att", "def", {"no_crit": true})
 	gate["battle"].head_attack("att", "def", {"no_crit": true})
 	check("poise cannot refill during gate turn", int(gate["def"]["stun_turns"]) == 0)
 
-	# Gambits: tier + 1 lines. Keep foe stunned means net, not hit.
+	# Gambits: tier + 1 lines. Stunned foe means net, not hit.
 	var tier1 = Creatures.starter("kiln", Vector2i(1, 1), "t1")
 	var gambit_battle = Battle.new()
 	gambit_battle.setup([tier1], 8, 6)
@@ -210,8 +214,8 @@ func _init() -> void:
 	var hp_before_net := int(keep_battle.unit("keep_foe")["hp"])
 	keep_battle.unit("hunter")["ct"] = 100.0
 	var keep_action: Dictionary = keep_battle.act("hunter")
-	check("gambit nets stunned Keep foe", keep_action["kind"] == "net" and bool(keep_battle.unit("keep_foe")["captured"]))
-	check("Keep foe took no extra damage", int(keep_battle.unit("keep_foe")["hp"]) == hp_before_net)
+	check("gambit nets stunned foe", keep_action["kind"] == "net" and bool(keep_battle.unit("keep_foe")["captured"]))
+	check("stunned foe took no extra damage", int(keep_battle.unit("keep_foe")["hp"]) == hp_before_net)
 
 	# Knockout, never death, for your creatures. Wake next day.
 	var ko_battle = Battle.new()
@@ -364,11 +368,11 @@ func _init() -> void:
 	for u in demo.units:
 		if u["captured"]:
 			captured_any = true
-	check("demo nets the Keep foe", captured_any)
+	check("demo nets a stunned foe", captured_any)
 
 	# Balance pin: across varied seeds (wild rolls and crits both
 	# move) the squad must win clearly more than it loses, and the
-	# Keep capture must usually land. Micheal's phone verdict on
+	# Capture must usually land. Micheal's phone verdict on
 	# the first build was wild won every round; that was a fixed
 	# seed replay plus damage spread across three healthy foes.
 	var player_wins := 0
@@ -398,7 +402,7 @@ func _init() -> void:
 	check("auto pilot wins some demo seeds (%d/40)" % player_wins, player_wins >= 8)
 	# Edge starts (2026-12-25) lengthen the close; dumb
 	# Auto captures in a majority, smart hands do better.
-	check("Keep capture lands (%d/40)" % captures, captures >= 20)
+	check("capture lands (%d/40)" % captures, captures >= 20)
 
 	# Main scene loads and builds.
 	var main_scene = load("res://main.tscn").instantiate()
@@ -779,21 +783,20 @@ func _init() -> void:
 	check("foe_poised reads poise_max", not audit._gambit_target(audit.units[0], audit.foes_of(audit.units[0]), "foe_poised", "kiln").is_empty())
 	check("battle camera pitches down at the field",
 		battle_cam != null and -battle_cam.global_transform.basis.z.y < -0.35)
-	# Order truth: Net fires only on a flagged, stunned foe, and
+	# Order truth: Net fires on any stunned wild foe, and
 	# the button reads the same rule the core fires on.
 	var net_battle = Battle.new()
 	net_battle.setup([
 		Creatures.starter("shell", Vector2i(3, 2), "netter"),
 		Creatures.wild("briar", Vector2i(4, 2), _fixed_rng(), "prey"),
 	], 8, 6)
-	check("net not ready: unflagged foe", net_battle.net_ready_foe().is_empty())
+	check("net not ready: awake foe", net_battle.net_ready_foe().is_empty())
 	var early_net: Dictionary = net_battle.act("netter", "net")
 	check("manual net with no ready foe waits, keeps nets",
 		early_net["kind"] == "wait" and net_battle.nets == 3)
-	net_battle.unit("prey")["keep"] = true
-	check("net not ready: flagged, not stunned", net_battle.net_ready_foe().is_empty())
-	net_battle.unit("prey")["stun_turns"] = 1
-	check("net ready: flagged and stunned",
+	check("net not ready: awake, no flag step", net_battle.net_ready_foe().is_empty())
+	net_battle.unit("prey")["stun_turns"] = 2
+	check("net ready: stunned, unflagged",
 		String(net_battle.net_ready_foe().get("id", "")) == "prey")
 	var manual_net: Dictionary = net_battle.act("netter", "net")
 	check("manual net order captures the ready foe",
@@ -806,14 +809,12 @@ func _init() -> void:
 		u["stun_turns"] = 0
 	main_scene._selected_target = ""
 	main_scene._refresh_orders()
-	check("orders live, net gated, keep flag nearest usable",
+	check("orders live, net gated stun first, no keep button",
 		not main_scene._head_button.disabled and not main_scene._tail_button.disabled
 		and main_scene._net_button.disabled
-		and not main_scene._keep_button.disabled
-		and main_scene._order_state(main_scene._keep_button).text
-			== "flag nearest"
+		and main_scene.get("_keep_button") == null
 		and main_scene._order_state(main_scene._net_button).text
-			== "Keep, then stun")
+			== "stun a foe first")
 	var acting: Dictionary = main_scene.battle.unit(main_scene.battle.next_actor())
 	check("order buttons name the real parts",
 		main_scene._order_title(main_scene._head_button).text
@@ -823,7 +824,7 @@ func _init() -> void:
 		and main_scene._order_icon(main_scene._head_button).size.x >= 56.0)
 	# Actor truth scene pin (Micheal screenshot): wait
 	# math crowns Ember, core clock crowns You. NOW card,
-	# queue, and Strike/Shove must all name You.
+	# strip, and Strike/Club must all name You.
 	var squad: Array = main_scene.battle.units.filter(
 		func(u): return u["team"] == "player")
 	var ember_u: Dictionary = squad[0]
@@ -846,32 +847,26 @@ func _init() -> void:
 	you_u["player_avatar"] = true
 	main_scene._selected_target = ""
 	main_scene._refresh()
-	check("now card and buttons same actor you",
-		main_scene._card.text.contains("NOW  You")
+	check("actor line and buttons same actor you",
+		main_scene._card.text.contains("You")
 		and main_scene._order_title(main_scene._head_button).text
 			== "Strike"
 		and main_scene._order_title(main_scene._tail_button).text
-			== "Shove")
+			== "Club")
 	var prey_u: Dictionary = main_scene.battle.units.filter(
 		func(u): return bool(u["wild"]))[0]
 	prey_u["keep"] = false
 	prey_u["stun_turns"] = 2
 	main_scene._selected_target = ""
 	main_scene._refresh_orders()
-	check("net unavailable says keep first, keep names foe",
-		main_scene._net_button.disabled
-		and main_scene._order_state(main_scene._net_button).text
-			== "Keep first"
-		and not main_scene._keep_button.disabled
-		and main_scene._order_state(main_scene._keep_button).text
-			.contains(String(prey_u["name"]).split(" ")[0]))
-	main_scene._toggle_keep()
-	check("keep tap flags stunned foe, net catches",
-		bool(prey_u["keep"])
-		and main_scene._selected_target == String(prey_u["id"])
-		and not main_scene._net_button.disabled
+	check("net ready any stunned foe, catch named",
+		not main_scene._net_button.disabled
 		and main_scene._order_state(main_scene._net_button).text
 			.contains("catch"))
+	check("stunned foe net moment no flag step",
+		main_scene._order_state(main_scene._net_button).text
+			.contains(String(prey_u["name"]).split(" ")[0])
+		and not bool(prey_u["keep"]))
 	ember_u["name"] = ember_name
 	you_u["name"] = you_name
 	you_u["player_avatar"] = false
@@ -1660,7 +1655,7 @@ func _init() -> void:
 		String(gc._gambit_target(gc_healer, gc_foes, "ally_statused", "briar").get("id", "")) == "ally")
 	gc_prey["keep"] = true
 	gc_prey["poise"] = float(gc_prey["poise_max"]) * 0.9
-	check("keep conditions read the Keep foe",
+	check("foe conditions read any foe",
 		String(gc._gambit_target(gc_healer, gc_foes, "keep_foe_poised", "briar").get("id", "")) == "prey"
 		and String(gc._gambit_target(gc_healer, gc_foes, "keep_foe_healthy", "briar").get("id", "")) == "prey")
 	check("no_nets_left waits while nets remain",
@@ -1696,7 +1691,7 @@ func _init() -> void:
 		not gc._gambit_target(gc_healer, gc_foes, "ally_count_down", "briar").is_empty()
 		and not gc._gambit_target(gc_healer, gc_foes, "foes_outnumber_us", "briar").is_empty())
 	gc_other["ko"] = true
-	check("only_keep_left when the Keep stands alone",
+	check("only_keep_left when one foe stands alone",
 		String(gc._gambit_target(gc_healer, gc.foes_of(gc_healer), "only_keep_left", "briar").get("id", "")) == "prey")
 	# Tail-side truth: gc_healer's Pollen Puff serves allies.
 	check("tail warning names the mismatch",
