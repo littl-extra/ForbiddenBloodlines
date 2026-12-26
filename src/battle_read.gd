@@ -260,6 +260,99 @@ static func preview_text(in_reach: bool, damage: int,
 		poise_word]
 
 
+## Plate declutter law (Micheal screenshot, cluster
+## unreadable): only the actor, the tapped target, and
+## the net-ready foe wear a full name plate. Everyone
+## else is minimal: side HP bar, poise pips, and at
+## most one short state word. Names for the rest live
+## in the queue chips and the cards, one tap away.
+static func plate_mode(is_actor: bool, is_target: bool,
+		net_ready: bool) -> String:
+	if is_actor or is_target or net_ready:
+		return "full"
+	return "mini"
+
+
+## The one word a mini plate may carry. Capture state
+## outranks everything: stunned plus Keep is the net
+## moment and says so. Trait and long status lists
+## never print here; the target card owns those.
+static func mini_word(u: Dictionary) -> String:
+	if bool(u.get("ko", false)) or bool(u.get("dead", false)):
+		return "KO"
+	var stunned := int(u.get("stun_turns", 0)) > 0
+	if stunned and bool(u.get("keep", false)) \
+			and bool(u.get("wild", false)):
+		return "NET IT"
+	if stunned:
+		return "STUNNED"
+	if bool(u.get("keep", false)):
+		return "KEEP"
+	return ""
+
+
+## Plain why for a skill, from core truth only: what it
+## does, its reach, who it serves, and against the
+## tapped target the real damage and poise numbers.
+## No target tapped still reads complete, so the skill
+## explains itself before the player commits a tap.
+const HEAD_WHY := {
+	"ember_lob": "burn",
+	"vine_lash": "pull and root",
+	"ram": "shove, heavy poise",
+	"rend": "bleed",
+	"arc_beak": "shock arcs",
+	"bile_spit": "poison stacks",
+}
+const TAIL_WHY := {
+	"smoke_veil": "veil ally",
+	"pollen_puff": "heal and cleanse ally",
+	"upheave": "raise foe ground",
+	"mark": "mark foe, squad hits harder",
+	"tailwind": "hurry ally turn",
+	"siphon": "drain poisoned foe",
+}
+
+
+static func skill_why(slot: String, part_id: String,
+		part_name: String, reach: int, side: String,
+		target_name: String, in_reach: bool,
+		damage: int, poise: float) -> String:
+	var why := ""
+	if slot == "head":
+		why = String(HEAD_WHY.get(part_id, "strike a foe"))
+	elif slot == "tail":
+		why = String(TAIL_WHY.get(part_id, "tail skill"))
+	else:
+		return ""
+	var reach_word := "touch" if reach <= 1 \
+		else "reach %d" % reach
+	var line := "%s: %s, %s" % [slot.capitalize(), why, reach_word]
+	if side == "ally":
+		pass # side word rides the why phrase
+	var target := short_name(target_name, 16)
+	if target != "":
+		if not in_reach:
+			line += ", out of reach"
+		elif slot == "head":
+			var poise_word := "0"
+			if is_finite(poise) and poise > 0.0:
+				poise_word = str(int(roundf(poise)))
+			line += ", %d dmg +%s poise" \
+				% [maxi(damage, 0), poise_word]
+		else:
+			pass # target named on card
+	return line
+
+
+## Queue chips carry face, tag, and CT only. Names in
+## every chip repeated the plates and truncated to
+## noise; NOW and NEXT names live on the actor card
+## and the hint line instead.
+static func chip_shows_name(index: int) -> bool:
+	return index <= 1
+
+
 ## Actor chevron bob: fast, small, bounded. Reduce
 ## motion parks it at rest through the same call.
 static func chevron_offset(t: float, reduce_motion: bool) -> float:

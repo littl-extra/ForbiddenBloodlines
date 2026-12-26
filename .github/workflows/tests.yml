@@ -48,7 +48,7 @@ jobs:
               test_palette) floor=51 ;;
               test_farm_life) floor=36 ;;
               test_maplove) floor=57 ;;
-              test_battle_read) floor=68 ;;
+              test_battle_read) floor=89 ;;
               test_cachelove) floor=31 ;;
               test_weather) floor=72 ;;
               test_stage_edges) floor=37 ;;

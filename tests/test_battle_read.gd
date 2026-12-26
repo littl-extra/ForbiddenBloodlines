@@ -232,5 +232,77 @@ func _init() -> void:
 	check("fight start frames actor",
 		main_src.contains("Fight start frames the actor"))
 
+	# Declutter law: full plate actor, target, net-ready
+	# only. Positive control each, mini for the rest.
+	check("actor plate full",
+		BattleRead.plate_mode(true, false, false) == "full")
+	check("target plate full",
+		BattleRead.plate_mode(false, true, false) == "full")
+	check("net ready plate full",
+		BattleRead.plate_mode(false, false, true) == "full")
+	check("bystander plate mini",
+		BattleRead.plate_mode(false, false, false) == "mini")
+	check("mini word net moment",
+		BattleRead.mini_word({"stun_turns": 1, "keep": true,
+			"wild": true}) == "NET IT")
+	check("mini word stunned plain",
+		BattleRead.mini_word({"stun_turns": 1}) == "STUNNED")
+	check("mini word keep plain",
+		BattleRead.mini_word({"keep": true}) == "KEEP")
+	check("mini word ko",
+		BattleRead.mini_word({"ko": true,
+			"stun_turns": 1}) == "KO")
+	check("mini word quiet when nothing to say",
+		BattleRead.mini_word({"statuses": {"poison": {}},
+			"trait": "stonebelly"}) == "")
+	check("chip names now next only",
+		BattleRead.chip_shows_name(0)
+			and BattleRead.chip_shows_name(1)
+			and not BattleRead.chip_shows_name(2)
+			and not BattleRead.chip_shows_name(7))
+
+	# Skill why: plain effect, reach, side, real numbers.
+	var head_why := BattleRead.skill_why("head", "ember_lob",
+		"Ember Lob", 4, "foe", "", false, 0, 0.0)
+	check("head why names effect and reach",
+		head_why.contains("burn")
+			and head_why.contains("reach 4"))
+	var head_hit := BattleRead.skill_why("head", "ram",
+		"Ram", 1, "foe", "Pebble Goat", true, 18, 30.0)
+	check("head why target numbers",
+		head_hit.contains("touch")
+			and head_hit.contains("18 dmg")
+			and head_hit.contains("+30 poise"))
+	var head_far := BattleRead.skill_why("head", "rend",
+		"Rend", 1, "foe", "Moss Stag", false, 0, 0.0)
+	check("head why out of reach plain",
+		head_far.contains("out of reach")
+			and head_far.contains("bleed"))
+	var tail_why := BattleRead.skill_why("tail",
+		"pollen_puff", "Pollen Puff", 3, "ally", "", false,
+		0, 0.0)
+	check("tail why ally heal cleanse",
+		tail_why.contains("heal and cleanse")
+			and tail_why.contains("Tail"))
+	var tail_foe := BattleRead.skill_why("tail", "mark",
+		"Mark", 5, "foe", "Moss Stag", true, 0, 0.0)
+	check("tail why foe mark target",
+		tail_foe.contains("squad hits harder")
+			and tail_foe.contains("reach 5"))
+	check("every head and tail part has a why",
+		BattleRead.HEAD_WHY.size() == 6
+			and BattleRead.TAIL_WHY.size() == 6)
+	check("skill why junk slot calm",
+		BattleRead.skill_why("hide", "ooze", "Ooze", 0,
+			"foe", "", false, 0, 0.0) == "")
+	check("main plates declutter from spec",
+		main_src.contains("BattleRead.plate_mode"))
+	check("main mini word from spec",
+		main_src.contains("BattleRead.mini_word"))
+	check("main skill why from spec",
+		main_src.contains("BattleRead.skill_why"))
+	check("main chip names from spec",
+		main_src.contains("BattleRead.chip_shows_name"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

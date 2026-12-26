@@ -42,6 +42,8 @@ var _target_panel: Panel
 var _target_label: Label
 var _target_icon: TextureRect
 var _hint_panel: Panel
+var _why_head: Label
+var _why_tail: Label
 var _actor_chevron: MeshInstance3D
 var _actor_ring_outer: MeshInstance3D
 var _target_brackets: Node3D
@@ -276,31 +278,46 @@ func _build_ui() -> void:
 	_target_label = Label.new()
 	_target_label.position = Vector2(84, 6)
 	_target_label.size = Vector2(216, 76)
-	_target_label.add_theme_font_size_override("font_size", 19)
+	_target_label.add_theme_font_size_override("font_size", 17)
 	_target_label.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
 	_target_panel.add_child(_target_label)
-	# Log one line above the hint, hint one plain next
-	# action above the orders. Neither paints over buttons.
-	var log_panel := Panel.new()
-	place(log_panel, 0.0, 1.0, 1.0, 1.0, 18, -232, -18, -188)
-	var log_style := StyleBoxFlat.new()
-	log_style.bg_color = Color(0.06, 0.08, 0.14, 0.66)
-	log_style.border_color = Color(0.72, 0.58, 0.28, 0.45)
-	log_style.set_border_width_all(2)
-	log_style.set_corner_radius_all(10)
-	log_panel.add_theme_stylebox_override("panel", log_style)
-	layer.add_child(log_panel)
+	# Skill why strip: Head and Tail explain themselves
+	# in plain words above the log, so no skill is a
+	# mystery button. One line each, core numbers when
+	# a target is tapped.
+	var why_panel := Panel.new()
+	place(why_panel, 0.0, 1.0, 1.0, 1.0, 18, -256, -18, -188)
+	var why_style := StyleBoxFlat.new()
+	why_style.bg_color = Color(0.086, 0.086, 0.188, 0.88)
+	why_style.border_color = Color(0.72, 0.58, 0.28, 0.7)
+	why_style.set_border_width_all(2)
+	why_style.set_corner_radius_all(10)
+	why_panel.add_theme_stylebox_override("panel", why_style)
+	layer.add_child(why_panel)
+	# Two columns, Head left Tail right, each wraps in
+	# its own half so words never spill over the bar.
+	_why_head = Label.new()
+	place(_why_head, 0.0, 0.0, 0.5, 0.68, 12, 3, -6, 0)
+	_why_tail = Label.new()
+	place(_why_tail, 0.5, 0.0, 1.0, 0.68, 6, 3, -12, 0)
+	for why_col in [_why_head, _why_tail]:
+		why_col.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why_col.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		why_col.clip_text = true
+		why_col.add_theme_font_size_override("font_size", 16)
+		why_col.add_theme_color_override("font_color",
+			Color(1.0, 0.961, 0.839))
+		why_panel.add_child(why_col)
+	# Log one line under the skill why, same panel: what
+	# just happened, then hint names the next tap.
 	_log_label = Label.new()
-	place(_log_label, 0.0, 0.0, 1.0, 1.0, 14, 6, -14, -6)
+	place(_log_label, 0.0, 0.68, 1.0, 1.0, 12, 0, -12, -3)
 	_log_label.clip_text = true
-	_log_label.add_theme_font_size_override("font_size", 21)
+	_log_label.add_theme_font_size_override("font_size", 15)
 	_log_label.add_theme_color_override("font_color",
-		Color(0.92, 0.90, 0.84))
-	_log_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	_log_label.add_theme_constant_override("shadow_offset_x", 2)
-	_log_label.add_theme_constant_override("shadow_offset_y", 2)
-	log_panel.add_child(_log_label)
+		Color(0.847, 0.792, 0.655))
+	why_panel.add_child(_log_label)
 	_hint_panel = Panel.new()
 	place(_hint_panel, 0.0, 1.0, 1.0, 1.0, 18, -180, -18, -116)
 	var hint_style := StyleBoxFlat.new()
@@ -2798,6 +2815,58 @@ func _refresh_orders() -> void:
 			"moved": not actor.is_empty()
 				and bool(actor.get("moved_by_hand", false)),
 		})
+	# Skill why: both skills in plain words, real numbers
+	# against the tapped target, out of reach said plain.
+	if _why_head != null and _why_tail != null:
+		if actor.is_empty() or actor["team"] != "player" \
+				or battle.winner() != "":
+			_why_head.text = "Gold acts now."
+			_why_tail.text = "NEXT follows in queue."
+		elif bool(actor.get("player_avatar", false)):
+			_why_head.text = "Strike: hit beside you, fill poise to stun."
+			_why_tail.text = "Shove: push a foe back, make room to net."
+		else:
+			var head_id := String(actor["parts"].get("head", ""))
+			var tail_id := String(actor["parts"].get("tail", ""))
+			var head_reach := Bloodlines.head_reach(head_id)
+			var tail_reach := Bloodlines.tail_reach(tail_id,
+				String(actor.get("trait", "")))
+			var tail_side := Battle.tail_side(tail_id)
+			var foe_name := ""
+			var foe_reach := false
+			var foe_dmg := 0
+			var foe_poise := 0.0
+			var ally_name := ""
+			var ally_reach := false
+			if not selected.is_empty() and battle.alive(selected):
+				var dist := Battle.dist(actor["pos"],
+					selected["pos"])
+				if selected["team"] != actor["team"]:
+					foe_name = String(selected["name"])
+					foe_reach = dist <= head_reach
+					if foe_reach:
+						foe_dmg = battle.damage_preview(
+							actor, selected)
+						foe_poise = battle.poise_preview(
+							actor, selected)
+				else:
+					ally_name = String(selected["name"])
+					ally_reach = dist <= tail_reach
+			var tail_target := ally_name if tail_side == "ally" \
+				else foe_name
+			var tail_in := ally_reach if tail_side == "ally" \
+				else (not foe_name.is_empty()
+					and Battle.dist(actor["pos"],
+						selected["pos"]) <= tail_reach
+					if not selected.is_empty() else false)
+			_why_head.text = BattleRead.skill_why("head",
+				head_id, _part_name(actor, "head"), head_reach,
+				"foe", foe_name, foe_reach, foe_dmg,
+				foe_poise)
+			_why_tail.text = BattleRead.skill_why(
+				"tail", tail_id, _part_name(actor, "tail"),
+				tail_reach, tail_side, tail_target,
+				tail_in, 0, 0.0)
 	# Net button glows capture green exactly when the
 	# window is open; the foe ring says the same on field.
 	if _net_button != null:
@@ -2934,8 +3003,15 @@ func _refresh() -> void:
 				spec["word"] if idx == 0 else spec["border"])
 			chip.add_child(tag)
 			var nm := Label.new()
+			# Names only on NOW and NEXT chips; the rest
+			# are face, side border, and CT. Six truncated
+			# names repeated the plates as noise.
 			nm.text = BattleRead.short_name(String(u["name"]),
-				8 if chip_w < 92.0 else 13)
+				8 if chip_w < 92.0 else 13) \
+				if BattleRead.chip_shows_name(idx) else ""
+			if not BattleRead.chip_shows_name(idx):
+				face.position = Vector2(chip_w / 2.0 - 24, 24)
+				face.size = Vector2(48, 48)
 			nm.position = Vector2(2, 55)
 			nm.size = Vector2(chip_w - 8, 22)
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -3010,12 +3086,13 @@ func _refresh() -> void:
 					dmg = battle.damage_preview(actor_now, sel_card)
 					poise_hit = battle.poise_preview(
 						actor_now, sel_card)
-			var flags_card := BattleRead.status_words(sel_card)
-			_target_label.text = "%s  HP %d/%d\nPoise %d/%d%s\n%s" % [
-				sel_card["name"], sel_card["hp"],
+			var flags_card := BattleRead.mini_word(sel_card)
+			_target_label.text = "%s%s\nHP %d/%d · Poise %d/%d\n%s" % [
+				sel_card["name"],
+				(" · " + flags_card) if flags_card != "" else "",
+				sel_card["hp"],
 				sel_card["max_hp"], int(sel_card["poise"]),
 				int(sel_card["poise_max"]),
-				(" · " + flags_card) if flags_card != "" else "",
 				BattleRead.preview_text(in_reach, dmg,
 					poise_hit, net_ready)]
 			if _target_icon != null:
@@ -3190,28 +3267,45 @@ func _refresh() -> void:
 			body.set_state(next_state)
 		var plate := body.get_node_or_null("Nameplate") as Label3D
 		if plate:
-			# Status words print on the plate second line.
-			# They used to be computed, tint the plate, and
-			# never show: STUNNED read as a color, not a word.
+			# Declutter law: full plate only for actor,
+			# tapped target, net-ready foe. Everyone else
+			# minimal, side HP bar and poise pips below
+			# plus at most one short state word, so a
+			# cluster never stacks name text.
+			var ready_plate := battle.net_ready_foe()
+			var mode := BattleRead.plate_mode(
+				String(u["id"]) == battle.next_actor(),
+				String(u["id"]) == _selected_target,
+				not ready_plate.is_empty()
+					and String(ready_plate["id"])
+						== String(u["id"]))
 			var flags := BattleRead.status_words(u)
-			var trait_id := String(u.get("trait", ""))
-			if trait_id != "":
-				flags = (flags + " · " if flags != "" else "") \
-					+ Bloodlines.display_name(trait_id).to_upper()
-			plate.text = "%s %d/%d" % [u["name"], u["hp"],
-				u["max_hp"]]
-			if flags != "":
-				plate.text += "\n" + flags
+			if mode == "full":
+				var trait_id := String(u.get("trait", ""))
+				if trait_id != "":
+					flags = (flags + " · " if flags != "" else "") \
+						+ Bloodlines.display_name(
+							trait_id).to_upper()
+				plate.text = "%s %d/%d" % [u["name"],
+					u["hp"], u["max_hp"]]
+				if flags != "":
+					plate.text += "\n" + flags
+			else:
+				plate.text = BattleRead.mini_word(u)
 			var pspec := BattleRead.plate_spec(
 				String(u["team"]),
 				String(u["id"]) == battle.next_actor(),
 				String(u["id"]) == _selected_target,
 				flags != "")
-			plate.modulate = pspec["modulate"]
+			plate.modulate = BattleRead.NET_READY \
+				if plate.text == "NET IT" \
+				else pspec["modulate"]
 			plate.outline_modulate = pspec["outline"]
-			var pscale := float(pspec["scale"])
+			var pscale := float(pspec["scale"]) \
+				if mode == "full" else 0.92
 			plate.scale = Vector3(pscale, pscale, pscale)
-			plate.position.y = 1.86 if flags != "" else 1.66
+			plate.position.y = 1.86 if mode == "full" \
+				and flags != "" else 1.66
 		var hp_bar := body.get_node_or_null("HpBar") as Node3D
 		if hp_bar:
 			hp_bar.visible = body.visible \
