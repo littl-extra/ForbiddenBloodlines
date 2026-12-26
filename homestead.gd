@@ -994,6 +994,7 @@ func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color,
 
 func _rebuild_world() -> void:
 	for child in _world.get_children():
+		_world.remove_child(child)
 		child.queue_free()
 	_worker_bodies.clear()
 	_hens.clear()

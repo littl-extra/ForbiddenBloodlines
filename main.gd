@@ -605,6 +605,7 @@ func _refresh_editor() -> void:
 	if _editor == null:
 		return
 	for child in _editor.get_children():
+		_world.remove_child(child)
 		child.queue_free()
 	var players := _player_units()
 	if players.is_empty():
@@ -2477,6 +2478,7 @@ static func hex_to_world(pos: Vector2i, level: int = 0) -> Vector3:
 
 func _rebuild_world() -> void:
 	for child in _world.get_children():
+		_world.remove_child(child)
 		child.queue_free()
 	_bodies.clear()
 	_body_moves.clear()
@@ -2795,7 +2797,8 @@ func _refresh() -> void:
 		# each face. Who acts and who follows reads
 		# without decoding a single number.
 		for child in _ct_panel.get_children():
-			child.queue_free()
+			_world.remove_child(child)
+		child.queue_free()
 		var panel_w := maxf(_ct_panel.size.x - 16.0, 240.0)
 		var shown := mini(order.size(), BattleRead.QUEUE_MAX)
 		var chip_w := BattleRead.chip_width(panel_w, shown)
