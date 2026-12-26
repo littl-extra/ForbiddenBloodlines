@@ -507,6 +507,49 @@ func _init() -> void:
 					!= sound_style.border_color:
 			all_styled = false
 	check("settings buttons share one scheme", all_styled)
+	# Ground and words join the scheme: controls wore
+	# indigo and gold on a generic near-black panel,
+	# row labels and title in engine white beside the
+	# buttons' cream (the positive control). Panel
+	# stays deep indigo with the buttons' gold border;
+	# no label stays white, title warms to gold,
+	# privacy rests muted under the rows.
+	var ground_scheme := false
+	for node in panel.find_children("*", "PanelContainer",
+			true, false):
+		var ground := (node as PanelContainer) \
+			.get_theme_stylebox("panel") as StyleBoxFlat
+		if ground != null \
+				and ground.border_color \
+					== sound_style.border_color \
+				and ground.bg_color.b \
+					> ground.bg_color.r * 1.8 \
+				and ground.bg_color.get_luminance() \
+					< sound_style.bg_color.get_luminance():
+			ground_scheme = true
+	var labels_scheme := true
+	var label_count := 0
+	var title_ink := Color.WHITE
+	var privacy_ink := Color.WHITE
+	for node in panel.find_children("*", "Label",
+			true, false):
+		var label := node as Label
+		label_count += 1
+		if not label.has_theme_color_override("font_color") \
+				or label.get_theme_color("font_color") \
+					== Color.WHITE:
+			labels_scheme = false
+		if label.name == "Title":
+			title_ink = label.get_theme_color("font_color")
+		elif label.name == "PrivacySummary":
+			privacy_ink = label.get_theme_color("font_color")
+	check("settings panel and labels share the scheme",
+		ground_scheme and labels_scheme and label_count >= 10
+		and title_ink.r > title_ink.g
+		and title_ink.g > title_ink.b
+		and privacy_ink.get_luminance()
+			< styled_sound.get_theme_color("font_color")
+				.get_luminance())
 	# Scrollbar joins the scheme: landscape overflow
 	# showed a pale blue fat bar beside the indigo/gold
 	# panel. Grabber pays the buttons' gold border (the

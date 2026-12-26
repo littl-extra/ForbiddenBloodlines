@@ -287,6 +287,31 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			_switch_icon(true, true))
 		check.add_theme_icon_override("unchecked_disabled",
 			_switch_icon(false, true))
+	# The ground and the words were the last plain
+	# pieces: every control wore indigo and gold, but
+	# they sat on the pause toolkit's generic near-black
+	# panel and every row label, readout, and the title
+	# spoke engine white beside the buttons' cream.
+	# Panel pays the one panel language; labels pay
+	# cream, the title bright gold, privacy muted so it
+	# reads as the footnote it is.
+	for node in panel.find_children("*", "PanelContainer",
+			true, false):
+		(node as PanelContainer).add_theme_stylebox_override(
+			"panel", Palette.panel_style(0.96))
+	for node in panel.find_children("*", "Label",
+			true, false):
+		var label := node as Label
+		var ink := Palette.CREAM
+		if label.name == "Title":
+			ink = Palette.BRIGHT_GOLD
+		elif label.name == "PrivacySummary":
+			ink = Palette.MUTED_CREAM
+		label.add_theme_color_override("font_color", ink)
+		label.add_theme_color_override(
+			"font_shadow_color", Palette.TEXT_SHADOW)
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 1)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

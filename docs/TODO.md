@@ -738,6 +738,19 @@ does not ship. Introduce the consumers.
   visible (renders all six hosts both orientations).
   INDEX regenerated. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
+- Panel and labels join the scheme 2026-12-26
+  (watchdog): every control wore indigo and gold, but
+  they sat on the pause toolkit's generic near-black
+  panel and every row label, readout, and the title
+  spoke engine white beside the buttons' cream. Panel
+  pays the one panel language now; labels cream, title
+  bright gold, privacy muted as the footnote it is.
+  Pin in test_empire against the Sound row as positive
+  control. All 21 suites green, zero script errors;
+  eyes title portrait and battle landscape, every row
+  plus Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 
