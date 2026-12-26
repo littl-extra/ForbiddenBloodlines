@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9595,
-   "bytes": 301012
+   "lines": 9680,
+   "bytes": 303378
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 604,
-   "bytes": 27780,
+   "lines": 622,
+   "bytes": 28673,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5345,8 +5345,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 685,
-   "bytes": 28933,
+   "lines": 694,
+   "bytes": 29256,
    "functions": [
     {
      "name": "check",

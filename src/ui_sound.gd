@@ -202,22 +202,39 @@ func cached_tones() -> int:
 	return _bank.sounds.size() if _bank else 0
 
 
+## Pure: one tone's gain. Sound Off mutes everything.
+## Effects pay the SFX slider; music pays only the Music
+## slider, scaled by the authored SFX default the music
+## tables were tuned under, so defaults sound exact and
+## SFX at zero no longer silences music the player left
+## up. Junk music gain is silence, never a blast.
+static func tone_gain_for(sfx_volume: float,
+		is_muted: bool, music: bool,
+		music_gain: float) -> float:
+	if is_muted:
+		return 0.0
+	if music:
+		if not is_finite(music_gain):
+			return 0.0
+		return maxf(music_gain, 0.0) \
+			* float(ToolboxSettings.DEFAULTS["sfx_volume"])
+	return Settings.gain_for(sfx_volume, false)
+
+
 ## Play one tone in table words. First ask renders it into
 ## the bank; after that it is a pooled one-shot, and an
 ## unknown or unrenderable ask is silence, not a crash.
-## Music tones (battle pulse, ambience) pay the music
-## slider on top of the one sound gate; clicks and part
-## tones are effects and never do.
+## Music tones (battle pulse, ambience, ceremonies) pay
+## the Music slider; clicks and part tones pay SFX.
 func play_tone(freq: float, dur: float, slide: float,
 		wave: String = "sine", volume_db: float = 0.0,
 		amp: float = 0.244, music: bool = false) -> void:
 	if not is_inside_tree():
 		return
-	var gain := 1.0
-	if settings != null:
-		gain = settings.gain()
-	if music:
-		gain *= SettingsLive.music_gain()
+	var gain := tone_gain_for(
+		float(settings.volume) if settings != null else 1.0,
+		bool(settings.muted) if settings != null else false,
+		music, SettingsLive.music_gain())
 	if gain <= 0.0:
 		return # muted or zero: silence, nothing rendered
 	_ensure_audio()

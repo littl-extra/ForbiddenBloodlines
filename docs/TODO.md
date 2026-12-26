@@ -506,6 +506,24 @@ does not ship. Introduce the consumers.
   all six hosts both orientations). INDEX
   regenerated. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- Music pays its own slider 2026-12-25 (watchdog):
+  every tone paid the SFX cache first, so SFX at zero
+  silenced music the player left up; the Music row was
+  dead under it. Music now pays only its slider,
+  scaled by the authored SFX default so defaults sound
+  exact; effects pay SFX; Sound Off still mutes both.
+  Pins in test_empire, pure and behavioral (SFX zero
+  renders music, effects silent). Baseline red same
+  slice: the single-creature den landing left stale
+  pins (roster size, preview, chip, map Menu row
+  count after the Fusion Lab door left on purpose);
+  pins restated to the ruling, no floor lowered. All
+  21 suites green, zero script errors (2,410 PASS);
+  eyes title and map portrait, battle landscape,
+  every row plus Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
 
 ## 2. Title and first minute
 

@@ -67,15 +67,21 @@ func _init() -> void:
 	var den := world.node_by_id("den_briar")
 	check("can fight standing on den", bool(world.can_fight(den)["ok"]))
 	var units: Array = world.battle_roster(den)
-	check("den roster you plus squad plus three wild", units.size() == 5)
+	# Single creature plus player start (Micheal
+	# 2026-12-25): first den fields one wild, so the
+	# roster is you, your starter, and that wild.
+	check("den roster you plus squad plus one wild",
+		units.size() == 3)
 	var keep_count := 0
+	var keep_unit: Dictionary = {}
 	for unit in units:
 		if bool(unit.get("keep", false)):
 			keep_count += 1
+			keep_unit = unit
 	check("one wild flagged keep", keep_count == 1)
 
 	# Capture joins roster, den respawns in two days.
-	var captured := [units[3]]
+	var captured := [keep_unit]
 	var before: int = world.roster.size()
 	world.resolve_battle(den, true, captured, 1)
 	check("capture joins roster", world.roster.size() == before + 1)
@@ -177,7 +183,7 @@ func _init() -> void:
 	var scout = Expedition.new(7)
 	var den_words: String = scout.node_preview(Vector2i(18, 88))
 	check("den preview names defenders and the Keep",
-		den_words.contains("2 Briar, 1 Gale")
+		den_words.contains("1 Briar")
 		and den_words.contains("The Briar is the Keep"))
 	var farm_words: String = scout.node_preview(Vector2i(30, 100))
 	check("resource preview names guards and daily yield",
@@ -321,9 +327,12 @@ func _init() -> void:
 	for control in scene._menu_panel.get_children():
 		if control is Button and control.text == "Farm":
 			farm_door = control
+	# Four rows: Fusion Lab left the map Menu on purpose
+	# (2026-12-25, farm gate at three owned); Settings
+	# is the fourth row now, not fifth.
 	check("map doors live in the Menu dropdown",
 		farm_door != null and not scene._menu_panel.visible
-		and scene._menu_panel.get_child_count() == 5
+		and scene._menu_panel.get_child_count() == 4
 		and scene._fight_button.anchor_left == 0.0)
 	# Settings door in map Menu (TODO 1): same surface,
 	# Close returns to the Menu it opened from.
@@ -356,7 +365,7 @@ func _init() -> void:
 		and scene._popup_label.text == "Thorn Den"
 		and scene._chip_state.text.contains("Fight waits")
 		and scene._chip_state.text.contains(
-			"2 Briar, 1 Gale")
+			"1 Briar")
 		and scene._chip_cost.text != ""
 		and scene._chip_icon.texture != null
 		and scene._chip_state_icon.texture != null)
