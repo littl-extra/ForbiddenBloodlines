@@ -104,8 +104,11 @@ static func merge_accent(forbidden: bool, apex: bool) -> Dictionary:
 
 ## Attach the press settle to a button. Pivot centers on the
 ## live size at press time, so anchored buttons of any size
-## settle in place. Idempotent via meta flag.
-static func attach_press(button: Button) -> void:
+## settle in place. Idempotent via meta flag. BaseButton, not
+## Button: the Settings Quality/Frame cap options and Reduce
+## motion check are sibling classes, and they sat still while
+## every Button settled.
+static func attach_press(button: BaseButton) -> void:
 	if button == null or button.has_meta("ui_motion_press"):
 		return
 	button.set_meta("ui_motion_press", true)
@@ -115,7 +118,7 @@ static func attach_press(button: Button) -> void:
 		_settle(button, false))
 
 
-static func _settle(button: Button, down: bool) -> void:
+static func _settle(button: BaseButton, down: bool) -> void:
 	if not is_instance_valid(button):
 		return
 	button.pivot_offset = button.size * 0.5

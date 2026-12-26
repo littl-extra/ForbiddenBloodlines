@@ -490,9 +490,13 @@ func _init() -> void:
 	var sound_style := styled_sound.get_theme_stylebox(
 		"normal") as StyleBoxFlat
 	var all_styled := sound_style != null
-	for node in panel.find_children("*", "Button",
+	# BaseButton: Quality, Frame cap, and Reduce motion
+	# are option/check siblings the Button loop missed.
+	for node in panel.find_children("*", "BaseButton",
 			true, false):
-		var b := node as Button
+		var b := node as BaseButton
+		if not b.has_meta("ui_motion_press"):
+			all_styled = false
 		var style := b.get_theme_stylebox(
 			"normal") as StyleBoxFlat \
 			if b.has_theme_stylebox_override("normal") \
@@ -503,6 +507,29 @@ func _init() -> void:
 					!= sound_style.border_color:
 			all_styled = false
 	check("settings buttons share one scheme", all_styled)
+	# Click hook, same sibling class: option and check
+	# rows pressed silent while Buttons clicked. Real
+	# nodes through the autoload hook, Button as the
+	# positive control that already clicked.
+	var hook_probe := CheckButton.new()
+	var hook_option := OptionButton.new()
+	var hook_button := Button.new()
+	root.add_child(hook_probe)
+	root.add_child(hook_option)
+	root.add_child(hook_button)
+	await process_frame
+	var hook_id: int = root.get_node("UiSound") \
+		.get_instance_id()
+	check("option and check rows click like buttons",
+		int(hook_probe.get_meta("ui_sound_hooked", 0)) \
+			== hook_id
+		and int(hook_option.get_meta(
+			"ui_sound_hooked", 0)) == hook_id
+		and int(hook_button.get_meta(
+			"ui_sound_hooked", 0)) == hook_id)
+	hook_probe.queue_free()
+	hook_option.queue_free()
+	hook_button.queue_free()
 	surface_pause.open_settings(surface_res)
 	check("settings surface opens on saved truth",
 		panel.visible

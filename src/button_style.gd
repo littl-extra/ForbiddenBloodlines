@@ -9,6 +9,20 @@ const UiMotion = preload("res://src/ui_motion.gd")
 
 
 static func apply(button: Button) -> Button:
+	_style(button)
+	return button
+
+
+## Option and check rows wear the same scheme: they are
+## BaseButton siblings of Button, so the Settings Quality,
+## Frame cap, and Reduce motion rows stayed plain default
+## while every Button around them wore indigo and gold.
+static func apply_base(button: BaseButton) -> BaseButton:
+	_style(button)
+	return button
+
+
+static func _style(button: BaseButton) -> void:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(Palette.INDIGO_STONE, 0.96)
 	normal.border_color = Palette.GOLD
@@ -45,4 +59,3 @@ static func apply(button: Button) -> Button:
 	button.add_theme_constant_override("shadow_offset_x", 1)
 	button.add_theme_constant_override("shadow_offset_y", 1)
 	UiMotion.attach_press(button)
-	return button

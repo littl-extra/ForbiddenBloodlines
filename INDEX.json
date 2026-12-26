@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9760,
-   "bytes": 306094
+   "lines": 9776,
+   "bytes": 306765
   },
   {
    "path": "README.md",
@@ -2540,13 +2540,24 @@
   {
    "path": "src/button_style.gd",
    "kind": "gd",
-   "lines": 48,
-   "bytes": 1975,
+   "lines": 61,
+   "bytes": 2361,
    "functions": [
     {
      "name": "apply",
      "line": 11,
      "args": "button: Button"
+    },
+    {
+     "name": "apply_base",
+     "line": 20,
+     "args": "button: BaseButton",
+     "doc": "Option and check rows wear the same scheme: they are BaseButton siblings of Button, so the Settings Quality, Frame cap, and Reduce motion rows stayed plain default while every Button around them wore indigo and gold."
+    },
+    {
+     "name": "_style",
+     "line": 25,
+     "args": "button: BaseButton"
     }
    ],
    "signals": [],
@@ -4612,52 +4623,52 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 293,
-   "bytes": 11636,
+   "lines": 296,
+   "bytes": 11801,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 200,
+     "line": 203,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 239,
+     "line": 242,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "_play_preview_tone",
-     "line": 247,
+     "line": 250,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 259,
+     "line": 262,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 266,
+     "line": 269,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 270,
+     "line": 273,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 277,
+     "line": 280,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 287,
+     "line": 290,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4764,8 +4775,8 @@
   {
    "path": "src/ui_motion.gd",
    "kind": "gd",
-   "lines": 251,
-   "bytes": 9487,
+   "lines": 254,
+   "bytes": 9659,
    "functions": [
     {
      "name": "press_pose",
@@ -4805,42 +4816,42 @@
     },
     {
      "name": "attach_press",
-     "line": 108,
-     "args": "button: Button",
-     "doc": "Attach the press settle to a button. Pivot centers on the live size at press time, so anchored buttons of any size settle in place. Idempotent via meta flag."
+     "line": 111,
+     "args": "button: BaseButton",
+     "doc": "Attach the press settle to a button. Pivot centers on the live size at press time, so anchored buttons of any size settle in place. Idempotent via meta flag. BaseButton, not Button: the Settings Quality/Frame cap options and Reduce motion check are sibling classes, and they sat still while every But"
     },
     {
      "name": "_settle",
-     "line": 118,
-     "args": "button: Button, down: bool"
+     "line": 121,
+     "args": "button: BaseButton, down: bool"
     },
     {
      "name": "stamp",
-     "line": 133,
+     "line": 136,
      "args": "control: Control",
      "doc": "Stamp a control in: oversized to rest, alpha in, tiny tilt straightens. Non-blocking, mouse filter untouched."
     },
     {
      "name": "greet_pose",
-     "line": 165,
+     "line": 168,
      "args": "t: float, index: int",
      "doc": "Title starter greet: each medallion rises and fades in on its own stagger, then rests exact. Subtle by law: the plate is the title screen, the starters just say hello. Parked 2026-12-25 (watchdog, STANDARDS wiring truth): the medallions it was built for left the title when the painted plate became t"
     },
     {
      "name": "banner_pose",
-     "line": 181,
+     "line": 184,
      "args": "t: float",
      "doc": "Expedition banner arrival: slides down a breath and settles, alpha in only, never blocks a march tap."
     },
     {
      "name": "greet",
-     "line": 197,
+     "line": 200,
      "args": "control: Control, index: int",
      "doc": "Run the greet on one medallion. Rest state is exact: alpha 1, no offset left behind."
     },
     {
      "name": "banner_in",
-     "line": 218,
+     "line": 221,
      "args": "control: Control",
      "doc": "Run the banner arrival on the hud banner panel."
     }
@@ -4864,8 +4875,8 @@
   {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 250,
-   "bytes": 8709,
+   "lines": 254,
+   "bytes": 8898,
    "functions": [
     {
      "name": "click_kind",
@@ -4908,28 +4919,28 @@
     },
     {
      "name": "_on_button_pressed",
-     "line": 123,
-     "args": "button: Button"
+     "line": 126,
+     "args": "button: BaseButton"
     },
     {
      "name": "_process",
-     "line": 130,
+     "line": 134,
      "args": "delta: float"
     },
     {
      "name": "tone_id",
-     "line": 184,
+     "line": 188,
      "args": "params: Dictionary",
      "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
     },
     {
      "name": "_ensure_audio",
-     "line": 192,
+     "line": 196,
      "args": ""
     },
     {
      "name": "cached_tones",
-     "line": 205,
+     "line": 209,
      "args": "",
      "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
     }
@@ -4955,7 +4966,7 @@
     "res://src/settings_live.gd"
    ],
    "extends": "Node",
-   "doc": "UI sound for the whole game, in one place.  Every Button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Player sound settings, loaded once here and read on every tone. The settings panel edit"
+   "doc": "UI sound for the whole game, in one place.  Every button anywhere gets a soft click the moment it enters the tree, so no scene wires its own and no new button can ship silent. Disabled buttons never emit pressed, so a greyed order stays quiet on its own. Backing-out words (Cancel, Back, Close, Retreat) click lower than moving-forward words: the ear learns the direction before the eye reads the result.  The expedition map also breathes: sparse bird chirps on a deterministic schedule, quiet enough to sit under play. Battle, lab, and farm keep their own voices and get no ambience from here.  This autoload also owns the game's one sound bank and player pool (toolbox audio addon, copied verbatim). Every scene used to hand-roll its own tone cache and pool, three envelope shapes and a slide that meant double what the tables said. Now a scene asks for a tone in table words (start Hz, seconds, Hz-per-second slide, wave, volume) and synth_params translates once: the addon synth wants an end Hz and a baked volume. The pool outlives scene changes, so a capture verdict is never cut off by walking to the map. Player sound settings, loaded once here and read on every tone. The settings panel edit"
   },
   {
    "path": "src/weather_air.gd",
@@ -5358,8 +5369,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1132,
-   "bytes": 47054,
+   "lines": 1159,
+   "bytes": 48041,
    "functions": [
     {
      "name": "check",

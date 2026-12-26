@@ -643,6 +643,24 @@ does not ship. Introduce the consumers.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
 
+- Option and check rows join the scheme 2026-12-26
+  (watchdog): one button scheme styled every Button,
+  but Quality, Frame cap, and Reduce motion are
+  option/check BaseButton siblings, so they stayed
+  plain default, sat still under press, and pressed
+  silent while every Button settled and clicked. The
+  factory styles BaseButton now, press settle and the
+  UiSound click hook take BaseButton, Reduce motion
+  stills the settle like any button. Pins in
+  test_empire (scheme loop over BaseButton with settle
+  meta, real option/check nodes through the click hook,
+  Button positive control). All 21 suites green, zero
+  script errors; eyes title portrait and battle
+  landscape, every row plus Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

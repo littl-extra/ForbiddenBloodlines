@@ -177,12 +177,15 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# button languages on one panel. Style every button
 	# the factory did not already style; press settle
 	# rides along and Reduce motion stills it.
-	for node in panel.find_children("*", "Button",
+	# BaseButton, not Button: Quality, Frame cap, and
+	# Reduce motion are option/check siblings and the
+	# Button loop walked past them, plain and still.
+	for node in panel.find_children("*", "BaseButton",
 			true, false):
-		var button := node as Button
+		var button := node as BaseButton
 		if button != null and not button.has_meta(
 				"ui_motion_press"):
-			ButtonStyle.apply(button)
+			ButtonStyle.apply_base(button)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

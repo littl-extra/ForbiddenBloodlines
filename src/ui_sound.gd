@@ -1,7 +1,7 @@
 extends Node
 ## UI sound for the whole game, in one place.
 ##
-## Every Button anywhere gets a soft click the moment it
+## Every button anywhere gets a soft click the moment it
 ## enters the tree, so no scene wires its own and no new
 ## button can ship silent. Disabled buttons never emit
 ## pressed, so a greyed order stays quiet on its own.
@@ -113,16 +113,20 @@ func _hook_tree(node: Node) -> void:
 
 
 func _hook(node: Node) -> void:
-	if node is Button and int(node.get_meta(
+	# BaseButton, not Button: Settings Quality, Frame cap,
+	# and Reduce motion are option/check siblings, and they
+	# pressed silent while every Button clicked.
+	if node is BaseButton and int(node.get_meta(
 			"ui_sound_hooked", 0)) != get_instance_id():
 		node.set_meta("ui_sound_hooked", get_instance_id())
-		(node as Button).pressed.connect(
+		(node as BaseButton).pressed.connect(
 			_on_button_pressed.bind(node))
 
 
-func _on_button_pressed(button: Button) -> void:
+func _on_button_pressed(button: BaseButton) -> void:
 	_clicks += 1
-	var tone := click_tone(click_kind(button.text))
+	var tone := click_tone(click_kind(
+		String(button.get("text"))))
 	play_tone(float(tone["freq"]), float(tone["dur"]),
 		float(tone["slide"]), "sine", -16.0, 0.214)
 
