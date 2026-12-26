@@ -1007,6 +1007,35 @@ func _init() -> void:
 		and not main_scene.paused
 		and main_scene._settings_res.frame_cap == unpause_cap
 		and Engine.max_fps == unpause_cap)
+	# Unpause respects a refused close like the title
+	# swap does: a failed save holds Settings open
+	# reading Save failed, and resuming under that
+	# warning ran the fight behind the panel. First
+	# unpause stays paused; the second leaves anyway,
+	# so a full disk warns but never traps. Good-path
+	# unpause above is the positive control.
+	main_scene._set_paused(true)
+	main_scene._pause_panel.visible = false
+	main_scene._pause_toolkit.open_from("pause",
+		func() -> void:
+			main_scene._pause_toolkit.open_settings(
+				main_scene._settings_res))
+	main_scene._settings_panel._save_path = \
+		"user://settings.json/watchdog/settings.json"
+	main_scene._set_paused(false)
+	var held_paused: bool = main_scene.paused \
+		and main_scene._settings_panel.visible \
+		and not main_scene._pause_panel.visible \
+		and (main_scene._settings_panel.find_child(
+			"Save", true, false) as Button).text \
+			== "Save failed"
+	main_scene._set_paused(false)
+	var left_anyway: bool = not main_scene.paused \
+		and not main_scene._settings_panel.visible \
+		and not main_scene._pause_panel.visible
+	main_scene._settings_panel._save_path = ""
+	check("battle unpause holds on failed Settings save",
+		held_paused and left_anyway)
 	Engine.max_fps = 30
 	main_scene._set_paused(false)
 	# Two-finger pinch is the phone zoom path (magnify

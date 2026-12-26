@@ -1104,6 +1104,25 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Unpause holds on failed save 2026-12-26
+  (watchdog): the failed-exit entry claimed battle
+  unpause respects a refused close, but _set_paused
+  dropped close()'s answer and resumed anyway, so a
+  failed save held Settings open reading Save failed
+  while the fight ran behind it and the origin its
+  Close returns through was cleared. First unpause
+  now stays paused under the warning; the second is
+  the second exit and leaves. Pin in
+  test_battle_slice, red before green, good-path
+  unpause as positive control. 22 of 23 suites
+  green, zero script errors (2,765 PASS); eyes
+  battle portrait and landscape, every row plus
+  Save, Reset, and Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

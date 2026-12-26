@@ -455,9 +455,20 @@ func _set_paused(value: bool) -> void:
 	# intent and live apply, the same loss Back was fixed
 	# for (TODO 1). Close first, so its origin return
 	# cannot resurface the pause panel over resumed play.
+	# A refused close (failed save, panel held open
+	# reading Save failed) holds the pause too: resuming
+	# under that warning ran the fight behind Settings
+	# and cleared the origin its Close returns through.
+	# The next unpause is the second exit and leaves.
 	if not value and _settings_panel != null \
-			and _settings_panel.visible:
-		_settings_panel.close()
+			and _settings_panel.visible \
+			and not _settings_panel.close():
+		paused = true
+		if _pause_button != null:
+			_pause_button.text = ">"
+		if _pause_panel != null:
+			_pause_panel.visible = false
+		return
 	paused = value
 	if _pause_button != null:
 		_pause_button.text = ">" if paused else "II"
