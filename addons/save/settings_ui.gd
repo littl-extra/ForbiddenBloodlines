@@ -94,7 +94,10 @@ func _ready() -> void:
 	qlabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	qrow.add_child(qlabel)
 	_quality = OptionButton.new()
-	_quality.add_item("Best quality", 0)
+	# Player words climb: the lowest tier's internal
+	# name is "best", but "Best quality" under Ultra
+	# and Maximum read as the top of the row.
+	_quality.add_item("High quality", 0)
 	_quality.add_item("Ultra quality", 1)
 	_quality.add_item("Maximum quality", 2)
 	qrow.add_child(_quality)

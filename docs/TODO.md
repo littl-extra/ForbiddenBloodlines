@@ -1140,6 +1140,22 @@ does not ship. Introduce the consumers.
   closes item 1. Baseline red unchanged, not this
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
+- Quality words climb 2026-12-26 (watchdog): the
+  lowest Quality tier wore its internal name "Best
+  quality" under Ultra and Maximum, so the bottom
+  of the row read as the top in plain words. Player
+  words climb High, Ultra, Maximum now; internal
+  tier names and ids unchanged. Pin in test_empire,
+  red before green, Frame cap ids as positive
+  control. 22 of 23 suites green, zero script
+  errors (2,767 PASS); eyes title portrait and
+  battle landscape, every row plus Save, Reset, and
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

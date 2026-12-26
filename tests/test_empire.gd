@@ -548,6 +548,19 @@ func _init() -> void:
 		and air_ctrl.get_index() < footnote_row.get_index()
 		and door_ctrl.get_index() < footnote_row.get_index()
 		and footnote_row.get_index() < save_ctrl.get_index())
+	# Quality words read in plain order: the lowest
+	# tier wore the internal name "Best quality" under
+	# Ultra and Maximum, so the bottom of the row read
+	# as the top. Player words climb High, Ultra,
+	# Maximum; internal tier names and ids stay put,
+	# Frame cap ids are the positive control.
+	check("settings quality words climb in plain order",
+		panel._quality.get_item_text(0) == "High quality"
+		and panel._quality.get_item_text(1) == "Ultra quality"
+		and panel._quality.get_item_text(2) == "Maximum quality"
+		and panel._quality.get_item_id(0) == 0
+		and panel._quality.get_item_id(2) == 2
+		and panel._frames.get_item_id(0) == 30)
 	# One button scheme: extra rows wore indigo/gold
 	# while toolbox rows stayed plain default. Every
 	# button now matches the Sound row's style, the
