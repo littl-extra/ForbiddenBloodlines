@@ -622,6 +622,36 @@ func _init() -> void:
 	own_live.weather_air = prior_air
 	own_live.muted = prior_muted
 	own_live.set_volume(prior_volume)
+	# Reset resets live, not just the widgets and file:
+	# the refresh after reset must not preview the stale
+	# pre-reset rows back over the defaults. Quality,
+	# frame cap, and reduce motion set silently in the
+	# refresh were the rows left stale until Close.
+	surface_pause.open_settings(surface_res)
+	panel._quality.selected = 2
+	panel._frames.selected = 1
+	panel._motion.button_pressed = true
+	panel.close()
+	var pre_reset_live: bool = surface_res.quality == 2 \
+		and surface_res.frame_cap == 60 \
+		and surface_res.reduce_motion \
+		and Engine.max_fps == 60
+	surface_pause.open_settings(surface_res)
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	check("reset defaults quality frames motion live",
+		pre_reset_live
+		and surface_res.quality == 1
+		and surface_res.frame_cap == 30
+		and not surface_res.reduce_motion
+		and Engine.max_fps == 30
+		and panel._quality.selected == 1
+		and panel._frames.get_selected_id() == 30
+		and not panel._motion.button_pressed)
+	panel.close()
+	own_live.weather_air = prior_air
+	own_live.muted = prior_muted
+	own_live.set_volume(prior_volume)
 	# Landscape fit (TODO 1): every row on screen without
 	# scrolling, Close inside the viewport, both ways up.
 	surface_pause.open_settings(surface_res)

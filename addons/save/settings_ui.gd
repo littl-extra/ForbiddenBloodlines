@@ -236,13 +236,20 @@ func _slider(box: VBoxContainer, text: String, low: float,
 func _refresh() -> void:
 	if _settings == null:
 		return
-	_sfx.value = _settings.sfx_volume
-	_music.value = _settings.music_volume
-	_sens.value = _settings.sensitivity
-	_dist.value = _settings.camera_distance
+	# Silent setters: refresh restates saved truth, it is
+	# not the player choosing a row. Signaling setters
+	# fired the game's live preview mid-refresh, copying
+	# the still-stale quality/frame/motion widgets back
+	# over the resource, so Reset left those rows live on
+	# their pre-reset values until Close. Readouts below
+	# restate themselves; applied owns live truth.
+	_sfx.set_value_no_signal(_settings.sfx_volume)
+	_music.set_value_no_signal(_settings.music_volume)
+	_sens.set_value_no_signal(_settings.sensitivity)
+	_dist.set_value_no_signal(_settings.camera_distance)
 	_quality.selected = clampi(_settings.quality, 0, 2)
 	_lobby.selected = [5, 10, 25].find(_settings.lobby_stages) if _settings.lobby_stages in [5, 10, 25] else 0
-	_motion.button_pressed = _settings.reduce_motion
+	_motion.set_pressed_no_signal(_settings.reduce_motion)
 	_scheme.selected = clampi(_settings.ui_scheme, 0, 3)
 	_frames.selected = [30, 60, 0].find(_settings.frame_cap) if _settings.frame_cap in [30, 60, 0] else 0
 	# Readouts restate saved truth on every open and

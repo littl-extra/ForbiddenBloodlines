@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9680,
-   "bytes": 303378
+   "lines": 9692,
+   "bytes": 304195
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 637,
-   "bytes": 29403,
+   "lines": 652,
+   "bytes": 30159,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5303,8 +5303,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 979,
-   "bytes": 41137,
+   "lines": 1009,
+   "bytes": 42243,
    "functions": [
     {
      "name": "check",
@@ -8039,8 +8039,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 343,
-   "bytes": 11979,
+   "lines": 350,
+   "bytes": 12408,
    "functions": [
     {
      "name": "_ready",
@@ -8081,22 +8081,22 @@
     },
     {
      "name": "_save",
-     "line": 256,
+     "line": 263,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 271,
+     "line": 278,
      "args": ""
     },
     {
      "name": "_apply_sizes",
-     "line": 280,
+     "line": 287,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 303,
+     "line": 310,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }

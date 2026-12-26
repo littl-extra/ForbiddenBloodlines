@@ -539,6 +539,21 @@ does not ship. Introduce the consumers.
   Close visible (renders all six hosts both
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Reset resets live 2026-12-26 (watchdog): Reset
+  saved defaults and showed defaults, but the refresh
+  after it fired live preview mid-restate, copying the
+  still-stale Quality, Frame cap, and Reduce motion
+  widgets back over the resource, so those rows stayed
+  live on pre-reset values until Close. Refresh sets
+  rows silently now; readouts restate themselves and
+  applied owns live truth, player drags still preview.
+  Pin in test_empire with pre-reset live positive
+  control. All 21 suites green, zero script errors
+  (2,458 PASS); eyes Settings title and battle both
+  orientations, every row plus Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 
