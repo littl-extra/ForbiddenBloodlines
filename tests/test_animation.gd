@@ -935,6 +935,53 @@ func _run() -> void:
 		and _find(apex_body, "SignatureRing2") != null)
 	root.remove_child(apex_body)
 	apex_body.free()
+	# Signature beat pays Reduce motion: body stills in
+	# every family, ring and crown rest at worn size with
+	# no spin; envelopes keep timing so the beat reads.
+	# Row-off poses above are the positive control.
+	var sig_still := true
+	for sig_case in [["Wildfire", 0.275],
+			["World-Root", 0.35], ["Seedstorm", 0.4],
+			["Immovable", 0.35], ["Tar Pit", 0.4]]:
+		var sp := Rig.signature_beat_pose(
+			String(sig_case[0]), float(sig_case[1]), true)
+		if float(sp["lift"]) != 0.0 \
+				or float(sp["lean"]) != 0.0 \
+				or float(sp["yaw"]) != 0.0 \
+				or float(sp["squash"]) != 1.0 \
+				or float(sp["ring"]) <= 0.5:
+			sig_still = false
+	check("signature beat stills under reduce motion",
+		sig_still)
+	check("forbidden crown envelope keeps timing reduced",
+		float(Rig.signature_beat_pose("Tar Pit", 0.4,
+			true)["crown"]) > 0.5)
+	var saved_sig_reduce: bool = \
+		SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = true
+	var still_body := Body.build(forb)
+	root.add_child(still_body)
+	var still_ring := _find(still_body,
+		"SignatureRing") as Node3D
+	var still_crown := _find(still_body,
+		"ForbiddenCrown") as Node3D
+	still_body.call("play_signature", "Blood Furnace")
+	var still_flare := 0.0
+	var still_glint := 0.0
+	var still_spin := 0.0
+	for i in range(90):
+		still_body.call("_process", 1.0 / 60.0)
+		still_flare = maxf(still_flare, still_ring.scale.x)
+		still_glint = maxf(still_glint, still_crown.scale.x)
+		still_spin = maxf(still_spin,
+			absf(still_ring.rotation.y)
+				+ absf(still_crown.rotation.y))
+	check("reduced beat ring and crown rest unspun",
+		still_flare < 1.08 and still_glint < 1.08
+			and still_spin == 0.0)
+	SettingsLive.res().reduce_motion = saved_sig_reduce
+	root.remove_child(still_body)
+	still_body.free()
 	# Word floaters off the field in main.
 	var main_source := FileAccess.get_file_as_string(
 		"res://main.gd")

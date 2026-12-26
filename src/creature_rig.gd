@@ -1339,9 +1339,13 @@ static func signature_beat_spec(sig_name: String) -> Dictionary:
 ## beats lean in, tile beats plant and widen, passive beats
 ## brace, move and storm beats lift. ring is the flare
 ## envelope, crown the forbidden glint, both peak mid beat
-## and land back at rest inside the step clock.
+## and land back at rest inside the step clock. Reduce
+## motion stills the body: no lift, lean, yaw, or squash.
+## The ring and crown envelopes keep their timing so the
+## beat still reads; the caller rests their scale and spin
+## under the row, like the fusion ring keeps its gold.
 static func signature_beat_pose(sig_name: String,
-		elapsed: float) -> Dictionary:
+		elapsed: float, reduce: bool = false) -> Dictionary:
 	var pose := {"lift": 0.0, "lean": 0.0, "yaw": 0.0,
 		"squash": 1.0, "ring": 0.0, "crown": 0.0}
 	var spec := signature_beat_spec(sig_name)
@@ -1355,6 +1359,8 @@ static func signature_beat_pose(sig_name: String,
 	pose["ring"] = e
 	if bool(spec["forbidden"]):
 		pose["crown"] = e
+	if reduce:
+		return pose
 	match String(spec["family"]):
 		"rider":
 			pose["lean"] = -0.22 * e
@@ -2023,7 +2029,8 @@ func _process(delta: float) -> void:
 	# The aura ring flares from its cached rest scale; apex
 	# flares both rings, forbidden glints the crown gold.
 	if _sig_name != "":
-		var sig_pose := signature_beat_pose(_sig_name, _sig_t)
+		var sig_pose := signature_beat_pose(_sig_name,
+			_sig_t, reduce)
 		var ring_k := float(sig_pose["ring"])
 		if ring_k > 0.0:
 			rig.position.y += float(sig_pose["lift"])
@@ -2034,12 +2041,16 @@ func _process(delta: float) -> void:
 				var sig_ring := get_node_or_null(ring_name) as Node3D
 				if sig_ring:
 					var rest := _tell_rest(sig_ring)
-					var flare := 1.0 + 0.55 * ring_k
+					# Reduce motion: ring rests at worn size,
+					# no flare swell, no spin.
+					var flare := 1.0 if reduce \
+						else 1.0 + 0.55 * ring_k
 					sig_ring.scale = Vector3(
 						(rest["scale"] as Vector3).x * flare,
 						(rest["scale"] as Vector3).y,
 						(rest["scale"] as Vector3).z * flare)
-					sig_ring.rotation.y = _sig_t * 3.0
+					sig_ring.rotation.y = 0.0 if reduce \
+						else _sig_t * 3.0
 			var crown_k := float(sig_pose["crown"])
 			if crown_k > 0.0 and head:
 				var crown := head.get_node_or_null(
@@ -2047,5 +2058,7 @@ func _process(delta: float) -> void:
 				if crown:
 					var crest := _tell_rest(crown)
 					crown.scale = (crest["scale"] as Vector3) \
-						* (1.0 + 0.45 * crown_k)
-					crown.rotation.y = _sig_t * 6.0
+						* (1.0 if reduce
+							else 1.0 + 0.45 * crown_k)
+					crown.rotation.y = 0.0 if reduce \
+						else _sig_t * 6.0

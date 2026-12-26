@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9521,
-   "bytes": 298203
+   "lines": 9529,
+   "bytes": 298400
   },
   {
    "path": "README.md",
@@ -2759,8 +2759,8 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 2051,
-   "bytes": 73970,
+   "lines": 2064,
+   "bytes": 74451,
    "functions": [
     {
      "name": "_ready",
@@ -2909,35 +2909,35 @@
     },
     {
      "name": "play_signature",
-     "line": 1378,
+     "line": 1384,
      "args": "sig_name: String",
      "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
     },
     {
      "name": "play_ally_answer",
-     "line": 1420,
+     "line": 1426,
      "args": "kind: String, yaw: float"
     },
     {
      "name": "set_poise_stress",
-     "line": 1430,
+     "line": 1436,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1434,
+     "line": 1440,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1444,
+     "line": 1450,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1466,
+     "line": 1472,
      "args": "delta: float"
     }
    ],
@@ -4999,8 +4999,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1141,
-   "bytes": 46953,
+   "lines": 1188,
+   "bytes": 48707,
    "functions": [
     {
      "name": "check",

@@ -448,6 +448,21 @@ does not ship. Introduce the consumers.
   Close visible (renders all six hosts both
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Signature beat pays Reduce motion 2026-12-25
+  (watchdog): part and signature effects rested under
+  the row, but the rig beat beside them still leaned,
+  lifted, yawed, and squashed by family, its aura ring
+  flared and spun, and the forbidden crown scaled and
+  spun through it. Body stills now in every family,
+  ring and crown rest at worn size unspun; envelopes
+  keep timing, effect shape and tones still read. Pins
+  in test_animation, row pinned both ways with row-off
+  positive control. All 21 suites green, zero script
+  errors (2,413 PASS); eyes Settings battle both
+  orientations, every row plus Close visible (renders
+  all six hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
 
 ## 2. Title and first minute
 
