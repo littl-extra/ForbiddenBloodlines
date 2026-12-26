@@ -165,17 +165,12 @@ func _ready() -> void:
 	box.add_child(save)
 	for slider in [_sfx, _music, _sens, _dist]:
 		slider.value_changed.connect(
-			func(_v: float) -> void:
-			save.text = "Save"
-			_exit_armed = false)
+			func(_v: float) -> void: note_row_changed())
 	for option in [_quality, _lobby, _scheme, _frames]:
 		option.item_selected.connect(
-			func(_i: int) -> void:
-			save.text = "Save"
-			_exit_armed = false)
+			func(_i: int) -> void: note_row_changed())
 	_motion.toggled.connect(func(_on: bool) -> void:
-		save.text = "Save"
-		_exit_armed = false)
+		note_row_changed())
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = "Reset to Defaults"
@@ -195,6 +190,18 @@ func add_extra_row(row: Control) -> void:
 	_box.add_child(row)
 	_box.move_child(row, _box.get_child_count() - 4)
 	_apply_scale.call_deferred()
+
+## A row changed after Save answered: restate the
+## action word and disarm a failed exit, so the next
+## exit retries the write instead of leaving over a
+## change no save ever answered for. Extra rows the
+## factory adds pay this same seam; restating only
+## the button face left their changes armed to leave.
+func note_row_changed() -> void:
+	if _save_button != null:
+		_save_button.text = "Save"
+	_exit_armed = false
+
 
 func bind(settings: Resource) -> void:
 	_settings = settings

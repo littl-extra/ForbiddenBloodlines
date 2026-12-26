@@ -148,14 +148,11 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# the rearm lived in the toolbox rows only: Sound,
 	# Vibration, and Air presses left Saved (or Save
 	# failed) standing over a change it never answered
-	# for. Extra rows are rows; their presses restate
-	# the action word like every other row change.
-	var save_button = panel.find_child("Save", true,
-		false) as Button
-	if save_button != null:
-		for extra in [sound_row, vibration_row, air]:
-			extra.pressed.connect(func() -> void:
-				save_button.text = "Save")
+	# for. Extra rows are rows; their presses pay the
+	# same seam, face and failed-exit disarm together.
+	for extra in [sound_row, vibration_row, air]:
+		extra.pressed.connect(func() -> void:
+			panel.note_row_changed())
 	# Reduce motion caps Full air at Reduced live, so
 	# toggling it restates the Air row at once; connected
 	# after the preview above, which adopts the toggle

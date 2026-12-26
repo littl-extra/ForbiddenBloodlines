@@ -885,10 +885,25 @@ func _init() -> void:
 	surface_pause.open_settings(surface_res)
 	panel._sens.value = sens_before
 	panel.close()
+	# Extra rows are row changes here too: Sound rearmed
+	# Save's face but not the exit disarm, so after a
+	# failed Close a Sound press let the next exit leave
+	# without retrying the write it never answered for.
+	surface_pause.open_settings(surface_res)
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	var muted_before_extra: bool = own_preview.muted
+	var extra_first: bool = panel.close()
+	(panel.find_child("SoundRow", true, false) as Button) \
+		.pressed.emit()
+	var extra_retry: bool = panel.close()
+	var extra_second: bool = panel.close()
+	panel._save_path = ""
+	own_preview.set_muted(muted_before_extra)
 	check("failed save holds first exit, second leaves",
 		not first_exit and stayed_reading
 		and not retry_exit and second_exit
-		and not panel.visible)
+		and not extra_first and not extra_retry
+		and extra_second and not panel.visible)
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without

@@ -854,6 +854,22 @@ does not ship. Introduce the consumers.
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip) on the 08:47 src/expedition.gd landing;
   main front owns that slice.
+- Extra rows disarm the failed exit 2026-12-26
+  (watchdog): Sound, Vibration, and Air rearmed Save's
+  face but not the failed-exit disarm, so after a
+  failed Close an extra-row press let the next exit
+  leave without retrying the write. One
+  note_row_changed seam now pays face and disarm for
+  toolbox and extra rows alike. Pin in test_empire,
+  red before green, states restored. 21 of 22 suites
+  green, zero script errors (2,608 PASS); eyes title
+  portrait and battle landscape, every row plus Save
+  and Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

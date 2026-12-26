@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10017,
-   "bytes": 316157
+   "lines": 10045,
+   "bytes": 317178
   },
   {
    "path": "README.md",
@@ -4701,64 +4701,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 551,
-   "bytes": 21164,
+   "lines": 548,
+   "bytes": 21070,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 372,
+     "line": 369,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 450,
+     "line": 447,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 489,
+     "line": 486,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 501,
+     "line": 498,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 505,
+     "line": 502,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 517,
+     "line": 514,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 524,
+     "line": 521,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 528,
+     "line": 525,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 535,
+     "line": 532,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 545,
+     "line": 542,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5463,8 +5463,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1462,
-   "bytes": 60381,
+   "lines": 1477,
+   "bytes": 61069,
    "functions": [
     {
      "name": "check",
@@ -8256,8 +8256,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 431,
-   "bytes": 15574,
+   "lines": 438,
+   "bytes": 15923,
    "functions": [
     {
      "name": "_ready",
@@ -8266,67 +8266,73 @@
     },
     {
      "name": "add_extra_row",
-     "line": 194,
+     "line": 189,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
+     "name": "note_row_changed",
+     "line": 200,
+     "args": "",
+     "doc": "A row changed after Save answered: restate the action word and disarm a failed exit, so the next exit retries the write instead of leaving over a change no save ever answered for. Extra rows the factory adds pay this same seam; restating only the button face left their changes armed to leave."
+    },
+    {
      "name": "bind",
-     "line": 199,
+     "line": 206,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 203,
+     "line": 210,
      "args": ""
     },
     {
      "name": "close",
-     "line": 220,
+     "line": 227,
      "args": "",
      "doc": "True when the panel actually left. Save answered on its face, but every exit swallowed the same failure: Close, Back, and the Title door hid the panel exactly as if the write had landed, and the rows silently reverted next launch. A failed exit now stays open reading Save failed; pressing an exit ag"
     },
     {
      "name": "value_word",
-     "line": 237,
+     "line": 244,
      "args": "value: float, format: String",
      "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 279,
+     "line": 286,
      "args": ""
     },
     {
      "name": "save_word",
-     "line": 312,
+     "line": 319,
      "args": "ok: bool",
      "doc": "Pure: the Save button's answer. A failed write reads failed in plain words, never dressed as saved."
     },
     {
      "name": "_save",
-     "line": 316,
+     "line": 323,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 333,
+     "line": 340,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 350,
+     "line": 357,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 356,
+     "line": 363,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 391,
+     "line": 398,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
