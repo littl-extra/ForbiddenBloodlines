@@ -880,6 +880,33 @@ func _init() -> void:
 		sfx_blip and music_blip and muted_blip_silent
 		and not bool(SettingsPanel.preview_tone(false)["music"])
 		and bool(SettingsPanel.preview_tone(true)["music"]))
+	# Dropdown choices answer too: opening Quality or
+	# Frame cap clicks, but choosing from the menu
+	# committed silent, and neither row changes anything
+	# visible in the panel, so the choice landed with no
+	# reply at all. Selection tones in the click voice;
+	# Sound Off still mutes it (negative control).
+	own_preview.set_muted(false)
+	panel._sfx.value = 0.35
+	var tones_choice_before: int = ui_live.tones_played()
+	panel._quality.item_selected.emit(panel._quality.selected)
+	var quality_choice_tones: bool = \
+		ui_live.tones_played() == tones_choice_before + 1
+	tones_choice_before = ui_live.tones_played()
+	panel._frames.item_selected.emit(panel._frames.selected)
+	var frames_choice_tones: bool = \
+		ui_live.tones_played() == tones_choice_before + 1
+	own_preview.set_muted(true)
+	tones_choice_before = ui_live.tones_played()
+	panel._quality.item_selected.emit(panel._quality.selected)
+	var muted_choice_silent: bool = \
+		ui_live.tones_played() == tones_choice_before
+	panel._sfx.value = saved_sfx
+	own_preview.set_muted(prior_muted_preview)
+	own_preview.set_volume(prior_own_volume)
+	check("dropdown choices answer in the click voice",
+		quality_choice_tones and frames_choice_tones
+		and muted_choice_silent)
 	# Save answers on its face: a click was the only
 	# reply, so Sound Off showed nothing and a failed
 	# write looked saved. Press reads Saved, a row

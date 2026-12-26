@@ -1047,6 +1047,26 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Dropdown choices answer 2026-12-26 (watchdog):
+  opening Quality or Frame cap clicked, but choosing
+  from the menu committed silent, and neither row
+  changes anything visible in the panel, so the
+  choice landed with no reply at all while every
+  other commit answers (volume blip, Vibration buzz,
+  Save face). Selection now tones in the click voice
+  paying SFX; Sound Off still mutes it, and open/Reset
+  restates set selected without the signal so only a
+  player's choice speaks. Pin in test_empire, red
+  before green, muted negative control. 22 of 23
+  suites green, zero script errors (2,763 PASS);
+  eyes title portrait and battle landscape, every
+  row plus Save, Reset, and Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 

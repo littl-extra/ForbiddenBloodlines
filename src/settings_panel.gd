@@ -81,6 +81,19 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	panel._music.drag_ended.connect(func(changed: bool) -> void:
 		if changed and panel.visible:
 			_play_preview_tone(host, true))
+	# Dropdown choices answer like every other commit:
+	# opening Quality or Frame cap clicks (the pressed
+	# hook), but choosing from the menu committed silent,
+	# and neither row changes anything visible in the
+	# panel, so the choice landed with no reply at all.
+	# Selection tones in the click voice, paying SFX;
+	# Sound Off still mutes it. Programmatic restates
+	# (open, Reset) set selected without the signal, so
+	# only a player's choice speaks.
+	for option in [panel._quality, panel._frames]:
+		option.item_selected.connect(func(_i: int) -> void:
+			if panel.visible:
+				_play_preview_tone(host, false))
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
 	var controls = panel.find_child("Controls", true, false)
