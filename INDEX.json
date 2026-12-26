@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10178,
-   "bytes": 321745
+   "lines": 10217,
+   "bytes": 322617
   },
   {
    "path": "README.md",
@@ -4715,64 +4715,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 566,
-   "bytes": 21707,
+   "lines": 583,
+   "bytes": 22366,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 375,
+     "line": 392,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 453,
+     "line": 470,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 492,
+     "line": 509,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 504,
+     "line": 521,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 508,
+     "line": 525,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 520,
+     "line": 537,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 527,
+     "line": 544,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 531,
+     "line": 548,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 538,
+     "line": 555,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 560,
+     "line": 577,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4983,74 +4983,79 @@
   {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 254,
-   "bytes": 8898,
+   "lines": 263,
+   "bytes": 9138,
    "functions": [
     {
      "name": "click_kind",
-     "line": 50,
+     "line": 54,
      "args": "text: String",
      "doc": "Pure: which click a button label earns."
     },
     {
      "name": "click_tone",
-     "line": 59,
+     "line": 63,
      "args": "kind: String",
      "doc": "Pure: one tone table owns both clicks."
     },
     {
      "name": "ambience_note",
-     "line": 69,
+     "line": 73,
      "args": "step: int",
      "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
     },
     {
      "name": "sync_sfx_volume",
-     "line": 82,
+     "line": 86,
      "args": "own: Resource, sfx: float",
      "doc": "Pure seam, one SFX truth: the panel row (toolbox file) owns the value, this resource is its consumer cache. Sync only on a real difference, persist, and never touch mute or air. Junk reads the row default."
     },
     {
      "name": "_ready",
-     "line": 91,
+     "line": 95,
      "args": ""
     },
     {
      "name": "_hook_tree",
-     "line": 109,
+     "line": 113,
      "args": "node: Node"
     },
     {
      "name": "_hook",
-     "line": 115,
+     "line": 119,
      "args": "node: Node"
     },
     {
      "name": "_on_button_pressed",
-     "line": 126,
+     "line": 130,
      "args": "button: BaseButton"
     },
     {
      "name": "_process",
-     "line": 134,
+     "line": 138,
      "args": "delta: float"
     },
     {
      "name": "tone_id",
-     "line": 188,
+     "line": 192,
      "args": "params: Dictionary",
      "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
     },
     {
      "name": "_ensure_audio",
-     "line": 196,
+     "line": 200,
      "args": ""
     },
     {
      "name": "cached_tones",
-     "line": 209,
+     "line": 213,
      "args": "",
      "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
+    },
+    {
+     "name": "tones_played",
+     "line": 217,
+     "args": ""
     }
    ],
    "signals": [],
@@ -5518,8 +5523,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1521,
-   "bytes": 62937,
+   "lines": 1559,
+   "bytes": 64483,
    "functions": [
     {
      "name": "check",

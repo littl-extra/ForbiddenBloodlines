@@ -171,12 +171,29 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	if reset != null:
 		reset.pressed.connect(func() -> void:
 			var own = _own(host)
+			var was_muted: bool = bool(own.muted)
+			var was_vibration: bool = bool(own.vibration)
 			var landed: bool = own.reset_extras()
 			Haptics.enabled = bool(own.vibration)
 			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own)
 			vibration_row.text = _vibration_word(own)
 			_refresh_air(host)
+			# Reset answers like the rows it resets: a
+			# volume release blips and Vibration On
+			# buzzes, but Reset lifting mute said
+			# nothing, its click fired while still
+			# muted (this handler unmutes after it),
+			# and restoring vibration buzzed nothing.
+			# Only a state Reset actually brought back
+			# answers; already-default Reset is just
+			# its click.
+			if was_muted and not own.muted:
+				_play_preview_tone(host, false)
+			if not was_vibration and own.vibration:
+				var buzz = Haptics.new()
+				buzz.pulse(vibration_preview_ms(true))
+				buzz.free()
 			# Toolbox reset already rearmed the face;
 			# a failed extras write says so over it.
 			if not landed:

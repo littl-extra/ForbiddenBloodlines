@@ -908,6 +908,29 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main front
   owns that slice.
+- Reset answers what it brings back 2026-12-26
+  (watchdog): a volume release blips and Vibration
+  On buzzes, but Reset lifting mute and restoring
+  vibration said nothing: its click fired while
+  still muted (the extras unmute after it) and no
+  buzz followed, so the player could not tell sound
+  was back. Reset now blips when it unmutes and
+  buzzes the confirmed-march 30ms when it restores
+  vibration; already-default Reset is just its
+  click. UiSound records tones that actually
+  sounded (tones_played, like Haptics pulse_count)
+  so the pin verifies the answer headless. Pin in
+  test_empire, red before green, already-default
+  Reset as negative control. 22 of 23 suites green,
+  zero script errors (2,755 PASS), all six scene
+  boots clean; eyes title portrait and battle
+  landscape, every row plus Save, Reset, and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 

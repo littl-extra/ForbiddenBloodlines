@@ -1034,6 +1034,44 @@ func _init() -> void:
 	check("sound label refreshes on open",
 		sound_row.text == "Sound: Off")
 	panel.close()
+	# Reset answers like the rows it resets: a volume
+	# release blips and Vibration On buzzes, but Reset
+	# lifting mute and restoring vibration said nothing.
+	# Its click fires while still muted (the extras
+	# unmute after it) and no buzz followed, so the
+	# player could not tell sound was back.
+	var ui_reset = root.get_node("UiSound")
+	var prior_vibration_reset: bool = own_live.vibration
+	own_live.set_muted(true)
+	own_live.set_vibration(false)
+	Haptics.enabled = false
+	surface_pause.open_settings(surface_res)
+	var tones_reset_before: int = ui_reset.tones_played()
+	var pulses_reset_before: int = Haptics.pulse_count()
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	var reset_answers: bool = not own_live.muted \
+		and own_live.vibration \
+		and ui_reset.tones_played() \
+			== tones_reset_before + 1 \
+		and Haptics.pulse_count() \
+			== pulses_reset_before + 1 \
+		and Haptics.last_pulse_ms() == 30
+	# Already at defaults, Reset is just its click: no
+	# second blip and no buzz for a state that never
+	# changed (positive control above, this the negative).
+	tones_reset_before = ui_reset.tones_played()
+	pulses_reset_before = Haptics.pulse_count()
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	check("reset answers when it brings sound and buzz back",
+		reset_answers
+		and ui_reset.tones_played() \
+			== tones_reset_before + 1 \
+		and Haptics.pulse_count() == pulses_reset_before)
+	panel.close()
+	own_live.set_vibration(prior_vibration_reset)
+	Haptics.enabled = prior_vibration_reset
 	# Vibration is its own door: battle big beats and
 	# confirmed marches buzzed with no row to stop them,
 	# Sound Off included, and pulse() bypassed the

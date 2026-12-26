@@ -42,6 +42,10 @@ var settings: Resource
 var _bank: Resource
 var _audio: Node
 var _clicks := 0
+## Tones that actually sounded (gain above zero), like
+## Haptics pulse_count: pins verify an answer was heard
+## without hardware, and a muted press counts nothing.
+var _tones := 0
 var _ambience_clock := 0.0
 var _ambience_step := 0
 
@@ -210,6 +214,10 @@ func cached_tones() -> int:
 	return _bank.sounds.size() if _bank else 0
 
 
+func tones_played() -> int:
+	return _tones
+
+
 ## Pure: one tone's gain. Sound Off mutes everything.
 ## Effects pay the SFX slider; music pays only the Music
 ## slider, scaled by the authored SFX default the music
@@ -245,6 +253,7 @@ func play_tone(freq: float, dur: float, slide: float,
 		music, SettingsLive.music_gain())
 	if gain <= 0.0:
 		return # muted or zero: silence, nothing rendered
+	_tones += 1
 	_ensure_audio()
 	var params := synth_params(freq, dur, slide, wave,
 		volume_db, amp * gain)
