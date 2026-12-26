@@ -327,7 +327,7 @@ static func skill_why(slot: String, part_id: String,
 		return ""
 	var reach_word := "touch" if reach <= 1 \
 		else "reach %d" % reach
-	var line := "%s: %s, %s" % [slot.capitalize(), why, reach_word]
+	var line := "%s, %s" % [why, reach_word]
 	if side == "ally":
 		pass # side word rides the why phrase
 	var target := short_name(target_name, 16)
@@ -367,3 +367,79 @@ static func chip_width(panel_w: float, count: int) -> float:
 	if not is_finite(panel_w) or panel_w <= 0.0 or count <= 0:
 		return 0.0
 	return panel_w / float(mini(count, QUEUE_MAX))
+
+
+## Bottom order bar, rethought (Micheal, 2026-12-25):
+## six equal slots made 20px icons and wrapped part
+## names. Head and Tail are wide skill cards with a
+## 64px painted face, one-line title, and the why
+## inside the button. Net, Keep, Wait, Retreat, and
+## earned Gambits/Auto are icon-top utility buttons.
+## Rects are [left, top, right, bottom] offsets from
+## the bottom-left, so portrait and landscape share
+## one table and safe-area shift rides the buttons.
+const SKILL_ICON_PX := 64
+const UTILITY_ICON_PX := 40
+const ORDER_MARGIN := 16.0
+
+
+static func order_layout(utility_count: int,
+		wide: bool) -> Dictionary:
+	var canvas_w := 1280.0 if wide else 720.0
+	var gap := 10.0 if wide else 8.0
+	var skill_h := 84.0 if wide else 92.0
+	var utility_h := 80.0
+	var utility_top := -16.0 - utility_h
+	var skill_top := utility_top - gap - skill_h
+	var skill_w := (canvas_w - ORDER_MARGIN * 2.0 - gap) / 2.0
+	var skills: Array = []
+	for i in range(2):
+		var left := ORDER_MARGIN + float(i) * (skill_w + gap)
+		skills.append([left, skill_top, left + skill_w,
+			skill_top + skill_h])
+	var count := clampi(utility_count, 1, 6)
+	var utility_w := (canvas_w - ORDER_MARGIN * 2.0
+		- gap * float(count - 1)) / float(count)
+	var utility: Array = []
+	for i in range(count):
+		var left := ORDER_MARGIN + float(i) * (utility_w + gap)
+		utility.append([left, utility_top, left + utility_w,
+			utility_top + utility_h])
+	return {
+		"skills": skills,
+		"utility": utility,
+		"hint_top": skill_top - gap - 64.0,
+		"hint_bottom": skill_top - gap,
+		"panel_top": skill_top - gap - 72.0,
+		"skill_icon": SKILL_ICON_PX,
+		"utility_icon": UTILITY_ICON_PX,
+	}
+
+
+## Stable field bars (Micheal: HP bars flashing and
+## going black). Track and fill used to be coplanar
+## quads at one render priority with depth test off,
+## so the dark track and the fill fought for the same
+## pixels as bodies moved. One spec now: opaque
+## indigo track behind, fill stepped toward camera
+## and one priority above, poise pips below both,
+## plate above all. No alpha, no shared plane, no
+## shared priority, hit flash stays on the body shell.
+const HP_TRACK := Color(0.10, 0.10, 0.22, 1.0)
+const HP_TRACK_PRIORITY := 7
+const POISE_PRIORITY := 8
+const HP_FILL_PRIORITY := 9
+const PLATE_PRIORITY := 10
+const HP_FILL_Z := 0.018
+
+
+static func bar_spec() -> Dictionary:
+	return {
+		"track": HP_TRACK,
+		"track_priority": HP_TRACK_PRIORITY,
+		"poise_priority": POISE_PRIORITY,
+		"fill_priority": HP_FILL_PRIORITY,
+		"plate_priority": PLATE_PRIORITY,
+		"fill_z": HP_FILL_Z,
+		"opaque": true,
+	}

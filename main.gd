@@ -42,6 +42,8 @@ var _target_panel: Panel
 var _target_label: Label
 var _target_icon: TextureRect
 var _hint_panel: Panel
+var _action_bar: Panel
+var _orders_wide := false
 var _why_head: Label
 var _why_tail: Label
 var _actor_chevron: MeshInstance3D
@@ -247,7 +249,7 @@ func _build_ui() -> void:
 		Color(1.0, 0.961, 0.839))
 	_card_panel.add_child(_card)
 	var card_hp_bg := ColorRect.new()
-	card_hp_bg.color = Color(0.16, 0.16, 0.24)
+	card_hp_bg.color = BattleRead.HP_TRACK
 	card_hp_bg.position = Vector2(84, 74)
 	card_hp_bg.size = Vector2(200, 10)
 	_card_panel.add_child(card_hp_bg)
@@ -282,94 +284,58 @@ func _build_ui() -> void:
 	_target_label.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
 	_target_panel.add_child(_target_label)
-	# Skill why strip: Head and Tail explain themselves
-	# in plain words above the log, so no skill is a
-	# mystery button. One line each, core numbers when
-	# a target is tapped.
-	var why_panel := Panel.new()
-	place(why_panel, 0.0, 1.0, 1.0, 1.0, 18, -256, -18, -188)
-	var why_style := StyleBoxFlat.new()
-	why_style.bg_color = Color(0.086, 0.086, 0.188, 0.88)
-	why_style.border_color = Color(0.72, 0.58, 0.28, 0.7)
-	why_style.set_border_width_all(2)
-	why_style.set_corner_radius_all(10)
-	why_panel.add_theme_stylebox_override("panel", why_style)
-	layer.add_child(why_panel)
-	# Two columns, Head left Tail right, each wraps in
-	# its own half so words never spill over the bar.
-	_why_head = Label.new()
-	place(_why_head, 0.0, 0.0, 0.5, 0.68, 12, 3, -6, 0)
-	_why_tail = Label.new()
-	place(_why_tail, 0.5, 0.0, 1.0, 0.68, 6, 3, -12, 0)
-	for why_col in [_why_head, _why_tail]:
-		why_col.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		why_col.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		why_col.clip_text = true
-		why_col.add_theme_font_size_override("font_size", 16)
-		why_col.add_theme_color_override("font_color",
-			Color(1.0, 0.961, 0.839))
-		why_panel.add_child(why_col)
-	# Log one line under the skill why, same panel: what
-	# just happened, then hint names the next tap.
-	_log_label = Label.new()
-	place(_log_label, 0.0, 0.68, 1.0, 1.0, 12, 0, -12, -3)
-	_log_label.clip_text = true
-	_log_label.add_theme_font_size_override("font_size", 15)
-	_log_label.add_theme_color_override("font_color",
-		Color(0.847, 0.792, 0.655))
-	why_panel.add_child(_log_label)
+	# Bottom orders rethought (Micheal, 2026-12-25):
+	# Head and Tail are wide skill cards, painted face
+	# large, title one line, why inside the button.
+	# Net, Keep, Wait, Retreat, and earned Gambits/Auto
+	# are icon-top utility buttons. No separate why
+	# panel, no wrapped part names, no 20px faces.
+	var layout_tall := BattleRead.order_layout(6, false)
+	var layout_wide := BattleRead.order_layout(6, true)
+	# One bottom stack panel: hint, skill cards, and
+	# utility row nested inside, so safe-area shift
+	# moves the whole stack as a unit. Top-level
+	# buttons each clamped on their own and stacked
+	# over each other in portrait.
+	_action_bar = Panel.new()
+	_action_bar.anchor_top = 1.0
+	_action_bar.anchor_right = 1.0
+	_action_bar.anchor_bottom = 1.0
+	_action_bar.offset_top = layout_tall["panel_top"]
+	Screen.wide(_action_bar, 0, 1, 1, 1, 0,
+		layout_wide["panel_top"], 0, 0)
+	var action_style := StyleBoxFlat.new()
+	action_style.bg_color = Color(0.10, 0.10, 0.24, 0.96)
+	action_style.border_color = Color(0.72, 0.58, 0.28)
+	action_style.border_width_top = 3
+	_action_bar.add_theme_stylebox_override("panel", action_style)
+	layer.add_child(_action_bar)
 	_hint_panel = Panel.new()
-	place(_hint_panel, 0.0, 1.0, 1.0, 1.0, 18, -180, -18, -116)
+	place(_hint_panel, 0.0, 0.0, 1.0, 0.0, 16, 8, -16, 72)
 	var hint_style := StyleBoxFlat.new()
 	hint_style.bg_color = Color(0.086, 0.086, 0.188, 0.94)
 	hint_style.border_color = BattleRead.ACTOR
 	hint_style.set_border_width_all(2)
 	hint_style.set_corner_radius_all(10)
 	_hint_panel.add_theme_stylebox_override("panel", hint_style)
-	layer.add_child(_hint_panel)
-	# Proper fight UI (Micheal, 2026-12-25): one bottom
-	# action bar under the thumb, slim top row for the
-	# doors, board clear in between.
-	var action_bar := Panel.new()
-	action_bar.anchor_top = 1.0
-	action_bar.anchor_right = 1.0
-	action_bar.anchor_bottom = 1.0
-	action_bar.offset_top = -104
-	var action_style := StyleBoxFlat.new()
-	action_style.bg_color = Color(0.10, 0.10, 0.24, 0.94)
-	action_style.border_color = Color(0.72, 0.58, 0.28)
-	action_style.border_width_top = 3
-	action_bar.add_theme_stylebox_override("panel", action_style)
-	layer.add_child(action_bar)
+	_action_bar.add_child(_hint_panel)
+	# Log rides the hint panel top line: what just
+	# happened, then the hint names the next tap.
+	_log_label = Label.new()
+	place(_log_label, 0.0, 0.0, 1.0, 0.0, 14, 2, -14, 22)
+	_log_label.clip_text = true
+	_log_label.add_theme_font_size_override("font_size", 14)
+	_log_label.add_theme_color_override("font_color",
+		Color(0.847, 0.792, 0.655))
+	_hint_panel.add_child(_log_label)
 	_head_button = _button(layer, "Head", Vector2(16, 1040), func() -> void: _order("head"))
 	_tail_button = _button(layer, "Tail", Vector2(156, 1040), func() -> void: _order("tail"))
 	_net_button = _button(layer, "Net", Vector2(296, 1040), func() -> void: _order("net"))
 	_keep_button = _button(layer, "Keep", Vector2(436, 1040), func() -> void: _toggle_keep())
 	_wait_button = _button(layer, "Wait", Vector2(436, 1040), func() -> void: _order("wait"))
-	_auto_button = _button(layer, "Auto: off", Vector2(576, 1040), func() -> void:
+	_auto_button = _button(layer, "Auto", Vector2(576, 1040), func() -> void:
 		auto_mode = not auto_mode
-		_auto_button.text = "G Auto: on" if auto_mode else "Auto: off"
 		_refresh())
-	var bar_buttons := [_head_button, _tail_button, _net_button,
-		_keep_button, _auto_button]
-	for i in range(bar_buttons.size()):
-		var b: Button = bar_buttons[i]
-		b.anchor_left = 0.0
-		b.anchor_right = 0.0
-		b.anchor_top = 1.0
-		b.anchor_bottom = 1.0
-		b.offset_left = 16 + i * 140
-		b.offset_right = 16 + i * 140 + 128
-		b.offset_top = -96
-		b.offset_bottom = -8
-		b.add_theme_font_size_override("font_size", 19)
-		b.clip_text = true
-		b.custom_minimum_size = Vector2.ZERO
-		b.autowrap_mode = TextServer.AUTOWRAP_OFF
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		Screen.wide(b, 0, 1, 0, 1, 16 + i * 252, -96,
-			16 + i * 252 + 240, -8)
-	# Pause hides in the corner (Micheal, 2026-12-25).
 	_pause_button = _button(layer, "II", Vector2(16, 16),
 		func() -> void: _toggle_pause())
 	_pause_button.size = Vector2(64, 64)
@@ -386,54 +352,27 @@ func _build_ui() -> void:
 		_gambits_button.visible = false
 		_auto_button.visible = false
 		auto_mode = false
-	# Exit tells the truth: a real fight offers Retreat (with a
-	# confirm, resolved as driven off), a finished fight offers
-	# the map, and the Watch Endgame demo goes back to title.
 	_exit_button = _button(layer, "Retreat", Vector2(576, 1040), func() -> void: _on_exit())
-	_exit_button.add_theme_font_size_override("font_size", 21)
-	# One bar, every button (Micheal, 2026-12-25): orders,
-	# Retreat, and Gambits/Auto only once earned. Visible
-	# buttons share the bar width evenly, both orientations.
-	var all_bar := [_head_button, _tail_button, _net_button,
-		_keep_button, _wait_button, _exit_button,
-		_gambits_button, _auto_button]
-	var visible_bar: Array = []
-	for b in all_bar:
-		if b.visible:
-			visible_bar.append(b)
-	for i in range(visible_bar.size()):
-		var b: Button = visible_bar[i]
-		var slot := 688.0 / float(visible_bar.size())
-		b.anchor_left = 0.0
-		b.anchor_right = 0.0
-		b.anchor_top = 1.0
-		b.anchor_bottom = 1.0
-		b.offset_left = 16 + i * slot
-		b.offset_right = 16 + (i + 1) * slot - 8
-		b.offset_top = -96
-		b.offset_bottom = -8
-		b.add_theme_font_size_override("font_size", 19)
-		b.clip_text = true
-		b.custom_minimum_size = Vector2.ZERO
-		b.autowrap_mode = TextServer.AUTOWRAP_OFF
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		var wide_slot := 1248.0 / float(visible_bar.size())
-		Screen.wide(b, 0, 1, 0, 1, 16 + i * wide_slot, -96,
-			16 + (i + 1) * wide_slot - 8, -8)
-	# Painted order icons (art channel): tight face beside words
-	# in the narrow bar slots, part names wrap not clip.
-	# Head and Tail update per acting creature in
-	# _refresh_orders, part-specific.
-	_head_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tail_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_head_button.add_theme_font_size_override("font_size", 17)
-	_tail_button.add_theme_font_size_override("font_size", 17)
-	IconSet.on_button(_net_button, IconSet.action_icon("net"), 24, true)
-	IconSet.on_button(_keep_button, IconSet.action_icon("keep"), 24, true)
-	IconSet.on_button(_wait_button, IconSet.action_icon("wait"), 24, true)
-	IconSet.on_button(_exit_button, IconSet.action_icon("retreat"), 24, true)
-	IconSet.on_button(_gambits_button, IconSet.action_icon("gambits"), 24, true)
-	IconSet.on_button(_auto_button, IconSet.action_icon("auto"), 24, true)
+	for b in [_head_button, _tail_button, _net_button,
+			_keep_button, _wait_button, _exit_button,
+			_gambits_button, _auto_button]:
+		layer.remove_child(b)
+		_action_bar.add_child(b)
+	# Dress every order button once: icon, title, and
+	# why or state as children that ride the button
+	# rect in both orientations. Native button text
+	# stays empty so nothing draws twice.
+	_dress_skill_button(_head_button, "Head")
+	_dress_skill_button(_tail_button, "Tail")
+	_why_head = _head_button.get_node("OrderWhy") as Label
+	_why_tail = _tail_button.get_node("OrderWhy") as Label
+	_dress_utility_button(_net_button, "Net", "net")
+	_dress_utility_button(_keep_button, "Keep", "keep")
+	_dress_utility_button(_wait_button, "Wait", "wait")
+	_dress_utility_button(_exit_button, "Retreat", "retreat")
+	_dress_utility_button(_gambits_button, "Gambits", "gambits")
+	_dress_utility_button(_auto_button, "Auto", "auto")
+	_layout_order_buttons()
 	_retreat_panel = Panel.new()
 	place(_retreat_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 130)
 	var retreat_style := StyleBoxFlat.new()
@@ -494,10 +433,10 @@ func _build_ui() -> void:
 	# The hint line lives in its panel and stays visible:
 	# it was built, written every refresh, and never shown.
 	_think_label = Label.new()
-	place(_think_label, 0.0, 0.0, 1.0, 1.0, 16, 8, -16, -8)
+	place(_think_label, 0.0, 0.0, 1.0, 1.0, 14, 22, -14, -4)
 	_think_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_think_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_think_label.add_theme_font_size_override("font_size", 21)
+	_think_label.add_theme_font_size_override("font_size", 20)
 	_think_label.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
 	_hint_panel.add_child(_think_label)
@@ -834,6 +773,147 @@ func _anchor_bottom(button: Button) -> void:
 		button.position.x + 150.0, top + 72.0)
 
 
+## Skill card dress: 64px painted face left, title one
+## line, why under it, all inside the button. Children
+## ignore the mouse so the button owns the tap, and
+## anchors ride the rect when orientation swaps.
+func _dress_skill_button(button: Button, title: String) -> void:
+	button.text = ""
+	button.clip_text = true
+	button.custom_minimum_size = Vector2.ZERO
+	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var icon := TextureRect.new()
+	icon.name = "OrderIcon"
+	icon.position = Vector2(10, 10)
+	icon.size = Vector2(BattleRead.SKILL_ICON_PX,
+		BattleRead.SKILL_ICON_PX)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(icon)
+	var title_label := Label.new()
+	title_label.name = "OrderTitle"
+	place(title_label, 0.0, 0.0, 1.0, 0.0, 84, 7, -10, 39)
+	title_label.clip_text = true
+	title_label.text = title
+	title_label.add_theme_font_size_override("font_size", 24)
+	title_label.add_theme_color_override("font_color",
+		BattleRead.CREAM)
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(title_label)
+	var why := Label.new()
+	why.name = "OrderWhy"
+	place(why, 0.0, 0.0, 1.0, 1.0, 84, 40, -10, -6)
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	why.clip_text = true
+	why.add_theme_font_size_override("font_size", 16)
+	why.add_theme_color_override("font_color",
+		BattleRead.MUTED)
+	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(why)
+
+
+## Utility dress: 40px painted face top center, title
+## and state under it, each one line inside the slot.
+func _dress_utility_button(button: Button, title: String,
+		action_id: String) -> void:
+	button.text = ""
+	button.clip_text = true
+	button.custom_minimum_size = Vector2.ZERO
+	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var icon := TextureRect.new()
+	icon.name = "OrderIcon"
+	icon.anchor_left = 0.5
+	icon.anchor_right = 0.5
+	icon.offset_left = -BattleRead.UTILITY_ICON_PX / 2.0
+	icon.offset_right = BattleRead.UTILITY_ICON_PX / 2.0
+	icon.offset_top = 4
+	icon.offset_bottom = 4 + BattleRead.UTILITY_ICON_PX
+	icon.texture = IconSet.texture(
+		IconSet.action_icon(action_id),
+		BattleRead.UTILITY_ICON_PX)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(icon)
+	var title_label := Label.new()
+	title_label.name = "OrderTitle"
+	place(title_label, 0.0, 0.0, 1.0, 0.0, 4, 43, -4, 64)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.clip_text = true
+	title_label.text = title
+	title_label.add_theme_font_size_override("font_size", 18)
+	title_label.add_theme_color_override("font_color",
+		BattleRead.CREAM)
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(title_label)
+	var state := Label.new()
+	state.name = "OrderState"
+	place(state, 0.0, 0.0, 1.0, 1.0, 4, 62, -4, -2)
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	state.clip_text = true
+	state.add_theme_font_size_override("font_size", 13)
+	state.add_theme_color_override("font_color",
+		BattleRead.MUTED)
+	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(state)
+
+
+func _order_title(button: Button) -> Label:
+	return button.get_node_or_null("OrderTitle") as Label
+
+
+func _order_state(button: Button) -> Label:
+	return button.get_node_or_null("OrderState") as Label
+
+
+func _order_icon(button: Button) -> TextureRect:
+	return button.get_node_or_null("OrderIcon") as TextureRect
+
+
+## Two-tier rects from the pure spec, both orientations.
+## Visible utility count decides slot width, so earned
+## Gambits/Auto join without shrinking skill cards.
+func _layout_order_buttons() -> void:
+	var view := get_viewport().get_visible_rect().size
+	_orders_wide = view.x > view.y
+	var utility: Array = []
+	for b in [_net_button, _keep_button, _wait_button,
+			_exit_button, _gambits_button, _auto_button]:
+		if b != null and b.visible:
+			utility.append(b)
+	var spec := BattleRead.order_layout(utility.size(),
+		_orders_wide)
+	var lift := -float(spec["panel_top"])
+	var skills := [_head_button, _tail_button]
+	for i in range(skills.size()):
+		var b: Button = skills[i]
+		var r: Array = spec["skills"][i]
+		place(b, 0.0, 0.0, 0.0, 0.0, r[0], r[1] + lift,
+			r[2], r[3] + lift)
+	for i in range(utility.size()):
+		var b: Button = utility[i]
+		var r: Array = spec["utility"][i]
+		place(b, 0.0, 0.0, 0.0, 0.0, r[0], r[1] + lift,
+			r[2], r[3] + lift)
+
+
+## Disabled order buttons dim their children too; the
+## button style alone left bright icons on dead orders.
+func _paint_order_buttons() -> void:
+	for b in [_head_button, _tail_button, _net_button,
+			_keep_button, _wait_button, _exit_button,
+			_gambits_button, _auto_button]:
+		if b == null:
+			continue
+		var dim := Color(0.55, 0.55, 0.62, 0.75) \
+			if b.disabled else Color.WHITE
+		for child in b.get_children():
+			if child is CanvasItem:
+				(child as CanvasItem).modulate = dim
+
+
+
 func _button(layer: Node, text: String, pos: Vector2, on_press: Callable) -> Button:
 	if _kit == null:
 		_kit = UiKit.new({"preset": "dark"})
@@ -1030,6 +1110,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _action_bar != null:
+		var view := get_viewport().get_visible_rect().size
+		if (view.x > view.y) != _orders_wide:
+			_layout_order_buttons()
 	for id in _capture_pending.keys():
 		_capture_pending[id] = float(_capture_pending[id]) - delta
 		if float(_capture_pending[id]) <= 0.0:
@@ -2720,19 +2804,31 @@ func _rebuild_world() -> void:
 		hp_bar.name = "HpBar"
 		hp_bar.position = Vector3(0, 1.40, 0)
 		body.add_child(hp_bar)
+		# Stable bars: opaque track behind, fill stepped
+		# toward camera one priority above. Coplanar
+		# quads at one priority flashed black as bodies
+		# moved; spec in BattleRead.bar_spec.
+		var bar_spec := BattleRead.bar_spec()
 		for part in ["HpBg", "HpFill"]:
 			var quad := MeshInstance3D.new()
 			quad.name = part
 			var qmesh := QuadMesh.new()
-			qmesh.size = Vector2(0.74, 0.10) if part == "HpBg" \
-				else Vector2(0.70, 0.07)
+			qmesh.size = Vector2(0.78, 0.13) if part == "HpBg" \
+				else Vector2(0.72, 0.09)
 			quad.mesh = qmesh
+			if part == "HpFill":
+				quad.position.z = float(bar_spec["fill_z"])
 			var qmat := StandardMaterial3D.new()
 			qmat.shading_mode = \
 				BaseMaterial3D.SHADING_MODE_UNSHADED
+			qmat.transparency = \
+				BaseMaterial3D.TRANSPARENCY_DISABLED
+			qmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			qmat.no_depth_test = true
-			qmat.render_priority = 9
-			qmat.albedo_color = Color(0.05, 0.05, 0.10, 0.85)
+			qmat.render_priority = int(bar_spec[
+				"track_priority" if part == "HpBg"
+				else "fill_priority"])
+			qmat.albedo_color = bar_spec["track"]
 			quad.material_override = qmat
 			hp_bar.add_child(quad)
 	# Fight start frames the actor, not empty west field:
@@ -2764,7 +2860,9 @@ func _refresh_orders() -> void:
 	if _head_button == null:
 		return
 	if _exit_button != null:
-		_exit_button.text = "Map" if battle.winner() != "" else "Retreat"
+		_order_title(_exit_button).text = "Map" \
+			if battle.winner() != "" else "Retreat"
+		_order_state(_exit_button).text = "leave fight"
 	if _return_button != null:
 		_return_button.text = "Return to Title" if _pending_node_id == "" else "Return to Map"
 	var actor_id := battle.next_actor()
@@ -2774,23 +2872,45 @@ func _refresh_orders() -> void:
 	_head_button.disabled = not player_turn
 	_tail_button.disabled = not player_turn
 	var ready := battle.net_ready_foe()
-	_net_button.text = "Net x%d" % battle.nets
+	_order_title(_net_button).text = "Net x%d" % battle.nets
 	_net_button.disabled = not player_turn or battle.nets <= 0 or ready.is_empty()
+	_order_state(_net_button).text = "ready now" \
+		if not ready.is_empty() and battle.nets > 0 \
+		else ("no nets" if battle.nets <= 0 else "stun + Keep")
 	var selected: Dictionary = battle.unit(_selected_target) if _selected_target != "" else {}
 	var selected_wild: bool = not selected.is_empty() and bool(selected["wild"]) and battle.alive(selected)
 	_keep_button.disabled = not selected_wild
-	_keep_button.text = "Unkeep" if selected_wild and bool(selected["keep"]) else "Keep"
+	_order_title(_keep_button).text = "Unkeep" \
+		if selected_wild and bool(selected["keep"]) else "Keep"
+	_order_state(_keep_button).text = "flagged" \
+		if selected_wild and bool(selected["keep"]) \
+		else "flag capture"
+	_order_state(_wait_button).text = "end turn"
+	_order_state(_gambits_button).text = "edit lines"
+	_order_state(_auto_button).text = "on" if auto_mode else "off"
 	if not actor.is_empty() and actor["team"] == "player":
 		if bool(actor.get("player_avatar", false)):
-			_head_button.text = "Strike"
-			_tail_button.text = "Shove"
+			_order_title(_head_button).text = "Strike"
+			_order_title(_tail_button).text = "Shove"
+			_order_icon(_head_button).texture = IconSet.texture(
+				IconSet.action_icon("head"),
+				BattleRead.SKILL_ICON_PX)
+			_order_icon(_tail_button).texture = IconSet.texture(
+				IconSet.action_icon("tail"),
+				BattleRead.SKILL_ICON_PX)
 		else:
-			_head_button.text = "Head\n%s" % _part_name(actor, "head")
-			_tail_button.text = "Tail\n%s" % _part_name(actor, "tail")
-		IconSet.on_button(_head_button, IconSet.part_icon(
-			String(actor["parts"].get("head", "")), "head"), 20, true)
-		IconSet.on_button(_tail_button, IconSet.part_icon(
-			String(actor["parts"].get("tail", "")), "tail"), 20, true)
+			_order_title(_head_button).text = "Head · %s" \
+				% _part_name(actor, "head")
+			_order_title(_tail_button).text = "Tail · %s" \
+				% _part_name(actor, "tail")
+			_order_icon(_head_button).texture = IconSet.texture(
+				IconSet.part_icon(
+					String(actor["parts"].get("head", "")),
+					"head"), BattleRead.SKILL_ICON_PX)
+			_order_icon(_tail_button).texture = IconSet.texture(
+				IconSet.part_icon(
+					String(actor["parts"].get("tail", "")),
+					"tail"), BattleRead.SKILL_ICON_PX)
 	# One next-action line, always visible, actor named.
 	# Spec owns the words; core state feeds it.
 	if _think_label != null:
@@ -2823,8 +2943,8 @@ func _refresh_orders() -> void:
 			_why_head.text = "Gold acts now."
 			_why_tail.text = "NEXT follows in queue."
 		elif bool(actor.get("player_avatar", false)):
-			_why_head.text = "Strike: hit beside you, fill poise to stun."
-			_why_tail.text = "Shove: push a foe back, make room to net."
+			_why_head.text = "hit beside you, fill poise to stun"
+			_why_tail.text = "push a foe back, make room to net"
 		else:
 			var head_id := String(actor["parts"].get("head", ""))
 			var tail_id := String(actor["parts"].get("tail", ""))
@@ -3316,7 +3436,7 @@ func _refresh() -> void:
 				var frac := BattleRead.hp_frac(
 					float(u["hp"]), float(u["max_hp"]))
 				fill.scale.x = maxf(frac, 0.001)
-				fill.position.x = -0.35 * (1.0 - frac)
+				fill.position.x = -0.36 * (1.0 - frac)
 				(fill.material_override as StandardMaterial3D) \
 					.albedo_color = BattleRead.hp_color(frac,
 						String(u["team"]))

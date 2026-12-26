@@ -283,7 +283,7 @@ func _init() -> void:
 		0, 0.0)
 	check("tail why ally heal cleanse",
 		tail_why.contains("heal and cleanse")
-			and tail_why.contains("Tail"))
+			and tail_why.contains("ally"))
 	var tail_foe := BattleRead.skill_why("tail", "mark",
 		"Mark", 5, "foe", "Moss Stag", true, 0, 0.0)
 	check("tail why foe mark target",
@@ -303,6 +303,60 @@ func _init() -> void:
 		main_src.contains("BattleRead.skill_why"))
 	check("main chip names from spec",
 		main_src.contains("BattleRead.chip_shows_name"))
+
+	# Bottom orders: skill cards wide, utility slots
+	# fit six, icons large, stack inside the frame.
+	var tall := BattleRead.order_layout(6, false)
+	var wide := BattleRead.order_layout(6, true)
+	check("skill cards half frame portrait",
+		tall["skills"][0][2] - tall["skills"][0][0] >= 330.0
+		and tall["skills"][1][2] <= 704.0)
+	check("skill cards half frame landscape",
+		wide["skills"][0][2] - wide["skills"][0][0] >= 600.0
+		and wide["skills"][1][2] <= 1264.0)
+	check("utility six fit portrait",
+		tall["utility"].size() == 6
+		and tall["utility"][5][2] <= 704.0
+		and tall["utility"][0][2] - tall["utility"][0][0] >= 100.0)
+	check("utility four wider than six",
+		BattleRead.order_layout(4, false)["utility"][0][2]
+		> tall["utility"][0][2])
+	check("order icons large clear",
+		tall["skill_icon"] >= 56
+		and tall["utility_icon"] >= 36)
+	check("hint above skill cards no overlap",
+		tall["hint_bottom"] <= tall["skills"][0][1]
+		and wide["hint_bottom"] <= wide["skills"][0][1])
+	check("utility row below skills no overlap",
+		tall["utility"][0][1] >= tall["skills"][0][3]
+		and wide["utility"][0][1] >= wide["skills"][0][3])
+	check("order layout junk utility clamps",
+		BattleRead.order_layout(99, false)["utility"].size() == 6
+		and BattleRead.order_layout(0, false)["utility"].size() == 1)
+	# Stable bars: no shared plane, no shared priority,
+	# opaque track, plate on top.
+	var bars := BattleRead.bar_spec()
+	check("bar priorities strictly layered",
+		bars["track_priority"] < bars["poise_priority"]
+		and bars["poise_priority"] < bars["fill_priority"]
+		and bars["fill_priority"] < bars["plate_priority"])
+	check("bar fill stepped toward camera",
+		float(bars["fill_z"]) > 0.01)
+	check("bar track opaque indigo not black",
+		bars["track"].a == 1.0 and bars["track"].b > 0.15
+		and bool(bars["opaque"]))
+	check("main order layout from spec",
+		main_src.contains("BattleRead.order_layout"))
+	check("main bar stack from spec",
+		main_src.contains("BattleRead.bar_spec"))
+	check("main skill why inside button",
+		main_src.contains("OrderWhy")
+		and main_src.contains("_dress_skill_button"))
+	check("main utility icons dressed",
+		main_src.contains("_dress_utility_button")
+		and main_src.contains("UTILITY_ICON_PX"))
+	check("no coplanar hp priority fight",
+		not main_src.contains("qmat.render_priority = 9"))
 
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

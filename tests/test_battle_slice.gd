@@ -811,16 +811,22 @@ func _init() -> void:
 		and main_scene._net_button.disabled and main_scene._keep_button.disabled)
 	var acting: Dictionary = main_scene.battle.unit(main_scene.battle.next_actor())
 	check("order buttons name the real parts",
-		main_scene._head_button.text == "Head\n" + main_scene._part_name(acting, "head")
-		and main_scene._tail_button.text == "Tail\n" + main_scene._part_name(acting, "tail"))
+		main_scene._order_title(main_scene._head_button).text
+			== "Head · " + main_scene._part_name(acting, "head")
+		and main_scene._order_title(main_scene._tail_button).text
+			== "Tail · " + main_scene._part_name(acting, "tail")
+		and main_scene._order_icon(main_scene._head_button).size.x >= 56.0)
 	# Layout truth (audit 18): stretch aspect is expand, so
 	# battle controls anchor to their edges instead of fixed
 	# pixels. Orders ride the bottom, panels center, the title
 	# and hint wrap inside the frame instead of running off it.
-	check("order buttons anchor to the bottom edge",
-		main_scene._head_button.anchor_top == 1.0
-		and main_scene._head_button.anchor_bottom == 1.0
-		and main_scene._head_button.offset_top == -96.0
+	check("order buttons ride one bottom stack",
+		main_scene._head_button.get_parent() == main_scene._action_bar
+		and main_scene._net_button.get_parent() == main_scene._action_bar
+		and main_scene._action_bar.anchor_top == 1.0
+		and main_scene._action_bar.anchor_bottom == 1.0
+		and main_scene._head_button.offset_bottom
+			<= main_scene._net_button.offset_top
 		and main_scene._pause_button.anchor_top == 0.0)
 	check("battle panels center on any frame",
 		main_scene._victory_panel.anchor_left == 0.5
@@ -831,9 +837,9 @@ func _init() -> void:
 		and main_scene._title.autowrap_mode != TextServer.AUTOWRAP_OFF
 		and main_scene._think_label.anchor_right == 1.0
 		and main_scene._think_label.autowrap_mode != TextServer.AUTOWRAP_OFF)
-	check("log rides a panel above the orders row",
-		main_scene._log_label.get_parent() is Panel
-		and (main_scene._log_label.get_parent() as Control).anchor_top == 1.0)
+	check("log rides hint inside bottom stack",
+		main_scene._log_label.get_parent() == main_scene._hint_panel
+		and main_scene._hint_panel.get_parent() == main_scene._action_bar)
 	var title_scene = load("res://title.tscn").instantiate()
 	root.add_child(title_scene)
 	var menu_anchored := true

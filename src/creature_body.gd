@@ -196,7 +196,7 @@ static func poise_pip_spec(index: int, filled: int,
 			else Color(0.16, 0.38, 0.20),
 			"height": 1.0 if is_filled else 0.45}
 	return {"color": Color(1.0, 0.82, 0.25) if is_filled
-		else Color(0.20, 0.20, 0.26),
+		else Color(0.30, 0.30, 0.40),
 		"height": 1.0 if is_filled else 0.45}
 
 
@@ -2259,11 +2259,15 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	for i in range(POISE_PIPS):
 		var pip := _box(poise_tell,
 			Vector3(-0.34 + 0.17 * float(i), 1.18, 0),
-			Vector3(0.13, 0.12, 0.04), Color(0.20, 0.20, 0.26))
+			Vector3(0.13, 0.12, 0.04), Color(0.30, 0.30, 0.40))
 		var pip_mat := pip.material_override as StandardMaterial3D
 		pip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pip_mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+		pip_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		pip_mat.no_depth_test = true
-		pip_mat.render_priority = 9
+		# Below HP fill, above HP track: one bar stack,
+		# no shared priority to fight over (BattleRead).
+		pip_mat.render_priority = 8
 
 	# Nameplate.
 	var label := Label3D.new()
@@ -2274,7 +2278,7 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	label.pixel_size = 0.0042
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
-	label.render_priority = 10
+	label.render_priority = 10 # plate above bar stack
 	label.modulate = Color.WHITE
 	label.outline_size = 12
 	label.visible = not hide_plate
