@@ -706,6 +706,22 @@ does not ship. Introduce the consumers.
   hosts both orientations). INDEX regenerated.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
+- Switch joins the scheme 2026-12-26 (watchdog):
+  buttons, option/check rows, scrollbar, sliders, and
+  dropdowns wore indigo and gold, but the Reduce
+  motion toggle itself stayed the engine's small grey
+  pill. Fat drawn faces now: deep track and cream knob
+  left when off, gold track and cream knob home right
+  when on, gold rim both ways, disabled dims. First
+  size pushed Close below the landscape fold; icon and
+  row margins slimmed until Close read on screen again.
+  Pin in test_empire against the Sound row gold as
+  positive control. All 21 suites green, zero script
+  errors (2,560 PASS); eyes title portrait and battle
+  landscape, every row plus Close visible (renders all
+  six hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
 
 ## 2. Title and first minute
 

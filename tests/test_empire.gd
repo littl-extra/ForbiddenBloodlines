@@ -581,6 +581,49 @@ func _init() -> void:
 			popups_scheme = false
 	check("settings dropdowns share the scheme",
 		popups_scheme and popup_count >= 2)
+	# Switch joins the scheme: Reduce motion wore it as
+	# a row, but the toggle stayed the engine's small
+	# grey pill. Fat faces now, on pays the buttons'
+	# gold border (positive control above) with a cream
+	# knob home right, off stays deep with knob left.
+	var motion_check := panel._motion as CheckButton
+	var on_icon := motion_check.get_theme_icon("checked") \
+		if motion_check.has_theme_icon_override("checked") \
+		else null
+	var off_icon := motion_check.get_theme_icon("unchecked") \
+		if motion_check.has_theme_icon_override("unchecked") \
+		else null
+	var on_img := on_icon.get_image() if on_icon else null
+	var off_img := off_icon.get_image() if off_icon else null
+	# Image pixels quantize to 8 bits, so scheme colors
+	# read near, never exact: channel distance decides.
+	var on_track_near := on_img != null \
+		and absf(on_img.get_pixel(8, 15).r
+			- sound_style.border_color.r) < 0.01 \
+		and absf(on_img.get_pixel(8, 15).g
+			- sound_style.border_color.g) < 0.01 \
+		and absf(on_img.get_pixel(8, 15).b
+			- sound_style.border_color.b) < 0.01
+	var on_knob_near := on_img != null \
+		and absf(on_img.get_pixel(41, 15).r
+			- styled_sound.get_theme_color(
+				"font_color").r) < 0.01 \
+		and absf(on_img.get_pixel(41, 15).g
+			- styled_sound.get_theme_color(
+				"font_color").g) < 0.01
+	check("settings switch shares the scheme",
+		on_img != null and off_img != null
+		and motion_check.has_theme_icon_override(
+			"checked_disabled")
+		and motion_check.has_theme_icon_override(
+			"unchecked_disabled")
+		and on_img.get_width() >= 52
+		and on_img.get_height() >= 28
+		and on_track_near and on_knob_near
+		and off_img.get_pixel(48, 15).get_luminance() \
+			< on_img.get_pixel(8, 15).get_luminance()
+		and off_img.get_pixel(15, 15).get_luminance() \
+			> off_img.get_pixel(48, 15).get_luminance())
 	# Click hook, same sibling class: option and check
 	# rows pressed silent while Buttons clicked. Real
 	# nodes through the autoload hook, Button as the

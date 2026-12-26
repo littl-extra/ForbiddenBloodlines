@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9791,
-   "bytes": 307463
+   "lines": 9819,
+   "bytes": 308023
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 788,
-   "bytes": 36663,
+   "lines": 804,
+   "bytes": 37370,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4623,52 +4623,52 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 359,
-   "bytes": 14339,
+   "lines": 434,
+   "bytes": 16917,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 266,
+     "line": 341,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 305,
+     "line": 380,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "_play_preview_tone",
-     "line": 313,
+     "line": 388,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 325,
+     "line": 400,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 332,
+     "line": 407,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 336,
+     "line": 411,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 343,
+     "line": 418,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 353,
+     "line": 428,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4704,7 +4704,7 @@
     "res://src/settings_live.gd"
    ],
    "extends": "RefCounted",
-   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved"
+   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. One switch face, drawn once per state: rounded track, gold rim, knob left and cream when off, right and gold when on. Disabled dims both, state still reads. Apply the resource to every consumer now: frame cap and buses, the live cache every row rea"
   },
   {
    "path": "src/skin_data.gd",
@@ -5373,8 +5373,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1233,
-   "bytes": 50997,
+   "lines": 1276,
+   "bytes": 52805,
    "functions": [
     {
      "name": "check",

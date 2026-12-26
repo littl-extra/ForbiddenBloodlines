@@ -249,6 +249,38 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		# Row words, not menu words: the default menu
 		# font read small beside the 22-point rows.
 		popup.add_theme_font_size_override("font_size", 21)
+	# The switch was the last plain piece: Reduce motion
+	# wore the scheme as a row, but its toggle stayed the
+	# engine's small grey pill, the one control on the
+	# panel that did not say its state in the panel's
+	# language. Fat track like the sliders: deep indigo
+	# off with a cream knob, gold on with the knob home
+	# right, gold rim both ways.
+	for node in panel.find_children("*", "CheckButton",
+			true, false):
+		var check := node as CheckButton
+		# Icon plus the button scheme's 10px vertical
+		# margins outgrew the landscape fit and pushed
+		# Close below the fold; the switch row keeps
+		# slim vertical margins, icon height decides.
+		for state in ["normal", "hover", "pressed",
+				"focus", "disabled"]:
+			var box := check.get_theme_stylebox(state) \
+				as StyleBoxFlat
+			if box != null:
+				var slim := box.duplicate() as StyleBoxFlat
+				slim.content_margin_top = 2.0
+				slim.content_margin_bottom = 2.0
+				check.add_theme_stylebox_override(
+					state, slim)
+		check.add_theme_icon_override("checked",
+			_switch_icon(true, false))
+		check.add_theme_icon_override("unchecked",
+			_switch_icon(false, false))
+		check.add_theme_icon_override("checked_disabled",
+			_switch_icon(true, true))
+		check.add_theme_icon_override("unchecked_disabled",
+			_switch_icon(false, true))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)
@@ -256,6 +288,49 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			sound_row.text = _sound_word(own)
 			vibration_row.text = _vibration_word(own))
 	return {"panel": panel, "res": res}
+
+
+static var _switch_icons := {}
+
+
+## One switch face, drawn once per state: rounded track,
+## gold rim, knob left and cream when off, right and
+## gold when on. Disabled dims both, state still reads.
+static func _switch_icon(on: bool,
+		disabled: bool) -> ImageTexture:
+	var key := "%s/%s" % [on, disabled]
+	if _switch_icons.has(key):
+		return _switch_icons[key]
+	var w := 56
+	var h := 30
+	var img := Image.create(w, h, false,
+		Image.FORMAT_RGBA8)
+	var track := Palette.GOLD if on \
+		else Color(Palette.DEEP_INDIGO, 0.95)
+	var rim := Palette.BRIGHT_GOLD if on else Palette.GOLD
+	var knob := Palette.CREAM if on else Palette.MUTED_CREAM
+	if disabled:
+		track = Color(track, 0.45)
+		rim = Color(rim, 0.45)
+		knob = Color(knob, 0.55)
+	var knob_c := Vector2(w - h * 0.5 if on else h * 0.5,
+		h * 0.5)
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			# Rounded track: distance to the spine segment.
+			var spine := Vector2(clampf(p.x, h * 0.5,
+				w - h * 0.5), h * 0.5)
+			var d := p.distance_to(spine)
+			if d > h * 0.5:
+				continue
+			var color := rim if d > h * 0.5 - 3.0 else track
+			if p.distance_to(knob_c) <= h * 0.5 - 6.0:
+				color = knob
+			img.set_pixel(x, y, color)
+	var tex := ImageTexture.create_from_image(img)
+	_switch_icons[key] = tex
+	return tex
 
 
 ## Apply the resource to every consumer now: frame cap
