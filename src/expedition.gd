@@ -61,7 +61,7 @@ func _build_map() -> void:
 	# at the far edge of the road.
 	nodes = [
 		_node("homestead", "homestead", Vector2i(8, 100), [], {}, "Homestead"),
-		_node("den_briar", "den", Vector2i(18, 88), ["briar", "briar", "gale"], {}, "Thorn Den"),
+		_node("den_briar", "den", Vector2i(18, 88), ["briar"], {}, "Thorn Den"),
 		_node("den_mire", "den", Vector2i(18, 112), ["mire", "mire", "briar"], {}, "Bog Den"),
 		_node("farmstead", "farmstead", Vector2i(30, 100), ["briar", "shell", "briar"],
 			{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"),

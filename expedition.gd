@@ -366,8 +366,6 @@ func _build_ui() -> void:
 	var menu_rows: Array = [
 		["Farm", func() -> void:
 			get_tree().change_scene_to_file("res://homestead.tscn")],
-		["Fusion Lab", func() -> void:
-			get_tree().change_scene_to_file("res://fusion_lab.tscn")],
 		["Creatures", func() -> void:
 			get_tree().change_scene_to_file("res://roster.tscn")],
 		["Craft Net", func() -> void:
