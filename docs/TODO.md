@@ -1156,6 +1156,26 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
+- Reset answers Music it brings back 2026-12-26
+  (watchdog): Reset lifting mute blips and restoring
+  vibration buzzes, but Music at zero came back to
+  60% under an SFX click only, so the silenced row
+  never spoke its return. SFX at zero is already
+  answered by the click itself (the toolbox reset
+  restores that gain before the click hook fires);
+  Music now answers in its own voice, pre-reset value
+  captured on button_down because the toolbox handler
+  runs first and restores the row. Pin in test_empire,
+  red before green, already-default Reset as negative
+  control. 22 of 23 suites green, zero script errors
+  (2,768 PASS); eyes title portrait and battle
+  landscape, every row plus Save, Reset, and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 

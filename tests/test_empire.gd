@@ -1308,6 +1308,35 @@ func _init() -> void:
 		and ui_reset.tones_played() \
 			== tones_reset_before + 1 \
 		and Haptics.pulse_count() == pulses_reset_before)
+	# Volume restored from silence answers in its own
+	# voice too: Reset lifting mute blips and restoring
+	# vibration buzzes, but Music at zero came back to
+	# 60% under an SFX click only, so the row the player
+	# silenced never spoke its return. SFX at zero is
+	# answered by the click itself (the toolbox reset
+	# restores the gain before the click hook fires), so
+	# the whole press is click plus one music note, never
+	# a second SFX blip. Already-default Reset below is
+	# the negative control: click only.
+	panel._sfx.value = 0.0
+	panel._music.value = 0.0
+	var reset_button := panel.find_child("Reset",
+		true, false) as Button
+	tones_reset_before = ui_reset.tones_played()
+	reset_button.button_down.emit()
+	reset_button.pressed.emit()
+	var reset_volume_answers: bool = \
+		absf(surface_res.sfx_volume - 0.8) < 0.0001 \
+		and absf(surface_res.music_volume - 0.6) < 0.0001 \
+		and ui_reset.tones_played() \
+			== tones_reset_before + 2
+	tones_reset_before = ui_reset.tones_played()
+	reset_button.button_down.emit()
+	reset_button.pressed.emit()
+	check("reset answers volume it brings back from zero",
+		reset_volume_answers
+		and ui_reset.tones_played() \
+			== tones_reset_before + 1)
 	panel.close()
 	own_live.set_vibration(prior_vibration_reset)
 	Haptics.enabled = prior_vibration_reset

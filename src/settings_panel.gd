@@ -202,6 +202,13 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# (connected first), refreshes label and live air.
 	var reset = panel.find_child("Reset", true, false)
 	if reset != null:
+		# Pre-reset Music volume, captured on button_down:
+		# the toolbox reset handler runs before this one
+		# and has already restored the row by the time it
+		# fires, so the silenced value is gone from res.
+		var pre_reset_music := [-1.0]
+		reset.button_down.connect(func() -> void:
+			pre_reset_music[0] = float(res.music_volume))
 		reset.pressed.connect(func() -> void:
 			var own = _own(host)
 			var was_muted: bool = bool(own.muted)
@@ -223,6 +230,16 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			# its click.
 			if was_muted and not own.muted:
 				_play_preview_tone(host, false)
+			# Music restored from silence answers in its
+			# own voice like a Music release blip: SFX at
+			# zero is already answered by the click (the
+			# toolbox reset restores that gain before the
+			# click hook fires), but Music came back under
+			# that SFX click without ever speaking.
+			if pre_reset_music[0] == 0.0 \
+					and float(res.music_volume) > 0.0:
+				_play_preview_tone(host, true)
+			pre_reset_music[0] = -1.0
 			if not was_vibration and own.vibration:
 				var buzz = Haptics.new()
 				buzz.pulse(vibration_preview_ms(true))
