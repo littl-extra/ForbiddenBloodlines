@@ -833,6 +833,28 @@ does not ship. Introduce the consumers.
   march chip) on the 08:47 src/expedition.gd landing,
   before this run; main front owns that slice.
 
+- Exits answer a failed save 2026-12-26 (watchdog):
+  Save answered on its face, but Close, Back, and the
+  Title door swallowed the same write failure and hid
+  the panel exactly as if it had landed, rows silently
+  reverting next launch. First failed exit now stays
+  open reading Save failed and reports nothing closed;
+  a row change disarms so the next exit retries the
+  write; a second exit with no change leaves anyway,
+  values already live, so a full disk warns but never
+  traps. Title door, battle unpause, and title panel
+  swap respect the refusal instead of burying it.
+  Pin in test_empire with good-path positive control.
+  20 of 21 suites green, zero script errors; eyes title
+  portrait and battle landscape, every row plus Save
+  and Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip) on the 08:47 src/expedition.gd landing;
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

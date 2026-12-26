@@ -24,6 +24,13 @@ var _scheme: OptionButton
 var _frames: OptionButton
 var _motion: CheckButton
 var _save_button: Button
+## A failed save on an exit press arms the next exit:
+## the first press stays and says Save failed, the
+## second leaves anyway, so a full disk can warn the
+## player but never trap them in Settings.
+var _exit_armed := false
+## Test seam: empty pays the resource's own path.
+var _save_path := ""
 var _panel: PanelContainer
 var _box: VBoxContainer
 ## Slider -> [value Label, format word]. A slider with
@@ -158,12 +165,17 @@ func _ready() -> void:
 	box.add_child(save)
 	for slider in [_sfx, _music, _sens, _dist]:
 		slider.value_changed.connect(
-			func(_v: float) -> void: save.text = "Save")
+			func(_v: float) -> void:
+			save.text = "Save"
+			_exit_armed = false)
 	for option in [_quality, _lobby, _scheme, _frames]:
 		option.item_selected.connect(
-			func(_i: int) -> void: save.text = "Save")
-	_motion.toggled.connect(
-		func(_on: bool) -> void: save.text = "Save")
+			func(_i: int) -> void:
+			save.text = "Save"
+			_exit_armed = false)
+	_motion.toggled.connect(func(_on: bool) -> void:
+		save.text = "Save"
+		_exit_armed = false)
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = "Reset to Defaults"
@@ -189,18 +201,34 @@ func bind(settings: Resource) -> void:
 	_refresh()
 
 func open() -> void:
+	_exit_armed = false
 	visible = true
 	_refresh()
 	# Fit against real layout: while hidden, wrapped
 	# labels measure phantom heights and shrink every row.
 	_apply_scale()
 
-func close() -> void:
+## True when the panel actually left. Save answered on
+## its face, but every exit swallowed the same failure:
+## Close, Back, and the Title door hid the panel exactly
+## as if the write had landed, and the rows silently
+## reverted next launch. A failed exit now stays open
+## reading Save failed; pressing an exit again leaves
+## anyway (values already applied live), so the warning
+## can never become a trap. Hosts that move on after
+## close() must respect a false.
+func close() -> bool:
 	# Back/Close saves too: slider state is the player's intent,
 	# never silently dropped for want of the Save button.
-	_save()
+	if not _save() and not _exit_armed:
+		_exit_armed = true
+		if _save_button != null:
+			_save_button.text = save_word(false)
+		return false
+	_exit_armed = false
 	visible = false
 	closed.emit()
+	return true
 
 ## Pure: one slider value in plain words. Percent for
 ## volumes, times for sensitivity, one decimal for
@@ -297,7 +325,8 @@ func _save() -> bool:
 	_settings.reduce_motion = _motion.button_pressed
 	_settings.ui_scheme = _scheme.selected
 	_settings.frame_cap = _frames.get_selected_id()
-	var ok: bool = _settings.save()
+	var ok: bool = _settings.save(_save_path) \
+		if _save_path != "" else _settings.save()
 	applied.emit()
 	return ok
 

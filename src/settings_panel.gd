@@ -193,8 +193,11 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		# slider intent saves and applies before the host
 		# changes scene, never dropped on the way out.
 		title_door.pressed.connect(func() -> void:
-			panel.close()
-			on_title_door.call())
+			# A failed save keeps the panel (and the
+			# player) here reading Save failed; the
+			# door only leaves once close() leaves.
+			if panel.close():
+				on_title_door.call())
 		panel.add_extra_row(title_door)
 	# One button scheme on the whole surface: the extra
 	# rows wore indigo stone and gold while the toolbox

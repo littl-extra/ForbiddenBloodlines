@@ -260,8 +260,11 @@ func _show_panel(panel: Control) -> void:
 	# through close(), never a bare hide: the hide dropped
 	# slider intent and live apply (TODO 1).
 	if _settings_panel != null and _settings_panel.visible \
-			and panel != _settings_panel:
-		_settings_panel.close()
+			and panel != _settings_panel \
+			and not _settings_panel.close():
+		# Save failed and the panel stayed to say so;
+		# swapping under it would bury the warning.
+		return
 	_confirm_panel.visible = panel == _confirm_panel
 	if _settings_panel != null:
 		_settings_panel.visible = panel == _settings_panel

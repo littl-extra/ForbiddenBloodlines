@@ -862,6 +862,33 @@ func _init() -> void:
 		bool(door_flag[0]) and not panel.visible
 		and surface_res.frame_cap == 30
 		and Engine.max_fps == 30)
+	# Exits answer a failed save like Save does: the
+	# first Close stays open reading Save failed and
+	# reports nothing closed, a row change disarms so
+	# the next Close tries the write again, and a
+	# second exit with no change leaves anyway, so a
+	# full disk warns but never traps. Good-path close
+	# above is the positive control.
+	surface_pause.open_settings(surface_res)
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	closed_flag[0] = false
+	var first_exit: bool = panel.close()
+	var stayed_reading: bool = panel.visible \
+		and save_button.text == "Save failed" \
+		and not bool(closed_flag[0])
+	var sens_before: float = panel._sens.value
+	panel._sens.value = sens_before + 0.05 \
+		if sens_before < 1.9 else sens_before - 0.05
+	var retry_exit: bool = panel.close()
+	var second_exit: bool = panel.close()
+	panel._save_path = ""
+	surface_pause.open_settings(surface_res)
+	panel._sens.value = sens_before
+	panel.close()
+	check("failed save holds first exit, second leaves",
+		not first_exit and stayed_reading
+		and not retry_exit and second_exit
+		and not panel.visible)
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without
