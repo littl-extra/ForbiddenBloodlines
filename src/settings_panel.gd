@@ -61,6 +61,20 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	privacy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_extra_row(privacy)
+	# Mute lived in the own file with no door: Reset
+	# lifted it, nothing could set or clear it, so a
+	# muted player had no way back short of defaults.
+	# Sound row toggles it live, like Air.
+	var sound_row := ButtonStyle.apply(
+		kit.button("Sound: On", {}))
+	sound_row.name = "SoundRow"
+	sound_row.custom_minimum_size = Vector2(300, 56)
+	sound_row.pressed.connect(func() -> void:
+		var own = _own(host)
+		own.set_muted(not own.muted)
+		sound_row.text = _sound_word(own))
+	sound_row.text = _sound_word(_own(host))
+	panel.add_extra_row(sound_row)
 	var air := ButtonStyle.apply(kit.button("Air: Full", {}))
 	air.name = "AirRow"
 	air.custom_minimum_size = Vector2(300, 56)
@@ -82,6 +96,7 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			var own = _own(host)
 			own.reset_extras()
 			air.text = own.weather_word()
+			sound_row.text = _sound_word(own)
 			_refresh_air(host))
 	var title_door := ButtonStyle.apply(
 		kit.button("Title Screen", {}))
@@ -89,7 +104,18 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	title_door.custom_minimum_size = Vector2(300, 56)
 	title_door.pressed.connect(on_title_door)
 	panel.add_extra_row(title_door)
+	panel.visibility_changed.connect(func() -> void:
+		if panel.visible:
+			var own = _own(host)
+			air.text = own.weather_word()
+			sound_row.text = _sound_word(own))
 	return {"panel": panel, "res": res}
+
+
+## Plain toggle word; sound_word's percent duplicates
+## the SFX slider and goes stale while it drags.
+static func _sound_word(own: Resource) -> String:
+	return "Sound: Off" if own.muted else "Sound: On"
 
 
 ## Rebuild every live air node under the host with the

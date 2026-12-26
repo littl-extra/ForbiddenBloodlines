@@ -441,7 +441,8 @@ func _init() -> void:
 		not panel.visible and surface_res != null
 		and surface_res.frame_cap in [30, 60, 0])
 	check("settings surface carries air, privacy, title door",
-		panel.find_child("AirRow", true, false) != null
+		panel.find_child("SoundRow", true, false) != null
+		and panel.find_child("AirRow", true, false) != null
 		and panel.find_child("PrivacySummary", true, false) != null
 		and panel.find_child("TitleDoor", true, false) != null)
 	surface_pause.open_settings(surface_res)
@@ -489,12 +490,28 @@ func _init() -> void:
 		.pressed.emit()
 	var air_row := panel.find_child("AirRow", true, false) \
 		as Button
+	var sound_row := panel.find_child("SoundRow", true,
+		false) as Button
 	check("reset defaults air and mute too",
 		own_live.weather_air == "full"
 		and not own_live.muted
+		and sound_row.text == "Sound: On"
 		and air_row.text == "Air: Full"
 		and absf(surface_res.sfx_volume - 0.8) < 0.0001
 		and absf(own_live.volume - 0.8) < 0.0001)
+	sound_row.pressed.emit()
+	var muted_live: bool = own_live.muted \
+		and sound_row.text == "Sound: Off" \
+		and own_live.gain() == 0.0
+	sound_row.pressed.emit()
+	check("sound row mutes and unmutes live",
+		muted_live and not own_live.muted
+		and sound_row.text == "Sound: On")
+	panel.close()
+	own_live.set_muted(true)
+	surface_pause.open_settings(surface_res)
+	check("sound label refreshes on open",
+		sound_row.text == "Sound: Off")
 	panel.close()
 	own_live.weather_air = prior_air
 	own_live.muted = prior_muted

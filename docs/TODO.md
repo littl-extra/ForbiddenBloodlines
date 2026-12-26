@@ -264,6 +264,20 @@ does not ship. Introduce the consumers.
   both orientations). LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
 
+- Sound row 2026-12-25 (watchdog): mute lived in
+  the own file with no door; Reset lifted it, nothing
+  could set or clear it, so a muted player had no way
+  back short of defaults. Sound: On/Off row now
+  toggles it live like Air, Reset and every open
+  refresh the label (each host builds its own panel
+  over one shared own file, so Air could go stale
+  the same way). Pins in test_empire. All 21 suites
+  green, zero script errors (2,359 PASS); eyes title
+  portrait and battle landscape, every row plus
+  Close visible (renders all four hosts both
+  orientations). LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
