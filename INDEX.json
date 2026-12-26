@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9825,
-   "bytes": 308126
+   "lines": 9841,
+   "bytes": 308648
   },
   {
    "path": "README.md",
@@ -5385,8 +5385,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1381,
-   "bytes": 57024,
+   "lines": 1397,
+   "bytes": 57723,
    "functions": [
     {
      "name": "check",
@@ -8133,8 +8133,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 359,
-   "bytes": 12858,
+   "lines": 376,
+   "bytes": 13484,
    "functions": [
     {
      "name": "_ready",
@@ -8184,13 +8184,19 @@
      "args": ""
     },
     {
+     "name": "separation_for",
+     "line": 295,
+     "args": "f: float",
+     "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
+    },
+    {
      "name": "_apply_sizes",
-     "line": 287,
+     "line": 301,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 319,
+     "line": 336,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }

@@ -785,6 +785,24 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Landscape fit tells the truth 2026-12-26
+  (watchdog): off-title hosts carry the Title Screen
+  row title does not, and at the 0.65 shrink floor
+  their content still ran 5px past the scroll area,
+  Close clipped at the fold under a full-height gold
+  scrollbar slab for a 5px scroll. Rows and fonts
+  shrank, the fourteen 4px gaps between them never
+  did. Gaps pay the fit factor now, full size keeps
+  the authored 4. The old pin compared content to
+  panel height (margins included) and passed over
+  the clip; it reads the scroll viewport now, bar
+  hidden, both orientations, red before green. All
+  21 suites green, zero script errors (2,564 PASS);
+  eyes battle landscape and title portrait (renders
+  all six hosts both orientations), slab gone,
+  Close whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

@@ -1026,23 +1026,39 @@ func _init() -> void:
 	own_live.set_volume(prior_volume)
 	# Landscape fit (TODO 1): every row on screen without
 	# scrolling, Close inside the viewport, both ways up.
+	# The scroll viewport is the truth, not the panel:
+	# panel height includes its margins, so the old pin
+	# passed while content ran 5px past the scroll area,
+	# Close clipped at the fold and the fat bar showed
+	# full-height for a 5px scroll on off-title hosts
+	# (the Title Screen row title itself does not carry).
 	surface_pause.open_settings(surface_res)
 	root.size = Vector2i(1280, 720)
 	for i in 4:
 		await process_frame
 	var close_btn := panel.find_child(
 		"Close", true, false) as Button
+	var fit_scroll := panel.find_children("*",
+		"ScrollContainer", true, false)[0] \
+		as ScrollContainer
 	check("settings fits landscape, close on screen",
 		panel._box.get_combined_minimum_size().y
-			<= panel._panel.size.y + 1.0
-		and close_btn.get_global_rect().end.y <= 720.0)
+			<= fit_scroll.size.y + 1.0
+		and close_btn.get_global_rect().end.y
+			<= fit_scroll.get_global_rect().end.y + 1.0
+		and not fit_scroll.get_v_scroll_bar().visible
+		and panel.separation_for(1.0) == 4
+		and panel.separation_for(0.65) < 4
+		and panel.separation_for(0.1) >= 2)
 	root.size = Vector2i(720, 1280)
 	for i in 4:
 		await process_frame
 	check("settings fits portrait, close on screen",
 		panel._box.get_combined_minimum_size().y
-			<= panel._panel.size.y + 1.0
-		and close_btn.get_global_rect().end.y <= 1280.0)
+			<= fit_scroll.size.y + 1.0
+		and close_btn.get_global_rect().end.y
+			<= fit_scroll.get_global_rect().end.y + 1.0
+		and not fit_scroll.get_v_scroll_bar().visible)
 	panel.close()
 	Engine.max_fps = 30
 	layer.queue_free()

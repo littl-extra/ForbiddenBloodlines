@@ -284,7 +284,24 @@ func _apply_scale() -> void:
 	_fit_panel.call_deferred(vp, f)
 
 
+## Pure: the row gap at a fit factor. Rows and fonts
+## shrink on a short screen but the gap between them
+## stayed 4, fourteen fixed gaps the shrink could not
+## reclaim: off-title landscape (one Title Screen row
+## title does not carry) hit the 0.65 floor still 5px
+## past the scroll area, Close clipped at the fold
+## under a full-height scrollbar slab. Gaps pay the
+## same factor as rows; full size keeps the authored 4.
+static func separation_for(f: float) -> int:
+	if not is_finite(f):
+		return 4
+	return maxi(2, int(round(4.0 * f)))
+
+
 func _apply_sizes(f: float) -> void:
+	if _box:
+		_box.add_theme_constant_override(
+			"separation", separation_for(f))
 	for label in find_children("*", "Label", true, false):
 		var size := 32 if label.name == "Title" else 22
 		label.add_theme_font_size_override("font_size", int(size * f))
