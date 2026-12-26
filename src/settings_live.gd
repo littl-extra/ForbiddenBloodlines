@@ -128,3 +128,17 @@ static func air_mode_for(mode: String,
 
 static func quality_name() -> String:
 	return ["best", "ultra", "maximum"][clampi(int(res().quality), 0, 2)]
+
+
+## Pure: Quality row to character_creator tier for the
+## player body. The avatar built at a hardcoded medium,
+## so the row moved every creature's skin and never
+## touched you. Default row (ultra) keeps medium exact,
+## the body already shipped; one step down and one up.
+## Creator ultra/max stay preview candy, never shipped.
+static func creator_tier_for(quality: int) -> String:
+	return ["low", "medium", "high"][clampi(quality, 0, 2)]
+
+
+static func creator_tier() -> String:
+	return creator_tier_for(int(res().quality))

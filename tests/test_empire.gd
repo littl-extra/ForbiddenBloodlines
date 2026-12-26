@@ -14,6 +14,7 @@ const PauseToolkit = preload(
 const ScreenScale = preload("res://src/screen_scale.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Textures = preload("res://addons/skins/textures.gd")
+const PlayerAvatar = preload("res://src/player_avatar.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -681,6 +682,29 @@ func _init() -> void:
 			or Textures._textures.has("scale|best")))
 	SettingsLive.res().quality = saved_quality
 	Textures.set_quality(SettingsLive.quality_name())
+	# Quality reaches the player body: it built at a
+	# hardcoded medium whatever the row said. Default
+	# row keeps medium exact (positive control), Best
+	# steps down, Maximum steps up, junk clamps.
+	SettingsLive.res().quality = 1
+	var avatar_default = PlayerAvatar.build("fight")
+	SettingsLive.res().quality = 2
+	var avatar_max = PlayerAvatar.build("fight")
+	SettingsLive.res().quality = 0
+	var avatar_best = PlayerAvatar.build("fight")
+	check("quality row builds the player body tier",
+		String(avatar_default.get_node("CreatorBody")
+			.get_meta("quality")) == "medium"
+		and String(avatar_max.get_node("CreatorBody")
+			.get_meta("quality")) == "high"
+		and String(avatar_best.get_node("CreatorBody")
+			.get_meta("quality")) == "low"
+		and SettingsLive.creator_tier_for(-9) == "low"
+		and SettingsLive.creator_tier_for(99) == "high")
+	avatar_default.free()
+	avatar_max.free()
+	avatar_best.free()
+	SettingsLive.res().quality = saved_quality
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

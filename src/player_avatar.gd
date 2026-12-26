@@ -125,9 +125,11 @@ static func build(stage: String,
 	var avatar = load("res://src/player_avatar.gd").new()
 	avatar.name = "PlayerAvatar"
 	avatar.scale = Vector3.ONE * float(SCALES.get(stage, 1.0))
+	# Quality row reaches you too: default keeps the
+	# shipped medium body, Best steps down, Maximum up.
 	var inner: Node3D = Creator.build(
 		data if not data.is_empty() else default_data(),
-		"medium")
+		preload("res://src/settings_live.gd").creator_tier())
 	inner.name = "CreatorBody"
 	inner.rotation.y = float(FRONT_YAW.get(stage, 0.0))
 	avatar.add_child(inner)

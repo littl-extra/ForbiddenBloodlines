@@ -464,6 +464,20 @@ does not ship. Introduce the consumers.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
 
+- Quality reaches you 2026-12-25 (watchdog): the
+  row moved every creature skin tier, but the player
+  body built at a hardcoded creator medium whatever
+  it said. Best builds low, default Ultra keeps the
+  shipped medium exact, Maximum builds high; creator
+  ultra/max stay preview candy, never shipped. Pin
+  in test_empire, behavioral builds all three tiers
+  with default as positive control. All 21 suites
+  green, zero script errors (2,414 PASS); eyes
+  Settings farm portrait and battle landscape, every
+  row plus Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
