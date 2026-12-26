@@ -635,6 +635,40 @@ func _init() -> void:
 		and SettingsLive.music_gain_for(0.0) == 0.0
 		and SettingsLive.music_gain_for(1.0) > 1.0
 		and SettingsLive.music_gain_for(NAN) == 1.0)
+	# SFX at zero used to silence music too, because every
+	# tone paid the SFX cache first. Music pays only its
+	# slider (authored default exact: 0.8), effects pay
+	# SFX, Sound Off still mutes both, junk is silence.
+	check("music pays its slider, not SFX; mute pays both",
+		absf(UiSound.tone_gain_for(0.0, false, true, 1.0)
+			- 0.8) < 0.001
+		and UiSound.tone_gain_for(0.0, false, false, 1.0)
+			== 0.0
+		and absf(UiSound.tone_gain_for(0.5, false, false,
+			0.0) - 0.5) < 0.001
+		and UiSound.tone_gain_for(1.0, true, true, 1.0)
+			== 0.0
+		and UiSound.tone_gain_for(1.0, true, false, 1.0)
+			== 0.0
+		and UiSound.tone_gain_for(0.0, false, true, NAN)
+			== 0.0)
+	var saved_music_row: float = SettingsLive.res().music_volume
+	SettingsLive.res().music_volume = 0.6
+	var sfx_zero = UiSound.new()
+	sfx_zero.settings = Settings.new()
+	sfx_zero.settings.path = "user://test_settings_probe.json"
+	sfx_zero.settings.volume = 0.0
+	sfx_zero.settings.muted = false
+	root.add_child(sfx_zero)
+	await process_frame
+	sfx_zero.play_tone(660.0, 0.1, 0.0)
+	var effects_silent: bool = sfx_zero.cached_tones() == 0
+	sfx_zero.play_tone(660.0, 0.1, 0.0, "sine", 0.0,
+		0.244, true)
+	check("SFX zero still renders music, effects silent",
+		effects_silent and sfx_zero.cached_tones() == 1)
+	sfx_zero.queue_free()
+	SettingsLive.res().music_volume = saved_music_row
 	check("pinch sensitivity symmetric, junk is identity",
 		absf(SettingsLive.pinch_factor_for(1.2, 1.0) - 1.2) < 0.001
 		and SettingsLive.pinch_factor_for(1.2, 2.0) > 1.2
