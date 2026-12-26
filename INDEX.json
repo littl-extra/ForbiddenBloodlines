@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10051,
-   "bytes": 317567
+   "lines": 10092,
+   "bytes": 318943
   },
   {
    "path": "README.md",
@@ -5471,8 +5471,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1477,
-   "bytes": 61069,
+   "lines": 1492,
+   "bytes": 61685,
    "functions": [
     {
      "name": "check",
@@ -8264,8 +8264,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 438,
-   "bytes": 15923,
+   "lines": 447,
+   "bytes": 16184,
    "functions": [
     {
      "name": "_ready",
@@ -8274,73 +8274,73 @@
     },
     {
      "name": "add_extra_row",
-     "line": 189,
+     "line": 198,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "note_row_changed",
-     "line": 200,
+     "line": 209,
      "args": "",
      "doc": "A row changed after Save answered: restate the action word and disarm a failed exit, so the next exit retries the write instead of leaving over a change no save ever answered for. Extra rows the factory adds pay this same seam; restating only the button face left their changes armed to leave."
     },
     {
      "name": "bind",
-     "line": 206,
+     "line": 215,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 210,
+     "line": 219,
      "args": ""
     },
     {
      "name": "close",
-     "line": 227,
+     "line": 236,
      "args": "",
      "doc": "True when the panel actually left. Save answered on its face, but every exit swallowed the same failure: Close, Back, and the Title door hid the panel exactly as if the write had landed, and the rows silently reverted next launch. A failed exit now stays open reading Save failed; pressing an exit ag"
     },
     {
      "name": "value_word",
-     "line": 244,
+     "line": 253,
      "args": "value: float, format: String",
      "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 286,
+     "line": 295,
      "args": ""
     },
     {
      "name": "save_word",
-     "line": 319,
+     "line": 328,
      "args": "ok: bool",
      "doc": "Pure: the Save button's answer. A failed write reads failed in plain words, never dressed as saved."
     },
     {
      "name": "_save",
-     "line": 323,
+     "line": 332,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 340,
+     "line": 349,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 357,
+     "line": 366,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 363,
+     "line": 372,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 398,
+     "line": 407,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }

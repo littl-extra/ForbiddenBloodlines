@@ -899,11 +899,26 @@ func _init() -> void:
 	var extra_second: bool = panel.close()
 	panel._save_path = ""
 	own_preview.set_muted(muted_before_extra)
+	# Reset changes every row at once, so it is a row
+	# change here too: it restated Save's face through
+	# _refresh but left a failed exit armed, so Close
+	# after Reset left over a failed write of the reset
+	# values with no warning.
+	surface_pause.open_settings(surface_res)
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	var reset_first: bool = panel.close()
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	var reset_retry: bool = panel.close()
+	var reset_second: bool = panel.close()
+	panel._save_path = ""
 	check("failed save holds first exit, second leaves",
 		not first_exit and stayed_reading
 		and not retry_exit and second_exit
 		and not extra_first and not extra_retry
-		and extra_second and not panel.visible)
+		and extra_second
+		and not reset_first and not reset_retry
+		and reset_second and not panel.visible)
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without

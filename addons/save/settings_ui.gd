@@ -174,7 +174,16 @@ func _ready() -> void:
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = "Reset to Defaults"
-	reset.pressed.connect(func(): _settings.reset(); _refresh(); applied.emit())
+	# Reset changes every row at once, so it pays the
+	# row-change seam too: _refresh restated Save's face
+	# but left a failed exit armed, and Close after
+	# Reset left over a failed write of the reset values
+	# with no warning.
+	reset.pressed.connect(func() -> void:
+		_settings.reset()
+		_refresh()
+		note_row_changed()
+		applied.emit())
 	box.add_child(reset)
 	var close_button := Button.new()
 	close_button.name = "Close"

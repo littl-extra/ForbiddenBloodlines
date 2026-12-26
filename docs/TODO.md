@@ -870,6 +870,23 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
+- Reset disarms the failed exit 2026-12-26
+  (watchdog): Reset changes every row at once and
+  restated Save's face through _refresh, but left a
+  failed exit armed, so Close after Reset left over
+  a failed write of the reset values with no warning.
+  Reset now pays the note_row_changed seam like every
+  other row change. Pin strengthened in test_empire,
+  red before green. 21 of 22 suites green, zero
+  script errors (2,627 PASS), scene boots clean;
+  eyes title portrait and battle landscape, every
+  row plus Save, Reset, and Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 
