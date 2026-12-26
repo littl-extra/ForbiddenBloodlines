@@ -643,6 +643,33 @@ func _init() -> void:
 			"claimed": true, "raided": false, "guarded": true}))
 
 	check("map hud installed for the dawn banner", scene._hud != null)
+	# Banner arrival wired (TODO 1): row off drops in from
+	# above at alpha 0 (positive control), row on rests
+	# exact at the authored offsets, even re-shown after a
+	# mid-drop dismiss.
+	var saved_banner_reduce: bool = \
+		SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = false
+	var banner_panel = scene._hud.find_child(
+		"Banner", true, false)
+	var banner_base: float = banner_panel.offset_top
+	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: march")
+	scene._fire_dawn()
+	check("dawn banner drops in, row off",
+		banner_panel.visible
+		and banner_panel.modulate.a == 0.0
+		and banner_panel.offset_top < banner_base)
+	scene._hud.dismiss_banner()
+	SettingsLive.res().reduce_motion = true
+	scene._pending_dawn = DawnBanner.spec(3, [], "Objective: march")
+	scene._fire_dawn()
+	check("dawn banner rests exact, reduce motion",
+		banner_panel.visible
+		and banner_panel.modulate.a == 1.0
+		and banner_panel.offset_top == banner_base
+		and banner_panel.scale == Vector2.ONE)
+	SettingsLive.res().reduce_motion = saved_banner_reduce
+	scene._hud.dismiss_banner()
 	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: march")
 	scene._fire_dawn()
 	check("dawn banner fires once and forgets itself",

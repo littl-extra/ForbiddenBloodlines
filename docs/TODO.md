@@ -434,6 +434,21 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Dawn banner arrival wired 2026-12-25 (watchdog):
+  banner_in was built and Reduce-motion gated but had
+  no caller, so the dawn banner popped in full-size on
+  farm and map. Both hosts run it on banner_shown now;
+  first pose applies same frame (no flash), base
+  offsets captured once so a mid-drop dismiss re-shows
+  at the authored place. Behavioral pins in
+  test_expedition and test_homestead, row pinned both
+  ways with row-off positive control. All 21 suites
+  green, zero script errors (2,410 PASS); eyes Settings
+  farm portrait and map landscape, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

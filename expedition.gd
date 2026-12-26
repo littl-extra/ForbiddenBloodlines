@@ -21,6 +21,7 @@ const MapTerrain = preload("res://src/map_terrain.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Chatter = preload("res://src/chatter.gd")
 const Backdrop = preload("res://src/backdrop.gd")
@@ -588,6 +589,13 @@ func _build_ui() -> void:
 	# Installed last so the banner draws over the map; every
 	# hud_kit surface ignores the mouse, taps march through it.
 	_hud = Hud.install(layer)
+	# Dawn banner arrival (TODO 1): banner_in was built
+	# and reduce-motion gated but never wired, so the
+	# banner popped in at full size on both hosts.
+	_hud.banner_shown.connect(func(_text: String) -> void:
+		var panel = _hud.find_child("Banner", true, false)
+		if panel != null:
+			UiMotion.banner_in(panel))
 	# The one Settings surface (TODO 1), same as title,
 	# farm Menu, and battle pause. Close returns to the
 	# Menu it opened from and reapplies camera, so the

@@ -10,6 +10,8 @@ const Chatter = preload("res://src/chatter.gd")
 const TalkBubble = preload("res://addons/talk_bubble/talk_bubble.gd")
 const Ambience = preload("res://src/ambience.gd")
 const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
+const DawnBanner = preload("res://src/dawn_banner.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var fails := 0
 var passes := 0
@@ -388,6 +390,31 @@ func _init() -> void:
 	check("farm scene tracks hens and wheel for life",
 		scene._hens.size() == scene.farm.hens.size()
 		and scene._mill_wheel != null)
+	# Banner arrival wired on the farm too (TODO 1): the
+	# dawn banner drops in row off, rests exact row on.
+	var saved_farm_reduce: bool = \
+		SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = false
+	var farm_banner = scene._hud.find_child(
+		"Banner", true, false)
+	var farm_banner_base: float = farm_banner.offset_top
+	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: sow")
+	scene._fire_dawn()
+	check("farm dawn banner drops in, row off",
+		farm_banner.visible
+		and farm_banner.modulate.a == 0.0
+		and farm_banner.offset_top < farm_banner_base)
+	scene._hud.dismiss_banner()
+	SettingsLive.res().reduce_motion = true
+	scene._pending_dawn = DawnBanner.spec(3, [], "Objective: sow")
+	scene._fire_dawn()
+	check("farm dawn banner rests exact, reduce motion",
+		farm_banner.visible
+		and farm_banner.modulate.a == 1.0
+		and farm_banner.offset_top == farm_banner_base
+		and farm_banner.scale == Vector2.ONE)
+	SettingsLive.res().reduce_motion = saved_farm_reduce
+	scene._hud.dismiss_banner()
 	scene.queue_free()
 	await process_frame
 

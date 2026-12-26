@@ -23,257 +23,257 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2055,
-   "bytes": 72222,
+   "lines": 2063,
+   "bytes": 72584,
    "functions": [
     {
      "name": "_ready",
-     "line": 144,
+     "line": 145,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 156,
+     "line": 157,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 176,
+     "line": 177,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 215,
+     "line": 216,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 610,
+     "line": 618,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 619,
+     "line": 627,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 628,
+     "line": 636,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_trim_chip_button",
-     "line": 652,
+     "line": 660,
      "args": "button: Button",
      "doc": "Chip check/cross are square tap targets. The shared button scheme carries tall content margins for bar buttons; trim only those margins so minimum size cannot stretch the square past the chip."
     },
     {
      "name": "_end_day_pressed",
-     "line": 679,
+     "line": 687,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 699,
+     "line": 707,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 709,
+     "line": 717,
      "args": "relative: Vector2"
     },
     {
      "name": "_layout_bar",
-     "line": 729,
+     "line": 737,
      "args": "wide: bool",
      "doc": "Bottom bar arrangement per orientation, set by hand because bar children ride the panel: declared wide rects would safe-shift each child on its own and slide chips behind buttons. Portrait stacks chips over buttons, landscape runs one row."
     },
     {
      "name": "_update_objective_arrow",
-     "line": 798,
+     "line": 806,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 836,
+     "line": 844,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 974,
+     "line": 982,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 981,
+     "line": 989,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 1002,
+     "line": 1010,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 1019,
+     "line": 1027,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 1059,
+     "line": 1067,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 1070,
+     "line": 1078,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 1109,
+     "line": 1117,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 1130,
+     "line": 1138,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 1146,
+     "line": 1154,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1233,
+     "line": 1241,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1240,
-     "args": "at: Vector2"
-    },
-    {
-     "name": "_march_to",
      "line": 1248,
      "args": "at: Vector2"
     },
     {
+     "name": "_march_to",
+     "line": 1256,
+     "args": "at: Vector2"
+    },
+    {
      "name": "_ask_march",
-     "line": 1271,
+     "line": 1279,
      "args": "cell: Vector2i"
     },
     {
      "name": "_place_march_chip",
-     "line": 1317,
+     "line": 1325,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1352,
+     "line": 1360,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1363,
+     "line": 1371,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1367,
+     "line": 1375,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1374,
+     "line": 1382,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1403,
+     "line": 1411,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1440,
+     "line": 1448,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1469,
+     "line": 1477,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1475,
+     "line": 1483,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1483,
+     "line": 1491,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1497,
+     "line": 1505,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1560,
+     "line": 1568,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1604,
+     "line": 1612,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1725,
+     "line": 1733,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1786,
+     "line": 1794,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1793,
+     "line": 1801,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 1977,
+     "line": 1985,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 1988,
+     "line": 1996,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2009,
+     "line": 2017,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -297,6 +297,7 @@
     "Haptics",
     "Hud",
     "DawnBanner",
+    "UiMotion",
     "TalkBubble",
     "Chatter",
     "Backdrop",
@@ -330,6 +331,7 @@
     "res://src/settings_live.gd",
     "res://src/settings_panel.gd",
     "res://src/stage_edges.gd",
+    "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -542,137 +544,137 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1409,
-   "bytes": 52068,
+   "lines": 1417,
+   "bytes": 52430,
    "functions": [
     {
      "name": "_ready",
-     "line": 124,
+     "line": 125,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 139,
+     "line": 140,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 174,
+     "line": 175,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_animate_prop",
-     "line": 380,
+     "line": 381,
      "args": "entry: Dictionary, pose: Dictionary",
      "doc": "Chore props ride the pose channels: the hoe swings with the bite, spray arcs while pouring, the spoon circles, the crate sways, feed dots scatter. Props hide when the effective job is idle or rest: no tool in hand, no work claimed."
     },
     {
      "name": "_apply_camera",
-     "line": 416,
+     "line": 417,
      "args": "",
      "doc": "Camera mechanism (src/farm_yard.gd owns the spec): target, offset, and pan are yard-local; the world node is scaled by FarmYard.WORLD_SCALE, so the conversion happens exactly once, here. Deeper three-quarter angle, pinch zoom over a wide range, pan locked to the farm at every zoom."
     },
     {
      "name": "_build_avatar",
-     "line": 440,
+     "line": 441,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 449,
+     "line": 450,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 483,
+     "line": 484,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 718,
+     "line": 726,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 727,
+     "line": 735,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 732,
+     "line": 740,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 740,
+     "line": 748,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 754,
+     "line": 762,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 762,
+     "line": 770,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 774,
+     "line": 782,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 786,
+     "line": 794,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 839,
+     "line": 847,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 849,
+     "line": 857,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 871,
+     "line": 879,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 966,
+     "line": 974,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 995,
+     "line": 1003,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1295,
+     "line": 1303,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1360,
+     "line": 1368,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1388,
+     "line": 1396,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -694,6 +696,7 @@
     "Ambience",
     "Hud",
     "DawnBanner",
+    "UiMotion",
     "RecipePanel",
     "Bloodlines",
     "FarmDressing",
@@ -737,6 +740,7 @@
     "res://src/screen_scale.gd",
     "res://src/settings_live.gd",
     "res://src/settings_panel.gd",
+    "res://src/ui_motion.gd",
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
@@ -1698,8 +1702,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 531,
-   "bytes": 24183,
+   "lines": 546,
+   "bytes": 24905,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4623,8 +4627,8 @@
   {
    "path": "src/ui_motion.gd",
    "kind": "gd",
-   "lines": 227,
-   "bytes": 8348,
+   "lines": 244,
+   "bytes": 9089,
    "functions": [
     {
      "name": "press_pose",
@@ -5267,8 +5271,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 658,
-   "bytes": 27850,
+   "lines": 685,
+   "bytes": 28933,
    "functions": [
     {
      "name": "check",
@@ -5456,17 +5460,17 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 558,
-   "bytes": 23756,
+   "lines": 585,
+   "bytes": 24882,
    "functions": [
     {
      "name": "check",
-     "line": 18,
+     "line": 20,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_init",
-     "line": 26,
+     "line": 28,
      "args": ""
     }
    ],
@@ -5478,7 +5482,9 @@
     "Chatter",
     "TalkBubble",
     "Ambience",
-    "RecipePanel"
+    "RecipePanel",
+    "DawnBanner",
+    "SettingsLive"
    ],
    "exports": [],
    "refs": [
@@ -5489,7 +5495,9 @@
     "res://src/ambience.gd",
     "res://src/chatter.gd",
     "res://src/creature_rig.gd",
-    "res://src/homestead.gd"
+    "res://src/dawn_banner.gd",
+    "res://src/homestead.gd",
+    "res://src/settings_live.gd"
    ],
    "extends": "SceneTree",
    "doc": "Homestead gates: starter math, seed sustainability, station throughput, hens, meals and bond. Numbers from docs/DESIGN.md. Run: godot --headless --fixed-fps 60 -s tests/test_homestead.gd"

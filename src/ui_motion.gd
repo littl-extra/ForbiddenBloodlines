@@ -212,8 +212,25 @@ static func banner_in(control: Control) -> void:
 	if control == null or not is_instance_valid(control):
 		return
 	control.pivot_offset = control.size * 0.5
-	var base_top := control.offset_top
-	var base_bottom := control.offset_bottom
+	# Base offsets are captured once: a banner dismissed
+	# mid-arrival and shown again must rest at the authored
+	# place, not at wherever the drop had carried it.
+	if not control.has_meta("banner_base_top"):
+		control.set_meta("banner_base_top",
+			control.offset_top)
+		control.set_meta("banner_base_bottom",
+			control.offset_bottom)
+	var base_top := float(control.get_meta("banner_base_top"))
+	var base_bottom := float(
+		control.get_meta("banner_base_bottom"))
+	# First pose now, not next frame: no full-size flash
+	# before the tween's first step (reduce rests exact).
+	var first := banner_pose(0.0)
+	control.modulate.a = float(first["alpha"])
+	control.offset_top = base_top + float(first["drop"])
+	control.offset_bottom = base_bottom \
+		+ float(first["drop"])
+	control.scale = Vector2.ONE * float(first["scale"])
 	var tween := control.create_tween()
 	tween.tween_method(func(elapsed: float) -> void:
 		if not is_instance_valid(control):

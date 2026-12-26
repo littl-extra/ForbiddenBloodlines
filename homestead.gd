@@ -20,6 +20,7 @@ const Chatter = preload("res://src/chatter.gd")
 const Ambience = preload("res://src/ambience.gd")
 const Hud = preload("res://addons/hud_kit/hud_kit.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
+const UiMotion = preload("res://src/ui_motion.gd")
 const RecipePanel = preload("res://addons/recipe_panel/recipe_panel.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const FarmDressing = preload("res://src/farm_dressing.gd")
@@ -698,6 +699,13 @@ func _build_ui() -> void:
 	_recipe_panel.craft_requested.connect(_on_kitchen_craft)
 	_recipe_panel.closed.connect(_refresh)
 	_hud = Hud.install(layer)
+	# Dawn banner arrival (TODO 1): banner_in was built
+	# and reduce-motion gated but never wired, so the
+	# banner popped in at full size on both hosts.
+	_hud.banner_shown.connect(func(_text: String) -> void:
+		var panel = _hud.find_child("Banner", true, false)
+		if panel != null:
+			UiMotion.banner_in(panel))
 	# The one Settings surface (TODO 1), same as title
 	# and battle pause: farm Menu is where the player
 	# lives, so the door lives here too. Close returns
