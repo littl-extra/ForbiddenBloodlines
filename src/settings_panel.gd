@@ -144,6 +144,18 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		_refresh_air(host))
 	air.text = _air_word(host, res)
 	panel.add_extra_row(air)
+	# Save answers on its face until a row changes, but
+	# the rearm lived in the toolbox rows only: Sound,
+	# Vibration, and Air presses left Saved (or Save
+	# failed) standing over a change it never answered
+	# for. Extra rows are rows; their presses restate
+	# the action word like every other row change.
+	var save_button = panel.find_child("Save", true,
+		false) as Button
+	if save_button != null:
+		for extra in [sound_row, vibration_row, air]:
+			extra.pressed.connect(func() -> void:
+				save_button.text = "Save")
 	# Reduce motion caps Full air at Reduced live, so
 	# toggling it restates the Air row at once; connected
 	# after the preview above, which adopts the toggle

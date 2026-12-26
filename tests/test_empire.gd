@@ -819,8 +819,29 @@ func _init() -> void:
 	var save_rearmed: bool = save_button.text == "Save"
 	panel._sfx.value = saved_sfx
 	own_preview.set_volume(prior_own_volume)
+	# The extra rows are rows too: Sound, Vibration, and
+	# Air live in the own file, so their presses walked
+	# past the rearm and Save kept reading Saved (or Save
+	# failed) over a change it never answered for. Each
+	# press restores the action word; states restored.
+	var extra_rearmed := true
+	for extra_name in ["SoundRow", "VibrationRow",
+			"AirRow"]:
+		save_button.pressed.emit()
+		(panel.find_child(extra_name, true, false)
+			as Button).pressed.emit()
+		extra_rearmed = extra_rearmed \
+			and save_button.text == "Save"
+	(panel.find_child("SoundRow", true, false) as Button) \
+		.pressed.emit()
+	(panel.find_child("VibrationRow", true, false)
+		as Button).pressed.emit()
+	(panel.find_child("AirRow", true, false) as Button) \
+		.pressed.emit()
+	(panel.find_child("AirRow", true, false) as Button) \
+		.pressed.emit()
 	check("save button answers, row change rearms it",
-		save_answered and save_rearmed
+		save_answered and save_rearmed and extra_rearmed
 		and panel.save_word(true) == "Saved"
 		and panel.save_word(false) == "Save failed")
 	panel._frames.selected = 1

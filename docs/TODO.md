@@ -815,6 +815,23 @@ does not ship. Introduce the consumers.
   visible (renders all six hosts both orientations).
   INDEX regenerated. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
+- Extra rows rearm Save 2026-12-26 (watchdog): Save
+  answered on its face until a row changed, but the
+  rearm lived in the toolbox rows only, so Sound,
+  Vibration, and Air presses left Saved (or Save
+  failed) standing over a change it never answered
+  for. The factory connects all three presses to the
+  same action-word restate. Pin in test_empire, red
+  before green, states restored. 20 of 21 suites
+  green, zero script errors (2,559 PASS); eyes title
+  and battle portrait, battle landscape, every row
+  plus Save and Close visible (renders all six hosts
+  both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip) on the 08:47 src/expedition.gd landing,
+  before this run; main front owns that slice.
 
 ## 2. Title and first minute
 

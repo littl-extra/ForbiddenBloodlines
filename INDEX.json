@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9847,
-   "bytes": 309050
+   "lines": 9853,
+   "bytes": 309246
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 900,
-   "bytes": 42053,
+   "lines": 913,
+   "bytes": 42713,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3102,8 +3102,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 667,
-   "bytes": 23791,
+   "lines": 669,
+   "bytes": 23850,
    "functions": [
     {
      "name": "_init",
@@ -3171,106 +3171,106 @@
     },
     {
      "name": "move_to",
-     "line": 243,
+     "line": 245,
      "args": "target: Vector2i"
     },
     {
      "name": "reveal",
-     "line": 270,
+     "line": 272,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 285,
+     "line": 287,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 289,
+     "line": 291,
      "args": ""
     },
     {
      "name": "node_preview",
-     "line": 301,
+     "line": 303,
      "args": "pos: Vector2i",
      "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and the Keep, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
     },
     {
      "name": "_defenders_line",
-     "line": 357,
+     "line": 359,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the first name is the Keep the battle flags."
     },
     {
      "name": "_yield_line",
-     "line": 373,
+     "line": 375,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 384,
+     "line": 386,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 391,
+     "line": 393,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 428,
+     "line": 430,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 454,
+     "line": 456,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 464,
+     "line": 466,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders, first defender flagged Keep where capture is legal."
     },
     {
      "name": "award_xp",
-     "line": 514,
+     "line": 516,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 533,
+     "line": 535,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 586,
+     "line": 588,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 596,
+     "line": 598,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 609,
+     "line": 611,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 633,
+     "line": 635,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 666,
+     "line": 668,
      "args": "line: String"
     }
    ],
@@ -4623,64 +4623,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 536,
-   "bytes": 20509,
+   "lines": 548,
+   "bytes": 21029,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 357,
+     "line": 369,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 435,
+     "line": 447,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 474,
+     "line": 486,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 486,
+     "line": 498,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 490,
+     "line": 502,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 502,
+     "line": 514,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 509,
+     "line": 521,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 513,
+     "line": 525,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 520,
+     "line": 532,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 530,
+     "line": 542,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5385,8 +5385,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1414,
-   "bytes": 58443,
+   "lines": 1435,
+   "bytes": 59285,
    "functions": [
     {
      "name": "check",
