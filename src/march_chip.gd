@@ -10,6 +10,10 @@ extends RefCounted
 ## Fog law: an unexplored hex is generic here even when
 ## the caller knows a node or cache sits there. The chip
 ## must never become a leak through the mist.
+##
+## Strip pass (Micheal, 2026-12-26): destination name,
+## factual state, cost, check, cross. No objective
+## prefix, no fight or march orders in the state line.
 
 const IconSet = preload("res://src/icon_set.gd")
 const CacheBeacon = preload("res://src/cache_beacon.gd")
@@ -56,7 +60,7 @@ static func spec(input: Dictionary) -> Dictionary:
 		if cost > move_left else "%d" % cost)
 	var out := {
 		"title": "Open ground",
-		"state": "March here",
+		"state": "",
 		"icon": "icon_ui_march",
 		"state_icon": "icon_ui_march",
 		"cost_text": cost_text,
@@ -66,12 +70,12 @@ static func spec(input: Dictionary) -> Dictionary:
 	}
 	if here:
 		out["title"] = "Already here"
-		out["state"] = "No march needed"
+		out["state"] = ""
 		out["state_icon"] = "icon_ui_keep"
 		return out
 	if not bool(input.get("explored", false)):
 		out["title"] = "Unexplored"
-		out["state"] = "Into the fog"
+		out["state"] = ""
 		out["icon"] = "icon_ui_objective"
 		out["state_icon"] = "icon_ui_march"
 		return out
@@ -92,13 +96,9 @@ static func spec(input: Dictionary) -> Dictionary:
 		var preview := String(input.get("preview", ""))
 		if kind == "den" and out["fight"] \
 				and preview.contains("Wild here:"):
-			var wild := preview.split(".")[0] \
+			out["state"] = preview.split(".")[0] \
 				.replace("Wild here: ", "")
-			out["state"] = "Fight waits\n" + wild
 		if objective:
-			out["state"] = "Objective · " \
-				+ String(out["state"]).replace(
-					"Fight waits", "Fight")
 			out["state_icon"] = "icon_ui_objective"
 		return out
 	if cache != "" and not bool(input.get("cache_taken", false)):
@@ -113,9 +113,8 @@ static func spec(input: Dictionary) -> Dictionary:
 		terrain, "Open ground"))
 	out["icon"] = String(TERRAIN_ICONS.get(
 		terrain, "icon_ui_march"))
-	out["state"] = "Rough ground · costs 2" \
-		if terrain in ["forest", "bog", "river"] \
-		else "March here"
+	out["state"] = "Rough ground" \
+		if terrain in ["forest", "bog", "river"] else ""
 	out["state_icon"] = "icon_ui_march"
 	return out
 
@@ -128,43 +127,43 @@ static func _fight_state(node: Dictionary,
 	match kind:
 		"homestead":
 			return {"fight": false,
-				"state": "Home · no fight",
+				"state": "Home",
 				"icon": "icon_node_homestead"}
 		"den":
 			if int(node.get("respawn_days", 0)) > 0:
 				return {"fight": false,
-					"state": "Empty den · wild return",
+					"state": "Empty",
 					"icon": "icon_ui_wait"}
 			return {"fight": true,
-				"state": "Fight waits",
+				"state": "Wild held",
 				"icon": "icon_ui_fight"}
 		"stronghold":
 			if claimed:
 				return {"fight": false,
-					"state": "Claimed stronghold",
+					"state": "Yours",
 					"icon": "icon_ui_keep"}
 			return {"fight": true,
-				"state": "Fight waits · Warlords",
+				"state": "Warlords",
 				"icon": "icon_ui_fight"}
 		"spire":
 			if not spire_unlocked:
 				return {"fight": false,
-					"state": "Sealed · claim both holds",
+					"state": "Sealed",
 					"icon": "icon_node_spire"}
 			return {"fight": true,
-				"state": "Fight waits · Warlords",
+				"state": "Warlords",
 				"icon": "icon_ui_fight"}
 		_:
 			if raided:
 				return {"fight": true,
-					"state": "Raided · fight to reclaim",
+					"state": "Raided",
 					"icon": "icon_ui_fight"}
 			if claimed:
 				return {"fight": false,
-					"state": "Yours · pays daily",
+					"state": "Yours",
 					"icon": "icon_ui_keep"}
 			return {"fight": true,
-				"state": "Fight waits · win to claim",
+				"state": "Wild held",
 				"icon": "icon_ui_fight"}
 
 

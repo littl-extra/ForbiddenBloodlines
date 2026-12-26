@@ -1,7 +1,8 @@
 extends SceneTree
 ## Opening and takeover presentation law (Micheal,
-## 2026-12-26). Pins: day-one Thorn Den objective
-## card and guide through fog with structure hidden,
+## 2026-12-26). Pins: day-one Thorn Den name and
+## distance only, no dictated instruction strings,
+## guide through fog with structure hidden,
 ## no cache in the explored opening by core truth,
 ## farmstead ownership dressing per state, takeover
 ## seal spec reading yield and rewards exactly as
@@ -81,14 +82,14 @@ func _run() -> void:
 		"delta": Vector2i(den["pos"]) - world.warband_pos,
 		"distance": distance, "explored_target": false,
 		"roster_size": 1})
-	check("opening headline names first march",
+	check("opening headline is place name only",
 		bool(spec["is_opening"])
-		and String(spec["headline"]) == "First march: Thorn Den")
-	check("opening action is one clear tap read",
-		String(spec["action"])
-			== "Tap beacon. Tap check.")
-	check("opening distance and direction plain",
-		String(spec["distance_text"]) == "5 hex east")
+		and String(spec["headline"]) == "Thorn Den")
+	check("opening card carries no instruction lines",
+		String(spec["action"]) == ""
+		and String(spec["detail"]) == "")
+	check("opening distance is number only",
+		String(spec["distance_text"]) == "5 hex")
 	check("guide shows through fog structure does not",
 		bool(spec["guide_shown"])
 		and not bool(spec["structure_shown"]))
@@ -104,10 +105,12 @@ func _run() -> void:
 		"target_name": "Old Farmstead",
 		"delta": Vector2i(4, 0), "distance": 4,
 		"explored_target": true, "roster_size": 2})
-	check("later objective is not the opening",
+	check("later objective is place and distance only",
 		not bool(later["is_opening"])
-		and String(later["headline"])
-			== "Objective: Old Farmstead"
+		and String(later["headline"]) == "Old Farmstead"
+		and String(later["distance_text"]) == "4 hex"
+		and String(later["action"]) == ""
+		and String(later["detail"]) == ""
 		and bool(later["structure_shown"])
 		and float(later["camera_blend"]) == 0.0)
 	var no_target := OpeningArt.objective_spec({
@@ -115,8 +118,11 @@ func _run() -> void:
 		"target_name": "", "delta": Vector2i.ZERO,
 		"distance": 0, "explored_target": false,
 		"roster_size": 2})
-	check("no target invents no guide",
+	check("no target invents no guide or words",
 		not bool(no_target["guide_shown"])
+		and String(no_target["headline"]) == ""
+		and String(no_target["action"]) == ""
+		and String(no_target["detail"]) == ""
 		and String(no_target["distance_text"]) == "")
 
 	# Farmstead ownership dressing per state.
@@ -173,8 +179,7 @@ func _run() -> void:
 		and int(result["rewards"].get("raw_meat", 0)) == 1
 		and not result["rewards"].has("fiber"))
 	var takeover := OpeningArt.takeover_spec(claim_farm,
-		result["rewards"], ["Thorn Hare"],
-		"Objective: claim the Sawmill and Crag Mine.")
+		result["rewards"], ["Thorn Hare"], "Sawmill")
 	check("takeover title and stamp claimed",
 		String(takeover["state"]) == "claimed"
 		and String(takeover["stamp"]) == "CLAIMED"
@@ -197,17 +202,22 @@ func _run() -> void:
 		and String(reward_rows[0]["cadence"]) == "won now"
 		and String(reward_rows[0]["icon"])
 			== IconSet.item_icon("raw_meat"))
-	check("takeover next step and pantry note honest",
-		String(takeover["next_text"]).begins_with(
-			"claim the Sawmill")
-		and String(takeover["pantry_note"]).contains(
-			"already in your pantry")
+	check("takeover next is place name only",
+		String(takeover["next_text"]) == "Sawmill"
+		and String(takeover["state_line"]) == ""
+		and String(takeover["pantry_note"]) == ""
 		and String(takeover["button_text"]) == "March on")
+	var sentence_next := OpeningArt.takeover_spec(
+		claim_farm, {}, [],
+		"Objective: claim the Sawmill. Production feeds fusion.")
+	check("takeover refuses dictated next sentence",
+		String(sentence_next["next_text"]) == "")
 	var wild_spec := OpeningArt.takeover_spec(farm, {}, [],
 		"")
 	check("unclaimed takeover claims nothing",
 		String(wild_spec["state"]) == "wild"
 		and String(wild_spec["stamp"]) == "WILD HELD"
+		and String(wild_spec["state_line"]) == ""
 		and (wild_spec["reward_rows"] as Array).is_empty())
 	var raided_node := claim_farm.duplicate(true)
 	raided_node["raided"] = true
@@ -216,8 +226,8 @@ func _run() -> void:
 	check("raided takeover reads taken back",
 		String(raided_spec["state"]) == "raided"
 		and String(raided_spec["stamp"]) == "RAIDED"
-		and String(raided_spec["state_line"]).contains(
-			"pays nothing"))
+		and String(raided_spec["state_line"])
+			== "Pays nothing")
 	var junk := OpeningArt.takeover_spec({}, {"junk": 0},
 		["", " "], "")
 	check("junk takeover invents no rows",
@@ -271,15 +281,21 @@ func _run() -> void:
 			"ObjectiveHeadline") != null)
 	var headline: Label = scene._objective_card \
 		.get_node_or_null("ObjectiveHeadline")
-	var action: Label = scene._objective_card \
-		.get_node_or_null("ObjectiveAction")
-	check("scene card reads first march action",
-		headline != null
-		and headline.text == "First march: Thorn Den"
-		and action != null
-		and action.text.contains("beacon"))
-	check("scene objective detail names thorn den",
-		scene._objective.text.contains("Thorn Den"))
+	var distance_label: Label = scene._objective_card \
+		.get_node_or_null("ObjectiveDistance")
+	check("scene card reads name and distance only",
+		headline != null and headline.text == "Thorn Den"
+		and distance_label != null
+		and distance_label.text == "5 hex"
+		and scene._objective_card.get_node_or_null(
+			"ObjectiveAction") == null
+		and scene._objective_card.get_node_or_null(
+			"ObjectiveDetail") == null)
+	check("scene opening status starts silent",
+		scene._status.text == "")
+	check("objective card stays small",
+		scene._objective_card.size.x <= 340.0
+		and scene._objective_card.size.y <= 88.0)
 	check("guide beacon stands in fog",
 		scene._objective_beacon != null
 		and scene._objective_ring != null
@@ -287,9 +303,8 @@ func _run() -> void:
 			"ObjectiveGuideLabel") != null)
 	var guide: Label3D = scene._dynamic.get_node_or_null(
 		"ObjectiveGuideLabel")
-	check("guide label names den and distance",
-		guide != null and guide.text.contains("Thorn Den")
-		and guide.text.contains("5 hex")
+	check("guide label is name and distance only",
+		guide != null and guide.text == "Thorn Den\n5 hex"
 		and guide.no_depth_test)
 	var den_structure := false
 	for child in scene._dynamic.get_children():
@@ -314,14 +329,24 @@ func _run() -> void:
 		scene.hex_to_world(Vector2i(13, 100))
 			- scene.hex_to_world(scene.world.warband_pos)) \
 		+ PI / 2.0
-	check("compass arrow pays glyph quarter turn",
+	check("compass rests while beacon is in frame",
+		not scene._objective_arrow.visible
+		and not scene._objective_dist.visible)
+	check("opening camera framed toward den",
+		scene._cam_target.x
+			> scene.hex_to_world(world.warband_pos).x + 1.0)
+	var framed_target: Vector3 = scene._cam_target
+	scene._cam_target = framed_target - Vector3(35, 0, 0)
+	scene._apply_camera()
+	for i in range(10):
+		scene._process(0.2)
+	check("compass arrow pays glyph quarter turn offscreen",
 		scene._objective_arrow.visible
 		and absf(scene._objective_arrow.rotation
 			- expected_arrow) < 0.01
 		and scene._objective_dist.text == "5 hex")
-	check("opening camera framed toward den",
-		scene._cam_target.x
-			> scene.hex_to_world(world.warband_pos).x + 1.0)
+	scene._cam_target = framed_target
+	scene._apply_camera()
 	# Takeover panel in scene from core-claimed state.
 	scene.world.node_by_id("farmstead")["claimed"] = true
 	scene.show_takeover("farmstead", {"raw_meat": 1},
@@ -337,6 +362,13 @@ func _run() -> void:
 		"TakeoverPanel/TakeoverSeal/TakeoverStamp")
 	check("scene stamp reads claimed",
 		stamp != null and stamp.text == "CLAIMED")
+	var next_label: Label = scene._takeover_root \
+		.get_node_or_null("TakeoverPanel/TakeoverNext")
+	check("scene reward next is name only",
+		next_label != null
+		and next_label.text == "Next: Thorn Den"
+		and scene._takeover_root.get_node_or_null(
+			"TakeoverPanel/TakeoverPantryNote") == null)
 	check("scene reward and yield rows built",
 		scene._takeover_root.get_node_or_null(
 			"TakeoverPanel/TakeoverRows/RewardRowGroup")

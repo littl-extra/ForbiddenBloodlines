@@ -319,8 +319,8 @@ func _init() -> void:
 			scene.hex_to_world(Vector2i(10, 100)) + Vector3(0, 0.03, 0)) < 1.0)
 	# Layout truth (audit 18 remainder): map words stretch
 	# with the frame and right-hand doors ride the right edge.
-	check("map objective and status stretch with the frame",
-		scene._objective.anchor_right == 1.0
+	check("map objective card and status stretch with frame",
+		scene._objective_card.anchor_right == 0.0
 		and scene._status.anchor_right == 1.0
 		and scene._resource_bar.anchor_right == 1.0)
 	var farm_door: Button = null
@@ -360,10 +360,11 @@ func _init() -> void:
 	scene._cam_target = scene.hex_to_world(Vector2i(18, 88))
 	scene._apply_camera()
 	scene._ask_march(Vector2i(18, 88))
-	check("march chip carries destination and fight state",
+	check("march chip carries destination and wild state",
 		scene._popup.visible
 		and scene._popup_label.text == "Thorn Den"
-		and scene._chip_state.text.contains("Fight waits")
+		and not scene._chip_state.text.contains("Fight")
+		and not scene._chip_state.text.contains("Objective")
 		and scene._chip_state.text.contains(
 			"1 Briar")
 		and scene._chip_cost.text != ""
@@ -413,10 +414,10 @@ func _init() -> void:
 		"explored": true, "objective": true,
 		"cost": 12, "move_left": 30,
 		"preview": "Wild here: 2 Briar, 1 Gale. Keep."})
-	check("chip objective fight spec reads plain",
+	check("chip objective spec is name and wild only",
 		objective_spec["title"] == "Thorn Den"
-		and String(objective_spec["state"]).begins_with(
-			"Objective · Fight")
+		and String(objective_spec["state"])
+			== "2 Briar, 1 Gale"
 		and objective_spec["icon"] == "icon_node_den"
 		and objective_spec["state_icon"]
 			== "icon_ui_objective"
@@ -436,7 +437,7 @@ func _init() -> void:
 		"cost": 12, "move_left": 30})
 	check("chip fog leaks no node cache terrain objective",
 		fog_spec["title"] == "Unexplored"
-		and fog_spec["state"] == "Into the fog"
+		and fog_spec["state"] == ""
 		and not bool(fog_spec["objective"])
 		and not bool(fog_spec["fight"]))
 	var rough_spec := MarchChip.spec({
@@ -444,7 +445,7 @@ func _init() -> void:
 		"cost": 31, "move_left": 30})
 	check("chip rough terrain and short move read",
 		rough_spec["title"] == "Bog"
-		and String(rough_spec["state"]).contains("costs 2")
+		and String(rough_spec["state"]) == "Rough ground"
 		and rough_spec["cost_text"] == "31 / 30"
 		and not bool(rough_spec["can_confirm"]))
 	var here_spec := MarchChip.spec({

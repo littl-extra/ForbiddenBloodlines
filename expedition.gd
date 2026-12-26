@@ -36,7 +36,7 @@ var _camera: Camera3D
 var _world: Node3D
 var _title: Label
 var _status: Label
-var _message := "Tap a hex to march."
+var _message := ""
 var _resource_bar: HBoxContainer
 var _cam_target := Vector3(0, 0, -0.2)
 var _cam_offset := Vector3(3.2, 5.8, 4.6)
@@ -64,7 +64,6 @@ var _chip_cancel: Button
 var _chip_spec: Dictionary = {}
 var _chip_wanted := false
 var _march_button: Button
-var _objective: Label
 var _objective_card: Panel
 var _ui_layer: CanvasLayer
 var _takeover_root: Control
@@ -193,27 +192,19 @@ func _notification(what: int) -> void:
 func _objective_input() -> Dictionary:
 	var gs = get_node_or_null("/root/GameState")
 	var objective_id := ""
-	var objective_text := ""
 	if gs != null and gs.expedition == world:
 		objective_id = gs.objective_target()
-		objective_text = gs.objective()
 	elif world.day == 1 and world.roster.size() <= 1:
 		objective_id = "den_briar"
-		objective_text = "Objective: march to the Thorn Den " \
-			+ "and Fight. Stun a wild creature and Net it."
 	var target: Dictionary = world.node_by_id(objective_id)
-	var delta := Vector2i.ZERO
 	var distance := 0
 	if not target.is_empty():
-		delta = Vector2i(target["pos"]) - world.warband_pos
 		distance = Expedition._hex_distance(
 			world.warband_pos, target["pos"])
 	return {
 		"day": world.day,
 		"objective_id": objective_id,
-		"objective_text": objective_text,
 		"target_name": String(target.get("name", "")),
-		"delta": delta,
 		"distance": distance,
 		"explored_target": not target.is_empty() \
 			and world.is_explored(target["pos"]),
@@ -236,11 +227,13 @@ func show_takeover(node_id: String, rewards: Dictionary,
 		return
 	_dismiss_takeover()
 	var gs = get_node_or_null("/root/GameState")
-	var objective_text := ""
+	var next_name := ""
 	if gs != null and gs.expedition == world:
-		objective_text = gs.objective()
+		var next_node: Dictionary = world.node_by_id(
+			gs.objective_target())
+		next_name = String(next_node.get("name", ""))
 	var spec := OpeningArt.takeover_spec(node, rewards,
-		captured_names, objective_text)
+		captured_names, next_name)
 	_takeover_root = OpeningArt.build_takeover(spec,
 		func() -> void: _dismiss_takeover())
 	_ui_layer.add_child(_takeover_root)
@@ -349,36 +342,20 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
-	# Objective card: headline, distance, next action,
-	# and the core objective words in one Indigo Dawn
-	# panel. Compass stays top right; card never eats
-	# a march tap.
+	# Objective card: place name and distance only.
+	# Beacon and ring in the world do the pointing.
+	# Compass stays top right for offscreen targets;
+	# card never eats a march tap.
 	_objective_card = OpeningArt.build_objective_card()
 	_objective_card.offset_left = 18
 	_objective_card.offset_top = 72
-	_objective_card.offset_right = 570
-	_objective_card.offset_bottom = 214
-	Screen.wide(_objective_card, 0, 0, 0, 0, 18, 64, 570, 206)
+	_objective_card.offset_right = 358
+	_objective_card.offset_bottom = 160
+	Screen.wide(_objective_card, 0, 0, 0, 0, 18, 64, 358, 152)
 	layer.add_child(_objective_card)
-	_objective = Label.new()
-	_objective.name = "ObjectiveDetail"
-	_objective.anchor_right = 1.0
-	_objective.offset_left = 80
-	_objective.offset_top = 78
-	_objective.offset_right = -16
-	_objective.offset_bottom = 136
-	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.add_theme_font_size_override("font_size", 22)
-	_objective.add_theme_color_override("font_color", Palette.MUTED_CREAM)
-	_objective.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
-	_objective.add_theme_constant_override("shadow_offset_x", 2)
-	_objective.add_theme_constant_override("shadow_offset_y", 2)
-	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_objective_card.add_child(_objective)
-	# Next-action compass: gold arrow plus hex distance
-	# to the objective node, top right, only while the
-	# target is offscreen or still in fog. Objective is
-	# known truth by design; country around it is not.
+	# Compass: gold arrow plus hex distance, top right,
+	# only while the beacon itself is offscreen. When
+	# the ring is in frame it needs no second pointer.
 	_objective_arrow = Label.new()
 	_objective_arrow.text = "\u25b6"
 	_objective_arrow.anchor_left = 1.0
@@ -956,7 +933,7 @@ func _update_objective_arrow() -> void:
 	var on_screen := not _camera.is_position_behind(at) \
 		and screen.x > 60.0 and screen.x < view.x - 60.0 \
 		and screen.y > 120.0 and screen.y < view.y - 220.0
-	if on_screen and world.is_explored(target["pos"]):
+	if on_screen:
 		_objective_arrow.visible = false
 		_objective_dist.visible = false
 		return
@@ -1446,6 +1423,7 @@ func _ask_march(cell: Vector2i) -> void:
 	_chip_cost.text = String(_chip_spec["cost_text"])
 	_chip_icon.texture = IconSet.texture(
 		String(_chip_spec["icon"]), 42)
+	_chip_state_icon.visible = String(_chip_spec["state"]) != ""
 	_chip_state_icon.texture = IconSet.texture(
 		String(_chip_spec["state_icon"]), 32)
 	_march_button.disabled = \
@@ -1474,7 +1452,7 @@ func _place_march_chip() -> void:
 	# bottom action bar: edge destinations clamp there,
 	# pointer still slides toward the hex.
 	var wide := view.x > view.y
-	var safe_top := 118.0 if wide else 150.0
+	var safe_top := 164.0 if wide else 172.0
 	var safe_bottom := 104.0 if wide else 176.0
 	var safe := Rect2(
 		Vector2(MarchChip.EDGE_MARGIN, safe_top),
@@ -2180,10 +2158,10 @@ func _sync_path_preview() -> void:
 func _refresh_ui() -> void:
 	_title.text = "Day %d  ·  Move %d" % [world.day, world.move_left]
 	var spec := _objective_spec()
-	_objective.text = String(spec["detail"])
 	OpeningArt.refresh_objective_card(_objective_card, spec)
-	# Fight only lights up where a fight can actually start,
-	# and the status line says why it waits.
+	_objective_card.visible = String(spec["headline"]) != ""
+	# Fight only lights up where a fight can actually start.
+	# Status carries events and refusals, not instructions.
 	var gate: Dictionary = world.can_fight(world.node_at(world.warband_pos))
 	var marching := 0
 	for creature in world.roster:
@@ -2193,13 +2171,7 @@ func _refresh_ui() -> void:
 	_fight_ready = fight_ready
 	if _fight_button != null:
 		_fight_button.disabled = not fight_ready
-	var status_text := _message
-	if not fight_ready and not world.node_at(world.warband_pos).is_empty():
-		var why := String(gate["reason"])
-		if marching == 0:
-			why = "nobody marching"
-		status_text += "  Fight waits: %s." % why
-	_status.text = status_text
+	_status.text = _message
 	# Late resources stay off the bar until first owned, so a
 	# day-one player reads only what the day can spend.
 	# Resource chips: painted face plus plain word and

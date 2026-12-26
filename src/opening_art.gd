@@ -2,7 +2,10 @@ extends RefCounted
 ## Opening and takeover presentation (Micheal,
 ## 2026-12-26: Thorn Den closer in the opening frame,
 ## only fog, no resources, first surprise; farmstead
-## takeover transition intuitive, rewards matter).
+## takeover transition intuitive, rewards matter.
+## Strip pass same day: no dictated tutorial walls.
+## Beacon, ring, place name, and distance teach by
+## play; words stay factual and short.)
 ## Pure specs over core truth handed in by the scenes,
 ## plus the two Control builders the map wears: the
 ## objective card and the claimed-place seal panel.
@@ -46,25 +49,11 @@ static func item_label(item: String) -> String:
 	return Bloodlines.display_name(item)
 
 
-static func _direction(delta: Vector2i) -> String:
-	if delta == Vector2i.ZERO:
-		return "here"
-	var parts: Array = []
-	if delta.y < 0:
-		parts.append("north")
-	elif delta.y > 0:
-		parts.append("south")
-	if delta.x > 0:
-		parts.append("east")
-	elif delta.x < 0:
-		parts.append("west")
-	return "-".join(parts)
-
-
 ## Objective card spec. Input is core truth: day,
-## objective_id, objective_text, target_name, delta
-## (target minus warband, hexes), distance (hex
-## distance), explored_target, roster_size. The
+## objective_id, target_name, distance (hex distance),
+## explored_target, roster_size. The card speaks the
+## place name and distance only. Core objective
+## sentences never reach this surface. The
 ## opening is day one, first capture still pending,
 ## Thorn Den the named objective. Camera framing is
 ## presentation only: blend the first frame toward
@@ -81,26 +70,15 @@ static func objective_spec(input: Dictionary) -> Dictionary:
 	var roster_size := int(input.get("roster_size", 1))
 	var is_opening := day == 1 and objective_id == "den_briar" \
 		and roster_size <= 1
-	var headline := "Next step"
-	if target_name != "":
-		headline = ("First march: " if is_opening \
-			else "Objective: ") + target_name
-	var action := "No march needed for this step."
-	if is_opening:
-		action = "Tap beacon. Tap check."
-	elif target_name != "":
-		action = "Follow the gold beacon."
+	var headline := target_name
 	var distance_text := ""
 	if target_name != "" and distance > 0:
-		distance_text = "%d hex %s" % [distance,
-			_direction(delta)]
-	elif target_name != "" and distance == 0:
-		distance_text = "You are here"
+		distance_text = "%d hex" % distance
 	return {
 		"is_opening": is_opening,
 		"headline": headline,
-		"action": action,
-		"detail": String(input.get("objective_text", "")),
+		"action": "",
+		"detail": "",
 		"distance_text": distance_text,
 		"icon": "icon_ui_objective",
 		# Guide shows through fog; ground does not.
@@ -137,24 +115,24 @@ static func _row(item: String, amount: int,
 ## plain claimed read with no invented rows.
 static func takeover_spec(node: Dictionary,
 		rewards: Dictionary, captured_names: Array,
-		objective_text: String) -> Dictionary:
+		next_name: String) -> Dictionary:
 	var name_text := String(node.get("name", "This place"))
 	var claimed := bool(node.get("claimed", false))
 	var raided := bool(node.get("raided", false))
 	var state := "wild"
 	var stamp := "WILD HELD"
 	var title := "%s is wild held" % name_text
-	var state_line := "Win the fight to claim it."
+	var state_line := ""
 	if claimed and raided:
 		state = "raided"
 		stamp = "RAIDED"
 		title = "%s was raided" % name_text
-		state_line = "It pays nothing until you win it back."
+		state_line = "Pays nothing"
 	elif claimed:
 		state = "claimed"
 		stamp = "CLAIMED"
 		title = "%s is yours" % name_text
-		state_line = "Your banner flies here now."
+		state_line = ""
 	var yield_rows: Array = []
 	var yield_table: Dictionary = node.get("yield", {})
 	for item in yield_table:
@@ -173,9 +151,12 @@ static func takeover_spec(node: Dictionary,
 		var clean := String(entry).strip_edges()
 		if clean != "" and not captured.has(clean):
 			captured.append(clean)
-	var next_text := objective_text.strip_edges()
-	if next_text.begins_with("Objective: "):
-		next_text = next_text.trim_prefix("Objective: ")
+	var next_text := next_name.strip_edges()
+	# Old callers handed core objective sentences here.
+	# A sentence is not a place name, so it never prints.
+	if next_text.begins_with("Objective:") \
+			or next_text.contains("."):
+		next_text = ""
 	return {
 		"state": state,
 		"stamp": stamp,
@@ -188,11 +169,9 @@ static func takeover_spec(node: Dictionary,
 		"captured": captured,
 		"next_text": next_text,
 		"button_text": "March on",
-		# Core already paid won-now rewards into the
-		# pantry; the button dismisses, it does not
-		# collect a second time.
-		"pantry_note": "Won rewards are already in your pantry." \
-			if not reward_rows.is_empty() else "",
+		# Core already paid won-now rewards; the button
+		# dismisses, it does not collect a second time.
+		"pantry_note": "",
 	}
 
 
@@ -275,8 +254,8 @@ static func _icon_rect(icon_name: String, px: int) -> TextureRect:
 
 
 ## Objective card: Indigo Dawn panel, objective face,
-## headline, distance, core objective words, and the
-## one next action. The caller owns placement and
+## place name, and distance. Nothing else. The caller
+## owns placement and
 ## refresh; labels carry names so refresh and tests
 ## find them without walking positions.
 static func build_objective_card() -> Panel:
@@ -286,33 +265,24 @@ static func build_objective_card() -> Panel:
 	style.set_corner_radius_all(16)
 	card.add_theme_stylebox_override("panel", style)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var icon := _icon_rect("icon_ui_objective", 52)
+	var icon := _icon_rect("icon_ui_objective", 44)
 	icon.name = "ObjectiveCardIcon"
-	icon.position = Vector2(16, 14)
+	icon.position = Vector2(14, 14)
 	card.add_child(icon)
-	var headline := _label("Next step", 30,
+	var headline := _label("", 30,
 		Palette.BRIGHT_GOLD)
 	headline.name = "ObjectiveHeadline"
-	headline.position = Vector2(80, 8)
-	headline.size = Vector2(456, 40)
+	headline.position = Vector2(70, 7)
+	headline.size = Vector2(252, 40)
 	headline.text_overrun_behavior = \
 		TextServer.OVERRUN_TRIM_ELLIPSIS
 	card.add_child(headline)
 	var distance := _label("", 24, Palette.CREAM)
 	distance.name = "ObjectiveDistance"
-	distance.position = Vector2(80, 48)
-	distance.size = Vector2(168, 32)
+	distance.position = Vector2(70, 46)
+	distance.size = Vector2(252, 32)
 	distance.add_theme_font_size_override("font_size", 22)
 	card.add_child(distance)
-	var action := _label("", 24, Palette.CREAM)
-	action.name = "ObjectiveAction"
-	action.position = Vector2(250, 48)
-	action.size = Vector2(286, 32)
-	action.add_theme_font_size_override("font_size", 22)
-	action.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	action.text_overrun_behavior = \
-		TextServer.OVERRUN_TRIM_ELLIPSIS
-	card.add_child(action)
 	return card
 
 
@@ -328,15 +298,11 @@ static func refresh_objective_card(card: Panel,
 		"ObjectiveDistance") as Label
 	if distance != null:
 		distance.text = String(spec.get("distance_text", ""))
-	var action := card.get_node_or_null(
-		"ObjectiveAction") as Label
-	if action != null:
-		action.text = String(spec.get("action", ""))
 	var icon := card.get_node_or_null(
 		"ObjectiveCardIcon") as TextureRect
 	if icon != null:
 		icon.texture = IconSet.texture(
-			String(spec.get("icon", "icon_ui_objective")), 52)
+			String(spec.get("icon", "icon_ui_objective")), 44)
 
 
 static func _group_card(heading: String, group_rows: Array,
@@ -401,9 +367,9 @@ static func build_takeover(spec: Dictionary,
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -310
-	panel.offset_top = -330
+	panel.offset_top = -300
 	panel.offset_right = 310
-	panel.offset_bottom = 330
+	panel.offset_bottom = 300
 	var style := Palette.panel_style(0.97, Palette.BRIGHT_GOLD)
 	style.set_corner_radius_all(20)
 	style.set_border_width_all(3)
@@ -471,14 +437,14 @@ static func build_takeover(spec: Dictionary,
 	var state_line := _label(String(spec["state_line"]), 24,
 		Palette.MUTED_CREAM)
 	state_line.name = "TakeoverStateLine"
-	state_line.position = Vector2(32, 224)
+	state_line.position = Vector2(32, 220)
 	state_line.size = Vector2(556, 34)
 	state_line.horizontal_alignment = \
 		HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(state_line)
 	var rows := HBoxContainer.new()
 	rows.name = "TakeoverRows"
-	rows.position = Vector2(48, 264)
+	rows.position = Vector2(48, 252)
 	rows.size = Vector2(524, 210)
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override("separation", 20)
@@ -502,24 +468,17 @@ static func build_takeover(spec: Dictionary,
 		var joined := _label("Joined you: %s" \
 			% ", ".join(captured), 23, Palette.CREAM)
 		joined.name = "TakeoverCaptured"
-		joined.position = Vector2(32, 452)
+		joined.position = Vector2(32, 436)
 		joined.size = Vector2(556, 32)
 		joined.horizontal_alignment = \
 			HORIZONTAL_ALIGNMENT_CENTER
 		panel.add_child(joined)
-	var pantry := _label(String(spec.get("pantry_note", "")),
-		21, Palette.MUTED_CREAM)
-	pantry.name = "TakeoverPantryNote"
-	pantry.position = Vector2(32, 484)
-	pantry.size = Vector2(556, 30)
-	pantry.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(pantry)
 	var next_text := String(spec.get("next_text", ""))
 	var next_label := _label(("Next: " + next_text) \
 		if next_text != "" else "", 23, Palette.BRIGHT_GOLD)
 	next_label.name = "TakeoverNext"
-	next_label.position = Vector2(48, 514)
-	next_label.size = Vector2(524, 58)
+	next_label.position = Vector2(48, 472)
+	next_label.size = Vector2(524, 40)
 	next_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next_label.horizontal_alignment = \
 		HORIZONTAL_ALIGNMENT_CENTER
@@ -527,7 +486,7 @@ static func build_takeover(spec: Dictionary,
 	var button := ButtonStyle.apply(Button.new())
 	button.name = "TakeoverContinue"
 	button.text = String(spec.get("button_text", "March on"))
-	button.position = Vector2(170, 588)
+	button.position = Vector2(170, 522)
 	button.size = Vector2(280, 64)
 	button.add_theme_font_size_override("font_size", 28)
 	IconSet.on_button(button, "icon_ui_march", 38)
