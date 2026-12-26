@@ -1047,6 +1047,39 @@ func _init() -> void:
 	check("extra row save failure warns and holds exit",
 		own_press_warned and own_held
 		and own_retry_exit and not panel.visible)
+	# Reopening starts at the top row: the scroll
+	# position survived Close, so a player who scrolled
+	# to Close on a short screen reopened mid-list with
+	# the first rows above the fold and no sign they
+	# existed. A tall row forces the overflow a short
+	# screen makes; scroll down (positive control),
+	# close, reopen at the top.
+	var tall_row := Control.new()
+	tall_row.custom_minimum_size = Vector2(0, 800)
+	panel.add_extra_row(tall_row)
+	surface_pause.open_settings(surface_res)
+	await process_frame
+	await process_frame
+	var reopen_scroll := panel.find_children("*",
+		"ScrollContainer", true, false)[0] as ScrollContainer
+	reopen_scroll.scroll_vertical = 160
+	await process_frame
+	var scrolled_down: bool = \
+		reopen_scroll.scroll_vertical > 0
+	panel.close()
+	surface_pause.open_settings(surface_res)
+	await process_frame
+	await process_frame
+	var reopened_at_top: bool = \
+		reopen_scroll.scroll_vertical == 0
+	panel.close()
+	panel._box.remove_child(tall_row)
+	tall_row.free()
+	await process_frame
+	check("settings scrolls down when rows overflow",
+		scrolled_down)
+	check("settings reopen at the top row",
+		reopened_at_top and not panel.visible)
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without

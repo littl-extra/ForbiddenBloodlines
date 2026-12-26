@@ -1030,6 +1030,24 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice.
 
+- Settings reopen at the top 2026-12-26
+  (watchdog): the scroll position survived Close,
+  so a player who scrolled to Close on a short
+  screen reopened mid-list with the first rows
+  above the fold and no sign they existed. Open
+  resets the scroll to the top row on every host.
+  Pins in test_empire, red before green with
+  overflow positive control. 22 of 23 suites green,
+  zero script errors (2,762 PASS), six scene boots
+  clean; eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

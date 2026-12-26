@@ -38,6 +38,7 @@ var _save_path := ""
 var _extra_save: Callable
 var _panel: PanelContainer
 var _box: VBoxContainer
+var _scroll: ScrollContainer
 ## Slider -> [value Label, format word]. A slider with
 ## no readout cannot be read plain: 80 and 85 percent
 ## look the same on the track, and the player setting
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	add_child(_panel)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_panel.add_child(scroll)
 	var box := VBoxContainer.new()
@@ -246,6 +248,13 @@ func bind(settings: Resource) -> void:
 func open() -> void:
 	_exit_armed = false
 	visible = true
+	# Start at the top row every open: the scroll
+	# position survived Close, so a player who scrolled
+	# to Close on a short screen reopened mid-list with
+	# the first rows above the fold, no sign they exist.
+	if _scroll != null:
+		_scroll.scroll_vertical = 0
+		_scroll.scroll_horizontal = 0
 	_refresh()
 	# Fit against real layout: while hidden, wrapped
 	# labels measure phantom heights and shrink every row.

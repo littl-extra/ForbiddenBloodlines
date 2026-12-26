@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 10235,
-   "bytes": 323500
+   "bytes": 323903
   },
   {
    "path": "README.md",
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1127,
-   "bytes": 53168,
+   "lines": 1145,
+   "bytes": 53968,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5534,8 +5534,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1690,
-   "bytes": 69832,
+   "lines": 1723,
+   "bytes": 70989,
    "functions": [
     {
      "name": "check",
@@ -8329,95 +8329,95 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 476,
-   "bytes": 17267,
+   "lines": 485,
+   "bytes": 17604,
    "functions": [
     {
      "name": "_ready",
-     "line": 47,
+     "line": 48,
      "args": ""
     },
     {
      "name": "add_extra_row",
-     "line": 210,
+     "line": 212,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "note_row_changed",
-     "line": 221,
+     "line": 223,
      "args": "",
      "doc": "A row changed after Save answered: restate the action word and disarm a failed exit, so the next exit retries the write instead of leaving over a change no save ever answered for. Extra rows the factory adds pay this same seam; restating only the button face left their changes armed to leave."
     },
     {
      "name": "set_extra_save",
-     "line": 229,
+     "line": 231,
      "args": "retry: Callable",
      "doc": "The factory's extra rows persist on their press; their retry rides Save and every exit through here."
     },
     {
      "name": "note_save_failed",
-     "line": 237,
+     "line": 239,
      "args": "",
      "doc": "An extra row's own write failed on its press: say so on the Save face at once, label flip or not. The exit stays unarmed, so Close retries the write and holds once like any failed save before leaving."
     },
     {
      "name": "bind",
-     "line": 242,
+     "line": 244,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 246,
+     "line": 248,
      "args": ""
     },
     {
      "name": "close",
-     "line": 263,
+     "line": 272,
      "args": "",
      "doc": "True when the panel actually left. Save answered on its face, but every exit swallowed the same failure: Close, Back, and the Title door hid the panel exactly as if the write had landed, and the rows silently reverted next launch. A failed exit now stays open reading Save failed; pressing an exit ag"
     },
     {
      "name": "value_word",
-     "line": 280,
+     "line": 289,
      "args": "value: float, format: String",
      "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 322,
+     "line": 331,
      "args": ""
     },
     {
      "name": "save_word",
-     "line": 355,
+     "line": 364,
      "args": "ok: bool",
      "doc": "Pure: the Save button's answer. A failed write reads failed in plain words, never dressed as saved."
     },
     {
      "name": "_save",
-     "line": 359,
+     "line": 368,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 378,
+     "line": 387,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 395,
+     "line": 404,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 401,
+     "line": 410,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 436,
+     "line": 445,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
