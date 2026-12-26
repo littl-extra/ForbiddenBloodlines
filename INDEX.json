@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 9692,
-   "bytes": 304195
+   "bytes": 304196
   },
   {
    "path": "README.md",
@@ -1736,7 +1736,7 @@
    "path": "docs/TODO.md",
    "kind": "md",
    "lines": 652,
-   "bytes": 30159,
+   "bytes": 30140,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",

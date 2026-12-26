@@ -552,8 +552,8 @@ does not ship. Introduce the consumers.
   (2,458 PASS); eyes Settings title and battle both
   orientations, every row plus Close visible (renders
   all six hosts both orientations). INDEX
-  regenerated. LANDED-HEADLESS, main front pipes,
-  phone verdict closes item 1.
+  regenerated. PUSHED-97e2a7f, phone verdict closes
+  item 1.
 
 ## 2. Title and first minute
 
