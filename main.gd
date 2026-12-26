@@ -2798,7 +2798,7 @@ func _refresh() -> void:
 		# without decoding a single number.
 		for child in _ct_panel.get_children():
 			_world.remove_child(child)
-		child.queue_free()
+			child.queue_free()
 		var panel_w := maxf(_ct_panel.size.x - 16.0, 240.0)
 		var shown := mini(order.size(), BattleRead.QUEUE_MAX)
 		var chip_w := BattleRead.chip_width(panel_w, shown)

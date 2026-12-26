@@ -293,6 +293,23 @@ does not ship. Introduce the consumers.
   all four hosts both orientations). LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Card swipe pays Sensitivity 2026-12-25 (watchdog):
+  farm, map, and fight drags, pinch, and wheel paid
+  the row; the roster card swipe paid a flat 0.012,
+  so Sensitivity was dead there. Swipe turn now reads
+  the row through SettingsLive.drag_turn, authored
+  rate exact at 1, junk drag or row still. Pure pin
+  in test_empire, behavioral pin in test_animation
+  (real press and drag events, spin doubles at 2).
+  Baseline red same slice: the 19:29 landing left
+  child.queue_free() dedented out of the CT panel
+  clear loop in main.gd, a parse error; restored
+  into the loop, no other change. All 21 suites
+  green, zero script errors (2,364 PASS); eyes
+  Settings all four hosts both orientations, every
+  row plus Close visible. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

@@ -13,6 +13,7 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const UiMotion = preload("res://src/ui_motion.gd")
 const StageEdges = preload("res://src/stage_edges.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var _index := 0
 var _portrait_root: Node3D
@@ -586,6 +587,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		_card_dragging = event.pressed
 	elif event is InputEventMouseMotion and _card_dragging:
-		_card_spin += event.relative.x * 0.012
+		# Swipe pays Sensitivity like every camera drag;
+		# authored 0.012 rate exact at sensitivity 1.
+		var turn := SettingsLive.drag_turn(event.relative.x)
+		_card_spin += turn
 		if _portrait_root:
-			_portrait_root.rotation.y += event.relative.x * 0.012
+			_portrait_root.rotation.y += turn

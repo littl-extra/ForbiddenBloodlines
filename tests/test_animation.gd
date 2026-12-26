@@ -934,6 +934,28 @@ func _run() -> void:
 		and lab_source.contains("merge_accent"))
 	var roster_source := FileAccess.get_file_as_string(
 		"res://roster.gd")
+	# Card swipe spin pays Sensitivity through real
+	# input events: same drag turns twice as far at 2
+	# as at 1 (flat 0.012 was dead to the row there).
+	var saved_sens: float = SettingsLive.res().sensitivity
+	var swipe = RosterScene.new()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	var drag := InputEventMouseMotion.new()
+	drag.relative = Vector2(100.0, 0.0)
+	SettingsLive.res().sensitivity = 1.0
+	swipe._unhandled_input(press)
+	swipe._unhandled_input(drag)
+	var spin_one: float = swipe._card_spin
+	swipe._card_spin = 0.0
+	SettingsLive.res().sensitivity = 2.0
+	swipe._unhandled_input(drag)
+	check("card swipe spin pays sensitivity",
+		absf(spin_one - 1.2) < 0.001
+		and absf(swipe._card_spin - 2.4) < 0.001)
+	SettingsLive.res().sensitivity = saved_sens
+	swipe.free()
 	check("roster card motion wired both arrows",
 		roster_source.contains("_start_card_motion(-1)")
 		and roster_source.contains("_start_card_motion(1)"))

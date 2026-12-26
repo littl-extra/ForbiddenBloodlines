@@ -568,6 +568,16 @@ func _init() -> void:
 		and absf(SettingsLive.wheel_factor_for(true, 2.0)
 			* SettingsLive.wheel_factor_for(false, 2.0)
 			- pow(1.0 / 0.99, 2.0)) < 0.001)
+	# Card swipe pays sensitivity like camera drags:
+	# authored 0.012 rate exact at 1, doubles at 2,
+	# junk drag or junk row is still, never a spin.
+	check("card swipe sensitivity authored rate, junk still",
+		absf(SettingsLive.drag_turn_for(100.0, 1.0)
+			- 1.2) < 0.001
+		and absf(SettingsLive.drag_turn_for(100.0, 2.0)
+			- 2.4) < 0.001
+		and SettingsLive.drag_turn_for(NAN, 1.0) == 0.0
+		and SettingsLive.drag_turn_for(100.0, NAN) == 0.0)
 	check("reduce motion caps full air only",
 		SettingsLive.air_mode_for("full", true) == "reduced"
 		and SettingsLive.air_mode_for("full", false) == "full"

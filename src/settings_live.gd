@@ -102,6 +102,21 @@ static func wheel_factor(up: bool) -> float:
 	return wheel_factor_for(up, sensitivity())
 
 
+## Pure: card swipe turn under sensitivity. Farm, map,
+## and fight drags all paid the row; the roster card
+## swipe paid a flat 0.012, so the row was dead there.
+## Authored rate exact at sensitivity 1, junk is still.
+static func drag_turn_for(relative_x: float,
+		sens: float) -> float:
+	if not is_finite(relative_x) or not is_finite(sens):
+		return 0.0
+	return relative_x * 0.012 * clampf(sens, 0.2, 3.0)
+
+
+static func drag_turn(relative_x: float) -> float:
+	return drag_turn_for(relative_x, sensitivity())
+
+
 ## Pure: reduce motion caps air at reduced. Air off and
 ## reduced stay as chosen; only full motion is capped.
 static func air_mode_for(mode: String,
