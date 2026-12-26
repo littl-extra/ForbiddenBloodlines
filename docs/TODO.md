@@ -491,6 +491,21 @@ does not ship. Introduce the consumers.
   visible (renders all six hosts both orientations).
   INDEX regenerated. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
+- Slider readouts 2026-12-25 (watchdog): every row
+  drove something real, but the four slider rows said
+  no value, so 80 and 85 percent looked the same on
+  the track and sensitivity/camera distance were
+  guesswork. Each slider now carries a plain readout
+  (percent, times, one decimal) that restates saved
+  truth on open and reset and rides the drag live;
+  junk reads as no value. Pins in test_empire with
+  drag and junk controls. All 21 suites green, zero
+  script errors (2,417 PASS), scene boots clean;
+  eyes title and battle portrait, title and farm
+  landscape, every row plus Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 

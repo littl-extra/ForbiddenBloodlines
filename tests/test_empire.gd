@@ -478,6 +478,38 @@ func _init() -> void:
 	check("settings surface opens on saved truth",
 		panel.visible
 		and absf(panel._sfx.value - surface_res.sfx_volume) < 0.001)
+	# Slider readouts: every slider row says its value
+	# in plain words on open, and the number rides the
+	# drag live. Junk reads as no value, never invented.
+	var sfx_value := panel.find_child("SfxValue", true,
+		false) as Label
+	var music_value := panel.find_child("MusicValue",
+		true, false) as Label
+	var sens_value := panel.find_child("SensitivityValue",
+		true, false) as Label
+	var camera_value := panel.find_child("CameraValue",
+		true, false) as Label
+	var saved_sfx: float = panel._sfx.value
+	panel._sfx.value = 0.35
+	var dragged_word: String = sfx_value.text \
+		if sfx_value != null else ""
+	panel._sfx.value = saved_sfx
+	check("slider readouts say saved values plain",
+		sfx_value != null and music_value != null
+		and sens_value != null and camera_value != null
+		and sfx_value.text == panel.value_word(
+			surface_res.sfx_volume, "percent")
+		and music_value.text == panel.value_word(
+			surface_res.music_volume, "percent")
+		and sens_value.text == panel.value_word(
+			surface_res.sensitivity, "times")
+		and camera_value.text == panel.value_word(
+			surface_res.camera_distance, "plain"))
+	check("slider readout rides the drag live",
+		dragged_word == "35%"
+		and panel.value_word(NAN, "percent") == "--"
+		and panel.value_word(1.05, "times") == "1.05x"
+		and panel.value_word(9.5, "plain") == "9.5")
 	panel._frames.selected = 1
 	panel.close()
 	check("close saves, applies frame cap, and reports",

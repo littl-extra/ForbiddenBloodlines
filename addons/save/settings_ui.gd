@@ -25,6 +25,11 @@ var _frames: OptionButton
 var _motion: CheckButton
 var _panel: PanelContainer
 var _box: VBoxContainer
+## Slider -> [value Label, format word]. A slider with
+## no readout cannot be read plain: 80 and 85 percent
+## look the same on the track, and the player setting
+## sensitivity or camera distance is guessing.
+var _value_labels := {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,10 +64,14 @@ func _ready() -> void:
 	controls.text = "Controls / Key Bindings"
 	controls.pressed.connect(func(): controls_requested.emit())
 	box.add_child(controls)
-	_sfx = _slider(box, "SFX volume", 0.0, 1.0, 0.05)
-	_music = _slider(box, "Music volume", 0.0, 1.0, 0.05)
-	_sens = _slider(box, "Sensitivity", 0.25, 2.0, 0.05)
-	_dist = _slider(box, "Camera distance", 6.0, 30.0, 0.5)
+	_sfx = _slider(box, "SFX volume", 0.0, 1.0, 0.05,
+		"percent", "SfxValue")
+	_music = _slider(box, "Music volume", 0.0, 1.0, 0.05,
+		"percent", "MusicValue")
+	_sens = _slider(box, "Sensitivity", 0.25, 2.0, 0.05,
+		"times", "SensitivityValue")
+	_dist = _slider(box, "Camera distance", 6.0, 30.0, 0.5,
+		"plain", "CameraValue")
 	var qrow := HBoxContainer.new()
 	box.add_child(qrow)
 	var qlabel := Label.new()
@@ -178,7 +187,24 @@ func close() -> void:
 	visible = false
 	closed.emit()
 
-func _slider(box: VBoxContainer, text: String, low: float, high: float, step: float) -> HSlider:
+## Pure: one slider value in plain words. Percent for
+## volumes, times for sensitivity, one decimal for
+## camera distance; junk reads as no value, never a
+## made-up number.
+static func value_word(value: float, format: String) -> String:
+	if not is_finite(value):
+		return "--"
+	match format:
+		"percent":
+			return "%d%%" % int(round(value * 100.0))
+		"times":
+			return "%.2fx" % value
+	return "%.1f" % value
+
+
+func _slider(box: VBoxContainer, text: String, low: float,
+		high: float, step: float, format := "plain",
+		value_name := "") -> HSlider:
 	var row := HBoxContainer.new()
 	box.add_child(row)
 	var label := Label.new()
@@ -192,6 +218,19 @@ func _slider(box: VBoxContainer, text: String, low: float, high: float, step: fl
 	slider.custom_minimum_size = Vector2(240, 0)
 	FatSlider.apply(slider)
 	row.add_child(slider)
+	# The readout rides the drag live, so the number the
+	# player leaves on is the number they saw leaving.
+	var value_label := Label.new()
+	if value_name != "":
+		value_label.name = value_name
+	value_label.text = value_word(slider.value, format)
+	value_label.horizontal_alignment = \
+		HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.custom_minimum_size = Vector2(76, 0)
+	row.add_child(value_label)
+	_value_labels[slider] = [value_label, format]
+	slider.value_changed.connect(func(v: float) -> void:
+		value_label.text = value_word(v, format))
 	return slider
 
 func _refresh() -> void:
@@ -206,6 +245,13 @@ func _refresh() -> void:
 	_motion.button_pressed = _settings.reduce_motion
 	_scheme.selected = clampi(_settings.ui_scheme, 0, 3)
 	_frames.selected = [30, 60, 0].find(_settings.frame_cap) if _settings.frame_cap in [30, 60, 0] else 0
+	# Readouts restate saved truth on every open and
+	# reset, even where a slider value did not move
+	# and value_changed never fired.
+	for slider in _value_labels:
+		var entry: Array = _value_labels[slider]
+		(entry[0] as Label).text = value_word(
+			(slider as HSlider).value, String(entry[1]))
 
 func _save() -> void:
 	if _settings == null:
@@ -243,6 +289,9 @@ func _apply_sizes(f: float) -> void:
 		check.add_theme_font_size_override("font_size", int(22 * f))
 	for slider in find_children("*", "HSlider", true, false):
 		slider.custom_minimum_size = Vector2(240 * f, 56 * f)
+	for slider in _value_labels:
+		(_value_labels[slider][0] as Label) \
+			.custom_minimum_size = Vector2(76 * f, 0)
 
 ## Size the panel to the content, clamped to the viewport.
 ## Short screens (landscape) shrink rows and fonts until

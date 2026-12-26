@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 9542,
-   "bytes": 298938
+   "bytes": 299071
   },
   {
    "path": "README.md",
@@ -1702,8 +1702,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 589,
-   "bytes": 27043,
+   "lines": 604,
+   "bytes": 27780,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5230,8 +5230,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 894,
-   "bytes": 37716,
+   "lines": 926,
+   "bytes": 39035,
    "functions": [
     {
      "name": "check",
@@ -7966,63 +7966,64 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 294,
-   "bytes": 10235,
+   "lines": 343,
+   "bytes": 11979,
    "functions": [
     {
      "name": "_ready",
-     "line": 29,
+     "line": 34,
      "args": ""
     },
     {
      "name": "add_extra_row",
-     "line": 158,
+     "line": 167,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "bind",
-     "line": 163,
+     "line": 172,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 167,
+     "line": 176,
      "args": ""
     },
     {
      "name": "close",
-     "line": 174,
+     "line": 183,
      "args": ""
     },
     {
-     "name": "_slider",
-     "line": 181,
-     "args": "box: VBoxContainer, text: String, low: float, high: float, step: float"
+     "name": "value_word",
+     "line": 194,
+     "args": "value: float, format: String",
+     "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 197,
+     "line": 236,
      "args": ""
     },
     {
      "name": "_save",
-     "line": 210,
+     "line": 256,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 225,
+     "line": 271,
      "args": ""
     },
     {
      "name": "_apply_sizes",
-     "line": 234,
+     "line": 280,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 254,
+     "line": 303,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
@@ -8043,7 +8044,7 @@
     "res://addons/fat_slider/fat_slider.gd"
    ],
    "extends": "Control",
-   "doc": "Change the settings in game. bind(settings), open(), close(). Save writes the file and emits applied even when the write fails, so the game re-applies values that may not have saved. The locale buttons emit locale_requested; the game owns the Localizer."
+   "doc": "Change the settings in game. bind(settings), open(), close(). Save writes the file and emits applied even when the write fails, so the game re-applies values that may not have saved. The locale buttons emit locale_requested; the game owns the Localizer. Slider -> [value Label, format word]. A slider with no readout cannot be read plain: 80 and 85 percent look the same on the track, and the player setting sensitivity or camera distance is guessing."
   },
   {
    "path": "addons/character_creator/README.md",
