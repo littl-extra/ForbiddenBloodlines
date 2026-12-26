@@ -673,6 +673,34 @@ func _init() -> void:
 	own_live.weather_air = prior_air
 	own_live.muted = prior_muted
 	own_live.set_volume(prior_volume)
+	# Air label reads effective truth: Reduce motion caps
+	# Full at Reduced, so Air: Full lied and the first
+	# press changed nothing visible. Capped Full names
+	# its cap, toggling motion restates the row live,
+	# and uncapped states read plain (positive control).
+	own_live.weather_air = "full"
+	own_live.save_settings()
+	surface_pause.open_settings(surface_res)
+	var air_plain: bool = air_row.text == "Air: Full"
+	panel._motion.button_pressed = true
+	var air_capped: bool = air_row.text == \
+		"Air: Reduced (Reduce motion)"
+	air_row.pressed.emit()
+	var air_pressed: bool = own_live.weather_air == "reduced" \
+		and air_row.text == "Air: Reduced"
+	panel._motion.button_pressed = false
+	air_row.pressed.emit()
+	air_row.pressed.emit()
+	check("air label names the reduce motion cap",
+		air_plain and air_capped and air_pressed
+		and own_live.weather_air == "full"
+		and air_row.text == "Air: Full"
+		and SettingsLive.air_word_for("off", true)
+			== "Air: Off")
+	panel.close()
+	own_live.weather_air = prior_air
+	own_live.muted = prior_muted
+	own_live.set_volume(prior_volume)
 	# Reset resets live, not just the widgets and file:
 	# the refresh after reset must not preview the stale
 	# pre-reset rows back over the defaults. Quality,

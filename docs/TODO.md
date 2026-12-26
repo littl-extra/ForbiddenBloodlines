@@ -611,6 +611,21 @@ does not ship. Introduce the consumers.
   regenerated. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
 
+- Air label tells cap truth 2026-12-26 (watchdog):
+  Reduce motion caps Full air at Reduced live, but
+  the Air row read only the saved mode, so it said
+  Air: Full while the air ran reduced and the first
+  press (Full to Reduced) changed nothing visible.
+  Capped Full now reads Air: Reduced (Reduce motion),
+  toggling Reduce motion restates the row at once,
+  uncapped states read plain. Pin in test_empire with
+  plain-state positive control. All 21 suites green,
+  zero script errors (2,554 PASS); eyes title
+  portrait and battle landscape, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

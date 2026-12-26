@@ -135,6 +135,18 @@ static func air_mode_for(mode: String,
 	return mode
 
 
+## Pure: the Air row's plain word. Reduce motion caps
+## Full at Reduced, so a label reading only the saved
+## mode lied: Air: Full while the air ran reduced, and
+## the first press (Full to Reduced) changed nothing
+## the player could see. Capped Full names its cap;
+## every other state reads its effective mode.
+static func air_word_for(mode: String, reduce: bool) -> String:
+	if reduce and mode == "full":
+		return "Air: Reduced (Reduce motion)"
+	return "Air: " + air_mode_for(mode, reduce).capitalize()
+
+
 static func quality_name() -> String:
 	return ["best", "ultra", "maximum"][clampi(int(res().quality), 0, 2)]
 

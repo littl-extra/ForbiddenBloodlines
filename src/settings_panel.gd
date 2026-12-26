@@ -100,10 +100,17 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	air.pressed.connect(func() -> void:
 		var own = _own(host)
 		own.cycle_weather_air()
-		air.text = own.weather_word()
+		air.text = _air_word(host, res)
 		_refresh_air(host))
-	air.text = _own(host).weather_word()
+	air.text = _air_word(host, res)
 	panel.add_extra_row(air)
+	# Reduce motion caps Full air at Reduced live, so
+	# toggling it restates the Air row at once; connected
+	# after the preview above, which adopts the toggle
+	# into the resource this label reads.
+	panel._motion.toggled.connect(func(_on: bool) -> void:
+		if panel.visible:
+			air.text = _air_word(host, res))
 	# Reset to Defaults resets the toolbox rows and emits
 	# applied; the extra rows live in the own file, so
 	# without this the Air row and mute survived a reset
@@ -114,7 +121,7 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		reset.pressed.connect(func() -> void:
 			var own = _own(host)
 			own.reset_extras()
-			air.text = own.weather_word()
+			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own)
 			_refresh_air(host))
 	# No Title Screen door on the title itself: the
@@ -151,7 +158,7 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)
-			air.text = own.weather_word()
+			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own))
 	return {"panel": panel, "res": res}
 
@@ -216,6 +223,13 @@ static func _play_preview_tone(host: Node, music: bool) -> void:
 	sound.play_tone(float(tone["freq"]), float(tone["dur"]),
 		float(tone["slide"]), "sine", -16.0, 0.214,
 		bool(tone["music"]))
+
+
+## The Air row reads effective truth: saved mode under
+## the Reduce motion cap, cap named when it bites.
+static func _air_word(host: Node, res: Resource) -> String:
+	return SettingsLive.air_word_for(
+		_own(host).weather_air, bool(res.reduce_motion))
 
 
 ## Plain toggle word; sound_word's percent duplicates
