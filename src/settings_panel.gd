@@ -28,6 +28,8 @@ const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const FatScrollbar = preload(
 	"res://addons/fat_scrollbar/fat_scrollbar.gd")
+const FatSlider = preload(
+	"res://addons/fat_slider/fat_slider.gd")
 
 
 ## Build and host the surface. Returns
@@ -202,6 +204,23 @@ static func build(host: Node, layer: CanvasLayer, pause,
 				"grabber_highlight": Palette.BRIGHT_GOLD,
 				"grabber_pressed": Palette.SUN_GOLD,
 			})
+	# The sliders were the last off-scheme piece: the
+	# toolbox default fills sage green with a brown-rimmed
+	# grabber, the only green on an indigo and gold panel.
+	# Same fat thumb and track, palette colors: deep track,
+	# gold fill, brighter under the finger, cream grabber
+	# rimmed in gold.
+	for node in panel.find_children("*", "HSlider",
+			true, false):
+		FatSlider.apply(node as HSlider, FatSlider.HEIGHT, {
+			"track": Color(Palette.DEEP_INDIGO, 0.9),
+			"area": Color(Palette.GOLD, 0.95),
+			"area_hot": Palette.BRIGHT_GOLD,
+			"fill": Palette.CREAM,
+			"rim": Palette.GOLD,
+			"hot_fill": Palette.SUN_GOLD,
+			"hot_rim": Palette.BRIGHT_GOLD,
+		})
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

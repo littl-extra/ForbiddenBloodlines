@@ -528,6 +528,32 @@ func _init() -> void:
 		and track_style.bg_color.get_luminance()
 			< grabber_style.bg_color.get_luminance()
 		and scroll_bar.custom_minimum_size.x >= 48.0)
+	# Sliders join the scheme: the toolbox default filled
+	# sage green, the only green on the indigo/gold panel.
+	# Every slider fill pays the buttons' gold border (the
+	# positive control above), track stays deep, fat
+	# grabber icon still rides.
+	var sliders_scheme := true
+	var slider_count := 0
+	for node in panel.find_children("*", "HSlider",
+			true, false):
+		var slider := node as HSlider
+		slider_count += 1
+		var area_style := slider.get_theme_stylebox(
+			"grabber_area") as StyleBoxFlat
+		var slider_track := slider.get_theme_stylebox(
+			"slider") as StyleBoxFlat
+		if area_style == null or slider_track == null \
+				or Color(area_style.bg_color,
+					sound_style.border_color.a) \
+					!= sound_style.border_color \
+				or slider_track.bg_color.get_luminance() \
+					>= area_style.bg_color.get_luminance() \
+				or not slider.has_theme_icon_override(
+					"grabber"):
+			sliders_scheme = false
+	check("settings sliders share the scheme",
+		sliders_scheme and slider_count == 4)
 	# Click hook, same sibling class: option and check
 	# rows pressed silent while Buttons clicked. Real
 	# nodes through the autoload hook, Button as the

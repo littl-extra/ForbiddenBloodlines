@@ -676,6 +676,21 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Sliders join the scheme 2026-12-26
+  (watchdog): buttons, option/check rows, and the
+  scrollbar wore indigo and gold, but the four sliders
+  filled sage green with a brown-rimmed grabber, the
+  only green on the panel. The factory restyles them
+  through FatSlider opts: deep indigo track, gold fill,
+  brighter under the finger, cream grabber rimmed gold,
+  same fat thumb. Pin in test_empire against the Sound
+  row gold as positive control. All 21 suites green,
+  zero script errors (2,558 PASS); eyes title portrait
+  and battle landscape, every row plus Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
