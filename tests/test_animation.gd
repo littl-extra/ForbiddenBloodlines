@@ -1150,6 +1150,18 @@ func _run() -> void:
 		float(UiMotion.greet_pose(0.0, 2)["alpha"]) == 0.0
 		and float(UiMotion.greet_pose(9.0, 2)["alpha"]) == 1.0
 		and float(UiMotion.greet_pose(9.0, 2)["rise"]) == 0.0)
+	# Greet is parked with evidence, not wired: its title
+	# medallions are gone and the pinned plate gains no
+	# motion to feed it. The note and the absent caller
+	# are the pin; a silent rewire or a dropped note fails.
+	var greet_title := FileAccess.get_file_as_string(
+		"res://title.gd")
+	var greet_motion := FileAccess.get_file_as_string(
+		"res://src/ui_motion.gd")
+	check("greet parked, title carries no greet caller",
+		not greet_title.contains("UiMotion.greet")
+		and greet_motion.contains("Parked 2026-12-25")
+		and greet_motion.contains("banner_in"))
 	check("banner drops in and rests exact",
 		float(UiMotion.banner_pose(0.0)["drop"]) < 0.0
 		and float(UiMotion.banner_pose(9.0)["drop"]) == 0.0

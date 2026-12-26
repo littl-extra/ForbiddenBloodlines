@@ -477,6 +477,20 @@ does not ship. Introduce the consumers.
   row plus Close visible (renders all six hosts both
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Greet parked with evidence 2026-12-25 (watchdog):
+  UiMotion.greet was built and Reduce-motion gated for
+  title starter medallions, but the medallions left
+  when the painted plate became the title screen, so
+  it had no caller and the pinned title gains no
+  motion to feed it. Parked note in ui_motion, pin in
+  test_animation (note present, no title caller,
+  banner_in positive control); revive only when a
+  real medallion row ships. All 21 suites green, zero
+  script errors (2,415 PASS); eyes Settings title
+  portrait and battle landscape, every row plus Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

@@ -155,6 +155,13 @@ const BANNER_TIME := 0.55
 ## Title starter greet: each medallion rises and fades in on
 ## its own stagger, then rests exact. Subtle by law: the
 ## plate is the title screen, the starters just say hello.
+## Parked 2026-12-25 (watchdog, STANDARDS wiring truth):
+## the medallions it was built for left the title when the
+## painted plate became the screen, so greet has no caller
+## and the pinned title does not gain motion to feed it.
+## Kept with its pin as the stagger donor; revive only
+## when a real medallion row ships, never as decoration
+## sprayed over a screen Micheal already called right.
 static func greet_pose(t: float, index: int) -> Dictionary:
 	if preload("res://src/settings_live.gd").reduce_motion():
 		return {"alpha": 1.0, "rise": 0.0, "scale": 1.0}

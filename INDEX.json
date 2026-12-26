@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9529,
-   "bytes": 298400
+   "lines": 9542,
+   "bytes": 298938
   },
   {
    "path": "README.md",
@@ -23,257 +23,257 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2065,
-   "bytes": 72688,
+   "lines": 2069,
+   "bytes": 72896,
    "functions": [
     {
      "name": "_ready",
-     "line": 145,
+     "line": 147,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 157,
+     "line": 159,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then up to the title, saving on the way."
     },
     {
      "name": "_build_stage",
-     "line": 177,
+     "line": 179,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 217,
+     "line": 219,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 619,
+     "line": 621,
      "args": "",
      "doc": "Fire the queued dawn banner once, then forget it: a second Morning tap or a scene revisit never replays yesterday."
     },
     {
      "name": "_show_report",
-     "line": 628,
+     "line": 630,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 637,
+     "line": 639,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_trim_chip_button",
-     "line": 661,
+     "line": 663,
      "args": "button: Button",
      "doc": "Chip check/cross are square tap targets. The shared button scheme carries tall content margins for bar buttons; trim only those margins so minimum size cannot stretch the square past the chip."
     },
     {
      "name": "_end_day_pressed",
-     "line": 688,
+     "line": 690,
      "args": ""
     },
     {
      "name": "_apply_camera",
-     "line": 708,
+     "line": 710,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 718,
+     "line": 720,
      "args": "relative: Vector2"
     },
     {
      "name": "_layout_bar",
-     "line": 738,
+     "line": 740,
      "args": "wide: bool",
      "doc": "Bottom bar arrangement per orientation, set by hand because bar children ride the panel: declared wide rects would safe-shift each child on its own and slide chips behind buttons. Portrait stacks chips over buttons, landscape runs one row."
     },
     {
      "name": "_update_objective_arrow",
-     "line": 807,
+     "line": 809,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 845,
+     "line": 849,
      "args": "delta: float"
     },
     {
      "name": "guard_ring_shown",
-     "line": 983,
+     "line": 987,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 990,
+     "line": 994,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 1011,
+     "line": 1015,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "warband_idle_pose",
-     "line": 1028,
+     "line": 1032,
      "args": "index: int, time: float",
      "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
     },
     {
      "name": "_marching_roster",
-     "line": 1068,
+     "line": 1072,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 1079,
+     "line": 1083,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 1118,
+     "line": 1122,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 1139,
+     "line": 1143,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 1155,
+     "line": 1159,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1242,
+     "line": 1246,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1249,
+     "line": 1253,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 1257,
+     "line": 1261,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 1280,
+     "line": 1284,
      "args": "cell: Vector2i"
     },
     {
      "name": "_place_march_chip",
-     "line": 1326,
+     "line": 1330,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1361,
+     "line": 1365,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1372,
+     "line": 1376,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1376,
+     "line": 1380,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1383,
+     "line": 1387,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1412,
+     "line": 1416,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1449,
+     "line": 1453,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1479,
+     "line": 1483,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1485,
+     "line": 1489,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1493,
+     "line": 1497,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1507,
+     "line": 1511,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1570,
+     "line": 1574,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1614,
+     "line": 1618,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1735,
+     "line": 1739,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1796,
+     "line": 1800,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1803,
+     "line": 1807,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 1987,
+     "line": 1991,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 1998,
+     "line": 2002,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2019,
+     "line": 2023,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1702,8 +1702,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 575,
-   "bytes": 26331,
+   "lines": 589,
+   "bytes": 27043,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2760,7 +2760,7 @@
    "path": "src/creature_rig.gd",
    "kind": "gd",
    "lines": 2064,
-   "bytes": 74451,
+   "bytes": 74475,
    "functions": [
     {
      "name": "_ready",
@@ -4638,8 +4638,8 @@
   {
    "path": "src/ui_motion.gd",
    "kind": "gd",
-   "lines": 244,
-   "bytes": 9089,
+   "lines": 251,
+   "bytes": 9487,
    "functions": [
     {
      "name": "press_pose",
@@ -4696,25 +4696,25 @@
     },
     {
      "name": "greet_pose",
-     "line": 158,
+     "line": 165,
      "args": "t: float, index: int",
-     "doc": "Title starter greet: each medallion rises and fades in on its own stagger, then rests exact. Subtle by law: the plate is the title screen, the starters just say hello."
+     "doc": "Title starter greet: each medallion rises and fades in on its own stagger, then rests exact. Subtle by law: the plate is the title screen, the starters just say hello. Parked 2026-12-25 (watchdog, STANDARDS wiring truth): the medallions it was built for left the title when the painted plate became t"
     },
     {
      "name": "banner_pose",
-     "line": 174,
+     "line": 181,
      "args": "t: float",
      "doc": "Expedition banner arrival: slides down a breath and settles, alpha in only, never blocks a march tap."
     },
     {
      "name": "greet",
-     "line": 190,
+     "line": 197,
      "args": "control: Control, index: int",
      "doc": "Run the greet on one medallion. Rest state is exact: alpha 1, no offset left behind."
     },
     {
      "name": "banner_in",
-     "line": 211,
+     "line": 218,
      "args": "control: Control",
      "doc": "Run the banner arrival on the hud banner panel."
     }
@@ -5010,8 +5010,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1188,
-   "bytes": 48707,
+   "lines": 1200,
+   "bytes": 49266,
    "functions": [
     {
      "name": "check",
