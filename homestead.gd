@@ -517,10 +517,8 @@ func _build_ui() -> void:
 	_sow_button.pressed.connect(func() -> void:
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
 		_sow_button.text = "Sow: " + _sow_crop.replace("_", " ")
-		IconSet.on_button(_sow_button, IconSet.meal_icon(
-			{"wheat": "wheat", "turnip": "turnip_stew",
-			"ember_pepper": "ember_pepper_skewer"}.get(
-				_sow_crop, "wheat")), FarmYard.UI["icon_size"], true))
+		IconSet.on_button(_sow_button, IconSet.item_icon(
+			_sow_crop + "_seed"), FarmYard.UI["icon_size"], true))
 	# One Kitchen door instead of seven cost-only buttons: the
 	# recipe panel shows have against need, whose favorite a
 	# meal is, and what is already queued, before any tap spends.
@@ -682,11 +680,11 @@ func _build_ui() -> void:
 			menu_panel.visible = false)
 	# Painted faces beside the plain words: sow crop,
 	# oven, creatures, menu rows wear the job they open.
-	IconSet.on_button(_sow_button, IconSet.meal_icon("wheat"),
+	IconSet.on_button(_sow_button, IconSet.item_icon("wheat_seed"),
 		FarmYard.UI["icon_size"], true)
-	IconSet.on_button(_kitchen_button, IconSet.job_icon("oven"),
+	IconSet.on_button(_kitchen_button, IconSet.tool_icon("ladle"),
 		FarmYard.UI["icon_size"], true)
-	IconSet.on_button(_eggs_button, "icon_ui_keep",
+	IconSet.on_button(_eggs_button, IconSet.gear_icon("egg_basket"),
 		FarmYard.UI["icon_size"], true)
 	IconSet.on_button(menu_button, "icon_ui_settings",
 		FarmYard.UI["icon_size"], true)

@@ -38,7 +38,7 @@ const ACTIONS := {
 	"hold": "icon_action_hold",
 	"take_ground": "icon_action_take_ground",
 	"auto": "icon_ui_auto",
-	"gambits": "icon_ui_gambit",
+	"gambits": "icon_manual_gambit",
 }
 
 ## Every gambit condition the core can name. Status
@@ -134,6 +134,50 @@ const MEALS := {
 	"raw_meat": "icon_meal_raw_meat",
 }
 
+## Every inventory id core tables can name. Crops and seeds
+## wear their own painted item; meals/resources keep theirs.
+const ITEMS := {
+	"wood": "icon_res_wood", "stone": "icon_res_stone",
+	"fiber": "icon_res_fiber", "net": "icon_gear_net_coil",
+	"heirloom_core": "icon_relic_heirloom_seal",
+	"pristine_catalyst": "icon_relic_catalyst_seal",
+	"wheat": "icon_meal_wheat", "wheat_seed": "icon_item_wheat_seed",
+	"turnip": "icon_item_turnip", "turnip_seed": "icon_item_turnip_seed",
+	"ember_pepper": "icon_item_ember_pepper",
+	"ember_pepper_seed": "icon_item_ember_pepper_seed",
+	"flour": "icon_meal_flour", "egg": "icon_meal_egg",
+	"raw_meat": "icon_meal_raw_meat", "bread": "icon_meal_bread",
+	"omelet": "icon_meal_omelet", "roast_meat": "icon_meal_roast",
+	"turnip_stew": "icon_meal_stew",
+	"ember_pepper_skewer": "icon_meal_skewer",
+	"elixir": "icon_meal_elixir",
+}
+
+## Presentation tools for existing jobs and chores. No tool
+## inventory or stats: the face names work already in core.
+const TOOLS := {
+	"hoe": "icon_tool_hoe", "till": "icon_tool_hoe",
+	"watering_can": "icon_tool_watering_can",
+	"water": "icon_tool_watering_can",
+	"axe": "icon_tool_axe", "pickaxe": "icon_tool_pickaxe",
+	"harvest_basket": "icon_tool_harvest_basket",
+	"ladle": "icon_tool_ladle", "cook": "icon_tool_ladle",
+}
+
+## Avatar gear and manuals as presentation faces for existing
+## avatar, gambit, farm, and plot truth. No gear core invented.
+const GEAR := {
+	"cloak": "icon_gear_cloak", "satchel": "icon_gear_satchel",
+	"boots": "icon_gear_boots", "gloves": "icon_gear_gloves",
+	"net_coil": "icon_gear_net_coil",
+	"gambit_manual": "icon_manual_gambit",
+	"farm_manual": "icon_manual_farm",
+	"egg_basket": "icon_item_egg_basket",
+	"sprout": "icon_plot_sprout",
+	"ready_sheaf": "icon_plot_ready_sheaf",
+	"locked_sign": "icon_plot_locked_sign",
+}
+
 const GENERIC := "icon_ui_objective"
 
 static var _cache: Dictionary = {}
@@ -171,6 +215,18 @@ static func resource_icon(resource_id: String) -> String:
 
 static func meal_icon(meal_id: String) -> String:
 	return String(MEALS.get(meal_id, GENERIC))
+
+
+static func item_icon(item_id: String) -> String:
+	return String(ITEMS.get(item_id, GENERIC))
+
+
+static func tool_icon(tool_id: String) -> String:
+	return String(TOOLS.get(tool_id, GENERIC))
+
+
+static func gear_icon(gear_id: String) -> String:
+	return String(GEAR.get(gear_id, GENERIC))
 
 
 static func path(icon_name: String) -> String:

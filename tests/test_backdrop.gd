@@ -62,7 +62,7 @@ func _run() -> void:
 	var entries: Array = []
 	if manifest is Dictionary:
 		entries = manifest.get("assets", [])
-	check("manifest lists one hundred eight assets", entries.size() == 108)
+	check("manifest lists one hundred thirty-two assets", entries.size() == 132)
 	for entry in entries:
 		var path := "res://" + String(entry.get("path", ""))
 		var ok := FileAccess.file_exists(path)

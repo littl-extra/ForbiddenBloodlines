@@ -866,6 +866,198 @@
       "height": 256,
       "bytes": 20598,
       "sha256": "1638c8815d5faf88349e6a5a02f045f727ae0d6e4ed70ac95cbb9ecb78329f0a"
+    },
+    {
+      "path": "assets/icons/icon_item_wheat_seed.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 37678,
+      "sha256": "6f1edebda4cc7d175ffe998d2fbb6f9971b47de765e484c885cda8654cb1d259"
+    },
+    {
+      "path": "assets/icons/icon_item_turnip.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 25616,
+      "sha256": "8ed92fc144c2cdd2f6be816c92b97fc487ce65e89a984ed00ce88c16b775e673"
+    },
+    {
+      "path": "assets/icons/icon_item_turnip_seed.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 29346,
+      "sha256": "b45daa53357f493a6436ed1ccab07db832a29faff22f0a04bf376845cfb4d543"
+    },
+    {
+      "path": "assets/icons/icon_item_ember_pepper.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 22872,
+      "sha256": "527d52b1ba45499c22942337a318752141dc95bf95eb0ef1d3904eae19b41a47"
+    },
+    {
+      "path": "assets/icons/icon_item_ember_pepper_seed.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 32106,
+      "sha256": "ca179ec0df866800f87d2c835ee2f571774fbc0a327f376a44b582ff0e5af23d"
+    },
+    {
+      "path": "assets/icons/icon_plot_sprout.webp",
+      "source_master": "icon_sheet_item_crops.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 34678,
+      "sha256": "b71121469e18bf0f1816d8339d87b88b2e1c7a8bcd097a9fcdc5658f0b43c60d"
+    },
+    {
+      "path": "assets/icons/icon_tool_hoe.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 16402,
+      "sha256": "918a03b003da857653f04532e249a9d8ca7133c8ec69353fa0193ce352eafe55"
+    },
+    {
+      "path": "assets/icons/icon_tool_watering_can.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 26264,
+      "sha256": "0d93667f6d3dd80466396fdac399fecd4d004d9d797318c7a2ece08527bf5c33"
+    },
+    {
+      "path": "assets/icons/icon_tool_axe.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 17900,
+      "sha256": "78bca23a8104b66a0c7e7f10c227856b54847ab0d283da9748516a7dc92635f8"
+    },
+    {
+      "path": "assets/icons/icon_tool_pickaxe.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 19138,
+      "sha256": "cc027101f64b8089c7aed4c025911985e0f5f73a2d1d963f8cbc12f9faee7b5c"
+    },
+    {
+      "path": "assets/icons/icon_tool_harvest_basket.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 32448,
+      "sha256": "fb5d671c3c89a40d8e4b809885b6457a008e9028c46a0dff204025fa49c73d7b"
+    },
+    {
+      "path": "assets/icons/icon_tool_ladle.webp",
+      "source_master": "icon_sheet_item_tools.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 15830,
+      "sha256": "77db5ef8b7ff96f37f6e306c3688deaf4f9105e1b923d831d5068306beb44030"
+    },
+    {
+      "path": "assets/icons/icon_gear_cloak.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 35412,
+      "sha256": "d3369896e0141872b907ab72b4c9bd5096ce9e74e7b2b26d0094d37c1db9a529"
+    },
+    {
+      "path": "assets/icons/icon_gear_satchel.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 38826,
+      "sha256": "086564efe204930bfa0c240fb3010686f3dba3e841698ceba72eacbe42d870fd"
+    },
+    {
+      "path": "assets/icons/icon_gear_boots.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 42760,
+      "sha256": "bf6dba2fd6237570138a80a04d50a63f18407bdbbbc8b85e69f39d155ba25521"
+    },
+    {
+      "path": "assets/icons/icon_gear_gloves.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 28466,
+      "sha256": "b04674677e5f84a6c1f0ad1a7052529c7d734fad98f0a73084c21a5dfb4beca9"
+    },
+    {
+      "path": "assets/icons/icon_gear_net_coil.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 50194,
+      "sha256": "55cacc03f5dbb8063916792825b163d45d6f9480dd827ea9bafd2185ea8fbf34"
+    },
+    {
+      "path": "assets/icons/icon_manual_gambit.webp",
+      "source_master": "icon_sheet_item_gear.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 41590,
+      "sha256": "cb679b82e552b88a0b4bf28de656b969f3cc69b8ffbf9897018acc9106fff2fb"
+    },
+    {
+      "path": "assets/icons/icon_relic_heirloom_seal.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 40530,
+      "sha256": "d9035ad66945d8952b1108b077086b6527805bd33c03100fd22c3e1eab83c99c"
+    },
+    {
+      "path": "assets/icons/icon_relic_catalyst_seal.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 23972,
+      "sha256": "b473ba1e0243d2b5207567862f524dd16504314b7e7c58126f06f71a0ca116e0"
+    },
+    {
+      "path": "assets/icons/icon_manual_farm.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 40070,
+      "sha256": "0c1e27c032429bd056198b6f0f8f0e6b0585fe73345bea5d88cb1db69e234c45"
+    },
+    {
+      "path": "assets/icons/icon_item_egg_basket.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 44290,
+      "sha256": "af2c7112b477e173f8b6d495cc7cbb896d457ae3699e3a85a9f9ea65988e9045"
+    },
+    {
+      "path": "assets/icons/icon_plot_ready_sheaf.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 33502,
+      "sha256": "9c0bd82a20a3a03c9ef78bf32b49e5cf1a7e9a28bf8c8f7c9ffaa0c533254b0b"
+    },
+    {
+      "path": "assets/icons/icon_plot_locked_sign.webp",
+      "source_master": "icon_sheet_item_relics.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 47232,
+      "sha256": "eba1b22f1d89bd0b330a7f406691c0e3c554dde3862aa1e89d5530256c5bb987"
     }
   ]
 }

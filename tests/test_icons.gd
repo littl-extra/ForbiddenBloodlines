@@ -1,5 +1,5 @@
 extends SceneTree
-## Painted icon set and monster card frame: all 88 shipped
+## Painted icon set and monster card frame: all 112 shipped
 ## icons exist at 256x256 with alpha, manifest tells the
 ## truth about every one, six bloodline emblems and both
 ## card frames ship, and roster wires frame, emblems, stat
@@ -41,7 +41,7 @@ func _run() -> void:
 	for entry in entries:
 		by_path[String(entry.get("path", ""))] = entry
 
-	# Every shipped icon_*.webp on disk: 88, 256x256, alpha,
+	# Every shipped icon_*.webp on disk: 112, 256x256, alpha,
 	# and a manifest entry whose bytes and sha256 are true.
 	var dir := DirAccess.open("res://assets/icons")
 	check("icons dir opens", dir != null)
@@ -51,7 +51,7 @@ func _run() -> void:
 			if fn.begins_with("icon_") and fn.ends_with(".webp"):
 				icons.append(fn)
 	icons.sort()
-	check("88 painted icons ship", icons.size() == 88)
+	check("112 painted icons ship", icons.size() == 112)
 	for fn in icons:
 		var path: String = "res://assets/icons/" + fn
 		var img := Image.load_from_file(path)
@@ -143,7 +143,8 @@ func _run() -> void:
 			IconSet.part_icon(part_id) == "icon_part_" + part_id)
 	for table in [IconSet.JOBS, IconSet.NODES,
 			IconSet.RESOURCES, IconSet.MEALS, IconSet.ACTIONS,
-			IconSet.CONDITIONS]:
+			IconSet.CONDITIONS, IconSet.ITEMS, IconSet.TOOLS,
+			IconSet.GEAR]:
 		for key in table:
 			check("table icon ships %s" % table[key],
 				FileAccess.file_exists(IconSet.path(table[key])))
@@ -160,6 +161,10 @@ func _run() -> void:
 		and IconSet.node_icon("junk") == IconSet.GENERIC
 		and IconSet.resource_icon("junk") == IconSet.GENERIC
 		and IconSet.meal_icon("junk") == IconSet.GENERIC)
+	check("junk item tool gear fall generic",
+		IconSet.item_icon("junk") == IconSet.GENERIC
+		and IconSet.tool_icon("junk") == IconSet.GENERIC
+		and IconSet.gear_icon("junk") == IconSet.GENERIC)
 	check("known part keeps its own face",
 		IconSet.part_icon("ember_lob", "head")
 			== "icon_part_ember_lob")
@@ -210,7 +215,7 @@ func _run() -> void:
 		"res://homestead.gd")
 	check("farm job icons wired",
 		farm_body.contains("IconSet.job_icon")
-		and farm_body.contains("IconSet.meal_icon"))
+		and farm_body.contains("IconSet.item_icon"))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

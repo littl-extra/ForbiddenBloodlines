@@ -349,11 +349,11 @@ func _build_ui() -> void:
 	_menu_panel.anchor_right = 1.0
 	_menu_panel.anchor_bottom = 1.0
 	_menu_panel.offset_left = -344
-	_menu_panel.offset_top = -184 - 5 * 76 - 24
+	_menu_panel.offset_top = -184 - 4 * 76 - 24
 	_menu_panel.offset_right = -24
 	_menu_panel.offset_bottom = -184
 	Screen.wide(_menu_panel, 1, 1, 1, 1,
-		-344, -112 - 5 * 76 - 24, -24, -112)
+		-344, -112 - 4 * 76 - 24, -24, -112)
 	var menu_style := StyleBoxFlat.new()
 	menu_style.bg_color = Color(Palette.DEEP_INDIGO, 0.96)
 	menu_style.border_color = Palette.GOLD
@@ -396,7 +396,7 @@ func _build_ui() -> void:
 		var row_icons := {"Farm": IconSet.node_icon("homestead"),
 			"Fusion Lab": "icon_action_head_strike",
 			"Creatures": "icon_ui_keep",
-			"Craft Net": IconSet.resource_icon("net"),
+			"Craft Net": IconSet.gear_icon("net_coil"),
 			"Settings": "icon_ui_settings"}
 		if row_icons.has(String(row[0])):
 			IconSet.on_button(row_button,

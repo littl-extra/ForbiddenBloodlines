@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 197,
+ "file_count": 198,
  "files": [
   {
    "path": "INDEX.json",
@@ -24,7 +24,7 @@
    "path": "expedition.gd",
    "kind": "gd",
    "lines": 2067,
-   "bytes": 72801,
+   "bytes": 72802,
    "functions": [
     {
      "name": "_ready",
@@ -544,8 +544,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1417,
-   "bytes": 52430,
+   "lines": 1415,
+   "bytes": 52359,
    "functions": [
     {
      "name": "_ready",
@@ -593,88 +593,88 @@
     },
     {
      "name": "_fire_dawn",
-     "line": 726,
+     "line": 724,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 735,
+     "line": 733,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 740,
+     "line": 738,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 748,
+     "line": 746,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 762,
+     "line": 760,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 770,
+     "line": 768,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 782,
+     "line": 780,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 794,
+     "line": 792,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 847,
+     "line": 845,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 857,
+     "line": 855,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 879,
+     "line": 877,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 974,
+     "line": 972,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1003,
+     "line": 1001,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1303,
+     "line": 1301,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1368,
+     "line": 1366,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1396,
+     "line": 1394,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 652,
-   "bytes": 30140,
+   "lines": 667,
+   "bytes": 30882,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3902,53 +3902,68 @@
   {
    "path": "src/icon_set.gd",
    "kind": "gd",
-   "lines": 257,
-   "bytes": 8483,
+   "lines": 313,
+   "bytes": 10601,
    "functions": [
     {
      "name": "part_icon",
-     "line": 144,
+     "line": 188,
      "args": "part_id: String, slot: String = \"\"",
      "doc": "Part icon by part id; an unknown part wears its slot generic, an unknown slot wears the objective generic."
     },
     {
      "name": "action_icon",
-     "line": 152,
+     "line": 196,
      "args": "action_id: String"
     },
     {
      "name": "condition_icon",
-     "line": 156,
+     "line": 200,
      "args": "condition_id: String"
     },
     {
      "name": "job_icon",
-     "line": 160,
+     "line": 204,
      "args": "job_id: String"
     },
     {
      "name": "node_icon",
-     "line": 164,
+     "line": 208,
      "args": "kind: String"
     },
     {
      "name": "resource_icon",
-     "line": 168,
+     "line": 212,
      "args": "resource_id: String"
     },
     {
      "name": "meal_icon",
-     "line": 172,
+     "line": 216,
      "args": "meal_id: String"
     },
     {
+     "name": "item_icon",
+     "line": 220,
+     "args": "item_id: String"
+    },
+    {
+     "name": "tool_icon",
+     "line": 224,
+     "args": "tool_id: String"
+    },
+    {
+     "name": "gear_icon",
+     "line": 228,
+     "args": "gear_id: String"
+    },
+    {
      "name": "path",
-     "line": 176,
+     "line": 232,
      "args": "icon_name: String"
     },
     {
      "name": "texture",
-     "line": 184,
+     "line": 240,
      "args": "icon_name: String, px: int = 40",
      "doc": "Phone-size texture, cached per icon and size. The shipped masters are 256; buttons wear 34 to 44, chips 40, so one resize at first use beats expand_icon stretching a master across a text button."
     }
@@ -3964,12 +3979,15 @@
     "NODES",
     "RESOURCES",
     "MEALS",
+    "ITEMS",
+    "TOOLS",
+    "GEAR",
     "GENERIC"
    ],
    "exports": [],
    "refs": [],
    "extends": "RefCounted",
-   "doc": "One painted icon language for every scene (art channel, 2026-12-25). The 88 shipped icons were roster-only; this table wires them into battle orders, the lab preview, gambit chips, map nodes and resources, and farm doors and stations. Pure mapping first: every id the core can name resolves to a shipped icon, junk falls back to the slot or family generic, never to a missing file. Icons sit beside plain words, never replace them: a new player reads the word, a returning player reads the picture. Palette law holds: icons are heraldry at button size, gold and indigo carry the chrome. The 24 part-specific icons, one per part id. Battle orders and gambit actions share one table, so a gambit chip and the button it fires wear the same face. Head and tail resolve part-specific at the call site. Every gambit condition the core can name. Status conditions wear their status icon, body conditions wear the stat they judge, ground wears the ground icon. Worker jobs as the core names them, plus the plain station words the farm doors use. Part icon by part id; an unknown part wears its slot generic, an unknown slot wears the objective generic."
+   "doc": "One painted icon language for every scene (art channel, 2026-12-25). The 88 shipped icons were roster-only; this table wires them into battle orders, the lab preview, gambit chips, map nodes and resources, and farm doors and stations. Pure mapping first: every id the core can name resolves to a shipped icon, junk falls back to the slot or family generic, never to a missing file. Icons sit beside plain words, never replace them: a new player reads the word, a returning player reads the picture. Palette law holds: icons are heraldry at button size, gold and indigo carry the chrome. The 24 part-specific icons, one per part id. Battle orders and gambit actions share one table, so a gambit chip and the button it fires wear the same face. Head and tail resolve part-specific at the call site. Every gambit condition the core can name. Status conditions wear their status icon, body conditions wear the stat they judge, ground wears the ground icon. Worker jobs as the core names them, plus the plain station words the farm doors use. Every inventory id core tables can name. Crops and seeds wear their own painted item; meals/resources keep theirs. Presentation tools for existing jobs and chores"
   },
   {
    "path": "src/map_structures.gd",
@@ -4583,8 +4601,8 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 189,
-   "bytes": 7445,
+   "lines": 198,
+   "bytes": 7832,
    "functions": [
     {
      "name": "_apply_live",
@@ -4594,19 +4612,19 @@
     },
     {
      "name": "_sound_word",
-     "line": 167,
+     "line": 176,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_refresh_air",
-     "line": 173,
+     "line": 182,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 183,
+     "line": 192,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5143,7 +5161,7 @@
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 120,
-   "bytes": 4173,
+   "bytes": 4178,
    "functions": [
     {
      "name": "check",
@@ -5546,8 +5564,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 585,
-   "bytes": 24882,
+   "lines": 600,
+   "bytes": 25575,
    "functions": [
     {
      "name": "check",
@@ -5591,8 +5609,8 @@
   {
    "path": "tests/test_icons.gd",
    "kind": "gd",
-   "lines": 216,
-   "bytes": 8468,
+   "lines": 221,
+   "bytes": 8712,
    "functions": [
     {
      "name": "check",
@@ -5621,7 +5639,7 @@
     "res://src/icon_set.gd"
    ],
    "extends": "SceneTree",
-   "doc": "Painted icon set and monster card frame: all 88 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI. Icon wiring slice: IconSet maps every core id (parts, gambit conditions and actions, jobs, nodes, resources, meals) to a shipped file, junk falls back generic, and battle, lab, map, and farm wire the set beside words."
+   "doc": "Painted icon set and monster card frame: all 112 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI. Icon wiring slice: IconSet maps every core id (parts, gambit conditions and actions, jobs, nodes, resources, meals) to a shipped file, junk falls back generic, and battle, lab, map, and farm wire the set beside words."
   },
   {
    "path": "tests/test_layout.gd",
@@ -9205,6 +9223,33 @@
    "doc": "Icon wiring render walk: real scenes wearing the painted set beyond roster, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/iconwire_render.gd -- portrait Shots land in ../iconwire_renders/ beside the tree. Battle order bar, gambit editor chips, lab preview sockets, map node and resource icons, farm doors."
   },
   {
+   "path": "tools/itemart_render.gd",
+   "kind": "gd",
+   "lines": 40,
+   "bytes": 1177,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 15,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "SHOTS"
+   ],
+   "exports": [],
+   "refs": [],
+   "extends": "SceneTree",
+   "doc": "Item art render walk: farm sow/kitchen/eggs faces, map craft-net gear, lab meal, battle gambit manual."
+  },
+  {
    "path": "tools/limbs_render.gd",
    "kind": "gd",
    "lines": 176,
@@ -9685,8 +9730,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 871,
-   "bytes": 28680
+   "lines": 1063,
+   "bytes": 35082
   }
  ]
 }
