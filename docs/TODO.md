@@ -769,6 +769,22 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Vibration answers in the hand 2026-12-26
+  (watchdog): volume rows blip on release so the
+  player can judge the gain, but Vibration On only
+  changed its label, nothing told the hand the buzz
+  it just allowed works. Turning it on now pays the
+  confirmed-march 30ms once; the press that stops
+  the buzz stays silent. Haptics pulse() records
+  count and last ms like play() already did, so the
+  pin verifies the buzz headless. Pin in test_empire
+  with off-press negative control. All 21 suites
+  green, zero script errors (2,564 PASS); eyes title
+  portrait and battle landscape, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

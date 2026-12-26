@@ -3,11 +3,34 @@ extends Node
 ## device has no vibrator. Junk durations cannot buzz forever:
 ## ms clamps to 0..1000 and a zero or negative pulse is inert.
 ## Headless and desktop behaviour is assumed, not verified here.
+## The enabled gate below owns every buzz: pulse() used to
+## bypass it, so the game's big-beat buzz could not be
+## turned off anywhere. Returns whether the buzz fired.
 
-func pulse(ms := 50) -> void:
+static var enabled := true
+
+## Recording always works, like play() below, so pins
+## verify the buzz fired without hardware in hand.
+static var _pulse_count := 0
+static var _last_pulse_ms := 0
+
+
+static func pulse_count() -> int:
+	return _pulse_count
+
+
+static func last_pulse_ms() -> int:
+	return _last_pulse_ms
+
+
+func pulse(ms := 50) -> bool:
 	var clean := clampi(ms, 0, 1000)
-	if clean > 0:
-		Input.vibrate_handheld(clean)
+	if not enabled or clean <= 0:
+		return false
+	_pulse_count += 1
+	_last_pulse_ms = clean
+	Input.vibrate_handheld(clean)
+	return true
 
 ## Haptic vocabulary ported from Scavenger's Gambit: named
 ## patterns, one trigger call, throttled, recording always works
@@ -28,7 +51,6 @@ const PATTERNS := {
 	"level_up": [60, 0.8],
 }
 
-static var enabled := true
 static var _last_ms := -1000
 static var _last_pattern := ""
 static var _play_count := 0
@@ -52,6 +74,8 @@ static func reset() -> void:
 	_last_ms = -1000
 	_last_pattern = ""
 	_play_count = 0
+	_pulse_count = 0
+	_last_pulse_ms = 0
 
 ## Play a named pattern. Throttled globally so chain procs and
 ## auto-farm cannot buzz constantly; "damaged" always gets through.

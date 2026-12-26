@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 849,
-   "bytes": 39667,
+   "lines": 882,
+   "bytes": 41195,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4623,58 +4623,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 518,
-   "bytes": 19897,
+   "lines": 536,
+   "bytes": 20509,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 347,
+     "line": 357,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 425,
+     "line": 435,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 464,
+     "line": 474,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
+     "name": "vibration_preview_ms",
+     "line": 486,
+     "args": "on: bool",
+     "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
+    },
+    {
      "name": "_play_preview_tone",
-     "line": 472,
+     "line": 490,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 484,
+     "line": 502,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 491,
+     "line": 509,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 495,
+     "line": 513,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 502,
+     "line": 520,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 512,
+     "line": 530,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5379,8 +5385,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1365,
-   "bytes": 56304,
+   "lines": 1381,
+   "bytes": 57024,
    "functions": [
     {
      "name": "check",
@@ -6628,49 +6634,59 @@
   {
    "path": "addons/haptics/haptics.gd",
    "kind": "gd",
-   "lines": 93,
-   "bytes": 2949,
+   "lines": 110,
+   "bytes": 3314,
    "functions": [
     {
+     "name": "pulse_count",
+     "line": 18,
+     "args": ""
+    },
+    {
+     "name": "last_pulse_ms",
+     "line": 22,
+     "args": ""
+    },
+    {
      "name": "pulse",
-     "line": 13,
+     "line": 26,
      "args": "ms := 50"
     },
     {
      "name": "_key",
-     "line": 46,
+     "line": 61,
      "args": "name: String",
      "doc": "Pattern names are a vocabulary, not a password: case and stray whitespace normalize instead of silently missing."
     },
     {
      "name": "pattern",
-     "line": 49,
+     "line": 64,
      "args": "name: String"
     },
     {
      "name": "last_pattern",
-     "line": 52,
+     "line": 67,
      "args": ""
     },
     {
      "name": "play_count",
-     "line": 55,
+     "line": 70,
      "args": ""
     },
     {
      "name": "reset",
-     "line": 58,
+     "line": 73,
      "args": ""
     },
     {
      "name": "play",
-     "line": 68,
+     "line": 85,
      "args": "name: String, strength: float = 1.0",
      "doc": "Play a named pattern. Throttled globally so chain procs and auto-farm cannot buzz constantly; \"damaged\" always gets through. Returns true when the pattern fired (or would fire on mobile). Junk strength (NAN, INF, zero, negative) is inert: it neither fires nor burns the throttle window or the play co"
     },
     {
      "name": "monk_feedback",
-     "line": 90,
+     "line": 107,
      "args": "hit_any: bool",
      "doc": "Monk whiff rule in one place: contact buzzes, whiff never does."
     }
@@ -6683,7 +6699,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node",
-   "doc": "One call for a buzz. Input.vibrate_handheld is a no-op where the device has no vibrator. Junk durations cannot buzz forever: ms clamps to 0..1000 and a zero or negative pulse is inert. Headless and desktop behaviour is assumed, not verified here. The enabled gate below owns every buzz: pulse() used to bypass it, so the game's big-beat buzz could not be turned off anywhere. Returns whether the buzz fired."
+   "doc": "One call for a buzz. Input.vibrate_handheld is a no-op where the device has no vibrator. Junk durations cannot buzz forever: ms clamps to 0..1000 and a zero or negative pulse is inert. Headless and desktop behaviour is assumed, not verified here. The enabled gate below owns every buzz: pulse() used to bypass it, so the game's big-beat buzz could not be turned off anywhere. Returns whether the buzz fired. Recording always works, like play() below, so pins verify the buzz fired without hardware in hand."
   },
   {
    "path": "addons/haptics/plugin.cfg",

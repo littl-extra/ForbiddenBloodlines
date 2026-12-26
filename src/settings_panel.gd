@@ -110,7 +110,17 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		var own = _own(host)
 		own.set_vibration(not own.vibration)
 		Haptics.enabled = bool(own.vibration)
-		vibration_row.text = _vibration_word(own))
+		vibration_row.text = _vibration_word(own)
+		# Turning it on answers in the hand, like a
+		# volume release blip answers in the ear: the
+		# label alone cannot tell the player the buzz
+		# they just allowed actually works. Off stays
+		# silent; that silence is the setting.
+		var ms := vibration_preview_ms(bool(own.vibration))
+		if ms > 0:
+			var buzz = Haptics.new()
+			buzz.pulse(ms)
+			buzz.free())
 	vibration_row.text = _vibration_word(_own(host))
 	# Sound and Vibration are sibling toggles and share
 	# one row: a full extra row pushed Close below the
@@ -467,6 +477,14 @@ static func preview_tone(music: bool) -> Dictionary:
 			"music": true}
 	return {"freq": 620.0, "dur": 0.06, "slide": 140.0,
 		"music": false}
+
+
+## Pure: the buzz a Vibration press previews. On pays
+## the confirmed-march 30ms, the game's short yes; off
+## pays nothing, so the press that stops the buzz never
+## buzzes.
+static func vibration_preview_ms(on: bool) -> int:
+	return 30 if on else 0
 
 
 static func _play_preview_tone(host: Node, music: bool) -> void:

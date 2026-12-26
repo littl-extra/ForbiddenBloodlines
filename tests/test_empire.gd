@@ -925,11 +925,27 @@ func _init() -> void:
 	surface_pause.open_settings(surface_res)
 	var vibration_on: bool = vibration_row.text \
 		== "Vibration: On" and buzz_probe.pulse(30)
+	var pulses_before: int = Haptics.pulse_count()
 	vibration_row.pressed.emit()
 	var vibration_off: bool = not own_live.vibration \
 		and vibration_row.text == "Vibration: Off" \
 		and not Haptics.enabled \
-		and not buzz_probe.pulse(85)
+		and not buzz_probe.pulse(85) \
+		and Haptics.pulse_count() == pulses_before
+	# Turning it on answers in the hand like a volume
+	# release blip answers in the ear; the press that
+	# stops the buzz never buzzes (off above is the
+	# negative control, on below the positive).
+	vibration_row.pressed.emit()
+	var vibration_preview: bool = own_live.vibration \
+		and vibration_row.text == "Vibration: On" \
+		and Haptics.pulse_count() == pulses_before + 1 \
+		and Haptics.last_pulse_ms() == 30 \
+		and SettingsPanel.vibration_preview_ms(true) == 30 \
+		and SettingsPanel.vibration_preview_ms(false) == 0
+	check("vibration on buzzes once, off stays silent",
+		vibration_preview)
+	vibration_row.pressed.emit()
 	panel.close()
 	own_live.set_vibration(true)
 	surface_pause.open_settings(surface_res)
