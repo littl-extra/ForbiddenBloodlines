@@ -36,7 +36,7 @@ var _phase := 0.0
 var _time := 0.0
 var _attack_t := 0.0
 var _hit_t := 0.0
-var _prev_pos := Vector3.ZERO
+var _prev_pos = null
 var _speed := 0.0
 var _attack_style := ""
 var _tail_t := 0.0
@@ -1480,8 +1480,8 @@ func _process(delta: float) -> void:
 	_sig_t += delta
 	_ally_t += delta
 	var here := global_position if is_inside_tree() else position
-	if delta > 0.0:
-		_speed = lerpf(_speed, here.distance_to(_prev_pos) / delta, delta * 8.0)
+	if delta > 0.0 and _prev_pos != null:
+		_speed = lerpf(_speed, minf(here.distance_to(_prev_pos) / delta, 4.0), delta * 8.0)
 	_prev_pos = here
 	var rig := get_node_or_null("Rig") as Node3D
 	if rig == null:
