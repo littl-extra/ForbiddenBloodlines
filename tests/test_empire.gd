@@ -841,6 +841,20 @@ func _init() -> void:
 		and home_panel.find_child("SoundRow", true, false) != null
 		and home_panel.find_child("AirRow", true, false) != null
 		and home_panel.find_child("PrivacySummary", true, false) != null)
+	# Backdrop joins the scheme: title dims behind the
+	# panel, other hosts floated it over the bright live
+	# scene. Default build carries the dim behind the
+	# panel eating outside taps; title build skips it,
+	# its own dim already pays (positive control pair).
+	var dim = panel.find_child("SettingsDim", true,
+		false) as ColorRect
+	check("settings backdrop dims off-title hosts only",
+		dim != null
+		and panel.get_child(0) == dim
+		and dim.color.a > 0.5 and dim.color.a < 0.8
+		and dim.mouse_filter == Control.MOUSE_FILTER_STOP
+		and home_panel.find_child("SettingsDim", true,
+			false) == null)
 	# One SFX truth at boot: the row value syncs into the
 	# consumer cache, mute and air untouched, no write
 	# when already equal, junk reads the row default.

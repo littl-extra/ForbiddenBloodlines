@@ -312,6 +312,23 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			"font_shadow_color", Palette.TEXT_SHADOW)
 		label.add_theme_constant_override("shadow_offset_x", 1)
 		label.add_theme_constant_override("shadow_offset_y", 1)
+	# The backdrop was the last plain piece: title dims
+	# behind the panel, but farm, map, battle, roster,
+	# and lab floated it over the bright live scene, so
+	# the modal read as a card pasted on gameplay and
+	# the words outside competed with the rows. Same dim
+	# language as title, behind the panel, eating outside
+	# taps without closing: Back and Close own leaving.
+	# Title skips it; its own dim already pays, and two
+	# dims would bury the title art twice.
+	if show_title_door:
+		var dim := ColorRect.new()
+		dim.name = "SettingsDim"
+		dim.color = Color(0.02, 0.02, 0.08, 0.62)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.add_child(dim)
+		panel.move_child(dim, 0)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

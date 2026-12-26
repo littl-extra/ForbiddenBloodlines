@@ -752,6 +752,23 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Backdrop joins the scheme 2026-12-26
+  (watchdog): title dimmed behind the panel, but
+  farm, map, battle, roster, and lab floated it over
+  the bright live scene, a card pasted on gameplay
+  with outside words competing with the rows. The
+  factory now dims behind the panel on every
+  off-title host, eating outside taps without
+  closing; title skips it, its own dim already pays
+  and two dims would bury the art twice. Pin in
+  test_empire with title build as positive control.
+  All 21 suites green, zero script errors (2,563
+  PASS); eyes title portrait and battle landscape,
+  scene dimmed, title unchanged, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
