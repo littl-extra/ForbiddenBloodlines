@@ -4721,64 +4721,64 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 648,
-   "bytes": 25340,
+   "lines": 654,
+   "bytes": 25636,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 444,
+     "line": 450,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_apply_live",
-     "line": 522,
+     "line": 528,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 566,
+     "line": 572,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 578,
+     "line": 584,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 582,
+     "line": 588,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 594,
+     "line": 600,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 601,
+     "line": 607,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 605,
+     "line": 611,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 616,
+     "line": 622,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 642,
+     "line": 648,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5534,8 +5534,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1797,
-   "bytes": 74134,
+   "lines": 1817,
+   "bytes": 75065,
    "functions": [
     {
      "name": "check",

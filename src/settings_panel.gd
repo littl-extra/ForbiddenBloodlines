@@ -111,12 +111,6 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	if controls != null:
 		controls.visible = false
 	var kit := UiKit.new(Palette.kit_config())
-	var privacy := Label.new()
-	privacy.name = "PrivacySummary"
-	privacy.text = ReleaseGate.PRIVACY_SUMMARY
-	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	privacy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_extra_row(privacy)
 	# Mute lived in the own file with no door: Reset
 	# lifted it, nothing could set or clear it, so a
 	# muted player had no way back short of defaults.
@@ -258,6 +252,18 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			if panel.close():
 				on_title_door.call())
 		panel.add_extra_row(title_door)
+	# Privacy is the panel footnote, not a row: added
+	# first, it sat between Reduce motion and the
+	# Sound/Vibration toggles, three lines of small
+	# print splitting the controls the player operates.
+	# Added last, it rests below the last control row
+	# and above Save, where a footnote belongs.
+	var privacy := Label.new()
+	privacy.name = "PrivacySummary"
+	privacy.text = ReleaseGate.PRIVACY_SUMMARY
+	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	privacy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_extra_row(privacy)
 	# One button scheme on the whole surface: the extra
 	# rows wore indigo stone and gold while the toolbox
 	# rows (Back, Quality, Frame cap, Reduce motion,

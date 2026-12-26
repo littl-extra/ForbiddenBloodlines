@@ -528,6 +528,26 @@ func _init() -> void:
 		and panel.find_child("AirRow", true, false) != null
 		and panel.find_child("PrivacySummary", true, false) != null
 		and panel.find_child("TitleDoor", true, false) != null)
+	# Privacy is the panel footnote, not a row: it sat
+	# between Reduce motion and Sound/Vibration, splitting
+	# the controls the player operates with three lines of
+	# small print. It rests below the last control row and
+	# above Save, where a footnote belongs. Air above it
+	# is the positive control the order already kept.
+	var footnote_row := panel.find_child("PrivacySummary",
+		true, false) as Control
+	var air_ctrl := panel.find_child("AirRow",
+		true, false) as Control
+	var door_ctrl := panel.find_child("TitleDoor",
+		true, false) as Control
+	var save_ctrl := panel.find_child("Save",
+		true, false) as Control
+	check("settings privacy rests below the control rows",
+		footnote_row != null and air_ctrl != null
+		and door_ctrl != null and save_ctrl != null
+		and air_ctrl.get_index() < footnote_row.get_index()
+		and door_ctrl.get_index() < footnote_row.get_index()
+		and footnote_row.get_index() < save_ctrl.get_index())
 	# One button scheme: extra rows wore indigo/gold
 	# while toolbox rows stayed plain default. Every
 	# button now matches the Sound row's style, the

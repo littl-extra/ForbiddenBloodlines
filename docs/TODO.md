@@ -1123,6 +1123,23 @@ does not ship. Introduce the consumers.
   closes item 1. Baseline red unchanged, not this
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
+- Privacy rests as the footnote 2026-12-26
+  (watchdog): the privacy summary was added first of
+  the extra rows, so it sat between Reduce motion and
+  the Sound/Vibration toggles, three lines of small
+  print splitting the controls the player operates.
+  Added last now: below Air and the Title Screen door,
+  above Save, where a footnote belongs; controls read
+  contiguous top to bottom. Pin in test_empire, red
+  before green, Air order as positive control. 22 of
+  23 suites green, zero script errors (2,766 PASS);
+  eyes title portrait and battle landscape, every row
+  plus Save, Reset, and Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 
