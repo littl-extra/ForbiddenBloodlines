@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1067,
-   "bytes": 50342,
+   "lines": 1086,
+   "bytes": 51275,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4721,8 +4721,8 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 609,
-   "bytes": 23497,
+   "lines": 617,
+   "bytes": 23861,
    "functions": [
     {
      "name": "_arrow_icon",
@@ -4772,13 +4772,13 @@
     },
     {
      "name": "_refresh_air",
-     "line": 581,
+     "line": 585,
      "args": "host: Node",
-     "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
+     "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 603,
+     "line": 611,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5090,8 +5090,8 @@
   {
    "path": "src/weather_air.gd",
    "kind": "gd",
-   "lines": 564,
-   "bytes": 18715,
+   "lines": 572,
+   "bytes": 19010,
    "functions": [
     {
      "name": "_init",
@@ -5143,55 +5143,60 @@
      "doc": "The player's air setting, read once per configure. Junk reads full through Settings.clean, never a crash. Reduce motion caps full air at reduced: the setting means less motion everywhere, air included."
     },
     {
+     "name": "refresh_mode",
+     "line": 426,
+     "args": "mode: String",
+     "doc": "Settings edited the Air row or Reduce motion: rebuild under the new mode now, not next scene entry. The panel passes its live mode: Sound and Vibration pay the own resource in memory even when their write fails, and air reading the file kept the old mode running under a flipped label until a retry l"
+    },
+    {
      "name": "refresh_saved_mode",
-     "line": 422,
-     "args": "path: String = \"\"",
-     "doc": "Settings edited the Air row or Reduce motion: rebuild under the new saved mode now, not next scene entry. An explicit configure mode (render tools, tests) is locked and never second-guessed. True when rebuilt."
+     "line": 437,
+     "args": "path: String = \"\""
     },
     {
      "name": "set_fraction",
-     "line": 435,
+     "line": 443,
      "args": "fraction: float, day: int = -1",
      "doc": "Live clock answer: phase changes rebuild the spec and fade in, so air never pops on a phase boundary."
     },
     {
      "name": "set_center",
-     "line": 448,
+     "line": 456,
      "args": "center: Vector3"
     },
     {
      "name": "spec",
-     "line": 453,
+     "line": 461,
      "args": ""
     },
     {
      "name": "emitter_count",
-     "line": 457,
+     "line": 465,
      "args": ""
     },
     {
      "name": "_process",
-     "line": 461,
+     "line": 469,
      "args": "delta: float"
     },
     {
      "name": "_rebuild",
-     "line": 468,
+     "line": 476,
      "args": ""
     },
     {
      "name": "_build_emitter",
-     "line": 485,
+     "line": 493,
      "args": "row: Dictionary"
     },
     {
      "name": "_draw_mesh",
-     "line": 521,
+     "line": 529,
      "args": "row: Dictionary"
     },
     {
      "name": "_soft_puff",
-     "line": 549,
+     "line": 557,
      "args": "",
      "doc": "Soft radial puff generated in code, edge_smoke recipe: no texture ships, falloff does the softness."
     }
@@ -5529,22 +5534,22 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1632,
-   "bytes": 67534,
+   "lines": 1665,
+   "bytes": 68773,
    "functions": [
     {
      "name": "check",
-     "line": 32,
+     "line": 33,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_catch",
-     "line": 40,
+     "line": 41,
      "args": "gs"
     },
     {
      "name": "_init",
-     "line": 48,
+     "line": 49,
      "args": ""
     }
    ],
@@ -5561,7 +5566,8 @@
     "CreatureBody",
     "Textures",
     "PlayerAvatar",
-    "Haptics"
+    "Haptics",
+    "WeatherAir"
    ],
    "exports": [],
    "refs": [
@@ -5577,7 +5583,8 @@
     "res://src/settings.gd",
     "res://src/settings_live.gd",
     "res://src/settings_panel.gd",
-    "res://src/ui_sound.gd"
+    "res://src/ui_sound.gd",
+    "res://src/weather_air.gd"
    ],
    "extends": "SceneTree",
    "doc": "Empire state gates: one roster and pantry across map, farm and lab; capture to worker to fusion; save and load round trip. Run: godot --headless --fixed-fps 60 -s tests/test_empire.gd"

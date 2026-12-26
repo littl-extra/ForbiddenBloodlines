@@ -416,18 +416,26 @@ func configure(scene_name: String, bloodline: String,
 
 
 ## Settings edited the Air row or Reduce motion: rebuild
-## under the new saved mode now, not next scene entry.
+## under the new mode now, not next scene entry. The
+## panel passes its live mode: Sound and Vibration pay
+## the own resource in memory even when their write
+## fails, and air reading the file kept the old mode
+## running under a flipped label until a retry landed.
 ## An explicit configure mode (render tools, tests) is
 ## locked and never second-guessed. True when rebuilt.
-func refresh_saved_mode(path: String = "") -> bool:
+func refresh_mode(mode: String) -> bool:
 	if _mode_locked:
 		return false
-	var next := saved_mode(path)
+	var next := clean_mode(mode)
 	if next == _mode:
 		return false
 	_mode = next
 	_rebuild()
 	return true
+
+
+func refresh_saved_mode(path: String = "") -> bool:
+	return refresh_mode(saved_mode(path))
 
 
 ## Live clock answer: phase changes rebuild the spec and

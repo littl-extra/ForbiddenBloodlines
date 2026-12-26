@@ -577,11 +577,19 @@ static func _vibration_word(own: Resource) -> String:
 
 
 ## Rebuild every live air node under the host with the
-## saved mode. Locked explicit modes refuse inside.
+## own resource's live mode under the Reduce motion
+## cap, not the file: a failed Air or Reset write
+## flips the label and the resource at once, and air
+## reading the file kept the old mode under the new
+## word. Locked explicit modes refuse inside.
 static func _refresh_air(host: Node) -> void:
+	var mode := SettingsLive.air_mode_for(
+		_own(host).weather_air, SettingsLive.reduce_motion())
 	for node in host.find_children("WeatherAir", "Node3D",
 			true, false):
-		if node.has_method("refresh_saved_mode"):
+		if node.has_method("refresh_mode"):
+			node.refresh_mode(mode)
+		elif node.has_method("refresh_saved_mode"):
 			node.refresh_saved_mode()
 
 

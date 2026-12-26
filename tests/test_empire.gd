@@ -16,6 +16,7 @@ const CreatureBody = preload("res://src/creature_body.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
+const WeatherAir = preload("res://src/weather_air.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -1226,6 +1227,38 @@ func _init() -> void:
 		and SettingsLive.air_word_for("off", true)
 			== "Air: Off")
 	panel.close()
+	own_live.weather_air = prior_air
+	own_live.muted = prior_muted
+	own_live.set_volume(prior_volume)
+	# Air pays live truth like Sound and Vibration: a
+	# failed Air write flips the label and the own
+	# resource, but the refresh read the file, so the
+	# air kept running the old mode under an Off label
+	# until a retry landed. Emitters before the presses
+	# are the positive control.
+	own_live.weather_air = "full"
+	own_live.save_settings()
+	var air_probe = WeatherAir.new()
+	air_probe.name = "WeatherAir"
+	root.add_child(air_probe)
+	air_probe.configure("fight", "kiln", 0.79, 3,
+		20261224, Vector3.ZERO, Vector3(6, 1.5, 5),
+		"", "ember")
+	var air_live_before: bool = air_probe.emitter_count() > 0
+	surface_pause.open_settings(surface_res)
+	var air_path_before: String = own_live.path
+	own_live.path = air_path_before + "/watchdog/settings.json"
+	air_row.pressed.emit()
+	air_row.pressed.emit()
+	var air_failed_live: bool = air_live_before \
+		and own_live.weather_air == "off" \
+		and air_row.text == "Air: Off" \
+		and air_probe.emitter_count() == 0
+	own_live.path = air_path_before
+	panel.close()
+	check("failed air write still pays live air",
+		air_failed_live)
+	air_probe.free()
 	own_live.weather_air = prior_air
 	own_live.muted = prior_muted
 	own_live.set_volume(prior_volume)
