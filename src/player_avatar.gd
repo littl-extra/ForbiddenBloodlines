@@ -273,6 +273,12 @@ func play_attack(kind: String) -> void:
 
 
 func play_victory_hop(delay: float = 0.0) -> void:
+	# Reduce motion: you stand with the squad, no hop.
+	if preload("res://src/settings_live.gd").reduce_motion():
+		_hop_t = -1.0
+		if _inner != null:
+			_inner.position.y = 0.0
+		return
 	_hop_delay = delay
 	_hop_t = 0.0
 

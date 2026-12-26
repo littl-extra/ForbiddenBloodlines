@@ -12,6 +12,7 @@ const Clock = preload("res://src/clock.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const CreatureRig = preload("res://src/creature_rig.gd")
 const UiSound = preload("res://src/ui_sound.gd")
+const SettingsLive = preload("res://src/settings_live.gd")
 
 var fails := 0
 var passes := 0
@@ -572,6 +573,8 @@ func _init() -> void:
 		and main_scene.actor_ring_pulse(-PI / 8.0) < 0.96
 		and main_scene.actor_ring_pulse(INF) == 1.0
 		and main_scene.actor_ring_pulse(NAN) == 1.0)
+	check("actor ring holds still under reduce motion",
+		main_scene.actor_ring_pulse(PI / 8.0, true) == 1.0)
 	# The toolbox hitstop guards: freeze(0) cannot strand
 	# time_scale, a real freeze slows, leaving the tree restores.
 	var Hitstop = load("res://addons/fx/hitstop.gd")
@@ -632,6 +635,17 @@ func _init() -> void:
 		and float(win_air["lift"]) > 0.15
 		and float(win_done["lift"]) == 0.0
 		and float(CreatureRig.victory_pose(-0.3)["lift"]) == 0.0)
+	# Reduce motion stands winners still and holds floater
+	# numbers in place; row off keeps both (positive control
+	# is the hop and rise above).
+	var win_still: Dictionary = CreatureRig.victory_pose(0.55, true)
+	check("victory hop settles under reduce motion",
+		float(win_still["lift"]) == 0.0
+		and float(win_still["squash"]) == 1.0
+		and float(win_still["roll"]) == 0.0)
+	check("floater holds still under reduce motion",
+		main_scene.floater_rise(true) == 0.0
+		and main_scene.floater_rise(false) > 0.0)
 	# A captured body stays on the field while it fights the
 	# net, and only leaves once the struggle is over.
 	var prey: Dictionary = {}
@@ -845,6 +859,23 @@ func _init() -> void:
 	main_scene._unhandled_input(touch_a)
 	touch_b.pressed = false
 	main_scene._unhandled_input(touch_b)
+	# Wheel zoom pays Sensitivity like farm (flat 0.9
+	# was dead there): at sensitivity 2 the step beats
+	# the authored step, both directions.
+	var saved_sens: float = SettingsLive.res().sensitivity
+	SettingsLive.res().sensitivity = 2.0
+	main_scene._cam_zoom = 2.0
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	main_scene._unhandled_input(wheel)
+	var wheel_up_zoom: float = main_scene._cam_zoom
+	main_scene._cam_zoom = 2.0
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	main_scene._unhandled_input(wheel)
+	check("fight wheel zoom pays sensitivity",
+		wheel_up_zoom < 1.8 and main_scene._cam_zoom > 2.2)
+	SettingsLive.res().sensitivity = saved_sens
 	# Terrain truth: Upheave raises data, the hex mesh must grow.
 	var raise_pos := Vector2i(2, 2)
 	main_scene.battle.levels[raise_pos] = 3

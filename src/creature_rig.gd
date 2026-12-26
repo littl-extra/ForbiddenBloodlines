@@ -185,10 +185,12 @@ static func capture_pose(elapsed: float) -> Dictionary:
 
 ## Winners hop: a crouch, two hops (second smaller), land
 ## neutral. Delay is the caller's stagger, so a squad never
-## hops in lockstep. Pure math, pinned by the suite.
-static func victory_pose(elapsed: float) -> Dictionary:
+## hops in lockstep. Reduce motion stands the winners still;
+## the victory panel and tones still read. Pure, pinned.
+static func victory_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0, "shake": 0.0}
-	if elapsed < 0.0 or elapsed >= VICTORY_TIME:
+	if reduce or elapsed < 0.0 or elapsed >= VICTORY_TIME:
 		return pose
 	var k := elapsed / VICTORY_TIME
 	if k < 0.16:
@@ -1538,7 +1540,9 @@ func _process(delta: float) -> void:
 	var victory_tell := get_node_or_null("VictoryTell") as Node3D
 	if victory_tell:
 		victory_tell.visible = _victory_t >= 0.0 \
-			and _victory_t < VICTORY_TIME
+			and _victory_t < VICTORY_TIME \
+			and not preload("res://src/settings_live.gd") \
+				.reduce_motion()
 		if victory_tell.visible:
 			victory_tell.rotation.y = _time * 4.0
 			victory_tell.position.y = 0.18 \
@@ -1911,11 +1915,14 @@ func _process(delta: float) -> void:
 			tail.rotation.y = 0.8 * sin(_reveal_t * 16.0) \
 				* (1.0 - _reveal_t / REVEAL_TIME)
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
-		var win := victory_pose(_victory_t)
+		var win := victory_pose(_victory_t,
+			preload("res://src/settings_live.gd")
+				.reduce_motion())
 		rig.position.y += float(win["lift"])
 		rig.rotation.z += float(win["roll"])
 		rig.scale.y *= float(win["squash"])
-		if tail:
+		if tail and not preload(
+				"res://src/settings_live.gd").reduce_motion():
 			tail.rotation.y += 0.5 * sin(_victory_t * 14.0)
 	# Signature beat rides on top, then hands the body back.
 	# The aura ring flares from its cached rest scale; apex

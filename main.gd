@@ -1049,7 +1049,9 @@ func _process(delta: float) -> void:
 			and actor_body.visible and battle.winner() == ""
 		if _actor_ring.visible:
 			_actor_ring.position = actor_body.position + Vector3(0, 0.09, 0)
-			var swell := actor_ring_pulse(_ring_clock)
+			var swell := actor_ring_pulse(_ring_clock,
+				preload("res://src/settings_live.gd")
+					.reduce_motion())
 			_actor_ring.scale = Vector3(swell, 1.0, swell)
 			if _actor_ring_outer != null:
 				_actor_ring_outer.visible = true
@@ -1373,9 +1375,11 @@ static func actor_ring_spec(team: String) -> Dictionary:
 
 
 ## The ring breathes, never lunges: a five percent swell on
-## a slow sine, bounded whatever clock it is fed.
-static func actor_ring_pulse(t: float) -> float:
-	if not is_finite(t):
+## a slow sine, bounded whatever clock it is fed. Reduce
+## motion holds it still, like the chevron above it.
+static func actor_ring_pulse(t: float,
+		reduce: bool = false) -> float:
+	if reduce or not is_finite(t):
 		return 1.0
 	return clampf(1.0 + 0.05 * sin(t * 4.0), 0.95, 1.05)
 
@@ -1458,6 +1462,13 @@ func _tone(freq: float, dur: float, slide: float = 0.0,
 			0.275, music)
 
 
+## Damage and heal numbers rise and fade. Reduce motion
+## holds the number where it landed; the fade still reads,
+## like the feed hearts. Pure, pinned by the suite.
+static func floater_rise(reduce: bool = false) -> float:
+	return 0.0 if reduce else 0.9
+
+
 func _floater(at: Vector3, text: String, color: Color) -> void:
 	var label := Label3D.new()
 	label.text = text
@@ -1472,7 +1483,10 @@ func _floater(at: Vector3, text: String, color: Color) -> void:
 	_world.add_child(label)
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(label, "position:y", label.position.y + 0.9, 0.85)
+	tween.tween_property(label, "position:y",
+		label.position.y + floater_rise(
+			preload("res://src/settings_live.gd")
+				.reduce_motion()), 0.85)
 	tween.tween_property(label, "modulate:a", 0.0, 0.85)
 	tween.chain().tween_callback(label.queue_free)
 

@@ -248,6 +248,22 @@ does not ship. Introduce the consumers.
   both orientations). LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
 
+- Victory and floaters pay Reduce motion
+  2026-12-25 (watchdog): press, stamp, greet, banner,
+  card, feed, turntable, markers, air, fusion, and talk
+  bubbles honored the row; the winning squad and you
+  still hopped with orbiting motes, and damage/heal
+  numbers still rose through it. Winners stand still
+  now, motes stay home, numbers hold where they landed
+  and fade in place; victory panel, tones, and text
+  still read. Pins in test_battle_slice and
+  test_animation, row pinned both ways with row-off
+  positive control. All 21 suites green, zero script
+  errors; eyes Settings battle both orientations,
+  every row plus Close visible (renders all four hosts
+  both orientations). LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

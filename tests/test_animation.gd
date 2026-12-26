@@ -588,6 +588,8 @@ func _run() -> void:
 		if (_find(prey, "CaptureTell") as Node3D).visible:
 			cinch_seen = true
 	check("capture cinch rings ride the struggle", cinch_seen)
+	var saved_win_reduce: bool = SettingsLive.res().reduce_motion
+	SettingsLive.res().reduce_motion = false
 	prey.call("play_victory_hop", 0.0)
 	var motes_seen := false
 	for i in range(60):
@@ -595,6 +597,19 @@ func _run() -> void:
 		if (_find(prey, "VictoryTell") as Node3D).visible:
 			motes_seen = true
 	check("victory motes ride the hop", motes_seen)
+	# Reduce motion: winners stand still, motes stay home.
+	# Row pinned both ways so a saved row cannot fake it;
+	# the motes above are the row-off positive control.
+	SettingsLive.res().reduce_motion = true
+	prey.call("play_victory_hop", 0.0)
+	var calm_motes := false
+	for i in range(60):
+		prey.call("_process", 1.0 / 60.0)
+		if (_find(prey, "VictoryTell") as Node3D).visible:
+			calm_motes = true
+	check("victory motes settle under reduce motion",
+		not calm_motes)
+	SettingsLive.res().reduce_motion = saved_win_reduce
 	prey.call("set_state", "ko")
 	for i in range(90):
 		prey.call("_process", 1.0 / 60.0)
