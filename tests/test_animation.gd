@@ -474,6 +474,48 @@ func _run() -> void:
 	check("hold braces down and releases",
 		float(Rig.hold_pose(Rig.HOLD_TIME * 0.5)["squash"]) < 0.9
 		and float(Rig.hold_pose(Rig.HOLD_TIME)["squash"]) == 1.0)
+	# Reduce motion: combat impulses settle. Flash, stress,
+	# crack ring, and hold chevrons still read; recoil,
+	# tremble, snap, and brace go. Row off above is the
+	# positive control (every pose moves there).
+	var hit_still := Rig.hit_reaction_pose("kiln",
+		Rig.HIT_TIME * 0.5, true, true)
+	check("reduce motion hit keeps flash, drops body",
+		float(hit_still["flash"]) > 0.2
+		and float(hit_still["recoil"]) == 0.0
+		and float(hit_still["roll"]) == 0.0
+		and float(hit_still["squash"]) == 1.0)
+	var stress_still := Rig.poise_stress_pose(0.98, 1.0, 0.5, true)
+	check("reduce motion poise keeps stress, drops tremble",
+		float(stress_still["stress"]) > 0.8
+		and float(stress_still["shake"]) == 0.0
+		and float(stress_still["squash"]) == 1.0)
+	var crack_still := Rig.crack_pose(Rig.CRACK_TIME * 0.4, true)
+	check("reduce motion crack ring holds, no snap",
+		float(crack_still["burst"]) > 0.0
+		and float(crack_still["burst"])
+			== float(Rig.crack_pose(Rig.CRACK_TIME * 0.9,
+				true)["burst"])
+		and float(crack_still["recoil"]) == 0.0)
+	var hold_still := Rig.hold_pose(Rig.HOLD_TIME * 0.5, true)
+	check("reduce motion hold chevrons steady, no brace",
+		float(hold_still["ring"]) == 1.0
+		and float(hold_still["squash"]) == 1.0
+		and float(hold_still["lean"]) == 0.0)
+	var ko_still := Rig.transition_pose("idle", "ko", 2.0, true)
+	var ko_mid := Rig.transition_pose("idle", "ko", 0.1, true)
+	var wake_still := Rig.transition_pose("ko", "idle", 2.0, true)
+	var shake_still := Rig.transition_pose("stun", "idle",
+		0.05, true)
+	check("reduce motion KO still falls, no stagger or bounce",
+		absf(float(ko_still["roll"]) - PI / 2.2) < 0.001
+		and float(ko_still["squash"]) == 1.0
+		and float(ko_mid["roll"]) >= 0.0
+		and float(ko_mid["lift"]) == 0.0
+		and float(wake_still["roll"]) == 0.0
+		and float(shake_still["shake"]) == 0.0
+		and absf(float(Rig.transition_pose("stun", "idle",
+			0.05)["shake"])) > 0.0)
 	# Status tell motion: each status moves like itself.
 	for status in ["burn", "poison", "bleed", "root", "mark",
 			"smoke_veil", "slow", "hold"]:

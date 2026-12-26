@@ -119,10 +119,23 @@ static func transition_time(from_state: String, to_state: String) -> float:
 ## upright 0..1 scales breathing so a falling body stops
 ## idling before it lands.
 static func transition_pose(from_state: String, to_state: String,
-		elapsed: float) -> Dictionary:
+		elapsed: float, reduce: bool = false) -> Dictionary:
 	var pose := {"roll": 0.0, "lift": 0.0, "squash": 1.0,
 		"shake": 0.0, "upright": 1.0}
 	var total := transition_time(from_state, to_state)
+	# Reduce motion: the state still changes on the body
+	# (down is down, up is up), the stagger, settle
+	# bounce, overshoot, and shake-off wiggle go.
+	if reduce:
+		var rt := clampf(elapsed / total, 0.0, 1.0) \
+			if total > 0.0 else 1.0
+		if to_state == "ko":
+			pose["roll"] = (PI / 2.2) * pow(rt, 1.7)
+			pose["upright"] = 1.0 - rt
+		elif from_state == "ko":
+			pose["roll"] = (PI / 2.2) * pow(1.0 - rt, 1.5)
+			pose["upright"] = rt
+		return pose
 	if to_state == "ko":
 		var t := clampf(elapsed / total, 0.0, 1.0)
 		if t < 0.25:
@@ -221,7 +234,8 @@ static func victory_pose(elapsed: float,
 ## answer up without changing its shape. recoil is rig x,
 ## lift rig y, roll rotation.z, yaw rotation.y.
 static func hit_reaction_pose(bloodline: String,
-		elapsed: float, crit: bool = false) -> Dictionary:
+		elapsed: float, crit: bool = false,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"recoil": 0.0, "lift": 0.0, "roll": 0.0,
 		"yaw": 0.0, "squash": 1.0, "flash": 0.0}
 	if elapsed < 0.0 or elapsed >= HIT_TIME:
@@ -230,6 +244,10 @@ static func hit_reaction_pose(bloodline: String,
 	var e := sin(k * PI)
 	var decay := 1.0 - k
 	pose["flash"] = decay * decay
+	# Reduce motion: the flash and the numbers still
+	# read, the recoil, roll, and squash go.
+	if reduce:
+		return pose
 	match bloodline:
 		"kiln":
 			pose["recoil"] = -0.30 * e
@@ -278,7 +296,7 @@ static func hit_reaction_pose(bloodline: String,
 ## the remaining climb, so 80 percent trembles and 98 percent
 ## is visibly about to crack. Junk fractions read calm.
 static func poise_stress_pose(frac: float, time: float,
-		phase: float) -> Dictionary:
+		phase: float, reduce: bool = false) -> Dictionary:
 	var pose := {"shake": 0.0, "roll": 0.0, "squash": 1.0,
 		"stress": 0.0}
 	if is_nan(frac):
@@ -288,6 +306,10 @@ static func poise_stress_pose(frac: float, time: float,
 		return pose
 	var stress := pow((f - 0.70) / 0.30, 2.0)
 	pose["stress"] = stress
+	# Reduce motion: stress still reads for callers,
+	# the tremble goes.
+	if reduce:
+		return pose
 	pose["shake"] = 0.16 * stress * sin(time * 26.0 + phase)
 	pose["roll"] = 0.09 * stress * sin(time * 19.0 + phase * 2.0)
 	pose["squash"] = 1.0 - 0.07 * stress \
@@ -298,10 +320,16 @@ static func poise_stress_pose(frac: float, time: float,
 ## Poise crack recoil. Pure, pinned: a sharp backward snap
 ## that overshoots forward as it recovers, ring burst scale
 ## riding the same clock.
-static func crack_pose(elapsed: float) -> Dictionary:
+static func crack_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"recoil": 0.0, "roll": 0.0, "squash": 1.0,
 		"burst": 0.0}
 	if elapsed < 0.0 or elapsed >= CRACK_TIME:
+		return pose
+	# Reduce motion: the crack ring holds at one size,
+	# no recoil snap or overshoot.
+	if reduce:
+		pose["burst"] = 1.2
 		return pose
 	var k := elapsed / CRACK_TIME
 	pose["recoil"] = -0.34 * sin(minf(k * 1.6, 1.0) * PI) \
@@ -314,10 +342,15 @@ static func crack_pose(elapsed: float) -> Dictionary:
 
 ## Holding ground is a brace, not a freeze. Pure, pinned:
 ## crouch, lean into the front, settle, release.
-static func hold_pose(elapsed: float) -> Dictionary:
+static func hold_pose(elapsed: float,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"lift": 0.0, "lean": 0.0, "squash": 1.0,
 		"ring": 0.0}
 	if elapsed < 0.0 or elapsed >= HOLD_TIME:
+		return pose
+	# Reduce motion: chevrons hold steady, no brace dip.
+	if reduce:
+		pose["ring"] = 1.0
 		return pose
 	var k := elapsed / HOLD_TIME
 	var e := sin(k * PI)
@@ -1594,7 +1627,7 @@ func _process(delta: float) -> void:
 		var flash_k := 0.0
 		if _hit_t > 0.0:
 			flash_k = float(hit_reaction_pose(dominant,
-				HIT_TIME - _hit_t, _hit_crit)["flash"])
+				HIT_TIME - _hit_t, _hit_crit, reduce)["flash"])
 		flash_tell.visible = flash_k > 0.01
 		if flash_tell.visible:
 			var shell := flash_tell.get_node_or_null(
@@ -1604,20 +1637,20 @@ func _process(delta: float) -> void:
 					as StandardMaterial3D
 				if fmat:
 					fmat.albedo_color.a = 0.20 * flash_k
-			flash_tell.scale = Vector3.ONE \
-				* (1.0 + 0.10 * (1.0 - flash_k))
+			flash_tell.scale = Vector3.ONE * (1.0 if reduce \
+				else 1.0 + 0.10 * (1.0 - flash_k))
 	var crack_tell := get_node_or_null("PoiseCrackTell") as Node3D
 	if crack_tell:
 		crack_tell.visible = _crack_t < CRACK_TIME
 		if crack_tell.visible:
-			var burst := float(crack_pose(_crack_t)["burst"])
+			var burst := float(crack_pose(_crack_t, reduce)["burst"])
 			crack_tell.scale = Vector3.ONE * burst
-			crack_tell.rotation.y = _crack_t * 5.0
+			crack_tell.rotation.y = 0.0 if reduce else _crack_t * 5.0
 	# Hold beat chevrons flare even without a hold status.
 	var hold_tell := get_node_or_null("HoldTell") as Node3D
 	if hold_tell and _hold_t < HOLD_TIME:
 		hold_tell.visible = true
-		var hold_k := float(hold_pose(_hold_t)["ring"])
+		var hold_k := float(hold_pose(_hold_t, reduce)["ring"])
 		hold_tell.scale = Vector3.ONE * (0.85 + 0.35 * hold_k)
 	# Heat pips orbit the shoulders, faster as the stack grows
 	# hotter in feel; the shield dome breathes around the size
@@ -1699,7 +1732,8 @@ func _process(delta: float) -> void:
 				+ Vector3(0, float(trait_beat["tell_lift"]), 0)
 			trait_tell.rotation = (trest["rotation"] as Vector3) \
 				+ Vector3(0, 0, float(trait_beat["tell_spin"]))
-	var pose := transition_pose(_from_state, state, _state_t)
+	var pose := transition_pose(_from_state, state, _state_t,
+		reduce)
 	if state == "ko":
 		# Down, not dead: the fall arc, then slow shallow
 		# breathing on the ground, head and tail limp.
@@ -1750,13 +1784,14 @@ func _process(delta: float) -> void:
 	rig.rotation.z += float(trait_beat["lean"]) * idle_weight
 	# Poise stress trembles under everything short of the
 	# crack; the crack and hold beats land on top.
-	var stress := poise_stress_pose(_poise_frac, _time, _phase)
+	var stress := poise_stress_pose(_poise_frac, _time, _phase,
+		reduce)
 	if state == "idle":
 		rig.rotation.y += float(stress["shake"])
 		rig.rotation.z += float(stress["roll"])
 		rig.scale.y *= float(stress["squash"])
 	if _hold_t < HOLD_TIME:
-		var brace := hold_pose(_hold_t)
+		var brace := hold_pose(_hold_t, reduce)
 		rig.position.y += float(brace["lift"])
 		rig.rotation.z += float(brace["lean"])
 		rig.scale.y *= float(brace["squash"])
@@ -1929,14 +1964,14 @@ func _process(delta: float) -> void:
 				tip.scale = (tip_rest["scale"] as Vector3) \
 					* float(beat["tip_scale"])
 	if _crack_t < CRACK_TIME:
-		var crack := crack_pose(_crack_t)
+		var crack := crack_pose(_crack_t, reduce)
 		rig.position.x += float(crack["recoil"])
 		rig.rotation.z += float(crack["roll"])
 		rig.scale.y *= float(crack["squash"])
 	if _hit_t > 0.0:
 		_hit_t -= delta
 		var reaction := hit_reaction_pose(dominant,
-			HIT_TIME - _hit_t, _hit_crit)
+			HIT_TIME - _hit_t, _hit_crit, reduce)
 		rig.position.x += float(reaction["recoil"])
 		rig.position.y += float(reaction["lift"])
 		rig.rotation.z += float(reaction["roll"])

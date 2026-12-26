@@ -326,6 +326,22 @@ does not ship. Introduce the consumers.
   orientations). LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
 
+- Combat impulses pay Reduce motion 2026-12-25
+  (watchdog): persistent tells settled under the row;
+  the impulses beside them still moved through it: hit
+  recoil/roll/squash per bloodline, poise tremble,
+  crack snap and spinning burst, hold brace, KO stagger
+  and settle bounce, wake overshoot, stun lurch and
+  shake-off wiggle. All settle now: hit flash, poise
+  stress value, steady crack ring and hold chevrons,
+  and the KO fall itself still read, world life keeps
+  breathing. Pins in test_animation with row-off
+  positive controls. All 21 suites green, zero script
+  errors (2,385 PASS); eyes Settings battle both
+  orientations, every row plus Close visible (renders
+  all four hosts both orientations). LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
