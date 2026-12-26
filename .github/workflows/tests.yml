@@ -33,7 +33,7 @@ jobs:
           red=0
           for t in test_battle_slice test_homestead test_fusion test_expedition test_empire test_signatures test_layout test_backdrop test_skins test_icons test_animation test_farm_dressing test_palette test_farm_life test_weather test_stage_edges test_alignart test_farm_yard test_maplove test_battle_read test_cachelove test_openingart; do
             case $t in
-              test_battle_slice) floor=277 ;;
+              test_battle_slice) floor=297 ;;
               test_homestead) floor=107 ;;
               test_fusion) floor=61 ;;
               test_expedition) floor=117 ;;
@@ -48,7 +48,7 @@ jobs:
               test_palette) floor=51 ;;
               test_farm_life) floor=36 ;;
               test_maplove) floor=57 ;;
-              test_battle_read) floor=105 ;;
+              test_battle_read) floor=121 ;;
               test_cachelove) floor=31 ;;
               test_openingart) floor=48 ;;
               test_weather) floor=72 ;;

@@ -5,7 +5,7 @@ extends RefCounted
 ## nothing here touches the core. Ideas from favorite
 ## tactics games, not homage: a face queue you can read
 ## at a glance, a gold actor you cannot miss, shape plus
-## color on every tell, and one plain next-action line.
+## color on every tell, and plain button states.
 ##
 ## Color law, one job each:
 ## - Bright gold: the acting unit, NOW, nothing else.
@@ -43,7 +43,8 @@ static func side_color(team: String) -> Color:
 ## Speed to 100, so time to act is (100 - ct) / speed.
 ## Junk speed reads as 1, junk CT as 0, ties break by id
 ## so the queue never flickers between refreshes.
-static func queue_order(units: Array) -> Array:
+static func queue_order(units: Array,
+		actor_id: String = "") -> Array:
 	var rows: Array = []
 	for u in units:
 		if not (u is Dictionary):
@@ -65,6 +66,16 @@ static func queue_order(units: Array) -> Array:
 	var ids: Array = []
 	for row in rows:
 		ids.append(row["id"])
+	# Actor truth (Micheal screenshot, 2026-12-26): NOW
+	# read Ember while the buttons read You. The queue
+	# was sorted before the core clock advanced, and
+	# wait math alone can crown a different unit than
+	# next_actor picks once several counters overshoot.
+	# The core actor leads, always; wait math orders
+	# only who follows.
+	if actor_id != "" and ids.has(actor_id):
+		ids.erase(actor_id)
+		ids.push_front(actor_id)
 	return ids
 
 
@@ -208,55 +219,102 @@ static func terrain_color(level: int, kind: String = "") -> Color:
 			return Color(0.66, 0.62, 0.52)
 
 
-## The one next-action line. Plain words, actor named,
-## the useful tap named. State comes from the core via
-## main; junk state still reads as a calm instruction.
-static func hint_text(state: Dictionary) -> String:
-	var winner := String(state.get("winner", ""))
-	if winner == "player":
-		return "Squad wins. Netted creatures are yours."
-	if winner != "":
-		return "Wild wins. Knocked out, never lost."
-	var actor := short_name(String(state.get("actor_name", "")), 18)
-	if actor == "":
-		return "Watch the queue: gold acts now."
-	if String(state.get("actor_team", "")) != "player":
-		return "%s acts. Next in queue follows." % actor
-	var ready := short_name(String(state.get("ready_foe", "")), 18)
+## Capture path in plain button words (Micheal,
+## 2026-12-26): Net had no visible way in. The two
+## capture buttons now say the exact next step and
+## who it is for, so no log or hint bar has to teach
+## it. Ready means the core would capture on tap:
+## stunned, flagged Keep, wild, not a warlord, nets
+## in hand, and either in reach or free to move in.
+static func capture_state(state: Dictionary) -> Dictionary:
+	var player_turn := bool(state.get("player_turn", false))
 	var nets := int(state.get("nets", 0))
-	if ready != "" and nets > 0:
-		return "%s is stunned and flagged. Tap Net now, %s." \
-			% [ready, actor]
-	var selected := short_name(
-		String(state.get("selected_name", "")), 18)
-	if selected != "" and bool(state.get("selected_stunned", false)) \
-			and not bool(state.get("selected_keep", false)):
-		return "%s is stunned. Tap Keep, then Net captures it." \
-			% selected
-	if nets <= 0 and bool(state.get("selected_wild", false)):
-		return "%s: no nets left. Craft more on the map." % actor
-	if selected != "":
-		if bool(state.get("selected_in_reach", false)):
-			return "%s: Head hits %s. Fill poise to stun." \
-				% [actor, selected]
-		return "%s: %s is out of Head reach. Move closer." \
-			% [actor, selected]
-	if bool(state.get("moved", false)):
-		return "%s: tap a foe, then Head. Or Wait." % actor
-	return "%s: tap a blue tile to move, or tap a foe." % actor
+	# First word only: button state slots are narrow and
+	# "catch Pebble" reads whole where the full species
+	# name clips. Target card carries the full name.
+	var ready := String(state.get("ready_name", "")).split(" ")[0]
+	var selected := String(
+		state.get("selected_name", "")).split(" ")[0]
+	var selected_wild := bool(state.get("selected_wild", false))
+	var selected_keep := bool(state.get("selected_keep", false))
+	var stunned := String(
+		state.get("stunned_name", "")).split(" ")[0]
+	var keep_foe := String(
+		state.get("keep_name", "")).split(" ")[0]
+	var any_wild := bool(state.get("any_wild", false))
+	var net_state := "Keep, then stun"
+	var net_enabled := false
+	if nets <= 0:
+		net_state = "no nets"
+	elif not player_turn:
+		net_state = "not your turn"
+	elif ready != "":
+		if bool(state.get("ready_blocked", false)):
+			net_state = "move closer"
+		else:
+			net_state = "catch " + ready
+			net_enabled = true
+	elif stunned != "":
+		net_state = "Keep first"
+	elif keep_foe != "":
+		net_state = "stun " + keep_foe
+	var keep_state := "flag capture"
+	var keep_enabled := false
+	var keep_title := "Keep"
+	if not player_turn:
+		keep_state = "not your turn"
+	elif selected_wild and selected_keep:
+		keep_title = "Unkeep"
+		keep_state = "flagged"
+		keep_enabled = true
+	elif selected_wild:
+		keep_state = "flag " + selected
+		keep_enabled = true
+	elif stunned != "":
+		keep_state = "flag " + stunned
+		keep_enabled = true
+	elif any_wild:
+		keep_state = "flag nearest"
+		keep_enabled = true
+	else:
+		keep_state = "no wild foe"
+	return {
+		"net_enabled": net_enabled,
+		"net_state": net_state,
+		"keep_enabled": keep_enabled,
+		"keep_state": keep_state,
+		"keep_title": keep_title,
+	}
+
+
+## Skill button titles from the acting unit only.
+## Strike and Shove belong to You, never to a creature
+## whose turn it is; a creature wears its own Head
+## and Tail part names, wild or yours.
+static func order_titles(actor: Dictionary,
+		head_name: String, tail_name: String) -> Dictionary:
+	if actor.is_empty():
+		return {"head": "Head", "tail": "Tail"}
+	if bool(actor.get("player_avatar", false)):
+		return {"head": "Strike", "tail": "Shove"}
+	return {
+		"head": "Head · " + head_name,
+		"tail": "Tail · " + tail_name,
+	}
 
 
 ## Target card preview line, formatted from core numbers.
 static func preview_text(in_reach: bool, damage: int,
-		poise: float, net_ready: bool) -> String:
+		poise: float, net_ready: bool,
+		slot_word: String = "Head") -> String:
 	if net_ready:
 		return "NET READY: sure capture"
 	if not in_reach:
-		return "Head: out of reach"
+		return slot_word + ": out of reach"
 	var poise_word := "0"
 	if is_finite(poise) and poise > 0.0:
 		poise_word = str(int(roundf(poise)))
-	return "Head hits for %d · poise +%s" % [maxi(damage, 0),
+	return slot_word + " hits for %d · poise +%s" % [maxi(damage, 0),
 		poise_word]
 
 
@@ -282,7 +340,8 @@ static func mini_word(u: Dictionary) -> String:
 		return "KO"
 	var stunned := int(u.get("stun_turns", 0)) > 0
 	if stunned and bool(u.get("keep", false)) \
-			and bool(u.get("wild", false)):
+			and bool(u.get("wild", false)) \
+			and not bool(u.get("warlord", false)):
 		return "NET IT"
 	if stunned:
 		return "STUNNED"
@@ -347,8 +406,7 @@ static func skill_why(slot: String, part_id: String,
 
 ## Queue chips carry face, tag, and CT only. Names in
 ## every chip repeated the plates and truncated to
-## noise; NOW and NEXT names live on the actor card
-## and the hint line instead.
+## noise; NOW and NEXT names live on the actor card.
 static func chip_shows_name(index: int) -> bool:
 	return index <= 1
 
@@ -380,27 +438,62 @@ static func chip_width(panel_w: float, count: int) -> float:
 ## one table and safe-area shift rides the buttons.
 const SKILL_ICON_PX := 64
 const UTILITY_ICON_PX := 40
+const SKILL_ICON_WIDE_PX := 44
+const UTILITY_ICON_WIDE_PX := 30
 const ORDER_MARGIN := 16.0
 
 
+## Portrait keeps two readable rows. Landscape is one
+## compact row (Micheal, 2026-12-26: buttons massive,
+## log bar useless space): skill cards shrink to fit
+## beside the utility row, icons and words stay clear,
+## and the landscape stack is 100px tall so the
+## field gets the frame back. No hint or log row
+## in either orientation; button states carry it.
 static func order_layout(utility_count: int,
 		wide: bool) -> Dictionary:
 	var canvas_w := 1280.0 if wide else 720.0
-	var gap := 10.0 if wide else 8.0
-	var skill_h := 84.0 if wide else 92.0
+	var gap := 8.0
+	var count := clampi(utility_count, 1, 6)
+	var skills: Array = []
+	var utility: Array = []
+	if wide:
+		var row_h := 76.0
+		var row_top := -16.0 - row_h
+		var utility_w := 104.0
+		var skill_w := minf(320.0, (canvas_w
+			- ORDER_MARGIN * 2.0 - gap * float(count + 1)
+			- utility_w * float(count)) / 2.0)
+		var total := skill_w * 2.0 + utility_w * float(count) \
+			+ gap * float(count + 1)
+		var x := (canvas_w - total) / 2.0
+		for i in range(2):
+			skills.append([x, row_top, x + skill_w,
+				row_top + row_h])
+			x += skill_w + gap
+		for i in range(count):
+			utility.append([x, row_top, x + utility_w,
+				row_top + row_h])
+			x += utility_w + gap
+		return {
+			"skills": skills,
+			"utility": utility,
+			"panel_top": row_top - 8.0,
+			"skill_icon": SKILL_ICON_WIDE_PX,
+			"utility_icon": UTILITY_ICON_WIDE_PX,
+			"wide": true,
+		}
+	var skill_h := 92.0
 	var utility_h := 80.0
 	var utility_top := -16.0 - utility_h
 	var skill_top := utility_top - gap - skill_h
 	var skill_w := (canvas_w - ORDER_MARGIN * 2.0 - gap) / 2.0
-	var skills: Array = []
 	for i in range(2):
 		var left := ORDER_MARGIN + float(i) * (skill_w + gap)
 		skills.append([left, skill_top, left + skill_w,
 			skill_top + skill_h])
-	var count := clampi(utility_count, 1, 6)
 	var utility_w := (canvas_w - ORDER_MARGIN * 2.0
 		- gap * float(count - 1)) / float(count)
-	var utility: Array = []
 	for i in range(count):
 		var left := ORDER_MARGIN + float(i) * (utility_w + gap)
 		utility.append([left, utility_top, left + utility_w,
@@ -408,11 +501,10 @@ static func order_layout(utility_count: int,
 	return {
 		"skills": skills,
 		"utility": utility,
-		"hint_top": skill_top - gap - 64.0,
-		"hint_bottom": skill_top - gap,
-		"panel_top": skill_top - gap - 72.0,
+		"panel_top": skill_top - 8.0,
 		"skill_icon": SKILL_ICON_PX,
 		"utility_icon": UTILITY_ICON_PX,
+		"wide": false,
 	}
 
 

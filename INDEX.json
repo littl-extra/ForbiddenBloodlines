@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 203,
+ "file_count": 204,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10045,
-   "bytes": 317178
+   "lines": 10051,
+   "bytes": 317567
   },
   {
    "path": "README.md",
@@ -781,338 +781,350 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3682,
-   "bytes": 136643,
+   "lines": 3750,
+   "bytes": 138118,
    "functions": [
     {
      "name": "_ready",
-     "line": 134,
+     "line": 131,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 146,
+     "line": 143,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then the same exit the Retreat button offers."
     },
     {
      "name": "_build_stage",
-     "line": 167,
+     "line": 164,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 193,
+     "line": 190,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 490,
+     "line": 457,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 508,
+     "line": 475,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 517,
+     "line": 484,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 525,
+     "line": 492,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 532,
+     "line": 499,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 539,
+     "line": 506,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 567,
+     "line": 534,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 749,
+     "line": 716,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 777,
+     "line": 744,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_dress_skill_button",
-     "line": 787,
+     "line": 754,
      "args": "button: Button, title: String",
-     "doc": "Skill card dress: 64px painted face left, title one line, why under it, all inside the button. Children ignore the mouse so the button owns the tap, and anchors ride the rect when orientation swaps."
+     "doc": "Skill card dress: painted face left, title one line, why under it, all inside the button. Portrait face 64px, landscape 44px in the compact row. Children ignore the mouse so the button owns the tap."
     },
     {
      "name": "_order_title",
-     "line": 869,
+     "line": 837,
      "args": "button: Button"
     },
     {
      "name": "_order_state",
-     "line": 873,
+     "line": 841,
      "args": "button: Button"
     },
     {
      "name": "_order_icon",
-     "line": 877,
+     "line": 845,
      "args": "button: Button"
     },
     {
+     "name": "_set_order_font",
+     "line": 851,
+     "args": "label: Label, size: int",
+     "doc": "Font size plus the screen-scale authored meta, so an orientation swap is not undone by the next sweep."
+    },
+    {
      "name": "_layout_order_buttons",
-     "line": 884,
+     "line": 860,
      "args": "",
-     "doc": "Two-tier rects from the pure spec, both orientations. Visible utility count decides slot width, so earned Gambits/Auto join without shrinking skill cards."
+     "doc": "Rects from the pure spec, both orientations. Portrait two readable rows, landscape one compact row. Children re-dress to the row height so icons and words fit inside, never massive, never clipped."
     },
     {
      "name": "_paint_order_buttons",
-     "line": 910,
+     "line": 936,
      "args": "",
      "doc": "Disabled order buttons dim their children too; the button style alone left bright icons on dead orders."
     },
     {
      "name": "_button",
-     "line": 924,
+     "line": 950,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 936,
+     "line": 962,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 966,
+     "line": 992,
      "args": "",
      "doc": "Bloodline air names whose country the fight is in: the first wild foe's dominant line, frozen at fight start because fights take no world time."
     },
     {
      "name": "_toggle_keep",
-     "line": 985,
+     "line": 1011,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 996,
+     "line": 1054,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 1006,
+     "line": 1064,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 1045,
+     "line": 1103,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 1055,
+     "line": 1113,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 1073,
+     "line": 1131,
      "args": "event: InputEvent",
      "doc": "Two raw touches pinch (phone), magnify/wheel zoom (desktop), one finger drags/taps as emulated mouse, and taps on UI never reach the board. Pinch never selects: press drag saturates."
     },
     {
      "name": "_process",
-     "line": 1133,
+     "line": 1191,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1237,
+     "line": 1296,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 1279,
+     "line": 1336,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 1302,
+     "line": 1348,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1323,
+     "line": 1366,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1356,
+     "line": 1399,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "fanfare_notes",
-     "line": 1376,
+     "line": 1419,
      "args": "",
      "doc": "The victory fanfare is music, not an effect: both notes pay the Music row like the battle pulse, so turning music down quiets the celebration too. Part and state tones stay effects. Pure table, pinned."
     },
     {
      "name": "move_tone",
-     "line": 1392,
+     "line": 1435,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1426,
+     "line": 1469,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1448,
+     "line": 1491,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1468,
+     "line": 1511,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1483,
+     "line": 1526,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1514,
+     "line": 1557,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "_big_beat",
-     "line": 1540,
+     "line": 1583,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1578,
+     "line": 1621,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1588,
+     "line": 1631,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1603,
+     "line": 1646,
      "args": "part_id: String"
     },
     {
      "name": "floater_rise",
-     "line": 1624,
+     "line": 1667,
      "args": "reduce: bool = false",
      "doc": "Damage and heal numbers rise and fade. Reduce motion holds the number where it landed; the fade still reads, like the feed hearts. Pure, pinned by the suite."
     },
     {
      "name": "_floater",
-     "line": 1628,
+     "line": 1671,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1652,
+     "line": 1695,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_capture_reveal",
-     "line": 1873,
+     "line": 1916,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1968,
+     "line": 2011,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 2005,
+     "line": 2048,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2331,
+     "line": 2374,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2542,
+     "line": 2585,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2663,
+     "line": 2695,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2671,
+     "line": 2703,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2687,
+     "line": 2719,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2697,
+     "line": 2729,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2871,
+     "line": 2903,
      "args": "unit: Dictionary, slot: String"
     },
     {
+     "name": "_net_ready_usable",
+     "line": 2912,
+     "args": "actor: Dictionary",
+     "doc": "The foe Net would capture on tap, or empty. Core net_ready_foe is the window; warlord, empty hands, and already-moved-out-of-reach close it here so the button never promises a capture act() cannot pay."
+    },
+    {
      "name": "_refresh_orders",
-     "line": 2880,
-     "args": "",
-     "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
+     "line": 2929,
+     "args": "actor_id: String = \"\"",
+     "doc": "Order buttons tell the truth: one actor, read once from the core clock, labels that actor only, enabled only when the order can fire. Capture buttons carry the exact next step in their state words. No hint bar, no log bar."
     },
     {
      "name": "_build_tile_tells",
-     "line": 3024,
+     "line": 3085,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 3090,
+     "line": 3151,
      "args": ""
     }
    ],
@@ -1758,8 +1770,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 952,
-   "bytes": 44649,
+   "lines": 968,
+   "bytes": 45445,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2349,8 +2361,8 @@
   {
    "path": "src/battle_read.gd",
    "kind": "gd",
-   "lines": 445,
-   "bytes": 14720,
+   "lines": 537,
+   "bytes": 17414,
    "functions": [
     {
      "name": "side_color",
@@ -2358,85 +2370,79 @@
      "args": "team: String"
     },
     {
-     "name": "queue_order",
-     "line": 46,
-     "args": "units: Array",
-     "doc": "Acting order from the core's own clock: CT fills by Speed to 100, so time to act is (100 - ct) / speed. Junk speed reads as 1, junk CT as 0, ties break by id so the queue never flickers between refreshes."
-    },
-    {
      "name": "chip_spec",
-     "line": 76,
+     "line": 87,
      "args": "index: int, team: String",
      "doc": "One queue chip: NOW for the actor, NEXT for the unit after, then plain order numbers. The actor chip is gold filled with dark words; every other chip is indigo with a side-color border, so side reads even when two creatures share a species name."
     },
     {
      "name": "short_name",
-     "line": 89,
+     "line": 100,
      "args": "name: String, max_chars: int = 11",
      "doc": "Names in chips and plates stay one short line."
     },
     {
      "name": "hp_frac",
-     "line": 98,
+     "line": 109,
      "args": "hp: float, max_hp: float"
     },
     {
      "name": "hp_color",
-     "line": 107,
+     "line": 118,
      "args": "frac: float, team: String",
      "doc": "HP bar color: side color while healthy, gold under half, rose under a quarter. The number stays on the plate; the bar is the glance."
     },
     {
      "name": "status_words",
-     "line": 139,
+     "line": 150,
      "args": "u: Dictionary",
      "doc": "State words for the plate second line. The old plate computed these flags and dropped them; this is the one formatter, so words and tint can never split."
     },
     {
      "name": "tile_spec",
-     "line": 169,
+     "line": 180,
      "args": "kind: String",
      "doc": "Tile tell spec by kind. Move is the only blue fill. Attack and net read on the foe, not as tile wash: a flat diamond for in-reach, a green ring for the net window, brackets for the chosen target."
     },
     {
      "name": "terrain_color",
-     "line": 192,
+     "line": 203,
      "args": "level: int, kind: String = \"\"",
      "doc": "Terrain tiers stay distinct under the move wash: deep meadow low, meadow, dry olive, pale stone high. Painted ground kinds override with their own hue."
     },
     {
-     "name": "hint_text",
-     "line": 214,
+     "name": "capture_state",
+     "line": 229,
      "args": "state: Dictionary",
-     "doc": "The one next-action line. Plain words, actor named, the useful tap named. State comes from the core via main; junk state still reads as a calm instruction."
+     "doc": "Capture path in plain button words (Micheal, 2026-12-26): Net had no visible way in. The two capture buttons now say the exact next step and who it is for, so no log or hint bar has to teach it. Ready means the core would capture on tap: stunned, flagged Keep, wild, not a warlord, nets in hand, and "
     },
     {
      "name": "mini_word",
-     "line": 280,
+     "line": 338,
      "args": "u: Dictionary",
      "doc": "The one word a mini plate may carry. Capture state outranks everything: stunned plus Keep is the net moment and says so. Trait and long status lists never print here; the target card owns those."
     },
     {
      "name": "chip_shows_name",
-     "line": 352,
+     "line": 410,
      "args": "index: int",
-     "doc": "Queue chips carry face, tag, and CT only. Names in every chip repeated the plates and truncated to noise; NOW and NEXT names live on the actor card and the hint line instead."
+     "doc": "Queue chips carry face, tag, and CT only. Names in every chip repeated the plates and truncated to noise; NOW and NEXT names live on the actor card."
     },
     {
      "name": "chevron_offset",
-     "line": 358,
+     "line": 416,
      "args": "t: float, reduce_motion: bool",
      "doc": "Actor chevron bob: fast, small, bounded. Reduce motion parks it at rest through the same call."
     },
     {
      "name": "chip_width",
-     "line": 366,
+     "line": 424,
      "args": "panel_w: float, count: int",
      "doc": "Queue chip width inside the panel: every living unit up to the cap shares the row, never overflow."
     },
     {
      "name": "bar_spec",
-     "line": 436,
+     "line": 528,
      "args": ""
     }
    ],
@@ -2457,6 +2463,8 @@
     "TAIL_WHY",
     "SKILL_ICON_PX",
     "UTILITY_ICON_PX",
+    "SKILL_ICON_WIDE_PX",
+    "UTILITY_ICON_WIDE_PX",
     "ORDER_MARGIN",
     "HP_TRACK",
     "HP_TRACK_PRIORITY",
@@ -2468,7 +2476,7 @@
    "exports": [],
    "refs": [],
    "extends": "RefCounted",
-   "doc": "Battle readability spec: one pure table for who acts, who is next, whose side is whose, and what each tile tell means. Main builds geometry and panels from this; nothing here touches the core. Ideas from favorite tactics games, not homage: a face queue you can read at a glance, a gold actor you cannot miss, shape plus color on every tell, and one plain next-action line.  Color law, one job each: - Bright gold: the acting unit, NOW, nothing else. - Sky blue: your side, and blue move tiles only. - Dawn rose red: wild side, attack reach, target. - Capture green: net window, the capture moment. Shape backs color everywhere, so no tell is color-only: actor wears a double ring and a bobbing chevron, the target wears four corner brackets, attackable foes wear a flat diamond, move tiles are filled hexes."
+   "doc": "Battle readability spec: one pure table for who acts, who is next, whose side is whose, and what each tile tell means. Main builds geometry and panels from this; nothing here touches the core. Ideas from favorite tactics games, not homage: a face queue you can read at a glance, a gold actor you cannot miss, shape plus color on every tell, and plain button states.  Color law, one job each: - Bright gold: the acting unit, NOW, nothing else. - Sky blue: your side, and blue move tiles only. - Dawn rose red: wild side, attack reach, target. - Capture green: net window, the capture moment. Shape backs color everywhere, so no tell is color-only: actor wears a double ring and a bobbing chevron, the target wears four corner brackets, attackable foes wear a flat diamond, move tiles are filled hexes."
   },
   {
    "path": "src/bloodlines.gd",
@@ -5335,8 +5343,8 @@
   {
    "path": "tests/test_battle_read.gd",
    "kind": "gd",
-   "lines": 362,
-   "bytes": 14073,
+   "lines": 450,
+   "bytes": 18202,
    "functions": [
     {
      "name": "check",
@@ -5360,13 +5368,13 @@
     "res://src/battle_read.gd"
    ],
    "extends": "SceneTree",
-   "doc": "Battle readability pins: queue order from the core clock, chip tags, side and actor color law, plate words that actually print, tile shape law, terrain tiers, hint words, and wiring needles in main.gd. Positive controls throughout: junk reads calm, real state reads loud."
+   "doc": "Battle readability pins: queue order from the core clock, chip tags, side and actor color law, plate words that actually print, tile shape law, terrain tiers, capture words, and wiring needles in main.gd. Positive controls throughout: junk reads calm, real state reads loud."
   },
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1938,
-   "bytes": 90723,
+   "lines": 2000,
+   "bytes": 92768,
    "functions": [
     {
      "name": "check",
@@ -9090,6 +9098,39 @@
    ],
    "extends": "SceneTree",
    "doc": "Battle readability render walk: default start, move, target, and gambit states, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/battleread_render.gd -- portrait before Shots land in ../battleread_renders/ beside the tree. Mid-fight states stage a deterministic 3v3 at center field: your Kiln acting, a stunned Keep foe in net window, a poisoned foe, varied HP, poise, and CT."
+  },
+  {
+   "path": "tools/battlestrip_render.gd",
+   "kind": "gd",
+   "lines": 108,
+   "bytes": 3560,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 16,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 62,
+     "args": "scene, path: String"
+    },
+    {
+     "name": "_run",
+     "line": 79,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Battle strip render walk: actor truth, capture path, compact landscape, no log or hint bar. One orientation per run under xvfb: godot --path . --resolution 1280x720 \\ -s tools/battlestrip_render.gd -- landscape Shots land in ../battlestrip_renders/ beside the tree. States: You acting with Net unavailable, creature acting with Net ready, creature acting Keep first, wild acting with orders dead and named truthfully."
   },
   {
    "path": "tools/cachelove_render.gd",

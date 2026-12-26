@@ -2,7 +2,7 @@ extends SceneTree
 ## Battle readability pins: queue order from the core
 ## clock, chip tags, side and actor color law, plate
 ## words that actually print, tile shape law, terrain
-## tiers, hint words, and wiring needles in main.gd.
+## tiers, capture words, and wiring needles in main.gd.
 ## Positive controls throughout: junk reads calm, real
 ## state reads loud.
 
@@ -47,6 +47,19 @@ func _init() -> void:
 		{"id": "alpha", "ct": 50.0, "speed": 10},
 	])
 	check("queue ties break stable by id", tie[0] == "alpha")
+	# Actor truth: wait math crowns Ember, the core clock
+	# crowns You after overshoot. Core actor leads.
+	var overshoot := [
+		{"id": "ember", "ct": 99.0, "speed": 10},
+		{"id": "you", "ct": 95.0, "speed": 30},
+	]
+	check("queue wait math alone crowns ember",
+		BattleRead.queue_order(overshoot)[0] == "ember")
+	check("queue core actor leads over wait math",
+		BattleRead.queue_order(overshoot, "you")[0] == "you"
+		and BattleRead.queue_order(overshoot, "you")[1] == "ember")
+	check("queue junk actor ignored",
+		BattleRead.queue_order(overshoot, "ghost")[0] == "ember")
 
 	# Chips: NOW gold, NEXT named, sides bordered.
 	var now := BattleRead.chip_spec(0, "wild")
@@ -158,32 +171,86 @@ func _init() -> void:
 		BattleRead.terrain_color(99) == tiers[3]
 			and BattleRead.terrain_color(-4) == tiers[0])
 
-	# Hint words name actor and next tap.
-	check("hint net window first", BattleRead.hint_text({
-		"actor_name": "Ember Pup", "actor_team": "player",
-		"ready_foe": "Pebble Goat", "nets": 3,
-	}).contains("Tap Net now"))
-	check("hint stunned keep path", BattleRead.hint_text({
-		"actor_name": "Ember Pup", "actor_team": "player",
-		"selected_name": "Pebble Goat",
-		"selected_stunned": true, "selected_wild": true,
-		"nets": 3,
-	}).contains("Tap Keep"))
-	check("hint move first plain", BattleRead.hint_text({
-		"actor_name": "Ember Pup", "actor_team": "player",
-		"nets": 3,
-	}).contains("blue tile"))
-	check("hint out of reach says move", BattleRead.hint_text({
-		"actor_name": "Ember Pup", "actor_team": "player",
-		"selected_name": "Squall Jay", "nets": 3,
-	}).contains("out of Head reach"))
-	check("hint wild turn named", BattleRead.hint_text({
-		"actor_name": "Squall Jay", "actor_team": "wild",
-	}).contains("Squall Jay acts"))
-	check("hint junk calm", BattleRead.hint_text({}).contains(
-		"gold acts now"))
-	check("hint winner plain", BattleRead.hint_text({
-		"winner": "player"}).contains("Squad wins"))
+	# Capture words: exact next step on the buttons.
+	var cap_ready := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"ready_name": "Pebble Goat", "any_wild": true})
+	check("capture ready net catches named foe",
+		bool(cap_ready["net_enabled"])
+		and String(cap_ready["net_state"]).contains("Pebble"))
+	var cap_blocked := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"ready_name": "Pebble Goat", "ready_blocked": true,
+		"any_wild": true})
+	check("capture ready but moved far says move closer",
+		not bool(cap_blocked["net_enabled"])
+		and cap_blocked["net_state"] == "move closer")
+	var cap_keep_first := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"stunned_name": "Squall Jay", "any_wild": true})
+	check("capture stunned unflagged says keep first",
+		cap_keep_first["net_state"] == "Keep first"
+		and bool(cap_keep_first["keep_enabled"])
+		and String(cap_keep_first["keep_state"]).contains("Squall"))
+	var cap_stun := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"keep_name": "Moss Stag", "any_wild": true})
+	check("capture flagged awake says stun named foe",
+		String(cap_stun["net_state"]).contains("stun Moss"))
+	var cap_plain := BattleRead.capture_state({
+		"player_turn": true, "nets": 3, "any_wild": true})
+	check("capture plain path keep then stun, flag nearest",
+		cap_plain["net_state"] == "Keep, then stun"
+		and cap_plain["keep_state"] == "flag nearest"
+		and bool(cap_plain["keep_enabled"]))
+	var cap_selected := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"selected_name": "Thorn Hare", "selected_wild": true,
+		"any_wild": true})
+	check("capture selected foe flagged by name",
+		String(cap_selected["keep_state"]).contains("Thorn"))
+	var cap_flagged := BattleRead.capture_state({
+		"player_turn": true, "nets": 3,
+		"selected_name": "Thorn Hare", "selected_wild": true,
+		"selected_keep": true, "any_wild": true})
+	check("capture flagged foe unkeep offered",
+		cap_flagged["keep_title"] == "Unkeep"
+		and cap_flagged["keep_state"] == "flagged")
+	var cap_no_nets := BattleRead.capture_state({
+		"player_turn": true, "nets": 0,
+		"ready_name": "Pebble Goat", "any_wild": true})
+	check("capture no nets plain, net dead",
+		cap_no_nets["net_state"] == "no nets"
+		and not bool(cap_no_nets["net_enabled"]))
+	var cap_wild_turn := BattleRead.capture_state({
+		"player_turn": false, "nets": 3,
+		"ready_name": "Pebble Goat", "any_wild": true})
+	check("capture wild turn both buttons say so",
+		cap_wild_turn["net_state"] == "not your turn"
+		and cap_wild_turn["keep_state"] == "not your turn"
+		and not bool(cap_wild_turn["net_enabled"])
+		and not bool(cap_wild_turn["keep_enabled"]))
+	var cap_none := BattleRead.capture_state({
+		"player_turn": true, "nets": 3, "any_wild": false})
+	check("capture no wild foe plain",
+		cap_none["keep_state"] == "no wild foe"
+		and not bool(cap_none["keep_enabled"]))
+	# Order titles: Strike/Shove only ever mean You.
+	var titles_you := BattleRead.order_titles(
+		{"player_avatar": true}, "Ember Lob", "Smoke Veil")
+	check("avatar titles strike shove",
+		titles_you["head"] == "Strike"
+		and titles_you["tail"] == "Shove")
+	var titles_creature := BattleRead.order_titles(
+		{"player_avatar": false}, "Ember Lob", "Smoke Veil")
+	check("creature titles own parts never strike",
+		String(titles_creature["head"]).contains("Ember Lob")
+		and String(titles_creature["tail"]).contains("Smoke Veil"))
+	check("empty actor titles plain head tail",
+		BattleRead.order_titles({}, "x", "y")["head"] == "Head")
+	check("warlord mini word never net it",
+		BattleRead.mini_word({"stun_turns": 1, "keep": true,
+			"wild": true, "warlord": true}) == "STUNNED")
 
 	# Preview and chevron.
 	check("preview net ready loud",
@@ -191,6 +258,9 @@ func _init() -> void:
 			.contains("NET READY"))
 	check("preview numbers", BattleRead.preview_text(
 		true, 17, 20.4, false) == "Head hits for 17 · poise +20")
+	check("preview avatar says strike not head",
+		BattleRead.preview_text(false, 9, 10, false, "Strike")
+			== "Strike: out of reach")
 	check("preview out of reach",
 		BattleRead.preview_text(false, 17, 20, false)
 			.contains("out of reach"))
@@ -201,8 +271,8 @@ func _init() -> void:
 		BattleRead.chevron_offset(0.3, true) == 0.0
 			and BattleRead.chevron_offset(NAN, false) == 0.0)
 
-	# Wiring needles: main builds from the spec, hint
-	# panel visible, decor off tiles, camera finds actor.
+	# Wiring needles: main builds from the spec, no
+	# log or hint bar, decor off tiles, camera actor.
 	var main_src := FileAccess.get_file_as_string(
 		"res://main.gd")
 	check("main preloads battle read spec",
@@ -211,8 +281,12 @@ func _init() -> void:
 		main_src.contains("BattleRead.queue_order"))
 	check("main chips from spec",
 		main_src.contains("BattleRead.chip_spec"))
-	check("main hint from spec",
-		main_src.contains("BattleRead.hint_text"))
+	check("main capture state from spec",
+		main_src.contains("BattleRead.capture_state"))
+	check("main order titles from spec",
+		main_src.contains("BattleRead.order_titles"))
+	check("main queue pins core actor",
+		main_src.contains("queue_order(living, actor_id)"))
 	check("main plates print status words",
 		main_src.contains("BattleRead.status_words"))
 	check("main move tiles from spec",
@@ -221,8 +295,11 @@ func _init() -> void:
 		main_src.contains("BattleRead.tile_spec(\"attack\")"))
 	check("no decor scatter on playable tiles",
 		not main_src.contains("Decor scatter"))
-	check("hint label not hidden",
-		not main_src.contains("_think_label.visible = false"))
+	check("no log or hint bar built",
+		not main_src.contains("_hint_panel")
+		and not main_src.contains("_log_label")
+		and not main_src.contains("_think_label")
+		and not main_src.contains("hint_text"))
 	check("actor chevron built",
 		main_src.contains("_actor_chevron"))
 	check("target brackets built",
@@ -304,32 +381,43 @@ func _init() -> void:
 	check("main chip names from spec",
 		main_src.contains("BattleRead.chip_shows_name"))
 
-	# Bottom orders: skill cards wide, utility slots
-	# fit six, icons large, stack inside the frame.
+	# Bottom orders: portrait two readable rows,
+	# landscape one compact row, no hint or log row.
 	var tall := BattleRead.order_layout(6, false)
 	var wide := BattleRead.order_layout(6, true)
 	check("skill cards half frame portrait",
 		tall["skills"][0][2] - tall["skills"][0][0] >= 330.0
 		and tall["skills"][1][2] <= 704.0)
-	check("skill cards half frame landscape",
-		wide["skills"][0][2] - wide["skills"][0][0] >= 600.0
-		and wide["skills"][1][2] <= 1264.0)
+	check("landscape skill cards shrunk beside utility",
+		wide["skills"][0][2] - wide["skills"][0][0] >= 260.0
+		and wide["skills"][0][2] - wide["skills"][0][0] <= 320.0
+		and wide["utility"][5][2] <= 1264.0)
+	check("landscape one row skills utility same top",
+		wide["skills"][0][1] == wide["utility"][0][1]
+		and wide["skills"][0][3] == wide["utility"][0][3])
+	check("landscape stack compact field gets frame",
+		absf(float(wide["panel_top"])) <= 100.0
+		and absf(float(tall["panel_top"])) <= 204.0)
+	check("no hint row in layout spec",
+		not tall.has("hint_top") and not wide.has("hint_top"))
 	check("utility six fit portrait",
 		tall["utility"].size() == 6
 		and tall["utility"][5][2] <= 704.0
 		and tall["utility"][0][2] - tall["utility"][0][0] >= 100.0)
-	check("utility four wider than six",
+	check("utility four wider than six portrait",
 		BattleRead.order_layout(4, false)["utility"][0][2]
 		> tall["utility"][0][2])
-	check("order icons large clear",
+	check("landscape four utility skill cards roomier",
+		BattleRead.order_layout(4, true)["skills"][0][2]
+		- BattleRead.order_layout(4, true)["skills"][0][0]
+		> wide["skills"][0][2] - wide["skills"][0][0])
+	check("order icons clear both orientations",
 		tall["skill_icon"] >= 56
-		and tall["utility_icon"] >= 36)
-	check("hint above skill cards no overlap",
-		tall["hint_bottom"] <= tall["skills"][0][1]
-		and wide["hint_bottom"] <= wide["skills"][0][1])
-	check("utility row below skills no overlap",
-		tall["utility"][0][1] >= tall["skills"][0][3]
-		and wide["utility"][0][1] >= wide["skills"][0][3])
+		and tall["utility_icon"] >= 36
+		and wide["skill_icon"] >= 44
+		and wide["utility_icon"] >= 30)
+	check("portrait utility row below skills no overlap",
+		tall["utility"][0][1] >= tall["skills"][0][3])
 	check("order layout junk utility clamps",
 		BattleRead.order_layout(99, false)["utility"].size() == 6
 		and BattleRead.order_layout(0, false)["utility"].size() == 1)

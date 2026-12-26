@@ -806,9 +806,14 @@ func _init() -> void:
 		u["stun_turns"] = 0
 	main_scene._selected_target = ""
 	main_scene._refresh_orders()
-	check("orders live on player turn, net and keep gated",
+	check("orders live, net gated, keep flag nearest usable",
 		not main_scene._head_button.disabled and not main_scene._tail_button.disabled
-		and main_scene._net_button.disabled and main_scene._keep_button.disabled)
+		and main_scene._net_button.disabled
+		and not main_scene._keep_button.disabled
+		and main_scene._order_state(main_scene._keep_button).text
+			== "flag nearest"
+		and main_scene._order_state(main_scene._net_button).text
+			== "Keep, then stun")
 	var acting: Dictionary = main_scene.battle.unit(main_scene.battle.next_actor())
 	check("order buttons name the real parts",
 		main_scene._order_title(main_scene._head_button).text
@@ -816,30 +821,87 @@ func _init() -> void:
 		and main_scene._order_title(main_scene._tail_button).text
 			== "Tail · " + main_scene._part_name(acting, "tail")
 		and main_scene._order_icon(main_scene._head_button).size.x >= 56.0)
-	# Layout truth (audit 18): stretch aspect is expand, so
-	# battle controls anchor to their edges instead of fixed
-	# pixels. Orders ride the bottom, panels center, the title
-	# and hint wrap inside the frame instead of running off it.
+	# Actor truth scene pin (Micheal screenshot): wait
+	# math crowns Ember, core clock crowns You. NOW card,
+	# queue, and Strike/Shove must all name You.
+	var squad: Array = main_scene.battle.units.filter(
+		func(u): return u["team"] == "player")
+	var ember_u: Dictionary = squad[0]
+	var you_u: Dictionary = squad[1]
+	var ember_name := String(ember_u["name"])
+	var you_name := String(you_u["name"])
+	for u in main_scene.battle.units:
+		u["ct"] = 0.0
+		u["speed"] = 1
+		u["keep"] = false
+		u["stun_turns"] = 0
+		u["moved_by_hand"] = false
+	ember_u["name"] = "Ember"
+	ember_u["ct"] = 99.0
+	ember_u["speed"] = 10
+	ember_u["player_avatar"] = false
+	you_u["name"] = "You"
+	you_u["ct"] = 95.0
+	you_u["speed"] = 30
+	you_u["player_avatar"] = true
+	main_scene._selected_target = ""
+	main_scene._refresh()
+	check("now card and buttons same actor you",
+		main_scene._card.text.contains("NOW  You")
+		and main_scene._order_title(main_scene._head_button).text
+			== "Strike"
+		and main_scene._order_title(main_scene._tail_button).text
+			== "Shove")
+	var prey_u: Dictionary = main_scene.battle.units.filter(
+		func(u): return bool(u["wild"]))[0]
+	prey_u["keep"] = false
+	prey_u["stun_turns"] = 2
+	main_scene._selected_target = ""
+	main_scene._refresh_orders()
+	check("net unavailable says keep first, keep names foe",
+		main_scene._net_button.disabled
+		and main_scene._order_state(main_scene._net_button).text
+			== "Keep first"
+		and not main_scene._keep_button.disabled
+		and main_scene._order_state(main_scene._keep_button).text
+			.contains(String(prey_u["name"]).split(" ")[0]))
+	main_scene._toggle_keep()
+	check("keep tap flags stunned foe, net catches",
+		bool(prey_u["keep"])
+		and main_scene._selected_target == String(prey_u["id"])
+		and not main_scene._net_button.disabled
+		and main_scene._order_state(main_scene._net_button).text
+			.contains("catch"))
+	ember_u["name"] = ember_name
+	you_u["name"] = you_name
+	you_u["player_avatar"] = false
+	prey_u["keep"] = false
+	prey_u["stun_turns"] = 0
+	main_scene._selected_target = ""
+	# Layout truth: orders ride the bottom stack, panels
+	# center, title wraps inside the frame. No log or
+	# hint bar in the stack.
 	check("order buttons ride one bottom stack",
 		main_scene._head_button.get_parent() == main_scene._action_bar
 		and main_scene._net_button.get_parent() == main_scene._action_bar
 		and main_scene._action_bar.anchor_top == 1.0
 		and main_scene._action_bar.anchor_bottom == 1.0
-		and main_scene._head_button.offset_bottom
-			<= main_scene._net_button.offset_top
+		and (main_scene._head_button.offset_bottom
+				<= main_scene._net_button.offset_top
+			or main_scene._head_button.offset_top
+				== main_scene._net_button.offset_top)
 		and main_scene._pause_button.anchor_top == 0.0)
 	check("battle panels center on any frame",
 		main_scene._victory_panel.anchor_left == 0.5
 		and main_scene._retreat_panel.anchor_top == 0.5
 		and main_scene._editor.anchor_right == 0.5)
-	check("battle title and hint wrap inside the frame",
+	check("battle title wraps inside the frame",
 		main_scene._title.anchor_right == 1.0
-		and main_scene._title.autowrap_mode != TextServer.AUTOWRAP_OFF
-		and main_scene._think_label.anchor_right == 1.0
-		and main_scene._think_label.autowrap_mode != TextServer.AUTOWRAP_OFF)
-	check("log rides hint inside bottom stack",
-		main_scene._log_label.get_parent() == main_scene._hint_panel
-		and main_scene._hint_panel.get_parent() == main_scene._action_bar)
+		and main_scene._title.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	check("no log or hint bar in bottom stack",
+		main_scene.get("_hint_panel") == null
+		and main_scene.get("_log_label") == null
+		and main_scene.get("_think_label") == null)
 	var title_scene = load("res://title.tscn").instantiate()
 	root.add_child(title_scene)
 	var menu_anchored := true
