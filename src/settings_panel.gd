@@ -94,6 +94,17 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		option.item_selected.connect(func(_i: int) -> void:
 			if panel.visible:
 				_play_preview_tone(host, false))
+	# Sensitivity and Camera distance releases answer
+	# like the volume releases and dropdown choices:
+	# both drags committed silent, and sensitivity
+	# changes nothing visible in the panel at all, so
+	# the value landed with no reply. Release tones in
+	# the click voice, paying SFX; an unchanged release
+	# stays silent and Sound Off still mutes it.
+	for slider in [panel._sens, panel._dist]:
+		slider.drag_ended.connect(func(changed: bool) -> void:
+			if changed and panel.visible:
+				_play_preview_tone(host, false))
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
 	var controls = panel.find_child("Controls", true, false)

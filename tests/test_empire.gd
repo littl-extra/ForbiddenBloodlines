@@ -907,6 +907,38 @@ func _init() -> void:
 	check("dropdown choices answer in the click voice",
 		quality_choice_tones and frames_choice_tones
 		and muted_choice_silent)
+	# Sensitivity and Camera distance releases answer
+	# too: volume releases blip and dropdown choices
+	# tone, but these two drags committed silent, and
+	# sensitivity changes nothing visible in the panel
+	# at all. Release tones in the click voice paying
+	# SFX; an unchanged release and Sound Off stay
+	# silent (negative controls).
+	own_preview.set_muted(false)
+	panel._sfx.value = 0.35
+	var tones_drag_before: int = ui_live.tones_played()
+	panel._sens.drag_ended.emit(true)
+	var sens_release_tones: bool = \
+		ui_live.tones_played() == tones_drag_before + 1
+	tones_drag_before = ui_live.tones_played()
+	panel._dist.drag_ended.emit(true)
+	var dist_release_tones: bool = \
+		ui_live.tones_played() == tones_drag_before + 1
+	tones_drag_before = ui_live.tones_played()
+	panel._sens.drag_ended.emit(false)
+	var unchanged_release_silent: bool = \
+		ui_live.tones_played() == tones_drag_before
+	own_preview.set_muted(true)
+	panel._dist.drag_ended.emit(true)
+	var muted_release_silent: bool = \
+		ui_live.tones_played() == tones_drag_before
+	panel._sfx.value = saved_sfx
+	own_preview.set_muted(prior_muted_preview)
+	own_preview.set_volume(prior_own_volume)
+	check("sensitivity and camera releases answer",
+		sens_release_tones and dist_release_tones
+		and unchanged_release_silent
+		and muted_release_silent)
 	# Save answers on its face: a click was the only
 	# reply, so Sound Off showed nothing and a failed
 	# write looked saved. Press reads Saved, a row

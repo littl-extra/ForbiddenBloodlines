@@ -1067,6 +1067,23 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Sensitivity and camera releases answer 2026-12-26
+  (watchdog): volume releases blipped and dropdown
+  choices toned, but Sensitivity and Camera distance
+  drags committed silent, and sensitivity changes
+  nothing visible in the panel at all. Release now
+  tones in the click voice paying SFX; an unchanged
+  release stays silent and Sound Off still mutes it.
+  Pin in test_empire, red before green, unchanged and
+  muted negative controls. 22 of 23 suites green,
+  zero script errors (2,764 PASS); eyes title
+  portrait and battle landscape, every row plus Save,
+  Reset, and Close visible (renders all six hosts
+  both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 
