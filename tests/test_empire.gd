@@ -548,6 +548,24 @@ func _init() -> void:
 		and air_ctrl.get_index() < footnote_row.get_index()
 		and door_ctrl.get_index() < footnote_row.get_index()
 		and footnote_row.get_index() < save_ctrl.get_index())
+	# The footnote rested in the right place and muted
+	# ink, but _apply_sizes sized every label alike, so
+	# the small print read at full row size, three lines
+	# competing with the controls above it. Footnote
+	# words run smaller than row words; the Sound row
+	# and the title are the positive controls.
+	var footnote_label := footnote_row as Label
+	var sound_ctrl := panel.find_child("SoundRow",
+		true, false) as Button
+	var title_label := panel.find_child("Title",
+		true, false) as Label
+	check("settings privacy reads as small print",
+		footnote_label != null and sound_ctrl != null
+		and title_label != null
+		and footnote_label.get_theme_font_size("font_size")
+			< sound_ctrl.get_theme_font_size("font_size")
+		and sound_ctrl.get_theme_font_size("font_size")
+			< title_label.get_theme_font_size("font_size"))
 	# Quality words read in plain order: the lowest
 	# tier wore the internal name "Best quality" under
 	# Ultra and Maximum, so the bottom of the row read

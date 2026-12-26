@@ -415,7 +415,14 @@ func _apply_sizes(f: float) -> void:
 		_box.add_theme_constant_override(
 			"separation", separation_for(f))
 	for label in find_children("*", "Label", true, false):
-		var size := 32 if label.name == "Title" else 22
+		# The privacy footnote rests below the rows in
+		# muted ink, but sizing every label alike left
+		# its small print at full row size, three lines
+		# competing with the controls. Footnote words
+		# run smaller, like the title footer's.
+		var size := 32 if label.name == "Title" \
+			else 17 if label.name == "PrivacySummary" \
+			else 22
 		label.add_theme_font_size_override("font_size", int(size * f))
 	for button in find_children("*", "Button", true, false):
 		button.custom_minimum_size = Vector2(160 * f, 56 * f)
@@ -469,9 +476,14 @@ func _fit_panel(vp: Vector2, f: float) -> void:
 	var content := _box.get_combined_minimum_size() if _box else Vector2.ZERO
 	# Separations and wrapped lines do not scale with the
 	# rows, so one proportional shrink under-shoots:
-	# iterate against the measured height.
+	# iterate against the measured height. Near the fit
+	# each pass reclaims only about a percent, and four
+	# passes stopped 3px short in landscape once the
+	# privacy footnote shrank to small print and the
+	# first shrink landed higher; iterate to the fit
+	# or the floor, not to a count that can run out.
 	var cur := f
-	for i in 4:
+	for i in 16:
 		if content.y <= avail or cur <= 0.65:
 			break
 		var shrunk := maxf(0.65, cur * avail / content.y * 0.99)

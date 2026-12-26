@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1254,
-   "bytes": 59303,
+   "lines": 1296,
+   "bytes": 61391,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5534,8 +5534,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1859,
-   "bytes": 76893,
+   "lines": 1877,
+   "bytes": 77711,
    "functions": [
     {
      "name": "check",
@@ -8329,8 +8329,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 488,
-   "bytes": 17747,
+   "lines": 500,
+   "bytes": 18304,
    "functions": [
     {
      "name": "_ready",
@@ -8417,7 +8417,7 @@
     },
     {
      "name": "_fit_panel",
-     "line": 448,
+     "line": 455,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }

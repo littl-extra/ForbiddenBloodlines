@@ -1176,6 +1176,28 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Privacy reads as small print 2026-12-26
+  (watchdog): the footnote rested below the rows in
+  muted ink, but _apply_sizes sized every label
+  alike, so its small print read at full row size,
+  three lines competing with the controls. Footnote
+  words run at footer size now. The shrink exposed
+  the fit loop stopping short: four proportional
+  passes ran out 3px past the landscape scroll area
+  once the first shrink landed higher, Close clipped
+  under the fat bar; the loop iterates to the fit or
+  the floor. Pin in test_empire, red before green,
+  Sound row and title sizes as positive controls;
+  landscape fit pin caught the loop. 22 of 23 suites
+  green, zero script errors (2,769 PASS); eyes title
+  portrait and landscape and battle landscape, every
+  row plus Save, Reset, and Close visible, no
+  scrollbar (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
 
 ## 2. Title and first minute
 
