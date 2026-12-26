@@ -23,6 +23,7 @@ var _lobby: OptionButton
 var _scheme: OptionButton
 var _frames: OptionButton
 var _motion: CheckButton
+var _save_button: Button
 var _panel: PanelContainer
 var _box: VBoxContainer
 ## Slider -> [value Label, format word]. A slider with
@@ -147,8 +148,22 @@ func _ready() -> void:
 	var save := Button.new()
 	save.name = "Save"
 	save.text = "Save"
-	save.pressed.connect(_save)
+	_save_button = save
+	# Save answered with a click only: with Sound Off
+	# the press showed nothing at all, and a failed
+	# write looked exactly like a saved one. The button
+	# says what happened until a row changes again.
+	save.pressed.connect(func() -> void:
+		save.text = save_word(_save()))
 	box.add_child(save)
+	for slider in [_sfx, _music, _sens, _dist]:
+		slider.value_changed.connect(
+			func(_v: float) -> void: save.text = "Save")
+	for option in [_quality, _lobby, _scheme, _frames]:
+		option.item_selected.connect(
+			func(_i: int) -> void: save.text = "Save")
+	_motion.toggled.connect(
+		func(_on: bool) -> void: save.text = "Save")
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = "Reset to Defaults"
@@ -259,10 +274,20 @@ func _refresh() -> void:
 		var entry: Array = _value_labels[slider]
 		(entry[0] as Label).text = value_word(
 			(slider as HSlider).value, String(entry[1]))
+	# Open and Reset restate the action word: the rows
+	# read saved truth again, last press's answer is over.
+	if _save_button != null:
+		_save_button.text = "Save"
 
-func _save() -> void:
+## Pure: the Save button's answer. A failed write reads
+## failed in plain words, never dressed as saved.
+static func save_word(ok: bool) -> String:
+	return "Saved" if ok else "Save failed"
+
+
+func _save() -> bool:
 	if _settings == null:
-		return
+		return false
 	_settings.sfx_volume = _sfx.value
 	_settings.music_volume = _music.value
 	_settings.sensitivity = _sens.value
@@ -272,8 +297,9 @@ func _save() -> void:
 	_settings.reduce_motion = _motion.button_pressed
 	_settings.ui_scheme = _scheme.selected
 	_settings.frame_cap = _frames.get_selected_id()
-	_settings.save()
+	var ok: bool = _settings.save()
 	applied.emit()
+	return ok
 
 func _apply_scale() -> void:
 	var vp := get_viewport_rect().size

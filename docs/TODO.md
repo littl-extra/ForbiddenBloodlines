@@ -802,6 +802,19 @@ does not ship. Introduce the consumers.
   all six hosts both orientations), slab gone,
   Close whole. INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Save answers on its face 2026-12-26 (watchdog):
+  Save replied with a click only, so Sound Off showed
+  nothing and a failed write looked exactly like a
+  saved one, the write result swallowed. The button
+  now reads Saved or Save failed in plain words until
+  a row changes, and open/Reset restate the action
+  word. Pin in test_empire with row-change rearm and
+  failure-word controls. All 21 suites green, zero
+  script errors (2,565 PASS); eyes title portrait and
+  battle landscape, every row plus Save and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

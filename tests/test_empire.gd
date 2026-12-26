@@ -806,6 +806,23 @@ func _init() -> void:
 		sfx_blip and music_blip and muted_blip_silent
 		and not bool(SettingsPanel.preview_tone(false)["music"])
 		and bool(SettingsPanel.preview_tone(true)["music"]))
+	# Save answers on its face: a click was the only
+	# reply, so Sound Off showed nothing and a failed
+	# write looked saved. Press reads Saved, a row
+	# change restores the action word, failure reads
+	# failed. Restore the row before Close saves.
+	var save_button := panel.find_child("Save", true,
+		false) as Button
+	save_button.pressed.emit()
+	var save_answered: bool = save_button.text == "Saved"
+	panel._sfx.value = 0.35
+	var save_rearmed: bool = save_button.text == "Save"
+	panel._sfx.value = saved_sfx
+	own_preview.set_volume(prior_own_volume)
+	check("save button answers, row change rearms it",
+		save_answered and save_rearmed
+		and panel.save_word(true) == "Saved"
+		and panel.save_word(false) == "Save failed")
 	panel._frames.selected = 1
 	panel.close()
 	check("close saves, applies frame cap, and reports",

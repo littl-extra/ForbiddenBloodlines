@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9841,
-   "bytes": 308648
+   "lines": 9847,
+   "bytes": 309050
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 882,
-   "bytes": 41195,
+   "lines": 900,
+   "bytes": 42053,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5385,8 +5385,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1397,
-   "bytes": 57723,
+   "lines": 1414,
+   "bytes": 58443,
    "functions": [
     {
      "name": "check",
@@ -8133,70 +8133,76 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 376,
-   "bytes": 13484,
+   "lines": 402,
+   "bytes": 14491,
    "functions": [
     {
      "name": "_ready",
-     "line": 34,
+     "line": 35,
      "args": ""
     },
     {
      "name": "add_extra_row",
-     "line": 167,
+     "line": 182,
      "args": "row: Control",
      "doc": "Extra rows (cooldown display) live in the scroll box before Save, not floating absolute outside the panel."
     },
     {
      "name": "bind",
-     "line": 172,
+     "line": 187,
      "args": "settings: Resource"
     },
     {
      "name": "open",
-     "line": 176,
+     "line": 191,
      "args": ""
     },
     {
      "name": "close",
-     "line": 183,
+     "line": 198,
      "args": ""
     },
     {
      "name": "value_word",
-     "line": 194,
+     "line": 209,
      "args": "value: float, format: String",
      "doc": "Pure: one slider value in plain words. Percent for volumes, times for sensitivity, one decimal for camera distance; junk reads as no value, never a made-up number."
     },
     {
      "name": "_refresh",
-     "line": 236,
+     "line": 251,
      "args": ""
     },
     {
+     "name": "save_word",
+     "line": 284,
+     "args": "ok: bool",
+     "doc": "Pure: the Save button's answer. A failed write reads failed in plain words, never dressed as saved."
+    },
+    {
      "name": "_save",
-     "line": 263,
+     "line": 288,
      "args": ""
     },
     {
      "name": "_apply_scale",
-     "line": 278,
+     "line": 304,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 295,
+     "line": 321,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 301,
+     "line": 327,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 336,
+     "line": 362,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }
