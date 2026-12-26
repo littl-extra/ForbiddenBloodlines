@@ -1009,6 +1009,27 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice.
 
+- Reset answers its own failed write 2026-12-26
+  (watchdog): Reset persists the toolbox file on
+  its press, but reset() dropped the write's answer,
+  so a failed Reset left defaults on the rows under
+  a plain Save face while the file kept the old
+  values, reverting next launch if the app died
+  before Close retried. reset() now reports the
+  write (and pays the panel's save path), a failed
+  Reset reads Save failed at once, and Close holds
+  once like any failed save. Pin in test_empire,
+  red before green. 22 of 23 suites green, zero
+  script errors (2,760 PASS), six scene boots
+  clean; eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

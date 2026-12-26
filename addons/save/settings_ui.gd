@@ -185,9 +185,16 @@ func _ready() -> void:
 	# Reset left over a failed write of the reset values
 	# with no warning.
 	reset.pressed.connect(func() -> void:
-		_settings.reset()
+		var landed: bool = _settings.reset(_save_path)
 		_refresh()
 		note_row_changed()
+		# Reset persists on its press like the extra
+		# rows, so its failed write answers at once
+		# over the plain face _refresh restated; the
+		# exit stays unarmed, Close retries and holds
+		# once before leaving.
+		if not landed:
+			note_save_failed()
 		applied.emit())
 	box.add_child(reset)
 	var close_button := Button.new()

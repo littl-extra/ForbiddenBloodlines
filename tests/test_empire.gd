@@ -993,6 +993,31 @@ func _init() -> void:
 		and extra_second
 		and not reset_first and not reset_retry
 		and reset_second and not panel.visible)
+	# Reset writes the toolbox file on its own press,
+	# and that write's failure was swallowed whole:
+	# reset() saved and dropped the answer, so the rows
+	# read defaults under a plain Save face while the
+	# file kept the old values, reverting next launch
+	# if the app died before Close retried. A failed
+	# Reset reads Save failed at once, Close holds
+	# once like any failed save, second exit leaves.
+	# Good-path Reset below is the positive control.
+	surface_pause.open_settings(surface_res)
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	var reset_warned: bool = \
+		save_button.text == "Save failed" and panel.visible
+	var reset_held: bool = not panel.close() \
+		and panel.visible \
+		and save_button.text == "Save failed"
+	var reset_left: bool = panel.close()
+	panel._save_path = ""
+	surface_pause.open_settings(surface_res)
+	panel.close()
+	check("reset save failure warns and holds exit",
+		reset_warned and reset_held
+		and reset_left and not panel.visible)
 	# The extra rows write their own file on the press,
 	# and that write's failure was swallowed whole: the
 	# label flipped, Save read plain, Close left over a
