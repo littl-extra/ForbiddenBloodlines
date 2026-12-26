@@ -1358,6 +1358,16 @@ static func burst_spec(event: String) -> Dictionary:
 	return {}
 
 
+## Reduce motion throws no particle burst: the fusion and
+## capture ceremonies already held theirs, but the big-beat
+## and move-dust bursts flew through the row, capture's own
+## _big_beat included. Splat, buzz, hitstop, and floater
+## still read; only the flying particles settle. Pure.
+static func burst_count(count: int,
+		reduce: bool = false) -> int:
+	return 0 if reduce else maxi(count, 0)
+
+
 ## Whose turn it is reads on the field, not only in the turn
 ## strip: a breathing ring under the acting creature, blue
 ## for yours (the move-range color), red for a wild. It sits
@@ -1394,8 +1404,12 @@ func _big_beat(event: String, at: Vector3) -> void:
 	_buzz(event)
 	var spec := burst_spec(event)
 	if not spec.is_empty() and _world:
-		FX.burst(_world, at + Vector3(0, 0.8, 0),
-			spec["color"], int(spec["count"]))
+		var count := burst_count(int(spec["count"]),
+			preload("res://src/settings_live.gd")
+				.reduce_motion())
+		if count > 0:
+			FX.burst(_world, at + Vector3(0, 0.8, 0),
+				spec["color"], count)
 		if event in ["poise_broken", "down"]:
 			FX.splat(_world, at, Color(0.85, 0.78, 0.65), 0.42)
 	var frames := hitstop_frames(event)
@@ -1416,8 +1430,12 @@ func _move_splat(bloodline: String, limbs: String,
 		return
 	var style := CreatureRig.splat_style(bloodline, landing, limbs)
 	FX.splat(_world, at, style["color"], float(style["radius"]))
-	FX.burst(_world, at + Vector3(0, 0.12, 0),
-		style["color"], int(style["count"]))
+	var count := burst_count(int(style["count"]),
+		preload("res://src/settings_live.gd")
+			.reduce_motion())
+	if count > 0:
+		FX.burst(_world, at + Vector3(0, 0.12, 0),
+			style["color"], count)
 
 
 func _buzz(event: String) -> void:
@@ -1719,9 +1737,10 @@ func _capture_reveal(unit: Dictionary, at: Vector3) -> void:
 	_big_beat("netted", at)
 	var reduce := preload("res://src/settings_live.gd") \
 		.reduce_motion()
-	if not reduce:
+	var reveal_count := burst_count(22, reduce)
+	if reveal_count > 0:
 		FX.burst(_world, at + Vector3(0, 1.0, 0),
-			Color(1.0, 0.85, 0.35), 22)
+			Color(1.0, 0.85, 0.35), reveal_count)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.55

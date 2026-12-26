@@ -341,6 +341,21 @@ does not ship. Introduce the consumers.
   orientations, every row plus Close visible (renders
   all four hosts both orientations). LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- Battle bursts pay Reduce motion 2026-12-25
+  (watchdog): fusion and capture ceremonies held
+  their bursts under the row, but the big-beat burst
+  (crit, break, down, netted, failed net) and move
+  dust still flew through it, capture's own _big_beat
+  included. One burst_count gate now covers all
+  three callers; splat, buzz, hitstop, and floater
+  still read. Pure and behavioral pins in
+  test_battle_slice, row pinned both ways with
+  row-off positive control. All 21 suites green,
+  zero script errors (2,388 PASS); eyes Settings
+  battle both orientations, every row plus Close
+  visible (renders all four hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

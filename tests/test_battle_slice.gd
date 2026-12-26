@@ -548,6 +548,30 @@ func _init() -> void:
 		and int(main_scene.burst_spec("netted")["count"]) > 0
 		and main_scene.burst_spec("head").is_empty()
 		and main_scene.burst_spec("").is_empty())
+	# Reduce motion throws no burst particles, big beat or
+	# move dust; row off keeps the authored count (positive
+	# control), junk count never goes negative.
+	check("burst count settles under reduce motion",
+		main_scene.burst_count(18, true) == 0
+		and main_scene.burst_count(18, false) == 18
+		and main_scene.burst_count(-4, false) == 0)
+	var saved_burst_reduce: bool = \
+		SettingsLive.res().reduce_motion
+	var burst_nodes := func() -> int:
+		return main_scene._world.get_children().filter(
+			func(c): return c is GPUParticles3D).size()
+	SettingsLive.res().reduce_motion = true
+	var bursts_before: int = burst_nodes.call()
+	main_scene._big_beat("netted", Vector3.ZERO)
+	main_scene._move_splat("kiln", "", Vector3.ZERO, true)
+	check("big beat and move dust throw no particles "
+			+ "under reduce motion",
+		burst_nodes.call() == bursts_before)
+	SettingsLive.res().reduce_motion = false
+	main_scene._big_beat("netted", Vector3.ZERO)
+	check("big beat bursts again with the row off",
+		burst_nodes.call() == bursts_before + 1)
+	SettingsLive.res().reduce_motion = saved_burst_reduce
 	# Actor ring: blue for yours, red for a wild, outside the
 	# gold target ring (0.55 to 0.66) so both read on one hex;
 	# an unknown team earns no ring.
