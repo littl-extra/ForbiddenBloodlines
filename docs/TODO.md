@@ -417,6 +417,23 @@ does not ship. Introduce the consumers.
   INDEX regenerated. LANDED-HEADLESS, main front
   pipes, phone verdict closes item 1.
 
+
+- Part and signature effects pay Reduce motion
+  2026-12-25 (watchdog): bursts, ceremonies, tells,
+  and impulses settled under the row; part-effect
+  trail pop/sink, impact ring/splat/cloud/burst
+  expansion and fly-out, part burst/ring, and the
+  signature ring spin and shape geometry still moved
+  through it. All rest at readable size and place and
+  only fade now; arc, beam, and streak travel stays,
+  it says who hit whom, like the net. Pins in
+  test_battle_slice with row-off positive control.
+  All 21 suites green, zero script errors; eyes
+  Settings battle both orientations, every row plus
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

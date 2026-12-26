@@ -581,6 +581,52 @@ func _init() -> void:
 	check("big beat bursts again with the row off",
 		burst_nodes.call() == bursts_before + 1)
 	SettingsLive.res().reduce_motion = saved_burst_reduce
+	# Part-effect geometry settles under reduce motion:
+	# impact ring and burst motes rest at readable size
+	# and place from frame one; row off starts small at
+	# the target and expands/flies (positive control).
+	# Roots freed after: later pins count effect geometry.
+	SettingsLive.res().reduce_motion = true
+	main_scene._effect_impact("ring", Vector3(10, 0, 10),
+		Color.WHITE)
+	var settled_root = main_scene._world.get_child(-1)
+	var settled_ring: Node3D = settled_root.get_child(0)
+	check("impact ring rests under reduce motion",
+		settled_ring.scale.x > 0.9)
+	settled_root.free()
+	SettingsLive.res().reduce_motion = false
+	main_scene._effect_impact("ring", Vector3(12, 0, 10),
+		Color.WHITE)
+	var live_root = main_scene._world.get_child(-1)
+	var live_ring: Node3D = live_root.get_child(0)
+	check("impact ring starts small with the row off",
+		live_ring.scale.x < 0.6)
+	live_root.free()
+	SettingsLive.res().reduce_motion = true
+	main_scene._part_effect_visual("ram", Vector3.ZERO,
+		Vector3(14, 0, 10))
+	var burst_root = main_scene._world.get_child(-1)
+	var burst_mote: Node3D = burst_root.get_child(0)
+	check("part burst motes rest under reduce motion",
+		burst_mote.position.distance_to(
+			Vector3(14, 0, 10)) > 0.3
+		and burst_mote.scale.x > 0.5)
+	burst_root.free()
+	SettingsLive.res().reduce_motion = false
+	main_scene._part_effect_visual("ram", Vector3.ZERO,
+		Vector3(16, 0, 10))
+	var live_burst_root = main_scene._world.get_child(-1)
+	var live_mote: Node3D = live_burst_root.get_child(0)
+	check("part burst motes start at target row off",
+		live_mote.position.distance_to(
+			Vector3(16, 0, 10)) < 0.001)
+	live_burst_root.free()
+	# The ram impact callback rides a tween; free its
+	# pending roots by name prefix so nothing lands later.
+	for c in main_scene._world.get_children():
+		if String(c.name).begins_with("Part"):
+			c.free()
+	SettingsLive.res().reduce_motion = saved_burst_reduce
 	# Actor ring: blue for yours, red for a wild, outside the
 	# gold target ring (0.55 to 0.66) so both read on one hex;
 	# an unknown team earns no ring.

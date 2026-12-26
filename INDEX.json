@@ -754,8 +754,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3385,
-   "bytes": 126336,
+   "lines": 3447,
+   "bytes": 128324,
    "functions": [
     {
      "name": "_ready",
@@ -1003,56 +1003,56 @@
     },
     {
      "name": "_signature_tell",
-     "line": 2175,
+     "line": 2209,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2358,
+     "line": 2420,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2479,
+     "line": 2541,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2487,
+     "line": 2549,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2503,
+     "line": 2565,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2513,
+     "line": 2575,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2675,
+     "line": 2737,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2684,
+     "line": 2746,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 2752,
+     "line": 2814,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 2818,
+     "line": 2880,
      "args": ""
     }
    ],
@@ -1698,8 +1698,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 501,
-   "bytes": 22796,
+   "lines": 531,
+   "bytes": 24183,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5117,8 +5117,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1852,
-   "bytes": 87072,
+   "lines": 1898,
+   "bytes": 88970,
    "functions": [
     {
      "name": "check",

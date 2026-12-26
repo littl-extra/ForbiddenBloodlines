@@ -1893,6 +1893,10 @@ func _effect_mat(color: Color, alpha: float) -> StandardMaterial3D:
 ## lob reads as travel, not teleport. Bounded count.
 func _effect_trail(from: Vector3, to: Vector3, lift: float,
 		color: Color, count: int, dur: float) -> void:
+	# Reduce motion: motes rest at full size where the path
+	# put them and only fade; no pop, no sink.
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
 	for i in range(count):
 		var frac := float(i + 1) / float(count + 1)
 		var mote := MeshInstance3D.new()
@@ -1903,14 +1907,18 @@ func _effect_trail(from: Vector3, to: Vector3, lift: float,
 		var mat := _effect_mat(color, 0.55)
 		mote.material_override = mat
 		mote.position = effect_arc_point(from, to, frac, lift)
-		mote.scale = Vector3.ONE * 0.2
+		mote.scale = Vector3.ONE if reduce \
+			else Vector3.ONE * 0.2
 		_world.add_child(mote, true)
 		var pop := create_tween()
 		pop.tween_interval(dur * frac)
-		pop.tween_property(mote, "scale", Vector3.ONE, 0.06)
+		if not reduce:
+			pop.tween_property(mote, "scale",
+				Vector3.ONE, 0.06)
 		pop.tween_property(mat, "albedo_color:a", 0.0, 0.30)
-		pop.parallel().tween_property(mote, "position:y",
-			mote.position.y - 0.18, 0.30)
+		if not reduce:
+			pop.parallel().tween_property(mote, "position:y",
+				mote.position.y - 0.18, 0.30)
 		pop.tween_callback(mote.queue_free)
 
 
@@ -1919,6 +1927,11 @@ func _effect_trail(from: Vector3, to: Vector3, lift: float,
 ## Shape differs per part, color never the only signal.
 func _effect_impact(kind: String, at: Vector3,
 		color: Color) -> void:
+	# Reduce motion: the shape rests at a readable size
+	# where it landed and only fades; no expansion, rise,
+	# or fly-out. Slash already only fades.
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
 	var root := Node3D.new()
 	root.name = "PartImpact"
 	_world.add_child(root, true)
@@ -1932,12 +1945,13 @@ func _effect_impact(kind: String, at: Vector3,
 			ring.mesh = torus
 			ring.material_override = mat
 			ring.position = at + Vector3(0, -0.45, 0)
-			ring.scale = Vector3.ONE * 0.5
+			ring.scale = Vector3.ONE * (1.1 if reduce else 0.5)
 			root.add_child(ring)
 			var grow := create_tween()
 			grow.set_parallel(true)
-			grow.tween_property(ring, "scale",
-				Vector3.ONE * 1.7, 0.38)
+			if not reduce:
+				grow.tween_property(ring, "scale",
+					Vector3.ONE * 1.7, 0.38)
 			grow.tween_property(mat, "albedo_color:a", 0.0, 0.38)
 			grow.chain().tween_callback(root.queue_free)
 		"splat":
@@ -1949,12 +1963,14 @@ func _effect_impact(kind: String, at: Vector3,
 			disc.mesh = cyl
 			disc.material_override = mat
 			disc.position = at + Vector3(0, -0.55, 0)
-			disc.scale = Vector3(0.4, 1.0, 0.4)
+			disc.scale = Vector3(0.85, 1.0, 0.85) if reduce \
+				else Vector3(0.4, 1.0, 0.4)
 			root.add_child(disc)
 			var spread := create_tween()
 			spread.set_parallel(true)
-			spread.tween_property(disc, "scale",
-				Vector3(1.25, 1.0, 1.25), 0.30)
+			if not reduce:
+				spread.tween_property(disc, "scale",
+					Vector3(1.25, 1.0, 1.25), 0.30)
 			spread.tween_property(mat, "albedo_color:a", 0.0, 0.55)
 			spread.chain().tween_callback(root.queue_free)
 		"cloud":
@@ -1969,14 +1985,16 @@ func _effect_impact(kind: String, at: Vector3,
 				puff.position = at + Vector3(
 					cos(angle) * 0.30, 0.05 * float(i % 2),
 					sin(angle) * 0.30)
-				puff.scale = Vector3.ONE * 0.5
+				puff.scale = Vector3.ONE * (0.95 if reduce \
+					else 0.5)
 				root.add_child(puff)
-				var billow := create_tween()
-				billow.set_parallel(true)
-				billow.tween_property(puff, "scale",
-					Vector3.ONE * 1.35, 0.55)
-				billow.tween_property(puff, "position:y",
-					puff.position.y + 0.35, 0.55)
+				if not reduce:
+					var billow := create_tween()
+					billow.set_parallel(true)
+					billow.tween_property(puff, "scale",
+						Vector3.ONE * 1.35, 0.55)
+					billow.tween_property(puff, "position:y",
+						puff.position.y + 0.35, 0.55)
 			var fade := create_tween()
 			fade.tween_property(mat, "albedo_color:a", 0.0, 0.65)
 			fade.tween_callback(root.queue_free)
@@ -2001,17 +2019,21 @@ func _effect_impact(kind: String, at: Vector3,
 				sphere.height = 0.16
 				mote.mesh = sphere
 				mote.material_override = mat
-				mote.position = at
-				root.add_child(mote)
 				var angle := TAU * float(i) / 8.0
 				var out := at + Vector3(cos(angle) * 0.62,
 					0.30 + 0.12 * float(i % 3),
 					sin(angle) * 0.62)
-				var fly := create_tween()
-				fly.set_parallel(true)
-				fly.tween_property(mote, "position", out, 0.36)
-				fly.tween_property(mote, "scale",
-					Vector3.ONE * 0.25, 0.36)
+				mote.position = out if reduce else at
+				if reduce:
+					mote.scale = Vector3.ONE * 0.6
+				root.add_child(mote)
+				if not reduce:
+					var fly := create_tween()
+					fly.set_parallel(true)
+					fly.tween_property(mote, "position",
+						out, 0.36)
+					fly.tween_property(mote, "scale",
+						Vector3.ONE * 0.25, 0.36)
 			var fade3 := create_tween()
 			fade3.tween_property(mat, "albedo_color:a", 0.0, 0.40)
 			fade3.tween_callback(root.queue_free)
@@ -2029,6 +2051,11 @@ func _part_effect_visual(part_id: String, from: Vector3,
 	var kind := String(fx["kind"])
 	var color: Color = fx["color"]
 	var dur := float(fx["dur"])
+	# Reduce motion: burst motes and the ring rest where
+	# they read and only fade. The arc, beam, and streak
+	# travel stays: it says who hit whom, like the net.
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
 	var root := Node3D.new()
 	root.name = "PartEffect"
 	# Force a readable unique name: a second effect in flight
@@ -2097,16 +2124,20 @@ func _part_effect_visual(part_id: String, from: Vector3,
 				sphere.height = 0.18
 				mote.mesh = sphere
 				mote.material_override = mat
-				mote.position = to
-				root.add_child(mote)
 				var angle := TAU * float(i) / 7.0
 				var out := to + Vector3(cos(angle) * 0.55,
 					0.35 + 0.1 * float(i % 3), sin(angle) * 0.55)
-				var spread := create_tween()
-				spread.set_parallel(true)
-				spread.tween_property(mote, "position", out, dur)
-				spread.tween_property(mote, "scale",
-					Vector3.ONE * 0.3, dur)
+				mote.position = out if reduce else to
+				if reduce:
+					mote.scale = Vector3.ONE * 0.6
+				root.add_child(mote)
+				if not reduce:
+					var spread := create_tween()
+					spread.set_parallel(true)
+					spread.tween_property(mote, "position",
+						out, dur)
+					spread.tween_property(mote, "scale",
+						Vector3.ONE * 0.3, dur)
 			var fade := create_tween()
 			fade.tween_property(mat, "albedo_color:a", 0.0, dur)
 			fade.tween_callback(root.queue_free)
@@ -2117,17 +2148,20 @@ func _part_effect_visual(part_id: String, from: Vector3,
 			torus.outer_radius = 0.52
 			ring.mesh = torus
 			ring.material_override = mat
-			ring.position = to + Vector3(0, 0.9, 0) \
+			ring.position = to + Vector3(0, 0.15, 0) \
+				if part_id == "mark" and reduce \
+				else to + Vector3(0, 0.9, 0) \
 				if part_id == "mark" else to
-			ring.scale = Vector3.ONE * 0.5
+			ring.scale = Vector3.ONE * (1.0 if reduce else 0.5)
 			root.add_child(ring)
 			var drop := create_tween()
 			drop.set_parallel(true)
-			drop.tween_property(ring, "scale",
-				Vector3.ONE * 1.5, dur)
-			if part_id == "mark":
-				drop.tween_property(ring, "position:y",
-					to.y + 0.15, dur)
+			if not reduce:
+				drop.tween_property(ring, "scale",
+					Vector3.ONE * 1.5, dur)
+				if part_id == "mark":
+					drop.tween_property(ring, "position:y",
+						to.y + 0.15, dur)
 			drop.tween_property(mat, "albedo_color:a", 0.0, dur)
 			drop.chain().tween_callback(root.queue_free)
 		"slash":
@@ -2184,6 +2218,11 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 	var color: Color = spec["color"]
 	var dur := float(spec["dur"])
 	var shape := String(spec["shape"])
+	# Reduce motion: rings and shape geometry rest at a
+	# readable size and only fade; no expansion, spin,
+	# rise, snap, dive, or fly-out. Tone still reads.
+	var reduce := preload("res://src/settings_live.gd") \
+		.reduce_motion()
 	var at := body.position
 	var root := Node3D.new()
 	root.name = "SignatureBeat"
@@ -2201,14 +2240,15 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 		ring.mesh = torus
 		ring.material_override = gold if bool(spec["forbidden"]) else mat
 		ring.position = at + Vector3(0, 0.22 + 0.18 * r, 0)
-		ring.scale = Vector3.ONE * 0.55
+		ring.scale = Vector3.ONE * (1.2 if reduce else 0.55)
 		root.add_child(ring)
-		var grow := create_tween()
-		grow.set_parallel(true)
-		grow.tween_property(ring, "scale",
-			Vector3.ONE * (1.85 + 0.35 * r), dur)
-		grow.tween_property(ring, "rotation:y",
-			2.2 if r == 0 else -2.2, dur)
+		if not reduce:
+			var grow := create_tween()
+			grow.set_parallel(true)
+			grow.tween_property(ring, "scale",
+				Vector3.ONE * (1.85 + 0.35 * r), dur)
+			grow.tween_property(ring, "rotation:y",
+				2.2 if r == 0 else -2.2, dur)
 	# Shape geometry per signature family. Bounded motes,
 	# halved phone counts, lifetimes inside the step clock.
 	var motes := int(spec["motes"])
@@ -2239,16 +2279,24 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 					0.16 if shape != "tar_drag" else 0.05,
 					sin(angle) * radius)
 				spike.rotation.y = -angle
-				spike.scale = Vector3.ONE * 0.25
+				spike.scale = Vector3.ONE * (0.9 if reduce \
+					else 0.25)
+				if reduce:
+					spike.position = at + Vector3(
+						cos(angle) * 0.8,
+						0.24 if shape != "tar_drag" else 0.05,
+						sin(angle) * 0.8)
 				root.add_child(spike)
-				var rise := create_tween()
-				rise.set_parallel(true)
-				rise.tween_property(spike, "scale",
-					Vector3.ONE * 1.25, dur * 0.55)
-				rise.tween_property(spike, "position",
-					at + Vector3(cos(angle) * 0.95,
-						0.30 if shape != "tar_drag" else 0.05,
-						sin(angle) * 0.95), dur)
+				if not reduce:
+					var rise := create_tween()
+					rise.set_parallel(true)
+					rise.tween_property(spike, "scale",
+						Vector3.ONE * 1.25, dur * 0.55)
+					rise.tween_property(spike, "position",
+						at + Vector3(cos(angle) * 0.95,
+							0.30 if shape != "tar_drag" \
+								else 0.05,
+							sin(angle) * 0.95), dur)
 		"arc_fan", "vine_snap":
 			# Fan of thin arcs over the body, snapping open.
 			for i in range(5):
@@ -2260,13 +2308,15 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 				arc.position = at + Vector3(0, 0.95, 0)
 				arc.rotation = Vector3(0,
 					TAU * float(i) / 5.0, 0.55)
-				arc.scale = Vector3.ONE * 0.3
+				arc.scale = Vector3.ONE * (1.0 if reduce \
+					else 0.3)
 				root.add_child(arc)
-				var snap := create_tween()
-				snap.tween_property(arc, "scale",
-					Vector3.ONE * 1.3, dur * 0.45)
-				snap.tween_property(arc, "scale",
-					Vector3.ONE * 0.9, dur * 0.55)
+				if not reduce:
+					var snap := create_tween()
+					snap.tween_property(arc, "scale",
+						Vector3.ONE * 1.3, dur * 0.45)
+					snap.tween_property(arc, "scale",
+						Vector3.ONE * 0.9, dur * 0.55)
 		"meteor_streak", "dive_streak", "snap_lunge", \
 				"drain_stream":
 			# One hero streak: falling, diving, lunging, or
@@ -2285,15 +2335,20 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 			elif shape == "snap_lunge":
 				from = at + Vector3(-0.45, 0.75, 0)
 				to = at + Vector3(0.75, 0.70, 0)
-			streak.position = from
-			streak.look_at_from_position(from, to, Vector3.UP)
+			streak.position = from.lerp(to, 0.5) if reduce \
+				else from
+			if reduce:
+				streak.scale = Vector3.ONE * 0.7
+			streak.look_at_from_position(streak.position,
+				to, Vector3.UP)
 			streak.rotate_object_local(Vector3.UP, PI / 2.0)
 			root.add_child(streak)
-			var dive := create_tween()
-			dive.tween_property(streak, "position", to,
-				dur * 0.55)
-			dive.tween_property(streak, "scale",
-				Vector3.ONE * 0.4, dur * 0.45)
+			if not reduce:
+				var dive := create_tween()
+				dive.tween_property(streak, "position", to,
+					dur * 0.55)
+				dive.tween_property(streak, "scale",
+					Vector3.ONE * 0.4, dur * 0.45)
 			_effect_trail(from, to, 0.05, color,
 				mini(motes, 7), dur * 0.55)
 		_:
@@ -2315,7 +2370,6 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 					cos(angle2) * 0.30, 0.55,
 					sin(angle2) * 0.30)
 				mote.scale = Vector3.ONE * 0.4
-				root.add_child(mote)
 				var out := at + Vector3(
 					cos(angle2) * 0.85, 1.25,
 					sin(angle2) * 0.85)
@@ -2332,11 +2386,19 @@ func _signature_tell(unit_id: String, sig_name: String) -> void:
 				elif shape == "drink_glow":
 					out = at + Vector3(cos(angle2) * 0.18,
 						0.85, sin(angle2) * 0.18)
-				var fly := create_tween()
-				fly.set_parallel(true)
-				fly.tween_property(mote, "position", out, dur)
-				fly.tween_property(mote, "scale",
-					Vector3.ONE * (1.5 if big else 0.7), dur)
+				if reduce:
+					mote.position = out
+					mote.scale = Vector3.ONE * \
+						(1.1 if big else 0.55)
+				root.add_child(mote)
+				if not reduce:
+					var fly := create_tween()
+					fly.set_parallel(true)
+					fly.tween_property(mote, "position",
+						out, dur)
+					fly.tween_property(mote, "scale",
+						Vector3.ONE * (1.5 if big else 0.7),
+						dur)
 	var fade := create_tween()
 	fade.tween_interval(dur * 0.55)
 	fade.tween_property(mat, "albedo_color:a", 0.0, dur * 0.45)
