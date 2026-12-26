@@ -569,6 +569,20 @@ does not ship. Introduce the consumers.
   (renders all six hosts both orientations). INDEX
   regenerated. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- Volume release blips 2026-12-26 (watchdog): rows
+  previewed gain live, but nothing sounded while a
+  volume slider dragged (ambience sparse, battle
+  pulse behind pause), so the value was still set
+  blind. Releasing a volume drag now plays one short
+  tone at the new gain, SFX in the click voice paying
+  SFX, Music a held note paying only Music; Sound Off
+  still mutes both. Behavioral pin in test_empire
+  with muted negative control. All 21 suites green,
+  zero script errors (2,550 PASS); eyes Settings
+  title portrait and battle landscape, every row
+  plus Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

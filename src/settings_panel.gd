@@ -56,6 +56,18 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	panel._quality.item_selected.connect(preview)
 	panel._frames.item_selected.connect(preview)
 	panel._motion.toggled.connect(preview)
+	# Gain preview alone is still blind: nothing sounds
+	# while a volume slider drags (ambience is sparse,
+	# the battle pulse sits behind pause), so the player
+	# cannot judge the value they just set. Releasing a
+	# volume drag plays one short tone at the new gain,
+	# each row paying its own slider.
+	panel._sfx.drag_ended.connect(func(changed: bool) -> void:
+		if changed and panel.visible:
+			_play_preview_tone(host, false))
+	panel._music.drag_ended.connect(func(changed: bool) -> void:
+		if changed and panel.visible:
+			_play_preview_tone(host, true))
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
 	var controls = panel.find_child("Controls", true, false)
@@ -169,6 +181,28 @@ static func _preview(host: Node, panel: Control,
 	res.reduce_motion = panel._motion.button_pressed
 	res.frame_cap = panel._frames.get_selected_id()
 	_apply_live(host, res)
+
+
+## Pure: the release tone for a volume row. SFX speaks
+## in the button click's voice and pays the SFX slider;
+## Music speaks in a held note and pays only the Music
+## slider, so each row is judged on its own gain.
+static func preview_tone(music: bool) -> Dictionary:
+	if music:
+		return {"freq": 660.0, "dur": 0.18, "slide": -60.0,
+			"music": true}
+	return {"freq": 620.0, "dur": 0.06, "slide": 140.0,
+		"music": false}
+
+
+static func _play_preview_tone(host: Node, music: bool) -> void:
+	var sound = host.get_node_or_null("/root/UiSound")
+	if sound == null or not sound.has_method("play_tone"):
+		return
+	var tone := preview_tone(music)
+	sound.play_tone(float(tone["freq"]), float(tone["dur"]),
+		float(tone["slide"]), "sine", -16.0, 0.214,
+		bool(tone["music"]))
 
 
 ## Plain toggle word; sound_word's percent duplicates

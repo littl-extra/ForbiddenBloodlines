@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9692,
-   "bytes": 304196
+   "lines": 9737,
+   "bytes": 305054
   },
   {
    "path": "README.md",
@@ -4601,30 +4601,41 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 198,
-   "bytes": 7832,
+   "lines": 232,
+   "bytes": 9158,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 139,
+     "line": 151,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
+     "name": "preview_tone",
+     "line": 190,
+     "args": "music: bool",
+     "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
+    },
+    {
+     "name": "_play_preview_tone",
+     "line": 198,
+     "args": "host: Node, music: bool"
+    },
+    {
      "name": "_sound_word",
-     "line": 176,
+     "line": 210,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_refresh_air",
-     "line": 182,
+     "line": 216,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 192,
+     "line": 226,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5321,8 +5332,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1009,
-   "bytes": 42243,
+   "lines": 1038,
+   "bytes": 43455,
    "functions": [
     {
      "name": "check",

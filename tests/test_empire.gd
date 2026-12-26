@@ -529,6 +529,35 @@ func _init() -> void:
 		and absf(SettingsLive.music_gain()
 			- SettingsLive.music_gain_for(saved_music))
 			< 0.001)
+	# Gain preview alone is still blind: nothing sounds
+	# while a volume slider drags. Releasing the drag
+	# plays one tone at the new gain, each row paying
+	# its own slider; Sound Off still mutes both.
+	var ui_live = root.get_node("UiSound")
+	var prior_muted_preview: bool = own_preview.muted
+	own_preview.set_muted(false)
+	panel._sfx.value = 0.35
+	var tones_before: int = ui_live.cached_tones()
+	panel._sfx.drag_ended.emit(true)
+	var sfx_blip: bool = ui_live.cached_tones() > tones_before
+	panel._music.value = 0.3
+	tones_before = ui_live.cached_tones()
+	panel._music.drag_ended.emit(true)
+	var music_blip: bool = ui_live.cached_tones() > tones_before
+	own_preview.set_muted(true)
+	panel._sfx.value = 0.4
+	tones_before = ui_live.cached_tones()
+	panel._sfx.drag_ended.emit(true)
+	var muted_blip_silent: bool = \
+		ui_live.cached_tones() == tones_before
+	panel._sfx.value = saved_sfx
+	panel._music.value = saved_music
+	own_preview.set_muted(prior_muted_preview)
+	own_preview.set_volume(prior_own_volume)
+	check("volume release blips at the new gain",
+		sfx_blip and music_blip and muted_blip_silent
+		and not bool(SettingsPanel.preview_tone(false)["music"])
+		and bool(SettingsPanel.preview_tone(true)["music"]))
 	panel._frames.selected = 1
 	panel.close()
 	check("close saves, applies frame cap, and reports",
