@@ -177,6 +177,7 @@ func _notification(what: int) -> void:
 func _build_stage() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.shadow_enabled = false
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -1470,6 +1471,7 @@ func _instanced(mesh: Mesh, mat: Material,
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_world.add_child(node)
 	return node
 
