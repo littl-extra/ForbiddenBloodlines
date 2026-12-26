@@ -90,6 +90,8 @@ var _fight_ready := false
 var _objective_arrow: Label
 var _objective_dist: Label
 var _pulse := 0.0
+var _objective_cache := ""
+var _objective_cache_at := -9.0
 # The warband lives outside _world so a map rebuild (fog,
 # objective, resources) never teleports or respawns it. On a
 # march the lead walks the paid-for path and the squad follows
@@ -812,8 +814,10 @@ func _update_objective_arrow() -> void:
 		_objective_arrow.visible = false
 		_objective_dist.visible = false
 		return
-	var target: Dictionary = world.node_by_id(
-		gs.objective_target())
+	if _pulse - _objective_cache_at > 1.0:
+		_objective_cache = gs.objective_target()
+		_objective_cache_at = _pulse
+	var target: Dictionary = world.node_by_id(_objective_cache)
 	if target.is_empty() or target["pos"] == world.warband_pos:
 		_objective_arrow.visible = false
 		_objective_dist.visible = false
