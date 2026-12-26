@@ -208,7 +208,7 @@ func _build_stage() -> void:
 	# reveal, so no particle ever spawns over fog.
 	_weather = WeatherAir.new()
 	add_child(_weather)
-	_weather.configure("map", "", _clock_fraction(),
+	_weather.configure("map", "off", _clock_fraction(),
 		world.day, 20261224,
 		hex_to_world(world.warband_pos) + Vector3(0, 0.9, 0),
 		Vector3(2.3, 0.9, 2.3))
