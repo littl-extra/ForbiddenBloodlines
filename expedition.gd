@@ -16,6 +16,7 @@ const PlayerAvatar = preload("res://src/player_avatar.gd")
 const MapStructures = preload("res://src/map_structures.gd")
 const CacheBeacon = preload("res://src/cache_beacon.gd")
 const MarchChip = preload("res://src/march_chip.gd")
+const OpeningArt = preload("res://src/opening_art.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
 const MapTerrain = preload("res://src/map_terrain.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
@@ -64,6 +65,9 @@ var _chip_spec: Dictionary = {}
 var _chip_wanted := false
 var _march_button: Button
 var _objective: Label
+var _objective_card: Panel
+var _ui_layer: CanvasLayer
+var _takeover_root: Control
 var _report_panel: Panel
 var _report_label: Label
 var _fight_button: Button
@@ -152,12 +156,17 @@ func _ready() -> void:
 	_build_ui()
 	_build_static()
 	_rebuild()
+	_consume_takeover()
 
 
 ## Android Back: close the open panel first, then up
 ## to the title, saving on the way.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _takeover_root != null and is_instance_valid(_takeover_root) \
+			and _takeover_root.visible:
+		_dismiss_takeover()
 		return
 	if _settings_panel != null and _settings_panel.visible:
 		_settings_panel.close()
@@ -174,6 +183,95 @@ func _notification(what: int) -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn")
 	else:
 		get_tree().change_scene_to_file("res://title.tscn")
+
+
+## Objective presentation input, core truth only.
+## GameState owns the objective when it owns this
+## world; a bare scene (render walk, probe) falls
+## back to the day-one read off the world itself,
+## never to an invented objective.
+func _objective_input() -> Dictionary:
+	var gs = get_node_or_null("/root/GameState")
+	var objective_id := ""
+	var objective_text := ""
+	if gs != null and gs.expedition == world:
+		objective_id = gs.objective_target()
+		objective_text = gs.objective()
+	elif world.day == 1 and world.roster.size() <= 1:
+		objective_id = "den_briar"
+		objective_text = "Objective: march to the Thorn Den " \
+			+ "and Fight. Stun a wild creature and Net it."
+	var target: Dictionary = world.node_by_id(objective_id)
+	var delta := Vector2i.ZERO
+	var distance := 0
+	if not target.is_empty():
+		delta = Vector2i(target["pos"]) - world.warband_pos
+		distance = Expedition._hex_distance(
+			world.warband_pos, target["pos"])
+	return {
+		"day": world.day,
+		"objective_id": objective_id,
+		"objective_text": objective_text,
+		"target_name": String(target.get("name", "")),
+		"delta": delta,
+		"distance": distance,
+		"explored_target": not target.is_empty() \
+			and world.is_explored(target["pos"]),
+		"roster_size": world.roster.size(),
+	}
+
+
+func _objective_spec() -> Dictionary:
+	return OpeningArt.objective_spec(_objective_input())
+
+
+## Claimed-place seal panel, shown once when the
+## battle scene hands a claim back through GameState
+## meta. Presentation only: core already claimed the
+## node and paid the rewards; Continue dismisses.
+func show_takeover(node_id: String, rewards: Dictionary,
+		captured_names: Array) -> void:
+	var node: Dictionary = world.node_by_id(node_id)
+	if node.is_empty() or _ui_layer == null:
+		return
+	_dismiss_takeover()
+	var gs = get_node_or_null("/root/GameState")
+	var objective_text := ""
+	if gs != null and gs.expedition == world:
+		objective_text = gs.objective()
+	var spec := OpeningArt.takeover_spec(node, rewards,
+		captured_names, objective_text)
+	_takeover_root = OpeningArt.build_takeover(spec,
+		func() -> void: _dismiss_takeover())
+	_ui_layer.add_child(_takeover_root)
+	var panel := _takeover_root.get_node_or_null(
+		"TakeoverPanel") as Panel
+	if panel != null:
+		Screen.fit(panel)
+	_tap_blockers.append(_takeover_root)
+	OpeningArt.play_takeover(_takeover_root,
+		SettingsLive.reduce_motion())
+
+
+func _dismiss_takeover() -> void:
+	if _takeover_root != null \
+			and is_instance_valid(_takeover_root):
+		_tap_blockers.erase(_takeover_root)
+		_takeover_root.queue_free()
+	_takeover_root = null
+
+
+func _consume_takeover() -> void:
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition != world \
+			or not gs.has_meta("takeover_presentation"):
+		return
+	var handed: Dictionary = gs.get_meta(
+		"takeover_presentation")
+	gs.remove_meta("takeover_presentation")
+	show_takeover(String(handed.get("node_id", "")),
+		handed.get("rewards", {}),
+		handed.get("captured", []))
 
 
 func _build_stage() -> void:
@@ -199,6 +297,25 @@ func _build_stage() -> void:
 	_camera.fov = 50.0
 	add_child(_camera)
 	_cam_target = hex_to_world(world.warband_pos)
+	# Opening frame (presentation only): home, road,
+	# fog edge, and the Thorn Den gold beacon share
+	# one frame, so the first surprise reads close
+	# without moving the den or thinning the fog.
+	var opening := _objective_spec()
+	if bool(opening["is_opening"]):
+		var den: Dictionary = world.node_by_id("den_briar")
+		if not den.is_empty():
+			_cam_target = _cam_target.lerp(
+				hex_to_world(den["pos"]),
+				float(opening["camera_blend"]))
+		var view := get_viewport().get_visible_rect().size
+		_cam_zoom = float(opening["zoom_landscape"] \
+			if view.x > view.y else opening["zoom_portrait"])
+		if view.x > view.y:
+			# Landscape card covers the northwest;
+			# frame a breath north so home and the
+			# warband sit below the card, not under it.
+			_cam_target.z -= 0.9
 	_apply_camera()
 	_world = Node3D.new()
 	add_child(_world)
@@ -218,6 +335,7 @@ func _build_stage() -> void:
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
+	_ui_layer = layer
 	add_child(layer)
 	_title = Label.new()
 	_title.anchor_right = 1.0
@@ -231,20 +349,32 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
+	# Objective card: headline, distance, next action,
+	# and the core objective words in one Indigo Dawn
+	# panel. Compass stays top right; card never eats
+	# a march tap.
+	_objective_card = OpeningArt.build_objective_card()
+	_objective_card.offset_left = 18
+	_objective_card.offset_top = 72
+	_objective_card.offset_right = 570
+	_objective_card.offset_bottom = 214
+	Screen.wide(_objective_card, 0, 0, 0, 0, 18, 64, 570, 206)
+	layer.add_child(_objective_card)
 	_objective = Label.new()
+	_objective.name = "ObjectiveDetail"
 	_objective.anchor_right = 1.0
-	_objective.offset_left = 30
-	_objective.offset_top = 72
-	_objective.offset_right = -30
-	_objective.offset_bottom = 162
+	_objective.offset_left = 80
+	_objective.offset_top = 78
+	_objective.offset_right = -16
+	_objective.offset_bottom = 136
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.add_theme_font_size_override("font_size", 26)
-	_objective.add_theme_color_override("font_color", Palette.BRIGHT_GOLD)
+	_objective.add_theme_font_size_override("font_size", 22)
+	_objective.add_theme_color_override("font_color", Palette.MUTED_CREAM)
 	_objective.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_objective.add_theme_constant_override("shadow_offset_x", 2)
 	_objective.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_objective, 0, 0, 0, 0, 30, 72, 470, 190)
-	layer.add_child(_objective)
+	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_card.add_child(_objective)
 	# Next-action compass: gold arrow plus hex distance
 	# to the objective node, top right, only while the
 	# target is offscreen or still in fog. Objective is
@@ -834,9 +964,13 @@ func _update_objective_arrow() -> void:
 	right.y = 0
 	var forward := -_camera.global_transform.basis.z
 	forward.y = 0
+	# The arrow glyph renders pointing up in this
+	# font, not right, so the compass rotation pays
+	# a quarter turn or it points a quarter turn off
+	# the objective it promises.
 	_objective_arrow.rotation = arrow_angle(
 		right.normalized(), forward.normalized(),
-		at - hex_to_world(world.warband_pos))
+		at - hex_to_world(world.warband_pos)) + PI / 2.0
 	var dist := Expedition._hex_distance(
 		world.warband_pos, target["pos"])
 	_objective_dist.text = "%d hex" % dist
@@ -1815,10 +1949,8 @@ func _rebuild() -> void:
 	for child in _dynamic.get_children():
 		_dynamic.remove_child(child)
 		child.queue_free()
-	var gs_early = get_node_or_null("/root/GameState")
-	var objective_id := ""
-	if gs_early != null and gs_early.expedition == world:
-		objective_id = gs_early.objective_target()
+	var objective_id := String(
+		_objective_input()["objective_id"])
 	_objective_ring = null
 	for node in world.nodes:
 		var pos: Vector2i = node["pos"]
@@ -1885,7 +2017,7 @@ func _rebuild() -> void:
 			_dynamic.add_child(guard_ring)
 		var label := Label3D.new()
 		label.text = node["name"]
-		label.position = base + Vector3(0, MapStructures.label_height(String(node["kind"])), 0)
+		label.position = base + Vector3(0, MapStructures.label_height(String(node["kind"]), claimed, raided), 0)
 		label.font_size = 48
 		label.pixel_size = 0.0042
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1900,7 +2032,7 @@ func _rebuild() -> void:
 		node_icon.name = "NodeIcon_%s" % node["id"]
 		node_icon.texture = IconSet.texture(
 			IconSet.node_icon(String(node["kind"])), 128)
-		node_icon.position = base + Vector3(0, MapStructures.label_height(String(node["kind"])) + 0.63, 0)
+		node_icon.position = base + Vector3(0, MapStructures.label_height(String(node["kind"]), claimed, raided) + 0.63, 0)
 		node_icon.pixel_size = 0.0042
 		node_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		node_icon.no_depth_test = true
@@ -1930,7 +2062,12 @@ func _rebuild() -> void:
 					+ cell.y * 17) % 628) / 100.0})
 	if objective_id != "":
 		var target: Dictionary = world.node_by_id(objective_id)
-		if not target.is_empty() and world.is_explored(target["pos"]):
+		# Guide shows through fog, ground does not: ring,
+		# beam, beacon, name, and distance repeat the
+		# objective words and compass. Structure,
+		# defenders, terrain, and caches stay hidden
+		# until explored, per the fog gate above.
+		if not target.is_empty():
 			_objective_ring = MeshInstance3D.new()
 			var ring_mesh := TorusMesh.new()
 			ring_mesh.inner_radius = 0.58
@@ -1942,6 +2079,7 @@ func _rebuild() -> void:
 			ring_mat.emission_enabled = true
 			ring_mat.emission = Color(1.0, 0.75, 0.20)
 			ring_mat.emission_energy_multiplier = 0.7
+			ring_mat.no_depth_test = true
 			_objective_ring.material_override = ring_mat
 			_objective_ring.name = "ObjectiveRing"
 			_dynamic.add_child(_objective_ring)
@@ -1979,6 +2117,27 @@ func _rebuild() -> void:
 			_objective_beacon.name = "ObjectiveBeacon"
 			_objective_beacon.set_meta("base_y", _objective_beacon.position.y)
 			_dynamic.add_child(_objective_beacon)
+			if not world.is_explored(target["pos"]):
+				var guide := Label3D.new()
+				guide.name = "ObjectiveGuideLabel"
+				var guide_dist := Expedition._hex_distance(
+					world.warband_pos, target["pos"])
+				guide.text = "%s\n%d hex" % [
+					String(target["name"]), guide_dist]
+				guide.position = hex_to_world(target["pos"]) \
+					+ Vector3(-0.25, 2.85, 0)
+				guide.font_size = 52
+				guide.pixel_size = 0.0042
+				guide.billboard = \
+					BaseMaterial3D.BILLBOARD_ENABLED
+				guide.no_depth_test = true
+				guide.render_priority = 12
+				guide.modulate = Palette.BRIGHT_GOLD
+				guide.outline_size = 12
+				guide.outline_modulate = Palette.TEXT_SHADOW
+				guide.horizontal_alignment = \
+					HORIZONTAL_ALIGNMENT_CENTER
+				_dynamic.add_child(guide)
 	_sync_marker()
 	# Warband: the marching squad in file, on its own layer so
 	# this rebuild cannot teleport it mid-march.
@@ -2020,9 +2179,9 @@ func _sync_path_preview() -> void:
 ## Words and button gates only. Cheap enough for a tap.
 func _refresh_ui() -> void:
 	_title.text = "Day %d  ·  Move %d" % [world.day, world.move_left]
-	var gs = get_node_or_null("/root/GameState")
-	if gs != null and gs.expedition == world:
-		_objective.text = gs.objective()
+	var spec := _objective_spec()
+	_objective.text = String(spec["detail"])
+	OpeningArt.refresh_objective_card(_objective_card, spec)
 	# Fight only lights up where a fight can actually start,
 	# and the status line says why it waits.
 	var gate: Dictionary = world.can_fight(world.node_at(world.warband_pos))

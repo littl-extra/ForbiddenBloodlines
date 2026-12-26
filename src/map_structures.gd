@@ -418,19 +418,144 @@ static func pieces(kind: String) -> Array:
 	return out
 
 
+## Ownership dressing (Micheal, 2026-12-26:
+## farmstead takeover intuitive). The base silhouette
+## says what the place is; this layer says whose it
+## is. Claimed farmstead: indigo banner with gold
+## diamond on a tall pole, two lit lanterns, flower
+## boxes, path stones, gold fence trim. Wild held:
+## brambles at the door, a broken tilted rail, a dark
+## lantern, a torn grey banner. Raided: rose banner,
+## dark lantern, broken rail, bramble back. Color
+## roles already resolve claimed gold and raided
+## rose, so dressing and trim can never disagree.
+## Sawmill and mine wear the claimed banner and
+## lantern smaller, same language, less ceremony.
+static func state_pieces(kind: String, claimed: bool,
+		raided: bool) -> Array:
+	var out: Array = []
+	if kind == "farmstead":
+		if claimed and not raided:
+			out.append(_p("claim_banner_pole",
+				"banner pole announces the new holder",
+				"cyl", Vector3(-0.46, 0.72, 0.30),
+				Vector3(0.07, 1.44, 0.07), "wood_dark"))
+			out.append(_p("claim_banner",
+				"indigo banner is your flag over the barn",
+				"box", Vector3(-0.31, 1.22, 0.30),
+				Vector3(0.30, 0.40, 0.05), "banner"))
+			out.append(_p("claim_banner_diamond",
+				"gold diamond is the holder mark",
+				"box", Vector3(-0.31, 1.22, 0.34),
+				Vector3(0.16, 0.16, 0.04), "trim",
+				Vector3(0, 0, 45), 0.5))
+			for sx in [-0.34, 0.26]:
+				out.append(_p("claim_lantern_post",
+					"lantern post lights the claimed yard",
+					"box", Vector3(sx, 0.34, 0.46),
+					Vector3(0.06, 0.68, 0.06),
+					"wood_dark"))
+				out.append(_p("claim_lantern",
+					"lit lantern says somebody lives here now",
+					"sphere", Vector3(sx, 0.74, 0.46),
+					Vector3(0.15, 0.17, 0.15), "glow",
+					Vector3.ZERO, 1.6))
+			for sx in [-0.28, 0.12]:
+				out.append(_p("claim_flower_box",
+					"flower box tends the claimed barn",
+					"box", Vector3(sx, 0.10, 0.40),
+					Vector3(0.24, 0.12, 0.12), "leaf"))
+				out.append(_p("claim_bloom",
+					"blooms answer the dawn over the yard",
+					"sphere", Vector3(sx, 0.20, 0.40),
+					Vector3(0.20, 0.10, 0.10), "trim",
+					Vector3.ZERO, 0.35))
+			for i in range(3):
+				out.append(_p("claim_path_stone",
+					"path stones walk to the barn door",
+					"cyl",
+					Vector3(-0.08, 0.06, 0.42 + 0.02 * i),
+					Vector3(0.22 - 0.03 * i, 0.05, 0.13),
+					"stone"))
+			out.append(_p("claim_fence_trim",
+				"gold fence trim mends the farmyard rail",
+				"box", Vector3(0.05, 0.30, 0.44),
+				Vector3(0.85, 0.05, 0.05), "trim",
+				Vector3.ZERO, 0.35))
+		else:
+			out.append(_p("wild_banner_pole",
+				"leaning pole holds the old holder flag",
+				"cyl", Vector3(-0.46, 0.56, 0.30),
+				Vector3(0.07, 1.12, 0.07), "wood_dark",
+				Vector3(0, 0, 7)))
+			out.append(_p("wild_banner",
+				"torn banner says not yours yet",
+				"box", Vector3(-0.36, 0.92, 0.30),
+				Vector3(0.22, 0.30, 0.05), "banner",
+				Vector3(0, 0, 9)))
+			out.append(_p("wild_lantern_post",
+				"lantern post stands unlit in the wild yard",
+				"box", Vector3(0.26, 0.34, 0.46),
+				Vector3(0.06, 0.68, 0.06), "wood_dark"))
+			out.append(_p("wild_lantern_dark",
+				"dark lantern says nobody tends this place",
+				"sphere", Vector3(0.26, 0.74, 0.46),
+				Vector3(0.15, 0.17, 0.15), "dark"))
+			out.append(_p("wild_broken_rail",
+				"broken rail hangs off the farmyard fence",
+				"box", Vector3(0.18, 0.12, 0.48),
+				Vector3(0.52, 0.06, 0.06), "wood",
+				Vector3(0, 0, -14)))
+			for i in range(3):
+				out.append(_p("wild_bramble",
+					"brambles guard the untended barn door",
+					"cone",
+					Vector3(-0.30 + 0.22 * float(i),
+						0.20, 0.42),
+					Vector3(0.18, 0.40, 0.18), "moss",
+					Vector3(14, 0, -12 + 12 * i)))
+	elif kind in ["sawmill", "mine"] and claimed \
+			and not raided:
+		out.append(_p("claim_banner_pole",
+			"banner pole announces the new holder", "cyl",
+			Vector3(-0.46, 0.60, 0.30),
+			Vector3(0.07, 1.20, 0.07), "wood_dark"))
+		out.append(_p("claim_banner",
+			"indigo banner is your flag over the works",
+			"box", Vector3(-0.33, 1.02, 0.30),
+			Vector3(0.26, 0.34, 0.05), "banner"))
+		out.append(_p("claim_lantern",
+			"lit lantern says the works are tended",
+			"sphere", Vector3(0.42, 0.66, 0.40),
+			Vector3(0.15, 0.17, 0.15), "glow",
+			Vector3.ZERO, 1.6))
+	return out
+
+
+## Base silhouette plus ownership dressing, one list
+## the builder and height read share.
+static func pieces_for(kind: String, claimed: bool = false,
+		raided: bool = false) -> Array:
+	var out := pieces(kind)
+	out.append_array(state_pieces(kind, claimed, raided))
+	return out
+
+
 ## Tallest piece top per kind, pure, so labels and
 ## icons clear the silhouette instead of crossing it.
-static func height_of(kind: String) -> float:
+static func height_of(kind: String, claimed: bool = false,
+		raided: bool = false) -> float:
 	var top := 0.0
-	for piece in pieces(kind):
+	for piece in pieces_for(kind, claimed, raided):
 		var pos: Vector3 = piece["pos"]
 		var size: Vector3 = piece["size"]
 		top = maxf(top, pos.y + size.y * 0.5)
 	return top
 
 
-static func label_height(kind: String) -> float:
-	return height_of(kind) + 0.42
+static func label_height(kind: String,
+		claimed: bool = false, raided: bool = false) -> float:
+	return height_of(kind, claimed, raided) + 0.42
 
 
 ## Build one structure at a hex center. Caller owns
@@ -444,7 +569,7 @@ static func build(parent: Node3D, kind: String,
 	root.name = "Structure_%s" % kind
 	root.position = base
 	parent.add_child(root)
-	for piece in pieces(kind):
+	for piece in pieces_for(kind, claimed, raided):
 		var instance := MeshInstance3D.new()
 		instance.name = String(piece["name"])
 		var size: Vector3 = piece["size"]

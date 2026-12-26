@@ -1023,7 +1023,21 @@ func _resolve_pending(force_loss: bool = false) -> void:
 				if creature["id"] == unit["id"]:
 					creature["ko_days"] = 1
 	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
-	gs.expedition.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
+	var result: Dictionary = gs.expedition.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
+	# Takeover presentation handoff: session meta only,
+	# never a save field. The map seal panel reads the
+	# claim and rewards core just paid, shows once,
+	# and forgets. A loss or a den claims nothing and
+	# hands nothing over.
+	if bool(result.get("claimed", false)):
+		var captured_names: Array = []
+		for unit in captured:
+			captured_names.append(String(unit.get("name", "")))
+		gs.set_meta("takeover_presentation", {
+			"node_id": _pending_node_id,
+			"rewards": result.get("rewards", {}),
+			"captured": captured_names,
+		})
 	gs.pending_battle = {}
 	gs.save_game()
 
