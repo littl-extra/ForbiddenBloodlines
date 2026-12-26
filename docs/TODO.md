@@ -371,6 +371,19 @@ does not ship. Introduce the consumers.
   (renders all four hosts both orientations). INDEX
   regenerated. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- Title door saves 2026-12-25 (watchdog): Back and
+  Close saved slider intent, but the Title Screen
+  door changed scene straight from farm, map, and
+  battle, dropping unsaved rows on the way out.
+  The factory closes before the door now, so intent
+  saves and applies on every host; title host door
+  is a no-op, already home. Pin strengthened in
+  test_empire (door saves frame cap, applies, then
+  reaches host). All 21 suites green, zero script
+  errors (2,390 PASS); eyes Settings all four hosts
+  both orientations, every row plus Close visible.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

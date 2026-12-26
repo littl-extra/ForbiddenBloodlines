@@ -102,7 +102,13 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		kit.button("Title Screen", {}))
 	title_door.name = "TitleDoor"
 	title_door.custom_minimum_size = Vector2(300, 56)
-	title_door.pressed.connect(on_title_door)
+	# The door leaves the scene from farm, map, and
+	# battle, so it closes first like Back/Close:
+	# slider intent saves and applies before the host
+	# changes scene, never dropped on the way out.
+	title_door.pressed.connect(func() -> void:
+		panel.close()
+		on_title_door.call())
 	panel.add_extra_row(title_door)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:

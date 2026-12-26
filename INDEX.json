@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9507,
-   "bytes": 297432
+   "lines": 9513,
+   "bytes": 297727
   },
   {
    "path": "README.md",
@@ -1257,7 +1257,7 @@
    "path": "title.gd",
    "kind": "gd",
    "lines": 339,
-   "bytes": 14351,
+   "bytes": 14377,
    "functions": [
     {
      "name": "_ready",
@@ -1690,8 +1690,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 454,
-   "bytes": 20530,
+   "lines": 482,
+   "bytes": 21859,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4493,24 +4493,24 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 139,
-   "bytes": 5450,
+   "lines": 145,
+   "bytes": 5686,
    "functions": [
     {
      "name": "_sound_word",
-     "line": 117,
+     "line": 123,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_refresh_air",
-     "line": 123,
+     "line": 129,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 133,
+     "line": 139,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5207,8 +5207,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 816,
-   "bytes": 34537,
+   "lines": 825,
+   "bytes": 34884,
    "functions": [
     {
      "name": "check",

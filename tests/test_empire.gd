@@ -455,9 +455,18 @@ func _init() -> void:
 		not panel.visible and bool(closed_flag[0])
 		and surface_res.frame_cap == 60
 		and Engine.max_fps == 60)
+	# Title door is an exit like Back/Close: it saves
+	# and applies slider intent before the host leaves
+	# the scene (farm/map/battle change scene on it).
+	surface_pause.open_settings(surface_res)
+	panel._frames.selected = 0
+	door_flag[0] = false
 	(panel.find_child("TitleDoor", true, false) as Button) \
 		.pressed.emit()
-	check("title door reaches the host", bool(door_flag[0]))
+	check("title door saves, applies, reaches the host",
+		bool(door_flag[0]) and not panel.visible
+		and surface_res.frame_cap == 30
+		and Engine.max_fps == 30)
 	# One SFX truth at boot: the row value syncs into the
 	# consumer cache, mute and air untouched, no write
 	# when already equal, junk reads the row default.
