@@ -691,6 +691,22 @@ does not ship. Introduce the consumers.
   regenerated. LANDED-HEADLESS, main front pipes, phone
   verdict closes item 1.
 
+- Dropdowns join the scheme 2026-12-26
+  (watchdog): buttons, option/check rows, scrollbar,
+  and sliders wore indigo and gold, but tapping
+  Quality or Frame cap opened a default grey menu
+  over the panel. The factory styles every option
+  popup now: deep indigo panel, gold border, cream
+  words at row size, raised row under the finger.
+  Pin in test_empire against the Sound row gold as
+  positive control. All 21 suites green, zero script
+  errors (2,529 PASS); eyes open Quality dropdown
+  title portrait and landscape, menu in scheme,
+  every row plus Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

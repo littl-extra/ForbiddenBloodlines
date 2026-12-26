@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 198,
+ "file_count": 199,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9789,
-   "bytes": 307401
+   "lines": 9791,
+   "bytes": 307463
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 773,
-   "bytes": 35954,
+   "lines": 788,
+   "bytes": 36663,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4623,52 +4623,52 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 331,
-   "bytes": 13192,
+   "lines": 359,
+   "bytes": 14339,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 238,
+     "line": 266,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 277,
+     "line": 305,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "_play_preview_tone",
-     "line": 285,
+     "line": 313,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 297,
+     "line": 325,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 304,
+     "line": 332,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 308,
+     "line": 336,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 315,
+     "line": 343,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 325,
+     "line": 353,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5373,8 +5373,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1206,
-   "bytes": 49993,
+   "lines": 1233,
+   "bytes": 50997,
    "functions": [
     {
      "name": "check",
@@ -9629,6 +9629,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on render of the roster monster card, one orientation per run, seeded with a fused creature so banner emblems, sockets, stats and signature all show. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roster_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/roster_render.gd -- landscape"
+  },
+  {
+   "path": "tools/settings_popup_render.gd",
+   "kind": "gd",
+   "lines": 40,
+   "bytes": 1134,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 9,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 13,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://title.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on the open Quality dropdown, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/settings_popup_render.gd -- portrait"
   },
   {
    "path": "tools/settings_render.gd",

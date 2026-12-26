@@ -221,6 +221,34 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			"hot_fill": Palette.SUN_GOLD,
 			"hot_rim": Palette.BRIGHT_GOLD,
 		})
+	# The dropdowns were the last plain piece: Quality
+	# and Frame cap wore the scheme closed, but tapping
+	# one opened a default grey menu over the indigo and
+	# gold panel. Same panel language open as closed:
+	# deep indigo, gold border, cream words, raised row
+	# under the finger.
+	for node in panel.find_children("*", "OptionButton",
+			true, false):
+		var popup := (node as OptionButton).get_popup()
+		popup.add_theme_stylebox_override("panel",
+			Palette.panel_style(0.98))
+		var hover := StyleBoxFlat.new()
+		hover.bg_color = Color(Palette.INDIGO_RAISED, 0.98)
+		hover.border_color = Palette.GOLD
+		hover.set_border_width_all(2)
+		hover.set_corner_radius_all(8)
+		hover.set_content_margin_all(8)
+		popup.add_theme_stylebox_override("hover", hover)
+		popup.add_theme_color_override("font_color",
+			Palette.CREAM)
+		popup.add_theme_color_override("font_hover_color",
+			Color(1.0, 0.98, 0.92))
+		popup.add_theme_color_override(
+			"font_disabled_color",
+			Palette.MUTED_CREAM.darkened(0.25))
+		# Row words, not menu words: the default menu
+		# font read small beside the 22-point rows.
+		popup.add_theme_font_size_override("font_size", 21)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)

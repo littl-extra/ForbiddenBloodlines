@@ -554,6 +554,33 @@ func _init() -> void:
 			sliders_scheme = false
 	check("settings sliders share the scheme",
 		sliders_scheme and slider_count == 4)
+	# Dropdowns join the scheme: Quality and Frame cap
+	# wore it closed, but the open menu was default
+	# grey. Every option popup panel pays the buttons'
+	# gold border (the positive control above), stays
+	# deep, and speaks cream.
+	var popups_scheme := true
+	var popup_count := 0
+	for node in panel.find_children("*", "OptionButton",
+			true, false):
+		var popup := (node as OptionButton).get_popup()
+		popup_count += 1
+		var popup_panel := popup.get_theme_stylebox(
+			"panel") as StyleBoxFlat
+		var popup_hover := popup.get_theme_stylebox(
+			"hover") as StyleBoxFlat
+		if popup_panel == null or popup_hover == null \
+				or popup_panel.border_color \
+					!= sound_style.border_color \
+				or popup_panel.bg_color.get_luminance() \
+					>= sound_style.bg_color \
+						.get_luminance() \
+				or popup.get_theme_color("font_color") \
+					!= styled_sound.get_theme_color(
+						"font_color"):
+			popups_scheme = false
+	check("settings dropdowns share the scheme",
+		popups_scheme and popup_count >= 2)
 	# Click hook, same sibling class: option and check
 	# rows pressed silent while Buttons clicked. Real
 	# nodes through the autoload hook, Button as the
