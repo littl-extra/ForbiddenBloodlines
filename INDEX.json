@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 206,
+ "file_count": 207,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10166,
-   "bytes": 321032
+   "lines": 10178,
+   "bytes": 321745
   },
   {
    "path": "README.md",
@@ -781,8 +781,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3648,
-   "bytes": 134618,
+   "lines": 3650,
+   "bytes": 134700,
    "functions": [
     {
      "name": "_ready",
@@ -1108,13 +1108,13 @@
     },
     {
      "name": "_build_tile_tells",
-     "line": 3017,
+     "line": 3019,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 3083,
+     "line": 3085,
      "args": ""
     }
    ],
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 985,
-   "bytes": 46262,
+   "lines": 1006,
+   "bytes": 47315,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3938,74 +3938,79 @@
   {
    "path": "src/icon_set.gd",
    "kind": "gd",
-   "lines": 324,
-   "bytes": 11017,
+   "lines": 340,
+   "bytes": 11524,
    "functions": [
     {
      "name": "part_icon",
-     "line": 188,
+     "line": 200,
      "args": "part_id: String, slot: String = \"\"",
      "doc": "Part icon by part id; an unknown part wears its slot generic, an unknown slot wears the objective generic."
     },
     {
      "name": "unit_icon",
-     "line": 200,
+     "line": 212,
      "args": "u: Dictionary",
      "doc": "Face for a battle unit in the CT strip and cards. You wear the ranger cloak, your real painted face, never a creature head borrowed from kiln parts. Creatures wear their own head part."
     },
     {
+     "name": "avatar_icon",
+     "line": 219,
+     "args": "verb: String"
+    },
+    {
      "name": "action_icon",
-     "line": 207,
+     "line": 223,
      "args": "action_id: String"
     },
     {
      "name": "condition_icon",
-     "line": 211,
+     "line": 227,
      "args": "condition_id: String"
     },
     {
      "name": "job_icon",
-     "line": 215,
+     "line": 231,
      "args": "job_id: String"
     },
     {
      "name": "node_icon",
-     "line": 219,
+     "line": 235,
      "args": "kind: String"
     },
     {
      "name": "resource_icon",
-     "line": 223,
+     "line": 239,
      "args": "resource_id: String"
     },
     {
      "name": "meal_icon",
-     "line": 227,
+     "line": 243,
      "args": "meal_id: String"
     },
     {
      "name": "item_icon",
-     "line": 231,
+     "line": 247,
      "args": "item_id: String"
     },
     {
      "name": "tool_icon",
-     "line": 235,
+     "line": 251,
      "args": "tool_id: String"
     },
     {
      "name": "gear_icon",
-     "line": 239,
+     "line": 255,
      "args": "gear_id: String"
     },
     {
      "name": "path",
-     "line": 243,
+     "line": 259,
      "args": "icon_name: String"
     },
     {
      "name": "texture",
-     "line": 251,
+     "line": 267,
      "args": "icon_name: String, px: int = 40",
      "doc": "Phone-size texture, cached per icon and size. The shipped masters are 256; buttons wear 34 to 44, chips 40, so one resize at first use beats expand_icon stretching a master across a text button."
     }
@@ -4024,6 +4029,7 @@
     "ITEMS",
     "TOOLS",
     "GEAR",
+    "AVATAR",
     "GENERIC"
    ],
    "exports": [],
@@ -5311,7 +5317,7 @@
    "path": "tests/test_backdrop.gd",
    "kind": "gd",
    "lines": 120,
-   "bytes": 4178,
+   "bytes": 4179,
    "functions": [
     {
      "name": "check",
@@ -5802,8 +5808,8 @@
   {
    "path": "tests/test_icons.gd",
    "kind": "gd",
-   "lines": 221,
-   "bytes": 8712,
+   "lines": 251,
+   "bytes": 10095,
    "functions": [
     {
      "name": "check",
@@ -5832,7 +5838,7 @@
     "res://src/icon_set.gd"
    ],
    "extends": "SceneTree",
-   "doc": "Painted icon set and monster card frame: all 112 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI. Icon wiring slice: IconSet maps every core id (parts, gambit conditions and actions, jobs, nodes, resources, meals) to a shipped file, junk falls back generic, and battle, lab, map, and farm wire the set beside words."
+   "doc": "Painted icon set and monster card frame: all 114 shipped icons exist at 256x256 with alpha, manifest tells the truth about every one, six bloodline emblems and both card frames ship, and roster wires frame, emblems, stat and part icons plus painted prev/next arrows. No emoji glyphs in roster: painted icons carry the UI. Icon wiring slice: IconSet maps every core id (parts, gambit conditions and actions, jobs, nodes, resources, meals) to a shipped file, junk falls back generic, and battle, lab, map, and farm wire the set beside words."
   },
   {
    "path": "tests/test_layout.gd",
@@ -9039,6 +9045,39 @@
    "doc": "Eyes-on animation renders: six starters idling in their bloodline signatures and travelling in their limb gaits, frame strips over time, portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim_render.gd"
   },
   {
+   "path": "tools/avataricons_render.gd",
+   "kind": "gd",
+   "lines": 102,
+   "bytes": 3297,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 57,
+     "args": "scene, path: String"
+    },
+    {
+     "name": "_run",
+     "line": 73,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Avatar icons render walk: Strike spear, Club, CT cloak face, one Net verb, Club, poise on the foe. One orientation per run under xvfb: godot --path . --resolution 1280x720 \\ -s tools/avataricons_render.gd -- landscape Shots land in ../avataricons_renders/ beside tree."
+  },
+  {
    "path": "tools/battlebuttons_render.gd",
    "kind": "gd",
    "lines": 110,
@@ -10171,8 +10210,8 @@
   {
    "path": "assets/manifest.json",
    "kind": "json",
-   "lines": 1063,
-   "bytes": 35082
+   "lines": 1079,
+   "bytes": 35621
   }
  ]
 }

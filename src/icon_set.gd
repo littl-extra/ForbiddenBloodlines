@@ -178,6 +178,18 @@ const GEAR := {
 	"locked_sign": "icon_plot_locked_sign",
 }
 
+## Your own faces, never borrowed creature parts
+## (Micheal, 2026-12-26: Strike wore the ember dragon
+## head and stopped there). Strike is your ember spear,
+## Club your wooden club, Net the coil you throw, face
+## the ranger cloak. Human weapons for the human.
+const AVATAR := {
+	"strike": "icon_avatar_strike",
+	"club": "icon_avatar_club",
+	"net": "icon_gear_net_coil",
+	"face": "icon_gear_cloak",
+}
+
 const GENERIC := "icon_ui_objective"
 
 static var _cache: Dictionary = {}
@@ -199,9 +211,13 @@ static func part_icon(part_id: String, slot: String = "") -> String:
 ## Creatures wear their own head part.
 static func unit_icon(u: Dictionary) -> String:
 	if bool(u.get("player_avatar", false)):
-		return "icon_gear_cloak"
+		return avatar_icon("face")
 	var parts: Dictionary = u.get("parts", {})
 	return part_icon(String(parts.get("head", "")), "head")
+
+
+static func avatar_icon(verb: String) -> String:
+	return String(AVATAR.get(verb, AVATAR["face"]))
 
 
 static func action_icon(action_id: String) -> String:

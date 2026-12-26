@@ -40,9 +40,9 @@ jobs:
               test_empire) floor=118 ;;
               test_signatures) floor=43 ;;
               test_layout) floor=53 ;;
-              test_backdrop) floor=166 ;;
+              test_backdrop) floor=168 ;;
               test_skins) floor=286 ;;
-              test_icons) floor=375 ;;
+              test_icons) floor=383 ;;
               test_animation) floor=276 ;;
               test_farm_dressing) floor=30 ;;
               test_palette) floor=51 ;;

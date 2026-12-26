@@ -2927,10 +2927,12 @@ func _refresh_orders(actor_id: String = "") -> void:
 	var icon_px := BattleRead.SKILL_ICON_WIDE_PX \
 		if _orders_wide else BattleRead.SKILL_ICON_PX
 	if not actor.is_empty() and bool(actor.get("player_avatar", false)):
+		# Your weapons, not creature parts: Strike is
+		# your ember spear, Club your wooden club.
 		_order_icon(_head_button).texture = IconSet.texture(
-			IconSet.part_icon("ember_lob", "head"), icon_px)
+			IconSet.avatar_icon("strike"), icon_px)
 		_order_icon(_tail_button).texture = IconSet.texture(
-			IconSet.gear_icon("net_coil"), icon_px)
+			IconSet.avatar_icon("club"), icon_px)
 	elif not actor.is_empty():
 		_order_icon(_head_button).texture = IconSet.texture(
 			IconSet.part_icon(

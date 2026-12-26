@@ -1,5 +1,5 @@
 extends SceneTree
-## Painted icon set and monster card frame: all 112 shipped
+## Painted icon set and monster card frame: all 114 shipped
 ## icons exist at 256x256 with alpha, manifest tells the
 ## truth about every one, six bloodline emblems and both
 ## card frames ship, and roster wires frame, emblems, stat
@@ -41,7 +41,7 @@ func _run() -> void:
 	for entry in entries:
 		by_path[String(entry.get("path", ""))] = entry
 
-	# Every shipped icon_*.webp on disk: 112, 256x256, alpha,
+	# Every shipped icon_*.webp on disk: 114, 256x256, alpha,
 	# and a manifest entry whose bytes and sha256 are true.
 	var dir := DirAccess.open("res://assets/icons")
 	check("icons dir opens", dir != null)
@@ -51,7 +51,7 @@ func _run() -> void:
 			if fn.begins_with("icon_") and fn.ends_with(".webp"):
 				icons.append(fn)
 	icons.sort()
-	check("112 painted icons ship", icons.size() == 112)
+	check("114 painted icons ship", icons.size() == 114)
 	for fn in icons:
 		var path: String = "res://assets/icons/" + fn
 		var img := Image.load_from_file(path)
@@ -216,6 +216,36 @@ func _run() -> void:
 	check("farm job icons wired",
 		farm_body.contains("IconSet.job_icon")
 		and farm_body.contains("IconSet.item_icon"))
+	# Your weapons are yours (Micheal, 2026-12-26: Strike
+	# wore the ember dragon head). Avatar verbs resolve to
+	# human weapon faces, distinct from every creature
+	# head, and battle buttons read the avatar table.
+	check("avatar strike is ember spear",
+		IconSet.avatar_icon("strike") == "icon_avatar_strike")
+	check("avatar club is wooden club",
+		IconSet.avatar_icon("club") == "icon_avatar_club")
+	check("avatar net is coil face cloak",
+		IconSet.avatar_icon("net") == "icon_gear_net_coil"
+		and IconSet.avatar_icon("face") == "icon_gear_cloak"
+		and IconSet.avatar_icon("junk") == "icon_gear_cloak")
+	var avatar_faces := [IconSet.avatar_icon("strike"),
+		IconSet.avatar_icon("club"), IconSet.avatar_icon("net"),
+		IconSet.avatar_icon("face")]
+	var heads_clean := true
+	for head_id in ["ember_lob", "vine_lash", "ram", "rend",
+			"arc_beak", "bile_spit"]:
+		if IconSet.part_icon(head_id, "head") in avatar_faces:
+			heads_clean = false
+	check("avatar faces borrow no creature head", heads_clean)
+	check("avatar unit face is cloak not parts",
+		IconSet.unit_icon({"player_avatar": true,
+			"parts": {"head": "ember_lob"}})
+			== IconSet.avatar_icon("face"))
+	check("battle buttons wear avatar weapons",
+		main_body.contains('IconSet.avatar_icon("strike")')
+		and main_body.contains('IconSet.avatar_icon("club")')
+		and not main_body.contains(
+			'part_icon("ember_lob", "head")'))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

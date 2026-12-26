@@ -1058,6 +1058,22 @@
       "height": 256,
       "bytes": 47232,
       "sha256": "eba1b22f1d89bd0b330a7f406691c0e3c554dde3862aa1e89d5530256c5bb987"
+    },
+    {
+      "path": "assets/icons/icon_avatar_strike.webp",
+      "source_master": "icon_sheet_avatar_weapons.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 14992,
+      "sha256": "239a30fa0c80357a64b17ac3fa946770f505a174c80699a9520798041efa0216"
+    },
+    {
+      "path": "assets/icons/icon_avatar_club.webp",
+      "source_master": "icon_sheet_avatar_weapons.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 19834,
+      "sha256": "38fda9193d41550b0abadd57ac40fb93b1c4109d7e36ff59902edec73a871e32"
     }
   ]
 }
