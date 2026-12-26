@@ -495,6 +495,32 @@ func _init() -> void:
 		and SettingsLive.res() != surface_res)
 	SettingsLive.adopt(surface_res)
 	layer2.queue_free()
+	# Adopting only moved the cache pointer: side-effect
+	# consumers (Engine frame cap, UiSound volume cache,
+	# quality tier) kept paying preview or failed-save
+	# values the file never took, while the new scene's
+	# panel showed saved truth. Open had the same split:
+	# it reloads the rows from the file and reapplies
+	# nothing. Build and open apply saved truth, not
+	# just point at it. A stale 999 cap neither build
+	# nor open may leave standing is the control.
+	Engine.max_fps = 999
+	var layer3 := CanvasLayer.new()
+	root.add_child(layer3)
+	var built3: Dictionary = SettingsPanel.build(
+		root, layer3, PauseToolkit.new(),
+		func() -> void: pass, func() -> void: pass)
+	var build_applies: bool = Engine.max_fps \
+		== int(built3["res"].frame_cap)
+	SettingsLive.adopt(surface_res)
+	layer3.queue_free()
+	Engine.max_fps = 999
+	surface_pause.open_settings(surface_res)
+	var open_applies: bool = panel.visible \
+		and Engine.max_fps == int(surface_res.frame_cap)
+	panel.close()
+	check("settings build and open apply saved truth",
+		build_applies and open_applies)
 	check("settings surface carries air, privacy, title door",
 		panel.find_child("SoundRow", true, false) != null
 		and panel.find_child("VibrationRow", true, false) != null

@@ -384,10 +384,23 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		panel.move_child(dim, 0)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
+			# Open reloads the rows from the file
+			# (open_settings), so apply that truth:
+			# side-effect consumers kept paying
+			# preview or failed-save values while
+			# the panel showed saved rows.
+			_apply_live(host, res)
 			var own = _own(host)
 			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own)
 			vibration_row.text = _vibration_word(own))
+	# Build applies, not just adopts: adopting moved
+	# the cache pointer to saved truth, but Engine
+	# frame cap, the UiSound volume cache, and the
+	# quality tier are side effects, and they kept
+	# paying the last scene's preview or failed-save
+	# values until a row change or Close.
+	_apply_live(host, res)
 	return {"panel": panel, "res": res}
 
 

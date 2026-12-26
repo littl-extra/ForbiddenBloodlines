@@ -969,6 +969,25 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition 6 FAIL
   (den fight/respawn/preview, march chip); main
   front owns that slice.
+- Build and open apply saved truth 2026-12-26
+  (watchdog): build adopting its resource only moved
+  the cache pointer, and open reloads the rows from
+  the file, but neither reapplied side-effect
+  consumers, so Engine frame cap, the UiSound volume
+  cache, and the quality tier kept paying preview or
+  failed-save values while the panel showed saved
+  rows. Build and open now run the one apply path.
+  Pin in test_empire, red before green, stale 999 cap
+  as positive control. 22 of 23 suites green, zero
+  script errors (2,758 PASS), scene boots zero script
+  errors; eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
 
 ## 2. Title and first minute
 
