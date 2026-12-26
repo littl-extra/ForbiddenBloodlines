@@ -25,6 +25,7 @@ const ButtonStyle = preload("res://src/button_style.gd")
 const Palette = preload("res://src/palette.gd")
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
 const ReleaseGate = preload("res://addons/release_gate/release_gate.gd")
+const Haptics = preload("res://addons/haptics/haptics.gd")
 
 
 ## Build and host the surface. Returns
@@ -93,7 +94,32 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		own.set_muted(not own.muted)
 		sound_row.text = _sound_word(own))
 	sound_row.text = _sound_word(_own(host))
-	panel.add_extra_row(sound_row)
+	# Battle big beats and confirmed marches buzz the
+	# phone, but no row could stop it: Sound Off muted
+	# every tone and the buzz kept coming. Vibration is
+	# its own door, live like Sound and Air.
+	var vibration_row := ButtonStyle.apply(
+		kit.button("Vibration: On", {}))
+	vibration_row.name = "VibrationRow"
+	vibration_row.custom_minimum_size = Vector2(300, 56)
+	vibration_row.pressed.connect(func() -> void:
+		var own = _own(host)
+		own.set_vibration(not own.vibration)
+		Haptics.enabled = bool(own.vibration)
+		vibration_row.text = _vibration_word(own))
+	vibration_row.text = _vibration_word(_own(host))
+	# Sound and Vibration are sibling toggles and share
+	# one row: a full extra row pushed Close below the
+	# landscape fold, and shrinking every row to fit it
+	# would make all of them small to save one.
+	var toggle_row := HBoxContainer.new()
+	sound_row.size_flags_horizontal = \
+		Control.SIZE_EXPAND_FILL
+	vibration_row.size_flags_horizontal = \
+		Control.SIZE_EXPAND_FILL
+	toggle_row.add_child(sound_row)
+	toggle_row.add_child(vibration_row)
+	panel.add_extra_row(toggle_row)
 	var air := ButtonStyle.apply(kit.button("Air: Full", {}))
 	air.name = "AirRow"
 	air.custom_minimum_size = Vector2(300, 56)
@@ -121,8 +147,10 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		reset.pressed.connect(func() -> void:
 			var own = _own(host)
 			own.reset_extras()
+			Haptics.enabled = bool(own.vibration)
 			air.text = _air_word(host, res)
 			sound_row.text = _sound_word(own)
+			vibration_row.text = _vibration_word(own)
 			_refresh_air(host))
 	# No Title Screen door on the title itself: the
 	# player is already home, so the row would be a
@@ -159,7 +187,8 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		if panel.visible:
 			var own = _own(host)
 			air.text = _air_word(host, res)
-			sound_row.text = _sound_word(own))
+			sound_row.text = _sound_word(own)
+			vibration_row.text = _vibration_word(own))
 	return {"panel": panel, "res": res}
 
 
@@ -236,6 +265,11 @@ static func _air_word(host: Node, res: Resource) -> String:
 ## the SFX slider and goes stale while it drags.
 static func _sound_word(own: Resource) -> String:
 	return "Sound: Off" if own.muted else "Sound: On"
+
+
+static func _vibration_word(own: Resource) -> String:
+	return "Vibration: On" if own.vibration \
+		else "Vibration: Off"
 
 
 ## Rebuild every live air node under the host with the

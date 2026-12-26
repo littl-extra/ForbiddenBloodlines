@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9748,
-   "bytes": 305466
+   "lines": 9760,
+   "bytes": 306094
   },
   {
    "path": "README.md",
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 708,
-   "bytes": 32921,
+   "lines": 740,
+   "bytes": 34410,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4399,79 +4399,84 @@
   {
    "path": "src/settings.gd",
    "kind": "gd",
-   "lines": 125,
-   "bytes": 3923,
+   "lines": 140,
+   "bytes": 4357,
    "functions": [
     {
      "name": "clean",
-     "line": 35,
+     "line": 39,
      "args": "raw: Dictionary",
      "doc": "Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
     },
     {
      "name": "clean_weather_air",
-     "line": 46,
+     "line": 52,
      "args": "raw",
      "doc": "Pure: air mode junk reads full, the authored default."
     },
     {
      "name": "gain_for",
-     "line": 55,
+     "line": 61,
      "args": "vol: float, is_muted: bool",
      "doc": "Pure: the multiplier an effects tone pays. Muted and zero volume are the same silence."
     },
     {
      "name": "gain",
-     "line": 61,
+     "line": 67,
      "args": ""
     },
     {
      "name": "sound_word",
-     "line": 67,
+     "line": 73,
      "args": "",
      "doc": "Words for the panel, so the button never lies about the state it is showing."
     },
     {
      "name": "weather_word",
-     "line": 73,
+     "line": 79,
      "args": ""
     },
     {
      "name": "to_dict",
-     "line": 77,
+     "line": 83,
      "args": ""
     },
     {
      "name": "load_settings",
-     "line": 84,
+     "line": 91,
      "args": "",
      "doc": "PauseToolkit calls this before every open, so the panel shows saved values, never stale defaults."
     },
     {
      "name": "save_settings",
-     "line": 91,
+     "line": 99,
      "args": ""
     },
     {
      "name": "set_volume",
-     "line": 97,
+     "line": 105,
      "args": "value: float",
      "doc": "Setters clamp, persist, and report whether the write landed. The panel previews only on a landed change."
     },
     {
      "name": "set_muted",
-     "line": 103,
+     "line": 111,
+     "args": "value: bool"
+    },
+    {
+     "name": "set_vibration",
+     "line": 116,
      "args": "value: bool"
     },
     {
      "name": "reset_extras",
-     "line": 112,
+     "line": 126,
      "args": "",
-     "doc": "Reset to Defaults covers the extra rows too: air back to full, mute lifted, persisted at once. Volume is not touched here; the SFX row owns it and the panel's applied callback syncs it from the reset resource."
+     "doc": "Reset to Defaults covers the extra rows too: air back to full, mute lifted, vibration back on, persisted at once. Volume is not touched here; the SFX row owns it and the panel's applied callback syncs it from the reset resource."
     },
     {
      "name": "cycle_weather_air",
-     "line": 121,
+     "line": 136,
      "args": "",
      "doc": "Cycle full to reduced to off and back, persist at once. The panel refreshes live air on the press; scenes that read the saved mode rebuild under the new word."
     }
@@ -4489,7 +4494,7 @@
     "res://addons/save_clean/save_clean.gd"
    ],
    "extends": "Resource",
-   "doc": "Player settings, kept apart from the empire save on purpose: starting a new empire must never unmute the phone. One small file, written through atomic_json and read through save_clean like every other save seam, so a torn or hand-edited file reads as defaults, never as a crash or a stuck silence nobody chose.  Sound is the first setting because the game found its voice before it found a volume knob: clicks, part tones, battle pulse, farm and lab ambience all ask UiSound. Volume here is the SFX slider's cache; music pays its own slider in UiSound, and mute here still means every scene, not the scene you muted in. Weather air presentation: full, reduced, or off. Air is never rules, so this lives with preferences, not the save. Where this instance persists. Tests point it at a scratch file; the game never moves it. Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
+   "doc": "Player settings, kept apart from the empire save on purpose: starting a new empire must never unmute the phone. One small file, written through atomic_json and read through save_clean like every other save seam, so a torn or hand-edited file reads as defaults, never as a crash or a stuck silence nobody chose.  Sound is the first setting because the game found its voice before it found a volume knob: clicks, part tones, battle pulse, farm and lab ambience all ask UiSound. Volume here is the SFX slider's cache; music pays its own slider in UiSound, and mute here still means every scene, not the scene you muted in. Weather air presentation: full, reduced, or off. Air is never rules, so this lives with preferences, not the save. Battle big beats and confirmed marches buzz the phone. Sound Off never silenced that; vibration is its own door, default on like the shipped buzz. Where this instance persists. Tests point it at a scratch file; the game never moves it. Pure: junk in, honest settings out. Volume clamps to 0..1, a non-number reads as full, muted is a real bool or false (1 and \"true\" are junk, not truth)."
   },
   {
    "path": "src/settings_live.gd",
@@ -4607,47 +4612,52 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 259,
-   "bytes": 10269,
+   "lines": 293,
+   "bytes": 11636,
    "functions": [
     {
      "name": "_apply_live",
-     "line": 171,
+     "line": 200,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 210,
+     "line": 239,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "_play_preview_tone",
-     "line": 218,
+     "line": 247,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 230,
+     "line": 259,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 237,
+     "line": 266,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
+     "name": "_vibration_word",
+     "line": 270,
+     "args": "own: Resource"
+    },
+    {
      "name": "_refresh_air",
-     "line": 243,
+     "line": 277,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the saved mode. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 253,
+     "line": 287,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4662,10 +4672,12 @@
     "ButtonStyle",
     "Palette",
     "UiKit",
-    "ReleaseGate"
+    "ReleaseGate",
+    "Haptics"
    ],
    "exports": [],
    "refs": [
+    "res://addons/haptics/haptics.gd",
     "res://addons/release_gate/release_gate.gd",
     "res://addons/save/settings.gd",
     "res://addons/save/settings_ui.gd",
@@ -4852,72 +4864,72 @@
   {
    "path": "src/ui_sound.gd",
    "kind": "gd",
-   "lines": 246,
-   "bytes": 8497,
+   "lines": 250,
+   "bytes": 8709,
    "functions": [
     {
      "name": "click_kind",
-     "line": 49,
+     "line": 50,
      "args": "text: String",
      "doc": "Pure: which click a button label earns."
     },
     {
      "name": "click_tone",
-     "line": 58,
+     "line": 59,
      "args": "kind: String",
      "doc": "Pure: one tone table owns both clicks."
     },
     {
      "name": "ambience_note",
-     "line": 68,
+     "line": 69,
      "args": "step: int",
      "doc": "Pure: the map's chirp schedule. Most steps are silence; a chirp is two short notes a third apart, pitch walking a pentatonic ladder so repeats never sound stamped. Deterministic: same step, same note, testable headless."
     },
     {
      "name": "sync_sfx_volume",
-     "line": 81,
+     "line": 82,
      "args": "own: Resource, sfx: float",
      "doc": "Pure seam, one SFX truth: the panel row (toolbox file) owns the value, this resource is its consumer cache. Sync only on a real difference, persist, and never touch mute or air. Junk reads the row default."
     },
     {
      "name": "_ready",
-     "line": 90,
+     "line": 91,
      "args": ""
     },
     {
      "name": "_hook_tree",
-     "line": 105,
+     "line": 109,
      "args": "node: Node"
     },
     {
      "name": "_hook",
-     "line": 111,
+     "line": 115,
      "args": "node: Node"
     },
     {
      "name": "_on_button_pressed",
-     "line": 119,
+     "line": 123,
      "args": "button: Button"
     },
     {
      "name": "_process",
-     "line": 126,
+     "line": 130,
      "args": "delta: float"
     },
     {
      "name": "tone_id",
-     "line": 180,
+     "line": 184,
      "args": "params: Dictionary",
      "doc": "Pure: one bank id per distinct sound. Same pitch and length with a different slide, wave, or volume is a different sound, not a replay of the first cached."
     },
     {
      "name": "_ensure_audio",
-     "line": 188,
+     "line": 192,
      "args": ""
     },
     {
      "name": "cached_tones",
-     "line": 201,
+     "line": 205,
      "args": "",
      "doc": "How many distinct tones the bank holds. The suite pins cache truth on this, not on a scene's private cache."
     }
@@ -4929,13 +4941,15 @@
     "Synth",
     "Settings",
     "SettingsLive",
-    "ToolboxSettings"
+    "ToolboxSettings",
+    "Haptics"
    ],
    "exports": [],
    "refs": [
     "res://addons/audio/audio_manager.gd",
     "res://addons/audio/sound_bank.gd",
     "res://addons/audio/synth.gd",
+    "res://addons/haptics/haptics.gd",
     "res://addons/save/settings.gd",
     "res://src/settings.gd",
     "res://src/settings_live.gd"
@@ -5344,22 +5358,22 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 1088,
-   "bytes": 45346,
+   "lines": 1132,
+   "bytes": 47054,
    "functions": [
     {
      "name": "check",
-     "line": 31,
+     "line": 32,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_catch",
-     "line": 39,
+     "line": 40,
      "args": "gs"
     },
     {
      "name": "_init",
-     "line": 47,
+     "line": 48,
      "args": ""
     }
    ],
@@ -5375,10 +5389,12 @@
     "ScreenScale",
     "CreatureBody",
     "Textures",
-    "PlayerAvatar"
+    "PlayerAvatar",
+    "Haptics"
    ],
    "exports": [],
    "refs": [
+    "res://addons/haptics/haptics.gd",
     "res://addons/pause_toolkit/pause_toolkit.gd",
     "res://addons/skins/textures.gd",
     "res://roster.tscn",
@@ -6591,49 +6607,49 @@
   {
    "path": "addons/haptics/haptics.gd",
    "kind": "gd",
-   "lines": 86,
-   "bytes": 2734,
+   "lines": 93,
+   "bytes": 2949,
    "functions": [
     {
      "name": "pulse",
-     "line": 7,
+     "line": 13,
      "args": "ms := 50"
     },
     {
      "name": "_key",
-     "line": 39,
+     "line": 46,
      "args": "name: String",
      "doc": "Pattern names are a vocabulary, not a password: case and stray whitespace normalize instead of silently missing."
     },
     {
      "name": "pattern",
-     "line": 42,
+     "line": 49,
      "args": "name: String"
     },
     {
      "name": "last_pattern",
-     "line": 45,
+     "line": 52,
      "args": ""
     },
     {
      "name": "play_count",
-     "line": 48,
+     "line": 55,
      "args": ""
     },
     {
      "name": "reset",
-     "line": 51,
+     "line": 58,
      "args": ""
     },
     {
      "name": "play",
-     "line": 61,
+     "line": 68,
      "args": "name: String, strength: float = 1.0",
      "doc": "Play a named pattern. Throttled globally so chain procs and auto-farm cannot buzz constantly; \"damaged\" always gets through. Returns true when the pattern fired (or would fire on mobile). Junk strength (NAN, INF, zero, negative) is inert: it neither fires nor burns the throttle window or the play co"
     },
     {
      "name": "monk_feedback",
-     "line": 83,
+     "line": 90,
      "args": "hit_any: bool",
      "doc": "Monk whiff rule in one place: contact buzzes, whiff never does."
     }
@@ -6646,7 +6662,7 @@
    "exports": [],
    "refs": [],
    "extends": "Node",
-   "doc": "One call for a buzz. Input.vibrate_handheld is a no-op where the device has no vibrator. Junk durations cannot buzz forever: ms clamps to 0..1000 and a zero or negative pulse is inert. Headless and desktop behaviour is assumed, not verified here."
+   "doc": "One call for a buzz. Input.vibrate_handheld is a no-op where the device has no vibrator. Junk durations cannot buzz forever: ms clamps to 0..1000 and a zero or negative pulse is inert. Headless and desktop behaviour is assumed, not verified here. The enabled gate below owns every buzz: pulse() used to bypass it, so the game's big-beat buzz could not be turned off anywhere. Returns whether the buzz fired."
   },
   {
    "path": "addons/haptics/plugin.cfg",

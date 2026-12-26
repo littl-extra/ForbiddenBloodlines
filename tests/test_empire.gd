@@ -15,6 +15,7 @@ const ScreenScale = preload("res://src/screen_scale.gd")
 const CreatureBody = preload("res://src/creature_body.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
+const Haptics = preload("res://addons/haptics/haptics.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -424,6 +425,9 @@ func _init() -> void:
 	check("junk settings read honest",
 		float(junk_settings["volume"]) == 1.0
 		and bool(junk_settings["muted"]) == false
+		and bool(junk_settings["vibration"]) == true
+		and bool(Settings.clean(
+			{"vibration": false})["vibration"]) == false
 		and float(Settings.clean(
 			{"volume": "loud"})["volume"]) == 1.0)
 	check("gain is mute and volume in one gate",
@@ -434,11 +438,13 @@ func _init() -> void:
 	scratch.path = "user://test_settings_probe.json"
 	scratch.set_volume(0.25)
 	scratch.set_muted(true)
+	scratch.set_vibration(false)
 	var reloaded = Settings.new()
 	reloaded.path = scratch.path
 	reloaded.load_settings()
 	check("settings survive a reload apart from the save",
 		reloaded.volume == 0.25 and reloaded.muted
+		and not reloaded.vibration
 		and reloaded.sound_word() == "Sound: off")
 	var quiet = UiSound.new()
 	quiet.settings = reloaded
@@ -471,6 +477,7 @@ func _init() -> void:
 		and surface_res.frame_cap in [30, 60, 0])
 	check("settings surface carries air, privacy, title door",
 		panel.find_child("SoundRow", true, false) != null
+		and panel.find_child("VibrationRow", true, false) != null
 		and panel.find_child("AirRow", true, false) != null
 		and panel.find_child("PrivacySummary", true, false) != null
 		and panel.find_child("TitleDoor", true, false) != null)
@@ -670,6 +677,43 @@ func _init() -> void:
 	check("sound label refreshes on open",
 		sound_row.text == "Sound: Off")
 	panel.close()
+	# Vibration is its own door: battle big beats and
+	# confirmed marches buzzed with no row to stop them,
+	# Sound Off included, and pulse() bypassed the
+	# haptics enabled gate play() already paid. Toggle
+	# flips the saved word, the gate, and the buzz itself;
+	# label refreshes on open like Sound and Air.
+	var vibration_row := panel.find_child("VibrationRow",
+		true, false) as Button
+	var prior_vibration: bool = own_live.vibration
+	own_live.set_vibration(true)
+	Haptics.enabled = true
+	var buzz_probe = Haptics.new()
+	surface_pause.open_settings(surface_res)
+	var vibration_on: bool = vibration_row.text \
+		== "Vibration: On" and buzz_probe.pulse(30)
+	vibration_row.pressed.emit()
+	var vibration_off: bool = not own_live.vibration \
+		and vibration_row.text == "Vibration: Off" \
+		and not Haptics.enabled \
+		and not buzz_probe.pulse(85)
+	panel.close()
+	own_live.set_vibration(true)
+	surface_pause.open_settings(surface_res)
+	var vibration_refresh: bool = vibration_row.text \
+		== "Vibration: On"
+	(panel.find_child("Reset", true, false) as Button) \
+		.pressed.emit()
+	check("vibration row gates the buzz live",
+		vibration_on and vibration_off
+		and vibration_refresh
+		and own_live.vibration and Haptics.enabled
+		and vibration_row.text == "Vibration: On"
+		and not buzz_probe.pulse(0))
+	panel.close()
+	own_live.set_vibration(prior_vibration)
+	Haptics.enabled = prior_vibration
+	buzz_probe.free()
 	own_live.weather_air = prior_air
 	own_live.muted = prior_muted
 	own_live.set_volume(prior_volume)

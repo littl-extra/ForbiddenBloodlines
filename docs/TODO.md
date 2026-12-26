@@ -626,6 +626,23 @@ does not ship. Introduce the consumers.
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
 
+- Vibration door 2026-12-26 (watchdog): battle big
+  beats and confirmed marches buzzed the phone with
+  no row to stop them, Sound Off included, and the
+  haptics pulse() bypassed the enabled gate play()
+  already paid. Vibration: On/Off row beside Sound
+  (sibling toggles share one row; a full extra row
+  pushed Close below the landscape fold), own-file
+  field default on, junk reads on, boot syncs the
+  gate like mute, Reset defaults it, label refreshes
+  on open. Pins in test_empire with pulse gate and
+  reload controls. All 21 suites green, zero script
+  errors; eyes title portrait and battle landscape,
+  every row plus Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

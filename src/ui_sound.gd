@@ -31,6 +31,7 @@ const Synth := preload("res://addons/audio/synth.gd")
 const Settings := preload("res://src/settings.gd")
 const SettingsLive := preload("res://src/settings_live.gd")
 const ToolboxSettings := preload("res://addons/save/settings.gd")
+const Haptics := preload("res://addons/haptics/haptics.gd")
 
 ## Player sound settings, loaded once here and read on
 ## every tone. The settings panel edits this same
@@ -97,6 +98,9 @@ func _ready() -> void:
 		var toolbox = ToolboxSettings.new()
 		toolbox.load_settings()
 		sync_sfx_volume(settings, toolbox.sfx_volume)
+	# The buzz gate reads the same own file from boot, so
+	# Vibration Off survives a relaunch like mute does.
+	Haptics.enabled = bool(settings.vibration)
 	_ensure_audio()
 	get_tree().node_added.connect(_hook)
 	_hook_tree(get_tree().root)
