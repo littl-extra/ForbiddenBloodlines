@@ -596,6 +596,20 @@ does not ship. Introduce the consumers.
   all six hosts both orientations). INDEX
   regenerated. LANDED-HEADLESS, main front pipes,
   phone verdict closes item 1.
+- One button scheme 2026-12-26 (watchdog): Sound,
+  Air, and Title Screen wore indigo stone and gold
+  while Back, Quality, Frame cap, Reduce motion,
+  Save, Reset, and Close stayed plain default, two
+  button languages on one panel. The factory now
+  styles every panel button it did not already style;
+  press settle rides along, Reduce motion stills it.
+  Pin in test_empire against the Sound row as
+  positive control. All 21 suites green, zero script
+  errors (2,553 PASS); eyes title portrait and
+  battle landscape, every row plus Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 

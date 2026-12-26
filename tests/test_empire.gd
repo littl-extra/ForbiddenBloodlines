@@ -474,6 +474,28 @@ func _init() -> void:
 		and panel.find_child("AirRow", true, false) != null
 		and panel.find_child("PrivacySummary", true, false) != null
 		and panel.find_child("TitleDoor", true, false) != null)
+	# One button scheme: extra rows wore indigo/gold
+	# while toolbox rows stayed plain default. Every
+	# button now matches the Sound row's style, the
+	# positive control that was already styled.
+	var styled_sound := panel.find_child("SoundRow",
+		true, false) as Button
+	var sound_style := styled_sound.get_theme_stylebox(
+		"normal") as StyleBoxFlat
+	var all_styled := sound_style != null
+	for node in panel.find_children("*", "Button",
+			true, false):
+		var b := node as Button
+		var style := b.get_theme_stylebox(
+			"normal") as StyleBoxFlat \
+			if b.has_theme_stylebox_override("normal") \
+			else null
+		if style == null \
+				or style.bg_color != sound_style.bg_color \
+				or style.border_color \
+					!= sound_style.border_color:
+			all_styled = false
+	check("settings buttons share one scheme", all_styled)
 	surface_pause.open_settings(surface_res)
 	check("settings surface opens on saved truth",
 		panel.visible

@@ -135,6 +135,19 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			panel.close()
 			on_title_door.call())
 		panel.add_extra_row(title_door)
+	# One button scheme on the whole surface: the extra
+	# rows wore indigo stone and gold while the toolbox
+	# rows (Back, Quality, Frame cap, Reduce motion,
+	# Save, Reset, Close) stayed plain default, two
+	# button languages on one panel. Style every button
+	# the factory did not already style; press settle
+	# rides along and Reduce motion stills it.
+	for node in panel.find_children("*", "Button",
+			true, false):
+		var button := node as Button
+		if button != null and not button.has_meta(
+				"ui_motion_press"):
+			ButtonStyle.apply(button)
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible:
 			var own = _own(host)
