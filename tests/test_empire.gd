@@ -581,6 +581,38 @@ func _init() -> void:
 			popups_scheme = false
 	check("settings dropdowns share the scheme",
 		popups_scheme and popup_count >= 2)
+	# Closed row, same class: the chevron stayed the
+	# engine's thin grey arrow, and _apply_sizes shrank
+	# Button and CheckButton rows but walked past the
+	# OptionButton sibling, so Quality and Frame cap
+	# kept default words on a short screen. Fat gold
+	# chevron now, words pay the Sound row's size (the
+	# positive control), height pays the check row's.
+	var arrows_scheme := true
+	for node in panel.find_children("*", "OptionButton",
+			true, false):
+		var option := node as OptionButton
+		var arrow := option.get_theme_icon("arrow") \
+			if option.has_theme_icon_override("arrow") \
+			else null
+		var arrow_img := arrow.get_image() if arrow else null
+		if arrow_img == null \
+				or arrow_img.get_width() < 28 \
+				or arrow_img.get_height() < 18 \
+				or absf(arrow_img.get_pixel(15, 15).r
+					- sound_style.border_color.r) >= 0.01 \
+				or absf(arrow_img.get_pixel(15, 15).g
+					- sound_style.border_color.g) >= 0.01 \
+				or arrow_img.get_pixel(0, 0).a > 0.01 \
+				or option.get_theme_font_size("font_size") \
+					!= styled_sound.get_theme_font_size(
+						"font_size") \
+				or option.custom_minimum_size.y \
+					!= (panel._motion as CheckButton) \
+						.custom_minimum_size.y:
+			arrows_scheme = false
+	check("settings dropdown arrows and words share scheme",
+		arrows_scheme)
 	# Switch joins the scheme: Reduce motion wore it as
 	# a row, but the toggle stayed the engine's small
 	# grey pill. Fat faces now, on pays the buttons'

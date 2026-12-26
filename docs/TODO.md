@@ -722,6 +722,22 @@ does not ship. Introduce the consumers.
   six hosts both orientations). INDEX regenerated.
   LANDED-HEADLESS, main front pipes, phone verdict
   closes item 1.
+- Dropdown arrow and words join the scheme
+  2026-12-26 (watchdog): the open menu and switch
+  wore indigo and gold, but the closed Quality and
+  Frame cap rows kept the engine's thin grey chevron,
+  and _apply_sizes shrank Button and CheckButton rows
+  while walking past the OptionButton sibling, so
+  their words stayed default size on a short screen
+  and fed the landscape overflow. Fat gold chevron
+  drawn like the switch faces; option rows now shrink
+  with every other row. Pin in test_empire against
+  the Sound row gold and size as positive control.
+  All 21 suites green, zero script errors; eyes title
+  portrait and battle landscape, every row plus Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1.
 
 ## 2. Title and first minute
 

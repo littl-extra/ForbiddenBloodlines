@@ -249,6 +249,12 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		# Row words, not menu words: the default menu
 		# font read small beside the 22-point rows.
 		popup.add_theme_font_size_override("font_size", 21)
+		# The chevron was the last plain piece on the
+		# closed row: a small engine-grey arrow beside
+		# cream words on indigo. Fat gold chevron, same
+		# drawn-face treatment as the switch.
+		(node as OptionButton).add_theme_icon_override(
+			"arrow", _arrow_icon())
 	# The switch was the last plain piece: Reduce motion
 	# wore the scheme as a row, but its toggle stayed the
 	# engine's small grey pill, the one control on the
@@ -288,6 +294,42 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			sound_row.text = _sound_word(own)
 			vibration_row.text = _vibration_word(own))
 	return {"panel": panel, "res": res}
+
+
+static var _arrow_tex: ImageTexture
+
+
+## One dropdown chevron, drawn once: fat gold V on
+## clear ground, readable at row size where the
+## engine's thin grey arrow disappeared.
+static func _arrow_icon() -> ImageTexture:
+	if _arrow_tex != null:
+		return _arrow_tex
+	var w := 30
+	var h := 20
+	var img := Image.create(w, h, false,
+		Image.FORMAT_RGBA8)
+	var left_a := Vector2(4, 5)
+	var bottom := Vector2(15, 15)
+	var right_a := Vector2(26, 5)
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var d := minf(
+				_segment_distance(p, left_a, bottom),
+				_segment_distance(p, bottom, right_a))
+			if d <= 3.5:
+				img.set_pixel(x, y, Palette.GOLD)
+	_arrow_tex = ImageTexture.create_from_image(img)
+	return _arrow_tex
+
+
+static func _segment_distance(p: Vector2, a: Vector2,
+		b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / ab.length_squared(),
+		0.0, 1.0)
+	return p.distance_to(a + ab * t)
 
 
 static var _switch_icons := {}

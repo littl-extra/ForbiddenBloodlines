@@ -294,6 +294,15 @@ func _apply_sizes(f: float) -> void:
 	for check in find_children("*", "CheckButton", true, false):
 		check.custom_minimum_size = Vector2(160 * f, 56 * f)
 		check.add_theme_font_size_override("font_size", int(22 * f))
+	# OptionButton is the third BaseButton sibling: the
+	# Button and CheckButton loops walked past Quality
+	# and Frame cap, so their words stayed default size
+	# while every row around them shrank to fit a short
+	# screen, and the unshrunk rows fed the overflow.
+	for option in find_children("*", "OptionButton", true, false):
+		option.custom_minimum_size = Vector2(160 * f, 56 * f)
+		option.add_theme_font_size_override(
+			"font_size", int(22 * f))
 	for slider in find_children("*", "HSlider", true, false):
 		slider.custom_minimum_size = Vector2(240 * f, 56 * f)
 	for slider in _value_labels:
