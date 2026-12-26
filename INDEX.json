@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 9737,
-   "bytes": 305054
+   "lines": 9748,
+   "bytes": 305465
   },
   {
    "path": "README.md",
@@ -758,8 +758,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3661,
-   "bytes": 135778,
+   "lines": 3668,
+   "bytes": 136088,
    "functions": [
     {
      "name": "_ready",
@@ -790,306 +790,306 @@
     },
     {
      "name": "_toggle_pause",
-     "line": 501,
+     "line": 508,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 510,
+     "line": 517,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 518,
-     "args": "catalog: Array, id: String"
-    },
-    {
-     "name": "_cycle",
      "line": 525,
      "args": "catalog: Array, id: String"
     },
     {
-     "name": "_close_editor",
+     "name": "_cycle",
      "line": 532,
+     "args": "catalog: Array, id: String"
+    },
+    {
+     "name": "_close_editor",
+     "line": 539,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 560,
+     "line": 567,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 742,
+     "line": 749,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 770,
+     "line": 777,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_dress_skill_button",
-     "line": 780,
+     "line": 787,
      "args": "button: Button, title: String",
      "doc": "Skill card dress: 64px painted face left, title one line, why under it, all inside the button. Children ignore the mouse so the button owns the tap, and anchors ride the rect when orientation swaps."
     },
     {
      "name": "_order_title",
-     "line": 862,
+     "line": 869,
      "args": "button: Button"
     },
     {
      "name": "_order_state",
-     "line": 866,
+     "line": 873,
      "args": "button: Button"
     },
     {
      "name": "_order_icon",
-     "line": 870,
+     "line": 877,
      "args": "button: Button"
     },
     {
      "name": "_layout_order_buttons",
-     "line": 877,
+     "line": 884,
      "args": "",
      "doc": "Two-tier rects from the pure spec, both orientations. Visible utility count decides slot width, so earned Gambits/Auto join without shrinking skill cards."
     },
     {
      "name": "_paint_order_buttons",
-     "line": 903,
+     "line": 910,
      "args": "",
      "doc": "Disabled order buttons dim their children too; the button style alone left bright icons on dead orders."
     },
     {
      "name": "_button",
-     "line": 917,
+     "line": 924,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 929,
+     "line": 936,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 959,
+     "line": 966,
      "args": "",
      "doc": "Bloodline air names whose country the fight is in: the first wild foe's dominant line, frozen at fight start because fights take no world time."
     },
     {
      "name": "_toggle_keep",
-     "line": 978,
+     "line": 985,
      "args": ""
     },
     {
      "name": "_on_exit",
-     "line": 989,
+     "line": 996,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 999,
+     "line": 1006,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 1024,
+     "line": 1031,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 1034,
+     "line": 1041,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 1052,
+     "line": 1059,
      "args": "event: InputEvent",
      "doc": "Two raw touches pinch (phone), magnify/wheel zoom (desktop), one finger drags/taps as emulated mouse, and taps on UI never reach the board. Pinch never selects: press drag saturates."
     },
     {
      "name": "_process",
-     "line": 1112,
+     "line": 1119,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1216,
+     "line": 1223,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_toggle_keep_selected",
-     "line": 1258,
+     "line": 1265,
      "args": ""
     },
     {
      "name": "_order",
-     "line": 1281,
+     "line": 1288,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1302,
+     "line": 1309,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1335,
+     "line": 1342,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "fanfare_notes",
-     "line": 1355,
+     "line": 1362,
      "args": "",
      "doc": "The victory fanfare is music, not an effect: both notes pay the Music row like the battle pulse, so turning music down quiets the celebration too. Part and state tones stay effects. Pure table, pinned."
     },
     {
      "name": "move_tone",
-     "line": 1371,
+     "line": 1378,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1405,
+     "line": 1412,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1427,
+     "line": 1434,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1447,
+     "line": 1454,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1462,
+     "line": 1469,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1493,
+     "line": 1500,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "_big_beat",
-     "line": 1519,
+     "line": 1526,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1557,
+     "line": 1564,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1567,
+     "line": 1574,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1582,
+     "line": 1589,
      "args": "part_id: String"
     },
     {
      "name": "floater_rise",
-     "line": 1603,
+     "line": 1610,
      "args": "reduce: bool = false",
      "doc": "Damage and heal numbers rise and fade. Reduce motion holds the number where it landed; the fade still reads, like the feed hearts. Pure, pinned by the suite."
     },
     {
      "name": "_floater",
-     "line": 1607,
+     "line": 1614,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1631,
+     "line": 1638,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_capture_reveal",
-     "line": 1852,
+     "line": 1859,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1947,
+     "line": 1954,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 1984,
+     "line": 1991,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2310,
+     "line": 2317,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2521,
+     "line": 2528,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2642,
+     "line": 2649,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2650,
+     "line": 2657,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2666,
+     "line": 2673,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2676,
+     "line": 2683,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2850,
+     "line": 2857,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_refresh_orders",
-     "line": 2859,
+     "line": 2866,
      "args": "",
      "doc": "Order buttons tell the truth: enabled only when the order can fire, labeled with the acting creature's real parts, and the hint line always names the next useful tap. Net reads the core's net_ready_foe rule, the same one act() fires on."
     },
     {
      "name": "_build_tile_tells",
-     "line": 3003,
+     "line": 3010,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 3069,
+     "line": 3076,
      "args": ""
     }
    ],
@@ -1301,8 +1301,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 339,
-   "bytes": 14388,
+   "lines": 345,
+   "bytes": 14655,
    "functions": [
     {
      "name": "_ready",
@@ -1337,22 +1337,22 @@
     },
     {
      "name": "_panel",
-     "line": 266,
+     "line": 272,
      "args": "kit: UiKit, layer: CanvasLayer, pos: Vector2, size: Vector2"
     },
     {
      "name": "_start_new",
-     "line": 276,
+     "line": 282,
      "args": ""
     },
     {
      "name": "_show_intro",
-     "line": 284,
+     "line": 290,
      "args": ""
     },
     {
      "name": "_show_compliance",
-     "line": 307,
+     "line": 313,
      "args": "key: String"
     }
    ],
@@ -1735,8 +1735,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 667,
-   "bytes": 30882,
+   "lines": 681,
+   "bytes": 31595,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5234,8 +5234,8 @@
   {
    "path": "tests/test_battle_slice.gd",
    "kind": "gd",
-   "lines": 1904,
-   "bytes": 89273,
+   "lines": 1938,
+   "bytes": 90723,
    "functions": [
     {
      "name": "check",

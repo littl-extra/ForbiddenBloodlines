@@ -583,6 +583,19 @@ does not ship. Introduce the consumers.
   plus Close visible (renders all six hosts both
   orientations). INDEX regenerated. LANDED-HEADLESS,
   main front pipes, phone verdict closes item 1.
+- No bare-hide exits 2026-12-26 (watchdog): Back and
+  Close saved, but battle unpause and the title panel
+  swap bare-hid an open Settings, dropping slider
+  intent and live apply, the loss Back was fixed for.
+  Both close through close() now; battle closes first
+  so the origin return cannot resurface pause over
+  resumed play. Behavioral pins in test_battle_slice.
+  All 21 suites green, zero script errors (2,552
+  PASS); eyes Settings title portrait and battle
+  landscape, every row plus Close visible (renders
+  all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1.
 
 ## 2. Title and first minute
 

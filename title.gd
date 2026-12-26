@@ -256,6 +256,12 @@ func _build_ui() -> void:
 	_settings_res = built["res"]
 
 func _show_panel(panel: Control) -> void:
+	# Swapping panels under an open Settings closes it
+	# through close(), never a bare hide: the hide dropped
+	# slider intent and live apply (TODO 1).
+	if _settings_panel != null and _settings_panel.visible \
+			and panel != _settings_panel:
+		_settings_panel.close()
 	_confirm_panel.visible = panel == _confirm_panel
 	if _settings_panel != null:
 		_settings_panel.visible = panel == _settings_panel

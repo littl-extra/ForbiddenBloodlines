@@ -488,13 +488,20 @@ func _build_ui() -> void:
 ## panels, and the clock can never disagree. Restart
 ## used to unpause under a button still reading Resume.
 func _set_paused(value: bool) -> void:
+	# Unpausing under an open Settings closes it through
+	# close(), never a bare hide: the hide dropped slider
+	# intent and live apply, the same loss Back was fixed
+	# for (TODO 1). Close first, so its origin return
+	# cannot resurface the pause panel over resumed play.
+	if not value and _settings_panel != null \
+			and _settings_panel.visible:
+		_settings_panel.close()
 	paused = value
 	if _pause_button != null:
 		_pause_button.text = ">" if paused else "II"
 	if _pause_panel != null:
 		_pause_panel.visible = paused
-	if not paused and _settings_panel != null:
-		_settings_panel.visible = false
+	if not paused:
 		_pause_toolkit.clear_origin()
 
 

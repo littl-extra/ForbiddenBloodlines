@@ -898,6 +898,21 @@ func _init() -> void:
 		and not title_scene._dim.visible
 		and title_scene._settings_res.frame_cap == title_cap
 		and Engine.max_fps == title_cap)
+	# Panel swap under open Settings saves like Back: a
+	# bare hide in _show_panel dropped slider intent.
+	title_scene._dim.visible = true
+	title_scene._pause.open_settings(
+		title_scene._settings_res)
+	title_scene._settings_panel._frames.selected = \
+		0 if title_scene._settings_res.frame_cap == 60 else 1
+	var swap_cap: int = title_scene._settings_panel \
+		._frames.get_selected_id()
+	title_scene._show_panel(null)
+	check("title panel swap saves Settings, dim lifts",
+		not title_scene._settings_panel.visible
+		and not title_scene._dim.visible
+		and title_scene._settings_res.frame_cap == swap_cap
+		and Engine.max_fps == swap_cap)
 	title_scene.queue_free()
 	main_scene._set_paused(true)
 	main_scene._pause_panel.visible = false
@@ -916,6 +931,25 @@ func _init() -> void:
 		and main_scene._pause_panel.visible
 		and main_scene._settings_res.frame_cap == battle_cap
 		and Engine.max_fps == battle_cap)
+	# Unpause under open Settings saves like Back and
+	# resumes: a bare hide dropped slider intent, and the
+	# origin return must not resurface pause over play.
+	main_scene._pause_panel.visible = false
+	main_scene._pause_toolkit.open_from("pause",
+		func() -> void:
+			main_scene._pause_toolkit.open_settings(
+				main_scene._settings_res))
+	main_scene._settings_panel._frames.selected = \
+		0 if main_scene._settings_res.frame_cap == 60 else 1
+	var unpause_cap: int = main_scene._settings_panel \
+		._frames.get_selected_id()
+	main_scene._set_paused(false)
+	check("battle unpause saves Settings, resumes play",
+		not main_scene._settings_panel.visible
+		and not main_scene._pause_panel.visible
+		and not main_scene.paused
+		and main_scene._settings_res.frame_cap == unpause_cap
+		and Engine.max_fps == unpause_cap)
 	Engine.max_fps = 30
 	main_scene._set_paused(false)
 	# Two-finger pinch is the phone zoom path (magnify
