@@ -848,6 +848,45 @@ func _init() -> void:
 		and styled_sound.get_theme_color("font_color")
 			!= styled_sound.get_theme_color(
 				"font_hover_color"))
+	# Icon states join the scheme: faces and words pay
+	# every state, but a button's icon kept the
+	# engine's white in hover, pressed, and focus and
+	# white at 0.4 alpha disabled, so a disabled Fight
+	# icon washed toward the dim face while its words
+	# paid muted cream. Bright states pay the hover
+	# words and disabled pays the disabled words
+	# (positive controls); normal stays white, the
+	# painted art untinted.
+	var icon_states_scheme := true
+	var icon_state_count := 0
+	for node in panel.find_children("*", "BaseButton",
+			true, false):
+		var row_button := node as BaseButton
+		icon_state_count += 1
+		for state in ["icon_hover_color",
+				"icon_pressed_color",
+				"icon_focus_color",
+				"icon_hover_pressed_color"]:
+			if not row_button.has_theme_color_override(
+					state) \
+					or row_button.get_theme_color(state) \
+						!= styled_sound.get_theme_color(
+							"font_hover_color"):
+				icon_states_scheme = false
+		if not row_button.has_theme_color_override(
+				"icon_disabled_color") \
+				or row_button.get_theme_color(
+					"icon_disabled_color") \
+					!= styled_sound.get_theme_color(
+						"font_disabled_color"):
+			icon_states_scheme = false
+	check("settings icon states share the scheme",
+		icon_states_scheme and icon_state_count >= 10
+		and styled_sound.get_theme_color(
+			"icon_normal_color") == Color.WHITE
+		and styled_sound.get_theme_color(
+			"font_disabled_color")
+			!= styled_sound.get_theme_color("font_color"))
 	# Dropdowns join the scheme: Quality and Frame cap
 	# wore it closed, but the open menu was default
 	# grey. Every option popup panel pays the buttons'

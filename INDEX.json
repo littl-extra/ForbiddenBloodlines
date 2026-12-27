@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1472,
-   "bytes": 69687,
+   "lines": 1492,
+   "bytes": 70634,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2565,8 +2565,8 @@
   {
    "path": "src/button_style.gd",
    "kind": "gd",
-   "lines": 72,
-   "bytes": 2874,
+   "lines": 89,
+   "bytes": 3614,
    "functions": [
     {
      "name": "apply",
@@ -5546,8 +5546,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2191,
-   "bytes": 90084,
+   "lines": 2230,
+   "bytes": 91537,
    "functions": [
     {
      "name": "check",

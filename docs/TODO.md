@@ -1395,6 +1395,28 @@ does not ship. Introduce the consumers.
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
 
+- Icon states join the scheme 2026-12-27
+  (watchdog): faces and words paid every state, but
+  ButtonStyle never paid the icon colors, so an icon
+  kept the engine's white hover, pressed, and focus
+  and white at 0.4 alpha disabled, and a disabled
+  Fight icon washed toward the dim face while its
+  words paid muted cream. Bright states pay the
+  hover words, disabled pays the disabled words, in
+  button_style, the scheme owner; normal stays
+  white, painted art and the drawn switch and
+  chevron untinted at rest. Pin in test_empire, red
+  before green, hover and disabled words as positive
+  controls. 22 of 23 suites green, zero script
+  errors (2,780 PASS); eyes title portrait and
+  battle landscape, every row plus Save, Reset, and
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

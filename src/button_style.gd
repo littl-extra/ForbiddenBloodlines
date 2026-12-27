@@ -65,6 +65,23 @@ static func _style(button: BaseButton) -> void:
 		"font_hover_pressed_color", Color(1.0, 0.98, 0.92))
 	button.add_theme_color_override("font_disabled_color",
 		Palette.MUTED_CREAM.darkened(0.25))
+	# Icon states pay with the words: faces and words
+	# answered every state, but an icon kept the
+	# engine's white hover, pressed, and focus and
+	# white at 0.4 alpha disabled, so a disabled
+	# Fight icon washed toward the dim face while its
+	# words paid muted cream. Bright states pay the
+	# hover words, disabled pays the disabled words.
+	# Normal stays unpaid white: painted art untinted,
+	# and the drawn switch and chevron keep their
+	# authored gold at rest.
+	for state in ["icon_hover_color",
+			"icon_pressed_color", "icon_focus_color",
+			"icon_hover_pressed_color"]:
+		button.add_theme_color_override(state,
+			Color(1.0, 0.98, 0.92))
+	button.add_theme_color_override("icon_disabled_color",
+		Palette.MUTED_CREAM.darkened(0.25))
 	button.add_theme_color_override("font_shadow_color",
 		Color(0, 0, 0, 0.7))
 	button.add_theme_constant_override("shadow_offset_x", 1)
