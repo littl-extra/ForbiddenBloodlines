@@ -1176,6 +1176,59 @@ func _init() -> void:
 	check("slider key steps answer in the row voice",
 		sens_key_tones and music_key_tones
 		and stuck_key_silent)
+	# Wheel steps answer too: a wheel notch over a
+	# slider steps it with no drag and no key, so the
+	# release and key answers both walked past it and
+	# the value landed silent. A notch tones in the
+	# row's own voice (Music at SFX zero is the
+	# positive control); a notch that cannot move the
+	# row stays silent. Headless mouse routing is
+	# dead, so the seam emits like the drag_ended
+	# pins above and the step lands by hand.
+	own_preview.set_muted(false)
+	panel._sfx.value = 0.35
+	var sens_wheel_before: float = panel._sens.value
+	var tones_wheel_before: int = ui_live.tones_played()
+	var wheel_up := InputEventMouseButton.new()
+	wheel_up.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel_up.pressed = true
+	wheel_up.factor = 1.0
+	(panel._sens as HSlider).gui_input.emit(wheel_up)
+	panel._sens.value = sens_wheel_before \
+		+ panel._sens.step
+	await process_frame
+	await process_frame
+	var sens_wheel_tones: bool = \
+		panel._sens.value > sens_wheel_before \
+		and ui_live.tones_played() \
+			== tones_wheel_before + 1
+	panel._sens.value = sens_wheel_before
+	panel._sfx.value = 0.0
+	panel._music.value = 0.3
+	tones_wheel_before = ui_live.tones_played()
+	(panel._music as HSlider).gui_input.emit(wheel_up)
+	panel._music.value = 0.3 + panel._music.step
+	await process_frame
+	await process_frame
+	var music_wheel_tones: bool = \
+		ui_live.tones_played() == tones_wheel_before + 1
+	panel._music.value = saved_music
+	panel._sfx.value = 0.35
+	panel._sens.value = panel._sens.max_value
+	tones_wheel_before = ui_live.tones_played()
+	(panel._sens as HSlider).gui_input.emit(wheel_up)
+	await process_frame
+	await process_frame
+	var stuck_wheel_silent: bool = \
+		panel._sens.value == panel._sens.max_value \
+		and ui_live.tones_played() == tones_wheel_before
+	panel._sens.value = sens_wheel_before
+	panel._sfx.value = saved_sfx
+	own_preview.set_muted(prior_muted_preview)
+	own_preview.set_volume(prior_own_volume)
+	check("slider wheel steps answer in the row voice",
+		sens_wheel_tones and music_wheel_tones
+		and stuck_wheel_silent)
 	# Save answers on its face: a click was the only
 	# reply, so Sound Off showed nothing and a failed
 	# write looked saved. Press reads Saved, a row

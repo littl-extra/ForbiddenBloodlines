@@ -109,11 +109,13 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# steps on arrow keys (and pad buttons) with no
 	# drag, so no drag_ended ever fired and the value
 	# landed silent, volume unjudgeable at the gain
-	# just set. gui_input runs before the slider moves,
-	# so capture the value and answer deferred, once
-	# the preview has applied the new row; a step that
-	# cannot move the row stays silent. Mouse and touch
-	# keep the release blip, never a second tone.
+	# just set. A wheel notch over the slider steps it
+	# the same silent way. gui_input runs before the
+	# slider moves, so capture the value and answer
+	# deferred, once the preview has applied the new
+	# row; a step that cannot move the row stays
+	# silent. Mouse and touch drags keep the release
+	# blip, never a second tone.
 	for entry in [[panel._sfx, false],
 			[panel._music, true],
 			[panel._sens, false],
@@ -124,7 +126,14 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			func(event: InputEvent) -> void:
 				if event is InputEventKey \
 						or event is InputEventJoypadButton \
-						or event is InputEventAction:
+						or event is InputEventAction \
+						or (event is InputEventMouseButton \
+							and event.pressed \
+							and event.button_index in [
+								MOUSE_BUTTON_WHEEL_UP,
+								MOUSE_BUTTON_WHEEL_DOWN,
+								MOUSE_BUTTON_WHEEL_LEFT,
+								MOUSE_BUTTON_WHEEL_RIGHT]):
 					var before := key_slider.value
 					(func() -> void:
 						if panel.visible \

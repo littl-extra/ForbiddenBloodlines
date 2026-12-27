@@ -1333,6 +1333,28 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice.
 
+- Slider wheel steps answer 2026-12-26 (watchdog):
+  a wheel notch over a slider steps it with no drag
+  and no key, so the release blip and the key-step
+  answer both walked past it and the value landed
+  silent, volume unjudgeable at the gain just set.
+  Wheel notches join the gui_input capture and
+  answer deferred in the row's own voice once
+  preview applies the step; a notch that cannot move
+  the row stays silent. Pin in test_empire, red
+  before green, Music at SFX zero as positive
+  control; headless mouse routing is dead, so the
+  seam emits like the drag_ended pins. 22 of 23
+  suites green, zero script errors (2,777 PASS);
+  eyes title and battle portrait and battle
+  landscape, every row plus Save, Reset, and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
