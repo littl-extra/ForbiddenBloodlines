@@ -1536,13 +1536,32 @@ func _init() -> void:
 	var reopened_at_top: bool = \
 		reopen_scroll.scroll_vertical == 0
 	panel.close()
-	panel._box.remove_child(tall_row)
-	tall_row.free()
 	await process_frame
 	check("settings scrolls down when rows overflow",
 		scrolled_down)
 	check("settings reopen at the top row",
 		reopened_at_top and not panel.visible)
+	# Focus follows into view: on a short screen the
+	# fit floor leaves rows below the fold, and a
+	# keyboard or pad player stepping focus to Close
+	# landed on a button the scroll never showed.
+	# The tall row still overflows; focusing Close
+	# must scroll it into view.
+	surface_pause.open_settings(surface_res)
+	await process_frame
+	await process_frame
+	var focus_close := panel.find_child(
+		"Close", true, false) as Button
+	focus_close.grab_focus()
+	await process_frame
+	await process_frame
+	check("settings scroll follows focus to Close",
+		reopen_scroll.follow_focus
+		and reopen_scroll.scroll_vertical > 0)
+	panel.close()
+	panel._box.remove_child(tall_row)
+	tall_row.free()
+	await process_frame
 	# On the title itself the door is a dead button:
 	# the player is already home and a press only
 	# closes the panel. The title host builds without

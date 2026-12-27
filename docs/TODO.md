@@ -1506,6 +1506,24 @@ does not ship. Introduce the consumers.
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
 
+- Settings scroll follows focus 2026-12-27
+  (watchdog): reopening started at the top row and
+  the fit shrinks rows to the screen, but at the fit
+  floor on a short screen rows still overflow, and
+  the scroll never followed keyboard or pad focus,
+  so stepping to Close landed on a button below the
+  fold. follow_focus on the one scroll now; pin in
+  test_empire, red before green, overflow scroll as
+  positive control. 22 of 23 suites green, zero
+  script errors; eyes title portrait and battle
+  landscape, every row plus Save, Reset, and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

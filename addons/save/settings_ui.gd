@@ -54,6 +54,11 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	_scroll = scroll
 	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Focus scrolls into view: on a short screen the
+	# fit floor leaves rows below the fold, and a
+	# keyboard or pad player stepping focus to Close
+	# landed on a button the scroll never showed.
+	scroll.follow_focus = true
 	_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	_box = box
