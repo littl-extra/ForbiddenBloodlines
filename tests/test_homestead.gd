@@ -212,6 +212,26 @@ func _init() -> void:
 	lone.advance(720.0)
 	check("lone briar plots growing unwatered", lone.plots[0]["state"] == "growing" and not bool(lone.plots[0]["watered"]))
 
+	# Locked land must not eat worker coverage: clearing the
+	# far row first still earns a round that reaches it.
+	# Rank 2 covers 8 plots; the 8 unlocked are 0-3 and 12-15,
+	# so every one is farmed and watered, locked 4-11 untouched.
+	var far_row = Homestead.new(42)
+	far_row.inventory["wood"] = 8
+	for i in range(12, 16):
+		far_row.clear_plot(i)
+	far_row.assign_worker({"id": "f_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 2})
+	far_row.assign_worker({"id": "f_mire", "name": "Bog Toad", "dominant": "mire", "second": "", "tier": 2})
+	far_row.advance(60.0) # till step, then sow and water step
+	var far_worked := true
+	for i in [0, 1, 2, 3, 12, 13, 14, 15]:
+		far_worked = far_worked and far_row.plots[i]["state"] == "growing" \
+			and bool(far_row.plots[i]["watered"])
+	check("cleared far row joins the worker round", far_worked)
+	check("locked plots stay untouched in the round",
+		far_row.plots[4]["state"] == "bare"
+		and not bool(far_row.plots[4].get("unlocked", false)))
+
 	# Hungry workers do half work.
 	var hungry_farm = Homestead.new(42)
 	hungry_farm.inventory["wheat"] = 10

@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10383,
-   "bytes": 328917
+   "lines": 10387,
+   "bytes": 329174
   },
   {
    "path": "README.md",
@@ -1792,8 +1792,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1904,
-   "bytes": 90428,
+   "lines": 1926,
+   "bytes": 91468,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3806,8 +3806,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 512,
-   "bytes": 17220,
+   "lines": 523,
+   "bytes": 17591,
    "functions": [
     {
      "name": "_init",
@@ -3936,23 +3936,23 @@
      "args": "creature_id: String"
     },
     {
-     "name": "_plot_coverage",
-     "line": 386,
+     "name": "_covered_plots",
+     "line": 391,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 393,
+     "line": 404,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 459,
+     "line": 470,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 476,
+     "line": 487,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -5849,8 +5849,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 851,
-   "bytes": 36521,
+   "lines": 871,
+   "bytes": 37528,
    "functions": [
     {
      "name": "check",

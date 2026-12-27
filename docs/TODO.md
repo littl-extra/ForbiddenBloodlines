@@ -1843,6 +1843,25 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 3: farm growth gates
   audit (coop/hens, mill, oven earned, starter
   food math).
+- Locked land eats no coverage 2026-12-27
+  (watchdog): Briar and Mire rounds covered the first
+  plots by index, locked ones included, so clearing
+  the far row first paid wood for land no worker round
+  reached until the rows between cleared too. Rounds
+  now cover the first covered count of unlocked plots;
+  locked pads between are nobody's work. Pins in
+  test_homestead, red before green, starter plots as
+  positive control. 22 of 23 suites green, zero script
+  errors; eyes farm both orientations, objective and
+  bar whole, Ember Pup beside you. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: coop/mill/oven earn
+  costs and starter food math; earn costs are
+  Micheal lock 4 in docs/PROGRESSION.md, not invented
+  here.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.

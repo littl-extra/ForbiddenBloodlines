@@ -383,11 +383,22 @@ func unassign_worker(creature_id: String) -> bool:
 	return false
 
 
-func _plot_coverage(creature: Dictionary, rank: int) -> int:
+## The plots a worker's round reaches: the first covered
+	# count of UNLOCKED plots, in plot order. Locked land
+	# never eats coverage, so clearing the far row first
+	# still earns a round that reaches it; the locked pads
+	# between are not work anyone can do.
+func _covered_plots(creature: Dictionary, rank: int) -> Array:
 	var coverage := rank * 4
 	if String(creature.get("trait", "")) == "green_thumb":
 		coverage += 2
-	return mini(coverage, plots.size())
+	var covered: Array = []
+	for i in range(plots.size()):
+		if covered.size() >= coverage:
+			break
+		if _plot_unlocked(i):
+			covered.append(i)
+	return covered
 
 
 func _step_workers(step: float) -> void:
@@ -407,7 +418,7 @@ func _step_workers(step: float) -> void:
 				# Briar tills, sows, harvests. Watering is Mire's
 				# chore, so a lone Briar field grows at half rate
 				# until a Mire joins. That gap is the design.
-				for i in range(_plot_coverage(worker, rank)):
+				for i in _covered_plots(worker, rank):
 					match String(plots[i]["state"]):
 						"ready":
 							harvest(i)
@@ -416,7 +427,7 @@ func _step_workers(step: float) -> void:
 						"tilled":
 							sow(i, "wheat")
 			"water_brew":
-				for i in range(_plot_coverage(worker, rank)):
+				for i in _covered_plots(worker, rank):
 					if plots[i]["state"] == "growing" and not bool(plots[i]["watered"]):
 						water(i)
 				collect_eggs()
