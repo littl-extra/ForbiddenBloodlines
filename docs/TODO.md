@@ -1688,6 +1688,21 @@ does not ship. Introduce the consumers.
   that slice and the pipe. Next in item 2: objective
   one line on the farm top panel (status shows tap
   instructions only; objective lives on map/dawn).
+- Objective on the farm 2026-12-27 (watchdog): top
+  panel now carries the objective gold under the title
+  (same GameState words map and dawn read, two wrapped
+  lines reserved), status one plain cream line under it,
+  tap hint shortened to fit that line. Panel height
+  unchanged. Pins in test_homestead, red before green.
+  22 of 23 suites green, zero script errors (2,798
+  PASS); eyes farm both orientations, objective and
+  hint whole, Ember Pup beside you, bar plain. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 2. Baseline red unchanged, not
+  this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next in item 2: title doors and
+  build number audit, both orientations.
 
 ## 3. Farm by hand (Stage 0)
 

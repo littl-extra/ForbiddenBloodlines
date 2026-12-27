@@ -36,7 +36,7 @@ const SettingsLive = preload("res://src/settings_live.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
-var _message := "Tap ground to walk. Tap a plot to till, sow, water, harvest."
+var _message := "Tap ground to walk. Tap a plot to tend it."
 var _camera: Camera3D
 var _cam_zoom := 1.0
 var _cam_target := Vector3(0, 0, 2.0)
@@ -54,6 +54,7 @@ var _world: Node3D
 var _weather = null
 var _title: Label
 var _status: Label
+var _objective: Label
 var _sow_crop := "wheat"
 var _sow_button: Button
 var _report_panel: Panel
@@ -513,17 +514,29 @@ func _build_ui() -> void:
 		12 + FarmYard.UI["top_panel_height"])
 	layer.add_child(top_panel)
 	_title = Label.new()
-	place(_title, 0.0, 0.0, 1.0, 0.0, 22, 8, -22, 52)
+	place(_title, 0.0, 0.0, 1.0, 0.0, 22, 6, -22, 42)
 	_title.add_theme_font_size_override("font_size", 29)
 	_title.add_theme_color_override("font_color", Palette.CREAM)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_panel.add_child(_title)
-	_status = Label.new()
-	place(_status, 0.0, 0.0, 1.0, 0.0, 22, 52, -22, 126)
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 24)
-	_status.add_theme_color_override("font_color",
+	# Objective line (TODO 2): same words map and dawn
+	# read, gold under the title, two wrapped lines
+	# reserved so the status line never jumps. Status
+	# stays one plain cream line under it: what just
+	# happened, or the tap hint before anything has.
+	_objective = Label.new()
+	place(_objective, 0.0, 0.0, 1.0, 0.0, 22, 42, -22, 94)
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective.add_theme_font_size_override("font_size", 21)
+	_objective.add_theme_color_override("font_color",
 		Palette.BRIGHT_GOLD)
+	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.add_child(_objective)
+	_status = Label.new()
+	place(_status, 0.0, 0.0, 1.0, 0.0, 22, 94, -22, 126)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 20)
+	_status.add_theme_color_override("font_color", Palette.CREAM)
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_panel.add_child(_status)
 	_sow_button = _kit_button("Sow: wheat")
@@ -1432,6 +1445,10 @@ func _refresh() -> void:
 		farm.clock.day, farm.count("wheat_seed"),
 		farm.count("bread"), farm.meals_available()]
 	_status.text = _message
+	if _objective != null:
+		var gs_obj = get_node_or_null("/root/GameState")
+		_objective.text = gs_obj.objective() \
+			if gs_obj != null and gs_obj.homestead == farm else ""
 
 
 ## Play one ambience note (and its answer, when it has one).

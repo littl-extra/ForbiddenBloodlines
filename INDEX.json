@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10276,
-   "bytes": 325350
+   "lines": 10282,
+   "bytes": 325675
   },
   {
    "path": "README.md",
@@ -561,137 +561,137 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1460,
-   "bytes": 54020,
+   "lines": 1477,
+   "bytes": 54803,
    "functions": [
     {
      "name": "_ready",
-     "line": 125,
+     "line": 126,
      "args": ""
     },
     {
      "name": "hen_pose",
-     "line": 140,
+     "line": 141,
      "args": "time: float, phase: float",
      "doc": "A hen at her day: peck, peck, look around, shuffle a little circle. Pure math, pinned by the suite. peck is 0..1 head dip, offset wanders around her spot, turn is her facing. Most of the cycle her head is up: a hen that pecks without pause reads as a machine."
     },
     {
      "name": "_process",
-     "line": 175,
+     "line": 176,
      "args": "delta: float",
      "doc": "Farm life. Workers work their chore pose, hens peck, the wheel turns only while the mill queue holds grain, smoke rises only while the oven cooks: motion means work is really queued, stillness means it is not."
     },
     {
      "name": "_animate_prop",
-     "line": 387,
+     "line": 388,
      "args": "entry: Dictionary, pose: Dictionary",
      "doc": "Chore props ride the pose channels: the hoe swings with the bite, spray arcs while pouring, the spoon circles, the crate sways, feed dots scatter. Props hide when the effective job is idle or rest: no tool in hand, no work claimed."
     },
     {
      "name": "_apply_camera",
-     "line": 423,
+     "line": 424,
      "args": "",
      "doc": "Camera mechanism (src/farm_yard.gd owns the spec): target, offset, and pan are yard-local; the world node is scaled by FarmYard.WORLD_SCALE, so the conversion happens exactly once, here. Deeper three-quarter angle, pinch zoom over a wide range, pan locked to the farm at every zoom."
     },
     {
      "name": "_build_avatar",
-     "line": 454,
+     "line": 455,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 463,
+     "line": 464,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 497,
+     "line": 498,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 737,
+     "line": 750,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 746,
+     "line": 759,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 751,
+     "line": 764,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 759,
+     "line": 772,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 773,
+     "line": 786,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 781,
+     "line": 794,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 793,
+     "line": 806,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 805,
+     "line": 818,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 858,
+     "line": 871,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 868,
+     "line": 881,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 890,
+     "line": 903,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 986,
+     "line": 999,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1041,
+     "line": 1054,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1346,
+     "line": 1359,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1411,
+     "line": 1424,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1439,
+     "line": 1456,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1756,
-   "bytes": 82987,
+   "lines": 1791,
+   "bytes": 84826,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 651,
-   "bytes": 27683,
+   "lines": 666,
+   "bytes": 28395,
    "functions": [
     {
      "name": "check",

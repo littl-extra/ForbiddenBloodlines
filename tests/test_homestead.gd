@@ -381,6 +381,21 @@ func _init() -> void:
 	check("farm status wraps inside the frame",
 		scene._status.anchor_right == 1.0
 		and scene._status.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	# Objective one line (TODO 2): the farm top panel
+	# carries the same objective words the map and dawn
+	# banner read, above the status line, not instead of it.
+	var obj_label = scene.get("_objective")
+	var gs_obj = root.get_node_or_null("GameState")
+	check("farm top panel carries the objective line",
+		obj_label != null
+		and obj_label.anchor_right == 1.0
+		and obj_label.autowrap_mode != TextServer.AUTOWRAP_OFF
+		and obj_label.offset_top < scene._status.offset_top
+		and (gs_obj == null or gs_obj.homestead != scene.farm
+			or obj_label.text == gs_obj.objective()))
+	check("farm status stays one plain line under objective",
+		scene._status.text.length() <= 52
+		and not scene._status.text.contains("\n"))
 	check("homestead camera pitches down",
 		-scene._camera.global_transform.basis.z.y < -0.35)
 	# Farm life: every chore reads differently, bounded, and
