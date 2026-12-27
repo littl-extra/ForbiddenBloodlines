@@ -2197,6 +2197,39 @@ does not ship. Introduce the consumers.
   front owns that slice and the pipe. Next in item
   6: worker job/hungry-half/recall words audit.
 
+- Worker words tell the truth 2026-12-27
+  (watchdog): job/hungry-half/recall audit. The card
+  state word printed raw job ids ("working the
+  haul_mine"), hungry said nothing about half work,
+  the toggle "Squad / Work" never named the tap it
+  makes, the farm bulk recall hid that it recalls
+  everyone, and the assign log printed the raw id.
+  State word now names the job plain (Haul and Mine,
+  Guard and Hunt, Water and Brew), hungry reads
+  "hungry, half work" on a post and "hungry, slower"
+  marching, toggle reads Send to work / Recall to
+  squad (Capture to work while locked), farm button
+  Recall all workers, log uses display_name. Eyes
+  caught the longer sub line clipping both
+  orientations: measured shrink-to-fit on that line
+  (roster.fit_font_size, worst species plus Guard
+  and Hunt fits portrait and landscape zones whole,
+  short lines keep full size), separators tightened.
+  Pins in test_empire and test_animation, red before
+  green; render tool tools/workwords_render.gd.
+  22 of 23 suites green, zero script errors (2,943
+  PASS); eyes landscape whole, portrait measured
+  whole (xvfb safe-area clamp parks Settings/Map
+  over the banner in renders, pre-existing, same in
+  workgate render; phone verdict decides). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 6. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  6: claimed nodes daily pay/raids/Fang guard words
+  audit.
+
 - Capture joins roster, gambits and Auto unlock.
   FFXII lines ON/OFF reorder, compound AND/NOT.
   Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 top best, starter Tier 4, fusion climbs 4 to 1.

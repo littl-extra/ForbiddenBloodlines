@@ -279,17 +279,36 @@ func _fs(base: int) -> int:
 	return int(round(float(base) * (0.68 if wide else 1.0)))
 
 
+## Largest size at or under base whose measured words
+## fit the zone whole. Long worker words shrink, they
+## never clip: half work cut off is a lie by omission.
+static func fit_font_size(text: String, base: int,
+		zone_w: float) -> int:
+	var font := ThemeDB.fallback_font
+	var fitted := base
+	while fitted > 8 and font.get_string_size(text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x > zone_w:
+		fitted -= 1
+	return fitted
+
+
 func _card_label(text: String, x0: float, y0: float, x1: float,
 		y1: float, size: int, color: Color,
 		align := HORIZONTAL_ALIGNMENT_LEFT,
-		shadow := true) -> Label:
+		shadow := true, fit := false) -> Label:
 	var label := Label.new()
 	label.text = text
 	_zone(label, x0, y0, x1, y1)
 	label.horizontal_alignment = align
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.clip_text = true
-	label.add_theme_font_size_override("font_size", _fs(size))
+	var font_size := _fs(size)
+	if fit:
+		var card_w := _card.size.x if _card != null \
+			and _card.size.x > 0.0 else 640.0
+		font_size = fit_font_size(text, font_size,
+			(x1 - x0) * card_w)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	if shadow:
 		label.add_theme_color_override("font_shadow_color",
@@ -399,7 +418,7 @@ func _build_ui() -> void:
 			_pause.open_settings(_settings_res)))
 	_wide(settings, "settings")
 	layer.add_child(settings)
-	_toggle = ButtonStyle.apply(kit.button("Squad / Work", {"variant": "primary"}))
+	_toggle = ButtonStyle.apply(kit.button("Send to work", {"variant": "primary"}))
 	place(_toggle, 0.5, 1.0, 0.5, 1.0, -170, -84, 170, -18)
 	_toggle.add_theme_font_size_override("font_size", 30)
 	_toggle.pressed.connect(_toggle_assignment)
@@ -499,7 +518,7 @@ func _refresh() -> void:
 		_portrait_ko = false
 		if _toggle != null:
 			_toggle.disabled = true
-			_toggle.text = "Squad / Work"
+			_toggle.text = "Send to work"
 		_frame.modulate = Color.WHITE
 		_card_label("No creatures yet. Capture one.", 0.14, 0.78,
 			0.86, 0.84, 32, Color(0.92, 0.94, 1.0),
@@ -546,10 +565,11 @@ func _refresh() -> void:
 	var species := String(c.get("species", ""))
 	if species != "" and species != String(c["name"]):
 		blood = species + "   " + blood
-	var sub := "%s   bond %d/3   %s" % [blood, int(c.get("bond", 0)),
+	var sub := "%s · bond %d/3 · %s" % [blood, int(c.get("bond", 0)),
 		GameState.state_word(c)]
 	_card_label(sub, 0.20, 0.112, 0.80, 0.148, 20,
-		accent.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER, false)
+		accent.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER,
+		false, true)
 	if dominant != "":
 		_card_icon("res://assets/icons/emblem_%s.webp" % dominant,
 			0.160, 0.130, 0.034, 0.024)

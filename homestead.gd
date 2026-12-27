@@ -1536,7 +1536,7 @@ func _refresh() -> void:
 			for creature in gs.roster():
 				if String(creature.get("assignment", "squad")) != "squad":
 					working += 1
-		_workers_button.text = "Recall creatures" if working > 0 else "Put creatures to work"
+		_workers_button.text = "Recall all workers" if working > 0 else "Put creatures to work"
 		_workers_button.add_theme_font_size_override("font_size", FarmYard.UI["menu_font"])
 	_title.text = "Day %d · Seed %d · Bread %d · Meals %d" % [
 		farm.clock.day, farm.count("wheat_seed"),

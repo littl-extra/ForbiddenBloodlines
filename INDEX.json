@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 219,
+ "file_count": 220,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10647,
-   "bytes": 336114
+   "lines": 10683,
+   "bytes": 337167
   },
   {
    "path": "README.md",
@@ -581,7 +581,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 1574,
-   "bytes": 57848,
+   "bytes": 57850,
    "functions": [
     {
      "name": "_ready",
@@ -1220,8 +1220,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 658,
-   "bytes": 24089,
+   "lines": 678,
+   "bytes": 24731,
    "functions": [
     {
      "name": "wide_rect",
@@ -1273,40 +1273,40 @@
     },
     {
      "name": "_build_ui",
-     "line": 323,
+     "line": 342,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 431,
+     "line": 450,
      "args": "",
      "doc": "The body slides into the card window in both orientations."
     },
     {
      "name": "_apply_frame",
-     "line": 448,
+     "line": 467,
      "args": "pose: Dictionary",
      "doc": "Apply one framing pose to body root and plinth together."
     },
     {
      "name": "_start_card_motion",
-     "line": 467,
+     "line": 486,
      "args": "dir: int",
      "doc": "Card flip and slide on prev/next. Input never waits: arrows stay live mid slide and a new tap restarts the beat on the card it lands on. Rest state restores exact."
     },
     {
      "name": "_toggle_assignment",
-     "line": 476,
+     "line": 495,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 490,
+     "line": 509,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 644,
+     "line": 664,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1800,8 +1800,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2222,
-   "bytes": 106117,
+   "lines": 2247,
+   "bytes": 107299,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3618,8 +3618,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 728,
-   "bytes": 24988,
+   "lines": 737,
+   "bytes": 25253,
    "functions": [
     {
      "name": "_ready",
@@ -3662,149 +3662,149 @@
     },
     {
      "name": "_capture_pending",
-     "line": 106,
+     "line": 109,
      "args": ""
     },
     {
      "name": "_can_craft_net",
-     "line": 110,
+     "line": 113,
      "args": ""
     },
     {
      "name": "_live_den",
-     "line": 115,
+     "line": 118,
      "args": ""
     },
     {
      "name": "_has_fused",
-     "line": 123,
+     "line": 126,
      "args": ""
     },
     {
      "name": "_full_bond_pair",
-     "line": 132,
+     "line": 135,
      "args": ""
     },
     {
      "name": "_objective_stage",
-     "line": 141,
+     "line": 144,
      "args": ""
     },
     {
      "name": "_net_route",
-     "line": 192,
+     "line": 195,
      "args": "",
      "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
     },
     {
      "name": "objective",
-     "line": 215,
+     "line": 218,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 270,
+     "line": 273,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 322,
+     "line": 325,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 329,
+     "line": 332,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 344,
+     "line": 353,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 376,
+     "line": 385,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 391,
+     "line": 400,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore."
     },
     {
      "name": "assign_to_squad",
-     "line": 407,
+     "line": 416,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 420,
+     "line": 429,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 436,
+     "line": 445,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 475,
+     "line": 484,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 484,
+     "line": 493,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 522,
+     "line": 531,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 537,
+     "line": 546,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 548,
+     "line": 557,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 555,
+     "line": 564,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 571,
+     "line": 580,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 593,
+     "line": 602,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 599,
+     "line": 608,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 653,
+     "line": 662,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -3833,8 +3833,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 526,
-   "bytes": 17740,
+   "lines": 527,
+   "bytes": 17767,
    "functions": [
     {
      "name": "_init",
@@ -3959,27 +3959,27 @@
     },
     {
      "name": "unassign_worker",
-     "line": 380,
+     "line": 381,
      "args": "creature_id: String"
     },
     {
      "name": "_covered_plots",
-     "line": 394,
+     "line": 395,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 407,
+     "line": 408,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 473,
+     "line": 474,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 490,
+     "line": 491,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -5374,8 +5374,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1271,
-   "bytes": 52000,
+   "lines": 1288,
+   "bytes": 52831,
    "functions": [
     {
      "name": "check",
@@ -5637,8 +5637,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2323,
-   "bytes": 95169,
+   "lines": 2344,
+   "bytes": 96002,
    "functions": [
     {
      "name": "check",
@@ -10672,6 +10672,38 @@
    ],
    "extends": "SceneTree",
    "doc": "Worker earn gate render (TODO 6): roster toggle locked before first capture, live after it, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/workgate_render.gd -- portrait locked"
+  },
+  {
+   "path": "tools/workwords_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1996,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures",
+    "GameState"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd",
+    "res://src/game_state.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Worker words render (TODO 6): hungry worker card names the job plain, says half work, toggle says recall. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/workwords_render.gd \\ -- portrait"
   },
   {
    "path": "assets/manifest.json",

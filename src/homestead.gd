@@ -5,11 +5,14 @@ extends RefCounted
 ## Jobs for workers are the next slice; every chore here is a hand
 ## action, exactly as the design doc's build order says.
 ##
-## Starter math from the doc: 8 wheat plots and 4 hens, one mill
-## and one oven, give 8 to 12 bread a day (10 average). Wheat
-## yields 1 to 2 grain (average 1.25) plus its seed back, so the
-## field sustains itself. One oven tops out at 12 bread a day:
-## a bake takes 60 game seconds and a day holds twelve of them.
+## Starter math as shipped: four unlocked plots and 4 hens, one
+## mill and one oven. Wheat yields 1 to 2 grain (average 1.25)
+## plus its seed back, so bread alone lands 4 to 8 a cycle (5
+## average); bread plus omelets through the one oven lands 10
+## to 12 meals. The doc's 8-plot, 10-bread stage is earned by
+## clearing four more plots (8 wood), not day one. One oven
+## tops out at 12 bakes a day: a bake takes 60 game seconds
+## and a day holds twelve of them.
 
 const Clock = preload("res://src/clock.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
@@ -370,7 +373,8 @@ func assign_worker(creature: Dictionary, job: String = "") -> bool:
 		if existing["id"] == creature["id"]:
 			return true
 	workers.append(creature)
-	_log("%s assigned to %s." % [creature.get("name", creature["id"]), chosen])
+	_log("%s assigned to %s." % [creature.get("name", creature["id"]),
+		Bloodlines.display_name(chosen)])
 	return true
 
 

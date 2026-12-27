@@ -91,15 +91,18 @@ func workers_unlocked() -> bool:
 	return gambits_unlocked()
 
 
-## The roster Squad/Work toggle in plain words: locked
-## names its earn source, never a dead button; a worker
-## already posted can always be recalled.
+## The roster work toggle in plain words: it names the
+## tap it makes, locked names its earn source, never a
+## dead button; a worker already posted can always be
+## recalled, and the button says so.
 static func work_toggle_text(unlocked: bool,
 		assignment: String, knocked_out: bool) -> String:
 	if knocked_out:
 		return "Knocked out"
-	if assignment != "squad" or unlocked:
-		return "Squad / Work"
+	if assignment != "squad":
+		return "Recall to squad"
+	if unlocked:
+		return "Send to work"
 	return "Capture to work"
 
 
@@ -330,11 +333,17 @@ static func state_word(creature: Dictionary) -> String:
 	if int(creature.get("ko_days", 0)) > 0:
 		return "knocked out, wakes tomorrow"
 	var word := "marching"
-	if String(creature.get("assignment", "squad")) == "working":
+	var working := String(creature.get("assignment", "squad")) \
+		== "working"
+	if working:
 		var job := String(creature.get("assigned_job", ""))
-		word = "working the " + job if job != "" else "working"
+		word = Bloodlines.display_name(job) \
+			if job != "" else "working"
 	if bool(creature.get("hungry", false)):
-		word += ", hungry"
+		# Hungry truth by post: half work on the farm,
+		# slower in a fight. Never death either way.
+		word += ", hungry, half work" if working \
+			else ", hungry, slower"
 	return word
 
 

@@ -1215,6 +1215,23 @@ func _run() -> void:
 		float(RosterScene.frame_pose(true, "nonsense", "junk")["root_x"]) == 0.0
 		and float(RosterScene.frame_pose(false, "", "")["cam_h"]) == 0.0
 		and float(RosterScene.frame_pose(true, "wings", "tailwind")["cam_h"]) == 0.0)
+	# Card sub line fit: the longest worker words shrink
+	# to their zone whole, short words keep full size.
+	var long_sub := "Crag Turtle Shell · bond 0/3 · " \
+		+ "Guard and Hunt, hungry, half work"
+	var fitted := RosterScene.fit_font_size(long_sub, 20, 384.0)
+	check("long card sub line fits its zone whole",
+		fitted >= 8 and fitted < 20
+		and ThemeDB.fallback_font.get_string_size(long_sub,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x <= 384.0)
+	var fitted_wide := RosterScene.fit_font_size(long_sub, 14, 261.6)
+	check("long card sub line fits landscape zone whole",
+		fitted_wide >= 8
+		and ThemeDB.fallback_font.get_string_size(long_sub,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fitted_wide).x <= 261.6)
+	check("short card sub line keeps full size",
+		RosterScene.fit_font_size("Kiln · bond 0/3 · marching",
+			20, 384.0) == 20)
 	# Dressing gaps: greet stagger, banner arrival, ally
 	# answer reads, painted capture frame, feather taper.
 	check("greet staggers and rests exact",

@@ -72,14 +72,20 @@ func _init() -> void:
 	check("first capture unlocks workers", gs.workers_unlocked())
 	check("locked toggle names its earn source",
 		GameState.work_toggle_text(false, "squad", false)
-		== "Capture to work"
-		and GameState.work_toggle_text(true, "squad", false)
-		== "Squad / Work"
+		== "Capture to work")
+	check("toggle names the tap it makes, recall plain",
+		GameState.work_toggle_text(true, "squad", false)
+		== "Send to work"
+		and GameState.work_toggle_text(true, "working", false)
+		== "Recall to squad"
 		and GameState.work_toggle_text(false, "working", false)
-		== "Squad / Work")
+		== "Recall to squad")
 	check("capture assigned to farm work", gs.assign_to_work("cap_briar"))
 	check("worker stands on homestead roster", gs.homestead.workers.size() == 1)
 	check("worker job is farm", String(gs.roster()[1]["assigned_job"]) == "farm")
+	check("assign log names the job in plain words",
+		gs.homestead.log_lines.any(func(line): return \
+			String(line).ends_with("assigned to Farm.")))
 	check("back to squad", gs.assign_to_squad("cap_briar") and gs.homestead.workers.is_empty())
 
 	# End day feeds everyone and grows bond on favorites.
@@ -163,10 +169,25 @@ func _init() -> void:
 		gs3.roster_summary() == "Roster: 2 marching, 1 working, 1 knocked out, 1 hungry.")
 	check("state word KO outranks assignment",
 		GameState.state_word(gs3.roster()[1]) == "knocked out, wakes tomorrow")
-	check("state word names the job",
-		GameState.state_word(gs3.roster()[0]).begins_with("working"))
+	check("state word names the job in plain words",
+		GameState.state_word(gs3.roster()[0]) == "Cook")
+	check("state word never prints a raw job id",
+		GameState.state_word({"assignment": "working",
+			"assigned_job": "haul_mine"})
+		== "Haul and Mine"
+		and GameState.state_word({"assignment": "working",
+			"assigned_job": "guard_hunt"})
+		== "Guard and Hunt"
+		and GameState.state_word({"assignment": "working",
+			"assigned_job": "water_brew"})
+		== "Water and Brew")
+	check("hungry worker word says half work",
+		GameState.state_word({"assignment": "working",
+			"assigned_job": "farm", "hungry": true})
+		== "Farm, hungry, half work")
 	check("state word flags hungry",
-		GameState.state_word(gs3.roster()[2]) == "marching, hungry")
+		GameState.state_word(gs3.roster()[2])
+		== "marching, hungry, slower")
 
 	# Objective marker target: the ring points where the words
 	# point, and nowhere when the next step is not a place.
