@@ -54,38 +54,49 @@ func _node(id: String, kind: String, pos: Vector2i, bloodlines: Array,
 	}
 
 
+# Places spread over 200x200 country: home west,
+# first dens and farmstead a day out, resources and
+# dens through the middle, strongholds east, Spire
+# at the far edge of the road. One table, read by
+# _build_map and by cache_at: one hex, one landmark,
+# so no cache spawns inside a node structure with
+# its beacon over the node name (eyes 2026-12-27).
+const NODE_SPECS := [
+	["homestead", "homestead", Vector2i(8, 100), [], {}, "Homestead"],
+	["den_briar", "den", Vector2i(13, 100), ["briar"], {}, "Thorn Den"],
+	["den_mire", "den", Vector2i(18, 112), ["mire", "mire", "briar"], {}, "Bog Den"],
+	["farmstead", "farmstead", Vector2i(30, 100), ["briar", "shell", "briar"],
+		{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"],
+	["den_fang", "den", Vector2i(55, 70), ["fang", "gale", "fang"], {}, "Dusk Den"],
+	["den_kiln", "den", Vector2i(45, 135), ["kiln", "kiln", "fang"], {}, "Ember Den"],
+	["sawmill", "sawmill", Vector2i(60, 118), ["gale", "briar", "gale"],
+		{"wood": 3}, "Sawmill"],
+	["den_gale", "den", Vector2i(72, 52), ["gale", "gale", "mire"], {}, "Squall Den"],
+	["mine", "mine", Vector2i(85, 95), ["shell", "kiln", "shell"],
+		{"stone": 3}, "Crag Mine"],
+	["farmstead_east", "farmstead", Vector2i(95, 72), ["briar", "gale", "briar"],
+		{"fiber": 2, "wheat_seed": 2}, "River Farmstead"],
+	["den_shell", "den", Vector2i(98, 132), ["shell", "shell", "mire"], {}, "Crag Den"],
+	["sawmill_east", "sawmill", Vector2i(118, 118), ["gale", "kiln", "gale"],
+		{"wood": 3}, "Pine Sawmill"],
+	["mine_east", "mine", Vector2i(128, 80), ["shell", "fang", "shell"],
+		{"stone": 3}, "Deep Mine"],
+	["den_fang_east", "den", Vector2i(150, 100), ["fang", "fang", "kiln"], {}, "Night Den"],
+	["stronghold_swarm", "stronghold", Vector2i(145, 150), ["gale", "mire"],
+		{}, "Swarm Stronghold"],
+	["stronghold_wall", "stronghold", Vector2i(145, 50), ["shell", "kiln"],
+		{}, "Artillery Stronghold"],
+	["spire", "spire", Vector2i(188, 100), [], {}, "Astral Spire"],
+]
+
+
 func _build_map() -> void:
-	# Places spread over 200x200 country: home west,
-	# first dens and farmstead a day out, resources and
-	# dens through the middle, strongholds east, Spire
-	# at the far edge of the road.
-	nodes = [
-		_node("homestead", "homestead", Vector2i(8, 100), [], {}, "Homestead"),
-		_node("den_briar", "den", Vector2i(13, 100), ["briar"], {}, "Thorn Den"),
-		_node("den_mire", "den", Vector2i(18, 112), ["mire", "mire", "briar"], {}, "Bog Den"),
-		_node("farmstead", "farmstead", Vector2i(30, 100), ["briar", "shell", "briar"],
-			{"fiber": 2, "wheat_seed": 2}, "Old Farmstead"),
-		_node("den_fang", "den", Vector2i(55, 70), ["fang", "gale", "fang"], {}, "Dusk Den"),
-		_node("den_kiln", "den", Vector2i(45, 135), ["kiln", "kiln", "fang"], {}, "Ember Den"),
-		_node("sawmill", "sawmill", Vector2i(60, 118), ["gale", "briar", "gale"],
-			{"wood": 3}, "Sawmill"),
-		_node("den_gale", "den", Vector2i(72, 52), ["gale", "gale", "mire"], {}, "Squall Den"),
-		_node("mine", "mine", Vector2i(85, 95), ["shell", "kiln", "shell"],
-			{"stone": 3}, "Crag Mine"),
-		_node("farmstead_east", "farmstead", Vector2i(95, 72), ["briar", "gale", "briar"],
-			{"fiber": 2, "wheat_seed": 2}, "River Farmstead"),
-		_node("den_shell", "den", Vector2i(98, 132), ["shell", "shell", "mire"], {}, "Crag Den"),
-		_node("sawmill_east", "sawmill", Vector2i(118, 118), ["gale", "kiln", "gale"],
-			{"wood": 3}, "Pine Sawmill"),
-		_node("mine_east", "mine", Vector2i(128, 80), ["shell", "fang", "shell"],
-			{"stone": 3}, "Deep Mine"),
-		_node("den_fang_east", "den", Vector2i(150, 100), ["fang", "fang", "kiln"], {}, "Night Den"),
-		_node("stronghold_swarm", "stronghold", Vector2i(145, 150), ["gale", "mire"],
-			{}, "Swarm Stronghold"),
-		_node("stronghold_wall", "stronghold", Vector2i(145, 50), ["shell", "kiln"],
-			{}, "Artillery Stronghold"),
-		_node("spire", "spire", Vector2i(188, 100), [], {}, "Astral Spire"),
-	]
+	nodes = []
+	for spec in NODE_SPECS:
+		nodes.append(_node(String(spec[0]), String(spec[1]),
+			spec[2], (spec[3] as Array).duplicate(),
+			(spec[4] as Dictionary).duplicate(),
+			String(spec[5])))
 
 func node_at(pos: Vector2i) -> Dictionary:
 	for node in nodes:
@@ -229,6 +240,9 @@ func path_cost(target: Vector2i) -> int:
 static func cache_at(pos: Vector2i) -> String:
 	if absi(pos.x - 8) + absi(pos.y - 100) <= 6:
 		return ""
+	for spec in NODE_SPECS:
+		if spec[2] == pos:
+			return ""
 	var h := absi(pos.x * 73856093 ^ pos.y * 19349663) % 30
 	if h == 0:
 		return "wood"

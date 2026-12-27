@@ -1955,6 +1955,30 @@ does not ship. Introduce the consumers.
   slice and the pipe. Next in item 4: caches and
   nodes readable audit (den, farmstead, sawmill,
   mine, stronghold, Spire horizon).
+- One hex, one landmark 2026-12-27 (watchdog):
+  caches and nodes readable audit, every kind
+  rendered explored both orientations (render tool
+  tools/nodes_render.gd). Den, farmstead, sawmill,
+  and stronghold read clean; mine and Spire did not:
+  cache_at spawned a Wood cache on the Crag Mine
+  and Astral Spire hexes themselves (stone on Squall
+  Den, fiber on Crag Den), chest inside the
+  structure, beacon over the node name and icon.
+  Node specs are one const table now, read by
+  _build_map and cache_at, and no cache spawns on a
+  node hex. Pin in test_cachelove, red before green,
+  road cache as positive control. 22 of 23 suites
+  green, zero script errors (2,857 PASS); eyes mine
+  and Spire both orientations after, names and icons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 4.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice and the
+  pipe. Next in item 4: empty den and sealed Spire
+  state tells on the map (defender absence and dim
+  crystal are the only reads), then Spire horizon
+  against the fog law.
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path

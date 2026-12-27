@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 212,
+ "file_count": 213,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10415,
-   "bytes": 329964
+   "lines": 10443,
+   "bytes": 330709
   },
   {
    "path": "README.md",
@@ -1792,8 +1792,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2006,
-   "bytes": 95489,
+   "lines": 2028,
+   "bytes": 96596,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3165,8 +3165,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 678,
-   "bytes": 24281,
+   "lines": 692,
+   "bytes": 24608,
    "functions": [
     {
      "name": "_init",
@@ -3175,165 +3175,165 @@
     },
     {
      "name": "_build_map",
-     "line": 57,
+     "line": 93,
      "args": ""
     },
     {
      "name": "node_at",
-     "line": 90,
+     "line": 101,
      "args": "pos: Vector2i"
     },
     {
      "name": "node_by_id",
-     "line": 97,
+     "line": 108,
      "args": "id: String"
     },
     {
      "name": "_noise",
-     "line": 109,
+     "line": 120,
      "args": "pos: Vector2i, cell: int",
      "doc": "The filled country: deterministic geography every visit. A river winds north-south through the middle, the road runs east from home to the Spire with branches to the sawmill and strongholds, forest and bog and hill country fill everything between."
     },
     {
      "name": "terrain_kind",
-     "line": 124,
+     "line": 135,
      "args": "pos: Vector2i"
     },
     {
      "name": "terrain_cost",
-     "line": 143,
+     "line": 154,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 153,
+     "line": 164,
      "args": "pos: Vector2i"
     },
     {
      "name": "path_to",
-     "line": 160,
+     "line": 171,
      "args": "target: Vector2i",
      "doc": "Cheapest path, start tile first, target last. One search owns both the price and the road the warband walks, so the march the player watches is the march they paid for."
     },
     {
      "name": "_hex_distance",
-     "line": 207,
+     "line": 218,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "path_cost",
-     "line": 216,
+     "line": 227,
      "args": "target: Vector2i",
      "doc": "Cheapest path cost over terrain costs."
     },
     {
      "name": "cache_at",
-     "line": 229,
+     "line": 240,
      "args": "pos: Vector2i",
      "doc": "Finds in the country: deterministic caches, roughly one per 30 hexes, collected by marching onto them. Reason to explore beyond the road."
     },
     {
      "name": "move_to",
-     "line": 245,
+     "line": 259,
      "args": "target: Vector2i"
     },
     {
      "name": "reveal",
-     "line": 284,
+     "line": 298,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 299,
+     "line": 313,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 303,
+     "line": 317,
      "args": ""
     },
     {
      "name": "node_preview",
-     "line": 315,
+     "line": 329,
      "args": "pos: Vector2i",
      "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and capture, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
     },
     {
      "name": "_defenders_line",
-     "line": 370,
+     "line": 384,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the order the fight fields them."
     },
     {
      "name": "_yield_line",
-     "line": 386,
+     "line": 400,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 397,
+     "line": 411,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 404,
+     "line": 418,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 441,
+     "line": 455,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 467,
+     "line": 481,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 477,
+     "line": 491,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "award_xp",
-     "line": 525,
+     "line": 539,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 544,
+     "line": 558,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 597,
+     "line": 611,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 607,
+     "line": 621,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 620,
+     "line": 634,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 644,
+     "line": 658,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 677,
+     "line": 691,
      "args": "line: String"
     }
    ],
@@ -3344,7 +3344,8 @@
     "MAP_W",
     "MAP_H",
     "MOVE_PER_DAY",
-    "REVEAL_RADIUS"
+    "REVEAL_RADIUS",
+    "NODE_SPECS"
    ],
    "exports": [],
    "refs": [
@@ -5519,8 +5520,8 @@
   {
    "path": "tests/test_cachelove.gd",
    "kind": "gd",
-   "lines": 233,
-   "bytes": 7744,
+   "lines": 249,
+   "bytes": 8333,
    "functions": [
     {
      "name": "check",
@@ -9920,6 +9921,35 @@
    ],
    "extends": "SceneTree",
    "doc": "March preview render: ask a full day's march east (30 road hexes), camera on the road's midpoint. The dotted preview must run unbroken from the warband to the destination chip, never stopping short where the dot pool used to run out. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/marchpreview_render.gd -- portrait"
+  },
+  {
+   "path": "tools/nodes_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2177,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 20,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 24,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "TARGETS"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Nodes readable render: one explored node kind per shot at default map zoom, warband two hexes west so the landmark, defender, label, and icon read as a player meets them. Cache finds its nearest cell. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodes_render.gd -- portrait_den"
   },
   {
    "path": "tools/openingart_render.gd",

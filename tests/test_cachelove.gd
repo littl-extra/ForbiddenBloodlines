@@ -47,6 +47,22 @@ func _run() -> void:
 	check("beacon kinds match core cache kinds",
 		kinds_match)
 
+	# One hex, one landmark: no cache spawns on a node
+	# hex, where its chest would stand inside the
+	# structure and its beacon over the node name and
+	# icon (eyes 2026-12-27: Wood cache over Crag Mine
+	# and the Astral Spire crystal). Road cache beside
+	# the dens is the positive control.
+	var node_world = Expedition.new(42)
+	var cache_on_node := ""
+	for node in node_world.nodes:
+		if Expedition.cache_at(node["pos"]) != "":
+			cache_on_node = String(node["id"])
+	check("no cache spawns on a node hex",
+		cache_on_node == ""
+		and Expedition.cache_at(Vector2i(18, 100))
+			== "wood")
+
 	# Distinct read per kind: shape, color, icon, word
 	# all separate, so a stranger sorts wood, fiber,
 	# and stone at a glance.
