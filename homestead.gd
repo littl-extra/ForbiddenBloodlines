@@ -901,7 +901,20 @@ func _notification(what: int) -> void:
 ## a short tap walks or tends. Only what no button
 ## or panel took reaches here.
 func _unhandled_input(event: InputEvent) -> void:
-	if _settings_panel != null and _settings_panel.visible:
+	# Panels own the ground: tap, drag, and pinch refuse
+	# behind Settings, Menu, Kitchen, and report alike.
+	# A touch release still clears its track, so a panel
+	# opening mid-touch never leaves a stale finger
+	# blocking the next tap.
+	if (_settings_panel != null and _settings_panel.visible) \
+			or (_menu_panel != null and _menu_panel.visible) \
+			or (_recipe_panel != null and _recipe_panel.visible) \
+			or (_report_panel != null and _report_panel.visible):
+		if event is InputEventScreenTouch and not event.pressed:
+			_touches.erase(event.index)
+			if _touches.size() < 2:
+				_pinch_dist = 0.0
+		_dragging = false
 		return
 	var live = preload("res://src/settings_live.gd")
 	if event is InputEventScreenTouch:
@@ -972,8 +985,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	_dragging = false
 	if _drag_dist > 48.0 or _touches.size() >= 2:
-		return
-	if _report_panel.visible or _recipe_panel.visible:
 		return
 	var at: Vector2 = event.position
 	# Ray onto the ground plane, then to a plot cell.

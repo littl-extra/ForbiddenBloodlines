@@ -288,6 +288,54 @@ func _init() -> void:
 		and absf(pan_far / pan_default - 30.0 / 9.0) < 0.01)
 	check("farm pan bounds pay camera distance",
 		bounds_far.x <= 2.81 and bounds_far.z <= 2.41)
+	# Panels own the ground (TODO 3): Settings refused
+	# taps behind it, Kitchen/report refused the tap
+	# only, and the Menu refused nothing, so a ground
+	# tap with the Menu open walked or tended behind
+	# it and a drag panned behind Kitchen/report.
+	# One guard now; a closed panel is the positive
+	# control, the same tap walks.
+	var tap_at: Vector2 = scene.get_viewport() \
+		.get_visible_rect().size * 0.5
+	var tap_press := InputEventMouseButton.new()
+	tap_press.button_index = MOUSE_BUTTON_LEFT
+	tap_press.pressed = true
+	tap_press.position = tap_at
+	var tap_release := InputEventMouseButton.new()
+	tap_release.button_index = MOUSE_BUTTON_LEFT
+	tap_release.pressed = false
+	tap_release.position = tap_at
+	scene._avatar_target = Vector3(99, 0, 99)
+	scene._pending_plot = -7
+	scene._menu_panel.visible = true
+	scene._unhandled_input(tap_press)
+	scene._unhandled_input(tap_release)
+	var menu_tap_refused: bool = \
+		scene._avatar_target == Vector3(99, 0, 99) \
+		and scene._pending_plot == -7
+	scene._menu_panel.visible = false
+	scene._unhandled_input(tap_press)
+	scene._unhandled_input(tap_release)
+	check("menu open refuses ground tap, closed walks",
+		menu_tap_refused
+		and scene._avatar_target != Vector3(99, 0, 99))
+	scene._cam_target = Vector3.ZERO
+	scene._dragging = true
+	scene._drag_dist = 100.0
+	scene._recipe_panel.visible = true
+	scene._unhandled_input(farm_drag)
+	var kitchen_pan_refused: bool = \
+		scene._cam_target == Vector3.ZERO
+	scene._recipe_panel.visible = false
+	scene._dragging = true
+	scene._drag_dist = 100.0
+	scene._unhandled_input(farm_drag)
+	check("kitchen open refuses pan, closed pans",
+		kitchen_pan_refused
+		and scene._cam_target.length() > 0.0)
+	scene._dragging = false
+	scene._cam_target = Vector3.ZERO
+	scene._apply_camera()
 	# Recipe truth: cost in words, can_queue matches the pantry.
 	var pantry = Homestead.new(7)
 	check("stew cost names 2 turnip", pantry.recipe_cost_line("turnip_stew") == "2 Turnip")

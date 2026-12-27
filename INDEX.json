@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10282,
-   "bytes": 325675
+   "lines": 10310,
+   "bytes": 326583
   },
   {
    "path": "README.md",
@@ -561,8 +561,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1477,
-   "bytes": 54803,
+   "lines": 1488,
+   "bytes": 55309,
    "functions": [
     {
      "name": "_ready",
@@ -670,28 +670,28 @@
     },
     {
      "name": "_box",
-     "line": 999,
+     "line": 1010,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1054,
+     "line": 1065,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1359,
+     "line": 1370,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1424,
+     "line": 1435,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1456,
+     "line": 1467,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 666,
-   "bytes": 28395,
+   "lines": 714,
+   "bytes": 30159,
    "functions": [
     {
      "name": "check",

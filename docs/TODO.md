@@ -1738,6 +1738,26 @@ does not ship. Introduce the consumers.
 
 - Walk actor tap ground, tap plot tends on arrival.
   Pinch zoom, drag pan, tap never fights camera.
+- Panels own the ground 2026-12-27 (watchdog):
+  Settings refused taps behind it, Kitchen/report
+  refused the tap only, and the Menu refused
+  nothing, so a ground tap with the Menu open
+  walked or tended behind it and a drag panned
+  behind Kitchen/report. One guard covers tap,
+  drag, and pinch for all four panels; a touch
+  release still clears its track so a panel opening
+  mid-touch leaves no stale finger. Pins in
+  test_homestead, red before green, closed panel
+  positive control. 22 of 23 suites green, zero
+  script errors (2,775 PASS); eyes farm both
+  orientations, objective and hint whole, Ember
+  Pup beside you, bar plain. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: till/sow/water/
+  harvest states and locked-plot clear audit.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.
