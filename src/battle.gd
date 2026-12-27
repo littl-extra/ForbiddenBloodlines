@@ -892,6 +892,52 @@ func poise_preview(attacker: Dictionary, target: Dictionary) -> float:
 	return amount
 
 
+## What a Head hit will really do, for the card and
+## the why line: matchup, veil miss, the filling-hit
+## cap, shield eating first, gated or stunned poise.
+## damage_preview alone promised raw numbers the hit
+## never paid. Non-crit base, same as head_attack
+## before its crit roll.
+func head_preview(attacker: Dictionary,
+		target: Dictionary) -> Dictionary:
+	var head := String(attacker["parts"].get("head", ""))
+	var attack_type := String(Bloodlines.part(head) \
+		.get("bloodline", attacker["dominant"]))
+	var out := {
+		"matchup": Bloodlines.matchup(attack_type,
+			String(target["dominant"])),
+		"attack_type": attack_type,
+		"damage": 0, "poise": 0.0,
+		"veil_miss": false, "will_break": false,
+		"shield_absorbed": 0,
+	}
+	if Bloodlines.head_reach(head) > 1 \
+			and target["statuses"].has("smoke_veil"):
+		out["veil_miss"] = true
+		return out
+	var poise_hit := poise_preview(attacker, target)
+	var will_break := not bool(target["stun_gate"]) \
+		and int(target["stun_turns"]) == 0 \
+		and float(target["poise"]) + poise_hit \
+			>= float(target["poise_max"])
+	var dmg := damage_preview(attacker, target)
+	if will_break:
+		dmg = mini(dmg, maxi(0, int(target["hp"]) - 1))
+	var absorbed := mini(maxi(int(target.get(
+		"shield", 0)), 0), maxi(dmg, 0))
+	out["damage"] = maxi(dmg - absorbed, 0)
+	out["shield_absorbed"] = absorbed
+	out["will_break"] = will_break
+	if int(target["stun_turns"]) > 0:
+		out["poise"] = 0.0
+	elif bool(target["stun_gate"]):
+		out["poise"] = clampf(float(target["poise_max"]) \
+			- 1.0 - float(target["poise"]), 0.0, poise_hit)
+	else:
+		out["poise"] = poise_hit
+	return out
+
+
 ## Head attack. Does not spend CT; act() owns turn costs so tests
 ## and direct orders can call this plainly.
 func head_attack(attacker_id: String, target_id: String, opts: Dictionary = {}) -> Dictionary:

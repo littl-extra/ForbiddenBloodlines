@@ -8,6 +8,7 @@ extends SceneTree
 
 const BattleRead = preload("res://src/battle_read.gd")
 const Battle = preload("res://src/battle.gd")
+const Creatures = preload("res://src/creatures.gd")
 
 var passes := 0
 var fails := 0
@@ -490,6 +491,95 @@ func _init() -> void:
 			int(fit["font"]) >= 13)
 	check("main why fit from spec",
 		main_src.contains("BattleRead.why_fit"))
+
+	# Card numbers tell the truth (watchdog audit):
+	# matchup word, shield, veil miss, break cap.
+	# Preview must equal what head_attack then does.
+	for case in ["plain", "shield", "veil", "break",
+			"gate", "stunned"]:
+		var b = Battle.new()
+		b.set_seed(7)
+		var atk := Creatures.starter("kiln",
+			Vector2i(5, 10), "atk")
+		var prey := Creatures.starter("briar",
+			Vector2i(6, 10), "prey")
+		prey["team"] = "wild"
+		prey["wild"] = true
+		b.setup([atk, prey], Battle.FIELD_W,
+			Battle.FIELD_H)
+		var a: Dictionary = b.unit("atk")
+		var t: Dictionary = b.unit("prey")
+		match case:
+			"shield":
+				t["shield"] = 5
+			"veil":
+				t["statuses"]["smoke_veil"] = {}
+			"break":
+				t["hp"] = 3
+				t["poise"] = float(t["poise_max"]) - 1.0
+			"gate":
+				t["stun_gate"] = true
+				t["poise"] = float(t["poise_max"]) - 4.0
+			"stunned":
+				t["stun_turns"] = 2
+		var prev: Dictionary = b.head_preview(a, t)
+		var hp0 := int(t["hp"])
+		var hit: Dictionary = b.head_attack("atk",
+			"prey", {"no_crit": true})
+		check("card preview %s matchup strong" % case,
+			int(prev["matchup"]) == 1)
+		check("card preview %s damage is real" % case,
+			int(prev["damage"]) == hp0 - int(t["hp"]))
+		if case == "veil":
+			check("card preview veil will miss",
+				bool(prev["veil_miss"])
+				and bool(hit.get("missed", false))
+				and float(prev["poise"]) == 0.0)
+		elif case == "break":
+			check("card preview break capped alive",
+				bool(prev["will_break"])
+				and int(prev["damage"]) <= 2
+				and bool(hit["broke"])
+				and int(t["hp"]) > 0)
+		elif case == "shield":
+			check("card preview shield eats first",
+				int(prev["shield_absorbed"]) == 5)
+		elif case == "gate":
+			check("card preview gate caps poise",
+				float(prev["poise"]) == 3.0
+				and float(t["poise"])
+					== float(t["poise_max"]) - 1.0)
+		elif case == "stunned":
+			check("card preview stunned no poise",
+				float(prev["poise"]) == 0.0)
+		else:
+			check("card preview plain poise real",
+				float(prev["poise"])
+					== float(hit["poise"]))
+	check("preview matchup strong word",
+		BattleRead.preview_text(true, 17, 36, false,
+			"Head", 1).contains("strong"))
+	check("preview matchup weak word",
+		BattleRead.preview_text(true, 9, 17, false,
+			"Head", -1).contains("weak"))
+	check("preview matchup even word",
+		BattleRead.preview_text(true, 12, 24, false,
+			"Head", 0).contains("even"))
+	check("preview veil says will miss",
+		BattleRead.preview_text(true, 0, 0, false,
+			"Head", 1, "veil").contains("will miss"))
+	check("head why matchup word",
+		BattleRead.skill_why("head", "ember_lob",
+			"Ember Lob", 4, "foe", "Briar", true, 17,
+			36.0, 1).contains("strong"))
+	check("head why veil will miss",
+		BattleRead.skill_why("head", "ember_lob",
+			"Ember Lob", 4, "foe", "Briar", true, 0,
+			0.0, 1, "veil").contains("will miss"))
+	check("main card numbers from core preview",
+		main_src.contains("battle.head_preview"))
+	check("main target card wraps preview whole",
+		main_src.contains("_target_label.autowrap_mode"))
 
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

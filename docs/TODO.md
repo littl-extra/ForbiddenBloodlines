@@ -2106,6 +2106,31 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice and the pipe. Next in item
   5: damage/poise/matchup card numbers audit.
+- Card numbers tell the truth 2026-12-27
+  (watchdog): damage/poise/matchup card audit.
+  The card and Head why promised raw damage_preview
+  numbers: no matchup word, shield absorption, veil
+  miss, filling-hit cap, and gated/stunned poise
+  all invisible, so the printed hit was not the hit
+  that landed. One core read now (battle.head_preview:
+  matchup, veil, cap, shield, effective poise),
+  card and both why lines read it, dominant named
+  on the card, strong/weak/even plain. Eyes caught
+  the longer preview overflowing the panel both
+  orientations; card wraps whole in a taller panel,
+  landscape label uses the wide panel. Pins in
+  test_battle_read, red before green, preview equals
+  the head_attack that follows in six cases; render
+  tool tools/cardnumbers_render.gd. 22 of 23 suites
+  green, zero script errors (2,921 PASS); eyes both
+  orientations, card and why whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 5. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  5: no gambits, no Auto before first capture audit.
+
 
 - You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.

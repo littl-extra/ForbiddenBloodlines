@@ -254,14 +254,14 @@ func _build_ui() -> void:
 	# Target card right of the actor card, only when a foe
 	# is tapped: face, HP, poise, status, Head preview.
 	_target_panel = Panel.new()
-	place(_target_panel, 1.0, 0.0, 1.0, 0.0, -316, 88, -16, 184)
+	place(_target_panel, 1.0, 0.0, 1.0, 0.0, -316, 88, -16, 212)
 	var target_style := StyleBoxFlat.new()
 	target_style.bg_color = Color(0.086, 0.086, 0.188, 0.92)
 	target_style.border_color = BattleRead.TARGET
 	target_style.set_border_width_all(3)
 	target_style.set_corner_radius_all(12)
 	_target_panel.add_theme_stylebox_override("panel", target_style)
-	Screen.wide(_target_panel, 1, 0, 1, 0, -470, 88, -16, 184)
+	Screen.wide(_target_panel, 1, 0, 1, 0, -470, 88, -16, 212)
 	_target_panel.visible = false
 	layer.add_child(_target_panel)
 	_target_icon = TextureRect.new()
@@ -273,7 +273,14 @@ func _build_ui() -> void:
 	_target_panel.add_child(_target_icon)
 	_target_label = Label.new()
 	_target_label.position = Vector2(64, 6)
-	_target_label.size = Vector2(236, 84)
+	_target_label.size = Vector2(236, 108)
+	# Preview line wraps whole inside the panel:
+	# matchup and shield words overflowed the frame
+	# both orientations on the render.
+	_target_label.autowrap_mode = \
+		TextServer.AUTOWRAP_WORD_SMART
+	_target_label.clip_text = true
+	Screen.wide(_target_label, 0, 0, 0, 0, 64, 6, 442, 114)
 	_target_label.add_theme_font_size_override("font_size", 17)
 	_target_label.add_theme_color_override("font_color",
 		Color(1.0, 0.961, 0.839))
@@ -2996,9 +3003,19 @@ func _refresh_orders(actor_id: String = "") -> void:
 					and selected["team"] != actor["team"]:
 				var d2 := Battle.dist(actor["pos"], selected["pos"])
 				if d2 <= 4:
-					foe_txt = ", %d dmg +%d poise" % [
-						battle.damage_preview(actor, selected),
-						int(roundf(battle.poise_preview(actor, selected)))]
+					var prev: Dictionary = battle.head_preview(
+						actor, selected)
+					if bool(prev["veil_miss"]):
+						foe_txt = ", veil, will miss"
+					else:
+						foe_txt = ", %d dmg +%d poise, %s" % [
+							int(prev["damage"]),
+							int(roundf(float(prev["poise"]))),
+							BattleRead.matchup_word(
+								int(prev["matchup"]))]
+						if int(prev["shield_absorbed"]) > 0:
+							foe_txt += ", shield eats %d" \
+								% int(prev["shield_absorbed"])
 				else:
 					foe_txt = ", out of reach"
 			_why_head.text = "burn, reach 4" + foe_txt
@@ -3014,6 +3031,8 @@ func _refresh_orders(actor_id: String = "") -> void:
 			var foe_reach := false
 			var foe_dmg := 0
 			var foe_poise := 0.0
+			var foe_matchup := 99
+			var foe_note := ""
 			var ally_name := ""
 			var ally_reach := false
 			if not selected.is_empty() and battle.alive(selected):
@@ -3023,10 +3042,16 @@ func _refresh_orders(actor_id: String = "") -> void:
 					foe_name = String(selected["name"])
 					foe_reach = dist <= head_reach
 					if foe_reach:
-						foe_dmg = battle.damage_preview(
-							actor, selected)
-						foe_poise = battle.poise_preview(
-							actor, selected)
+						var prev: Dictionary = \
+							battle.head_preview(actor, selected)
+						foe_dmg = int(prev["damage"])
+						foe_poise = float(prev["poise"])
+						foe_matchup = int(prev["matchup"])
+						if bool(prev["veil_miss"]):
+							foe_note = "veil"
+						elif int(prev["shield_absorbed"]) > 0:
+							foe_note = "shield eats %d" \
+								% int(prev["shield_absorbed"])
 				else:
 					ally_name = String(selected["name"])
 					ally_reach = dist <= tail_reach
@@ -3040,7 +3065,7 @@ func _refresh_orders(actor_id: String = "") -> void:
 			_why_head.text = BattleRead.skill_why("head",
 				head_id, _part_name(actor, "head"), head_reach,
 				"foe", foe_name, foe_reach, foe_dmg,
-				foe_poise)
+				foe_poise, foe_matchup, foe_note)
 			_why_tail.text = BattleRead.skill_why(
 				"tail", tail_id, _part_name(actor, "tail"),
 				tail_reach, tail_side, tail_target,
@@ -3225,19 +3250,31 @@ func _refresh() -> void:
 			var in_reach := false
 			var dmg := 0
 			var poise_hit := 0.0
+			var card_matchup := 99
+			var card_note := ""
 			if not actor_now.is_empty():
 				in_reach = Battle.dist(actor_now["pos"],
 					sel_card["pos"]) <= Bloodlines.head_reach(
 						String(actor_now["parts"].get("head", "")))
 				if in_reach:
-					dmg = battle.damage_preview(actor_now, sel_card)
-					poise_hit = battle.poise_preview(
-						actor_now, sel_card)
+					var prev: Dictionary = \
+						battle.head_preview(actor_now, sel_card)
+					dmg = int(prev["damage"])
+					poise_hit = float(prev["poise"])
+					card_matchup = int(prev["matchup"])
+					if bool(prev["veil_miss"]):
+						card_note = "veil"
+					elif int(prev["shield_absorbed"]) > 0:
+						card_note = "shield eats %d" \
+							% int(prev["shield_absorbed"])
 			var flags_card := "CANNOT NET" \
 				if bool(sel_card.get("warlord", false)) \
 				else BattleRead.mini_word(sel_card)
-			_target_label.text = "%s%s\nHP %d/%d · Poise %d/%d\n%s" % [
-				sel_card["name"],
+			_target_label.text = "%s · %s%s\nHP %d/%d · Poise %d/%d\n%s" % [
+				BattleRead.short_name(
+					String(sel_card["name"]), 14),
+				Bloodlines.display_name(
+					String(sel_card.get("dominant", ""))),
 				(" · " + flags_card) if flags_card != "" else "",
 				sel_card["hp"],
 				sel_card["max_hp"], int(sel_card["poise"]),
@@ -3245,7 +3282,8 @@ func _refresh() -> void:
 				BattleRead.preview_text(in_reach, dmg,
 					poise_hit, net_ready,
 					"Strike" if bool(actor_now.get(
-						"player_avatar", false)) else "Head")]
+						"player_avatar", false)) else "Head",
+					card_matchup, card_note)]
 			if _target_icon != null:
 				_target_icon.texture = IconSet.texture(IconSet.unit_icon(sel_card), 48)
 	if _range_overlay != null:

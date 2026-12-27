@@ -286,19 +286,44 @@ static func order_titles(actor: Dictionary,
 	}
 
 
-## Target card preview line, formatted from core numbers.
+## Matchup in one plain word. 99 means no matchup
+## was read, so no word prints.
+static func matchup_word(matchup: int) -> String:
+	match matchup:
+		1:
+			return "strong"
+		-1:
+			return "weak"
+		0:
+			return "even"
+	return ""
+
+
+## Target card preview line, formatted from core
+## numbers: effective damage and poise from
+## head_preview, the matchup word, and the veil
+## miss the raw numbers hid.
 static func preview_text(in_reach: bool, damage: int,
 		poise: float, net_ready: bool,
-		slot_word: String = "Head") -> String:
+		slot_word: String = "Head", matchup: int = 99,
+		note: String = "") -> String:
 	if net_ready:
 		return "NET READY: sure capture"
 	if not in_reach:
 		return slot_word + ": out of reach"
+	if note == "veil":
+		return slot_word + ": veil, will miss"
 	var poise_word := "0"
 	if is_finite(poise) and poise > 0.0:
 		poise_word = str(int(roundf(poise)))
-	return slot_word + " hits for %d · poise +%s" % [maxi(damage, 0),
-		poise_word]
+	var line := slot_word + " hits for %d · poise +%s" \
+		% [maxi(damage, 0), poise_word]
+	var word := matchup_word(matchup)
+	if word != "":
+		line += " · " + word
+	if note != "":
+		line += " · " + note
+	return line
 
 
 ## Plate declutter law (Micheal screenshot, cluster
@@ -355,7 +380,8 @@ const TAIL_WHY := {
 static func skill_why(slot: String, part_id: String,
 		part_name: String, reach: int, side: String,
 		target_name: String, in_reach: bool,
-		damage: int, poise: float) -> String:
+		damage: int, poise: float, matchup: int = 99,
+		note: String = "") -> String:
 	var why := ""
 	if slot == "head":
 		why = String(HEAD_WHY.get(part_id, "strike a foe"))
@@ -372,12 +398,19 @@ static func skill_why(slot: String, part_id: String,
 	if target != "":
 		if not in_reach:
 			line += ", out of reach"
+		elif slot == "head" and note == "veil":
+			line += ", veil, will miss"
 		elif slot == "head":
 			var poise_word := "0"
 			if is_finite(poise) and poise > 0.0:
 				poise_word = str(int(roundf(poise)))
 			line += ", %d dmg +%s poise" \
 				% [maxi(damage, 0), poise_word]
+			var word := matchup_word(matchup)
+			if word != "":
+				line += ", " + word
+			if note != "":
+				line += ", " + note
 		else:
 			pass # target named on card
 	return line
