@@ -369,6 +369,21 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		# Row words, not menu words: the default menu
 		# font read small beside the 22-point rows.
 		popup.add_theme_font_size_override("font_size", 21)
+		# The choice marks were the last plain piece in
+		# the open menu: unselected a near-black engine
+		# dot lost on the indigo ground, selected a
+		# grey-white ring, so the current choice read
+		# by the hover bar alone. Gold ring both ways,
+		# cream center only on the chosen row, same
+		# drawn-face treatment as the switch.
+		popup.add_theme_icon_override("radio_checked",
+			_radio_icon(true))
+		popup.add_theme_icon_override("radio_unchecked",
+			_radio_icon(false))
+		popup.add_theme_icon_override("checked",
+			_radio_icon(true))
+		popup.add_theme_icon_override("unchecked",
+			_radio_icon(false))
 		# The chevron was the last plain piece on the
 		# closed row: a small engine-grey arrow beside
 		# cream words on indigo. Fat gold chevron, same
@@ -505,6 +520,35 @@ static func _segment_distance(p: Vector2, a: Vector2,
 	var t := clampf((p - a).dot(ab) / ab.length_squared(),
 		0.0, 1.0)
 	return p.distance_to(a + ab * t)
+
+
+static var _radio_icons := {}
+
+
+## One dropdown choice mark, drawn once per state: gold
+## ring, cream center only when chosen, center clear
+## when not, so the current row reads without the
+## hover bar. Unchosen ring dims, never disappears.
+static func _radio_icon(chosen: bool) -> ImageTexture:
+	if _radio_icons.has(chosen):
+		return _radio_icons[chosen]
+	var size := 28
+	var img := Image.create(size, size, false,
+		Image.FORMAT_RGBA8)
+	var center := Vector2(size * 0.5, size * 0.5)
+	var ring := Palette.GOLD if chosen \
+		else Palette.GOLD.darkened(0.35)
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5) \
+				.distance_to(center)
+			if d <= 12.0 and d >= 8.5:
+				img.set_pixel(x, y, ring)
+			elif chosen and d <= 5.0:
+				img.set_pixel(x, y, Palette.CREAM)
+	var tex := ImageTexture.create_from_image(img)
+	_radio_icons[chosen] = tex
+	return tex
 
 
 static var _switch_icons := {}

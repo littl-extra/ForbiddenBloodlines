@@ -748,6 +748,43 @@ func _init() -> void:
 			popups_scheme = false
 	check("settings dropdowns share the scheme",
 		popups_scheme and popup_count >= 2)
+	# Radio marks join the scheme: the open menu wore
+	# indigo and gold, but its choice marks stayed the
+	# engine's: unselected a near-black dot lost on the
+	# indigo ground, selected a grey-white ring. Gold
+	# ring both ways now, cream center only on the
+	# chosen row, so state reads at a glance. Checked
+	# ring pays the buttons' gold border (the positive
+	# control above); unselected center stays clear.
+	var radios_scheme := true
+	for node in panel.find_children("*", "OptionButton",
+			true, false):
+		var popup := (node as OptionButton).get_popup()
+		for mark in ["radio_checked", "radio_unchecked",
+				"checked", "unchecked"]:
+			if not popup.has_theme_icon_override(mark):
+				radios_scheme = false
+		var chosen := popup.get_theme_icon(
+			"radio_checked").get_image() \
+			if popup.has_theme_icon_override(
+				"radio_checked") else null
+		var unchosen := popup.get_theme_icon(
+			"radio_unchecked").get_image() \
+			if popup.has_theme_icon_override(
+				"radio_unchecked") else null
+		if chosen == null or unchosen == null \
+				or chosen.get_width() < 24 \
+				or absf(chosen.get_pixel(14, 2).r
+					- sound_style.border_color.r) >= 0.01 \
+				or absf(chosen.get_pixel(14, 2).g
+					- sound_style.border_color.g) >= 0.01 \
+				or chosen.get_pixel(14, 14).get_luminance() \
+					< 0.7 \
+				or unchosen.get_pixel(14, 14).a > 0.01 \
+				or unchosen.get_pixel(14, 2).a < 0.5:
+			radios_scheme = false
+	check("settings dropdown radio marks share scheme",
+		radios_scheme)
 	# Closed row, same class: the chevron stayed the
 	# engine's thin grey arrow, and _apply_sizes shrank
 	# Button and CheckButton rows but walked past the

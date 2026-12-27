@@ -1215,6 +1215,26 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
+- Dropdown radio marks join the scheme 2026-12-26
+  (watchdog): the open Quality/Frame cap menu wore
+  indigo and gold, but its choice marks stayed the
+  engine's, unselected a near-black dot lost on the
+  indigo ground and selected a grey-white ring, so
+  the current choice read by the hover bar alone.
+  Drawn faces now: gold ring both ways, dimmed when
+  unchosen, cream center only on the chosen row.
+  Pin in test_empire, red before green, Sound gold
+  as positive control. 22 of 23 suites green, zero
+  script errors (2,771 PASS); eyes open Quality
+  dropdown both orientations, marks read at a
+  glance, plus title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible, no
+  scrollbar (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
 
 ## 2. Title and first minute
 
