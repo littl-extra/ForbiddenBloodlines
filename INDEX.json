@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1680,
-   "bytes": 79400,
+   "lines": 1700,
+   "bytes": 80319,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2856,8 +2856,8 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 2088,
-   "bytes": 75468,
+   "lines": 2097,
+   "bytes": 75785,
    "functions": [
     {
      "name": "_ready",
@@ -2930,111 +2930,111 @@
     },
     {
      "name": "chore_job",
-     "line": 1046,
+     "line": 1054,
      "args": ""
     },
     {
      "name": "play_capture_struggle",
-     "line": 1050,
+     "line": 1058,
      "args": ""
     },
     {
      "name": "play_reveal_ceremony",
-     "line": 1079,
+     "line": 1087,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 1084,
+     "line": 1092,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 1088,
+     "line": 1096,
      "args": "style: String = \"\""
     },
     {
      "name": "tail_duration",
-     "line": 1095,
+     "line": 1103,
      "args": "style: String",
      "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
     },
     {
      "name": "tail_beat_pose",
-     "line": 1168,
+     "line": 1176,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 1214,
+     "line": 1222,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 1222,
+     "line": 1230,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 1243,
+     "line": 1251,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 1255,
+     "line": 1263,
      "args": "crit: bool = false",
      "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
     },
     {
      "name": "play_poise_break",
-     "line": 1260,
+     "line": 1268,
      "args": ""
     },
     {
      "name": "play_hold",
-     "line": 1264,
+     "line": 1272,
      "args": ""
     },
     {
      "name": "signature_beat_spec",
-     "line": 1273,
+     "line": 1281,
      "args": "sig_name: String",
      "doc": "Signature beats, all 21. One grammar: the ring flares in the signature color, forbidden pairs glint gold through the crown, apex pairs flare both rings. Shape and family differ per signature so color is never the only channel. Pure table, pinned: every name in the bloodline table has exactly one bea"
     },
     {
      "name": "play_signature",
-     "line": 1408,
+     "line": 1416,
      "args": "sig_name: String",
      "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
     },
     {
      "name": "play_ally_answer",
-     "line": 1450,
+     "line": 1458,
      "args": "kind: String, yaw: float"
     },
     {
      "name": "set_poise_stress",
-     "line": 1460,
+     "line": 1468,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1464,
+     "line": 1472,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1474,
+     "line": 1482,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1496,
+     "line": 1504,
      "args": "delta: float"
     }
    ],
@@ -5285,8 +5285,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1252,
-   "bytes": 51279,
+   "lines": 1271,
+   "bytes": 52000,
    "functions": [
     {
      "name": "check",

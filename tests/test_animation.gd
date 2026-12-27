@@ -568,6 +568,25 @@ func _run() -> void:
 		and float(stun_still["head_pitch"]) == -0.35
 		and float(stun_still_later["head_pitch"]) == -0.35
 		and stun_sway > 0.1)
+	# Reduce motion: stun eyes flutter and victory eyes
+	# pulse through the row while body, stars, and hop
+	# settle. Half-lidded and squint hold steady; the
+	# row-off flutter is the positive control. Idle
+	# blink is world life and keeps blinking.
+	var eye_flutter := 0.0
+	for i in range(60):
+		eye_flutter = maxf(eye_flutter, absf(
+			Rig.eye_open(float(i) * 0.05, 0.7, "stun")
+			- 0.48))
+	check("reduce motion stun and victory eyes hold steady",
+		Rig.eye_open(1.3, 0.7, "stun", "", "", true) == 0.48
+		and Rig.eye_open(2.9, 0.7, "stun", "", "", true)
+			== 0.48
+		and Rig.eye_open(1.3, 0.7, "victory", "", "", true)
+			== 0.55
+		and Rig.eye_open(2.9, 0.7, "victory", "", "", true)
+			== 0.55
+		and eye_flutter > 0.1)
 	# Status tell motion: each status moves like itself.
 	for status in ["burn", "poison", "bleed", "root", "mark",
 			"smoke_veil", "slow", "hold"]:

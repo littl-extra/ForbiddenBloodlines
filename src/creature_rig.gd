@@ -822,18 +822,26 @@ static func locomotion_pose(limbs: String, moving: float,
 ## share a rhythm. The lid is shut only a blink's width of
 ## each cycle. KO eyes stay shut (down, not dead: sleeping),
 ## stun flutters half-lidded, capture stares wide, victory
-## squints happy. Unknown modes blink like idle.
+## squints happy. Unknown modes blink like idle. Reduce
+## motion holds the stun flutter and victory pulse steady
+## at their rest reads, like the wobble and hop already
+## settle; idle blink is world life and keeps blinking.
 static func eye_open(time: float, phase: float,
 		mode: String, bloodline: String = "",
-		trait_name: String = "") -> float:
+		trait_name: String = "",
+		reduce: bool = false) -> float:
 	match mode:
 		"ko":
 			return 0.08
 		"capture":
 			return 1.0
 		"stun":
+			if reduce or not is_finite(time):
+				return 0.48
 			return 0.48 + 0.18 * sin(time * 9.0 + phase)
 		"victory":
+			if reduce or not is_finite(time):
+				return 0.55
 			return 0.55 + 0.10 * sin(time * 6.0 + phase)
 	var period := 2.8 + 2.2 * fposmod(phase * 0.618, 1.0)
 	# Shell blinks slow and long, Fang rare and fast,
@@ -1511,6 +1519,8 @@ func _process(delta: float) -> void:
 	if rig == null:
 		return
 	var t := _time * 2.2 + _phase
+	var reduce: bool = preload(
+		"res://src/settings_live.gd").reduce_motion()
 	# Eyes blink, flutter, shut, stare, or squint by mode.
 	# Applied before the KO early return so a downed body
 	# sleeps with its eyes shut instead of staring.
@@ -1521,7 +1531,8 @@ func _process(delta: float) -> void:
 		eye_mode = "victory"
 	elif _victory_t >= 0.0 and _victory_t < VICTORY_TIME:
 		eye_mode = "victory"
-	var open_amount := eye_open(_time, _phase, eye_mode, dominant, trait_id)
+	var open_amount := eye_open(_time, _phase, eye_mode,
+		dominant, trait_id, reduce)
 	var head_socket := _socket("Head")
 	if head_socket:
 		for eye_name in ["EyeL", "EyeR"]:
@@ -1533,8 +1544,6 @@ func _process(delta: float) -> void:
 	# Reduce motion settles every persistent tell below to
 	# rest, visible: markers hold still like the net window,
 	# world life (breathing, gait) keeps breathing.
-	var reduce: bool = preload(
-		"res://src/settings_live.gd").reduce_motion()
 	var stars := get_node_or_null("StunTell") as Node3D
 	if stars and stars.visible:
 		stars.rotation.y = 0.0 if reduce \
