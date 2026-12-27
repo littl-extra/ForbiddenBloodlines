@@ -602,6 +602,30 @@ func _init() -> void:
 	panel._apply_sizes(1.0)
 	check("settings dropdown rows share one width",
 		dropdown_widths)
+	# The header title centers in the space Back leaves,
+	# not the panel: Back takes its width on the left
+	# and nothing balances it on the right, so Settings
+	# sat visibly right of center. A spacer matching
+	# Back at full size and at the landscape fit floor
+	# centers it; Back's own word is the positive
+	# control the header already kept.
+	var back_ctrl := panel.find_child("Back",
+		true, false) as Button
+	var header_spacer := panel.find_child("HeaderSpacer",
+		true, false) as Control
+	var header_centered := back_ctrl != null \
+		and back_ctrl.text == "< Back" \
+		and header_spacer != null \
+		and absf(header_spacer.custom_minimum_size.x
+			- back_ctrl.custom_minimum_size.x) < 0.5
+	panel._apply_sizes(0.65)
+	header_centered = header_centered \
+		and header_spacer != null \
+		and absf(header_spacer.custom_minimum_size.x
+			- back_ctrl.custom_minimum_size.x) < 0.5
+	panel._apply_sizes(1.0)
+	check("settings header title centers on the panel",
+		header_centered)
 	# One button scheme: extra rows wore indigo/gold
 	# while toolbox rows stayed plain default. Every
 	# button now matches the Sound row's style, the

@@ -1256,6 +1256,23 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
+- Header title centers on the panel 2026-12-26
+  (watchdog): Back took its width on the left and
+  nothing balanced it on the right, so Settings
+  centered in the space Back left, visibly right of
+  the panel center. A spacer matching Back at every
+  fit centers it. Pin in test_empire, red before
+  green at full size and at the fit floor, Back's
+  word as positive control. 22 of 23 suites green,
+  zero script errors (2,773 PASS); eyes title
+  portrait and battle landscape, title centered,
+  every row plus Save, Reset, and Close visible, no
+  scrollbar (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

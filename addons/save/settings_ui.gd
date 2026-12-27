@@ -74,6 +74,15 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	# Back takes its width on the left and nothing
+	# balanced it, so the title centered in the space
+	# Back left, visibly right of the panel center.
+	# A spacer matching Back centers it on the panel;
+	# _apply_sizes keeps the pair equal at every fit.
+	var spacer := Control.new()
+	spacer.name = "HeaderSpacer"
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(spacer)
 	var controls := Button.new()
 	controls.name = "Controls"
 	controls.text = "Controls / Key Bindings"
@@ -427,6 +436,13 @@ func _apply_sizes(f: float) -> void:
 	for button in find_children("*", "Button", true, false):
 		button.custom_minimum_size = Vector2(160 * f, 56 * f)
 		button.add_theme_font_size_override("font_size", int(22 * f))
+	# The header spacer pays Back's width at every fit,
+	# or the title drifts off center again on the short
+	# screens where rows shrink.
+	var spacer := find_child("HeaderSpacer", true, false) \
+		as Control
+	if spacer != null:
+		spacer.custom_minimum_size = Vector2(160 * f, 0)
 	for check in find_children("*", "CheckButton", true, false):
 		check.custom_minimum_size = Vector2(160 * f, 56 * f)
 		check.add_theme_font_size_override("font_size", int(22 * f))
