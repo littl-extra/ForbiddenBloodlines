@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10235,
-   "bytes": 324049
+   "lines": 10241,
+   "bytes": 324457
   },
   {
    "path": "README.md",
@@ -4294,70 +4294,82 @@
   {
    "path": "src/player_avatar.gd",
    "kind": "gd",
-   "lines": 334,
-   "bytes": 10183,
+   "lines": 376,
+   "bytes": 11308,
    "functions": [
     {
      "name": "default_data",
-     "line": 48,
+     "line": 50,
      "args": "",
      "doc": "The default look until the creator panel lands: ranger cut (hood, jacket, boots, backpack) recolored to the palette, gold trim, no bloodline hue borrowed. Saved creator data replaces this dict whole later."
     },
     {
+     "name": "_build_inner",
+     "line": 143,
+     "args": "",
+     "doc": "Build (or rebuild) the creator body at the Quality row's tier and hang the net on its arm. Ring and nameplate live outside the inner body and survive."
+    },
+    {
+     "name": "refresh_quality",
+     "line": 169,
+     "args": "",
+     "doc": "Quality changed under a body already on screen: creature skins refresh in place, but geometry tier is baked at build, so you rebuild. Pose, walk, and timed beats carry over; an unchanged tier is a no-op, so slider ticks never churn the body."
+    },
+    {
      "name": "_build_net_prop",
-     "line": 155,
+     "line": 197,
      "args": "",
      "doc": "The coiled net rides the throwing forearm: two rope rings and lead weights, gold-flecked so the capture tool reads at phone size before it ever flies. The flying net itself stays main.gd's arc visual."
     },
     {
      "name": "_build_ring",
-     "line": 195,
+     "line": 237,
      "args": "",
      "doc": "Gold ground ring: you are the one human in a field of creatures, the ring says so without a word."
     },
     {
      "name": "_build_nameplate",
-     "line": 214,
+     "line": 256,
      "args": "stage: String",
      "doc": "Same Nameplate node creature bodies carry, so map and fight code that reads plates works unchanged."
     },
     {
      "name": "_apply",
-     "line": 233,
+     "line": 275,
      "args": "pose: String, phase: float = 0.0"
     },
     {
      "name": "set_pose",
-     "line": 244,
+     "line": 286,
      "args": "pose: String",
      "doc": "Hold one pose. Walk holds mid-stride, net holds the release frame; hosts that move call set_walk_speed and let _process run the cycle instead."
     },
     {
      "name": "set_state",
-     "line": 258,
+     "line": 300,
      "args": "next: String",
      "doc": "Fight interface, same calls creature rigs answer: idle holds the fight stance, stun sways, ko falls."
     },
     {
      "name": "play_attack",
-     "line": 270,
+     "line": 312,
      "args": "kind: String",
      "doc": "Head is a shoulder strike, net is the throw. Both ride the same timed beat the flying net uses."
     },
     {
      "name": "play_victory_hop",
-     "line": 277,
+     "line": 319,
      "args": "delay: float = 0.0"
     },
     {
      "name": "set_walk_speed",
-     "line": 290,
+     "line": 332,
      "args": "speed01: float",
      "doc": "0 still, 1 full stride. Farm and map feed real movement here; the cycle speed follows the feet."
     },
     {
      "name": "_process",
-     "line": 294,
+     "line": 336,
      "args": "delta: float"
     }
    ],
@@ -4715,8 +4727,8 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 793,
-   "bytes": 30938,
+   "lines": 801,
+   "bytes": 31274,
    "functions": [
     {
      "name": "_focus_ring",
@@ -4744,47 +4756,47 @@
     },
     {
      "name": "preview_tone",
-     "line": 711,
+     "line": 719,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 723,
+     "line": 731,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 727,
+     "line": 735,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 739,
+     "line": 747,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 746,
+     "line": 754,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 750,
+     "line": 758,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 761,
+     "line": 769,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 787,
+     "line": 795,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5540,8 +5552,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2264,
-   "bytes": 92851,
+   "lines": 2284,
+   "bytes": 93577,
    "functions": [
     {
      "name": "check",

@@ -2055,6 +2055,15 @@ func _init() -> void:
 	var quality_body = CreatureBody.build(
 		Creatures.starter("kiln", Vector2i.ZERO))
 	quality_host.add_child(quality_body)
+	# Your body stands on the same screen: creature
+	# skins refreshed under the host, but the avatar
+	# kept its build tier until the next scene.
+	var quality_avatar = PlayerAvatar.build("fight")
+	quality_host.add_child(quality_avatar)
+	var avatar_inner: Node = quality_avatar \
+		.get_node("CreatorBody")
+	var avatar_tier := String(
+		avatar_inner.get_meta("quality"))
 	var torso := quality_body.find_child(
 		"TorsoMesh", true, false) as MeshInstance3D
 	var torso_mat := torso.material_override \
@@ -2065,13 +2074,24 @@ func _init() -> void:
 	SettingsPanel._apply_live(quality_host,
 		SettingsLive.res())
 	var best_tex := torso_mat.albedo_texture
+	var best_inner: Node = quality_avatar \
+		.get_node("CreatorBody")
 	SettingsPanel._apply_live(quality_host,
 		SettingsLive.res())
 	check("quality applies to bodies on screen",
 		ultra_width == 512
 		and best_tex.get_width() == 256
 		and torso_mat.albedo_texture == best_tex
-		and torso_mat.roughness_texture == best_tex)
+		and torso_mat.roughness_texture == best_tex
+		and avatar_tier == "medium"
+		and best_inner != avatar_inner
+		and String(best_inner.get_meta("quality"))
+			== "low"
+		and quality_avatar.get_node("CreatorBody")
+			== best_inner
+		and best_inner.find_child("CoiledNet",
+			true, false) != null
+		and quality_avatar._base_pose == "fight")
 	quality_host.free()
 	SettingsLive.res().quality = saved_quality
 	CreatureBody.repin_quality()

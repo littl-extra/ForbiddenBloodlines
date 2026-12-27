@@ -1463,6 +1463,27 @@ does not ship. Introduce the consumers.
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
 
+- Quality rebuilds you on screen 2026-12-27
+  (watchdog): creature skins refreshed under the
+  host when the tier moved, but your body's geometry
+  tier is baked at build, so you kept the old tier
+  until the next scene while every creature changed
+  around you. The one apply path now rebuilds the
+  avatar in place on a tier move, pose, walk, and
+  timed beats carried over, net rehung; unchanged
+  apply leaves the body alone. Pin strengthened in
+  test_empire, red before green, medium build and
+  unchanged inner as controls. 22 of 23 suites
+  green, zero script errors (2,782 PASS); eyes
+  Settings title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

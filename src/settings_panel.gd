@@ -668,6 +668,14 @@ static func _apply_live(host: Node, res: Resource) -> void:
 	# scene. Gated on the move; slider ticks cost nothing.
 	if CreatureBody.repin_quality():
 		CreatureBody.refresh_skins(host)
+		# Your body stands on the same screen and its
+		# geometry tier is baked at build, so skins
+		# alone left you at the old tier until the
+		# next scene. Rebuild in place, pose kept.
+		for node in host.find_children("PlayerAvatar",
+				"Node3D", true, false):
+			if node.has_method("refresh_quality"):
+				node.call("refresh_quality")
 	var sound = host.get_node_or_null("/root/UiSound")
 	if sound != null and sound.settings != null:
 		# Live only: preview and applied move the gain,

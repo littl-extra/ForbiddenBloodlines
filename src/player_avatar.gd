@@ -31,6 +31,8 @@ const NET_THROW_SEC := 0.62
 const WALK_CYCLE_HZ := 1.9
 
 var _inner: Node3D
+var _stage := "farm"
+var _data := {}
 var _joints := {}
 var _base_pose := "idle"
 var _walk_speed := 0.0
@@ -125,27 +127,67 @@ static func build(stage: String,
 	var avatar = load("res://src/player_avatar.gd").new()
 	avatar.name = "PlayerAvatar"
 	avatar.scale = Vector3.ONE * float(SCALES.get(stage, 1.0))
+	avatar._stage = stage
+	avatar._data = (data if not data.is_empty()
+		else default_data()).duplicate(true)
+	avatar._build_inner()
+	avatar._build_ring()
+	avatar._build_nameplate(stage)
+	avatar.set_pose("fight" if stage == "fight" else "idle")
+	return avatar
+
+
+## Build (or rebuild) the creator body at the Quality
+## row's tier and hang the net on its arm. Ring and
+## nameplate live outside the inner body and survive.
+func _build_inner() -> void:
 	# Quality row reaches you too: default keeps the
 	# shipped medium body, Best steps down, Maximum up.
-	var inner: Node3D = Creator.build(
-		data if not data.is_empty() else default_data(),
+	var inner: Node3D = Creator.build(_data,
 		preload("res://src/settings_live.gd").creator_tier())
 	inner.name = "CreatorBody"
-	inner.rotation.y = float(FRONT_YAW.get(stage, 0.0))
-	avatar.add_child(inner)
-	avatar._inner = inner
+	inner.rotation.y = float(FRONT_YAW.get(_stage, 0.0))
+	add_child(inner)
+	move_child(inner, 0)
+	_inner = inner
+	_joints = {}
 	var rig := inner.get_node_or_null("Rig")
 	if rig != null:
 		for joint_name in ["ArmL", "ArmR", "LegL",
 				"LegR", "Head"]:
 			var joint := rig.get_node_or_null(joint_name)
 			if joint != null:
-				avatar._joints[joint_name] = joint
-	avatar._build_net_prop()
-	avatar._build_ring()
-	avatar._build_nameplate(stage)
-	avatar.set_pose("fight" if stage == "fight" else "idle")
-	return avatar
+				_joints[joint_name] = joint
+	_build_net_prop()
+
+
+## Quality changed under a body already on screen:
+## creature skins refresh in place, but geometry tier
+## is baked at build, so you rebuild. Pose, walk, and
+## timed beats carry over; an unchanged tier is a
+## no-op, so slider ticks never churn the body.
+func refresh_quality() -> bool:
+	var tier: String = preload(
+		"res://src/settings_live.gd").creator_tier()
+	if _inner != null and String(
+			_inner.get_meta("quality", "")) == tier:
+		return false
+	var throw_t := _throw_t
+	var hop_t := _hop_t
+	var hop_delay := _hop_delay
+	if _inner != null:
+		remove_child(_inner)
+		_inner.free()
+		_inner = null
+	_build_inner()
+	set_pose(_base_pose)
+	_throw_t = throw_t
+	_hop_t = hop_t
+	_hop_delay = hop_delay
+	if _throw_t >= 0.0:
+		_apply("net", clampf(
+			_throw_t / NET_THROW_SEC, 0.0, 1.0))
+	return true
 
 
 ## The coiled net rides the throwing forearm: two rope
