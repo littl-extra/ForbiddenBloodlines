@@ -564,6 +564,21 @@ func _init() -> void:
 	check("idle phases differ down the file",
 		scene.warband_idle_pose(1, 2.0)["heading"]
 			!= scene.warband_idle_pose(2, 2.0)["heading"])
+	# Map ambient pays Reduce motion like farm ambient:
+	# idle glance and fog drift settle, patrol (guard
+	# truth) keeps pacing. Unreduced motion is the
+	# positive control either side.
+	var idle_still: Dictionary = scene.warband_idle_pose(
+		1, 2.0, true)
+	check("reduce motion settles warband idle and fog",
+		float(idle_still["heading"]) == 0.0
+		and (idle_still["offset"] as Vector3) == Vector3.ZERO
+		and scene.has_method("fog_drift")
+		and scene.fog_drift(2.0, 1.3, true) == Vector3.ZERO
+		and scene.fog_drift(2.0, 1.3, false) != Vector3.ZERO
+		and scene.fog_drift(NAN, 1.3, false) == Vector3.ZERO
+		and (scene.patrol_pose("den", 2.0, 0.0)["offset"]
+			as Vector3) != Vector3.ZERO)
 	check("every warband member can mutter",
 		scene._warband_bubbles.size() == scene._warband_bodies.size()
 		and not scene._warband_bubbles.is_empty())

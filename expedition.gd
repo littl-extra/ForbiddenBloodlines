@@ -959,8 +959,9 @@ func _process(delta: float) -> void:
 	_pulse += delta
 	# Reduce motion settles every marker pulse below:
 	# objective ring/beacon/beam, cache beacons, path
-	# dots, and the Fight button pop. World life (idle
-	# warband, fog drift, patrols) keeps breathing.
+	# dots, and the Fight button pop. Map ambient
+	# (idle warband glance, fog drift) settles like
+	# farm ambient; patrols are guard truth and stay.
 	var reduce := SettingsLive.reduce_motion()
 	var view := get_viewport().get_visible_rect().size
 	var wide := 1 if view.x > view.y else 0
@@ -1053,7 +1054,7 @@ func _process(delta: float) -> void:
 			var body: Node3D = _warband_bodies[i]
 			if not is_instance_valid(body):
 				continue
-			var idle := warband_idle_pose(i, _pulse)
+			var idle := warband_idle_pose(i, _pulse, reduce)
 			body.position += idle["offset"]
 			body.rotation.y += float(idle["heading"])
 	for bubble in _warband_bubbles:
@@ -1071,10 +1072,8 @@ func _process(delta: float) -> void:
 	for puff in _fog_puffs:
 		var puff_node: MeshInstance3D = puff["node"]
 		if puff_node.visible:
-			var drift := sin(_pulse * 0.22 + float(puff["phase"]))
-			puff_node.position = puff["base"] + Vector3(
-				drift * 0.45, sin(_pulse * 0.5 + float(puff["phase"])) * 0.05,
-				cos(_pulse * 0.17 + float(puff["phase"])) * 0.30)
+			puff_node.position = puff["base"] + fog_drift(
+				_pulse, float(puff["phase"]), reduce)
 	for guard in _defenders:
 		var body: Node3D = guard["body"]
 		if not is_instance_valid(body):
@@ -1138,7 +1137,10 @@ static func patrol_gait(kind: String) -> float:
 ## glance dwells at its extremes (shaped sine) instead of
 ## sweeping like a radar, and the weight shift stays
 ## inside a few centimeters so legs never read as steps.
-static func warband_idle_pose(index: int, time: float) -> Dictionary:
+static func warband_idle_pose(index: int, time: float,
+		reduce: bool = false) -> Dictionary:
+	if reduce or not is_finite(time):
+		return {"heading": 0.0, "offset": Vector3.ZERO}
 	var lead := index <= 0
 	var amp := 0.16 if lead else 0.42
 	var rate := 0.45 if lead else 0.38
@@ -1150,6 +1152,21 @@ static func warband_idle_pose(index: int, time: float) -> Dictionary:
 		sway * sin(time * 0.5 + phase * 2.0), 0.0,
 		sway * cos(time * 0.42 + phase))
 	return {"heading": amp * shaped, "offset": offset}
+
+
+## Pure: a fog puff's drift from its base. Ambient,
+## like farm crop sway: Reduce motion parks it on its
+## hex, junk time rests. The fog itself never thins;
+## only the wandering stops.
+static func fog_drift(time: float, phase: float,
+		reduce: bool = false) -> Vector3:
+	if reduce or not is_finite(time) \
+			or not is_finite(phase):
+		return Vector3.ZERO
+	return Vector3(
+		sin(time * 0.22 + phase) * 0.45,
+		sin(time * 0.5 + phase) * 0.05,
+		cos(time * 0.17 + phase) * 0.30)
 
 
 static func patrol_pose(kind: String, time: float,

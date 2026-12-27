@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2198,
-   "bytes": 77252,
+   "lines": 2215,
+   "bytes": 77762,
    "functions": [
     {
      "name": "_ready",
@@ -123,178 +123,172 @@
     },
     {
      "name": "guard_ring_shown",
-     "line": 1096,
+     "line": 1095,
      "args": "node: Dictionary",
      "doc": "Pure: does a wild defender stand on this node? Mirrors the core's fight gate (can_fight): dens only while stocked, resource nodes and strongholds until claimed, a raided node has its raiders back on it. Homestead and Spire never show one. Pure: does the steel guard ring show on this node? Only a cla"
     },
     {
      "name": "defender_shown",
-     "line": 1103,
+     "line": 1102,
      "args": "node: Dictionary"
     },
     {
      "name": "patrol_gait",
-     "line": 1124,
+     "line": 1123,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
-     "name": "warband_idle_pose",
-     "line": 1141,
-     "args": "index: int, time: float",
-     "doc": "Pure: a warband member at rest. The lead watches a narrow arc ahead; followers glance wider, each on its own phase so the file never turns as one puppet. The glance dwells at its extremes (shaped sine) instead of sweeping like a radar, and the weight shift stays inside a few centimeters so legs neve"
-    },
-    {
      "name": "_marching_roster",
-     "line": 1181,
+     "line": 1198,
      "args": "",
      "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
     },
     {
      "name": "_sync_warband",
-     "line": 1192,
+     "line": 1209,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 1231,
+     "line": 1248,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 1252,
+     "line": 1269,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 1268,
+     "line": 1285,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1355,
+     "line": 1372,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1362,
+     "line": 1379,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 1370,
+     "line": 1387,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 1393,
+     "line": 1410,
      "args": "cell: Vector2i"
     },
     {
      "name": "_place_march_chip",
-     "line": 1440,
+     "line": 1457,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1475,
+     "line": 1492,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1486,
+     "line": 1503,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1490,
+     "line": 1507,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1497,
+     "line": 1514,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1526,
+     "line": 1543,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1563,
+     "line": 1580,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1593,
+     "line": 1610,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1599,
+     "line": 1616,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1607,
+     "line": 1624,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1621,
+     "line": 1638,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1684,
+     "line": 1701,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1728,
+     "line": 1745,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1849,
+     "line": 1866,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1910,
+     "line": 1927,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1917,
+     "line": 1934,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2126,
+     "line": 2143,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2137,
+     "line": 2154,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2158,
+     "line": 2175,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1760,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1621,
-   "bytes": 76691,
+   "lines": 1641,
+   "bytes": 77606,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5610,8 +5604,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 696,
-   "bytes": 29345,
+   "lines": 711,
+   "bytes": 30032,
    "functions": [
     {
      "name": "check",

@@ -1544,6 +1544,27 @@ does not ship. Introduce the consumers.
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
 
+- Map ambient settles under Reduce motion
+  2026-12-27 (watchdog): markers settled and farm
+  ambient settled, but map ambient never read the
+  row, so fog puffs kept wandering and the resting
+  warband kept glancing and shifting weight under
+  Reduce motion. fog_drift and warband_idle_pose
+  pay the row now, expedition passes live truth:
+  puffs park on their hex, glance rests square.
+  Defender patrol is guard truth and keeps pacing,
+  like farm chores. Pin in test_expedition,
+  unreduced drift and patrol as positive controls.
+  22 of 23 suites green, zero script errors (2,788
+  PASS); eyes map portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
