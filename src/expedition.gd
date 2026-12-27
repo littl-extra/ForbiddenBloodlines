@@ -253,7 +253,11 @@ func move_to(target: Vector2i) -> Dictionary:
 		return {"ok": false, "reason": "not enough movement today", "cost": cost}
 	move_left -= cost
 	warband_pos = target
-	reveal(target, REVEAL_RADIUS)
+	# The road walked is the road seen: reveal along
+	# every hex stepped on, not just the destination,
+	# or a long march leaves its own road in fog.
+	for step in path:
+		reveal(step, REVEAL_RADIUS)
 	var found := ""
 	var cache := cache_at(target)
 	var cache_key := "%d,%d" % [target.x, target.y]

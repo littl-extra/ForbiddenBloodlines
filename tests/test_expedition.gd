@@ -61,6 +61,24 @@ func _init() -> void:
 		and march["path"][2] == Vector2i(10, 100))
 	check("off-map path is empty", world.path_to(Vector2i(999, 999)).is_empty())
 
+	# Fog honesty on the march: the road walked is the
+	# road seen. A long march reveals every hex stepped
+	# on, not just where it stops; country off the road
+	# stays fogged, and a refused march reveals nothing.
+	var fog_world = Expedition.new(42)
+	var long_march := fog_world.move_to(Vector2i(28, 100))
+	var road_seen := bool(long_march["ok"])
+	for step in long_march.get("path", []):
+		if not fog_world.is_explored(step):
+			road_seen = false
+	check("march reveals the road it walked", road_seen)
+	check("country off the road stays fogged",
+		not fog_world.is_explored(Vector2i(18, 80)))
+	var refused_world = Expedition.new(42)
+	refused_world.move_to(Vector2i(188, 100))
+	check("refused march reveals nothing",
+		not refused_world.is_explored(Vector2i(28, 100)))
+
 	# Den battle roster: any wild nets, no flag.
 	world.move_left = 30
 	world.move_to(Vector2i(18, 88))

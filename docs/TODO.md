@@ -1895,6 +1895,24 @@ does not ship. Introduce the consumers.
 
 ## 4. Map and exploration (Stage 0-1)
 
+- Road walked is road seen 2026-12-27 (watchdog):
+  move_to revealed only the destination, so one long
+  march left the middle of its own road in fog. Core
+  now reveals along every hex stepped on; country off
+  the road stays fogged, a refused march reveals
+  nothing. Pins in test_expedition, red before green;
+  render tool tools/marchfog_render.gd. 22 of 23
+  suites green, zero script errors (2,848 PASS); eyes
+  map both orientations, explored corridor continuous
+  home to Old Farmstead, fog beyond. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 4. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next in item 4: caches stepped
+  on mid-march (eyes saw wood/fiber beacons on the
+  walked road, uncollected; only the destination
+  pays), then march preview and pinch audit.
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path
