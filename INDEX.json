@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10443,
-   "bytes": 330709
+   "lines": 10473,
+   "bytes": 331446
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2289,
-   "bytes": 79947,
+   "lines": 2312,
+   "bytes": 80773,
    "functions": [
     {
      "name": "_ready",
@@ -288,18 +288,18 @@
     },
     {
      "name": "_sync_marker",
-     "line": 2216,
+     "line": 2239,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2227,
+     "line": 2250,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2249,
+     "line": 2272,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1792,8 +1792,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2028,
-   "bytes": 96596,
+   "lines": 2052,
+   "bytes": 97759,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4085,18 +4085,18 @@
   {
    "path": "src/map_structures.gd",
    "kind": "gd",
-   "lines": 621,
-   "bytes": 20876,
+   "lines": 641,
+   "bytes": 21543,
    "functions": [
     {
      "name": "_apron",
-     "line": 110,
+     "line": 130,
      "args": "role: String",
      "doc": "Silhouette table per kind, offsets from hex center, footprint inside the 0.56 hex radius. Height is identity: spire tallest, den lowest, stronghold widest. Tests pin all three so kinds cannot drift back into one box with a cone. Ground apron every landmark stands on: packed earth or stone disc insid"
     },
     {
      "name": "pieces",
-     "line": 117,
+     "line": 137,
      "args": "kind: String"
     }
    ],
@@ -4110,7 +4110,7 @@
     "res://src/palette.gd"
    ],
    "extends": "RefCounted",
-   "doc": "Map structures, readable silhouettes, honest fog (Micheal, 2026-12-25). Each node kind wears its own shape inside one hex: house, barn and silo, saw disc and logs, mine mouth in rock, twin-tower stronghold, crystal spire, burrow den, glinting cache chest. Indigo Dawn roles, claimed gold, raided rose, locked spire dim until both strongholds fall. Presentation only: which nodes exist, who holds them, and what is explored stays core truth in src/expedition.gd.  Fog law, pinned: a structure shows only where the hex is explored or the node is claimed and so known. Unexplored unclaimed ground shows nothing, never a silhouette through mist. Caches glint only on explored hexes, same as core already pays them. The fog gate, pure. Claimed means known: your own places never hide from you. Everything else waits for explored ground. Color roles resolve in one place so claimed and raided read the same on every kind: gold trim when yours, dawn rose banner when raided, dim crystal while the Spire gate holds. Silhouette table per kind, offsets from hex center, footprint inside the 0.56 hex radius. Height is identity: spire tallest, den lowest, stronghold widest. Tests pin all three so kinds cannot "
+   "doc": "Map structures, readable silhouettes, honest fog (Micheal, 2026-12-25). Each node kind wears its own shape inside one hex: house, barn and silo, saw disc and logs, mine mouth in rock, twin-tower stronghold, crystal spire, burrow den, glinting cache chest. Indigo Dawn roles, claimed gold, raided rose, locked spire dim until both strongholds fall. Presentation only: which nodes exist, who holds them, and what is explored stays core truth in src/expedition.gd.  Fog law, pinned: a structure shows only where the hex is explored or the node is claimed and so known. Unexplored unclaimed ground shows nothing, never a silhouette through mist. Caches glint only on explored hexes, same as core already pays them. The fog gate, pure. Claimed means known: your own places never hide from you. Everything else waits for explored ground. Plain state words under a node name, pure. An empty den and a sealed Spire used to read only as a missing defender and a dim crystal while name and icon stood unchanged; the map says it now, earn source named. Stocked, open, and every other node carry no line. Color roles resolve in one place so claimed and raided read the same on every kind: gold trim when yours, d"
   },
   {
    "path": "src/map_terrain.gd",
@@ -5969,8 +5969,8 @@
   {
    "path": "tests/test_maplove.gd",
    "kind": "gd",
-   "lines": 372,
-   "bytes": 13287,
+   "lines": 435,
+   "bytes": 15901,
    "functions": [
     {
      "name": "check",
@@ -9925,17 +9925,17 @@
   {
    "path": "tools/nodes_render.gd",
    "kind": "gd",
-   "lines": 73,
-   "bytes": 2177,
+   "lines": 81,
+   "bytes": 2504,
    "functions": [
     {
      "name": "_init",
-     "line": 20,
+     "line": 21,
      "args": ""
     },
     {
      "name": "_run",
-     "line": 24,
+     "line": 25,
      "args": ""
     }
    ],
@@ -9949,7 +9949,7 @@
     "res://expedition.tscn"
    ],
    "extends": "SceneTree",
-   "doc": "Nodes readable render: one explored node kind per shot at default map zoom, warband two hexes west so the landmark, defender, label, and icon read as a player meets them. Cache finds its nearest cell. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodes_render.gd -- portrait_den"
+   "doc": "Nodes readable render: one explored node kind per shot at default map zoom, warband two hexes west so the landmark, defender, label, and icon read as a player meets them. Cache finds its nearest cell. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodes_render.gd -- portrait_den State shots: portrait_den_empty, landscape_spire_sealed."
   },
   {
    "path": "tools/openingart_render.gd",

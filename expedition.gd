@@ -2094,6 +2094,27 @@ func _rebuild() -> void:
 		label.modulate = Color(1.0, 0.85, 0.35) if String(node["id"]) == objective_id else Color.WHITE
 		label.outline_size = 10
 		_dynamic.add_child(label)
+		# State words under the name: empty den, sealed
+		# Spire. Same fog gate as the structure above.
+		var state := MapStructures.state_line(node,
+			world.spire_unlocked())
+		if state != "":
+			var state_label := Label3D.new()
+			state_label.name = "NodeState_%s" % node["id"]
+			state_label.text = state
+			state_label.position = base + Vector3(0,
+				MapStructures.label_height(
+					String(node["kind"]), claimed, raided)
+					- 0.30, 0)
+			state_label.font_size = 34
+			state_label.pixel_size = 0.0042
+			state_label.billboard = \
+				BaseMaterial3D.BILLBOARD_ENABLED
+			state_label.no_depth_test = true
+			state_label.render_priority = 10
+			state_label.modulate = Color(0.92, 0.78, 0.72)
+			state_label.outline_size = 8
+			_dynamic.add_child(state_label)
 		# Painted node face over the name: explored nodes
 		# only, the loop gate above is the fog law.
 		var node_icon := Sprite3D.new()
@@ -2106,6 +2127,8 @@ func _rebuild() -> void:
 		node_icon.no_depth_test = true
 		node_icon.render_priority = 10
 		node_icon.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		if state != "":
+			node_icon.modulate = Color(0.55, 0.55, 0.62)
 		_dynamic.add_child(node_icon)
 	# HoMM goodies: explored caches wear a beacon
 	# above the trees until taken (Micheal: hard to

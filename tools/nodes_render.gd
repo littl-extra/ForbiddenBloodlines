@@ -5,6 +5,7 @@ extends SceneTree
 ## player meets them. Cache finds its nearest cell.
 ## xvfb-run godot --path . --resolution 720x1280 \
 ##   -s tools/nodes_render.gd -- portrait_den
+## State shots: portrait_den_empty, landscape_spire_sealed.
 
 const OUT_DIR := "/home/hatch/workspace/forbidden-bloodlines-art/maplove_renders/"
 const TARGETS := {
@@ -26,7 +27,9 @@ func _run() -> void:
 	var label := "portrait_den"
 	if args.size() > 0:
 		label = String(args[0])
-	var kind := label.split("_", false, 1)[1]
+	var parts := label.split("_", false)
+	var kind := parts[1]
+	var state := parts[2] if parts.size() > 2 else ""
 	var size := Vector2i(720, 1280)
 	if label.begins_with("landscape"):
 		size = Vector2i(1280, 720)
@@ -48,6 +51,8 @@ func _run() -> void:
 					break
 			if target.x != 13:
 				break
+	if state == "empty":
+		world.node_at(target)["respawn_days"] = 2
 	world.reveal(target, 4)
 	world.warband_pos = target + Vector2i(-2, 0)
 	scene._rebuild()
@@ -61,7 +66,10 @@ func _run() -> void:
 	for child in scene._dynamic.get_children():
 		var child_name := String(child.name)
 		if child_name.begins_with("Structure_") \
-				or child_name.begins_with("NodeIcon_"):
+				or child_name.begins_with("NodeIcon_") \
+				or child_name.begins_with("NodeState_"):
+			if child_name.begins_with("NodeState_"):
+				child_name += "=" + String(child.text)
 			shown.append(child_name)
 	print("NODES ", label, " target=", target,
 		" shown=", shown)

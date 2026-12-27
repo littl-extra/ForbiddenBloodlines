@@ -37,6 +37,26 @@ static func cache_shown(explored: bool,
 	return explored and not taken
 
 
+## Plain state words under a node name, pure. An empty
+## den and a sealed Spire used to read only as a missing
+## defender and a dim crystal while name and icon stood
+## unchanged; the map says it now, earn source named.
+## Stocked, open, and every other node carry no line.
+static func state_line(node: Dictionary,
+		spire_unlocked: bool) -> String:
+	match String(node.get("kind", "")):
+		"den":
+			var days := int(node.get("respawn_days", 0))
+			if days > 0:
+				return "Empty - wild back tomorrow" \
+					if days == 1 else \
+					"Empty - wild back in %d days" % days
+		"spire":
+			if not spire_unlocked:
+				return "Sealed - claim both strongholds"
+	return ""
+
+
 ## Color roles resolve in one place so claimed and
 ## raided read the same on every kind: gold trim when
 ## yours, dawn rose banner when raided, dim crystal

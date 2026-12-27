@@ -369,4 +369,67 @@ func _run() -> void:
 	# Default camera closer than the old bare read.
 	check("default zoom reads country not fog field",
 		scene._cam_zoom < 1.4)
+	# Empty den and sealed Spire say so on the map: the
+	# missing defender and dim crystal were the only
+	# reads, name and icon never changed. Plain state
+	# line under the name, icon dimmed, stocked/open
+	# nodes carry neither (positive control).
+	check("empty den state counts respawn",
+		Structures.state_line({"kind": "den",
+			"respawn_days": 2}, false)
+			== "Empty - wild back in 2 days")
+	check("empty den state says tomorrow at one",
+		Structures.state_line({"kind": "den",
+			"respawn_days": 1}, false)
+			== "Empty - wild back tomorrow")
+	check("stocked den carries no state line",
+		Structures.state_line({"kind": "den",
+			"respawn_days": 0}, false) == "")
+	check("sealed spire names its earn source",
+		Structures.state_line({"kind": "spire"}, false)
+			== "Sealed - claim both strongholds")
+	check("open spire carries no state line",
+		Structures.state_line({"kind": "spire"}, true) == "")
+	check("other nodes carry no state line",
+		Structures.state_line({"kind": "mine"}, false) == ""
+		and Structures.state_line({}, false) == "")
+	scene.world.reveal(Vector2i(13, 100), 4)
+	scene.world.reveal(Vector2i(188, 100), 4)
+	scene.world.node_by_id("den_briar")["respawn_days"] = 2
+	scene._rebuild()
+	var state_texts := {}
+	var icon_dims := {}
+	for child in scene._dynamic.get_children():
+		var child_name := String(child.name)
+		if child_name.begins_with("NodeState_"):
+			state_texts[child_name] = String(child.text)
+		if child_name.begins_with("NodeIcon_"):
+			icon_dims[child_name] = child.modulate.r
+	check("empty den label stands on map",
+		String(state_texts.get("NodeState_den_briar", ""))
+			== "Empty - wild back in 2 days")
+	check("sealed spire label stands on map",
+		String(state_texts.get("NodeState_spire", ""))
+			== "Sealed - claim both strongholds")
+	check("empty and sealed icons dim",
+		float(icon_dims.get("NodeIcon_den_briar", 1.0)) < 0.8
+		and float(icon_dims.get("NodeIcon_spire", 1.0)) < 0.8)
+	scene.world.node_by_id("den_briar")["respawn_days"] = 0
+	for node in scene.world.nodes:
+		if String(node["kind"]) == "stronghold":
+			node["claimed"] = true
+	scene._rebuild()
+	var state_after := 0
+	var icon_after := {}
+	for child in scene._dynamic.get_children():
+		var child_name := String(child.name)
+		if child_name.begins_with("NodeState_"):
+			state_after += 1
+		if child_name.begins_with("NodeIcon_"):
+			icon_after[child_name] = child.modulate.r
+	check("stocked den and open spire drop state line",
+		state_after == 0)
+	check("stocked and open icons full bright",
+		float(icon_after.get("NodeIcon_den_briar", 0.0)) > 0.99
+		and float(icon_after.get("NodeIcon_spire", 0.0)) > 0.99)
 	scene.queue_free()

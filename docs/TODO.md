@@ -1979,6 +1979,29 @@ does not ship. Introduce the consumers.
   state tells on the map (defender absence and dim
   crystal are the only reads), then Spire horizon
   against the fog law.
+- Empty and sealed say so 2026-12-27 (watchdog):
+  empty den and sealed Spire state tells. The missing
+  defender and dim crystal were the only reads; name
+  and icon never changed, so both places looked live
+  at map zoom. Plain state line under the name now
+  (Empty - wild back in N days / tomorrow; Sealed -
+  claim both strongholds), icon dimmed, stocked and
+  open nodes carry neither. One pure read in
+  map_structures, same fog gate as the structure.
+  Pins in test_maplove, red before green, stocked/open
+  positive controls; render tool nodes_render state
+  shots. 22 of 23 suites green, zero script errors
+  (2,868 PASS); eyes empty den and sealed Spire both
+  orientations, words whole (Spire line crossed by
+  the neighboring fiber cache beacon, pre-existing
+  label priority). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 4. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 4: Spire horizon against
+  the fog law (destination visible, nothing
+  unexplored shows).
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path
