@@ -354,6 +354,53 @@ func _init() -> void:
 		not scene._settings_panel.visible
 		and scene._menu_panel.visible)
 	scene._menu_panel.visible = false
+	# Sleep report owns the morning (TODO 3): End Day, Fight,
+	# and Menu stayed live behind the night report, so a
+	# second End Day could fire under it, and Back dismissed
+	# it without the dawn banner Morning fires. Doors refuse
+	# while it stands; Back fires dawn; closed is the control.
+	var map_day_before: int = scene.world.day
+	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: sow")
+	scene._show_report("Night report, day 2")
+	scene._end_button.pressed.emit()
+	scene._menu_button.pressed.emit()
+	check("night report refuses map End Day and Menu",
+		scene.world.day == map_day_before
+		and not scene._menu_panel.visible
+		and scene._report_panel.visible)
+	var map_banner = scene._hud.find_child("Banner", true, false)
+	var map_banner_base: float = map_banner.offset_top
+	scene._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("map Back dismisses report and fires dawn",
+		not scene._report_panel.visible
+		and scene._pending_dawn.is_empty()
+		and map_banner.visible)
+	scene._hud.dismiss_banner()
+	map_banner.offset_top = map_banner_base
+	map_banner.modulate.a = 1.0
+	map_banner.scale = Vector2.ONE
+	scene._menu_button.pressed.emit()
+	check("map doors work again after report, control",
+		scene._menu_panel.visible)
+	scene._menu_panel.visible = false
+	# Landscape eyes: the panel ran under the action bar,
+	# Morning clipped and wore plain black off-scheme.
+	# Wide rect ends above the bar (top 616); Morning
+	# anchors to the panel bottom in the button scheme.
+	var map_wide: Array = scene._report_panel.get_meta(
+		"wide_rect", [])
+	var morning: Button = null
+	for control in scene._report_panel.get_children():
+		if control is Button and control.text == "Morning":
+			morning = control
+	check("map report landscape rect clears the bar",
+		map_wide.size() == 8
+		and 360.0 + float(map_wide[7]) <= 604.0
+		and 360.0 + float(map_wide[5]) >= 12.0)
+	check("map Morning anchors bottom in scheme",
+		morning != null and morning.anchor_bottom == 1.0
+		and morning.offset_bottom == -44.0
+		and morning.has_theme_stylebox_override("normal"))
 	# Micheal ruling 2026-12-25 replaces the march panel
 	# pins: small transparent chip over the destination,
 	# icon and name, short state, move number, check/cross.

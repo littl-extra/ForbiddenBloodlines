@@ -541,6 +541,8 @@ func _build_ui() -> void:
 	top_panel.add_child(_status)
 	_sow_button = _kit_button("Sow: wheat")
 	_sow_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		_sow_crop = "turnip" if _sow_crop == "wheat" else ("ember_pepper" if _sow_crop == "turnip" else "wheat")
 		_sow_button.text = "Sow: " + _sow_crop.replace("_", " ")
 		IconSet.on_button(_sow_button, IconSet.item_icon(
@@ -553,14 +555,20 @@ func _build_ui() -> void:
 		_open_kitchen())
 	_eggs_button = _kit_button("Creatures")
 	_eggs_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		get_tree().change_scene_to_file("res://roster.tscn"))
 	var hour_button := _kit_button("Wait an hour")
 	hour_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		farm.advance(30.0)
 		_message = "An hour passes."
 		_rebuild_world())
 	var end_button := _kit_button("Sleep: new day")
 	end_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		var gs = get_node_or_null("/root/GameState")
 		if gs != null and gs.homestead == farm:
 			var result: Dictionary = gs.end_day()
@@ -579,15 +587,23 @@ func _build_ui() -> void:
 		_rebuild_world())
 	_workers_button = _kit_button("Put creatures to work")
 	_workers_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		_assign_demo_workers())
 	var lab_button := _kit_button("Fusion Lab")
 	lab_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		get_tree().change_scene_to_file("res://fusion_lab.tscn"))
 	var map_button := _kit_button("Map")
 	map_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		get_tree().change_scene_to_file("res://expedition.tscn"))
 	var settings_button := _kit_button("Settings")
 	settings_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		_pause.open_from("menu", func() -> void:
 			_pause.open_settings(_settings_res)))
 	_report_panel = Panel.new()
@@ -600,6 +616,10 @@ func _build_ui() -> void:
 	_report_panel.add_theme_stylebox_override("panel", report_style)
 	_report_panel.visible = false
 	Screen.fit(_report_panel)
+	# Landscape: 520 tall centered ends above the bottom
+	# bar, so Morning never clips under it.
+	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5,
+		-310, -260, 310, 260)
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
 	place(_report_label, 0.0, 0.0, 1.0, 1.0, 32, 28, -32, -140)
@@ -611,8 +631,7 @@ func _build_ui() -> void:
 	place(ok_button, 0.5, 1.0, 0.5, 1.0, -130, -120, 130, -44)
 	ok_button.add_theme_font_size_override("font_size", 32)
 	ok_button.pressed.connect(func() -> void:
-		_report_panel.visible = false
-		_fire_dawn())
+		_dismiss_report())
 	_report_panel.add_child(ok_button)
 	# Kitchen panel (recipe_panel addon, verbatim): rows come
 	# from farm.recipe_rows, craft taps queue through the same
@@ -656,6 +675,8 @@ func _build_ui() -> void:
 	layer.add_child(menu_panel)
 	var menu_button := _kit_button("Menu")
 	menu_button.pressed.connect(func() -> void:
+		if _report_open():
+			return
 		menu_panel.visible = not menu_panel.visible)
 	layer.add_child(menu_button)
 	var bar := [_sow_button, _kitchen_button, _eggs_button,
@@ -761,6 +782,21 @@ func _show_report(text: String) -> void:
 	_report_panel.visible = true
 
 
+## The night report owns the morning (TODO 3): bar and Menu
+## doors refuse behind it, so no second Sleep ends another
+## day under the report, and every dismissal (Morning,
+## Back) fires the queued dawn exactly once.
+func _report_open() -> bool:
+	return _report_panel != null and _report_panel.visible
+
+
+func _dismiss_report() -> void:
+	if not _report_open():
+		return
+	_report_panel.visible = false
+	_fire_dawn()
+
+
 func _kit_button(text: String) -> Button:
 	if _kit == null:
 		_kit = UiKit.new(Palette.kit_config())
@@ -784,6 +820,8 @@ func _button(layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable,
 ## Open the kitchen on fresh rows. The panel keeps the last
 ## selection, so queueing bread twice is two taps, not a hunt.
 func _open_kitchen() -> void:
+	if _report_open():
+		return
 	_recipe_panel.set_recipes(farm.recipe_rows())
 	_bump_panel_fonts(_recipe_panel)
 
@@ -792,6 +830,8 @@ func _open_kitchen() -> void:
 ## place: have-counts drop, the queued count rises, and a
 ## recipe the pantry can no longer pay disables itself.
 func _on_kitchen_craft(recipe_id: String) -> void:
+	if _report_open():
+		return
 	if farm.queue_recipe(recipe_id):
 		var station := "mill" if recipe_id == "flour" else "oven"
 		_message = "Queued %s at the %s." % [
@@ -884,14 +924,15 @@ func _notification(what: int) -> void:
 	if _settings_panel != null and _settings_panel.visible:
 		_settings_panel.close()
 		return
+	if _report_open():
+		_dismiss_report()
+		return
 	if _menu_panel != null and _menu_panel.visible:
 		_menu_panel.visible = false
 		return
 	if _recipe_panel != null and _recipe_panel.visible:
 		_recipe_panel.visible = false
 		return
-	if _report_panel != null and _report_panel.visible:
-		_report_panel.visible = false
 
 
 ## Camera input, one mechanism per gesture, tap

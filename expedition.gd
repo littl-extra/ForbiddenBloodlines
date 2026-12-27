@@ -173,8 +173,8 @@ func _notification(what: int) -> void:
 	if _popup != null and _chip_wanted:
 		_cancel_march()
 		return
-	if _report_panel != null and _report_panel.visible:
-		_report_panel.visible = false
+	if _report_open():
+		_dismiss_report()
 		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null:
@@ -472,15 +472,23 @@ func _build_ui() -> void:
 	_tap_blockers.append(_menu_panel)
 	var menu_rows: Array = [
 		["Farm", func() -> void:
+			if _report_open():
+				return
 			get_tree().change_scene_to_file("res://homestead.tscn")],
 		["Creatures", func() -> void:
+			if _report_open():
+				return
 			get_tree().change_scene_to_file("res://roster.tscn")],
 		["Craft Net", func() -> void:
+			if _report_open():
+				return
 			_message = "Crafted a net." if world.craft_net() \
 				else "Needs 1 wood + 1 fiber."
 			_menu_panel.visible = false
 			_refresh_ui()],
 		["Settings", func() -> void:
+			if _report_open():
+				return
 			_menu_panel.visible = false
 			_pause.open_from("menu", func() -> void:
 				_pause.open_settings(_settings_res))],
@@ -509,7 +517,10 @@ func _build_ui() -> void:
 			IconSet.on_button(row_button,
 				String(row_icons[String(row[0])]), 40)
 	var menu_button := _button(layer, "Menu", Vector2(456, -88),
-		func() -> void: _menu_panel.visible = not _menu_panel.visible)
+		func() -> void:
+			if _report_open():
+				return
+			_menu_panel.visible = not _menu_panel.visible)
 	layer.remove_child(menu_button)
 	action_bar.add_child(menu_button)
 	_place_bar_button(menu_button, 1.0, -264, -24)
@@ -675,23 +686,34 @@ func _build_ui() -> void:
 	report_style.set_corner_radius_all(16)
 	_report_panel.add_theme_stylebox_override("panel", report_style)
 	_report_panel.visible = false
-	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -330, 310, 330)
+	# Landscape: 480 tall centered ends above the action
+	# bar, so Morning never clips under it.
+	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -240, 310, 240)
 	layer.add_child(_report_panel)
 	_report_label = Label.new()
-	_report_label.position = Vector2(32, 28)
-	_report_label.size = Vector2(556, 500)
+	_report_label.anchor_right = 1.0
+	_report_label.anchor_bottom = 1.0
+	_report_label.offset_left = 32
+	_report_label.offset_top = 28
+	_report_label.offset_right = -32
+	_report_label.offset_bottom = -140
 	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report_label.add_theme_font_size_override("font_size", 30)
 	_report_label.add_theme_color_override("font_color", Palette.CREAM)
 	_report_panel.add_child(_report_label)
-	var ok_button := Button.new()
+	var ok_button := ButtonStyle.apply(Button.new())
 	ok_button.text = "Morning"
-	ok_button.position = Vector2(180, 560)
-	ok_button.size = Vector2(260, 76)
+	ok_button.anchor_left = 0.5
+	ok_button.anchor_top = 1.0
+	ok_button.anchor_right = 0.5
+	ok_button.anchor_bottom = 1.0
+	ok_button.offset_left = -130
+	ok_button.offset_top = -120
+	ok_button.offset_right = 130
+	ok_button.offset_bottom = -44
 	ok_button.add_theme_font_size_override("font_size", 32)
 	ok_button.pressed.connect(func() -> void:
-		_report_panel.visible = false
-		_fire_dawn())
+		_dismiss_report())
 	_report_panel.add_child(ok_button)
 	_tap_blockers.append(_report_panel)
 	# Installed last so the banner draws over the map; every
@@ -735,6 +757,21 @@ func _fire_dawn() -> void:
 func _show_report(text: String) -> void:
 	_report_label.text = text
 	_report_panel.visible = true
+
+
+## The night report owns the morning (TODO 3): bar and Menu
+## doors refuse behind it, so no second End Day fires under
+## the report, and every dismissal (Morning, Back, outside
+## tap) fires the queued dawn exactly once.
+func _report_open() -> bool:
+	return _report_panel != null and _report_panel.visible
+
+
+func _dismiss_report() -> void:
+	if not _report_open():
+		return
+	_report_panel.visible = false
+	_fire_dawn()
 
 
 const UiKit = preload("res://addons/ui_kit/ui_kit.gd")
@@ -793,6 +830,8 @@ func _place_bar_button(button: Button, anchor: float,
 
 
 func _end_day_pressed() -> void:
+	if _report_open():
+		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition == world:
 		var full: Dictionary = gs.end_day()
@@ -1360,9 +1399,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _chip_wanted:
 			_cancel_march()
 			return
-		if _report_panel.visible:
-			_report_panel.visible = false
-			_fire_dawn()
+		if _report_open():
+			_dismiss_report()
 			return
 		_march_to(at)
 
@@ -1541,6 +1579,8 @@ func _confirm_march() -> void:
 
 
 func _fight() -> void:
+	if _report_open():
+		return
 	if _marching:
 		_message = "The warband is still marching."
 		_refresh_ui()

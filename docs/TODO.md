@@ -1795,6 +1795,32 @@ does not ship. Introduce the consumers.
   preview, march chip); main front owns that slice
   and the pipe. Next in item 3: Sleep new day feeds
   everyone, report plain audit.
+- Night report owns the morning 2026-12-27
+  (watchdog): Sleep feeds everyone and the report
+  reads plain, but the bar and Menu stayed live
+  behind it on farm and map, so a second Sleep or
+  End Day could end another day under the report,
+  and Back dismissed it without the dawn banner
+  Morning fires. One dismissal seam per host now:
+  doors refuse while the report stands, Morning,
+  Back, and map outside tap all fire dawn once.
+  Eyes found Morning clipped under the bottom bar
+  in landscape on both hosts and map Morning plain
+  black off-scheme; landscape panels end above the
+  bar, Morning anchors bottom in scheme both hosts.
+  Pins in test_homestead and test_expedition, red
+  before green, closed-report positive controls;
+  render tool tools/report_render.gd. 22 of 23
+  suites green, zero script errors (2,834 PASS);
+  eyes report farm and map both orientations,
+  words and Morning whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: long night report
+  fits or scrolls at full roster, then farm growth
+  gates audit.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.

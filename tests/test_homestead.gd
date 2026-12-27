@@ -595,6 +595,52 @@ func _init() -> void:
 		and farm_banner.scale == Vector2.ONE)
 	SettingsLive.res().reduce_motion = saved_farm_reduce
 	scene._hud.dismiss_banner()
+	# Sleep report owns the morning (TODO 3): the bar and
+	# Menu stayed live behind the night report, so a second
+	# Sleep could end another day under it, and Back
+	# dismissed the report without firing the dawn banner
+	# Morning fires. Doors refuse while it stands; every
+	# dismissal fires dawn once; closed is the control.
+	var farm_menu_button: Button = null
+	var farm_sleep_button: Button = null
+	for node in scene.find_children("*", "Button", true, false):
+		if node.text == "Menu":
+			farm_menu_button = node
+		if node.text == "Sleep: new day":
+			farm_sleep_button = node
+	var crop_before: String = scene._sow_crop
+	var farm_day_before: int = scene.farm.clock.day
+	scene._pending_dawn = DawnBanner.spec(2, [], "Objective: sow")
+	scene._show_report("Night report, day 2")
+	scene._sow_button.pressed.emit()
+	scene._kitchen_button.pressed.emit()
+	farm_menu_button.pressed.emit()
+	farm_sleep_button.pressed.emit()
+	check("night report refuses farm doors and second sleep",
+		scene._sow_crop == crop_before
+		and not scene._recipe_panel.visible
+		and not scene._menu_panel.visible
+		and scene.farm.clock.day == farm_day_before
+		and scene._report_panel.visible)
+	scene._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check("farm Back dismisses report and fires dawn",
+		not scene._report_panel.visible
+		and scene._pending_dawn.is_empty()
+		and farm_banner.visible)
+	scene._hud.dismiss_banner()
+	farm_menu_button.pressed.emit()
+	check("farm doors work again after report, control",
+		scene._menu_panel.visible)
+	# Landscape eyes: the centered panel ran under the
+	# bottom bar and Morning clipped. Its wide rect must
+	# end above the bar (720 canvas, bar top 632).
+	var farm_wide: Array = scene._report_panel.get_meta(
+		"wide_rect", [])
+	check("farm report landscape rect clears the bar",
+		farm_wide.size() == 8
+		and 360.0 + float(farm_wide[7]) <= 620.0
+		and 360.0 + float(farm_wide[5]) >= 12.0)
+	scene._menu_panel.visible = false
 	scene.queue_free()
 	await process_frame
 
