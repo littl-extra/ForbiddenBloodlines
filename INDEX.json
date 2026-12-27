@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10241,
-   "bytes": 324457
+   "lines": 10253,
+   "bytes": 325035
   },
   {
    "path": "README.md",
@@ -567,8 +567,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1421,
-   "bytes": 52601,
+   "lines": 1429,
+   "bytes": 52951,
    "functions": [
     {
      "name": "_ready",
@@ -601,103 +601,103 @@
     },
     {
      "name": "_build_avatar",
-     "line": 447,
+     "line": 454,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 456,
+     "line": 463,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 490,
+     "line": 497,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 730,
+     "line": 737,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 739,
+     "line": 746,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 744,
+     "line": 751,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 752,
+     "line": 759,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 766,
+     "line": 773,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 774,
+     "line": 781,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 786,
+     "line": 793,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 798,
+     "line": 805,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 851,
+     "line": 858,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 861,
+     "line": 868,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 883,
+     "line": 890,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 978,
+     "line": 986,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1007,
+     "line": 1015,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1307,
+     "line": 1315,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1372,
+     "line": 1380,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1400,
+     "line": 1408,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1560,
-   "bytes": 73782,
+   "lines": 1581,
+   "bytes": 74743,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3449,8 +3449,8 @@
   {
    "path": "src/farm_yard.gd",
    "kind": "gd",
-   "lines": 665,
-   "bytes": 24831,
+   "lines": 671,
+   "bytes": 25130,
    "functions": [
     {
      "name": "camera_spec",
@@ -3471,12 +3471,12 @@
     },
     {
      "name": "pieces",
-     "line": 191,
+     "line": 197,
      "args": ""
     },
     {
      "name": "build",
-     "line": 607,
+     "line": 613,
      "args": "parent: Node3D"
     }
    ],
@@ -5720,8 +5720,8 @@
   {
    "path": "tests/test_farm_yard.gd",
    "kind": "gd",
-   "lines": 330,
-   "bytes": 12040,
+   "lines": 343,
+   "bytes": 12620,
    "functions": [
     {
      "name": "check",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 600,
-   "bytes": 25575,
+   "lines": 634,
+   "bytes": 26957,
    "functions": [
     {
      "name": "check",

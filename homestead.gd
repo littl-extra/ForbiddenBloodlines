@@ -430,11 +430,18 @@ func _apply_camera() -> void:
 		_cam_target = FarmYard.camera_spec(wide)["target"]
 	_cam_zoom = clampf(_cam_zoom, FarmYard.ZOOM_MIN,
 		FarmYard.ZOOM_MAX)
-	_cam_target = FarmYard.clamp_target(_cam_target,
-		_cam_zoom)
-	var zoom := float(FarmYard.camera_spec(wide)["zoom"]) \
-		* _cam_zoom \
+	# Effective zoom is the true zoom: pinch times the
+	# Camera distance factor. Bounds read it too, like
+	# map and fight pan speed already did; raw pinch
+	# zoom let a far camera park the target in a corner
+	# it already shows whole, and a near camera could
+	# not reach the corners it cropped.
+	var effective := _cam_zoom \
 		* preload("res://src/settings_live.gd").camera_factor()
+	_cam_target = FarmYard.clamp_target(_cam_target,
+		effective)
+	var zoom := float(FarmYard.camera_spec(wide)["zoom"]) \
+		* effective
 	_camera.fov = float(FarmYard.camera_spec(wide).get(
 		"fov", 60.0))
 	_camera.position = (_cam_target
@@ -937,7 +944,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_drag_dist += event.relative.length()
 		if _drag_dist > 24.0:
 			_cam_target += FarmYard.pan_delta(
-				event.relative, _cam_zoom,
+				event.relative,
+				_cam_zoom * live.camera_factor(),
 				live.sensitivity())
 			_apply_camera()
 		return

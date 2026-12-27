@@ -254,6 +254,40 @@ func _init() -> void:
 		and scene._camera.position.distance_to(cam_before) < 0.01)
 	scene._settings_panel.close()
 	scene._menu_panel.visible = false
+	# Farm pan pays Camera distance like map and fight:
+	# the row moves the farm camera, but pan speed and
+	# pan bounds read the raw pinch zoom, so at distance
+	# 30 the ground crawled under the finger and the
+	# target could still park in a corner the far camera
+	# already shows whole. Default distance is the
+	# positive control, exact authored pan.
+	scene._settings_res.camera_distance = 9.0
+	SettingsLive.adopt(scene._settings_res)
+	scene._cam_target = Vector3.ZERO
+	scene._dragging = true
+	scene._drag_dist = 100.0
+	var farm_drag := InputEventMouseMotion.new()
+	farm_drag.relative = Vector2(10, 0)
+	scene._unhandled_input(farm_drag)
+	var pan_default: float = scene._cam_target.length()
+	scene._settings_res.camera_distance = 30.0
+	SettingsLive.adopt(scene._settings_res)
+	scene._cam_target = Vector3.ZERO
+	scene._drag_dist = 100.0
+	scene._unhandled_input(farm_drag)
+	var pan_far: float = scene._cam_target.length()
+	scene._cam_target = Vector3(8, 0, 7)
+	scene._apply_camera()
+	var bounds_far: Vector3 = scene._cam_target
+	scene._settings_res.camera_distance = dist_before
+	SettingsLive.adopt(scene._settings_res)
+	scene._dragging = false
+	scene._apply_camera()
+	check("farm pan speed pays camera distance",
+		pan_default > 0.0
+		and absf(pan_far / pan_default - 30.0 / 9.0) < 0.01)
+	check("farm pan bounds pay camera distance",
+		bounds_far.x <= 2.81 and bounds_far.z <= 2.41)
 	# Recipe truth: cost in words, can_queue matches the pantry.
 	var pantry = Homestead.new(7)
 	check("stew cost names 2 turnip", pantry.recipe_cost_line("turnip_stew") == "2 Turnip")

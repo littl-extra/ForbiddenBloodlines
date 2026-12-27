@@ -1483,6 +1483,28 @@ does not ship. Introduce the consumers.
   unchanged, not this slice: test_expedition
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
+- Farm pan pays Camera distance 2026-12-27
+  (watchdog): the row moved the farm camera and map
+  and fight pan speed followed it, but farm pan speed
+  and pan bounds read the raw pinch zoom, so at
+  distance 30 the ground crawled under the finger
+  and the target could park in a corner the far
+  camera already shows whole, while a near camera
+  could not reach the corners it cropped. Effective
+  zoom (pinch times the row factor) now pays pan
+  delta and bounds; pan_delta clamps to the slider's
+  own effective endpoints instead of saturating at
+  the pinch ceiling, default distance exact. Pins in
+  test_farm_yard and test_homestead, red before green,
+  default-distance drag as positive control. 22 of 23
+  suites green, zero script errors (2,785 PASS); eyes
+  Settings farm both orientations, every row plus
+  Save, Reset, and Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

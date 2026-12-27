@@ -265,6 +265,19 @@ func _run() -> void:
 	check("pan speed scales with zoom",
 		FarmYard.pan_delta(Vector2(100, 0), 1.4, 1.0).length()
 		> FarmYard.pan_delta(Vector2(100, 0), 0.5, 1.0).length())
+	# Effective zoom carries the Camera distance factor
+	# (slider 6..30 over default 9): pan at the far end
+	# moves the target 30/9 as far, ground under finger,
+	# and the near end 6/9. Default above is the control.
+	check("pan speed pays camera distance factor",
+		absf(FarmYard.pan_delta(Vector2(100, 0),
+			30.0 / 9.0, 1.0).length()
+			/ FarmYard.pan_delta(Vector2(100, 0),
+				1.0, 1.0).length() - 30.0 / 9.0) < 0.01
+		and absf(FarmYard.pan_delta(Vector2(100, 0),
+			6.0 / 9.0, 1.0).length()
+			/ FarmYard.pan_delta(Vector2(100, 0),
+				1.0, 1.0).length() - 6.0 / 9.0) < 0.01)
 	check("portrait fov wider than landscape",
 		float(portrait.get("fov", 75.0))
 		> float(landscape.get("fov", 75.0)))

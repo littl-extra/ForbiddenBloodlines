@@ -155,13 +155,19 @@ static func clamp_target(target: Vector3,
 ## the camera azimuth so the ground follows the
 ## finger instead of sliding on world axes. Drag
 ## right moves the world right, drag down moves the
-## world down; the target answers opposite.
+## world down; the target answers opposite. Zoom is
+## effective zoom (pinch times the Camera distance
+## factor, slider 6..30 over default 9): clamping to
+## the pinch range alone saturated at 1.28, so a far
+## camera still panned at near speed and the ground
+## crawled under the finger. Default factor is exact.
 static func pan_delta(relative: Vector2, zoom: float,
 		sensitivity: float) -> Vector3:
 	var forward := Vector3(-CAM_OFFSET.x, 0,
 		-CAM_OFFSET.z).normalized()
 	var right := Vector3(-forward.z, 0, forward.x)
-	var scale := 0.032 * clampf(zoom, ZOOM_MIN, ZOOM_MAX) \
+	var scale := 0.032 * clampf(zoom,
+			ZOOM_MIN * 6.0 / 9.0, ZOOM_MAX * 30.0 / 9.0) \
 		* clampf(sensitivity, 0.2, 3.0)
 	return (-right * relative.x + forward * relative.y) \
 		* scale
