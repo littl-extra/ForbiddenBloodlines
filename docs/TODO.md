@@ -1313,6 +1313,26 @@ does not ship. Introduce the consumers.
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
 
+- Slider key steps answer 2026-12-26 (watchdog): a
+  focused slider steps on arrow keys and pad buttons
+  with no drag, so no drag_ended ever fired and the
+  value landed silent, volume unjudgeable at the gain
+  just set. gui_input captures the value before the
+  slider moves and answers deferred in the row's own
+  voice once preview applies it; a step that cannot
+  move the row stays silent, mouse and touch keep
+  the release blip alone. Pin in test_empire, red
+  before green, Music at SFX zero as positive
+  control. 22 of 23 suites green, zero script errors
+  (2,776 PASS); eyes title portrait and battle
+  landscape, every row plus Save, Reset, and Close
+  visible (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

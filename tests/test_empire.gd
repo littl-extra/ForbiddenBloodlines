@@ -1127,6 +1127,55 @@ func _init() -> void:
 		sens_release_tones and dist_release_tones
 		and unchanged_release_silent
 		and muted_release_silent)
+	# Key steps answer too: a focused slider steps on
+	# arrow keys with no drag and no drag_ended, so
+	# every release blip walked past it and the value
+	# landed silent, volume unjudgeable. A key step
+	# tones in the row's own voice (Music at SFX zero
+	# is the positive control); a step that cannot
+	# move the row stays silent.
+	own_preview.set_muted(false)
+	panel._sfx.value = 0.35
+	var sens_key_before: float = panel._sens.value
+	(panel._sens as HSlider).grab_focus()
+	var tones_key_before: int = ui_live.tones_played()
+	var key_right := InputEventKey.new()
+	key_right.keycode = KEY_RIGHT
+	key_right.pressed = true
+	Input.parse_input_event(key_right)
+	await process_frame
+	await process_frame
+	var sens_key_tones: bool = \
+		panel._sens.value > sens_key_before \
+		and ui_live.tones_played() == tones_key_before + 1
+	panel._sens.value = sens_key_before
+	panel._sfx.value = 0.0
+	panel._music.value = 0.3
+	(panel._music as HSlider).grab_focus()
+	tones_key_before = ui_live.tones_played()
+	Input.parse_input_event(key_right)
+	await process_frame
+	await process_frame
+	var music_key_tones: bool = \
+		ui_live.tones_played() == tones_key_before + 1
+	panel._music.value = saved_music
+	panel._sfx.value = 0.35
+	panel._sens.value = panel._sens.max_value
+	(panel._sens as HSlider).grab_focus()
+	tones_key_before = ui_live.tones_played()
+	Input.parse_input_event(key_right)
+	await process_frame
+	await process_frame
+	var stuck_key_silent: bool = \
+		panel._sens.value == panel._sens.max_value \
+		and ui_live.tones_played() == tones_key_before
+	panel._sens.value = sens_key_before
+	panel._sfx.value = saved_sfx
+	own_preview.set_muted(prior_muted_preview)
+	own_preview.set_volume(prior_own_volume)
+	check("slider key steps answer in the row voice",
+		sens_key_tones and music_key_tones
+		and stuck_key_silent)
 	# Save answers on its face: a click was the only
 	# reply, so Sound Off showed nothing and a failed
 	# write looked saved. Press reads Saved, a row

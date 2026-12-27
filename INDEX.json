@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1391,
-   "bytes": 65990,
+   "lines": 1430,
+   "bytes": 67747,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4721,70 +4721,70 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 731,
-   "bytes": 28621,
+   "lines": 758,
+   "bytes": 29641,
    "functions": [
     {
      "name": "_arrow_icon",
-     "line": 498,
+     "line": 525,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_radio_icon",
-     "line": 535,
+     "line": 562,
      "args": "chosen: bool",
      "doc": "One dropdown choice mark, drawn once per state: gold ring, cream center only when chosen, center clear when not, so the current row reads without the hover bar. Unchosen ring dims, never disappears."
     },
     {
      "name": "_apply_live",
-     "line": 605,
+     "line": 632,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 649,
+     "line": 676,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 661,
+     "line": 688,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 665,
+     "line": 692,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 677,
+     "line": 704,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 684,
+     "line": 711,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 688,
+     "line": 715,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 699,
+     "line": 726,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 725,
+     "line": 752,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5540,8 +5540,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2036,
-   "bytes": 84219,
+   "lines": 2085,
+   "bytes": 86021,
    "functions": [
     {
      "name": "check",

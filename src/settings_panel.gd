@@ -105,6 +105,33 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		slider.drag_ended.connect(func(changed: bool) -> void:
 			if changed and panel.visible:
 				_play_preview_tone(host, false))
+	# Key steps answer like releases: a focused slider
+	# steps on arrow keys (and pad buttons) with no
+	# drag, so no drag_ended ever fired and the value
+	# landed silent, volume unjudgeable at the gain
+	# just set. gui_input runs before the slider moves,
+	# so capture the value and answer deferred, once
+	# the preview has applied the new row; a step that
+	# cannot move the row stays silent. Mouse and touch
+	# keep the release blip, never a second tone.
+	for entry in [[panel._sfx, false],
+			[panel._music, true],
+			[panel._sens, false],
+			[panel._dist, false]]:
+		var key_slider := entry[0] as HSlider
+		var key_music := bool(entry[1])
+		key_slider.gui_input.connect(
+			func(event: InputEvent) -> void:
+				if event is InputEventKey \
+						or event is InputEventJoypadButton \
+						or event is InputEventAction:
+					var before := key_slider.value
+					(func() -> void:
+						if panel.visible \
+								and key_slider.value != before:
+							_play_preview_tone(
+								host, key_music)
+					).call_deferred())
 	# No key-binding surface exists, so the Controls row
 	# does not ship: a dead door is worse than no door.
 	var controls = panel.find_child("Controls", true, false)
