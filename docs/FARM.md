@@ -21,9 +21,11 @@ Core rules are real and pinned (`src/homestead.gd`): 16 plots,
 turnip grow in one day watered, ember pepper in two, unwatered
 at half rate. A hen lays every 240 game seconds, three eggs a
 day. Mill 30 seconds, oven recipes 60 seconds, one oven tops
-out at 12 bread a day. Starter math: 8 wheat plots and 4 hens
-give 8 to 12 bread a day, 10 on average; a squad of 4 plus 5
-workers eats 9. Worker jobs exist with real ranks: dominant
+out at 12 bakes a day. Starter math as shipped: four unlocked
+plots and 4 hens give 4 to 8 bread a cycle, 5 on average, and
+10 to 12 meals counting omelets through the one oven; a squad
+of 4 plus 5 workers eats 9. Bread alone averaging 10 needs
+eight plots, earned by clearing four more for 8 wood. Worker jobs exist with real ranks: dominant
 job rank equals tier, second bloodline one lower, Apex tier
 plus 1; each rank covers 4 plots (hens count) or 2 stations.
 Briar farms, Mire waters and collects eggs, Gale mills, Kiln

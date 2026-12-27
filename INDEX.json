@@ -1563,7 +1563,7 @@
    "path": "docs/DESIGN.md",
    "kind": "md",
    "lines": 331,
-   "bytes": 20249,
+   "bytes": 20416,
    "headings": [
     "Creature Empire: Bloodline & Fusion Schema",
     "The loop",
@@ -1593,8 +1593,8 @@
   {
    "path": "docs/FARM.md",
    "kind": "md",
-   "lines": 582,
-   "bytes": 27459,
+   "lines": 584,
+   "bytes": 27619,
    "headings": [
     "The farm: a place you walk",
     "Where we honestly are",
@@ -1792,8 +1792,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1926,
-   "bytes": 91468,
+   "lines": 1945,
+   "bytes": 92407,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3806,153 +3806,153 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 523,
-   "bytes": 17591,
+   "lines": 526,
+   "bytes": 17740,
    "functions": [
     {
      "name": "_init",
-     "line": 57,
+     "line": 60,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "count",
-     "line": 72,
+     "line": 75,
      "args": "item: String"
     },
     {
      "name": "_add",
-     "line": 76,
+     "line": 79,
      "args": "item: String, amount: int"
     },
     {
      "name": "_log",
-     "line": 80,
+     "line": 83,
      "args": "text: String"
     },
     {
      "name": "_plot_unlocked",
-     "line": 86,
+     "line": 89,
      "args": "index: int"
     },
     {
      "name": "clear_plot",
-     "line": 94,
+     "line": 97,
      "args": "index: int",
      "doc": "Locked land clears in core, not on the screen: 2 wood from the shared pantry, once, locked plots only. The farm screen names the price from CLEAR_WOOD_COST and pays through here, so no caller clears free or twice."
     },
     {
      "name": "till",
-     "line": 106,
+     "line": 109,
      "args": "index: int"
     },
     {
      "name": "sow",
-     "line": 114,
+     "line": 117,
      "args": "index: int, crop: String"
     },
     {
      "name": "water",
-     "line": 131,
+     "line": 134,
      "args": "index: int"
     },
     {
      "name": "tend",
-     "line": 141,
+     "line": 144,
      "args": "index: int, crop: String = \"wheat\"",
      "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
     },
     {
      "name": "harvest",
-     "line": 158,
+     "line": 161,
      "args": "index: int"
     },
     {
      "name": "recipe_cost_line",
-     "line": 182,
+     "line": 185,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 195,
+     "line": 198,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 204,
+     "line": 207,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 214,
+     "line": 217,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 225,
+     "line": 228,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "collect_eggs",
-     "line": 266,
+     "line": 269,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 283,
+     "line": 286,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 299,
+     "line": 302,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 309,
+     "line": 312,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 317,
+     "line": 320,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 342,
+     "line": 345,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 353,
+     "line": 356,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 377,
+     "line": 380,
      "args": "creature_id: String"
     },
     {
      "name": "_covered_plots",
-     "line": 391,
+     "line": 394,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 404,
+     "line": 407,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 470,
+     "line": 473,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 487,
+     "line": 490,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -3977,7 +3977,7 @@
     "res://src/clock.gd"
    ],
    "extends": "RefCounted",
-   "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math from the doc: 8 wheat plots and 4 hens, one mill and one oven, give 8 to 12 bread a day (10 average). Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so the field sustains itself. One oven tops out at 12 bread a day: a bake takes 60 game seconds and a day holds twelve of them."
+   "doc": "Homestead slice: wheat, hens, mill and oven by hand, on the 720-second day clock. Seasons off for v1 (docs/DECISIONS.md), so no crop dies to a calendar while the food math proves out. Jobs for workers are the next slice; every chore here is a hand action, exactly as the design doc's build order says.  Starter math as shipped: four unlocked plots and 4 hens, one mill and one oven. Wheat yields 1 to 2 grain (average 1.25) plus its seed back, so bread alone lands 4 to 8 a cycle (5 average); bread plus omelets through the one oven lands 10 to 12 meals. The doc's 8-plot, 10-bread stage is earned by clearing four more plots (8 wood), not day one. One oven tops out at 12 bakes a day: a bake takes 60 game seconds and a day holds twelve of them."
   },
   {
    "path": "src/icon_set.gd",
@@ -5849,8 +5849,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 871,
-   "bytes": 37528,
+   "lines": 900,
+   "bytes": 38880,
    "functions": [
     {
      "name": "check",

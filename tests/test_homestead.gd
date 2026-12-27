@@ -128,33 +128,62 @@ func _init() -> void:
 	poor.advance(60.0)
 	check("roast meat cooked", poor.count("roast_meat") == 1)
 
-	# Starter math: 8 wheat plots, watered, one day, mill and oven.
-	# Bread lands 8 to 12, averaging 10 across seeds.
+	# Starter math, as shipped: four unlocked plots (the other
+	# twelve are locked land) and four hens. The old pin forced
+	# plots 5-8 unlocked to make an 8-plot claim pass; that stage
+	# is earned by clearing, it is not day one. Bread alone lands
+	# 4 to 8, averaging 5; bread plus omelets through the one
+	# oven lands 10 to 12 meals a cycle, so the starter farm
+	# feeds a squad of 4 plus 5 workers (9) on eggs as much as
+	# on wheat. Clearing four more plots (8 wood) is what makes
+	# bread alone average 10.
 	var total_bread := 0
 	var runs := 20
 	var in_range := 0
+	var meals_in_range := 0
 	for s in range(runs):
 		var starter = Homestead.new(1000 + s * 131)
-		for i in range(8):
-			starter.plots[i]["unlocked"] = true
+		for i in range(4):
 			starter.till(i)
 			starter.sow(i, "wheat")
 			starter.water(i)
+		if s == 0:
+			check("locked plot refuses tend", starter.tend(4) == "")
 		starter.advance(720.0)
-		for i in range(8):
+		for i in range(4):
 			starter.harvest(i)
+		starter.collect_eggs()
 		while starter.queue_recipe("flour"):
 			pass
 		starter.advance(360.0)
 		while starter.queue_recipe("bread"):
 			pass
+		while starter.queue_recipe("omelet"):
+			pass
 		starter.advance(720.0)
 		total_bread += starter.count("bread")
-		if starter.count("bread") >= 8 and starter.count("bread") <= 12:
+		if starter.count("bread") >= 4 and starter.count("bread") <= 8:
 			in_range += 1
-	check("starter bread in 8..12 range (%d/%d runs)" % [in_range, runs], in_range == runs)
+		if starter.meals_available() >= 10 \
+				and starter.meals_available() <= 12:
+			meals_in_range += 1
+	check("starter bread in 4..8 range (%d/%d runs)" % [in_range, runs], in_range == runs)
 	var average := float(total_bread) / float(runs)
-	check("starter bread averages near 10 (%.2f)" % average, average >= 9.0 and average <= 11.0)
+	check("starter bread averages near 5 (%.2f)" % average, average >= 4.0 and average <= 6.0)
+	check("starter meals in 10..12 range (%d/%d runs)" % [meals_in_range, runs], meals_in_range == runs)
+
+	# Night one: wheat is still growing, so the first meal is an
+	# omelet. Hens lay from minute four; collect, queue, bake,
+	# and the one starter creature eats before any harvest.
+	var night_one = Homestead.new(42)
+	night_one.advance(480.0)
+	check("night one eggs waiting", night_one.collect_eggs() == 8)
+	check("night one omelet queues", night_one.queue_recipe("omelet"))
+	night_one.advance(60.0)
+	var night_feed: Dictionary = night_one.feed_day(
+		[{"id": "starter", "dominant": "kiln", "bond": 0}])
+	check("starter eats night one, before harvest",
+		night_feed["fed"] == ["starter"] and night_feed["hungry"].is_empty())
 
 	# Meals: favorite first with bond, hungry never dies.
 	var kitchen = Homestead.new(42)

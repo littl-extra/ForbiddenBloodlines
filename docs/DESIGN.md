@@ -240,7 +240,7 @@ You need two Dusk Cats. The result has Septic Bite, its grandparent’s wings an
 - Every creature eats 1 meal a day. A hungry one does half the work (or fights at −2 Speed) and never dies.
 - An unguarded node can be raided, and stops producing until you win it back. A Fang on Guard and Hunt work guards claimed resource nodes (farmstead, sawmill, mine), one node per job rank in map order, so fusion widens the watch; a knocked out guard covers nothing until it wakes, and a raided node must be won back before the watch stands on it again. A steel ring marks a guarded node on the map.
 
-**Starter math.** 8 wheat plots and 4 hens, with one mill and one oven, give 8 to 12 bread a day (10 on average). A squad of 4 plus 5 workers eats 9.
+**Starter math.** As shipped day one is four unlocked plots and 4 hens: 4 to 8 bread a cycle (5 on average), 10 to 12 meals counting omelets through the one oven. Eight wheat plots (four more cleared for 8 wood) with one mill and one oven give 8 to 12 bread a day (10 on average). A squad of 4 plus 5 workers eats 9.
 
 Those 5 workers (Briar, Mire, Gale, Kiln, Shell) can cover every homestead chore only if Briar and Mire are rank 3. A tier-2 Apex gets there early: two wild Briars, or two wild Mires. **Fusion is what finishes your automation.** One oven tops out at 12 bread a day, so a second oven is the first big upgrade.
 

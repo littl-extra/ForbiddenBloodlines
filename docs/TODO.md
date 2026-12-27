@@ -1862,6 +1862,29 @@ does not ship. Introduce the consumers.
   costs and starter food math; earn costs are
   Micheal lock 4 in docs/PROGRESSION.md, not invented
   here.
+- Starter food math honest 2026-12-27 (watchdog):
+  coop, mill, and oven are all day-one with no earn
+  gate in code; their earn costs stay Micheal lock 4,
+  not invented here. The starter-math pin was faking
+  its stage, force-unlocking plots 5-8 to make the
+  doc's 8-plot, 10-bread claim pass. As shipped (four
+  unlocked plots, four hens) bread alone lands 4 to 8
+  a cycle, 5 average; bread plus omelets through the
+  one oven lands 10 to 12 meals, so a squad of 4 plus
+  5 workers eating 9 is fed on eggs as much as wheat.
+  Night one the starter eats an omelet before any
+  harvest. Pin rewritten on the shipped state, locked
+  plot tend refusal as control; stale math words fixed
+  in src/homestead.gd, docs/FARM.md, docs/DESIGN.md.
+  22 of 23 suites green, zero script errors (2,845
+  PASS); eyes farm both orientations, coop, hens,
+  mill, oven, objective, and bar whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 3. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next: item 4 map fog and march
+  audit; farm growth gates wait on lock 4.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.
