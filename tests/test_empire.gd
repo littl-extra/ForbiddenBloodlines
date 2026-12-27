@@ -695,6 +695,32 @@ func _init() -> void:
 			sliders_scheme = false
 	check("settings sliders share the scheme",
 		sliders_scheme and slider_count == 4)
+	# Slider focus joins the scheme: buttons, options,
+	# and the check row pay a styled focus face, but a
+	# slider grabs focus on the touch that drags it and
+	# kept the engine's grey outline after release, the
+	# one plain ring on the panel. Focus border pays
+	# the buttons' gold (positive control), center stays
+	# clear so the track reads through it.
+	var slider_focus_scheme := true
+	for node in panel.find_children("*", "HSlider",
+			true, false):
+		var slider := node as HSlider
+		var focus_style := slider.get_theme_stylebox(
+			"focus") as StyleBoxFlat \
+			if slider.has_theme_stylebox_override("focus") \
+			else null
+		if focus_style == null \
+				or focus_style.border_color \
+					!= sound_style.border_color \
+				or focus_style.draw_center:
+			slider_focus_scheme = false
+	(panel._sfx as HSlider).grab_focus()
+	check("settings slider focus shares the scheme",
+		slider_focus_scheme
+		and (panel._sfx as HSlider).has_focus()
+		and styled_sound.has_theme_stylebox_override(
+			"focus"))
 	# Dropdowns join the scheme: Quality and Frame cap
 	# wore it closed, but the open menu was default
 	# grey. Every option popup panel pays the buttons'

@@ -1198,6 +1198,23 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
+- Slider focus joins the scheme 2026-12-26
+  (watchdog): buttons, options, and the check row
+  paid a styled focus face, but a slider grabs focus
+  on the touch that drags it and kept the engine's
+  grey outline after release, the one plain ring on
+  the panel. Gold border now, center clear so track
+  and fill read through it. Pin in test_empire, red
+  before green, Sound focus as positive control.
+  22 of 23 suites green, zero script errors (2,770
+  PASS); eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible, no
+  scrollbar (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
 
 ## 2. Title and first minute
 

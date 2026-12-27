@@ -328,6 +328,19 @@ static func build(host: Node, layer: CanvasLayer, pause,
 			"hot_fill": Palette.SUN_GOLD,
 			"hot_rim": Palette.BRIGHT_GOLD,
 		})
+		# The focus ring was the last plain piece: a
+		# slider grabs focus on the touch that drags it,
+		# and the engine's grey outline stayed around it
+		# after release while every button paid a styled
+		# focus face. Gold border, center clear so the
+		# track and fill read through it.
+		var focus_ring := StyleBoxFlat.new()
+		focus_ring.draw_center = false
+		focus_ring.border_color = Palette.GOLD
+		focus_ring.set_border_width_all(3)
+		focus_ring.set_corner_radius_all(12)
+		(node as HSlider).add_theme_stylebox_override(
+			"focus", focus_ring)
 	# The dropdowns were the last plain piece: Quality
 	# and Frame cap wore the scheme closed, but tapping
 	# one opened a default grey menu over the indigo and
