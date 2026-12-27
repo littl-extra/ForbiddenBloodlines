@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 220,
+ "file_count": 221,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10683,
-   "bytes": 337167
+   "lines": 10715,
+   "bytes": 337888
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2362,
-   "bytes": 82630,
+   "lines": 2367,
+   "bytes": 82899,
    "functions": [
     {
      "name": "_ready",
@@ -206,106 +206,106 @@
     },
     {
      "name": "_place_march_chip",
-     "line": 1574,
+     "line": 1579,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1609,
+     "line": 1614,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1620,
+     "line": 1625,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1624,
+     "line": 1629,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1631,
+     "line": 1636,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1663,
+     "line": 1668,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1702,
+     "line": 1707,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1732,
+     "line": 1737,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1738,
+     "line": 1743,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1746,
+     "line": 1751,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1760,
+     "line": 1765,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1823,
+     "line": 1828,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1867,
+     "line": 1872,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1988,
+     "line": 1993,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 2049,
+     "line": 2054,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 2056,
+     "line": 2061,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2289,
+     "line": 2294,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2300,
+     "line": 2305,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2322,
+     "line": 2327,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1800,8 +1800,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2247,
-   "bytes": 107299,
+   "lines": 2280,
+   "bytes": 108858,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3185,8 +3185,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 692,
-   "bytes": 24608,
+   "lines": 696,
+   "bytes": 24775,
    "functions": [
     {
      "name": "_init",
@@ -3281,79 +3281,79 @@
     },
     {
      "name": "_defenders_line",
-     "line": 384,
+     "line": 388,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the order the fight fields them."
     },
     {
      "name": "_yield_line",
-     "line": 400,
+     "line": 404,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 411,
+     "line": 415,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 418,
+     "line": 422,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 455,
+     "line": 459,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 481,
+     "line": 485,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 491,
+     "line": 495,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "award_xp",
-     "line": 539,
+     "line": 543,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 558,
+     "line": 562,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 611,
+     "line": 615,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 621,
+     "line": 625,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 634,
+     "line": 638,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 658,
+     "line": 662,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 691,
+     "line": 695,
      "args": "line: String"
     }
    ],
@@ -3618,8 +3618,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 737,
-   "bytes": 25253,
+   "lines": 753,
+   "bytes": 25888,
    "functions": [
     {
      "name": "_ready",
@@ -3755,56 +3755,56 @@
     },
     {
      "name": "_node_name",
-     "line": 484,
+     "line": 500,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 493,
+     "line": 509,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 531,
+     "line": 547,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 546,
+     "line": 562,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 557,
+     "line": 573,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 564,
-     "args": "value: Variant"
-    },
-    {
-     "name": "_decode",
      "line": 580,
      "args": "value: Variant"
     },
     {
+     "name": "_decode",
+     "line": 596,
+     "args": "value: Variant"
+    },
+    {
      "name": "return_to_title",
-     "line": 602,
+     "line": 618,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 608,
+     "line": 624,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 662,
+     "line": 678,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -4198,20 +4198,27 @@
   {
    "path": "src/march_chip.gd",
    "kind": "gd",
-   "lines": 227,
-   "bytes": 7040,
+   "lines": 252,
+   "bytes": 7974,
    "functions": [
     {
      "name": "spec",
-     "line": 52,
+     "line": 53,
      "args": "input: Dictionary",
      "doc": "Pure destination read. Input keys are core truth: node, cache, cache_taken, terrain, explored, objective, here, cost, move_left, preview, spire_unlocked. Junk degrades to open ground, never to a missing icon or an invented place."
+    },
+    {
+     "name": "_pay_line",
+     "line": 210,
+     "args": "node: Dictionary",
+     "doc": "\"2 Fiber + 2 Wheat Seed/day\", the node's daily pay in display names, or \"\" when the node pays nothing."
     }
    ],
    "signals": [],
    "consts": [
     "IconSet",
     "CacheBeacon",
+    "Bloodlines",
     "SIZE",
     "BUTTON_SIZE",
     "ALPHA",
@@ -4223,6 +4230,7 @@
    ],
    "exports": [],
    "refs": [
+    "res://src/bloodlines.gd",
     "res://src/cache_beacon.gd",
     "res://src/icon_set.gd"
    ],
@@ -5637,22 +5645,22 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2344,
-   "bytes": 96002,
+   "lines": 2423,
+   "bytes": 99536,
    "functions": [
     {
      "name": "check",
-     "line": 33,
+     "line": 34,
      "args": "label: String, ok: bool"
     },
     {
      "name": "_catch",
-     "line": 41,
+     "line": 42,
      "args": "gs"
     },
     {
      "name": "_init",
-     "line": 49,
+     "line": 50,
      "args": ""
     }
    ],
@@ -5670,7 +5678,8 @@
     "Textures",
     "PlayerAvatar",
     "Haptics",
-    "WeatherAir"
+    "WeatherAir",
+    "MarchChip"
    ],
    "exports": [],
    "refs": [
@@ -5681,6 +5690,7 @@
     "res://src/creature_body.gd",
     "res://src/creatures.gd",
     "res://src/game_state.gd",
+    "res://src/march_chip.gd",
     "res://src/player_avatar.gd",
     "res://src/screen_scale.gd",
     "res://src/settings.gd",
@@ -10074,6 +10084,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Nodes readable render: one explored node kind per shot at default map zoom, warband two hexes west so the landmark, defender, label, and icon read as a player meets them. Cache finds its nearest cell. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodes_render.gd -- portrait_den State shots: portrait_den_empty, landscape_spire_sealed."
+  },
+  {
+   "path": "tools/nodewords_render.gd",
+   "kind": "gd",
+   "lines": 56,
+   "bytes": 1858,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Node words render (TODO 6): claimed unguarded farmstead chip names the daily pay and the missing watch, whole inside the pinned strip. One orientation per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodewords_render.gd -- portrait"
   },
   {
    "path": "tools/openingart_render.gd",

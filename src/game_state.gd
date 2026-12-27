@@ -466,14 +466,30 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 		lines.append("%s went hungry. Slower until fed." % names.get(String(cid), cid))
 	var yields: Dictionary = exp.get("yields", {})
 	if yields.is_empty():
-		lines.append("Nodes paid nothing. Claim the farmstead, sawmill and mine.")
+		# Empty pay has two truths: nothing claimed yet, or
+		# every claimed node stands raided. Never tell a
+		# player to claim a node they already own.
+		var owns_raided := not (exp.get("raided", []) as Array).is_empty()
+		if not owns_raided and expedition != null:
+			for node in expedition.nodes:
+				if bool(node.get("claimed", false)) \
+						and bool(node.get("raided", false)):
+					owns_raided = true
+					break
+		lines.append("Nodes paid nothing. Raided nodes pay " \
+			+ "again once you win them back." if owns_raided else
+			"Nodes paid nothing. Claim a farmstead, sawmill, " \
+			+ "or mine and it pays every day.")
 	else:
 		var parts: Array = []
 		for item in yields:
-			parts.append("%d %s" % [int(yields[item]), String(item).replace("_", " ")])
+			parts.append("%d %s" % [int(yields[item]),
+				Bloodlines.display_name(String(item))])
 		lines.append("Nodes paid: %s." % ", ".join(parts))
 	for nid in exp.get("raided", []):
-		lines.append("%s was raided. Win it back to restart production." % _node_name(String(nid)))
+		lines.append(("%s was raided and paid nothing tonight. " \
+			+ "Win it back, then guard it with a Fang on " \
+			+ "Guard and Hunt work.") % _node_name(String(nid)))
 	for nid in exp.get("respawned", []):
 		lines.append("Wild creatures returned to %s." % _node_name(String(nid)))
 	for cid in exp.get("woke", []):

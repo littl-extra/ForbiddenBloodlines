@@ -1554,6 +1554,11 @@ func _ask_march(cell: Vector2i) -> void:
 	})
 	_popup_label.text = String(_chip_spec["title"])
 	_chip_state.text = String(_chip_spec["state"])
+	# Long factual states (daily pay, guard watch) shrink
+	# to fit the pinned strip instead of clipping a line.
+	var state_len := _chip_state.text.length()
+	_chip_state.add_theme_font_size_override("font_size",
+		20 if state_len <= 24 else 17 if state_len <= 34 else 15)
 	_chip_cost.text = String(_chip_spec["cost_text"])
 	_chip_icon.texture = IconSet.texture(
 		String(_chip_spec["icon"]), 42)

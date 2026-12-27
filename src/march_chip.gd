@@ -17,6 +17,7 @@ extends RefCounted
 
 const IconSet = preload("res://src/icon_set.gd")
 const CacheBeacon = preload("res://src/cache_beacon.gd")
+const Bloodlines = preload("res://src/bloodlines.gd")
 
 const SIZE := Vector2(364, 108)
 const BUTTON_SIZE := Vector2(56, 56)
@@ -180,17 +181,41 @@ static func _fight_state(node: Dictionary,
 				"state": "Warlords",
 				"icon": "icon_ui_fight"}
 		_:
+			# Resource nodes: the state line carries the
+			# daily pay and the watch, the two facts the
+			# march decision turns on (TODO 6 audit: both
+			# lived only in core preview words no surface
+			# showed). Short enough for the pinned strip.
+			var pay := _pay_line(node)
 			if raided:
 				return {"fight": true,
-					"state": "Raided",
+					"state": "Raided · pays nothing",
 					"icon": "icon_ui_fight"}
 			if claimed:
+				var watch := "Guarded" \
+					if bool(node.get("guarded", false)) \
+					else "Unguarded"
 				return {"fight": false,
-					"state": "Yours",
+					"state": watch + (" · " + pay
+						if pay != "" else ""),
 					"icon": "icon_ui_keep"}
 			return {"fight": true,
-				"state": "Wild held",
+				"state": "Wild held" + (" · " + pay
+					if pay != "" else ""),
 				"icon": "icon_ui_fight"}
+
+
+## "2 Fiber + 2 Wheat Seed/day", the node's daily pay in
+## display names, or "" when the node pays nothing.
+static func _pay_line(node: Dictionary) -> String:
+	var yields: Dictionary = node.get("yield", {})
+	if yields.is_empty():
+		return ""
+	var parts: Array = []
+	for item in yields:
+		parts.append("%d %s" % [int(yields[item]),
+			Bloodlines.display_name(String(item))])
+	return " + ".join(parts) + "/day"
 
 
 ## Pure placement over the destination anchor. The chip

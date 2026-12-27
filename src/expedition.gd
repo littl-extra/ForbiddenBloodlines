@@ -361,7 +361,10 @@ func node_preview(pos: Vector2i) -> String:
 		_:
 			if bool(node["raided"]):
 				return "Raided. Pays nothing until you win it " \
-					+ "back, then %s every day." % _yield_line(node)
+					+ "back, then %s every day. Guard it with a " \
+					% _yield_line(node) \
+					+ "Fang on Guard and Hunt work, or a raid " \
+					+ "can stop it again."
 			if bool(node["claimed"]):
 				var guard_name := String(node.get("guard_name", ""))
 				var guard := ("Guarded by %s: safe from raids."
@@ -369,9 +372,10 @@ func node_preview(pos: Vector2i) -> String:
 					and guard_name != "" else \
 					("Guarded: safe from raids."
 					if bool(node["guarded"]) else
-					"Unguarded: a raid can stop it paying. "
-					+ "Put a Fang on Guard and Hunt work "
-					+ "at the Farm to guard it.")
+					"Unguarded: each night, a raid can stop "
+					+ "it paying. Put a Fang on Guard and Hunt "
+					+ "work at the Farm to guard it; one guard "
+					+ "rank covers one claimed node.")
 				return "Yours. Pays %s every day. %s" \
 					% [_yield_line(node), guard]
 			return "Guarded by %s. Win to claim it: pays %s " \

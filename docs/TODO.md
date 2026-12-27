@@ -2230,6 +2230,33 @@ does not ship. Introduce the consumers.
   6: claimed nodes daily pay/raids/Fang guard words
   audit.
 
+- Node pay and watch reach the chip 2026-12-27
+  (watchdog): claimed nodes audit. Daily pay amounts
+  and guard state lived only in core node_preview
+  words no surface showed; the chip said bare Yours /
+  Raided / Wild held, the night report told a player
+  whose nodes stood raided to claim the farmstead,
+  sawmill and mine, and yields printed raw lowercase
+  ids. Chip state now carries the facts short
+  (Unguarded / Guarded / Wild held plus pay per day
+  in display names, Raided pays nothing), long states
+  shrink to fit the pinned strip; night report empty
+  pay splits no-claims from all-raided, yields read
+  display names, raid line names the lost pay and the
+  Fang guard fix; preview teaches nightly raid, one
+  guard rank one node, and raid return after win-back.
+  Pins in test_empire, red before green; render tool
+  tools/nodewords_render.gd. 22 of 23 suites green,
+  zero script errors (2,953 PASS); eyes chip both
+  orientations, longest state whole two lines. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 6. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  6: bond feeding favorites / XP levels 1-10 words
+  audit.
+
 - Capture joins roster, gambits and Auto unlock.
   FFXII lines ON/OFF reorder, compound AND/NOT.
   Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 top best, starter Tier 4, fusion climbs 4 to 1.

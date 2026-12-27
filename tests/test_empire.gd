@@ -17,6 +17,7 @@ const Textures = preload("res://addons/skins/textures.gd")
 const PlayerAvatar = preload("res://src/player_avatar.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
+const MarchChip = preload("res://src/march_chip.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -2319,6 +2320,84 @@ func _init() -> void:
 	DirAccess.remove_absolute(dice_path)
 	rolled.free()
 	continued.free()
+
+	# Claimed node words (TODO 6): the night report must not
+	# tell a player to claim nodes they already own raided,
+	# yields read in display names, and the march preview
+	# names the nightly raid and one-node-per-rank watch.
+	var gs_nodes = GameState.new()
+	gs_nodes.new_game(42)
+	var empty_night: String = gs_nodes.night_report(
+		{"day": 2, "yields": {}, "raided": [],
+			"respawned": [], "woke": []}, {})
+	check("no claims night report teaches claiming",
+		empty_night.contains(
+			"Claim a farmstead, sawmill, or mine"))
+	gs_nodes.expedition.node_by_id("farmstead")["claimed"] = true
+	gs_nodes.expedition.node_by_id("farmstead")["raided"] = true
+	var raided_night: String = gs_nodes.night_report(
+		{"day": 3, "yields": {}, "raided": ["farmstead"],
+			"respawned": [], "woke": []}, {})
+	check("raided night report never says claim it",
+		raided_night.contains(
+			"Raided nodes pay again once you win them back")
+		and not raided_night.contains("Claim the farmstead"))
+	check("raid line names the lost pay and the guard fix",
+		raided_night.contains("paid nothing tonight")
+		and raided_night.contains("Guard and Hunt"))
+	var paid_night: String = gs_nodes.night_report(
+		{"day": 4, "yields": {"wheat_seed": 2, "wood": 3},
+			"raided": [], "respawned": [], "woke": []}, {})
+	check("node yields read in display names",
+		paid_night.contains("2 Wheat Seed")
+		and paid_night.contains("3 Wood")
+		and not paid_night.contains("wheat seed"))
+	var raided_preview: String = gs_nodes.expedition.node_preview(
+		Vector2i(30, 100))
+	check("raided preview warns the raid can return",
+		raided_preview.contains("or a raid can stop it again"))
+	gs_nodes.expedition.node_by_id("farmstead")["raided"] = false
+	var open_preview: String = gs_nodes.expedition.node_preview(
+		Vector2i(30, 100))
+	check("unguarded preview names nightly raid and rank cover",
+		open_preview.contains("each night")
+		and open_preview.contains(
+			"one guard rank covers one claimed node"))
+	# The chip is where those words reach the player: daily
+	# pay and guard state in the factual state line, short
+	# enough for the strip Micheal pinned.
+	var chip_node: Dictionary = gs_nodes.expedition \
+		.node_by_id("farmstead")
+	var open_chip: Dictionary = MarchChip.spec({
+		"node": chip_node, "explored": true, "cost": 5,
+		"move_left": 30, "preview": open_preview})
+	check("chip state names unguarded daily pay",
+		String(open_chip["state"]).contains("Unguarded")
+		and String(open_chip["state"]).contains(
+			"2 Fiber + 2 Wheat Seed/day"))
+	chip_node["guarded"] = true
+	var safe_chip: Dictionary = MarchChip.spec({
+		"node": chip_node, "explored": true, "cost": 5,
+		"move_left": 30, "preview": ""})
+	check("chip state names guarded daily pay",
+		String(safe_chip["state"]).begins_with("Guarded")
+		and String(safe_chip["state"]).contains("/day"))
+	chip_node["guarded"] = false
+	chip_node["raided"] = true
+	var raided_chip: Dictionary = MarchChip.spec({
+		"node": chip_node, "explored": true, "cost": 5,
+		"move_left": 30, "preview": raided_preview})
+	check("chip state names raided pays nothing",
+		String(raided_chip["state"]) == "Raided · pays nothing")
+	chip_node["raided"] = false
+	chip_node["claimed"] = false
+	var wild_chip: Dictionary = MarchChip.spec({
+		"node": chip_node, "explored": true, "cost": 5,
+		"move_left": 30, "preview": ""})
+	check("chip state names unclaimed daily pay",
+		String(wild_chip["state"]).begins_with("Wild held")
+		and String(wild_chip["state"]).contains("/day"))
+	gs_nodes.free()
 
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
