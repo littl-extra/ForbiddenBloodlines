@@ -581,5 +581,38 @@ func _init() -> void:
 	check("main target card wraps preview whole",
 		main_src.contains("_target_label.autowrap_mode"))
 
+	# No gambits, no Auto before first capture (TODO 5):
+	# the card names the earn source while locked, and
+	# the victory that earns them says so once.
+	check("card gambits locked names earn source",
+		BattleRead.gambit_card_text(false, 0)
+		== "Gambits: capture your first creature")
+	check("card gambits unlocked counts lines",
+		BattleRead.gambit_card_text(true, 3)
+		== "Gambits: 3 lines")
+	check("card gambits one line singular",
+		BattleRead.gambit_card_text(true, 1)
+		== "Gambits: 1 line")
+	check("first capture victory names unlock",
+		BattleRead.victory_text("player", 1, true)
+		.contains("Gambits and Auto unlocked"))
+	check("later capture victory no unlock word",
+		not BattleRead.victory_text("player", 1, false)
+		.contains("unlocked"))
+	check("first capture flag needs a capture",
+		not BattleRead.victory_text("player", 0, true)
+		.contains("unlocked"))
+	check("defeat victory unchanged",
+		BattleRead.victory_text("wild", 0, true)
+		.contains("Knocked out, never lost"))
+	check("main victory reads pure text",
+		main_src.contains("BattleRead.victory_text"))
+	check("main remembers locked at start",
+		main_src.contains("_gambits_locked_at_start"))
+	var roster_src := FileAccess.get_file_as_string(
+		"res://roster.gd")
+	check("roster card reads pure gambit text",
+		roster_src.contains("BattleRead.gambit_card_text"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

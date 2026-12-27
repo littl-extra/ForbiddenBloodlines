@@ -189,6 +189,30 @@ static func move_tiles_shown(actor: Dictionary,
 		and not bool(actor.get("moved_by_hand", false))
 
 
+## No gambits, no Auto before first capture (TODO 5,
+## Micheal 2026-12-25: manual first, automation earned).
+## While locked the card names the earn source instead
+## of a bare zero; the victory that earns them says so
+## once, later captures keep the plain words.
+static func gambit_card_text(unlocked: bool,
+		lines: int) -> String:
+	if not unlocked:
+		return "Gambits: capture your first creature"
+	var n := maxi(lines, 0)
+	return "Gambits: %d line%s" % [n, "" if n == 1 else "s"]
+
+
+static func victory_text(winner: String, captured: int,
+		first_capture: bool) -> String:
+	if winner != "player":
+		return "Defeat.\nKnocked out, never lost. " \
+			+ "Rest and return."
+	if first_capture and captured > 0:
+		return "Victory!\nCaptured %d. " % captured \
+			+ "Gambits and Auto unlocked."
+	return "Victory!\nCaptured %d. The empire grows." % captured
+
+
 static func tile_spec(kind: String) -> Dictionary:
 	match kind:
 		"move":

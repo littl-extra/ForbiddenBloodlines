@@ -2131,6 +2131,35 @@ does not ship. Introduce the consumers.
   front owns that slice and the pipe. Next in item
   5: no gambits, no Auto before first capture audit.
 
+- First capture says what it earned 2026-12-27
+  (watchdog): no-gambits/no-Auto audit. Battle gate
+  held (buttons hidden, Auto off, row reflows, pause
+  clean, editor unreachable), but the roster card
+  named Gambits as a bare "0 lines" with no earn
+  source, the unlock itself was silent (buttons just
+  appeared next fight), the gate comment claimed a
+  demo exception the code never paid, and watch mode
+  ran Auto with its door hidden. Card now reads
+  "Gambits: capture your first creature" while locked
+  (one pure read in battle_read, singular fixed),
+  first-capture victory reads "Captured N. Gambits
+  and Auto unlocked." (locked-at-start remembered, so
+  resolve order cannot eat it; later captures and
+  defeat unchanged), gate comment tells the
+  fail-closed truth, watch mode unhides both doors
+  and reflows. Pins in test_battle_read, red before
+  green; render tool tools/firstcapture_render.gd.
+  22 of 23 suites green, zero script errors (2,931
+  PASS); eyes locked card and unlock victory both
+  orientations, words whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 5. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next: item 6 first capture, workers,
+  gambits (catalog earn ladder is Micheal lock 1;
+  audit what unlocks day-one at first capture).
+
 
 - You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.

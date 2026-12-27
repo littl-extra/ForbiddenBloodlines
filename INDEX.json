@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 217,
+ "file_count": 218,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10580,
-   "bytes": 334247
+   "lines": 10616,
+   "bytes": 335195
   },
   {
    "path": "README.md",
@@ -819,340 +819,340 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3734,
-   "bytes": 137843,
+   "lines": 3748,
+   "bytes": 138311,
    "functions": [
     {
      "name": "_ready",
-     "line": 130,
+     "line": 134,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 142,
+     "line": 146,
      "args": "what: int",
      "doc": "Android Back: close the open panel first, then the same exit the Retreat button offers."
     },
     {
      "name": "_build_stage",
-     "line": 163,
+     "line": 167,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 189,
+     "line": 193,
      "args": ""
     },
     {
      "name": "_set_paused",
-     "line": 459,
+     "line": 465,
      "args": "value: bool",
      "doc": "One gate for pause state, so the button word, the panels, and the clock can never disagree. Restart used to unpause under a button still reading Resume."
     },
     {
      "name": "_toggle_pause",
-     "line": 488,
+     "line": 494,
      "args": ""
     },
     {
      "name": "_player_units",
-     "line": 497,
+     "line": 503,
      "args": ""
     },
     {
      "name": "_label_for",
-     "line": 505,
+     "line": 511,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_cycle",
-     "line": 512,
+     "line": 518,
      "args": "catalog: Array, id: String"
     },
     {
      "name": "_close_editor",
-     "line": 519,
+     "line": 525,
      "args": ""
     },
     {
      "name": "_refresh_editor",
-     "line": 547,
+     "line": 553,
      "args": ""
     },
     {
      "name": "_endgame",
-     "line": 729,
+     "line": 735,
      "args": ""
     },
     {
      "name": "_anchor_bottom",
-     "line": 757,
+     "line": 770,
      "args": "button: Button",
      "doc": "A bottom-row button keeps its reference spot at 720x1280 and rides the real bottom edge on a taller phone."
     },
     {
      "name": "_dress_skill_button",
-     "line": 767,
+     "line": 780,
      "args": "button: Button, title: String",
      "doc": "Skill card dress: painted face left, title one line, why under it, all inside the button. Portrait face 64px, landscape 44px in the compact row. Children ignore the mouse so the button owns the tap."
     },
     {
      "name": "_order_title",
-     "line": 855,
+     "line": 868,
      "args": "button: Button"
     },
     {
      "name": "_order_state",
-     "line": 859,
+     "line": 872,
      "args": "button: Button"
     },
     {
      "name": "_order_icon",
-     "line": 863,
+     "line": 876,
      "args": "button: Button"
     },
     {
      "name": "_set_order_font",
-     "line": 869,
+     "line": 882,
      "args": "label: Label, size: int",
      "doc": "Font size plus the screen-scale authored meta, so an orientation swap is not undone by the next sweep."
     },
     {
      "name": "_layout_order_buttons",
-     "line": 878,
+     "line": 891,
      "args": "",
      "doc": "Rects from the pure spec, both orientations. Portrait two readable rows, landscape one compact row. Children re-dress to the row height so icons and words fit inside, never massive, never clipped."
     },
     {
      "name": "_paint_order_buttons",
-     "line": 962,
+     "line": 975,
      "args": "",
      "doc": "Disabled order buttons dim their children too; the button style alone left bright icons on dead orders."
     },
     {
      "name": "_button",
-     "line": 976,
+     "line": 989,
      "args": "layer: Node, text: String, pos: Vector2, on_press: Callable"
     },
     {
      "name": "_restart",
-     "line": 988,
+     "line": 1001,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 1018,
+     "line": 1031,
      "args": "",
      "doc": "Bloodline air names whose country the fight is in: the first wild foe's dominant line, frozen at fight start because fights take no world time."
     },
     {
      "name": "_on_exit",
-     "line": 1037,
+     "line": 1050,
      "args": ""
     },
     {
      "name": "_resolve_pending",
-     "line": 1047,
+     "line": 1060,
      "args": "force_loss: bool = false"
     },
     {
      "name": "_apply_camera",
-     "line": 1086,
+     "line": 1099,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 1096,
+     "line": 1109,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 1114,
+     "line": 1127,
      "args": "event: InputEvent",
      "doc": "Two raw touches pinch (phone), magnify/wheel zoom (desktop), one finger drags/taps as emulated mouse, and taps on UI never reach the board. Pinch never selects: press drag saturates."
     },
     {
      "name": "_process",
-     "line": 1174,
+     "line": 1187,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1280,
+     "line": 1293,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_order",
-     "line": 1320,
+     "line": 1333,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1338,
+     "line": 1351,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1371,
+     "line": 1384,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "fanfare_notes",
-     "line": 1391,
+     "line": 1404,
      "args": "",
      "doc": "The victory fanfare is music, not an effect: both notes pay the Music row like the battle pulse, so turning music down quiets the celebration too. Part and state tones stay effects. Pure table, pinned."
     },
     {
      "name": "move_tone",
-     "line": 1407,
+     "line": 1420,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1441,
+     "line": 1454,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1463,
+     "line": 1476,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1483,
+     "line": 1496,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1498,
+     "line": 1511,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1529,
+     "line": 1542,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "_big_beat",
-     "line": 1570,
+     "line": 1583,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1608,
+     "line": 1621,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1618,
+     "line": 1631,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1633,
+     "line": 1646,
      "args": "part_id: String"
     },
     {
      "name": "floater_rise",
-     "line": 1654,
+     "line": 1667,
      "args": "reduce: bool = false",
      "doc": "Damage and heal numbers rise and fade. Reduce motion holds the number where it landed; the fade still reads, like the feed hearts. Pure, pinned by the suite."
     },
     {
      "name": "_floater",
-     "line": 1658,
+     "line": 1671,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1682,
+     "line": 1695,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_capture_reveal",
-     "line": 1903,
+     "line": 1916,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 1998,
+     "line": 2011,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 2035,
+     "line": 2048,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2361,
+     "line": 2374,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2572,
+     "line": 2585,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2682,
+     "line": 2695,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2690,
+     "line": 2703,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2706,
+     "line": 2719,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2716,
+     "line": 2729,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2890,
+     "line": 2903,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_net_ready_usable",
-     "line": 2899,
+     "line": 2912,
      "args": "actor: Dictionary",
      "doc": "The foe Net would capture on tap, or empty. Core net_ready_foe is the window; warlord, empty hands, and already-moved-out-of-reach close it here so the button never promises a capture act() cannot pay."
     },
     {
      "name": "_refresh_orders",
-     "line": 2916,
+     "line": 2929,
      "args": "actor_id: String = \"\"",
      "doc": "Order buttons tell the truth: one actor, read once from the core clock, labels that actor only, enabled only when the order can fire. Capture buttons carry the exact next step in their state words. No hint bar, no log bar."
     },
     {
      "name": "_build_tile_tells",
-     "line": 3084,
+     "line": 3097,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 3150,
+     "line": 3163,
      "args": ""
     }
    ],
@@ -1206,7 +1206,7 @@
     "res://src/weather_air.gd"
    ],
    "extends": "Node3D",
-   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Live touch points by index, for two-finger pinch. Magnify gestures alone never reached the phone (farm learned this first), so pinch is tracked from raw touches; magnify/wheel stay desktop paths. Timed moves in flight: id -> {from, to, t, dur, bloodline, limbs}. Presentation only; the core already resolved. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
+   "doc": "Slice 1 auto-battle, in 3D. Everything is 3D: tile grid with real height, creature bodies wearing their parts, gambits driving. This scene only draws src/battle.gd; the core is pure data underneath. Pause, step, restart, Keep, Farm. Live empire, gambits still locked when this fight began: a capture here is the first, and the victory panel names what it earned (TODO 5). Live touch points by index, for two-finger pinch. Magnify gestures alone never reached the phone (farm learned this first), so pinch is tracked from raw touches; magnify/wheel stay desktop paths. Timed moves in flight: id -> {from, to, t, dur, bloodline, limbs}. Presentation only; the core already resolved. Captured prey stays on the field fighting the net until its struggle settles; id -> seconds left on the field. Reference portrait frame. Stretch aspect is expand, so a taller or wider phone grows the canvas past 720x1280; every battle control anchors to the edge it belongs to instead of floating at fixed pixels with void below it (audit 18)."
   },
   {
    "path": "main.tscn",
@@ -1220,93 +1220,93 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 643,
-   "bytes": 23513,
+   "lines": 651,
+   "bytes": 23864,
    "functions": [
     {
      "name": "wide_rect",
-     "line": 77,
+     "line": 78,
      "args": "name: String, size: Vector2",
      "doc": "One landscape rect at a canvas size, pure."
     },
     {
      "name": "_wide",
-     "line": 90,
+     "line": 91,
      "args": "c: Control, name: String"
     },
     {
      "name": "_ready",
-     "line": 148,
+     "line": 149,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 157,
+     "line": 158,
      "args": "what: int",
      "doc": "Android Back closes Settings first through close(), so Back saves and applies like Close (TODO 1); at the root it goes up a screen, to the farm."
     },
     {
      "name": "_process",
-     "line": 166,
+     "line": 167,
      "args": "delta: float"
     },
     {
      "name": "_roster",
-     "line": 193,
+     "line": 194,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 200,
+     "line": 201,
      "args": ""
     },
     {
      "name": "_label",
-     "line": 253,
+     "line": 254,
      "args": "layer: Node, text: String, pos: Vector2, size: int, color: Color"
     },
     {
      "name": "_fs",
-     "line": 276,
+     "line": 277,
      "args": "base: int",
      "doc": "Font size at card scale: the landscape card is smaller, so its words step down instead of clipping their zones."
     },
     {
      "name": "_build_ui",
-     "line": 322,
+     "line": 323,
      "args": ""
     },
     {
      "name": "_frame_body",
-     "line": 430,
+     "line": 431,
      "args": "",
      "doc": "The body slides into the card window in both orientations."
     },
     {
      "name": "_apply_frame",
-     "line": 447,
+     "line": 448,
      "args": "pose: Dictionary",
      "doc": "Apply one framing pose to body root and plinth together."
     },
     {
      "name": "_start_card_motion",
-     "line": 466,
+     "line": 467,
      "args": "dir: int",
      "doc": "Card flip and slide on prev/next. Input never waits: arrows stay live mid slide and a new tap restarts the beat on the card it lands on. Rest state restores exact."
     },
     {
      "name": "_toggle_assignment",
-     "line": 475,
+     "line": 476,
      "args": ""
     },
     {
      "name": "_refresh",
-     "line": 489,
+     "line": 490,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 629,
+     "line": 637,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1325,6 +1325,7 @@
     "SettingsLive",
     "PauseToolkit",
     "SettingsPanel",
+    "BattleRead",
     "FRAME_PATH",
     "SOCKET_X",
     "SOCKET_Y",
@@ -1338,6 +1339,7 @@
     "res://addons/ui_kit/ui_kit.gd",
     "res://assets/icons/icon_action_advance.webp",
     "res://assets/icons/icon_action_retreat.webp",
+    "res://src/battle_read.gd",
     "res://src/bloodlines.gd",
     "res://src/button_style.gd",
     "res://src/creature_body.gd",
@@ -1798,8 +1800,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2168,
-   "bytes": 103505,
+   "lines": 2193,
+   "bytes": 104699,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2392,8 +2394,8 @@
   {
    "path": "src/battle_read.gd",
    "kind": "gd",
-   "lines": 563,
-   "bytes": 18379,
+   "lines": 587,
+   "bytes": 19234,
    "functions": [
     {
      "name": "side_color",
@@ -2430,60 +2432,60 @@
     },
     {
      "name": "tile_spec",
-     "line": 192,
+     "line": 216,
      "args": "kind: String"
     },
     {
      "name": "terrain_color",
-     "line": 215,
+     "line": 239,
      "args": "level: int, kind: String = \"\"",
      "doc": "Terrain tiers stay distinct under the move wash: deep meadow low, meadow, dry olive, pale stone high. Painted ground kinds override with their own hue."
     },
     {
      "name": "capture_state",
-     "line": 239,
+     "line": 263,
      "args": "state: Dictionary",
      "doc": "Capture path in plain button words (Micheal, 2026-12-26: Keep useless, go). One verb: Net. Any stunned wild foe is the moment; before that the button says the plain next step, fill poise. Ready means the core would capture on tap."
     },
     {
      "name": "matchup_word",
-     "line": 291,
+     "line": 315,
      "args": "matchup: int",
      "doc": "Matchup in one plain word. 99 means no matchup was read, so no word prints."
     },
     {
      "name": "mini_word",
-     "line": 346,
+     "line": 370,
      "args": "u: Dictionary",
      "doc": "The one word a mini plate may carry. Capture state outranks everything: a stunned wild foe is the net moment and says so. Trait and long status lists never print here; the target card owns those."
     },
     {
      "name": "chip_shows_name",
-     "line": 421,
+     "line": 445,
      "args": "index: int",
      "doc": "Strip faces carry no names at all. Six truncated names repeated the plates as noise."
     },
     {
      "name": "chevron_offset",
-     "line": 427,
+     "line": 451,
      "args": "t: float, reduce_motion: bool",
      "doc": "Actor chevron bob: fast, small, bounded. Reduce motion parks it at rest through the same call."
     },
     {
      "name": "chip_width",
-     "line": 435,
+     "line": 459,
      "args": "panel_w: float, count: int",
      "doc": "Strip face width inside the panel: every living unit up to the cap shares the row, never overflow."
     },
     {
      "name": "why_fit",
-     "line": 464,
+     "line": 488,
      "args": "wide: bool",
      "doc": "Skill why fit: the longest whys wrap to two lines (Ram numbers, Smoke Veil reach). Font height runs about 1.45x font size, so the old area (46px portrait, 40px landscape, spacing 3) held one line and clipped the poise number and the reach word. Offsets and spacing here hold both lines whole inside t"
     },
     {
      "name": "bar_spec",
-     "line": 554,
+     "line": 578,
      "args": ""
     }
    ],
@@ -5458,8 +5460,8 @@
   {
    "path": "tests/test_battle_read.gd",
    "kind": "gd",
-   "lines": 585,
-   "bytes": 22923,
+   "lines": 618,
+   "bytes": 24259,
    "functions": [
     {
      "name": "check",
@@ -9630,6 +9632,35 @@
    ],
    "extends": "SceneTree",
    "doc": "Farm rebuild render walk, one orientation per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/farmrebuild_render.gd -- portrait_before Suffix names the shot; size follows the suffix word."
+  },
+  {
+   "path": "tools/firstcapture_render.gd",
+   "kind": "gd",
+   "lines": 75,
+   "bytes": 2180,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn",
+    "res://roster.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "First-capture earn words render (TODO 5): locked roster card naming the earn source, and the victory panel naming the unlock, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/firstcapture_render.gd -- portrait card -s tools/firstcapture_render.gd -- portrait victory"
   },
   {
    "path": "tools/heads_render.gd",

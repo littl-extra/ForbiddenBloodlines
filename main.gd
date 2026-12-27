@@ -59,6 +59,10 @@ var _cam_zoom := 1.55
 var _dragging := false
 var _resolved := false
 var auto_mode := false
+## Live empire, gambits still locked when this fight
+## began: a capture here is the first, and the victory
+## panel names what it earned (TODO 5).
+var _gambits_locked_at_start := false
 var _auto_button: Button
 var _wait_button: Button
 var _gambits_button: Button
@@ -325,9 +329,11 @@ func _build_ui() -> void:
 		_editor.visible = not _editor.visible
 		_refresh_editor())
 	# No gambits, no Auto, until earned: a live empire that
-	# has not captured yet fights by hand. Demo fights keep
-	# the full kit; they are not the player's beginning.
+	# has not captured yet fights by hand. The gate fails
+	# closed: no live empire read, no buttons either.
 	var gs0 = get_node_or_null("/root/GameState")
+	_gambits_locked_at_start = gs0 != null \
+		and gs0.empire_live and not gs0.gambits_unlocked()
 	if gs0 == null or not gs0.empire_live or not gs0.gambits_unlocked():
 		_gambits_button.visible = false
 		_auto_button.visible = false
@@ -743,8 +749,15 @@ func _endgame() -> void:
 		u["max_hp"] = int(u["max_hp"]) * 2
 		u["hp"] = u["max_hp"]
 	auto_mode = true
+	# Watch mode runs Auto, so its door must show even
+	# where the earn gate hid it: Auto on with no way
+	# to turn it off is a trap, not a ceiling.
+	if _gambits_button:
+		_gambits_button.visible = true
 	if _auto_button:
+		_auto_button.visible = true
 		_auto_button.text = "Auto: on"
+	_layout_order_buttons()
 	_refresh()
 
 
@@ -3701,7 +3714,8 @@ func _refresh() -> void:
 		for u in battle.units:
 			if bool(u["captured"]):
 				captured += 1
-		_victory_label.text = ("Victory!\nCaptured %d. The empire grows." % captured) if winner == "player" else "Defeat.\nKnocked out, never lost. Rest and return."
+		_victory_label.text = BattleRead.victory_text(
+			winner, captured, _gambits_locked_at_start)
 		_victory_panel.visible = true
 		if winner == "player":
 			# The standing squad hops, staggered, never in

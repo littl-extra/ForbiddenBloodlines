@@ -17,6 +17,7 @@ const SettingsLive = preload("res://src/settings_live.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
+const BattleRead = preload("res://src/battle_read.gd")
 
 var _index := 0
 var _portrait_root: Node3D
@@ -615,7 +616,14 @@ func _refresh() -> void:
 	_card_label(line1, 0.115, 0.892, 0.89, 0.922, 21,
 		Color(1.0, 0.90, 0.65))
 	var gambits: Array = c.get("gambits", [])
-	_card_label("Gambits: %d lines" % gambits.size(), 0.115, 0.922,
+	# Locked reads as a goal with its earn source named
+	# (TODO 5): no bare "0 lines" before first capture.
+	var gs_card = get_node_or_null("/root/GameState")
+	var gambits_unlocked: bool = gs_card == null \
+		or not gs_card.empire_live \
+		or gs_card.gambits_unlocked()
+	_card_label(BattleRead.gambit_card_text(
+		gambits_unlocked, gambits.size()), 0.115, 0.922,
 		0.89, 0.952, 21, Color(0.88, 0.92, 1.0))
 	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()],
 		Vector2(24, 30), 30, Color(0.85, 0.85, 0.95))
