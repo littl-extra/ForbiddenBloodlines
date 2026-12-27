@@ -258,16 +258,24 @@ func move_to(target: Vector2i) -> Dictionary:
 	# or a long march leaves its own road in fog.
 	for step in path:
 		reveal(step, REVEAL_RADIUS)
-	var found := ""
-	var cache := cache_at(target)
-	var cache_key := "%d,%d" % [target.x, target.y]
-	if cache != "" and not caches_taken.has(cache_key):
-		caches_taken[cache_key] = true
-		inventory[cache] = int(inventory.get(cache, 0)) + 2
-		found = cache
-		_log("Found a cache: +2 %s." % cache)
+	# The road walked is the road gathered: a cache
+	# stepped on mid-march pays like the destination,
+	# or the beacons on the walked road stand uncollected
+	# behind the warband. Each pays once, ever.
+	var found_all: Array = []
+	for i in range(1, path.size()):
+		var step: Vector2i = path[i]
+		var cache := cache_at(step)
+		var cache_key := "%d,%d" % [step.x, step.y]
+		if cache != "" and not caches_taken.has(cache_key):
+			caches_taken[cache_key] = true
+			inventory[cache] = int(inventory.get(cache, 0)) + 2
+			found_all.append({"cache": cache, "at": step})
+			_log("Found a cache: +2 %s." % cache)
+	var found := String(found_all[0]["cache"]) \
+		if not found_all.is_empty() else ""
 	return {"ok": true, "cost": cost, "move_left": move_left,
-		"path": path, "found": found}
+		"path": path, "found": found, "found_all": found_all}
 
 
 ## Fog of war: marching reveals the land around the warband.

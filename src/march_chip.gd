@@ -119,6 +119,32 @@ static func spec(input: Dictionary) -> Dictionary:
 	return out
 
 
+## Pure arrival read: where the march landed, plus every
+## cache gathered on the road, grouped by resource in
+## the order first found. No finds, no extra words.
+static func arrival_message(place: String,
+		found_all: Array) -> String:
+	var totals: Dictionary = {}
+	var order: Array = []
+	for entry in found_all:
+		if not (entry is Dictionary):
+			continue
+		var cache := String(entry.get("cache", ""))
+		if cache == "":
+			continue
+		if not totals.has(cache):
+			order.append(cache)
+		totals[cache] = int(totals.get(cache, 0)) + 2
+	var words := "Marched. %s" % place
+	if order.is_empty():
+		return words
+	var parts: Array = []
+	for cache in order:
+		parts.append("+%d %s" % [int(totals[cache]),
+			String(cache).capitalize()])
+	return words + " Found " + ", ".join(parts) + "."
+
+
 static func _fight_state(node: Dictionary,
 		spire_unlocked: bool) -> Dictionary:
 	var kind := String(node.get("kind", ""))

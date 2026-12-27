@@ -28,10 +28,14 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	var world = scene.world
-	var result: Dictionary = world.move_to(Vector2i(28, 100))
-	var road_seen := bool(result["ok"])
-	for step in result.get("path", []):
-		if not world.is_explored(step):
+	# Through the real confirm door, so the arrival
+	# words and the gathered mid-road cache show.
+	scene._ask_march(Vector2i(28, 100))
+	scene._confirm_march()
+	scene._process(10.0)
+	var road_seen: bool = world.warband_pos == Vector2i(28, 100)
+	for x in range(8, 29):
+		if not world.is_explored(Vector2i(x, 100)):
 			road_seen = false
 	scene._rebuild()
 	scene._cam_target = scene.hex_to_world(Vector2i(18, 100))
@@ -40,11 +44,13 @@ func _run() -> void:
 	for i in 40:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	print("MARCHFOG ", label, " ok=", result["ok"],
-		" road_seen=", road_seen,
+	print("MARCHFOG ", label, " road_seen=", road_seen,
 		" off_road_fogged=",
 		not world.is_explored(Vector2i(18, 80)),
-		" explored=", world.explored.size())
+		" explored=", world.explored.size(),
+		" wood=", int(world.inventory["wood"]),
+		" cache_taken=", world.caches_taken.has("18,100"),
+		" message=", scene._message)
 	var img := root.get_texture().get_image()
 	var path := OUT_DIR + "marchfog_" + label + ".png"
 	img.save_png(path)

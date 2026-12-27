@@ -1577,7 +1577,10 @@ func _confirm_march() -> void:
 	if bool(result["ok"]):
 		_buzz_march()
 		var node: Dictionary = world.node_at(cell)
-		_message = "Marched. %s" % (node["name"] if not node.is_empty() else "Open ground.")
+		_message = MarchChip.arrival_message(
+			String(node["name"]) if not node.is_empty()
+			else "Open ground.",
+			result.get("found_all", []))
 		_rebuild()
 		# Walk the road that was paid for, hex by hex. The map
 		# already shows the destination; the squad earns it.

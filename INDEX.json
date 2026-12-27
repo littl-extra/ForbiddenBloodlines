@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2272,
-   "bytes": 79446,
+   "lines": 2275,
+   "bytes": 79502,
    "functions": [
     {
      "name": "_ready",
@@ -227,79 +227,79 @@
     },
     {
      "name": "_fight",
-     "line": 1598,
+     "line": 1601,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1637,
+     "line": 1640,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1667,
+     "line": 1670,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1673,
+     "line": 1676,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1681,
+     "line": 1684,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1695,
+     "line": 1698,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1758,
+     "line": 1761,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1802,
+     "line": 1805,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1923,
+     "line": 1926,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 1984,
+     "line": 1987,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 1991,
+     "line": 1994,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2200,
+     "line": 2203,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2211,
+     "line": 2214,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2232,
+     "line": 2235,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1792,8 +1792,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1968,
-   "bytes": 93602,
+   "lines": 2006,
+   "bytes": 95489,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3165,8 +3165,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 670,
-   "bytes": 23865,
+   "lines": 678,
+   "bytes": 24281,
    "functions": [
     {
      "name": "_init",
@@ -3239,101 +3239,101 @@
     },
     {
      "name": "reveal",
-     "line": 276,
+     "line": 284,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 291,
+     "line": 299,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 295,
+     "line": 303,
      "args": ""
     },
     {
      "name": "node_preview",
-     "line": 307,
+     "line": 315,
      "args": "pos: Vector2i",
      "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and capture, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
     },
     {
      "name": "_defenders_line",
-     "line": 362,
+     "line": 370,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the order the fight fields them."
     },
     {
      "name": "_yield_line",
-     "line": 378,
+     "line": 386,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 389,
+     "line": 397,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 396,
+     "line": 404,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 433,
+     "line": 441,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 459,
+     "line": 467,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "battle_roster",
-     "line": 469,
+     "line": 477,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "award_xp",
-     "line": 517,
+     "line": 525,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 536,
+     "line": 544,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 589,
+     "line": 597,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 599,
+     "line": 607,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 612,
+     "line": 620,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 636,
+     "line": 644,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 669,
+     "line": 677,
      "args": "line: String"
     }
    ],
@@ -4165,8 +4165,8 @@
   {
    "path": "src/march_chip.gd",
    "kind": "gd",
-   "lines": 201,
-   "bytes": 6258,
+   "lines": 227,
+   "bytes": 7040,
    "functions": [
     {
      "name": "spec",
@@ -5660,8 +5660,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 811,
-   "bytes": 34223,
+   "lines": 848,
+   "bytes": 35916,
    "functions": [
     {
      "name": "check",
@@ -9868,8 +9868,8 @@
   {
    "path": "tools/marchfog_render.gd",
    "kind": "gd",
-   "lines": 53,
-   "bytes": 1589,
+   "lines": 59,
+   "bytes": 1835,
    "functions": [
     {
      "name": "_init",

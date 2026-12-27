@@ -79,6 +79,43 @@ func _init() -> void:
 	check("refused march reveals nothing",
 		not refused_world.is_explored(Vector2i(28, 100)))
 
+	# Caches stepped on mid-march pay like the destination:
+	# the wood cache at (18, 100) sits on the road east,
+	# so marching past it to (28, 100) gathers it, walking
+	# the road again pays nothing twice, and a refused
+	# march gathers nothing.
+	var cache_world = Expedition.new(42)
+	check("road cache stands mid-march, control",
+		Expedition.cache_at(Vector2i(18, 100)) == "wood"
+		and Expedition.cache_at(Vector2i(28, 100)) == "")
+	var cache_march := cache_world.move_to(Vector2i(28, 100))
+	var found_all: Array = cache_march.get("found_all", [])
+	check("march gathers cache stepped on mid-road",
+		bool(cache_march["ok"]) and found_all.size() == 1
+		and String(found_all[0].get("cache", "")) == "wood"
+		and found_all[0].get("at", Vector2i.ZERO) == Vector2i(18, 100)
+		and int(cache_world.inventory["wood"]) == 2
+		and cache_world.caches_taken.has("18,100"))
+	cache_world.move_left = 30
+	var rewalk := cache_world.move_to(Vector2i(8, 100))
+	check("re-walking a taken cache pays nothing twice",
+		bool(rewalk["ok"])
+		and rewalk.get("found_all", [1]).is_empty()
+		and int(cache_world.inventory["wood"]) == 2)
+	var refused_cache = Expedition.new(42)
+	refused_cache.move_to(Vector2i(188, 100))
+	check("refused march gathers no cache",
+		int(refused_cache.inventory["wood"]) == 0
+		and refused_cache.caches_taken.is_empty())
+	check("arrival words name every find, grouped",
+		MarchChip.arrival_message("Open ground.", [
+			{"cache": "wood", "at": Vector2i(18, 100)},
+			{"cache": "fiber", "at": Vector2i(20, 96)},
+			{"cache": "wood", "at": Vector2i(28, 96)}])
+			== "Marched. Open ground. Found +4 Wood, +2 Fiber."
+		and MarchChip.arrival_message("Thorn Den", [])
+			== "Marched. Thorn Den")
+
 	# Den battle roster: any wild nets, no flag.
 	world.move_left = 30
 	world.move_to(Vector2i(18, 88))

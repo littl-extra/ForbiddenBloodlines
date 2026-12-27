@@ -1913,6 +1913,26 @@ does not ship. Introduce the consumers.
   on mid-march (eyes saw wood/fiber beacons on the
   walked road, uncollected; only the destination
   pays), then march preview and pinch audit.
+- Road walked is road gathered 2026-12-27
+  (watchdog): move_to collected only the destination
+  cache, so a cache stepped on mid-march stood
+  beaconed and uncollected behind the warband. Core
+  now gathers every cache on the walked path, once
+  ever, and the arrival words name the finds grouped
+  (Found +4 Wood, +2 Fiber) through MarchChip.
+  Pins in test_expedition, red before green, re-walk
+  and refused march as controls; render tool
+  tools/marchfog_render.gd now marches through the
+  real confirm door. 22 of 23 suites green, zero
+  script errors (2,853 PASS); eyes map both
+  orientations, arrival words whole, Wood 2 in the
+  bar, off-road caches still beaconed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 4. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next in item 4: march preview
+  and pinch audit.
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path
