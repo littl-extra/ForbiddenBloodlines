@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10247,
-   "bytes": 324614
+   "lines": 10276,
+   "bytes": 325350
   },
   {
    "path": "README.md",
@@ -561,8 +561,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1429,
-   "bytes": 52951,
+   "lines": 1460,
+   "bytes": 54020,
    "functions": [
     {
      "name": "_ready",
@@ -675,23 +675,23 @@
     },
     {
      "name": "_rebuild_world",
-     "line": 1015,
+     "line": 1041,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1315,
+     "line": 1346,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1380,
+     "line": 1411,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1408,
+     "line": 1439,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1737,
-   "bytes": 82014,
+   "lines": 1756,
+   "bytes": 82987,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3393,8 +3393,8 @@
   {
    "path": "src/farm_life.gd",
    "kind": "gd",
-   "lines": 225,
-   "bytes": 7494,
+   "lines": 238,
+   "bytes": 7966,
    "functions": [
     {
      "name": "worker_spot",
@@ -3402,26 +3402,32 @@
      "args": "job: String"
     },
     {
+     "name": "squad_spot",
+     "line": 54,
+     "args": "index: int",
+     "doc": "Where a squad creature waits on the farm: beside you on the path's east edge, first creature nearest your start, the rest stepping north and south so nobody stacks. Workers keep their chore spots; this row is home, not a job."
+    },
+    {
      "name": "crop_stage",
-     "line": 70,
+     "line": 83,
      "args": "state: String, frac: float",
      "doc": "Crop stage from core truth. frac is growth over the crop's grow_seconds. Sprout, growing, tall, ready: four silhouettes a phone can tell apart, so a field reads its own progress without a label."
     },
     {
      "name": "crop_height",
-     "line": 84,
+     "line": 97,
      "args": "stage: String, frac: float",
      "doc": "Stalk height per stage, world units. Ready stands tallest; a sprout barely clears the soil."
     },
     {
      "name": "crop_color",
-     "line": 104,
+     "line": 117,
      "args": "crop: String, stage: String",
      "doc": "Crop colors by kind and stage. Wheat golds as it ripens, turnip shows its purple shoulder, ember pepper carries red fruit. Green first for all: young growth is young growth."
     },
     {
      "name": "day_light",
-     "line": 204,
+     "line": 217,
      "args": "fraction: float",
      "doc": "Day-phase light warmth from the farm clock fraction (0 dawn, 1 day end). Dawn and dusk run warm and low, midday is the palette farm row untouched, late day deepens toward indigo so End Day feels like evening. Presentation only: the clock is core truth, light never feeds back into it. Sun elevation i"
     }
@@ -5793,8 +5799,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 634,
-   "bytes": 26957,
+   "lines": 651,
+   "bytes": 27683,
    "functions": [
     {
      "name": "check",
@@ -9379,8 +9385,8 @@
   {
    "path": "tools/farm_render.gd",
    "kind": "gd",
-   "lines": 34,
-   "bytes": 985,
+   "lines": 52,
+   "bytes": 1666,
    "functions": [
     {
      "name": "_init",

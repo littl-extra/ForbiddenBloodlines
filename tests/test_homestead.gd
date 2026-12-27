@@ -349,6 +349,23 @@ func _init() -> void:
 	check("kitchen closes", not scene._recipe_panel.visible)
 	check("creatures button always open", not scene._eggs_button.disabled and scene._eggs_button.text == "Creatures")
 	check("workers button plain words", scene._workers_button.text == "Put creatures to work")
+	# First minute (TODO 2): you and your one creature both
+	# stand on the farm. Squad creatures idle beside you,
+	# workers keep their chores, nobody stands twice.
+	var bodies: Array = FarmScene.farm_bodies(
+		[{"id": "w1", "assigned_job": "mill"}],
+		[{"id": "starter", "assignment": "squad"},
+			{"id": "second", "assignment": "squad"},
+			{"id": "w1", "assignment": "working"}])
+	var squad_homes: Array = []
+	for entry in bodies:
+		if String(entry["job"]) == "idle":
+			squad_homes.append(entry["home"])
+	check("squad creatures stand on the farm beside you",
+		bodies.size() == 3 and squad_homes.size() == 2
+		and (squad_homes[0] as Vector3).distance_to(
+			Vector3(0, 0, 4.2)) < 2.0
+		and squad_homes[0] != squad_homes[1])
 	# Layout truth (audit 18 remainder): farm rows ride the
 	# bottom and right edges, the night report centers, words
 	# wrap inside the frame on a taller or wider phone.

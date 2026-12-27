@@ -46,6 +46,19 @@ static func worker_spot(job: String) -> Vector3:
 	return WORKER_SPOTS.get(job, Vector3(1.6, 0, 4.6))
 
 
+## Where a squad creature waits on the farm: beside you
+## on the path's east edge, first creature nearest your
+## start, the rest stepping north and south so nobody
+## stacks. Workers keep their chore spots; this row is
+## home, not a job.
+static func squad_spot(index: int) -> Vector3:
+	var steps := [0.0, -1.4, 1.4, -2.8, 2.8]
+	var column := index / steps.size()
+	return WORKER_SPOTS["idle"] + Vector3(
+		1.2 * float(column), 0,
+		float(steps[index % steps.size()]))
+
+
 ## The job a worker body should show. Mill and cook
 ## only work while their queue holds something; with
 ## an empty queue the miller rests and the cook idles

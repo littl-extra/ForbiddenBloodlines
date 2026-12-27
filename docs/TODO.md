@@ -1668,6 +1668,26 @@ does not ship. Introduce the consumers.
 - Farm first minute: one creature and you visible, four
   plots, plain bar Sow/Kitchen/Creatures/Menu,
   objective one line, no unexplained words.
+- Your creature stands with you 2026-12-27 (watchdog):
+  only workers had farm bodies, so the starter never
+  stood on the farm at all. Squad creatures now idle
+  beside you on the path's east edge (farm_bodies pure
+  table, FarmLife.squad_spot row, nobody stands twice,
+  KO squad down where it waits). Pin in test_homestead,
+  red before green. Farm render tool bound to the
+  GameState empire like openingart (script loop added
+  the scene before the autoload built it, so renders
+  showed a farm with no roster) and prints roster/body
+  counts. 22 of 23 suites green, zero script errors
+  (2,796 PASS); eyes farm both orientations, Ember Pup
+  beside you with nameplate, bar plain. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 2. Baseline red unchanged, not
+  this slice: test_expedition 6 FAIL (den
+  fight/respawn/preview, march chip); main front owns
+  that slice and the pipe. Next in item 2: objective
+  one line on the farm top panel (status shows tap
+  instructions only; objective lives on map/dawn).
 
 ## 3. Farm by hand (Stage 0)
 

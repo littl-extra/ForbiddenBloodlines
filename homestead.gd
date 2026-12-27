@@ -1012,6 +1012,32 @@ func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color,
 	return instance
 
 
+## Every creature body standing on the farm, pure: workers
+## at their chores, squad creatures idle beside you (first
+## minute, TODO 2: one creature and you, both visible).
+## A working roster creature stands once, at its chore.
+static func farm_bodies(workers: Array,
+		roster: Array) -> Array:
+	var entries: Array = []
+	var standing := {}
+	for worker in workers:
+		var job := String(worker.get("assigned_job", ""))
+		entries.append({"creature": worker, "job": job,
+			"home": FarmLife.worker_spot(job)})
+		standing[String(worker.get("id", ""))] = true
+	var squad_i := 0
+	for creature in roster:
+		if String(creature.get("assignment", "squad")) \
+				!= "squad":
+			continue
+		if standing.has(String(creature.get("id", ""))):
+			continue
+		entries.append({"creature": creature, "job": "idle",
+			"home": FarmLife.squad_spot(squad_i)})
+		squad_i += 1
+	return entries
+
+
 func _rebuild_world() -> void:
 	for child in _world.get_children():
 		_world.remove_child(child)
@@ -1249,23 +1275,27 @@ func _rebuild_world() -> void:
 			puff_mat.transparency = \
 				BaseMaterial3D.TRANSPARENCY_ALPHA
 			_smoke_puffs.append(puff)
-	# Worker bodies at their chores. Spots and facing
-	# match the zones: field hands face the plots from
-	# the path edge, miller and cook face their station,
-	# the hauler paces between stations, the guard holds
-	# the gate. The old mill spot sat by the coop, a
-	# leftover from before the zone rebuild.
+	# Creature bodies: workers at their chores, squad
+	# idle beside you. Spots and facing match the zones:
+	# field hands face the plots from the path edge,
+	# miller and cook face their station, the hauler
+	# paces between stations, the guard holds the gate.
 	var facings := {
 		"farm": 2.7, "water_brew": 2.7, "mill": -0.45,
 		"cook": -0.45, "haul_mine": 0.0, "guard_hunt": 2.9,
 		"coop": 0.6, "idle": -0.8, "rest": -0.8,
 	}
 	var worker_i := 0
-	for worker in farm.workers:
+	var gs_bodies = get_node_or_null("/root/GameState")
+	var roster: Array = []
+	if gs_bodies != null and gs_bodies.homestead == farm:
+		roster = gs_bodies.roster()
+	for entry in farm_bodies(farm.workers, roster):
+		var worker: Dictionary = entry["creature"]
 		var body := CreatureBody.build(worker)
 		body.scale = Vector3.ONE * 1.0
-		var job := String(worker.get("assigned_job", ""))
-		var home := FarmLife.worker_spot(job)
+		var job := String(entry["job"])
+		var home: Vector3 = entry["home"]
 		body.position = home
 		body.rotation.y = float(facings.get(job, -PI / 4.0))
 		_world.add_child(body)
@@ -1281,6 +1311,7 @@ func _rebuild_world() -> void:
 			body.add_child(prop)
 			prop.visible = effective == job
 		_worker_bodies.append({"body": body, "home": home,
+			"id": String(worker.get("id", "")),
 			"bubble": TalkBubble.build(body, 2.35),
 			"job": job, "effective": effective,
 			"facing": float(facings.get(job, -PI / 4.0)),
