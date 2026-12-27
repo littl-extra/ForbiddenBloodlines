@@ -1758,6 +1758,26 @@ does not ship. Introduce the consumers.
   preview, march chip); main front owns that slice
   and the pipe. Next in item 3: till/sow/water/
   harvest states and locked-plot clear audit.
+- Locked gate in core 2026-12-27 (watchdog): till
+  refused locked land and the screen cleared it for
+  2 wood, but sow, water, and harvest never read the
+  lock, so a forced or saved state farmed locked land
+  and harvest unlocked it free. Clearing is core truth
+  now (clear_plot, CLEAR_WOOD_COST, pays once, locked
+  only, junk refuses); sow/water/harvest refuse locked
+  like till; the screen only says what happened and
+  names the price from the one constant. Pins in
+  test_homestead, red before green (7 FAIL), cleared
+  plot tills as positive control. 22 of 23 suites
+  green, zero script errors (2,790 PASS); eyes farm
+  both orientations, locked grass distinct from bare
+  soil, objective and bar whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: Kitchen recipes
+  have/need, queue, collect eggs audit.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.

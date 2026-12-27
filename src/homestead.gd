@@ -15,6 +15,7 @@ const Clock = preload("res://src/clock.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 
 const PLOT_COUNT := 16
+const CLEAR_WOOD_COST := 2
 const HEN_COUNT := 4
 const BAKE_SECONDS := 60.0
 const MILL_SECONDS := 30.0
@@ -82,16 +83,37 @@ func _log(text: String) -> void:
 
 # --- plots, by hand ------------------------------------------------
 
+func _plot_unlocked(index: int) -> bool:
+	return bool(plots[index].get("unlocked", index < 4))
+
+
+## Locked land clears in core, not on the screen: 2 wood
+## from the shared pantry, once, locked plots only. The
+## farm screen names the price from CLEAR_WOOD_COST and
+## pays through here, so no caller clears free or twice.
+func clear_plot(index: int) -> bool:
+	if index < 0 or index >= plots.size() or _plot_unlocked(index):
+		return false
+	if count("wood") < CLEAR_WOOD_COST:
+		return false
+	_add("wood", -CLEAR_WOOD_COST)
+	plots[index]["unlocked"] = true
+	plots[index]["state"] = "bare"
+	_log("Cleared plot %d." % (index + 1))
+	return true
+
+
 func till(index: int) -> bool:
 	if index < 0 or index >= plots.size() or plots[index]["state"] != "bare" \
-			or not bool(plots[index].get("unlocked", index < 4)):
+			or not _plot_unlocked(index):
 		return false
 	plots[index]["state"] = "tilled"
 	return true
 
 
 func sow(index: int, crop: String) -> bool:
-	if index < 0 or index >= plots.size() or plots[index]["state"] != "tilled":
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "tilled" \
+			or not _plot_unlocked(index):
 		return false
 	if not CROPS.has(crop):
 		return false
@@ -107,7 +129,8 @@ func sow(index: int, crop: String) -> bool:
 
 
 func water(index: int) -> bool:
-	if index < 0 or index >= plots.size() or plots[index]["state"] != "growing":
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "growing" \
+			or not _plot_unlocked(index):
 		return false
 	plots[index]["watered"] = true
 	return true
@@ -133,7 +156,8 @@ func tend(index: int, crop: String = "wheat") -> String:
 
 
 func harvest(index: int) -> bool:
-	if index < 0 or index >= plots.size() or plots[index]["state"] != "ready":
+	if index < 0 or index >= plots.size() or plots[index]["state"] != "ready" \
+			or not _plot_unlocked(index):
 		return false
 	var crop := String(plots[index]["crop"])
 	match crop:

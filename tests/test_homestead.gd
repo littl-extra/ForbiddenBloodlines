@@ -59,6 +59,36 @@ func _init() -> void:
 	check("turnip harvest returns seed", turnips.count("turnip_seed") == turnip_seed_before + 1)
 	check("turnip harvest yields 2", turnips.count("turnip") == 2)
 
+	# Locked land: the gate lives in core, not the screen.
+	# Sow, water, and harvest refuse a locked plot even if
+	# its state was forced, and harvest never unlocks free.
+	var locked = Homestead.new(42)
+	check("locked plot refuses till", not locked.till(4))
+	locked.plots[4]["state"] = "tilled"
+	var locked_seed := locked.count("wheat_seed")
+	check("locked plot refuses sow", not locked.sow(4, "wheat"))
+	check("locked sow spends no seed", locked.count("wheat_seed") == locked_seed)
+	locked.plots[4]["state"] = "growing"
+	locked.plots[4]["crop"] = "wheat"
+	check("locked plot refuses water", not locked.water(4))
+	locked.plots[4]["state"] = "ready"
+	check("locked plot refuses harvest", not locked.harvest(4))
+	check("locked harvest yields nothing", locked.count("wheat") == 0)
+	check("locked plot stays locked", not bool(locked.plots[4]["unlocked"]))
+	# Clearing is core truth: 2 wood, once, locked plots only.
+	var clearing = Homestead.new(42)
+	check("core owns clearing", clearing.has_method("clear_plot"))
+	if clearing.has_method("clear_plot"):
+		check("clear refuses without wood", not clearing.clear_plot(4))
+		clearing.inventory["wood"] = 2
+		check("clear pays 2 wood", clearing.clear_plot(4) and clearing.count("wood") == 0)
+		check("cleared plot unlocked", bool(clearing.plots[4]["unlocked"]))
+		clearing.inventory["wood"] = 2
+		check("clear refuses twice, no charge", not clearing.clear_plot(4) and clearing.count("wood") == 2)
+		check("clear refuses starter plot, no charge", not clearing.clear_plot(0) and clearing.count("wood") == 2)
+		check("clear refuses junk index", not clearing.clear_plot(99) and not clearing.clear_plot(-1))
+		check("cleared plot tills by hand", clearing.tend(4) == "tilled")
+
 	# Hens: three eggs a day each.
 	var hens = Homestead.new(42)
 	hens.advance(720.0)

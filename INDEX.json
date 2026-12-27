@@ -6,7 +6,7 @@
    "path": "INDEX.json",
    "kind": "json",
    "lines": 10310,
-   "bytes": 326583
+   "bytes": 326584
   },
   {
    "path": "README.md",
@@ -561,8 +561,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1488,
-   "bytes": 55309,
+   "lines": 1484,
+   "bytes": 55207,
    "functions": [
     {
      "name": "_ready",
@@ -583,115 +583,115 @@
     },
     {
      "name": "_animate_prop",
-     "line": 388,
+     "line": 384,
      "args": "entry: Dictionary, pose: Dictionary",
      "doc": "Chore props ride the pose channels: the hoe swings with the bite, spray arcs while pouring, the spoon circles, the crate sways, feed dots scatter. Props hide when the effective job is idle or rest: no tool in hand, no work claimed."
     },
     {
      "name": "_apply_camera",
-     "line": 424,
+     "line": 420,
      "args": "",
      "doc": "Camera mechanism (src/farm_yard.gd owns the spec): target, offset, and pan are yard-local; the world node is scaled by FarmYard.WORLD_SCALE, so the conversion happens exactly once, here. Deeper three-quarter angle, pinch zoom over a wide range, pan locked to the farm at every zoom."
     },
     {
      "name": "_build_avatar",
-     "line": 455,
+     "line": 451,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 464,
+     "line": 460,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 498,
+     "line": 494,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 750,
+     "line": 746,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 759,
+     "line": 755,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 764,
+     "line": 760,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 772,
+     "line": 768,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 786,
+     "line": 782,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 794,
+     "line": 790,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 806,
+     "line": 802,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 818,
+     "line": 814,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 871,
+     "line": 867,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 881,
+     "line": 877,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 903,
+     "line": 899,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 1010,
+     "line": 1006,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1065,
+     "line": 1061,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1370,
+     "line": 1366,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1435,
+     "line": 1431,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1467,
+     "line": 1463,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1821,
-   "bytes": 86358,
+   "lines": 1841,
+   "bytes": 87319,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3768,142 +3768,153 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 488,
-   "bytes": 16471,
+   "lines": 512,
+   "bytes": 17220,
    "functions": [
     {
      "name": "_init",
-     "line": 56,
+     "line": 57,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "count",
-     "line": 71,
+     "line": 72,
      "args": "item: String"
     },
     {
      "name": "_add",
-     "line": 75,
+     "line": 76,
      "args": "item: String, amount: int"
     },
     {
      "name": "_log",
-     "line": 79,
+     "line": 80,
      "args": "text: String"
     },
     {
+     "name": "_plot_unlocked",
+     "line": 86,
+     "args": "index: int"
+    },
+    {
+     "name": "clear_plot",
+     "line": 94,
+     "args": "index: int",
+     "doc": "Locked land clears in core, not on the screen: 2 wood from the shared pantry, once, locked plots only. The farm screen names the price from CLEAR_WOOD_COST and pays through here, so no caller clears free or twice."
+    },
+    {
      "name": "till",
-     "line": 85,
+     "line": 106,
      "args": "index: int"
     },
     {
      "name": "sow",
-     "line": 93,
+     "line": 114,
      "args": "index: int, crop: String"
     },
     {
      "name": "water",
-     "line": 109,
+     "line": 131,
      "args": "index: int"
     },
     {
      "name": "tend",
-     "line": 118,
+     "line": 141,
      "args": "index: int, crop: String = \"wheat\"",
      "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
     },
     {
      "name": "harvest",
-     "line": 135,
+     "line": 158,
      "args": "index: int"
     },
     {
      "name": "recipe_cost_line",
-     "line": 158,
+     "line": 182,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 171,
+     "line": 195,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 180,
+     "line": 204,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 190,
+     "line": 214,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 201,
+     "line": 225,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "collect_eggs",
-     "line": 242,
+     "line": 266,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 259,
+     "line": 283,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 275,
+     "line": 299,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 285,
+     "line": 309,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 293,
+     "line": 317,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 318,
+     "line": 342,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 329,
+     "line": 353,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 353,
+     "line": 377,
      "args": "creature_id: String"
     },
     {
      "name": "_plot_coverage",
-     "line": 362,
+     "line": 386,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 369,
+     "line": 393,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 435,
+     "line": 459,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 452,
+     "line": 476,
      "args": "roster: Array",
      "doc": "Feed a roster for a day. Every creature eats 1 meal. Favorite meals are eaten first and build bond. A hungry creature never dies; it works at half rate or fights at -2 Speed, which the caller applies from the returned hungry list. Tireless eats every other day, per DESIGN: after a day it actually at"
     }
@@ -3913,6 +3924,7 @@
     "Clock",
     "Bloodlines",
     "PLOT_COUNT",
+    "CLEAR_WOOD_COST",
     "HEN_COUNT",
     "BAKE_SECONDS",
     "MILL_SECONDS",
@@ -5799,8 +5811,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 714,
-   "bytes": 30159,
+   "lines": 744,
+   "bytes": 31870,
    "functions": [
     {
      "name": "check",

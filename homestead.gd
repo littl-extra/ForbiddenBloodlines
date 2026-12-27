@@ -205,18 +205,14 @@ func _process(delta: float) -> void:
 			if _pending_plot >= 0:
 				var index := _pending_plot
 				_pending_plot = -1
-				if index >= 4 and not bool(
-						farm.plots[index].get("unlocked", false)):
-					var gs2 = get_node_or_null("/root/GameState")
-					var wood := 0
-					if gs2 != null:
-						wood = int(gs2.inventory.get("wood", 0))
-					if wood >= 2:
-						gs2.inventory["wood"] = wood - 2
-						farm.plots[index]["unlocked"] = true
+				if not bool(farm.plots[index].get(
+						"unlocked", index < 4)):
+					# Core owns the price and the payment;
+					# the screen only says what happened.
+					if farm.clear_plot(index):
 						_message = "Cleared plot %d. Room to grow." % (index + 1)
 					else:
-						_message = "Locked land. Clear a plot for 2 wood."
+						_message = "Locked land. Clear a plot for %d wood." % Homestead.CLEAR_WOOD_COST
 					_rebuild_world()
 					return
 				var did: String = farm.tend(index, _sow_crop)
