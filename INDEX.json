@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 208,
+ "file_count": 209,
  "files": [
   {
    "path": "INDEX.json",
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1791,
-   "bytes": 84826,
+   "lines": 1821,
+   "bytes": 86358,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4426,8 +4426,8 @@
   {
    "path": "src/screen_scale.gd",
    "kind": "gd",
-   "lines": 223,
-   "bytes": 7775,
+   "lines": 266,
+   "bytes": 9155,
    "functions": [
     {
      "name": "fit",
@@ -4448,45 +4448,45 @@
     },
     {
      "name": "_orient",
-     "line": 121,
+     "line": 164,
      "args": ""
     },
     {
      "name": "factor_for",
-     "line": 132,
+     "line": 175,
      "args": "size: Vector2",
      "doc": "Pure: the one factor every screen pays. Grow-only from the 720 short side, capped, junk size reads as the reference frame."
     },
     {
      "name": "font_for",
-     "line": 139,
+     "line": 182,
      "args": "base: int, size: Vector2",
      "doc": "Pure: an authored font size at a viewport size. Junk authored sizes pass through untouched."
     },
     {
      "name": "apply_to",
-     "line": 149,
+     "line": 192,
      "args": "root_node: Node, size: Vector2",
      "doc": "Sweep a subtree: every Control carrying a font size override is set from its authored size. Controls without an override (theme-sized rows) are left to their theme; opt-outs are left alone entirely."
     },
     {
      "name": "_ready",
-     "line": 171,
+     "line": 214,
      "args": ""
     },
     {
      "name": "_on_node_added",
-     "line": 179,
+     "line": 222,
      "args": "node: Node"
     },
     {
      "name": "_schedule_sweep",
-     "line": 184,
+     "line": 227,
      "args": ""
     },
     {
      "name": "_sweep",
-     "line": 194,
+     "line": 237,
      "args": ""
     }
    ],
@@ -5879,8 +5879,8 @@
   {
    "path": "tests/test_layout.gd",
    "kind": "gd",
-   "lines": 194,
-   "bytes": 6860,
+   "lines": 335,
+   "bytes": 11675,
    "functions": [
     {
      "name": "check",
@@ -10241,6 +10241,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on tail silhouette renders: six pure tails, six foreign tails on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/tails_render.gd"
+  },
+  {
+   "path": "tools/title_render.gd",
+   "kind": "gd",
+   "lines": 55,
+   "bytes": 1921,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 17,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 21,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://title.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on title doors and build number, one orientation per run. The xvfb screen must match the window, or the safe-area clamp reads a window taller than the screen and shifts the menu stack (2026-12-27): xvfb-run -a -s \"-screen 0 720x1280x24\" godot \\ --path . --resolution 720x1280 \\ -s tools/title_render.gd -- portrait xvfb-run -a -s \"-screen 0 1280x720x24\" godot \\ --path . --resolution 1280x720 \\ -s tools/title_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
   },
   {
    "path": "tools/weather_render.gd",

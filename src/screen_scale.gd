@@ -68,6 +68,7 @@ static func layout(root_node: Node, size: Vector2,
 		safe: Rect2 = Rect2()) -> void:
 	if root_node == null:
 		return
+	var clamp_candidates: Array = []
 	for node in root_node.find_children("*", "Control", true, false):
 		var c := node as Control
 		if c.has_meta("wide_rect"):
@@ -111,11 +112,53 @@ static func layout(root_node: Node, size: Vector2,
 						+ c.offset_right - c.offset_left,
 					(c.anchor_bottom - c.anchor_top) * size.y
 						+ c.offset_bottom - c.offset_top))
-			var shift := clamp_into(rect, safe)
-			c.offset_left += shift.x
-			c.offset_right += shift.x
-			c.offset_top += shift.y
-			c.offset_bottom += shift.y
+			clamp_candidates.append([c, rect])
+	if clamp_candidates.is_empty():
+		return
+	# One shift per edge, shared by every control that
+	# intrudes on that edge: per-control clamp aligned
+	# each bottom to the safe edge, so a stacked menu
+	# collapsed onto itself and the lower door vanished
+	# under the upper (title audit, 2026-12-27). The
+	# worst visible intrusion sets the amount; hidden
+	# panels ride the same shift so opening one does
+	# not jump. A rect too big for the safe area on an
+	# axis cannot fit it and does not move on that axis.
+	for axis in 2:
+		for side in 2:
+			var amount := 0.0
+			var visible_amount := 0.0
+			var group: Array = []
+			for entry in clamp_candidates:
+				var c: Control = entry[0]
+				var rect: Rect2 = entry[1]
+				if rect.size[axis] > safe.size[axis]:
+					continue
+				var need := 0.0
+				if side == 0 and rect.position[axis] \
+						< safe.position[axis]:
+					need = safe.position[axis] \
+						- rect.position[axis]
+				elif side == 1 and rect.end[axis] \
+						> safe.end[axis]:
+					need = safe.end[axis] - rect.end[axis]
+				if need == 0.0:
+					continue
+				group.append(c)
+				if absf(need) > absf(amount):
+					amount = need
+				if c.is_visible_in_tree() \
+						and absf(need) > absf(visible_amount):
+					visible_amount = need
+			if visible_amount != 0.0:
+				amount = visible_amount
+			for c in group:
+				if axis == 0:
+					c.offset_left += amount
+					c.offset_right += amount
+				else:
+					c.offset_top += amount
+					c.offset_bottom += amount
 
 
 func _orient() -> void:

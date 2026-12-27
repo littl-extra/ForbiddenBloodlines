@@ -190,5 +190,146 @@ func _run() -> void:
 	title_scene.queue_free()
 	await process_frame
 
+	# Title doors and build number (TODO 2 audit):
+	# menu stack clear of footer, footer doors at the
+	# standard 152x44 font 17 inside the frame, build
+	# number bottom right from the one version source.
+	# Continue only exists with a save; a fake one is
+	# written only when no real save is present, and
+	# removed before any check reads the result.
+	var save_path := "user://forbidden_bloodlines_save.json"
+	var fake_save := not FileAccess.file_exists(save_path)
+	if fake_save:
+		var f := FileAccess.open(save_path, FileAccess.WRITE)
+		f.store_string("{}")
+		f.close()
+	var door_scene = load("res://title.tscn").instantiate()
+	root.add_child(door_scene)
+	await process_frame
+	await process_frame
+	root.size = Vector2i(720, 1280)
+	root.content_scale_size = Vector2i(720, 1280)
+	await process_frame
+	Screen.layout(door_scene, Vector2(720, 1280))
+	await process_frame
+	var doors := {}
+	for node in door_scene.find_children(
+			"*", "Button", true, false):
+		var b := node as Button
+		if b.is_visible_in_tree():
+			# Plain data only: the scene is freed before
+			# checks read this, and a freed Button crashes.
+			doors[b.text] = [b.get_global_rect(),
+				b.get_theme_font_size("font_size")]
+	var build_text := ""
+	var build_rect := Rect2()
+	for node in door_scene.find_children(
+			"*", "Label", true, false):
+		var l := node as Label
+		if l.is_visible_in_tree() and l.text.begins_with("v"):
+			build_text = l.text
+			build_rect = l.get_global_rect()
+	root.remove_child(door_scene)
+	door_scene.queue_free()
+	if fake_save:
+		DirAccess.remove_absolute(
+			ProjectSettings.globalize_path(save_path))
+	await process_frame
+	var menu_ok: bool = doors.has("Continue") \
+		and doors.has("New Game") and doors.has("Settings")
+	if menu_ok:
+		var cont: Rect2 = doors["Continue"][0]
+		var new_g: Rect2 = doors["New Game"][0]
+		var sett: Rect2 = doors["Settings"][0]
+		menu_ok = cont.size.x == 340.0 \
+			and cont.size.y >= 64.0 \
+			and doors["Continue"][1] == 28 \
+			and new_g.size.x == 340.0 \
+			and sett.size.x == 340.0 \
+			and doors["New Game"][1] == 23 \
+			and doors["Settings"][1] == 23 \
+			and cont.end.y <= new_g.position.y \
+			and new_g.end.y <= sett.position.y
+	check("title menu stack standard and clear", menu_ok)
+	var footer_ok := true
+	var footer_bottom := 0.0
+	for label in ["Privacy Policy", "Terms of Use",
+			"Credits", "Dev News"]:
+		if not doors.has(label):
+			footer_ok = false
+		else:
+			var r: Rect2 = doors[label][0]
+			footer_bottom = maxf(footer_bottom, r.end.y)
+			footer_ok = footer_ok and r.size == Vector2(152, 44) \
+				and doors[label][1] == 17 \
+				and r.position.x >= 40.0 \
+				and r.end.x <= 680.0
+	if doors.has("Settings"):
+		footer_ok = footer_ok and doors["Settings"][0] \
+			.end.y <= footer_bottom - 44.0
+	check("title footer doors standard inside frame",
+		footer_ok)
+	check("title build number one version source",
+		build_text == "v" + String(ProjectSettings.get_setting(
+			"application/config/version", ""))
+		and build_rect.end.x <= 680.0
+		and build_rect.end.y <= 1252.0
+		and build_rect.position.x >= 360.0)
+
+	# Safe-area clamp shifts an edge stack together
+	# (TODO 2 audit): per-control clamp aligned both
+	# title menu bottoms to the safe edge and Settings
+	# vanished under New Game whenever the inset beat
+	# the stack. Worst intrusion moves the whole edge
+	# group; the gap between doors survives.
+	var stack := Node.new()
+	root.add_child(stack)
+	var layer := CanvasLayer.new()
+	stack.add_child(layer)
+	var upper := Button.new()
+	upper.text = "Upper"
+	upper.anchor_left = 0.5
+	upper.anchor_top = 1.0
+	upper.anchor_right = 0.5
+	upper.anchor_bottom = 1.0
+	upper.offset_left = -170
+	upper.offset_top = -234
+	upper.offset_right = 170
+	upper.offset_bottom = -184
+	Screen.wide(upper, 0.5, 1, 0.5, 1, -170, -234, 170, -184)
+	layer.add_child(upper)
+	var lower := Button.new()
+	lower.text = "Lower"
+	lower.anchor_left = 0.5
+	lower.anchor_top = 1.0
+	lower.anchor_right = 0.5
+	lower.anchor_bottom = 1.0
+	lower.offset_left = -170
+	lower.offset_top = -174
+	lower.offset_right = 170
+	lower.offset_bottom = -124
+	Screen.wide(lower, 0.5, 1, 0.5, 1, -170, -174, 170, -124)
+	layer.add_child(lower)
+	await process_frame
+	Screen.layout(stack, Vector2(720, 1280),
+		Rect2(0, 0, 720, 1024))
+	await process_frame
+	var upper_r := upper.get_global_rect()
+	var lower_r := lower.get_global_rect()
+	check("safe clamp stack keeps its gap",
+		lower_r.end.y <= 1024.0 + 2.0
+		and upper_r.end.y <= lower_r.position.y - 8.0)
+	# Positive control: no inset, authored rects exact.
+	Screen.layout(stack, Vector2(720, 1280),
+		Rect2(0, 0, 720, 1280))
+	await process_frame
+	check("safe clamp no inset leaves stack authored",
+		absf(lower.get_global_rect().end.y - 1156.0) < 2.0
+		and absf(upper.get_global_rect().end.y
+			- 1096.0) < 2.0)
+	root.remove_child(stack)
+	stack.queue_free()
+	await process_frame
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

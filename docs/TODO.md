@@ -1703,6 +1703,36 @@ does not ship. Introduce the consumers.
   respawn/preview, march chip); main front owns that
   slice and the pipe. Next in item 2: title doors and
   build number audit, both orientations.
+- Title doors and build number 2026-12-27 (watchdog):
+  doors audit clean (Continue 340 font 28, New Game
+  and Settings 340 font 23 one stack, footer Privacy
+  Policy / Terms of Use / Credits / Dev News 152x44
+  font 17 inside the frame, build v0.1.0 bottom right
+  from the one version source project.godot, Dev News
+  reads the same). The audit render found the real
+  bug under it: safe-area clamp moved each control
+  alone, so an inset taller than the menu stack
+  aligned both menu bottoms to the safe edge and
+  Settings vanished under New Game. Clamp now shifts
+  one edge group together by its worst visible
+  intrusion, hidden panels ride the same shift, a
+  rect too big for the safe area does not move on
+  that axis. Render instrument named too: xvfb screen
+  must match the window or the clamp reads a window
+  taller than the screen; tools/title_render.gd
+  prints every door rect and the build label. Pins
+  in test_layout, red before green, no-inset positive
+  control, Continue pinned through a fake save written
+  only when no real save exists and removed after.
+  22 of 23 suites green, zero script errors (2,803
+  PASS); eyes title both orientations, stack and
+  footer whole, build number readable. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 2. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next: item 3 farm by hand audit,
+  walk actor and tap-plot tend first.
 
 ## 3. Farm by hand (Stage 0)
 
