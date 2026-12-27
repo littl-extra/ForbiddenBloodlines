@@ -37,6 +37,30 @@ static func cache_shown(explored: bool,
 	return explored and not taken
 
 
+## The one fog exception, locked in PROGRESSION:
+## destination always visible, Spire on every
+## horizon. The painted plate Spire sits behind the
+## fog field in the live frame (eyes 2026-12-27), so
+## the horizon read is a gated silhouette, east at
+## screen right where the road runs. It carries no
+## name, icon, state, defender, or ground: those
+## wait for explored hexes like everything else.
+## Once its ground is explored the real structure
+## stands and the silhouette leaves; panning east
+## past it hides it rather than pointing backwards.
+static func horizon_shown(node: Dictionary,
+		explored: bool, past_spire: bool) -> bool:
+	return String(node.get("kind", "")) == "spire" \
+		and not explored and not past_spire
+
+
+## Sealed horizon dim in mist, open horizon bright:
+## same read as the crystal role color, at distance.
+static func horizon_tint(spire_unlocked: bool) -> Color:
+	return Color(1.0, 0.98, 1.0, 0.78) if spire_unlocked \
+		else Color(0.46, 0.48, 0.62, 0.40)
+
+
 ## Plain state words under a node name, pure. An empty
 ## den and a sealed Spire used to read only as a missing
 ## defender and a dim crystal while name and icon stood

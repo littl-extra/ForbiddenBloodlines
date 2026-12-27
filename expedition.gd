@@ -95,6 +95,7 @@ var _path_dot_bases: Array = []
 var _fight_ready := false
 var _objective_arrow: Label
 var _objective_dist: Label
+var _spire_horizon: TextureRect
 var _pulse := 0.0
 var _objective_cache := ""
 var _objective_cache_at := -9.0
@@ -345,6 +346,36 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_x", 2)
 	_title.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(_title)
+	# Spire horizon: destination visible, fog honest
+	# (gate and tint in src/map_structures.gd). East
+	# at screen right below the compass, base melted
+	# into mist by shader, no words, eats no taps.
+	# Card and compass draw over it.
+	_spire_horizon = TextureRect.new()
+	_spire_horizon.name = "SpireHorizon"
+	_spire_horizon.texture = IconSet.texture(
+		IconSet.node_icon("spire"), 256)
+	_spire_horizon.expand_mode = \
+		TextureRect.EXPAND_IGNORE_SIZE
+	_spire_horizon.stretch_mode = \
+		TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_spire_horizon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spire_horizon.anchor_left = 1.0
+	_spire_horizon.anchor_right = 1.0
+	_spire_horizon.offset_left = -166
+	_spire_horizon.offset_top = 92
+	_spire_horizon.offset_right = -6
+	_spire_horizon.offset_bottom = 252
+	var horizon_shader := Shader.new()
+	horizon_shader.code = "shader_type canvas_item;\n" \
+		+ "void fragment() {\n" \
+		+ "COLOR.a *= smoothstep(1.0, 0.52, UV.y)" \
+		+ " * smoothstep(0.0, 0.18, UV.x)" \
+		+ " * smoothstep(1.0, 0.82, UV.x);\n}\n"
+	var horizon_mat := ShaderMaterial.new()
+	horizon_mat.shader = horizon_shader
+	_spire_horizon.material = horizon_mat
+	layer.add_child(_spire_horizon)
 	# Objective card: place name and distance only.
 	# Beacon and ring in the world do the pointing.
 	# Compass stays top right for offscreen targets;
@@ -876,6 +907,24 @@ func _apply_camera() -> void:
 		* preload("res://src/settings_live.gd") \
 			.effective_zoom(_cam_zoom)
 	_camera.look_at(_cam_target, Vector3.UP)
+	_sync_spire_horizon()
+
+
+## Horizon gate read: spire node, its explored truth,
+## and whether the camera has panned east past it.
+## Called on rebuild (state) and camera apply (pan).
+func _sync_spire_horizon() -> void:
+	if _spire_horizon == null or world == null:
+		return
+	var spire: Dictionary = world.node_by_id("spire")
+	if spire.is_empty():
+		_spire_horizon.visible = false
+		return
+	_spire_horizon.visible = MapStructures.horizon_shown(
+		spire, world.is_explored(spire["pos"]),
+		_cam_target.x >= hex_to_world(spire["pos"]).x)
+	_spire_horizon.modulate = MapStructures.horizon_tint(
+		world.spire_unlocked())
 
 
 func _pan(relative: Vector2) -> void:
@@ -2230,6 +2279,7 @@ func _rebuild() -> void:
 					HORIZONTAL_ALIGNMENT_CENTER
 				_dynamic.add_child(guide)
 	_sync_marker()
+	_sync_spire_horizon()
 	# Warband: the marching squad in file, on its own layer so
 	# this rebuild cannot teleport it mid-march.
 	_sync_warband()

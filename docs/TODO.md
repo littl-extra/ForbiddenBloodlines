@@ -2002,6 +2002,28 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 4: Spire horizon against
   the fog law (destination visible, nothing
   unexplored shows).
+- Spire on the horizon 2026-12-27 (watchdog): Spire
+  horizon against the fog law. The painted plate
+  Spire sits behind the fog field in the live frame
+  both orientations, so the destination was invisible
+  until its ground explored. A gated horizon
+  silhouette now stands east at screen right, base
+  melted into mist, dim sealed and bright open, no
+  name, icon, state, defender, or ground with it;
+  exploring its ground or panning east past it hides
+  it and the real structure takes over. Gate and
+  tint pure in map_structures, pins in test_maplove,
+  red before green, pan and explore controls. 22 of
+  23 suites green, zero script errors (2,879 PASS);
+  eyes map home both orientations, crystal in mist
+  clear of card, compass, and guide words. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 4. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next: item 5
+  fight by hand audit (edge starts, CT bar, plain
+  Move then Act); item 4 phone verdict still owed.
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path

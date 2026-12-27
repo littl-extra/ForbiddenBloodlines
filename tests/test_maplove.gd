@@ -432,4 +432,72 @@ func _run() -> void:
 	check("stocked and open icons full bright",
 		float(icon_after.get("NodeIcon_den_briar", 0.0)) > 0.99
 		and float(icon_after.get("NodeIcon_spire", 0.0)) > 0.99)
+	# Spire horizon against the fog law: destination
+	# visible on the horizon (PROGRESSION), nothing
+	# unexplored shows. The painted plate Spire sits
+	# behind the fog field in the live frame, so the
+	# horizon read is its own gated silhouette: spire
+	# only, unexplored only, camera still west of it.
+	# No name, icon, state, or ground leaks with it.
+	check("horizon shows for unexplored spire west of it",
+		Structures.horizon_shown(
+			{"kind": "spire", "claimed": false},
+			false, false))
+	check("horizon hides once spire ground is explored",
+		not Structures.horizon_shown(
+			{"kind": "spire", "claimed": false},
+			true, false))
+	check("horizon hides east of the spire",
+		not Structures.horizon_shown(
+			{"kind": "spire", "claimed": false},
+			false, true))
+	check("horizon is spire only, never other nodes",
+		not Structures.horizon_shown(
+			{"kind": "stronghold", "claimed": false},
+			false, false)
+		and not Structures.horizon_shown({}, false, false))
+	check("sealed horizon dimmer than open horizon",
+		Structures.horizon_tint(false).a
+			< Structures.horizon_tint(true).a
+		and Structures.horizon_tint(false).get_luminance()
+			< Structures.horizon_tint(true).get_luminance())
+	# Behavioral: unexplore the spire and reseal it;
+	# the silhouette stands dim, eats no taps, and
+	# carries no words. Claiming both strongholds
+	# brightens it; exploring its ground or panning
+	# east past it hides it (positive controls above).
+	scene.world.explored.erase("188,100")
+	for node in scene.world.nodes:
+		if String(node["kind"]) == "stronghold":
+			node["claimed"] = false
+	scene._cam_target = scene.hex_to_world(Vector2i(8, 100))
+	scene._rebuild()
+	scene._apply_camera()
+	check("horizon silhouette stands while spire fogged",
+		scene._spire_horizon != null
+		and scene._spire_horizon.visible)
+	check("horizon eats no taps and carries no words",
+		scene._spire_horizon.mouse_filter
+			== Control.MOUSE_FILTER_IGNORE
+		and scene._spire_horizon.get_child_count() == 0)
+	var sealed_alpha: float = scene._spire_horizon.modulate.a
+	for node in scene.world.nodes:
+		if String(node["kind"]) == "stronghold":
+			node["claimed"] = true
+	scene._rebuild()
+	check("open horizon brightens over sealed",
+		scene._spire_horizon.visible
+		and scene._spire_horizon.modulate.a > sealed_alpha)
+	scene._cam_target = scene.hex_to_world(Vector2i(195, 100))
+	scene._apply_camera()
+	check("panning east past spire hides horizon",
+		not scene._spire_horizon.visible)
+	scene._cam_target = scene.hex_to_world(Vector2i(8, 100))
+	scene._apply_camera()
+	check("panning back west restores horizon",
+		scene._spire_horizon.visible)
+	scene.world.reveal(Vector2i(188, 100), 3)
+	scene._rebuild()
+	check("explored spire ground hides horizon",
+		not scene._spire_horizon.visible)
 	scene.queue_free()
