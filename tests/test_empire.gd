@@ -579,6 +579,29 @@ func _init() -> void:
 		and panel._quality.get_item_id(0) == 0
 		and panel._quality.get_item_id(2) == 2
 		and panel._frames.get_item_id(0) == 30)
+	# Same type, same size: Quality and Frame cap are
+	# sibling dropdowns, but each sized to its longest
+	# word, so their left edges ragged against each
+	# other while every other row aligned. One shared
+	# width, wider than either longest word, and it
+	# holds at the landscape fit floor: the panel width
+	# never shrinks there, only row height and fonts,
+	# so a width paying the shrink fell back under
+	# each dropdown's own longest word and ragged
+	# again. Equal heights are the positive control.
+	var dropdown_widths := absf(
+		panel._quality.get_combined_minimum_size().x
+		- panel._frames.get_combined_minimum_size().x) < 0.5
+	panel._apply_sizes(0.65)
+	dropdown_widths = dropdown_widths and absf(
+		panel._quality.get_combined_minimum_size().x
+		- panel._frames.get_combined_minimum_size().x) < 0.5 \
+		and absf(panel._quality.get_combined_minimum_size().y
+			- panel._frames.get_combined_minimum_size().y) \
+			< 0.5
+	panel._apply_sizes(1.0)
+	check("settings dropdown rows share one width",
+		dropdown_widths)
 	# One button scheme: extra rows wore indigo/gold
 	# while toolbox rows stayed plain default. Every
 	# button now matches the Sound row's style, the

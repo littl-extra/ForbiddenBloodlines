@@ -435,8 +435,18 @@ func _apply_sizes(f: float) -> void:
 	# and Frame cap, so their words stayed default size
 	# while every row around them shrank to fit a short
 	# screen, and the unshrunk rows fed the overflow.
+	# One shared width wider than either longest word
+	# ("Maximum quality"): sized to their own words,
+	# the sibling dropdowns ragged their left edges
+	# against each other while every other row aligned.
+	# Width pays the panel scale, not the fit shrink:
+	# landscape shrinks row height and fonts to fit
+	# the height, but the panel width never shrinks,
+	# and a width paying the shrink fell back under
+	# each dropdown's own longest word and ragged again.
 	for option in find_children("*", "OptionButton", true, false):
-		option.custom_minimum_size = Vector2(160 * f, 56 * f)
+		option.custom_minimum_size = Vector2(
+			320 * maxf(f, 1.0), 56 * f)
 		option.add_theme_font_size_override(
 			"font_size", int(22 * f))
 	for slider in find_children("*", "HSlider", true, false):

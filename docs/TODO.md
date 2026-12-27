@@ -1235,6 +1235,27 @@ does not ship. Introduce the consumers.
   Baseline red unchanged, not this slice:
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
+- Dropdown rows share one width 2026-12-26
+  (watchdog): Quality and Frame cap are sibling
+  dropdowns, but each sized to its longest word, so
+  their left edges ragged against each other while
+  every other row aligned. One shared width wider
+  than either longest word, paying the panel scale
+  not the landscape fit shrink (panel width never
+  shrinks there; a width paying the shrink fell back
+  under each longest word and ragged again, caught
+  on the landscape render). Pin in test_empire, red
+  before green at full size and at the fit floor,
+  equal heights as positive control. 22 of 23 suites
+  green, zero script errors (2,772 PASS); eyes title
+  portrait and battle landscape, dropdown edges
+  aligned, every row plus Save, Reset, and Close
+  visible, no scrollbar (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
 
 ## 2. Title and first minute
 
