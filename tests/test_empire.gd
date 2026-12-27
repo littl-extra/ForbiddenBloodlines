@@ -795,6 +795,26 @@ func _init() -> void:
 		and (panel._sfx as HSlider).has_focus()
 		and styled_sound.has_theme_stylebox_override(
 			"focus"))
+	# Scrollbar focus joins the scheme: track and
+	# grabber wore indigo and gold and every slider
+	# paid a gold focus ring, but the bar itself kept
+	# the engine's grey outline, so dragging it on a
+	# short screen left the one plain ring on the
+	# panel standing after release. Focus border pays
+	# the buttons' gold (positive control above),
+	# center stays clear so the grabber reads through.
+	var bar_focus := scroll_bar.get_theme_stylebox(
+		"focus") as StyleBoxFlat \
+		if scroll_bar != null \
+			and scroll_bar.has_theme_stylebox_override(
+				"focus") \
+		else null
+	check("settings scrollbar focus shares the scheme",
+		bar_focus != null
+		and bar_focus.border_color
+			== sound_style.border_color
+		and not bar_focus.draw_center
+		and slider_focus_scheme)
 	# Dropdowns join the scheme: Quality and Frame cap
 	# wore it closed, but the open menu was default
 	# grey. Every option popup panel pays the buttons'

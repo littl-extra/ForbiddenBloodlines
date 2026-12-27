@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1430,
-   "bytes": 67747,
+   "lines": 1452,
+   "bytes": 68763,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -4721,70 +4721,76 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 767,
-   "bytes": 29952,
+   "lines": 787,
+   "bytes": 30635,
    "functions": [
     {
+     "name": "_focus_ring",
+     "line": 539,
+     "args": "",
+     "doc": "One focus ring for the panel's Range controls (sliders, scrollbar): gold border, center clear so the track and grabber read through it. The engine default is a grey outline, the one plain ring on an indigo and gold surface."
+    },
+    {
      "name": "_arrow_icon",
-     "line": 534,
+     "line": 554,
      "args": "",
      "doc": "One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
     },
     {
      "name": "_radio_icon",
-     "line": 571,
+     "line": 591,
      "args": "chosen: bool",
      "doc": "One dropdown choice mark, drawn once per state: gold ring, cream center only when chosen, center clear when not, so the current row reads without the hover bar. Unchosen ring dims, never disappears."
     },
     {
      "name": "_apply_live",
-     "line": 641,
+     "line": 661,
      "args": "host: Node, res: Resource",
      "doc": "Apply the resource to every consumer now: frame cap and buses, the live cache every row reader pays, quality tier, UiSound gain, and scene air under the Reduce motion cap. Save/Close and live preview share this one path, so previewed truth is saved truth."
     },
     {
      "name": "preview_tone",
-     "line": 685,
+     "line": 705,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 697,
+     "line": 717,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 701,
+     "line": 721,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 713,
+     "line": 733,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 720,
+     "line": 740,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 724,
+     "line": 744,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 735,
+     "line": 755,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 761,
+     "line": 781,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -4820,7 +4826,7 @@
     "res://src/settings_live.gd"
    ],
    "extends": "RefCounted",
-   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. One dropdown chevron, drawn once: fat gold V on clear ground, readable at row size where the engine's thin grey arrow disappeared."
+   "doc": "The one Settings surface, same from title and from battle pause (TODO 1). The toolbox settings_ui owns the rows; this factory owns the wiring every host shares: the settings resource, live apply on save (frame cap, buses, sensitivity/camera/quality/reduce motion consumers, UiSound volume), and the extra rows (privacy summary, weather air, Title Screen door). Hosts differ only in where Close returns and what the Title Screen door does, so those arrive as callables.  Two settings files, two jobs, never crossed: the toolbox resource (user://settings.json) drives the rows; src/settings.gd drives UiSound gain and weather air. Binding one where the other belongs was the title-open bug this factory closes: open_settings always receives the resource returned here. Build and host the surface. Returns {\"panel\": Control, \"res\": Resource}; the host opens it through its PauseToolkit with that res, and the toolkit's origin decides where Close returns. One focus ring for the panel's Range controls (sliders, scrollbar): gold border, center clear so the track and grabber read through it. The engine default is a grey outline, the one plain ring on an indigo and gold surface."
   },
   {
    "path": "src/skin_data.gd",
@@ -5540,8 +5546,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2138,
-   "bytes": 88045,
+   "lines": 2158,
+   "bytes": 88809,
    "functions": [
     {
      "name": "check",

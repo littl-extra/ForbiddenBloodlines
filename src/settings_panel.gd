@@ -340,13 +340,24 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# gold grabber, brighter under the finger.
 	for node in panel.find_children("*", "ScrollContainer",
 			true, false):
-		FatScrollbar.apply(node as ScrollContainer,
+		var bar := FatScrollbar.apply(
+			node as ScrollContainer,
 			FatScrollbar.WIDTH, {
 				"track": Color(Palette.DEEP_INDIGO, 0.9),
 				"grabber": Color(Palette.GOLD, 0.95),
 				"grabber_highlight": Palette.BRIGHT_GOLD,
 				"grabber_pressed": Palette.SUN_GOLD,
 			})
+		# The bar's focus ring was the last plain piece
+		# on it: track and grabber wore indigo and gold
+		# and every slider paid a gold ring, but dragging
+		# the bar on a short screen left the engine's
+		# grey outline standing after release. Same ring
+		# as the sliders, center clear so the grabber
+		# reads through it.
+		if bar != null:
+			bar.add_theme_stylebox_override(
+				"focus", _focus_ring())
 	# The sliders were the last off-scheme piece: the
 	# toolbox default fills sage green with a brown-rimmed
 	# grabber, the only green on an indigo and gold panel.
@@ -373,13 +384,8 @@ static func build(host: Node, layer: CanvasLayer, pause,
 		# after release while every button paid a styled
 		# focus face. Gold border, center clear so the
 		# track and fill read through it.
-		var focus_ring := StyleBoxFlat.new()
-		focus_ring.draw_center = false
-		focus_ring.border_color = Palette.GOLD
-		focus_ring.set_border_width_all(3)
-		focus_ring.set_corner_radius_all(12)
 		(node as HSlider).add_theme_stylebox_override(
-			"focus", focus_ring)
+			"focus", _focus_ring())
 	# The dropdowns were the last plain piece: Quality
 	# and Frame cap wore the scheme closed, but tapping
 	# one opened a default grey menu over the indigo and
@@ -523,6 +529,20 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# values until a row change or Close.
 	_apply_live(host, res)
 	return {"panel": panel, "res": res}
+
+
+## One focus ring for the panel's Range controls
+## (sliders, scrollbar): gold border, center clear so
+## the track and grabber read through it. The engine
+## default is a grey outline, the one plain ring on
+## an indigo and gold surface.
+static func _focus_ring() -> StyleBoxFlat:
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = Palette.GOLD
+	ring.set_border_width_all(3)
+	ring.set_corner_radius_all(12)
+	return ring
 
 
 static var _arrow_tex: ImageTexture

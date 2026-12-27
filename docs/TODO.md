@@ -1355,6 +1355,26 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice.
 
+- Scrollbar focus joins the scheme 2026-12-26
+  (watchdog): track and grabber wore indigo and gold
+  and every slider paid a gold focus ring, but the
+  bar itself kept the engine's grey outline, so
+  dragging it on a short screen left the one plain
+  ring on the panel standing after release. One
+  shared _focus_ring construction now pays sliders
+  and bar alike, center clear so the grabber reads
+  through. Pin in test_empire, red before green,
+  slider focus as positive control. 22 of 23 suites
+  green, zero script errors; eyes title portrait
+  and battle landscape, every row plus Save, Reset,
+  and Close visible (renders all six hosts both
+  orientations; bar hidden at fit, ring pinned).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
