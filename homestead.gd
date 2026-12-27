@@ -36,7 +36,7 @@ const SettingsLive = preload("res://src/settings_live.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
-var _message := "Tap ground to walk. Tap a plot to tend it."
+var _message := "Tap ground to walk. Tap a plot to tend, the coop for eggs."
 var _camera: Camera3D
 var _cam_zoom := 1.0
 var _cam_target := Vector3(0, 0, 2.0)
@@ -100,6 +100,7 @@ var _pending_dawn: Dictionary = {}
 var _avatar: Node3D
 var _avatar_target := Vector3(0, 0, 12.6)
 var _pending_plot := -1
+var _pending_eggs := false
 
 ## Reference portrait frame. Stretch aspect is expand, so a
 ## taller or wider phone grows the canvas past 720x1280; every
@@ -202,7 +203,10 @@ func _process(delta: float) -> void:
 		else:
 			_avatar.position.y = 0.0
 			_avatar.set_walk_speed(0.0)
-			if _pending_plot >= 0:
+			if _pending_eggs:
+				_pending_eggs = false
+				_collect_eggs_by_hand()
+			elif _pending_plot >= 0:
 				var index := _pending_plot
 				_pending_plot = -1
 				if not bool(farm.plots[index].get(
@@ -994,13 +998,39 @@ func _unhandled_input(event: InputEvent) -> void:
 	var hit := origin + direction * t
 	var local := hit / FarmYard.WORLD_SCALE
 	var cell := Vector2i(floori((local.x + 8.2) / 2.1 + 0.5), floori((local.z + 2.2) / 2.1 + 0.5))
-	if cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
+	if tap_is_coop(Vector2(local.x, local.z)):
+		_pending_plot = -1
+		_pending_eggs = true
+		_avatar_target = Vector3(5.0, 0, 5.6) \
+			* FarmYard.WORLD_SCALE
+	elif cell.x >= 0 and cell.x < 4 and cell.y >= 0 and cell.y < 4:
+		_pending_eggs = false
 		_pending_plot = cell.y * 4 + cell.x
 		_avatar_target = Vector3(-8.2 + cell.x * 2.1, 0, -2.2 + cell.y * 2.1 + 1.45) * FarmYard.WORLD_SCALE
 	else:
 		_pending_plot = -1
+		_pending_eggs = false
 		_avatar_target = Vector3(
 			clampf(hit.x, -30.0, 30.0), 0, clampf(hit.z, -27.0, 27.0))
+
+
+## The coop and its run, yard-local: tap here and you
+## walk in and collect. Pond east of the run is not
+## the coop; plots west are not either.
+static func tap_is_coop(local: Vector2) -> bool:
+	return local.x >= 3.9 and local.x <= 7.5 \
+		and local.y >= 3.4 and local.y <= 7.9
+
+
+## Collect eggs by hand (TODO 3): one press gathers
+## every nest into the pantry through the core gate
+## workers already use. Empty nests say so plainly.
+func _collect_eggs_by_hand() -> int:
+	var got: int = farm.collect_eggs()
+	_message = "Collected %d eggs." % got if got > 0 \
+		else "No eggs yet. Hens are working."
+	_rebuild_world()
+	return got
 
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:

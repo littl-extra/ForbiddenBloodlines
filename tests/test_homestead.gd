@@ -425,6 +425,27 @@ func _init() -> void:
 			scene._recipe_panel.find_recipe("turnip_stew")))
 	scene._recipe_panel.close()
 	check("kitchen closes", not scene._recipe_panel.visible)
+	# Collect eggs by hand (TODO 3): eggs waited in the
+	# nests with no player caller; only workers collected.
+	# Tap the coop, walk there, one press collects all.
+	check("coop tap zone is named", scene.has_method("tap_is_coop")
+		and FarmScene.tap_is_coop(Vector2(6.2, 4.6))
+		and FarmScene.tap_is_coop(Vector2(5.4, 6.7))
+		and not FarmScene.tap_is_coop(Vector2(8.2, 7.4))
+		and not FarmScene.tap_is_coop(Vector2(-8.2, -2.2)))
+	check("hand collect door stands", scene.has_method("_collect_eggs_by_hand"))
+	if scene.has_method("_collect_eggs_by_hand"):
+		scene.farm.hens[0]["eggs_waiting"] = 2
+		scene.farm.hens[1]["eggs_waiting"] = 1
+		var eggs_before: int = scene.farm.count("egg")
+		check("hand collect gathers every nest",
+			scene._collect_eggs_by_hand() == 3
+			and scene.farm.count("egg") == eggs_before + 3)
+		check("hand collect says what happened",
+			String(scene._message).contains("Collected 3 eggs"))
+		check("empty nests collect nothing, plain words",
+			scene._collect_eggs_by_hand() == 0
+			and String(scene._message).contains("No eggs yet"))
 	check("creatures button always open", not scene._eggs_button.disabled and scene._eggs_button.text == "Creatures")
 	check("workers button plain words", scene._workers_button.text == "Put creatures to work")
 	# First minute (TODO 2): you and your one creature both

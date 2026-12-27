@@ -1778,6 +1778,23 @@ does not ship. Introduce the consumers.
   preview, march chip); main front owns that slice
   and the pipe. Next in item 3: Kitchen recipes
   have/need, queue, collect eggs audit.
+- Eggs by hand 2026-12-27 (watchdog): Kitchen rows,
+  have/need, queue, and refresh audit clean; eggs
+  waited in the nests with no player caller, only
+  workers collected, so omelet and elixir starved
+  until automation. Tap the coop or run, walk in,
+  one press gathers every nest through the core
+  collect gate; empty nests say so; hint names the
+  coop. Pins in test_homestead, red before green.
+  22 of 23 suites green, zero script errors (2,825
+  PASS); eyes farm both orientations, coop and hens
+  and Kitchen bar whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: Sleep new day feeds
+  everyone, report plain audit.
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.
