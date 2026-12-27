@@ -879,7 +879,7 @@ func _assign_demo_workers() -> void:
 	# Workers earned (FB-21): farm by hand until first
 	# capture grows the roster beyond the starters.
 	if gs != null and gs.homestead == farm \
-			and gs.roster().size() <= 1 and gs.codex.is_empty():
+			and not gs.workers_unlocked():
 		_message = "Workers come after your first capture. Hands first."
 		_refresh()
 		return

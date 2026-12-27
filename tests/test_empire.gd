@@ -54,6 +54,13 @@ func _init() -> void:
 	check("pantry holds nets and seeds",
 		int(gs.inventory["net"]) == 3 and int(gs.inventory["wheat_seed"]) > 0)
 	check("roster starts at one", gs.roster().size() == 1)
+	# Workers are earned at first capture (FB-21), in core:
+	# no door (farm bulk, roster toggle) may assign before it.
+	check("work refuses before first capture",
+		not gs.assign_to_work(String(gs.roster()[0]["id"])))
+	check("refused worker stays marching, no post held",
+		String(gs.roster()[0].get("assignment", "squad")) == "squad"
+		and gs.homestead.workers.is_empty())
 
 	# Capture on the map, put it to work on the farm.
 	var rng = RandomNumberGenerator.new()
@@ -62,6 +69,14 @@ func _init() -> void:
 	var captured: Dictionary = Creatures.wild("briar", Vector2i(6, 2), rng, "cap_briar")
 	gs.expedition.resolve_battle(den, true, [captured], 0)
 	check("capture joins empire roster", gs.roster().size() == 2)
+	check("first capture unlocks workers", gs.workers_unlocked())
+	check("locked toggle names its earn source",
+		GameState.work_toggle_text(false, "squad", false)
+		== "Capture to work"
+		and GameState.work_toggle_text(true, "squad", false)
+		== "Squad / Work"
+		and GameState.work_toggle_text(false, "working", false)
+		== "Squad / Work")
 	check("capture assigned to farm work", gs.assign_to_work("cap_briar"))
 	check("worker stands on homestead roster", gs.homestead.workers.size() == 1)
 	check("worker job is farm", String(gs.roster()[1]["assigned_job"]) == "farm")
@@ -227,7 +242,12 @@ func _init() -> void:
 		"knocked out" in gs4c.objective()
 		and "Recall" not in gs4c.objective())
 	gs4c.roster()[0]["ko_days"] = 0
-	gs4c.assign_to_work(String(gs4c.roster()[0]["id"]))
+	# Workers are earned (FB-21): this recall read needs a
+	# past capture in the codex, not a day-one assignment.
+	gs4c.codex.append({"id": "past_capture"})
+	check("codex alone keeps workers unlocked",
+		gs4c.workers_unlocked()
+		and gs4c.assign_to_work(String(gs4c.roster()[0]["id"])))
 	check("awake worker with nobody marching says recall",
 		"Recall workers" in gs4c.objective())
 	var gs4d = GameState.new()

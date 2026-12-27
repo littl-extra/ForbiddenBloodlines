@@ -509,8 +509,15 @@ func _refresh() -> void:
 	var c: Dictionary = roster[_index]
 	_portrait_ko = int(c.get("ko_days", 0)) > 0
 	if _toggle != null:
+		var gs_toggle = get_node_or_null("/root/GameState")
+		var work_unlocked: bool = gs_toggle == null \
+			or not gs_toggle.empire_live \
+			or gs_toggle.workers_unlocked()
 		_toggle.disabled = _portrait_ko
-		_toggle.text = "Knocked out" if _portrait_ko else "Squad / Work"
+		_toggle.text = GameState.work_toggle_text(
+			work_unlocked,
+			String(c.get("assignment", "squad")),
+			_portrait_ko)
 	var body := CreatureBody.build(c, true)
 	body.rotation.y = -0.6
 	_portrait_root.add_child(body)

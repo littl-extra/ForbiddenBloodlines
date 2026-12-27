@@ -84,6 +84,25 @@ func gambits_unlocked() -> bool:
 	return expedition.roster.size() > 1 or not codex.is_empty()
 
 
+## Workers are earned at the same first capture (FB-21):
+## hands first, then chores leave your hands. One earn
+## read for gambits, Auto, and work, so no door drifts.
+func workers_unlocked() -> bool:
+	return gambits_unlocked()
+
+
+## The roster Squad/Work toggle in plain words: locked
+## names its earn source, never a dead button; a worker
+## already posted can always be recalled.
+static func work_toggle_text(unlocked: bool,
+		assignment: String, knocked_out: bool) -> String:
+	if knocked_out:
+		return "Knocked out"
+	if assignment != "squad" or unlocked:
+		return "Squad / Work"
+	return "Capture to work"
+
+
 func _capture_pending() -> bool:
 	return expedition.roster.size() <= 1 and codex.is_empty()
 
@@ -351,8 +370,12 @@ func roster_summary() -> String:
 
 
 ## Assign a roster creature to work. A creature is either
-## marching or working.
+## marching or working. The earn gate lives here in core,
+## not in a button: every door refuses before first
+## capture, recall (assign_to_squad) always stays open.
 func assign_to_work(creature_id: String, job: String = "") -> bool:
+	if not workers_unlocked():
+		return false
 	for creature in roster():
 		if creature["id"] == creature_id:
 			var ok: bool = homestead.assign_worker(creature, job)

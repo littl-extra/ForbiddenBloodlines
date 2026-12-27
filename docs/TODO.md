@@ -2172,6 +2172,31 @@ does not ship. Introduce the consumers.
 
 ## 6. First capture, workers, gambits (Stage 1)
 
+- Workers earned at every door 2026-12-27
+  (watchdog): item 6 audit, catalog ladder still
+  Micheal lock 1 so no invented gates. The worker
+  gate (FB-21) lived only on the farm bulk button:
+  the roster Squad / Work toggle assigned the sole
+  starter to work day one, and core assign_to_work
+  accepted it. One earn read now (workers_unlocked,
+  same first capture as gambits/Auto), core refuses
+  before it, farm bulk reads the same read, roster
+  toggle says Capture to work while locked and
+  Squad / Work after (recall of a posted worker
+  always open). Pins in test_empire, red before
+  green, capture and codex-only positive controls;
+  one stale recall setup that used a day-one worker
+  now carries a past capture. Render tool
+  tools/workgate_render.gd. 22 of 23 suites green,
+  zero script errors (2,936 PASS); eyes locked and
+  unlocked both orientations, words whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 6. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  6: worker job/hungry-half/recall words audit.
+
 - Capture joins roster, gambits and Auto unlock.
   FFXII lines ON/OFF reorder, compound AND/NOT.
   Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 top best, starter Tier 4, fusion climbs 4 to 1.
