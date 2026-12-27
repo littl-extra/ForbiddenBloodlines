@@ -751,6 +751,41 @@ func _init() -> void:
 	scene._fire_dawn()
 	check("second fire queues nothing",
 		scene._hud.banner_queue_size() == 0)
+	# Long report at full roster (TODO 3): the same
+	# one-label overflow clipped the tail on the map
+	# host. Words scroll inside the panel, Morning
+	# stays below them, short needs no scroll, and
+	# each morning starts back at the top.
+	var map_long: Array = ["Night report, day 9"]
+	for i in 24:
+		map_long.append(
+			"Creature %d went hungry. Slower until fed." % i)
+	map_long.append("The sawmill was raided.")
+	scene._show_report("\n".join(map_long))
+	await process_frame
+	await process_frame
+	var map_scrolls: Array = scene._report_panel.find_children(
+		"*", "ScrollContainer", true, false)
+	var map_scroll: ScrollContainer = map_scrolls[0] \
+		if not map_scrolls.is_empty() else null
+	var map_bar: VScrollBar = map_scroll.get_v_scroll_bar() \
+		if map_scroll != null else null
+	check("map long night report scrolls to its tail",
+		map_scroll != null
+		and map_bar != null
+		and map_bar.max_value > map_bar.page
+		and scene._report_label.size.y > map_scroll.size.y
+		and map_scroll.scroll_vertical == 0)
+	if map_scroll != null:
+		map_scroll.scroll_vertical = int(map_bar.max_value)
+	scene._show_report("Night report, day 10")
+	await process_frame
+	await process_frame
+	check("map short night report needs no scroll, top reset",
+		map_scroll != null
+		and map_bar.max_value <= map_bar.page
+		and map_scroll.scroll_vertical == 0)
+	scene._report_panel.visible = false
 	scene.queue_free()
 	await process_frame
 

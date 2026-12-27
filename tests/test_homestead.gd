@@ -473,10 +473,12 @@ func _init() -> void:
 		and scene._kitchen_button.offset_top == -76.0
 		and scene._eggs_button.anchor_top == 1.0
 		and scene._eggs_button.offset_top == -76.0)
+	# The scroll carries the full-width anchor now
+	# (long report, TODO 3); the label rides inside it.
 	check("farm night report centers on any frame",
 		scene._report_panel.anchor_left == 0.5
 		and scene._report_panel.anchor_top == 0.5
-		and scene._report_label.anchor_right == 1.0)
+		and scene._report_scroll.anchor_right == 1.0)
 	check("farm status wraps inside the frame",
 		scene._status.anchor_right == 1.0
 		and scene._status.autowrap_mode != TextServer.AUTOWRAP_OFF)
@@ -640,6 +642,44 @@ func _init() -> void:
 		farm_wide.size() == 8
 		and 360.0 + float(farm_wide[7]) <= 620.0
 		and 360.0 + float(farm_wide[5]) >= 12.0)
+	# Long report at full roster (TODO 3): every bonded,
+	# hungry, rested, raided, respawned, and woke line
+	# lands in one label, so a full house overflows the
+	# panel and the tail (raids, wakes) clipped unseen
+	# with no way to reach it. The words scroll inside
+	# the panel, Morning stays put below them, a short
+	# report needs no scroll, and each morning starts
+	# back at the top.
+	var long_lines: Array = ["Night report, day 9"]
+	for i in 24:
+		long_lines.append(
+			"Creature %d went hungry. Slower until fed." % i)
+	long_lines.append("The sawmill was raided.")
+	scene._show_report("\n".join(long_lines))
+	await process_frame
+	await process_frame
+	var farm_scrolls: Array = scene._report_panel.find_children(
+		"*", "ScrollContainer", true, false)
+	var farm_scroll: ScrollContainer = farm_scrolls[0] \
+		if not farm_scrolls.is_empty() else null
+	var farm_bar: VScrollBar = farm_scroll.get_v_scroll_bar() \
+		if farm_scroll != null else null
+	check("farm long night report scrolls to its tail",
+		farm_scroll != null
+		and farm_bar != null
+		and farm_bar.max_value > farm_bar.page
+		and scene._report_label.size.y > farm_scroll.size.y
+		and farm_scroll.scroll_vertical == 0)
+	if farm_scroll != null:
+		farm_scroll.scroll_vertical = int(farm_bar.max_value)
+	scene._show_report("Night report, day 10")
+	await process_frame
+	await process_frame
+	check("farm short night report needs no scroll, top reset",
+		farm_scroll != null
+		and farm_bar.max_value <= farm_bar.page
+		and farm_scroll.scroll_vertical == 0)
+	scene._report_panel.visible = false
 	scene._menu_panel.visible = false
 	scene.queue_free()
 	await process_frame

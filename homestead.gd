@@ -33,6 +33,8 @@ const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
+const FatScrollbar = preload(
+	"res://addons/fat_scrollbar/fat_scrollbar.gd")
 const Textures = preload("res://addons/skins/textures.gd")
 
 var farm = Homestead.new()
@@ -58,6 +60,7 @@ var _objective: Label
 var _sow_crop := "wheat"
 var _sow_button: Button
 var _report_panel: Panel
+var _report_scroll: ScrollContainer
 var _report_label: Label
 var _kit = null
 var _kitchen_button: Button
@@ -621,12 +624,25 @@ func _build_ui() -> void:
 	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5,
 		-310, -260, 310, 260)
 	layer.add_child(_report_panel)
+	# Long report scrolls (TODO 3): a full roster writes
+	# a line per bonded, hungry, and rested creature
+	# plus raids, respawns, and wakes, past the panel
+	# height, and the tail clipped unseen. The words
+	# scroll in the fat-scrollbar gutter Settings uses;
+	# Morning stays below, outside the scroll. Label
+	# width is the scroll width less the reserved
+	# gutter, so wrap height is the true height.
+	_report_scroll = ScrollContainer.new()
+	place(_report_scroll, 0.0, 0.0, 1.0, 1.0, 32, 28, -32, -140)
+	_report_panel.add_child(_report_scroll)
 	_report_label = Label.new()
-	place(_report_label, 0.0, 0.0, 1.0, 1.0, 32, 28, -32, -140)
+	_report_label.custom_minimum_size.x = 500.0
 	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report_label.add_theme_font_size_override("font_size", 30)
 	_report_label.add_theme_color_override("font_color", Palette.CREAM)
-	_report_panel.add_child(_report_label)
+	FatScrollbar.wrap(_report_scroll, _report_label)
+	_report_scroll.vertical_scroll_mode = \
+		ScrollContainer.SCROLL_MODE_AUTO
 	var ok_button := _kit_button("Morning")
 	place(ok_button, 0.5, 1.0, 0.5, 1.0, -130, -120, 130, -44)
 	ok_button.add_theme_font_size_override("font_size", 32)
@@ -780,6 +796,9 @@ func _fire_dawn() -> void:
 func _show_report(text: String) -> void:
 	_report_label.text = text
 	_report_panel.visible = true
+	# Each morning starts at the top, never where last
+	# night's reading stopped.
+	_report_scroll.scroll_vertical = 0
 
 
 ## The night report owns the morning (TODO 3): bar and Menu

@@ -30,6 +30,8 @@ const WeatherAir = preload("res://src/weather_air.gd")
 const PauseToolkit = preload(
 	"res://addons/pause_toolkit/pause_toolkit.gd")
 const SettingsPanel = preload("res://src/settings_panel.gd")
+const FatScrollbar = preload(
+	"res://addons/fat_scrollbar/fat_scrollbar.gd")
 
 var world = Expedition.new()
 var _camera: Camera3D
@@ -68,6 +70,7 @@ var _objective_card: Panel
 var _ui_layer: CanvasLayer
 var _takeover_root: Control
 var _report_panel: Panel
+var _report_scroll: ScrollContainer
 var _report_label: Label
 var _fight_button: Button
 var _end_button: Button
@@ -690,17 +693,28 @@ func _build_ui() -> void:
 	# bar, so Morning never clips under it.
 	Screen.wide(_report_panel, 0.5, 0.5, 0.5, 0.5, -310, -240, 310, 240)
 	layer.add_child(_report_panel)
+	# Long report scrolls (TODO 3): a full roster writes
+	# past the panel height and the tail clipped unseen.
+	# Same fat-scrollbar scroll as the farm host;
+	# Morning stays below, outside the scroll. Label
+	# width is the scroll width less the reserved
+	# gutter, so wrap height is the true height.
+	_report_scroll = ScrollContainer.new()
+	_report_scroll.anchor_right = 1.0
+	_report_scroll.anchor_bottom = 1.0
+	_report_scroll.offset_left = 32
+	_report_scroll.offset_top = 28
+	_report_scroll.offset_right = -32
+	_report_scroll.offset_bottom = -140
+	_report_panel.add_child(_report_scroll)
 	_report_label = Label.new()
-	_report_label.anchor_right = 1.0
-	_report_label.anchor_bottom = 1.0
-	_report_label.offset_left = 32
-	_report_label.offset_top = 28
-	_report_label.offset_right = -32
-	_report_label.offset_bottom = -140
+	_report_label.custom_minimum_size.x = 500.0
 	_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report_label.add_theme_font_size_override("font_size", 30)
 	_report_label.add_theme_color_override("font_color", Palette.CREAM)
-	_report_panel.add_child(_report_label)
+	FatScrollbar.wrap(_report_scroll, _report_label)
+	_report_scroll.vertical_scroll_mode = \
+		ScrollContainer.SCROLL_MODE_AUTO
 	var ok_button := ButtonStyle.apply(Button.new())
 	ok_button.text = "Morning"
 	ok_button.anchor_left = 0.5
@@ -757,6 +771,9 @@ func _fire_dawn() -> void:
 func _show_report(text: String) -> void:
 	_report_label.text = text
 	_report_panel.visible = true
+	# Each morning starts at the top, never where last
+	# night's reading stopped.
+	_report_scroll.scroll_vertical = 0
 
 
 ## The night report owns the morning (TODO 3): bar and Menu

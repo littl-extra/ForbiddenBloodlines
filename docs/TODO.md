@@ -1821,6 +1821,28 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 3: long night report
   fits or scrolls at full roster, then farm growth
   gates audit.
+- Long night report scrolls 2026-12-27 (watchdog):
+  a full roster writes a line per bonded, hungry,
+  and rested creature plus raids, respawns, and
+  wakes into one fixed label, so the tail clipped
+  unseen on both hosts. The words now scroll in
+  the fat-scrollbar gutter Settings uses, Morning
+  stays below outside the scroll, a short report
+  shows no bar, and each morning starts at the
+  top. Pins in test_homestead and test_expedition,
+  red before green; the farm anchor pin now reads
+  the scroll that carries the full-width anchor.
+  22 of 23 suites green, zero script errors (2,838
+  PASS); eyes long report farm and map both
+  orientations, tail reached in landscape, short
+  report bar-free. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 3. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 3: farm growth gates
+  audit (coop/hens, mill, oven earned, starter
+  food math).
 - Till, sow, water, harvest readable states. Locked
   plots clear with wood, core truth.
 - Kitchen recipes have/need, queue, collect eggs.
