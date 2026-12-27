@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 207,
+ "file_count": 208,
  "files": [
   {
    "path": "INDEX.json",
@@ -1320,8 +1320,8 @@
   {
    "path": "title.gd",
    "kind": "gd",
-   "lines": 348,
-   "bytes": 14769,
+   "lines": 359,
+   "bytes": 15275,
    "functions": [
     {
      "name": "_ready",
@@ -1371,7 +1371,7 @@
     },
     {
      "name": "_show_compliance",
-     "line": 316,
+     "line": 327,
      "args": "key: String"
     }
    ],
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1700,
-   "bytes": 80319,
+   "lines": 1737,
+   "bytes": 82014,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5873,8 +5873,8 @@
   {
    "path": "tests/test_layout.gd",
    "kind": "gd",
-   "lines": 143,
-   "bytes": 4863,
+   "lines": 194,
+   "bytes": 6860,
    "functions": [
     {
      "name": "check",
@@ -5903,7 +5903,8 @@
    "refs": [
     "res://%s.tscn",
     "res://roster.gd",
-    "res://src/screen_scale.gd"
+    "res://src/screen_scale.gd",
+    "res://title.tscn"
    ],
    "extends": "SceneTree",
    "doc": "Button bounds and overlap at the three canvas shapes a player can hold: tall portrait, landscape, and the squarer wide frame between (a 960x720 window reads as a 1280x960 canvas under expand stretch). Every visible button must sit inside the canvas and clear neighbours."
@@ -9635,6 +9636,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Icon wiring render walk: real scenes wearing the painted set beyond roster, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/iconwire_render.gd -- portrait Shots land in ../iconwire_renders/ beside the tree. Battle order bar, gambit editor chips, lab preview sockets, map node and resource icons, farm doors."
+  },
+  {
+   "path": "tools/intro_render.gd",
+   "kind": "gd",
+   "lines": 42,
+   "bytes": 1230,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://title.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eyes-on New Game intro over the confirm it replaces, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/intro_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/intro_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
   },
   {
    "path": "tools/itemart_render.gd",

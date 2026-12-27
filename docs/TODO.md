@@ -1646,6 +1646,25 @@ does not ship. Introduce the consumers.
   number. Phone verdict both orientations.
 - New Game intro explains loop, lands farm. Continue
   lands farm. Confirm replace empire.
+- Intro actually shows 2026-12-27 (watchdog): item 1
+  consumer sweep closed headless, so item 2 audit.
+  The intro label carried no wrap width, so its
+  unwrapped line blew the panel up and the fit sweep
+  shrank it off screen: New Game dimmed the title and
+  showed nothing. Wrap width set like the compliance
+  body, words restated to the locked start (you and
+  one creature, four plots; it promised three), the
+  confirm it replaces no longer peeks out behind it,
+  landscape panel rides wider so To the Farm fits the
+  short canvas whole. Pins in test_layout, red before
+  green; render tool tools/intro_render.gd. 22 of 23
+  suites green, zero script errors (2,765 PASS); eyes
+  intro both orientations, words and button whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 2. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main front
+  owns that slice and the pipe.
 - Farm first minute: one creature and you visible, four
   plots, plain bar Sow/Kitchen/Creatures/Menu,
   objective one line, no unexplained words.

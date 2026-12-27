@@ -291,16 +291,27 @@ func _start_new() -> void:
 
 
 func _show_intro() -> void:
+	# The confirm this replaces leaves the stage: it sat
+	# above the dim, so it peeked out around the intro.
+	if _confirm_panel != null:
+		_confirm_panel.visible = false
 	_dim.visible = true
 	var kit := UiKit.new(Palette.kit_config())
 	var panel := _panel(kit, _dim.get_parent(), Vector2(60, 200), Vector2(600, 860))
 	Screen.fit(panel)
-	Screen.wide(panel, .5, .5, .5, .5, -320, -330, 320, 330)
+	# Landscape panel rides wider so the words wrap wide
+	# and the whole panel, button included, fits the
+	# short canvas instead of clipping at the fold.
+	Screen.wide(panel, .5, .5, .5, .5, -420, -330, 420, 330)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 24)
 	panel.add_child(box)
-	var text := kit.label("Your empire starts at the farm.\n\nThree creatures, four plots, a house. Tend the field, feed everyone, sleep.\n\nWhen the farm can spare you, take the Menu to the Map. March the fog, fight wild dens by hand, fill their poise, net what you stun.\n\nCaptured creatures work the farm, guard your nodes, and fuse into new bloodlines. Automation is earned. Hands first.", {})
+	var text := kit.label("Your empire starts at the farm.\n\nYou and one creature. Four plots and a house. Tend the field, feed everyone, sleep.\n\nWhen the farm can spare you, take the Menu to the Map. March the fog, stun a wild creature by filling its poise, then net it.\n\nCaptured creatures work the farm, guard your nodes, and fuse into new bloodlines. Automation is earned. Hands first.", {})
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Wrap width or the unwrapped line blows the panel up
+	# and the fit sweep shrinks the intro off screen,
+	# same guard the compliance body carries.
+	text.custom_minimum_size.x = 520
 	text.add_theme_font_size_override("font_size", 30)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(text)

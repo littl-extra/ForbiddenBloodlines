@@ -139,5 +139,56 @@ func _run() -> void:
 		not FileAccess.get_file_as_string("res://roster.gd")
 			.contains("\"Title\""))
 
+	# New Game intro tells the locked start truth (TODO 2):
+	# you plus one creature, four plots. The confirm panel
+	# it replaced must not peek out behind it.
+	var title_scene = load("res://title.tscn").instantiate()
+	root.add_child(title_scene)
+	await process_frame
+	await process_frame
+	title_scene._show_panel(title_scene.get("_confirm_panel"))
+	title_scene._show_intro()
+	await process_frame
+	var intro_text := ""
+	var intro_wrap := 0.0
+	var to_farm := false
+	for node in title_scene.find_children("*", "Label", true, false):
+		if (node as Label).text.contains("empire starts"):
+			intro_text = (node as Label).text
+			intro_wrap = (node as Label).custom_minimum_size.x
+	for node in title_scene.find_children("*", "Button", true, false):
+		if (node as Button).text == "To the Farm" \
+				and (node as Button).is_visible_in_tree():
+			to_farm = true
+	check("intro says you and one creature",
+		intro_text.contains("You and one creature")
+		and not intro_text.contains("Three creatures"))
+	check("intro hides the confirm behind it",
+		not (title_scene.get("_confirm_panel") as Control).visible
+		and to_farm)
+	root.size = Vector2i(720, 1280)
+	root.content_scale_size = Vector2i(720, 1280)
+	await process_frame
+	Screen.layout(title_scene, Vector2(720, 1280))
+	await process_frame
+	var farm_rect := Rect2()
+	for node in title_scene.find_children("*", "Button", true, false):
+		if (node as Button).text == "To the Farm":
+			farm_rect = (node as Button).get_global_rect()
+	# No wrap width, the label's unwrapped line blows the
+	# panel up and the fit sweep shrinks it off screen:
+	# the intro dimmed the title and showed nothing.
+	check("intro words wrap inside the panel",
+		intro_wrap >= 400.0 and intro_wrap <= 560.0)
+	check("intro panel on screen portrait",
+		farm_rect.size.x > 200.0
+		and farm_rect.position.x >= 0.0
+		and farm_rect.position.y >= 0.0
+		and farm_rect.end.x <= 720.0
+		and farm_rect.end.y <= 1280.0)
+	root.remove_child(title_scene)
+	title_scene.queue_free()
+	await process_frame
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
