@@ -1442,6 +1442,27 @@ does not ship. Introduce the consumers.
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
 
+- Quality applies to bodies on screen 2026-12-27
+  (watchdog): Camera distance previewed live and
+  volume answered at once, but Quality only re-pinned
+  the tier for the next body built, so choosing it on
+  the farm changed nothing visible until the next
+  scene. The one apply path now refreshes skin
+  textures under the host when the tier actually
+  moves (skin_kind meta names the kind, tint and rim
+  ride the material), gated so slider ticks cost
+  nothing. Pin in test_empire, red before green,
+  ultra width and unchanged-apply texture identity as
+  controls. 22 of 23 suites green, zero script
+  errors (2,782 PASS); eyes Settings title portrait
+  and battle landscape, every row plus Save, Reset,
+  and Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

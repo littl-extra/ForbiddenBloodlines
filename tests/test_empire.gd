@@ -2041,6 +2041,40 @@ func _init() -> void:
 	avatar_max.free()
 	avatar_best.free()
 	SettingsLive.res().quality = saved_quality
+	# Quality applies to bodies already on screen, like
+	# Camera distance previews live: repin only dressed
+	# the next body built, so choosing a tier on the farm
+	# changed nothing visible until the next scene. The
+	# one apply path refreshes skin textures under the
+	# host when the tier actually changes; an unchanged
+	# apply leaves the texture object alone.
+	SettingsLive.res().quality = 1
+	CreatureBody.repin_quality()
+	var quality_host := Node3D.new()
+	root.add_child(quality_host)
+	var quality_body = CreatureBody.build(
+		Creatures.starter("kiln", Vector2i.ZERO))
+	quality_host.add_child(quality_body)
+	var torso := quality_body.find_child(
+		"TorsoMesh", true, false) as MeshInstance3D
+	var torso_mat := torso.material_override \
+		as StandardMaterial3D
+	var ultra_width: int = torso_mat.albedo_texture \
+		.get_width()
+	SettingsLive.res().quality = 0
+	SettingsPanel._apply_live(quality_host,
+		SettingsLive.res())
+	var best_tex := torso_mat.albedo_texture
+	SettingsPanel._apply_live(quality_host,
+		SettingsLive.res())
+	check("quality applies to bodies on screen",
+		ultra_width == 512
+		and best_tex.get_width() == 256
+		and torso_mat.albedo_texture == best_tex
+		and torso_mat.roughness_texture == best_tex)
+	quality_host.free()
+	SettingsLive.res().quality = saved_quality
+	CreatureBody.repin_quality()
 	await process_frame
 	var pause_kit = PauseToolkit.new()
 	var opened := [false]

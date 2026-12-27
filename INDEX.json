@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10247,
-   "bytes": 324611
+   "lines": 10235,
+   "bytes": 324049
   },
   {
    "path": "README.md",
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1514,
-   "bytes": 71661,
+   "lines": 1560,
+   "bytes": 73782,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2713,8 +2713,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2602,
-   "bytes": 97404,
+   "lines": 2654,
+   "bytes": 99247,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2742,75 +2742,81 @@
     },
     {
      "name": "ensure_quality",
-     "line": 283,
+     "line": 284,
      "args": ""
     },
     {
      "name": "repin_quality",
-     "line": 296,
+     "line": 303,
      "args": "",
      "doc": "Settings Quality changed: re-pin so the next body built wears the new tier, not the boot tier forever, and warm that tier like boot does. Re-pin alone left the first body after a change paying synchronous generation for every kind, the hitch warm_skins exists to prevent; warm_async no-ops kinds alre"
     },
     {
+     "name": "refresh_skins",
+     "line": 318,
+     "args": "root_node: Node",
+     "doc": "Quality applies to bodies already on screen, like Camera distance previews live: re-pin only dressed the next body built, so choosing a tier on the farm changed nothing visible until the next scene. Swap each skin material's textures to the pinned tier in place (skin_kind meta names the kind; tint, "
+    },
+    {
      "name": "warm_skins",
-     "line": 304,
+     "line": 356,
      "args": "",
      "doc": "Title entry warm: queue the seven creature kinds on worker threads, poll from the title process loop. A missed warm is a synchronous hitch on first build, never a crash."
     },
     {
      "name": "poll_skins",
-     "line": 309,
+     "line": 361,
      "args": ""
     },
     {
      "name": "_pivot",
-     "line": 350,
+     "line": 402,
      "args": "socket: Node3D, joint: Vector3"
     },
     {
      "name": "_mat",
-     "line": 357,
+     "line": 409,
      "args": "color: Color"
     },
     {
      "name": "pupil_scale",
-     "line": 574,
+     "line": 626,
      "args": "head_part: String",
      "doc": "Pupil shape by head part: scale only, no new geometry. Facing is +X, so the face plane is Y up and Z across."
     },
     {
      "name": "head_eye_offset",
-     "line": 592,
+     "line": 644,
      "args": "head_part: String",
      "doc": "Eye seat per head part, relative to head_pos. Each skull shape carries its eyes on its own face plane so a foreign head never buries or floats its eyes."
     },
     {
      "name": "head_crown_lift",
-     "line": 612,
+     "line": 664,
      "args": "head_part: String",
      "doc": "Crown seat height above head_pos per head part, so the forbidden crown sits on every skull shape, slither low heads included, never floating at a fixed world height."
     },
     {
      "name": "pattern_mark_count",
-     "line": 819,
+     "line": 871,
      "args": "ratio: float",
      "doc": "Pattern mark count from the look genome ratio: a 75/25 grandchild visibly carries less of the second bloodline than a half. Ratio 0.34 lands five marks plus belly."
     },
     {
      "name": "_mark_offsets",
-     "line": 826,
+     "line": 878,
      "args": "count: int, slither: bool",
      "doc": "Mark seats on the torso surface, spine first, alternating flanks. Slither bodies stretch long and low, so seats run along the long axis instead of floating at standing height."
     },
     {
      "name": "_joint_limbs",
-     "line": 2520,
+     "line": 2572,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2596,
+     "line": 2648,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -4709,8 +4715,8 @@
   {
    "path": "src/settings_panel.gd",
    "kind": "gd",
-   "lines": 787,
-   "bytes": 30635,
+   "lines": 793,
+   "bytes": 30938,
    "functions": [
     {
      "name": "_focus_ring",
@@ -4738,47 +4744,47 @@
     },
     {
      "name": "preview_tone",
-     "line": 705,
+     "line": 711,
      "args": "music: bool",
      "doc": "Pure: the release tone for a volume row. SFX speaks in the button click's voice and pays the SFX slider; Music speaks in a held note and pays only the Music slider, so each row is judged on its own gain."
     },
     {
      "name": "vibration_preview_ms",
-     "line": 717,
+     "line": 723,
      "args": "on: bool",
      "doc": "Pure: the buzz a Vibration press previews. On pays the confirmed-march 30ms, the game's short yes; off pays nothing, so the press that stops the buzz never buzzes."
     },
     {
      "name": "_play_preview_tone",
-     "line": 721,
+     "line": 727,
      "args": "host: Node, music: bool"
     },
     {
      "name": "_air_word",
-     "line": 733,
+     "line": 739,
      "args": "host: Node, res: Resource",
      "doc": "The Air row reads effective truth: saved mode under the Reduce motion cap, cap named when it bites."
     },
     {
      "name": "_sound_word",
-     "line": 740,
+     "line": 746,
      "args": "own: Resource",
      "doc": "Plain toggle word; sound_word's percent duplicates the SFX slider and goes stale while it drags."
     },
     {
      "name": "_vibration_word",
-     "line": 744,
+     "line": 750,
      "args": "own: Resource"
     },
     {
      "name": "_refresh_air",
-     "line": 755,
+     "line": 761,
      "args": "host: Node",
      "doc": "Rebuild every live air node under the host with the own resource's live mode under the Reduce motion cap, not the file: a failed Air or Reset write flips the label and the resource at once, and air reading the file kept the old mode under the new word. Locked explicit modes refuse inside."
     },
     {
      "name": "_own",
-     "line": 781,
+     "line": 787,
      "args": "host: Node",
      "doc": "The UiSound/air settings: UiSound's own resource, so the Air row edits what every scene reads. Fallback only if the autoload is missing (headless probes)."
     }
@@ -5534,8 +5540,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2230,
-   "bytes": 91537,
+   "lines": 2264,
+   "bytes": 92851,
    "functions": [
     {
      "name": "check",

@@ -661,7 +661,13 @@ static func _switch_icon(on: bool,
 static func _apply_live(host: Node, res: Resource) -> void:
 	res.apply()
 	SettingsLive.adopt(res)
-	CreatureBody.repin_quality()
+	# Quality dresses bodies already on screen when the
+	# tier actually moves, like Camera distance below:
+	# re-pin alone only dressed the next body built, so
+	# the row changed nothing visible until the next
+	# scene. Gated on the move; slider ticks cost nothing.
+	if CreatureBody.repin_quality():
+		CreatureBody.refresh_skins(host)
 	var sound = host.get_node_or_null("/root/UiSound")
 	if sound != null and sound.settings != null:
 		# Live only: preview and applied move the gain,

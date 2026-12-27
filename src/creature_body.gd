@@ -278,11 +278,14 @@ const TINT_LIFT := 0.12
 ## is the phone default (detail saturates there per
 ## art_quality measurements); no scene pins its own tier.
 static var _quality_pinned := false
+static var _applied_quality := ""
 
 
 static func ensure_quality() -> void:
 	if not _quality_pinned:
-		Textures.set_quality(preload("res://src/settings_live.gd").quality_name())
+		_applied_quality = preload(
+			"res://src/settings_live.gd").quality_name()
+		Textures.set_quality(_applied_quality)
 		_quality_pinned = true
 
 
@@ -293,9 +296,58 @@ static func ensure_quality() -> void:
 ## generation for every kind, the hitch warm_skins
 ## exists to prevent; warm_async no-ops kinds already
 ## cached or queued, so an unchanged row costs nothing.
-static func repin_quality() -> void:
+## Reports whether the tier actually moved, so the
+## apply path refreshes on-screen skins only then:
+## _apply_live runs on every slider tick, and swapping
+## textures per tick would churn for nothing.
+static func repin_quality() -> bool:
+	var before := _applied_quality
 	_quality_pinned = false
 	warm_skins()
+	return _applied_quality != before
+
+
+## Quality applies to bodies already on screen, like
+## Camera distance previews live: re-pin only dressed
+## the next body built, so choosing a tier on the farm
+## changed nothing visible until the next scene. Swap
+## each skin material's textures to the pinned tier in
+## place (skin_kind meta names the kind; tint, rim, and
+## role overrides ride the material and stay). Shared
+## materials swap once. Returns materials refreshed.
+static func refresh_skins(root_node: Node) -> int:
+	ensure_quality()
+	var seen := {}
+	var swapped := 0
+	var stack: Array = [root_node]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if not node is MeshInstance3D:
+			continue
+		var mat := (node as MeshInstance3D) \
+			.material_override as StandardMaterial3D
+		if mat == null or seen.has(mat.get_instance_id()):
+			continue
+		seen[mat.get_instance_id()] = true
+		var kind := String(mat.get_meta("skin_kind", ""))
+		if kind == "":
+			continue
+		var tex := Textures.texture(kind)
+		mat.albedo_texture = tex
+		mat.roughness_texture = tex
+		if Textures.NORMAL_KINDS.has(kind):
+			mat.normal_texture = Textures.normal_texture(kind)
+			mat.normal_scale = Textures.NORMAL_SCALE_MAXIMUM \
+				if _applied_quality == "maximum" \
+				else Textures.NORMAL_SCALE_ULTRA \
+				if _applied_quality == "ultra" \
+				else Textures.NORMAL_SCALE_BEST \
+				if _applied_quality == "best" \
+				else Textures.NORMAL_SCALE
+		swapped += 1
+	return swapped
 
 
 ## Title entry warm: queue the seven creature kinds on worker
