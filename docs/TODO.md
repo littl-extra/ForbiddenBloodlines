@@ -2057,6 +2057,33 @@ does not ship. Introduce the consumers.
   preview, march chip); main front owns that slice
   and the pipe. Next in item 5: Head/Tail/Net/Wait
   plain-words and poise/stun-before-death audit.
+- Siphon pays the filling-hit law 2026-12-27
+  (watchdog): Head/Tail/Net/Wait words audit, Net and
+  Wait plain, Head/Tail why from core. Siphon was the
+  hole: it fills poise but its drain could kill on
+  the filling hit, the squad could drain a stunned
+  wild on its own, and no tail break (Club included)
+  reached act(), so the poise-break beat never fired
+  for a tail. Drain caps at 1 HP on the break and
+  heals only what landed, poise respects stun gate
+  and window like Head/Club, squad Siphon waits over
+  a stunned wild unless tapped by name, tail result
+  carries damage/broke/target_down, why reads drain
+  poisoned, +poise (longer wording clipped both
+  orientations, eyes caught it). Pins in
+  test_capturemath, red before green, tapped drain
+  as positive control; render tool
+  tools/siphonwhy_render.gd. 22 of 23 suites green,
+  zero script errors (2,890 PASS); eyes both
+  orientations, Tail why whole, Net says stun first.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 5. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  5: Head why clips its poise number in portrait
+  (poison stacks, reach 3, 9 dmg, number cut), then
+  damage/poise/matchup card numbers audit.
 
 - You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.

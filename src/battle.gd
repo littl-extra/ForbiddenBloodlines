@@ -30,6 +30,7 @@ const COST_QUICK := 50.0
 const NET_REACH := 3
 const CLUB_REACH := 2
 const CLUB_POISE := 20.0
+const SIPHON_POISE := 10.0
 ## The harmful statuses, one list: the ally_statused gambit
 ## condition counts these and Pollen Puff cleanses these, so
 ## the condition and the cleanse can never disagree. Smoke
@@ -1215,15 +1216,32 @@ func tail_skill(actor_id: String, target_id: String) -> Dictionary:
 				result["reason"] = "target not poisoned"
 				return result
 			var dmg := maxi(1, int(roundf(float(actor["power"]) * 0.75)) - int(target["guard"]))
+			# Siphon fills poise too, so the filling-hit
+			# law pays here like Head: this drain cannot
+			# kill, and the heal only takes what landed.
+			var will_break := not bool(target["stun_gate"]) \
+				and int(target["stun_turns"]) == 0 \
+				and float(target["poise"]) + SIPHON_POISE \
+					>= float(target["poise_max"])
+			if will_break:
+				dmg = mini(dmg, maxi(0, int(target["hp"]) - 1))
 			target["hp"] = int(target["hp"]) - dmg
 			_heal(actor, dmg, String(actor["team"]))
 			_log("%s siphons %d from %s." % [actor["name"], dmg, target["name"]])
-			target["poise"] = float(target["poise"]) + 10.0
-			if float(target["poise"]) >= float(target["poise_max"]) and not bool(target["stun_gate"]) and int(target["stun_turns"]) <= 0:
-				target["stun_turns"] = 2
-				target["ct"] = minf(float(target["ct"]), 0.0)
-				target["poise"] = 0.0
-				_log("%s is poise-broken. Stunned." % target["name"])
+			result["damage"] = dmg
+			if int(target["stun_turns"]) == 0 and alive(target):
+				var new_poise := float(target["poise"]) + SIPHON_POISE
+				if bool(target["stun_gate"]):
+					new_poise = minf(new_poise,
+						float(target["poise_max"]) - 1.0)
+				target["poise"] = new_poise
+				result["poise"] = SIPHON_POISE
+				if new_poise >= float(target["poise_max"]):
+					target["stun_turns"] = 2
+					target["ct"] = minf(float(target["ct"]), 0.0)
+					target["poise"] = 0.0
+					result["broke"] = true
+					_log("%s is poise-broken. Stunned." % target["name"])
 			_check_down(target)
 		_:
 			result["reason"] = "unknown tail"
@@ -1795,18 +1813,25 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 	# stops hurting it on its own. Net it or hit something
 	# else. Overkill is deliberate only: a foe the player
 	# tapped by name (order_target) may still be hit.
-	if action == "head" and u["team"] == "player" \
+	# Siphon is the hurting tail; it waits rather than
+	# retarget, since the next foe may carry no poison
+	# and a half-fired drain is worse than a held turn.
+	if u["team"] == "player" \
 			and bool(target.get("wild", false)) \
 			and int(target.get("stun_turns", 0)) > 0 \
 			and order_target != String(target.get("id", "")):
-		var others: Array = []
-		for foe in foes:
-			if foe["id"] != target["id"]:
-				others.append(foe)
-		if others.is_empty():
+		if action == "tail" \
+				and String(u["parts"].get("tail", "")) == "siphon":
 			action = "wait"
-		else:
-			target = _preferred_foe(u, others)
+		elif action == "head":
+			var others: Array = []
+			for foe in foes:
+				if foe["id"] != target["id"]:
+					others.append(foe)
+			if others.is_empty():
+				action = "wait"
+			else:
+				target = _preferred_foe(u, others)
 	var cost := COST_HEAD
 	match action:
 		"net":
@@ -1822,6 +1847,9 @@ func act(actor_id: String, order: String = "", order_target: String = "") -> Dic
 			var tail_result := tail_skill(actor_id, String(target["id"]))
 			cost = COST_QUICK
 			result = {"ok": bool(tail_result["ok"]), "kind": "tail", "target": target["id"],
+				"damage": int(tail_result.get("damage", 0)),
+				"broke": bool(tail_result.get("broke", false)),
+				"target_down": bool(target["ko"]) or bool(target["dead"]),
 				"healed": int(tail_result.get("healed", 0)),
 				"cleansed": (tail_result.get("cleansed", []) as Array).size()}
 		"head":

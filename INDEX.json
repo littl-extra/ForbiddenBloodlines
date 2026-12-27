@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 214,
+ "file_count": 215,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10485,
-   "bytes": 331960
+   "lines": 10517,
+   "bytes": 332491
   },
   {
    "path": "README.md",
@@ -1798,8 +1798,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2097,
-   "bytes": 100001,
+   "lines": 2119,
+   "bytes": 101064,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -1911,453 +1911,453 @@
   {
    "path": "src/battle.gd",
    "kind": "gd",
-   "lines": 2054,
-   "bytes": 74367,
+   "lines": 2082,
+   "bytes": 75432,
    "functions": [
     {
      "name": "_init",
-     "line": 54,
+     "line": 55,
      "args": ""
     },
     {
      "name": "set_seed",
-     "line": 58,
+     "line": 59,
      "args": "s: int"
     },
     {
      "name": "setup",
-     "line": 62,
+     "line": 63,
      "args": "p_units: Array, w: int = 9, h: int = 12, p_levels: Dictionary = {}"
     },
     {
      "name": "add_unit",
-     "line": 80,
+     "line": 81,
      "args": "u: Dictionary",
      "doc": "Fill defaults from the design doc's data shape. Wild creatures have second = \"\" and empty lineage."
     },
     {
      "name": "gambit_line_cap",
-     "line": 197,
+     "line": 198,
      "args": "unit: Dictionary"
     },
     {
      "name": "default_gambits",
-     "line": 207,
+     "line": 208,
      "args": "unit: Dictionary",
      "doc": "Tier + 1 gambit lines, read top down. Fusion makes smarter fighters because higher tiers read more lines. The plain head-nearest fallback always sits under the lines."
     },
     {
      "name": "unit",
-     "line": 218,
+     "line": 219,
      "args": "id: String"
     },
     {
      "name": "alive",
-     "line": 225,
+     "line": 226,
      "args": "u: Dictionary"
     },
     {
      "name": "hide_passive_active",
-     "line": 235,
+     "line": 236,
      "args": "u: Dictionary",
      "doc": "Whether the hide passive is live right now, by the same rules that apply it: Slipstream only inside its evasion window, Blood Scent only while a living foe is under half (the damage_preview threshold), the always-on hides only while standing. The scene shows the tell from this, so a lit hide never c"
     },
     {
      "name": "foes_of",
-     "line": 251,
+     "line": 252,
      "args": "u: Dictionary"
     },
     {
      "name": "allies_of",
-     "line": 259,
+     "line": 260,
      "args": "u: Dictionary"
     },
     {
      "name": "generate_levels",
-     "line": 270,
+     "line": 271,
      "args": "seed_value: int, w: int = FIELD_W, h: int = FIELD_H",
      "doc": "Procedural terrain: seeded value noise smoothed into broad plateau tiers 0-3. Spawn columns stay low so nobody starts on a cliff; the middle rises. Same seed, same field, always."
     },
     {
      "name": "level_at",
-     "line": 302,
+     "line": 303,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 306,
+     "line": 307,
      "args": "pos: Vector2i"
     },
     {
      "name": "occupant",
-     "line": 310,
+     "line": 311,
      "args": "pos: Vector2i"
     },
     {
      "name": "_axial",
-     "line": 319,
+     "line": 320,
      "args": "pos: Vector2i",
      "doc": "Hex grid, odd-r offset coordinates: x is column, y is row, odd rows shift half a hex east. Distance converts to axial."
     },
     {
      "name": "dist",
-     "line": 323,
+     "line": 324,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "neighbors",
-     "line": 331,
+     "line": 332,
      "args": "pos: Vector2i"
     },
     {
      "name": "step_toward",
-     "line": 344,
+     "line": 345,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "One hex step from `from` that gets closest to `to`."
     },
     {
      "name": "facing_cartesian",
-     "line": 367,
+     "line": 368,
      "args": "axial: Vector2i",
      "doc": "Axial delta to pointy-top cartesian (x east, y south in rows). Every hex direction has the same length here, so plain dot products compare directions honestly."
     },
     {
      "name": "hex_direction",
-     "line": 374,
+     "line": 375,
      "args": "from: Vector2i, to: Vector2i",
      "doc": "The hex direction from one hex toward another, snapped to the nearest of the six. ZERO when from == to."
     },
     {
      "name": "_log",
-     "line": 389,
+     "line": 390,
      "args": "text: String"
     },
     {
      "name": "synergy_count",
-     "line": 395,
+     "line": 396,
      "args": "team: String, tag: String"
     },
     {
      "name": "synergy_active",
-     "line": 407,
+     "line": 408,
      "args": "team: String, tag: String"
     },
     {
      "name": "_heal",
-     "line": 417,
+     "line": 418,
      "args": "target: Dictionary, amount: int, source_team: String",
      "doc": "Every heal in battle goes through here, so Grove's \"healing +25%\" means all of it: Pollen Puff, Sap Skin, Siphon drain, World-Root ring, Ironroot regen. The source team is whose synergy counts. Returns the amount healed before the max-HP cap, for logs."
     },
     {
      "name": "_apply_burn",
-     "line": 428,
+     "line": 429,
      "args": "target: Dictionary, source_team: String",
      "doc": "Every burn in battle goes through here, so Blaze's \"burn lasts 1 turn longer\" means all of it: Ember Lob, Char Skin, Firestorm, Blood Furnace, and standing in a fire tile a Blaze squad laid. Returns whether it stuck."
     },
     {
      "name": "signature_name",
-     "line": 435,
+     "line": 436,
      "args": "u: Dictionary",
      "doc": "The pair of bloodlines sets the signature. Looked up, never stored, so a balance change updates every creature."
     },
     {
      "name": "_note_signature",
-     "line": 447,
+     "line": 448,
      "args": "u: Dictionary",
      "doc": "A signature that actually did something announces itself. The scene keys its burst, name floater, and tone off this stream, so a conditional signature that never fired (Marsh Gas on a clean foe) stays silent instead of celebrating a plain hit. One event per creature per drain: a signature with two h"
     },
     {
      "name": "drain_signature_events",
-     "line": 459,
+     "line": 460,
      "args": "",
      "doc": "Hand the scene every signature that fired since the last drain, and clear the slate."
     },
     {
      "name": "_adjacent",
-     "line": 465,
+     "line": 466,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_neighbor",
-     "line": 469,
+     "line": 470,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "_apply_opening_synergies",
-     "line": 473,
+     "line": 474,
      "args": ""
     },
     {
      "name": "shift_ct",
-     "line": 483,
+     "line": 484,
      "args": "id: String, amount: float"
     },
     {
      "name": "_ready_unit",
-     "line": 491,
+     "line": 492,
      "args": ""
     },
     {
      "name": "next_actor",
-     "line": 503,
+     "line": 504,
      "args": "",
      "doc": "Advance counters to the next actor. A stunned creature loses that turn here, which is the capture window closing; after the stun it gets one normal turn before its poise can fill again."
     },
     {
      "name": "winner",
-     "line": 535,
+     "line": 536,
      "args": ""
     },
     {
      "name": "move_points",
-     "line": 549,
+     "line": 550,
      "args": "u: Dictionary"
     },
     {
      "name": "_airborne",
-     "line": 560,
+     "line": 561,
      "args": "u: Dictionary",
      "doc": "Limbs that leave the ground mid-move: Wings fly, Pounce leaps. Both cross bodies and enemy briar, neither lands on a body or in enemy thorns. Burrow passes under bodies but briar roots still stop it."
     },
     {
      "name": "_step_cost",
-     "line": 566,
+     "line": 567,
      "args": "u: Dictionary, next: Vector2i",
      "doc": "Bog entry cost: doubled on the ground, normal for limbs that fly, leap, or burrow past it."
     },
     {
      "name": "_passable",
-     "line": 573,
+     "line": 574,
      "args": "u: Dictionary, pos: Vector2i, landing: bool"
     },
     {
      "name": "_reachable_all",
-     "line": 597,
+     "line": 598,
      "args": "u: Dictionary",
      "doc": "Dijkstra over the grid. Bog doubles entry cost, except Wings fly over it and Burrow passes under it. This raw map includes pass-through tiles; reachable() below keeps only tiles a creature may end its move on, and move_unit walks the raw map to paint the trail it actually crossed."
     },
     {
      "name": "reachable",
-     "line": 626,
+     "line": 627,
      "args": "u: Dictionary",
      "doc": "Tiles a creature may end its move on. Passing through a body is fine for Wings/Burrow; landing on one is not, and nobody lands in enemy thorns."
     },
     {
      "name": "_path",
-     "line": 638,
+     "line": 639,
      "args": "u: Dictionary, to: Vector2i",
      "doc": "The hexes a move crosses, start to landing, rebuilt from the Dijkstra costs: each step back goes to a neighbor whose cost plus the entry step equals this tile's cost."
     },
     {
      "name": "manual_move",
-     "line": 664,
+     "line": 665,
      "args": "id: String, to: Vector2i",
      "doc": "Manual move (Micheal, 2026-12-25): FFT Move then Act. The player picks the blue tile; the creature walks there and still acts this turn from that tile. The hand move suppresses auto-close in act()."
     },
     {
      "name": "move_unit",
-     "line": 676,
+     "line": 677,
      "args": "id: String, to: Vector2i"
     },
     {
      "name": "signi",
-     "line": 726,
+     "line": 727,
      "args": "v: int"
     },
     {
      "name": "apply_status",
-     "line": 732,
+     "line": 733,
      "args": "target: Dictionary, status: String, turns: int, source_id: String = \"\""
     },
     {
      "name": "cleanse_statuses",
-     "line": 753,
+     "line": 754,
      "args": "target: Dictionary",
      "doc": "Pollen Puff's cleanse: strip every harmful status, keep gifts like Smoke Veil. Returns what came off, in HARMFUL_STATUSES order, so the log and tests read plain."
     },
     {
      "name": "_tick_statuses",
-     "line": 764,
+     "line": 765,
      "args": "u: Dictionary"
     },
     {
      "name": "_status_damage",
-     "line": 792,
+     "line": 793,
      "args": "u: Dictionary, amount: float, verb: String"
     },
     {
      "name": "_check_down",
-     "line": 802,
+     "line": 803,
      "args": "u: Dictionary"
     },
     {
      "name": "recover_next_day",
-     "line": 825,
+     "line": 826,
      "args": "",
      "doc": "Next day: knocked-out creatures wake at half HP."
     },
     {
      "name": "_facing_bonus",
-     "line": 838,
+     "line": 839,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "damage_preview",
-     "line": 848,
+     "line": 849,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool = false"
     },
     {
      "name": "poise_preview",
-     "line": 878,
+     "line": 879,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "head_attack",
-     "line": 896,
+     "line": 897,
      "args": "attacker_id: String, target_id: String, opts: Dictionary = {}",
      "doc": "Head attack. Does not spend CT; act() owns turn costs so tests and direct orders can call this plainly."
     },
     {
      "name": "_signature_riders",
-     "line": 1035,
+     "line": 1036,
      "args": "attacker: Dictionary, target: Dictionary, crit: bool, shocked: bool = false, nonlethal: bool = false",
      "doc": "Signature riders on a head hit. Each signature supplies its own effect; none needs a specific part to work. nonlethal: this hit fills the poise bar, so no rider damage may finish the target either. The filling hit cannot kill, riders included; the capture window is the promise."
     },
     {
      "name": "_shock",
-     "line": 1110,
+     "line": 1111,
      "args": "attacker: Dictionary, target: Dictionary",
      "doc": "Returns true only when the shock lands, so riders that key off Shock (Miasma) do not fire through immunity or the lock."
     },
     {
      "name": "_push",
-     "line": 1121,
+     "line": 1122,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_pull",
-     "line": 1133,
+     "line": 1134,
      "args": "attacker: Dictionary, target: Dictionary"
     },
     {
      "name": "_face_toward",
-     "line": 1144,
+     "line": 1145,
      "args": "u: Dictionary, pos: Vector2i"
     },
     {
      "name": "tail_skill",
-     "line": 1152,
+     "line": 1153,
      "args": "actor_id: String, target_id: String",
      "doc": "Tail skill, quick action. Target may be ally, foe, or self depending on the part. Does not spend CT; act() does."
     },
     {
      "name": "net_ready_foe",
-     "line": 1241,
+     "line": 1259,
      "args": "",
      "doc": "The foe a Net order would capture right now: any stunned wild foe. Keep is dead (Micheal, 2026-12-26: useless, go): the flag gate meant only the first defender could ever be netted and every other stunned foe was a zero window. The battle UI reads this same rule to enable its Net button, so the butt"
     },
     {
      "name": "throw_net",
-     "line": 1252,
+     "line": 1270,
      "args": "actor_id: String, target_id: String",
      "doc": "Net: quick turn, range 3, sure capture on a stunned wild foe. Warlords' creatures cannot be netted; that flag arrives with the Spire slice."
     },
     {
      "name": "_preferred_foe",
-     "line": 1281,
+     "line": 1299,
      "args": "u: Dictionary, candidates: Array"
     },
     {
      "name": "_move_toward",
-     "line": 1301,
+     "line": 1319,
      "args": "u: Dictionary, target_pos: Vector2i, want_reach: int, prefer_high: bool = false"
     },
     {
      "name": "_raptor_move",
-     "line": 1326,
+     "line": 1344,
      "args": "u: Dictionary",
      "doc": "Raptor's second move after a poise break: reposition to the highest reachable tile, closest to the nearest living foe among equals, because its other half strikes from above. Stays put when no tile is higher or closer; Root and bleed apply as on any move. Returns the landing tile."
     },
     {
      "name": "tail_side",
-     "line": 1355,
+     "line": 1373,
      "args": "tail: String",
      "doc": "Which side a tail skill serves. Ally tails heal, hurry, or veil their target; foe tails mark, drain, or raise ground under theirs. One table, read by manual orders, gambit validation, and the editor warning, so they cannot drift."
     },
     {
      "name": "gambit_condition_side",
-     "line": 1367,
+     "line": 1385,
      "args": "cond: String",
      "doc": "Which side a gambit condition hands its action. Self and ally conditions name a friend; everything else names a foe, including squad conditions, whose target is the preferred foe to answer with."
     },
     {
      "name": "gambit_is_squad",
-     "line": 1379,
+     "line": 1397,
      "args": "cond: String",
      "doc": "Squad conditions read the whole field, not one creature, so as an AND/NOT clause they gate on the field as written."
     },
     {
      "name": "gambit_condition_label",
-     "line": 1384,
+     "line": 1402,
      "args": "cond: String"
     },
     {
      "name": "gambit_line_text",
-     "line": 1393,
+     "line": 1411,
      "args": "line: Dictionary",
      "doc": "A line in words, compound clause included, so the editor, the think label, and the docs all read the same sentence."
     },
     {
      "name": "gambit_line_warning",
-     "line": 1433,
+     "line": 1451,
      "args": "u: Dictionary, line: Dictionary",
      "doc": "Why a gambit line will not fire as written, in words the editor can show. Empty means the line is sound. The editor warns and keeps the line; act() skips it and reads on, so a mismatched tail never heals a foe or marks an ally."
     },
     {
      "name": "_gambit_target",
-     "line": 1482,
+     "line": 1500,
      "args": "u: Dictionary, foes: Array, cond: String, head_type: String"
     },
     {
      "name": "act",
-     "line": 1695,
+     "line": 1713,
      "args": "actor_id: String, order: String = \"\", order_target: String = \"\""
     },
     {
      "name": "_end_turn_tiles",
-     "line": 1896,
+     "line": 1924,
      "args": "u: Dictionary"
     },
     {
      "name": "_ignite_briar",
-     "line": 1980,
+     "line": 2008,
      "args": "start: Vector2i, maker: String",
      "doc": "Fire walks a connected briar patch. Wet briar (bog on the hex) never catches and stops the walk through it."
     },
     {
      "name": "fire_tiles",
-     "line": 1999,
+     "line": 2027,
      "args": ""
     },
     {
      "name": "briar_tiles",
-     "line": 2003,
+     "line": 2031,
      "args": ""
     },
     {
      "name": "bog_tiles",
-     "line": 2007,
+     "line": 2035,
      "args": ""
     },
     {
      "name": "tile_tells",
-     "line": 2017,
+     "line": 2045,
      "args": "pos: Vector2i",
      "doc": "Every painted state on one hex, in paint order. A hex can carry fire, briar, and bog at once; the scene must show all of them, not whichever recolor wins. Owner team resolves through the maker when the record carries no team (fire and bog store maker only), so whose briar blocks you and whose fire b"
     },
     {
      "name": "tile_tell_spec",
-     "line": 2042,
+     "line": 2070,
      "args": "tell: Dictionary",
      "doc": "How one painted hex reads, pure so the scene cannot drift from the rules: owner ring color (gold yours, red theirs, grey unknown), one pip per maker-turn left (clamped to the two a tile can hold), a crown instead of pips when the tile never fades (Everburn), and a glyph shape per kind so color is ne"
     }
@@ -2374,6 +2374,7 @@
     "NET_REACH",
     "CLUB_REACH",
     "CLUB_POISE",
+    "SIPHON_POISE",
     "HARMFUL_STATUSES",
     "GAMBIT_CONDITIONS",
     "GAMBIT_ACTIONS",
@@ -2392,7 +2393,7 @@
    "path": "src/battle_read.gd",
    "kind": "gd",
    "lines": 515,
-   "bytes": 16937,
+   "bytes": 16941,
    "functions": [
     {
      "name": "side_color",
@@ -5573,8 +5574,8 @@
   {
    "path": "tests/test_capturemath.gd",
    "kind": "gd",
-   "lines": 192,
-   "bytes": 7761,
+   "lines": 235,
+   "bytes": 9520,
    "functions": [
     {
      "name": "check",
@@ -10355,6 +10356,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on Settings surface from every host: title, farm Menu, map Menu, battle pause, roster card, lab, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/settings_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/settings_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/siphonwhy_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2276,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Siphon why render: a Mire actor's Tail card reads drain plus poise in plain words, Net still says stun first, one orientation per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/siphonwhy_render.gd -- portrait"
   },
   {
    "path": "tools/skins_render.gd",

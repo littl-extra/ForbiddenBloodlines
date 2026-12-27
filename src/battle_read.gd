@@ -348,7 +348,7 @@ const TAIL_WHY := {
 	"upheave": "raise foe ground",
 	"mark": "mark foe, squad hits harder",
 	"tailwind": "hurry ally turn",
-	"siphon": "drain poisoned foe",
+	"siphon": "drain poisoned, +poise",
 }
 
 

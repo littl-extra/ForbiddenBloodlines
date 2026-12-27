@@ -143,6 +143,49 @@ func _init() -> void:
 		BattleRead.skill_why("tail", "smoke_veil", "Smoke Veil",
 			3, "ally", "", false, 0, 0.0).contains("hide ally from ranged hits"))
 
+	# Siphon: the other poise-filling hit. Its drain
+	# cannot kill on the filling hit either, the break
+	# reaches act() so the beat can fire, and the squad
+	# never drains a stunned wild on its own.
+	var row5 := _pair("mire", "shell")
+	var b5 = row5["battle"]
+	var prey5: Dictionary = row5["prey"]
+	b5.apply_status(prey5, "poison", 3, "atk")
+	prey5["hp"] = 3
+	prey5["poise"] = float(prey5["poise_max"]) - 1.0
+	var siphon: Dictionary = b5.tail_skill("atk", "prey")
+	check("siphon filling hit cannot kill",
+		bool(siphon["ok"]) and int(prey5["hp"]) > 0
+		and bool(siphon.get("broke", false))
+		and String(b5.net_ready_foe().get("id", "")) == "prey")
+	check("siphon words name poise",
+		BattleRead.skill_why("tail", "siphon", "Siphon",
+			3, "foe", "", false, 0, 0.0).contains("poise"))
+	var row6 := _pair("mire", "shell")
+	var b6 = row6["battle"]
+	var prey6: Dictionary = row6["prey"]
+	b6.apply_status(prey6, "poison", 3, "atk")
+	prey6["stun_turns"] = 2
+	prey6["hp"] = 5
+	var auto_tail: Dictionary = b6.act("atk", "tail")
+	check("squad siphon spares stunned wild",
+		int(prey6["hp"]) == 5
+		and String(auto_tail.get("kind", "")) == "wait")
+	var tapped_tail: Dictionary = b6.act("atk", "tail", "prey")
+	check("tapped stunned foe may be drained deliberate",
+		String(tapped_tail.get("kind", "")) == "tail"
+		and int(prey6["hp"]) < 5)
+	# Positive control: a tail break through act()
+	# carries broke, like a head break already did.
+	var row7 := _pair("you", "mire")
+	var b7 = row7["battle"]
+	var prey7: Dictionary = row7["prey"]
+	prey7["poise"] = float(prey7["poise_max"]) - 1.0
+	var club_act: Dictionary = b7.act("you", "tail", "prey")
+	check("tail break reaches act result",
+		String(club_act.get("kind", "")) == "tail"
+		and bool(club_act.get("broke", false)))
+
 	# Capture words: one verb, plain next step.
 	var ready := BattleRead.capture_state({"player_turn": true,
 		"nets": 3, "ready_name": "Pebble Goat", "any_wild": true})
