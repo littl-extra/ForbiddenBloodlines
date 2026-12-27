@@ -5540,8 +5540,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2014,
-   "bytes": 83296,
+   "lines": 2036,
+   "bytes": 84219,
    "functions": [
     {
      "name": "check",
@@ -8335,8 +8335,8 @@
   {
    "path": "addons/save/settings_ui.gd",
    "kind": "gd",
-   "lines": 526,
-   "bytes": 19438,
+   "lines": 532,
+   "bytes": 19641,
    "functions": [
     {
      "name": "_ready",
@@ -8407,23 +8407,23 @@
     },
     {
      "name": "_apply_scale",
-     "line": 399,
+     "line": 405,
      "args": ""
     },
     {
      "name": "separation_for",
-     "line": 416,
+     "line": 422,
      "args": "f: float",
      "doc": "Pure: the row gap at a fit factor. Rows and fonts shrink on a short screen but the gap between them stayed 4, fourteen fixed gaps the shrink could not reclaim: off-title landscape (one Title Screen row title does not carry) hit the 0.65 floor still 5px past the scroll area, Close clipped at the fold"
     },
     {
      "name": "_apply_sizes",
-     "line": 422,
+     "line": 428,
      "args": "f: float"
     },
     {
      "name": "_fit_panel",
-     "line": 481,
+     "line": 487,
      "args": "vp: Vector2, f: float",
      "doc": "Size the panel to the content, clamped to the viewport. Short screens (landscape) shrink rows and fonts until every row fits without scrolling: Close below the fold is not a settings surface (TODO 1). Width keeps the unshrunk scale so wrapped text does not re-inflate the height it just saved. Floor "
     }

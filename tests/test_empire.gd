@@ -1265,6 +1265,28 @@ func _init() -> void:
 	check("reset save failure warns and holds exit",
 		reset_warned and reset_held
 		and reset_left and not panel.visible)
+	# A Save that lands disarms the failed exit too:
+	# Close failed and armed the leave-anyway press,
+	# then Save succeeded, but the arm survived it, so
+	# a later write failure let Close leave over rows
+	# no warning ever answered for. The failed-exit
+	# sequence above is the positive control.
+	surface_pause.open_settings(surface_res)
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	var landed_first: bool = panel.close()
+	panel._save_path = ""
+	save_button.pressed.emit()
+	var landed_saved: bool = save_button.text == "Saved"
+	panel._save_path = "user://settings.json/watchdog/settings.json"
+	var landed_retry: bool = panel.close()
+	var landed_second: bool = panel.close()
+	panel._save_path = ""
+	surface_pause.open_settings(surface_res)
+	panel.close()
+	check("landed save disarms the failed exit",
+		not landed_first and landed_saved
+		and not landed_retry and landed_second
+		and not panel.visible)
 	# The extra rows write their own file on the press,
 	# and that write's failure was swallowed whole: the
 	# label flipped, Save read plain, Close left over a

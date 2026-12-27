@@ -1294,6 +1294,25 @@ does not ship. Introduce the consumers.
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
 
+
+- Landed save disarms the failed exit 2026-12-26
+  (watchdog): Close failed and armed the
+  leave-anyway press, then Save succeeded, but the
+  arm survived it, so a later write failure let
+  Close leave over rows no warning ever answered
+  for. A write that lands disarms in _save now,
+  Save and exit alike. Pin in test_empire, red
+  before green, failed-exit sequence as positive
+  control. 22 of 23 suites green, zero script
+  errors (2,775 PASS); eyes title portrait and
+  battle landscape, every row plus Save, Reset, and
+  Close visible (renders all six hosts both
+  orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

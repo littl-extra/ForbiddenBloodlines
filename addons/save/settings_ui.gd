@@ -393,6 +393,12 @@ func _save() -> bool:
 		if _save_path != "" else _settings.save()
 	if _extra_save.is_valid():
 		ok = bool(_extra_save.call()) and ok
+	# A write that lands disarms the failed exit: the
+	# arm outlived a successful Save, so a later write
+	# failure let Close leave over rows no warning
+	# ever answered for.
+	if ok:
+		_exit_armed = false
 	applied.emit()
 	return ok
 
