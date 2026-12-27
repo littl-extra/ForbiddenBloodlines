@@ -516,6 +516,26 @@ func _run() -> void:
 		and float(shake_still["shake"]) == 0.0
 		and absf(float(Rig.transition_pose("stun", "idle",
 			0.05)["shake"])) > 0.0)
+	# Reduce motion: the standing stun wobble settles.
+	# Stars and the net window already hold still, but
+	# the body kept swaying and the head kept nodding
+	# under the row. Drooped head still reads stunned;
+	# row-off sway is the positive control.
+	var stun_still := Rig.stun_wobble_pose(1.3, 0.7, 2.0,
+		0.0, true)
+	var stun_still_later := Rig.stun_wobble_pose(2.9, 0.7,
+		3.0, 0.0, true)
+	var stun_sway := 0.0
+	for i in range(60):
+		stun_sway = maxf(stun_sway, absf(float(
+			Rig.stun_wobble_pose(float(i) * 0.05, 0.7,
+				2.0, 0.0, false)["roll"])))
+	check("reduce motion stun wobble settles, droop reads",
+		float(stun_still["roll"]) == 0.0
+		and float(stun_still_later["roll"]) == 0.0
+		and float(stun_still["head_pitch"]) == -0.35
+		and float(stun_still_later["head_pitch"]) == -0.35
+		and stun_sway > 0.1)
 	# Status tell motion: each status moves like itself.
 	for status in ["burn", "poison", "bleed", "root", "mark",
 			"smoke_veil", "slow", "hold"]:

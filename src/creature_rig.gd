@@ -176,6 +176,25 @@ static func transition_pose(from_state: String, to_state: String,
 	return pose
 
 
+## Standing stun: the entry lurch hands over to a sway
+## and a nodding drooped head. Reduce motion settles
+## both like the stars and net window already do; the
+## droop itself stays, so stunned still reads on the
+## body. Junk rests drooped and still.
+static func stun_wobble_pose(time: float, phase: float,
+		state_t: float, entry_roll: float,
+		reduce: bool = false) -> Dictionary:
+	if reduce or not is_finite(time) \
+			or not is_finite(phase) \
+			or not is_finite(state_t) \
+			or not is_finite(entry_roll):
+		return {"roll": 0.0, "head_pitch": -0.35}
+	var wobble := clampf(state_t / 0.5, 0.0, 1.0)
+	return {"roll": entry_roll * (1.0 - wobble)
+			+ 0.16 * sin(time * 7.0 + phase) * wobble,
+		"head_pitch": -0.35 + 0.12 * sin(time * 5.0)}
+
+
 ## The prey fights the net: quiet while it flies (0.55s, the
 ## scene's arc), then three thrashes that lose strength, then a
 ## settled crouch. Pure math, pinned by the suite.
@@ -1893,12 +1912,12 @@ func _process(delta: float) -> void:
 			limbs.rotation.x += float(chore["limb_swing"]) * 0.3
 		rig.scale.y *= float(chore["squash"])
 	if state == "stun":
-		# The entry lurch hands over to the standing wobble.
-		var wobble := clampf(_state_t / 0.5, 0.0, 1.0)
-		rig.rotation.z = float(pose["roll"]) * (1.0 - wobble) \
-			+ 0.16 * sin(_time * 7.0 + _phase) * wobble
+		var stun_pose := stun_wobble_pose(_time, _phase,
+			_state_t, float(pose["roll"]), reduce)
+		rig.rotation.z = float(stun_pose["roll"])
 		if head:
-			head.rotation.z = -0.35 + 0.12 * sin(_time * 5.0)
+			head.rotation.z = float(
+				stun_pose["head_pitch"])
 	rig.rotation.y = float(pose["shake"]) + float(gait["sway"]) \
 		+ float(idle["sway"]) * idle_weight
 	if _attack_t > 0.0:

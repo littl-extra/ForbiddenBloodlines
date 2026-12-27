@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10253,
-   "bytes": 325035
+   "lines": 10247,
+   "bytes": 324614
   },
   {
    "path": "README.md",
@@ -1754,8 +1754,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1641,
-   "bytes": 77606,
+   "lines": 1680,
+   "bytes": 79400,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2856,8 +2856,8 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 2064,
-   "bytes": 74475,
+   "lines": 2083,
+   "bytes": 75154,
    "functions": [
     {
      "name": "_ready",
@@ -2882,159 +2882,159 @@
     },
     {
      "name": "moving_amount",
-     "line": 463,
+     "line": 482,
      "args": "speed: float, floor_amount: float",
      "doc": "How each limbs part moves, idle and travelling. Pure math, pinned by the suite. moving is 0..1 travel speed. lift rides rig y, lean is rig rotation.z, sway is rig rotation.y, squash scales rig y, flap and swing turn the Limbs socket. Wings never touch ground; ground limbs are still at rest; slither "
     },
     {
      "name": "stride_length",
-     "line": 470,
+     "line": 489,
      "args": "limbs: String",
      "doc": "Ground covered by one full gait cycle, world units. A hop is one hex pitch; wings beat once per long glide; slither sends one wave per body length. Pure, pinned."
     },
     {
      "name": "move_speed",
-     "line": 491,
+     "line": 510,
      "args": "limbs: String",
      "doc": "Timed-move cruise speed per limbs part, world units a second. Heavy limbs lumber, wings and pounce rush. The battle step clock never waits on these numbers."
     },
     {
      "name": "move_duration",
-     "line": 513,
+     "line": 532,
      "args": "limbs: String, distance: float",
      "doc": "Seconds a timed move of this distance takes: distance over cruise speed, floored so a shuffle still reads, capped under the 0.9 second battle step so presentation never gates the next order. Zero distance takes zero time."
     },
     {
      "name": "move_ease",
-     "line": 521,
+     "line": 540,
      "args": "t: float",
      "doc": "Ease for a timed move: gentle launch, honest middle, soft arrival. Endpoints exact, midpoint exact."
     },
     {
      "name": "cadence_hz",
-     "line": 528,
+     "line": 547,
      "args": "limbs: String, speed: float",
      "doc": "Gait cycles a second at a real travel speed. This is the sync law: cadence is speed over stride, never wall time."
     },
     {
      "name": "hop_pose",
-     "line": 535,
+     "line": 554,
      "args": "cycle: float",
      "doc": "Blast Hop timing inside one hop cycle, 0..1: crouch and compress, launch stretch, airborne arc, landing squash, recover. Squash leads lift at both ends, pinned."
     },
     {
      "name": "configure",
-     "line": 592,
+     "line": 611,
      "args": "identity: Dictionary",
      "doc": "Identity plumbing from the composer. Junk reads as a generic creature, never a crash: unknown bloodlines get the generic idle, missing parts the generic gait."
     },
     {
      "name": "chore_job",
-     "line": 1027,
+     "line": 1046,
      "args": ""
     },
     {
      "name": "play_capture_struggle",
-     "line": 1031,
+     "line": 1050,
      "args": ""
     },
     {
      "name": "play_reveal_ceremony",
-     "line": 1060,
+     "line": 1079,
      "args": ""
     },
     {
      "name": "play_victory_hop",
-     "line": 1065,
+     "line": 1084,
      "args": "delay: float = 0.0"
     },
     {
      "name": "play_attack",
-     "line": 1069,
+     "line": 1088,
      "args": "style: String = \"\""
     },
     {
      "name": "tail_duration",
-     "line": 1076,
+     "line": 1095,
      "args": "style: String",
      "doc": "Tail skills are quick: every tail beat runs shorter than the head beat, matching 50 CT against 100. Pure, pinned."
     },
     {
      "name": "tail_beat_pose",
-     "line": 1144,
+     "line": 1163,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 1190,
+     "line": 1209,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 1198,
+     "line": 1217,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 1219,
+     "line": 1238,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 1231,
+     "line": 1250,
      "args": "crit: bool = false",
      "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
     },
     {
      "name": "play_poise_break",
-     "line": 1236,
+     "line": 1255,
      "args": ""
     },
     {
      "name": "play_hold",
-     "line": 1240,
+     "line": 1259,
      "args": ""
     },
     {
      "name": "signature_beat_spec",
-     "line": 1249,
+     "line": 1268,
      "args": "sig_name: String",
      "doc": "Signature beats, all 21. One grammar: the ring flares in the signature color, forbidden pairs glint gold through the crown, apex pairs flare both rings. Shape and family differ per signature so color is never the only channel. Pure table, pinned: every name in the bloodline table has exactly one bea"
     },
     {
      "name": "play_signature",
-     "line": 1384,
+     "line": 1403,
      "args": "sig_name: String",
      "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
     },
     {
      "name": "play_ally_answer",
-     "line": 1426,
+     "line": 1445,
      "args": "kind: String, yaw: float"
     },
     {
      "name": "set_poise_stress",
-     "line": 1436,
+     "line": 1455,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1440,
+     "line": 1459,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1450,
+     "line": 1469,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1472,
+     "line": 1491,
      "args": "delta: float"
     }
    ],
@@ -5285,8 +5285,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1200,
-   "bytes": 49266,
+   "lines": 1220,
+   "bytes": 50079,
    "functions": [
     {
      "name": "check",

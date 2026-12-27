@@ -1565,6 +1565,24 @@ does not ship. Introduce the consumers.
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
 
+- Stun wobble settles under Reduce motion
+  2026-12-27 (watchdog): stars, net window, stress
+  tremble, and capture thrash settled, but the
+  standing stunned body kept swaying and its head
+  kept nodding under the row. stun_wobble_pose pays
+  the row now, _process reads it: roll rests exact,
+  head holds its droop still so stunned reads.
+  Pin in test_animation, red before green, row-off
+  sway as positive control. 22 of 23 suites green,
+  zero script errors (2,789 PASS); eyes title
+  portrait and battle landscape, every row plus
+  Save, Reset, and Close visible (renders all six
+  hosts both orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
