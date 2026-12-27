@@ -1622,6 +1622,24 @@ does not ship. Introduce the consumers.
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
 
+- Consumer audit sweep 2026-12-27 (watchdog): every
+  row re-walked end to end, no dead consumer left
+  headless. SFX/music gains, sensitivity pan/pinch/
+  wheel/card, camera distance farm/map/fight,
+  quality bodies plus avatar, frame cap, vibration
+  gate, air under the Reduce motion cap, and every
+  live motion beat settles (world-life breathing,
+  work chores, and guard patrols stay by law).
+  Ally-answer pose has no live caller; parked, not
+  gated as decoration. 22 of 23 suites green, zero
+  script errors (2,791 PASS); eyes all six hosts
+  both orientations, every row plus Save, Reset,
+  and Close visible. No code change this sweep;
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice and the pipe.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
