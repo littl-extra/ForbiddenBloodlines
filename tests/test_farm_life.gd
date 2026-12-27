@@ -201,6 +201,29 @@ func _run() -> void:
 	check("wheel spins up and settles down",
 		spun > 0.8 and spun <= 1.5
 		and settled < 0.7 and settled >= 0.0)
+	# Reduce motion settles the farm's ambient life:
+	# UI, weather air, and creature bob already read
+	# the row, but crops kept swaying, ripples kept
+	# growing, smoke kept rising, and the ember kept
+	# breathing under it. Settled poses hold still
+	# across time and still read (smoke present,
+	# ember lit while cooking); the unreduced poses
+	# above are the positive controls.
+	check("reduce motion settles farm ambient life",
+		FarmLife.crop_sway(0.0, 0.7, "ready", true) == 0.0
+		and FarmLife.crop_sway(2.3, 0.7, "ready", true) == 0.0
+		and FarmLife.ripple_pose(0.0, 1, true)
+			== FarmLife.ripple_pose(3.7, 1, true)
+		and FarmLife.smoke_pose(0.0, 1, 4, true)
+			== FarmLife.smoke_pose(3.7, 1, 4, true)
+		and float(FarmLife.smoke_pose(0.0, 1, 4, true)["alpha"])
+			> 0.0
+		and FarmLife.ember_energy(0.0, true, true)
+			== FarmLife.ember_energy(2.9, true, true)
+		and FarmLife.ember_energy(0.0, true, true) > 0.8
+		and FarmLife.ember_energy(0.0, false, true) == 0.0
+		and sway_peak > 0.06
+		and absf(ember_a - ember_b) > 0.1)
 	# Day light: midday is the palette row, ends warm
 	# and low, dusk deepens.
 	var noon := FarmLife.day_light(0.5)

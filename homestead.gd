@@ -331,6 +331,11 @@ func _process(delta: float) -> void:
 		_mill_spin += delta * _wheel_speed
 		_mill_wheel.basis = Basis(Vector3.RIGHT, PI / 2.0) \
 			* Basis(Vector3.UP, _mill_spin)
+	# Ambient life pays the Reduce motion row like UI
+	# and weather air already do; work motion (chores,
+	# hens, wheel) is the farm telling its truth and
+	# stays.
+	var reduce := SettingsLive.reduce_motion()
 	for i in range(_smoke_puffs.size()):
 		var puff: MeshInstance3D = _smoke_puffs[i]
 		if not is_instance_valid(puff):
@@ -339,7 +344,7 @@ func _process(delta: float) -> void:
 		# The old constant floated the smoke two and a
 		# half units south of the oven it claimed.
 		var sp := FarmLife.smoke_pose(_life_t, i,
-			_smoke_puffs.size())
+			_smoke_puffs.size(), reduce)
 		puff.position = sp["pos"]
 		puff.scale = Vector3.ONE * float(sp["scale"])
 		var mat := puff.material_override as StandardMaterial3D
@@ -347,7 +352,7 @@ func _process(delta: float) -> void:
 			mat.albedo_color.a = float(sp["alpha"])
 	if _ember_glow != null and is_instance_valid(_ember_glow):
 		var energy := FarmLife.ember_energy(_life_t,
-			farm.station_queue("oven") > 0)
+			farm.station_queue("oven") > 0, reduce)
 		_ember_glow.visible = energy > 0.0
 		var emat := _ember_glow.material_override \
 			as StandardMaterial3D
@@ -358,14 +363,15 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(stalk):
 			continue
 		var sway := FarmLife.crop_sway(_life_t,
-			float(entry["phase"]), String(entry["stage"]))
+			float(entry["phase"]), String(entry["stage"]),
+			reduce)
 		stalk.rotation.z = sway
 		stalk.rotation.x = sway * 0.6
 	for i in range(_ripples.size()):
 		var ring: MeshInstance3D = _ripples[i]
 		if not is_instance_valid(ring):
 			continue
-		var rp := FarmLife.ripple_pose(_life_t, i)
+		var rp := FarmLife.ripple_pose(_life_t, i, reduce)
 		var radius := float(rp["radius"])
 		ring.scale = Vector3(radius, 1.0, radius)
 		var rmat := ring.material_override as StandardMaterial3D

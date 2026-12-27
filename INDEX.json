@@ -567,8 +567,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1415,
-   "bytes": 52359,
+   "lines": 1421,
+   "bytes": 52601,
    "functions": [
     {
      "name": "_ready",
@@ -589,115 +589,115 @@
     },
     {
      "name": "_animate_prop",
-     "line": 381,
+     "line": 387,
      "args": "entry: Dictionary, pose: Dictionary",
      "doc": "Chore props ride the pose channels: the hoe swings with the bite, spray arcs while pouring, the spoon circles, the crate sways, feed dots scatter. Props hide when the effective job is idle or rest: no tool in hand, no work claimed."
     },
     {
      "name": "_apply_camera",
-     "line": 417,
+     "line": 423,
      "args": "",
      "doc": "Camera mechanism (src/farm_yard.gd owns the spec): target, offset, and pan are yard-local; the world node is scaled by FarmYard.WORLD_SCALE, so the conversion happens exactly once, here. Deeper three-quarter angle, pinch zoom over a wide range, pan locked to the farm at every zoom."
     },
     {
      "name": "_build_avatar",
-     "line": 441,
+     "line": 447,
      "args": ""
     },
     {
      "name": "_build_stage",
-     "line": 450,
+     "line": 456,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 484,
+     "line": 490,
      "args": ""
     },
     {
      "name": "_fire_dawn",
-     "line": 724,
+     "line": 730,
      "args": ""
     },
     {
      "name": "_show_report",
-     "line": 733,
+     "line": 739,
      "args": "text: String"
     },
     {
      "name": "_kit_button",
-     "line": 738,
+     "line": 744,
      "args": "text: String"
     },
     {
      "name": "_button",
-     "line": 746,
+     "line": 752,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width: float = 150.0"
     },
     {
      "name": "_open_kitchen",
-     "line": 760,
+     "line": 766,
      "args": "",
      "doc": "Open the kitchen on fresh rows. The panel keeps the last selection, so queueing bread twice is two taps, not a hunt."
     },
     {
      "name": "_on_kitchen_craft",
-     "line": 768,
+     "line": 774,
      "args": "recipe_id: String",
      "doc": "A craft tap queues at its station and the rows refresh in place: have-counts drop, the queued count rises, and a recipe the pantry can no longer pay disables itself."
     },
     {
      "name": "_bump_panel_fonts",
-     "line": 780,
+     "line": 786,
      "args": "node: Node",
      "doc": "The addon ships desktop font sizes and rebuilds its list rows on every refresh; lift every control to phone size after each rebuild. Host-side only, addon stays verbatim."
     },
     {
      "name": "_assign_demo_workers",
-     "line": 792,
+     "line": 798,
      "args": ""
     },
     {
      "name": "_rng",
-     "line": 845,
+     "line": 851,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 855,
+     "line": 861,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 877,
+     "line": 883,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "_box",
-     "line": 972,
+     "line": 978,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1001,
+     "line": 1007,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1301,
+     "line": 1307,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1366,
+     "line": 1372,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1394,
+     "line": 1400,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1492,
-   "bytes": 70634,
+   "lines": 1514,
+   "bytes": 71661,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3393,8 +3393,8 @@
   {
    "path": "src/farm_life.gd",
    "kind": "gd",
-   "lines": 213,
-   "bytes": 7061,
+   "lines": 225,
+   "bytes": 7494,
    "functions": [
     {
      "name": "worker_spot",
@@ -3420,20 +3420,8 @@
      "doc": "Crop colors by kind and stage. Wheat golds as it ripens, turnip shows its purple shoulder, ember pepper carries red fruit. Green first for all: young growth is young growth."
     },
     {
-     "name": "ripple_pose",
-     "line": 143,
-     "args": "time: float, index: int",
-     "doc": "One pond ripple ring at a moment: radius grows, alpha fades, rings stagger so the pond always has one young ring and one dying. Pure; the scene wears it on three torus rings at the pond center."
-    },
-    {
-     "name": "ember_energy",
-     "line": 169,
-     "args": "time: float, cooking: bool",
-     "doc": "Ember breath: the oven mouth glows in a slow pulse while cooking, and is dark when the queue is empty. Returns emission energy multiplier."
-    },
-    {
      "name": "day_light",
-     "line": 192,
+     "line": 204,
      "args": "fraction: float",
      "doc": "Day-phase light warmth from the farm clock fraction (0 dawn, 1 day end). Dawn and dusk run warm and low, midday is the palette farm row untouched, late day deepens toward indigo so End Day feels like evening. Presentation only: the clock is core truth, light never feeds back into it. Sun elevation i"
     }
@@ -5674,8 +5662,8 @@
   {
    "path": "tests/test_farm_life.gd",
    "kind": "gd",
-   "lines": 269,
-   "bytes": 9827,
+   "lines": 292,
+   "bytes": 10855,
    "functions": [
     {
      "name": "check",

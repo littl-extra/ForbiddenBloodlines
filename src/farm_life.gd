@@ -124,7 +124,9 @@ static func crop_color(crop: String, stage: String) -> Color:
 ## Amplitude stays under a stalk width so rows read
 ## as wind, not falling over.
 static func crop_sway(time: float, phase: float,
-		stage: String) -> float:
+		stage: String, reduce_motion := false) -> float:
+	if reduce_motion:
+		return 0.0
 	var amp := 0.05
 	if stage == "tall":
 		amp = 0.085
@@ -140,8 +142,12 @@ static func crop_sway(time: float, phase: float,
 ## alpha fades, rings stagger so the pond always has
 ## one young ring and one dying. Pure; the scene
 ## wears it on three torus rings at the pond center.
-static func ripple_pose(time: float, index: int) -> Dictionary:
-	var k := fposmod(time * 0.22 + float(index) / 3.0, 1.0)
+static func ripple_pose(time: float, index: int,
+		reduce_motion := false) -> Dictionary:
+	# Settled: the ring holds its staggered place, so
+	# the pond still reads water without growing.
+	var t := 0.0 if reduce_motion else time
+	var k := fposmod(t * 0.22 + float(index) / 3.0, 1.0)
 	return {
 		"radius": 0.25 + 1.05 * k,
 		"alpha": 0.50 * (1.0 - k) * sin(minf(k * 3.0, 1.0) * PI * 0.5),
@@ -152,8 +158,11 @@ static func ripple_pose(time: float, index: int) -> Dictionary:
 ## rises, drifts with the dawn air, grows, fades.
 ## Only built while the oven queue holds food.
 static func smoke_pose(time: float, index: int,
-		count: int) -> Dictionary:
-	var k := fposmod(time * 0.30
+		count: int, reduce_motion := false) -> Dictionary:
+	# Settled: puffs hold their staggered heights, so
+	# smoke still says cooking without rising.
+	var t := 0.0 if reduce_motion else time
+	var k := fposmod(t * 0.30
 		+ float(index) / float(maxi(count, 1)), 1.0)
 	return {
 		"pos": SMOKE_ORIGIN + Vector3(0.35 * k * k,
@@ -166,9 +175,12 @@ static func smoke_pose(time: float, index: int,
 ## Ember breath: the oven mouth glows in a slow pulse
 ## while cooking, and is dark when the queue is empty.
 ## Returns emission energy multiplier.
-static func ember_energy(time: float, cooking: bool) -> float:
+static func ember_energy(time: float, cooking: bool,
+		reduce_motion := false) -> float:
 	if not cooking:
 		return 0.0
+	if reduce_motion:
+		return 1.7
 	return 1.7 + 0.7 * sin(time * 2.6) \
 		+ 0.3 * sin(time * 6.1)
 

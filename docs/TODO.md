@@ -1417,6 +1417,31 @@ does not ship. Introduce the consumers.
   test_expedition 6 FAIL (den fight/respawn/preview,
   march chip); main front owns that slice.
 
+- Reduce motion settles farm ambient life
+  2026-12-27 (watchdog): UI, weather air, and
+  creature bob read the row, but the farm's ambient
+  poses never did, so crops kept swaying, pond
+  ripples kept growing, oven smoke kept rising,
+  and the ember kept breathing under Reduce motion.
+  FarmLife poses pay the row now, homestead passes
+  live truth: sway rests at zero, rings and puffs
+  hold their staggered places, ember glows steady
+  while cooking and stays dark on an empty oven.
+  Work motion (chores, hens, wheel) is the farm
+  telling its truth and stays. Pin in
+  test_farm_life, red before green, unreduced
+  sway and ember breath as positive controls.
+  22 of 23 suites green, zero script errors
+  (2,781 PASS); eyes farm both orientations and
+  settings title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
