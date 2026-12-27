@@ -1217,10 +1217,11 @@ func _process(delta: float) -> void:
 				_actor_ring_outer.visible = false
 			if _actor_chevron != null:
 				_actor_chevron.visible = false
-	if _target_brackets != null and _target_brackets.visible \
-			and not preload("res://src/settings_live.gd") \
-				.reduce_motion():
-		_target_brackets.rotation.y += delta * 0.7
+	if _target_brackets != null and _target_brackets.visible:
+		_target_brackets.rotation.y = bracket_angle(
+			_target_brackets.rotation.y, delta,
+			preload("res://src/settings_live.gd")
+				.reduce_motion())
 	# Battle pulse: quiet, under the part sounds, and it stops
 	# the moment the fight is decided or paused. Tense (a squad
 	# member under half) adds the off-beat ping; see pulse_note.
@@ -1524,6 +1525,21 @@ static func actor_ring_pulse(t: float,
 	if reduce or not is_finite(t):
 		return 1.0
 	return clampf(1.0 + 0.05 * sin(t * 4.0), 0.95, 1.05)
+
+
+## Pure: target bracket spin. Every other marker settles
+## to rest under Reduce motion (ring scale, chevron,
+## beacon); the brackets only stopped advancing, so
+## toggling the row mid-fight froze them at whatever
+## angle it caught, corners off the hex. Reduce settles
+## square; junk rests square too, never a NaN angle.
+static func bracket_angle(current: float, delta: float,
+		reduce: bool = false) -> float:
+	if reduce or not is_finite(current):
+		return 0.0
+	if not is_finite(delta):
+		return current
+	return current + delta * 0.7
 
 
 ## One gate for a big beat at a body: buzz in the hand, burst

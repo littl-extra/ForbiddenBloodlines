@@ -658,6 +658,18 @@ func _init() -> void:
 		and main_scene.actor_ring_pulse(NAN) == 1.0)
 	check("actor ring holds still under reduce motion",
 		main_scene.actor_ring_pulse(PI / 8.0, true) == 1.0)
+	# Target brackets spin like every other marker, but
+	# they were the one marker Reduce motion froze
+	# mid-spin: the ring, chevron, and beacon settle to
+	# rest, the brackets kept whatever angle the toggle
+	# caught them at, corners off the hex. A spun angle
+	# settles square under the row; row off keeps
+	# spinning as the positive control.
+	check("target brackets settle square under reduce motion",
+		main_scene.has_method("bracket_angle")
+		and main_scene.bracket_angle(1.2, 0.016, true) == 0.0
+		and main_scene.bracket_angle(1.2, 0.5, false) > 1.2
+		and main_scene.bracket_angle(NAN, 0.5, false) == 0.0)
 	# The toolbox hitstop guards: freeze(0) cannot strand
 	# time_scale, a real freeze slows, leaving the tree restores.
 	var Hitstop = load("res://addons/fx/hitstop.gd")

@@ -1524,6 +1524,26 @@ does not ship. Introduce the consumers.
   6 FAIL (den fight/respawn/preview, march chip);
   main front owns that slice.
 
+- Target brackets settle square 2026-12-27
+  (watchdog): every other marker settles to rest
+  under Reduce motion (actor ring scale, chevron,
+  objective beacon, cache beacons), but the target
+  brackets only stopped advancing, so toggling the
+  row mid-fight froze them at whatever angle it
+  caught, corners off the hex. bracket_angle settles
+  square under the row, junk rests square, row off
+  keeps spinning. Pin in test_battle_slice, red
+  before green, row-off spin as positive control.
+  22 of 23 suites green, zero script errors (2,787
+  PASS); eyes title portrait and battle landscape,
+  every row plus Save, Reset, and Close visible
+  (renders all six hosts both orientations). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 1. Baseline red
+  unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
