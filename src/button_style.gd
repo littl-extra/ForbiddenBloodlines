@@ -52,6 +52,17 @@ static func _style(button: BaseButton) -> void:
 		Color(1.0, 0.98, 0.92))
 	button.add_theme_color_override("font_pressed_color",
 		Color(1.0, 0.98, 0.92))
+	# Focus and hover-pressed words pay the same bright
+	# cream: unpaid, a focused row's words fell back to
+	# engine grey-white and a toggled-on row under the
+	# finger (Reduce motion) spoke plain white, the one
+	# plain ink on an indigo and gold surface. Focus
+	# face already pays the hover face above; its words
+	# pay the hover words with it.
+	button.add_theme_color_override("font_focus_color",
+		Color(1.0, 0.98, 0.92))
+	button.add_theme_color_override(
+		"font_hover_pressed_color", Color(1.0, 0.98, 0.92))
 	button.add_theme_color_override("font_disabled_color",
 		Palette.MUTED_CREAM.darkened(0.25))
 	button.add_theme_color_override("font_shadow_color",

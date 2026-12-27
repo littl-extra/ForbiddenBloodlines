@@ -815,6 +815,39 @@ func _init() -> void:
 			== sound_style.border_color
 		and not bar_focus.draw_center
 		and slider_focus_scheme)
+	# Focused words join the scheme: every button face
+	# wore indigo and gold and the words spoke cream,
+	# but the scheme never paid the focus or
+	# hover-pressed word colors, so a focused row's
+	# words fell back to engine grey-white and Reduce
+	# motion switched on under the finger spoke plain
+	# white, the one plain ink left on the panel.
+	# Both states pay the hover words (positive
+	# control), never the engine fallback.
+	var focus_words_scheme := true
+	var focus_word_count := 0
+	for node in panel.find_children("*", "BaseButton",
+			true, false):
+		var row_button := node as BaseButton
+		focus_word_count += 1
+		if not row_button.has_theme_color_override(
+				"font_focus_color") \
+				or not row_button.has_theme_color_override(
+					"font_hover_pressed_color") \
+				or row_button.get_theme_color(
+					"font_focus_color") \
+					!= styled_sound.get_theme_color(
+						"font_hover_color") \
+				or row_button.get_theme_color(
+					"font_hover_pressed_color") \
+					!= styled_sound.get_theme_color(
+						"font_hover_color"):
+			focus_words_scheme = false
+	check("settings focused words share the scheme",
+		focus_words_scheme and focus_word_count >= 10
+		and styled_sound.get_theme_color("font_color")
+			!= styled_sound.get_theme_color(
+				"font_hover_color"))
 	# Dropdowns join the scheme: Quality and Frame cap
 	# wore it closed, but the open menu was default
 	# grey. Every option popup panel pays the buttons'

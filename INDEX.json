@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10241,
-   "bytes": 324204
+   "lines": 10247,
+   "bytes": 324611
   },
   {
    "path": "README.md",
@@ -1760,8 +1760,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 1452,
-   "bytes": 68763,
+   "lines": 1472,
+   "bytes": 69687,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2565,8 +2565,8 @@
   {
    "path": "src/button_style.gd",
    "kind": "gd",
-   "lines": 61,
-   "bytes": 2361,
+   "lines": 72,
+   "bytes": 2874,
    "functions": [
     {
      "name": "apply",
@@ -5546,8 +5546,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2158,
-   "bytes": 88809,
+   "lines": 2191,
+   "bytes": 90084,
    "functions": [
     {
      "name": "check",

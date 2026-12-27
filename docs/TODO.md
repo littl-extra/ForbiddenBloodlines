@@ -1375,6 +1375,26 @@ does not ship. Introduce the consumers.
   (den fight/respawn/preview, march chip); main
   front owns that slice.
 
+- Focused words join the scheme 2026-12-26
+  (watchdog): every button face wore indigo and gold
+  and the words spoke cream, but ButtonStyle never
+  paid the focus or hover-pressed word colors, so a
+  focused row's words fell back to engine grey-white
+  and Reduce motion switched on under the finger
+  spoke plain white, the one plain ink on the panel.
+  Both states pay the hover words in button_style,
+  the scheme owner, so every host pays with it. Pin
+  in test_empire, red before green, hover words as
+  positive control. 22 of 23 suites green, zero
+  script errors (2,779 PASS); eyes title portrait
+  and battle landscape, every row plus Save, Reset,
+  and Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build
