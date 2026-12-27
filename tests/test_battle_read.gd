@@ -469,5 +469,27 @@ func _init() -> void:
 	check("main move tiles gated by spec",
 		main_src.contains("BattleRead.move_tiles_shown"))
 
+	# Skill why wraps to two lines on the longest
+	# cards (Ram numbers, Smoke Veil). The why area
+	# must hold both lines whole in both orientations:
+	# font height runs about 1.45x font size, measured
+	# on the render (16 -> 23, 14 -> 20), so two lines
+	# plus spacing must fit the card height left over.
+	for wide_why in [false, true]:
+		var fit: Dictionary = BattleRead.why_fit(wide_why)
+		var card_h := 76.0 if wide_why else 92.0
+		var why_h := card_h - float(fit["top"]) \
+			+ float(fit["bottom"])
+		var two_lines := 2.0 * (1.45 * float(fit["font"])
+			+ float(fit["line_spacing"]))
+		check("why holds two lines %s" % (
+				"landscape" if wide_why else "portrait"),
+			why_h >= two_lines)
+		check("why font readable %s" % (
+				"landscape" if wide_why else "portrait"),
+			int(fit["font"]) >= 13)
+	check("main why fit from spec",
+		main_src.contains("BattleRead.why_fit"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

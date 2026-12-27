@@ -421,6 +421,21 @@ const UTILITY_ICON_WIDE_PX := 30
 const ORDER_MARGIN := 16.0
 
 
+## Skill why fit: the longest whys wrap to two lines
+## (Ram numbers, Smoke Veil reach). Font height runs
+## about 1.45x font size, so the old area (46px
+## portrait, 40px landscape, spacing 3) held one line
+## and clipped the poise number and the reach word.
+## Offsets and spacing here hold both lines whole
+## inside the pinned card heights, fonts unchanged.
+static func why_fit(wide: bool) -> Dictionary:
+	if wide:
+		return {"left": 60.0, "top": 31.0, "right": -8.0,
+			"bottom": -2.0, "font": 14, "line_spacing": -2}
+	return {"left": 84.0, "top": 39.0, "right": -10.0,
+		"bottom": -3.0, "font": 16, "line_spacing": -2}
+
+
 ## Portrait keeps two readable rows. Landscape is one
 ## compact row (Micheal, 2026-12-26: buttons massive,
 ## log bar useless space): skill cards shrink to fit

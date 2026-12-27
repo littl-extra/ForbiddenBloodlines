@@ -2084,6 +2084,28 @@ does not ship. Introduce the consumers.
   5: Head why clips its poise number in portrait
   (poison stacks, reach 3, 9 dmg, number cut), then
   damage/poise/matchup card numbers audit.
+- Why holds both lines 2026-12-27 (watchdog): the
+  clip was not portrait-only and not Head-only. The
+  longest whys wrap to two lines (Ram numbers, Smoke
+  Veil reach) but the why area held one: font height
+  23 plus spacing 3 needs 52px for two lines, area
+  was 46 portrait and 40 landscape, visible lines
+  measured 1 of 2 both orientations, so the poise
+  number and the reach word vanished. One pure spec
+  now (BattleRead.why_fit, read by dress and layout):
+  area 50/43px, spacing -2, fonts and card heights
+  unchanged. Pins in test_battle_read, red before
+  green; render tool tools/whyfit_render.gd prints
+  line metrics. 22 of 23 suites green, zero script
+  errors (2,895 PASS); eyes both orientations, Ram
+  +34 poise, Smoke Veil reach 3, and Bile Spit +24
+  poise whole, no title collision. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 5. Baseline red
+  unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main
+  front owns that slice and the pipe. Next in item
+  5: damage/poise/matchup card numbers audit.
 
 - You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.

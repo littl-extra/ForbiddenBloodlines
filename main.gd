@@ -783,10 +783,15 @@ func _dress_skill_button(button: Button, title: String) -> void:
 	button.add_child(title_label)
 	var why := Label.new()
 	why.name = "OrderWhy"
-	place(why, 0.0, 0.0, 1.0, 1.0, 84, 40, -10, -6)
+	var fit := BattleRead.why_fit(false)
+	place(why, 0.0, 0.0, 1.0, 1.0, fit["left"], fit["top"],
+		fit["right"], fit["bottom"])
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.clip_text = true
-	why.add_theme_font_size_override("font_size", 16)
+	why.add_theme_constant_override("line_spacing",
+		int(fit["line_spacing"]))
+	why.add_theme_font_size_override("font_size",
+		int(fit["font"]))
 	why.add_theme_color_override("font_color",
 		BattleRead.MUTED)
 	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -899,16 +904,24 @@ func _layout_order_buttons() -> void:
 				BattleRead.SKILL_ICON_WIDE_PX)
 			place(title, 0.0, 0.0, 1.0, 0.0, 60, 4, -8, 32)
 			_set_order_font(title, 20)
-			place(why, 0.0, 0.0, 1.0, 1.0, 60, 32, -8, -4)
-			_set_order_font(why, 14)
+			var fit_w := BattleRead.why_fit(true)
+			place(why, 0.0, 0.0, 1.0, 1.0, fit_w["left"],
+				fit_w["top"], fit_w["right"], fit_w["bottom"])
+			why.add_theme_constant_override("line_spacing",
+				int(fit_w["line_spacing"]))
+			_set_order_font(why, int(fit_w["font"]))
 		else:
 			icon.position = Vector2(10, 10)
 			icon.size = Vector2(BattleRead.SKILL_ICON_PX,
 				BattleRead.SKILL_ICON_PX)
 			place(title, 0.0, 0.0, 1.0, 0.0, 84, 7, -10, 39)
 			_set_order_font(title, 24)
-			place(why, 0.0, 0.0, 1.0, 1.0, 84, 40, -10, -6)
-			_set_order_font(why, 16)
+			var fit_t := BattleRead.why_fit(false)
+			place(why, 0.0, 0.0, 1.0, 1.0, fit_t["left"],
+				fit_t["top"], fit_t["right"], fit_t["bottom"])
+			why.add_theme_constant_override("line_spacing",
+				int(fit_t["line_spacing"]))
+			_set_order_font(why, int(fit_t["font"]))
 	for i in range(utility.size()):
 		var b: Button = utility[i]
 		var r: Array = spec["utility"][i]
