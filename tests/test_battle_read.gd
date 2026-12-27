@@ -444,5 +444,30 @@ func _init() -> void:
 	check("no coplanar hp priority fight",
 		not main_src.contains("qmat.render_priority = 9"))
 
+	# Blue move tiles promise a tap that walks. They show
+	# only while that tap can fire: your actor, by hand,
+	# not yet moved. Wild turn, Auto, and after the hand
+	# move they lied; tap refused all three.
+	check("move tiles show on your unmoved actor",
+		BattleRead.move_tiles_shown(
+			{"team": "player", "moved_by_hand": false},
+			false))
+	check("move tiles hide on wild turn",
+		not BattleRead.move_tiles_shown(
+			{"team": "wild", "moved_by_hand": false},
+			false))
+	check("move tiles hide after hand move",
+		not BattleRead.move_tiles_shown(
+			{"team": "player", "moved_by_hand": true},
+			false))
+	check("move tiles hide under auto",
+		not BattleRead.move_tiles_shown(
+			{"team": "player", "moved_by_hand": false},
+			true))
+	check("move tiles hide with no actor",
+		not BattleRead.move_tiles_shown({}, false))
+	check("main move tiles gated by spec",
+		main_src.contains("BattleRead.move_tiles_shown"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

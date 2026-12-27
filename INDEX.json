@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 213,
+ "file_count": 214,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10473,
-   "bytes": 331503
+   "lines": 10485,
+   "bytes": 331960
   },
   {
    "path": "README.md",
@@ -819,8 +819,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3677,
-   "bytes": 135680,
+   "lines": 3683,
+   "bytes": 135942,
    "functions": [
     {
      "name": "_ready",
@@ -1798,8 +1798,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2075,
-   "bytes": 98892,
+   "lines": 2097,
+   "bytes": 100001,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2391,8 +2391,8 @@
   {
    "path": "src/battle_read.gd",
    "kind": "gd",
-   "lines": 501,
-   "bytes": 16393,
+   "lines": 515,
+   "bytes": 16937,
    "functions": [
     {
      "name": "side_color",
@@ -2429,49 +2429,48 @@
     },
     {
      "name": "tile_spec",
-     "line": 178,
-     "args": "kind: String",
-     "doc": "Tile tell spec by kind. Move is the only blue fill. Attack and net read on the foe, not as tile wash: a flat diamond for in-reach, a green ring for the net window, brackets for the chosen target."
+     "line": 192,
+     "args": "kind: String"
     },
     {
      "name": "terrain_color",
-     "line": 201,
+     "line": 215,
      "args": "level: int, kind: String = \"\"",
      "doc": "Terrain tiers stay distinct under the move wash: deep meadow low, meadow, dry olive, pale stone high. Painted ground kinds override with their own hue."
     },
     {
      "name": "capture_state",
-     "line": 225,
+     "line": 239,
      "args": "state: Dictionary",
      "doc": "Capture path in plain button words (Micheal, 2026-12-26: Keep useless, go). One verb: Net. Any stunned wild foe is the moment; before that the button says the plain next step, fill poise. Ready means the core would capture on tap."
     },
     {
      "name": "mini_word",
-     "line": 307,
+     "line": 321,
      "args": "u: Dictionary",
      "doc": "The one word a mini plate may carry. Capture state outranks everything: a stunned wild foe is the net moment and says so. Trait and long status lists never print here; the target card owns those."
     },
     {
      "name": "chip_shows_name",
-     "line": 374,
+     "line": 388,
      "args": "index: int",
      "doc": "Strip faces carry no names at all. Six truncated names repeated the plates as noise."
     },
     {
      "name": "chevron_offset",
-     "line": 380,
+     "line": 394,
      "args": "t: float, reduce_motion: bool",
      "doc": "Actor chevron bob: fast, small, bounded. Reduce motion parks it at rest through the same call."
     },
     {
      "name": "chip_width",
-     "line": 388,
+     "line": 402,
      "args": "panel_w: float, count: int",
      "doc": "Strip face width inside the panel: every living unit up to the cap shares the row, never overflow."
     },
     {
      "name": "bar_spec",
-     "line": 492,
+     "line": 506,
      "args": ""
     }
    ],
@@ -5446,8 +5445,8 @@
   {
    "path": "tests/test_battle_read.gd",
    "kind": "gd",
-   "lines": 448,
-   "bytes": 18097,
+   "lines": 473,
+   "bytes": 19011,
    "functions": [
     {
      "name": "check",
@@ -9933,6 +9932,39 @@
    ],
    "extends": "SceneTree",
    "doc": "March preview render: ask a full day's march east (30 road hexes), camera on the road's midpoint. The dotted preview must run unbroken from the warband to the destination chip, never stopping short where the dot pool used to run out. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/marchpreview_render.gd -- portrait"
+  },
+  {
+   "path": "tools/movetiles_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1835,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_shot",
+     "line": 17,
+     "args": "path: String"
+    },
+    {
+     "name": "_run",
+     "line": 27,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://main.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Move tiles gate render: your actor unmoved (blue tiles show, positive control) and after the hand move (tiles gone, buttons still live), one orientation per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/movetiles_render.gd -- portrait"
   },
   {
    "path": "tools/nodes_render.gd",

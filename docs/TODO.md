@@ -2036,6 +2036,28 @@ does not ship. Introduce the consumers.
 
 ## 5. Fight by hand (Stage 1)
 
+- Blue tiles tell the truth 2026-12-27 (watchdog):
+  item 5 audit, edge starts and CT strip clean (you
+  plus squad x0-2, wilds x20-21 on the 22x20 field,
+  strip actor from the core clock). Move tiles were
+  not: _refresh painted reachable blue for any actor,
+  so wild turn, Auto, and after your hand move all
+  promised a walk tap refuses. One gate in
+  battle_read (move_tiles_shown) now paints only
+  while the tap can fire: your actor, by hand, not
+  yet moved. Pins in test_battle_read, red before
+  green, unmoved actor as positive control; render
+  tool tools/movetiles_render.gd. 22 of 23 suites
+  green, zero script errors (2,885 PASS); eyes both
+  orientations, tiles unmoved, gone after the move,
+  Head/Tail/Wait still live. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 5. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 5: Head/Tail/Net/Wait
+  plain-words and poise/stun-before-death audit.
+
 - You plus one creature edge starts, 22x20 field, you net, terrain height matters,
   blue move red attack, single CT bar.
 - Move then Act, Head/Tail/Keep/Net/Wait plain.

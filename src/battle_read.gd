@@ -175,6 +175,20 @@ static func status_words(u: Dictionary) -> String:
 ## Attack and net read on the foe, not as tile wash:
 ## a flat diamond for in-reach, a green ring for the
 ## net window, brackets for the chosen target.
+## Blue move tiles promise a tap that walks, so they
+## show only while that tap can fire: your actor, by
+## hand, not yet moved this turn. Wild turn, Auto, and
+## after the hand move, tap refuses; tiles must not
+## promise what the hand cannot do. Same gate the tap
+## handler pays, one read for paint and press.
+static func move_tiles_shown(actor: Dictionary,
+		auto_mode: bool) -> bool:
+	if actor.is_empty() or auto_mode:
+		return false
+	return String(actor.get("team", "")) == "player" \
+		and not bool(actor.get("moved_by_hand", false))
+
+
 static func tile_spec(kind: String) -> Dictionary:
 	match kind:
 		"move":

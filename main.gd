@@ -3246,9 +3246,15 @@ func _refresh() -> void:
 	if not order.is_empty() and battle.winner() == "":
 		var actor: Dictionary = order[0]
 		# Blue move tiles only, filled hex plus bright rim
-		# so the reachable edge reads at phone size.
+		# so the reachable edge reads at phone size. Shown
+		# only while a tap can walk: your actor, by hand,
+		# not yet moved. Wild, Auto, and after the move
+		# they promised a second walk tap refuses.
 		var move_spec := BattleRead.tile_spec("move")
-		for pos in battle.reachable(actor):
+		var move_tiles: Dictionary = battle.reachable(actor) \
+			if BattleRead.move_tiles_shown(actor, auto_mode) \
+			else {}
+		for pos in move_tiles:
 			var tile := MeshInstance3D.new()
 			var mesh := CylinderMesh.new()
 			mesh.top_radius = 0.52
