@@ -1274,6 +1274,26 @@ does not ship. Introduce the consumers.
   test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
 
+- Slider remainder reads 2026-12-26 (watchdog):
+  the gold fill and cream grabber wore the scheme,
+  but the track past the knob paid the panel's own
+  deep indigo, so the slider vanished into the
+  ground and its range did not read at a glance;
+  Camera distance at 9 of 30 looked finished.
+  Remainder is raised indigo now, gold fill still
+  outshines it. Pin in test_empire, red before
+  green, gold fill as positive control. 22 of 23
+  suites green, zero script errors (2,774 PASS);
+  eyes title portrait and battle landscape,
+  remainder reads on all four sliders, every row
+  plus Save, Reset, and Close visible, no
+  scrollbar (renders all six hosts both
+  orientations). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 1. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

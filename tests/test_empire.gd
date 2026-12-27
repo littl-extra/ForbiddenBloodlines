@@ -742,6 +742,33 @@ func _init() -> void:
 			sliders_scheme = false
 	check("settings sliders share the scheme",
 		sliders_scheme and slider_count == 4)
+	# Slider remainder reads: the track paid the panel's
+	# own deep indigo, so past the knob the slider
+	# vanished into the ground and its range did not
+	# read at a glance (Camera distance at 9 of 30
+	# looked finished). Remainder lifts off the panel
+	# ground, fill still outshines it (positive control
+	# is the gold fill above).
+	var panel_ground := (panel.find_children("*",
+		"PanelContainer", true, false)[0] as PanelContainer) \
+		.get_theme_stylebox("panel") as StyleBoxFlat
+	var remainder_reads := panel_ground != null
+	for node in panel.find_children("*", "HSlider",
+			true, false):
+		var slider := node as HSlider
+		var rest := slider.get_theme_stylebox(
+			"slider") as StyleBoxFlat
+		var fill := slider.get_theme_stylebox(
+			"grabber_area") as StyleBoxFlat
+		if rest == null or fill == null \
+				or rest.bg_color.get_luminance() \
+					<= panel_ground.bg_color \
+						.get_luminance() + 0.05 \
+				or rest.bg_color.get_luminance() \
+					>= fill.bg_color.get_luminance():
+			remainder_reads = false
+	check("settings slider remainder reads off the panel",
+		remainder_reads and slider_count == 4)
 	# Slider focus joins the scheme: buttons, options,
 	# and the check row pay a styled focus face, but a
 	# slider grabs focus on the touch that drags it and

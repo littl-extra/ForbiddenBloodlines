@@ -314,13 +314,16 @@ static func build(host: Node, layer: CanvasLayer, pause,
 	# The sliders were the last off-scheme piece: the
 	# toolbox default fills sage green with a brown-rimmed
 	# grabber, the only green on an indigo and gold panel.
-	# Same fat thumb and track, palette colors: deep track,
-	# gold fill, brighter under the finger, cream grabber
-	# rimmed in gold.
+	# Same fat thumb and track, palette colors: gold fill,
+	# brighter under the finger, cream grabber rimmed in
+	# gold. The remainder track is raised indigo, not the
+	# panel's own deep: paid deep, the slider vanished
+	# past the knob into the ground and its range did not
+	# read (Camera distance at 9 of 30 looked finished).
 	for node in panel.find_children("*", "HSlider",
 			true, false):
 		FatSlider.apply(node as HSlider, FatSlider.HEIGHT, {
-			"track": Color(Palette.DEEP_INDIGO, 0.9),
+			"track": Color(Palette.INDIGO_RAISED, 0.95),
 			"area": Color(Palette.GOLD, 0.95),
 			"area_hot": Palette.BRIGHT_GOLD,
 			"fill": Palette.CREAM,
