@@ -284,6 +284,13 @@ func _run() -> void:
 		absf(float(pose_a["y"]) - float(pose_b["y"])) > 0.05)
 	check("objective beacon spins",
 		float(pose_b["rot"]) > float(pose_a["rot"]))
+	# Reduce motion settles the objective beacon like
+	# the cache beacons; a junk clock holds still too.
+	var pose_still: Dictionary = Scene.beacon_pose(0.5, true)
+	check("objective beacon settles under reduce motion",
+		float(pose_still["y"]) == 2.05
+		and float(pose_still["rot"]) == 0.0
+		and float(Scene.beacon_pose(NAN)["y"]) == 2.05)
 	var preview: Array = Scene.path_preview_points(
 		[Vector3.ZERO, Vector3(2, 0, 0)], 0.5)
 	check("path preview dots reach destination",
@@ -293,6 +300,23 @@ func _run() -> void:
 		Scene.path_preview_points([]).is_empty()
 		and Scene.path_preview_points(
 			[Vector3.ZERO], 0.0).is_empty())
+	# A full day's road march outruns the 48-dot pool at
+	# authored spacing, so the preview used to stop short
+	# of the destination it was promising. Spacing widens
+	# to fit the pool; the last dot is the destination.
+	var long_preview: Array = Scene.path_preview_points(
+		[Vector3.ZERO, Vector3(29.1, 0, 0)], 0.45, 48)
+	check("long path preview fits pool, reaches destination",
+		long_preview.size() <= 48
+		and long_preview.size() > 40
+		and long_preview[long_preview.size() - 1]
+			== Vector3(29.1, 0, 0))
+	check("path preview cap junk stays honest",
+		Scene.path_preview_points(
+			[Vector3.ZERO, Vector3(2, 0, 0)], 0.5, 0).is_empty()
+		and Scene.path_preview_points(
+			[Vector3.ZERO, Vector3(2, 0, 0)], 0.5, 1)
+			== [Vector3(2, 0, 0)])
 	check("compass arrow points right at rest",
 		absf(Scene.arrow_angle(Vector3.RIGHT,
 			Vector3(0, 0, -1), Vector3.RIGHT)) < 0.01)
@@ -324,6 +348,24 @@ func _run() -> void:
 			dots_off += 1
 	check("march cancel clears path preview",
 		dots_off == 0)
+	# Behavioral: asking a full day's march (30 road hexes
+	# east) lights every preview dot the pool can show and
+	# the last one stands on the destination hex.
+	scene._ask_march(Vector2i(38, 100))
+	var long_on := 0
+	for dot in scene._path_dots:
+		if dot.visible:
+			long_on += 1
+	var dest: Vector3 = scene.hex_to_world(Vector2i(38, 100))
+	var last_base: Vector3 = scene._path_dot_bases[
+		scene._path_dot_bases.size() - 1] \
+		if not scene._path_dot_bases.is_empty() else Vector3.ZERO
+	check("full day march preview reaches destination hex",
+		long_on == scene._path_dot_bases.size()
+		and long_on <= scene._path_dots.size()
+		and absf(last_base.x - dest.x) < 0.01
+		and absf(last_base.z - dest.z) < 0.01)
+	scene._cancel_march()
 	# Default camera closer than the old bare read.
 	check("default zoom reads country not fog field",
 		scene._cam_zoom < 1.4)

@@ -935,12 +935,25 @@ static func beacon_pose(time: float,
 
 
 ## Pure: march preview dots along a paid path, spaced
-## evenly, start excluded, destination included.
+## evenly, start excluded, destination included. The
+## dot pool is finite, so a long march widens its
+## spacing to fit the cap instead of stopping short
+## of the destination it promises.
 static func path_preview_points(points: Array,
-		spacing: float = 0.45) -> Array:
+		spacing: float = 0.45,
+		max_dots: int = 48) -> Array:
 	var out: Array = []
-	if points.size() < 2 or spacing <= 0.0:
+	if points.size() < 2 or spacing <= 0.0 \
+			or max_dots <= 0:
 		return out
+	if max_dots == 1:
+		return [points[points.size() - 1]]
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += (points[i - 1] as Vector3) \
+			.distance_to(points[i])
+	spacing = maxf(spacing,
+		total / float(max_dots - 1))
 	var carry := spacing
 	for i in range(1, points.size()):
 		var a: Vector3 = points[i - 1]
@@ -2220,7 +2233,8 @@ func _sync_path_preview() -> void:
 		for cell in cells:
 			world_points.append(hex_to_world(cell)
 				+ Vector3(0, ground_y(cell) + 0.16, 0))
-		points = path_preview_points(world_points)
+		points = path_preview_points(world_points,
+			0.45, _path_dots.size())
 	_path_dot_bases = points
 	for i in range(_path_dots.size()):
 		var dot: MeshInstance3D = _path_dots[i]

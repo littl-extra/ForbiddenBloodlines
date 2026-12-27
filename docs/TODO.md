@@ -1933,6 +1933,28 @@ does not ship. Introduce the consumers.
   respawn/preview, march chip); main front owns that
   slice and the pipe. Next in item 4: march preview
   and pinch audit.
+- Preview reaches where it promises 2026-12-27
+  (watchdog): march preview and pinch audit. Pinch
+  clean (two raw touches zoom, drag saturates, chip
+  re-anchors per frame). Preview was not: dots pool
+  48 at 0.45 spacing, so a march past about 22 hexes
+  ran out of dots and the dotted road stopped short
+  of the destination, a full 30-move day included.
+  Spacing now widens to fit the pool cap, short
+  marches keep authored spacing, last dot stands on
+  the destination hex. Pins in test_maplove, red
+  before green, short preview as positive control;
+  render tool tools/marchpreview_render.gd. 22 of 23
+  suites green, zero script errors (2,856 PASS);
+  eyes landscape whole road ring to ring, portrait
+  dots unbroken across frame, chip reads 30. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 4. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den fight/
+  respawn/preview, march chip); main front owns that
+  slice and the pipe. Next in item 4: caches and
+  nodes readable audit (den, farmstead, sawmill,
+  mine, stronghold, Spire horizon).
 - 200x200 filled then fogged, reveal tight radius 3
   ragged, nothing unexplored shows.
 - March by hand, move points, terrain cost, path
