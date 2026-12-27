@@ -1583,6 +1583,26 @@ does not ship. Introduce the consumers.
   slice: test_expedition 6 FAIL (den fight/respawn/
   preview, march chip); main front owns that slice.
 
+- Head tell settles under Reduce motion
+  2026-12-27 (watchdog): status and trait tells
+  rested under the row, but the head tell's idle
+  pulse never read it, so throat, sac, coil, and
+  crackle kept swelling and spinning forever.
+  head_tell_pose pays the row now, _process passes
+  live truth: idle pose holds one rest read at any
+  time, spin rests even on the strike, posture and
+  strike jaw and swell still read. Pin in
+  test_animation, red before green, row-off pulse
+  as positive control. 22 of 23 suites green, zero
+  script errors (2,790 PASS); eyes title portrait
+  and battle landscape, every row plus Save, Reset,
+  and Close visible (renders all six hosts both
+  orientations). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 1.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice.
+
 ## 2. Title and first minute
 
 - Title standard composition, footer doors, build

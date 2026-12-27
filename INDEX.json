@@ -2856,8 +2856,8 @@
   {
    "path": "src/creature_rig.gd",
    "kind": "gd",
-   "lines": 2083,
-   "bytes": 75154,
+   "lines": 2088,
+   "bytes": 75468,
    "functions": [
     {
      "name": "_ready",
@@ -2961,80 +2961,80 @@
     },
     {
      "name": "tail_beat_pose",
-     "line": 1163,
+     "line": 1168,
      "args": "style: String, k: float",
      "doc": "Tail skill beat at progress k 0..1. Pure math, pinned. Smoke crouches and blooms, pollen rears and shakes, club drags then slams, whip points and holds, vanes beat once, bulb pulls and fills. No tail uses the default rear-up; every peak clears the stills floor."
     },
     {
      "name": "play_tail",
-     "line": 1209,
+     "line": 1214,
      "args": "style: String, target_local: Vector3 = Vector3.ZERO",
      "doc": "A tail skill beat, distinct from the head attack. target_local is the foe direction in body space; the whip and vanes lean toward it. Presentation only."
     },
     {
      "name": "_head_tell",
-     "line": 1217,
+     "line": 1222,
      "args": "",
      "doc": "Named tell node for the worn head part, cached with its rest transform so scale and spin never drift."
     },
     {
      "name": "_tell_rest",
-     "line": 1238,
+     "line": 1243,
      "args": "node: Node3D"
     },
     {
      "name": "play_hit",
-     "line": 1250,
+     "line": 1255,
      "args": "crit: bool = false",
      "doc": "A hit lands as this bloodline answers it. Crit is the same answer bigger. The flash is an overlay shell the body built; no body material is ever mutated, so hits can overlap without capturing a lightened albedo."
     },
     {
      "name": "play_poise_break",
-     "line": 1255,
+     "line": 1260,
      "args": ""
     },
     {
      "name": "play_hold",
-     "line": 1259,
+     "line": 1264,
      "args": ""
     },
     {
      "name": "signature_beat_spec",
-     "line": 1268,
+     "line": 1273,
      "args": "sig_name: String",
      "doc": "Signature beats, all 21. One grammar: the ring flares in the signature color, forbidden pairs glint gold through the crown, apex pairs flare both rings. Shape and family differ per signature so color is never the only channel. Pure table, pinned: every name in the bloodline table has exactly one bea"
     },
     {
      "name": "play_signature",
-     "line": 1403,
+     "line": 1408,
      "args": "sig_name: String",
      "doc": "A signature fired; the core said so, the body shows it. Junk names play nothing, never a crash, never a fake beat."
     },
     {
      "name": "play_ally_answer",
-     "line": 1445,
+     "line": 1450,
      "args": "kind: String, yaw: float"
     },
     {
      "name": "set_poise_stress",
-     "line": 1455,
+     "line": 1460,
      "args": "frac: float",
      "doc": "Scene refresh hands over real poise; stress reads from 70 percent to the crack. Junk reads calm."
     },
     {
      "name": "_socket",
-     "line": 1459,
+     "line": 1464,
      "args": "socket_name: String"
     },
     {
      "name": "_joint",
-     "line": 1469,
+     "line": 1474,
      "args": "joint_name: String",
      "doc": "Named limb joints under the Limbs socket, cached once. Bodies built before joints existed simply have none and the socket gait carries them, as it always did."
     },
     {
      "name": "_process",
-     "line": 1491,
+     "line": 1496,
      "args": "delta: float"
     }
    ],
@@ -5285,8 +5285,8 @@
   {
    "path": "tests/test_animation.gd",
    "kind": "gd",
-   "lines": 1220,
-   "bytes": 50079,
+   "lines": 1252,
+   "bytes": 51279,
    "functions": [
     {
      "name": "check",

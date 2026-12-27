@@ -325,6 +325,38 @@ func _run() -> void:
 		absf(float(Rig.head_tell_pose("arc_beak", 0.4, 0.0, 1.0)["tell_spin"])) > 1.0)
 	check("junk head tell neutral",
 		float(Rig.head_tell_pose("nonsense", 1.0, 0.0, 1.0)["tell_scale"]) == 1.0)
+	# Reduce motion: the head tell's idle pulse settles.
+	# Status and trait tells rest under the row, but the
+	# throat, sac, coil, and crackle kept swelling and
+	# spinning forever. Idle pose holds one rest read at
+	# any time, spin rests even on the strike, and the
+	# strike jaw and swell still read. Row-off pulse is
+	# the positive control.
+	var head_tell_settled := true
+	for part in head_parts:
+		var rest_a := Rig.head_tell_pose(part, 0.4, 0.7,
+			0.0, true)
+		var rest_b := Rig.head_tell_pose(part, 2.9, 0.7,
+			0.0, true)
+		for key in rest_a:
+			if float(rest_a[key]) != float(rest_b[key]):
+				head_tell_settled = false
+		if float(Rig.head_tell_pose(part, 0.4, 0.7,
+				1.0, true)["tell_spin"]) != 0.0:
+			head_tell_settled = false
+	var head_pulse := 0.0
+	for i in range(120):
+		head_pulse = maxf(head_pulse, absf(float(
+			Rig.head_tell_pose("ember_lob",
+				float(i) * 0.05, 0.7, 0.0, false)["tell_scale"])
+			- 1.0))
+	check("reduce motion head tell settles, strike reads",
+		head_tell_settled
+		and float(Rig.head_tell_pose("ember_lob", 0.4, 0.0,
+			1.0, true)["tell_scale"]) > 1.5
+		and float(Rig.head_tell_pose("ember_lob", 0.4, 0.0,
+			1.0, true)["jaw"]) > 0.5
+		and head_pulse > 0.2)
 	var tail_parts := ["smoke_veil", "pollen_puff", "upheave",
 		"mark", "tailwind", "siphon"]
 	var tail_sigs := {}

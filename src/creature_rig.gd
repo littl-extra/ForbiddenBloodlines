@@ -1115,40 +1115,45 @@ static func tail_duration(style: String) -> float:
 ## brow lowers, fangs bare with a weave, beak arcs crackle,
 ## sac inflates. Amplitudes clear the stills floor: head
 ## rotation past 0.15 rad or tell scale past 1.25 at peak.
+## Reduce motion settles the idle pulse like every other
+## tell: posture, strike jaw, and strike swell still read,
+## the perpetual swell and spin rest.
 static func head_tell_pose(part: String, time: float,
-		phase: float, attack_k: float = 0.0) -> Dictionary:
+		phase: float, attack_k: float = 0.0,
+		reduce: bool = false) -> Dictionary:
 	var pose := {"head_pitch": 0.0, "head_yaw": 0.0,
 		"jaw": 0.0, "tell_scale": 1.0, "tell_spin": 0.0}
 	var t := time + phase
 	var k := clampf(attack_k, 0.0, 1.0)
+	var sway := 0.0 if reduce else 1.0
 	match part:
 		"ember_lob":
-			var pulse := 0.5 + 0.5 * sin(t * 3.4)
+			var pulse := (0.5 + 0.5 * sin(t * 3.4)) * sway
 			pose["head_pitch"] = 0.16 * pulse + 0.30 * k
 			pose["jaw"] = 0.18 * pulse + 0.55 * k
 			pose["tell_scale"] = 1.0 + 0.35 * pulse + 0.65 * k
 		"vine_lash":
-			pose["head_yaw"] = 0.22 * sin(t * 1.7) + 0.18 * k
+			pose["head_yaw"] = 0.22 * sin(t * 1.7) * sway + 0.18 * k
 			pose["head_pitch"] = -0.17 - 0.22 * k
-			pose["tell_scale"] = 1.0 + 0.32 * (0.5 + 0.5 * sin(t * 2.6)) + 0.45 * k
-			pose["tell_spin"] = 0.9 * sin(t * 1.3) + 2.2 * k
+			pose["tell_scale"] = 1.0 + 0.32 * (0.5 + 0.5 * sin(t * 2.6)) * sway + 0.45 * k
+			pose["tell_spin"] = (0.9 * sin(t * 1.3) + 2.2 * k) * sway
 		"ram":
-			var paw := pow(maxf(sin(t * 2.2), 0.0), 2.0)
+			var paw := pow(maxf(sin(t * 2.2), 0.0), 2.0) * sway
 			pose["head_pitch"] = -0.18 - 0.14 * paw - 0.30 * k
 			pose["tell_scale"] = 1.0 + 0.10 * paw + 0.22 * k
 		"rend":
-			pose["head_yaw"] = 0.30 * sin(t * 2.9) * (1.0 - 0.6 * k)
+			pose["head_yaw"] = 0.30 * sin(t * 2.9) * (1.0 - 0.6 * k) * sway
 			pose["head_pitch"] = -0.16 - 0.18 * k
-			pose["jaw"] = 0.12 + 0.30 * (0.5 + 0.5 * sin(t * 2.9 + 1.2)) + 0.45 * k
-			pose["tell_scale"] = 1.12 + 0.16 * (0.5 + 0.5 * sin(t * 2.9)) + 0.30 * k
+			pose["jaw"] = 0.12 + 0.30 * (0.5 + 0.5 * sin(t * 2.9 + 1.2)) * sway + 0.45 * k
+			pose["tell_scale"] = 1.12 + 0.16 * (0.5 + 0.5 * sin(t * 2.9)) * sway + 0.30 * k
 		"arc_beak":
-			var crackle := pow(maxf(sin(t * 7.0), 0.0), 3.0)
-			pose["head_pitch"] = 0.10 * sin(t * 5.0) - 0.26 * k
+			var crackle := pow(maxf(sin(t * 7.0), 0.0), 3.0) * sway
+			pose["head_pitch"] = 0.10 * sin(t * 5.0) * sway - 0.26 * k
 			pose["jaw"] = 0.10 * crackle + 0.35 * k
 			pose["tell_scale"] = 0.55 + 0.85 * crackle + 0.9 * k
-			pose["tell_spin"] = 1.4 * sin(t * 7.0) + 3.0 * k
+			pose["tell_spin"] = (1.4 * sin(t * 7.0) + 3.0 * k) * sway
 		"bile_spit":
-			var swell := 0.5 + 0.5 * sin(t * 2.0)
+			var swell := (0.5 + 0.5 * sin(t * 2.0)) * sway
 			pose["head_pitch"] = 0.14 * swell + 0.24 * k
 			pose["jaw"] = 0.08 * swell + 0.30 * k
 			pose["tell_scale"] = 1.0 + 0.38 * swell + 0.55 * k
@@ -1836,7 +1841,7 @@ func _process(delta: float) -> void:
 	var head_part := String(parts.get("head", ""))
 	if head and head_part != "":
 		var tell := head_tell_pose(head_part, _time, _phase,
-			attack_k)
+			attack_k, reduce)
 		var tell_weight := maxf(idle_weight, attack_k)
 		head.rotation.z += float(tell["head_pitch"]) * tell_weight
 		head.rotation.y += float(tell["head_yaw"]) * tell_weight
