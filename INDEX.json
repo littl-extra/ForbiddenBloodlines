@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 250,
+ "file_count": 251,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11663,
-   "bytes": 361999
+   "lines": 11703,
+   "bytes": 363228
   },
   {
    "path": "README.md",
@@ -885,8 +885,8 @@
   {
    "path": "main.gd",
    "kind": "gd",
-   "lines": 3759,
-   "bytes": 138765,
+   "lines": 3763,
+   "bytes": 138931,
    "functions": [
     {
      "name": "_ready",
@@ -1023,202 +1023,202 @@
     },
     {
      "name": "_apply_camera",
-     "line": 1109,
+     "line": 1113,
      "args": ""
     },
     {
      "name": "_pan",
-     "line": 1119,
+     "line": 1123,
      "args": "relative: Vector2"
     },
     {
      "name": "_unhandled_input",
-     "line": 1137,
+     "line": 1141,
      "args": "event: InputEvent",
      "doc": "Two raw touches pinch (phone), magnify/wheel zoom (desktop), one finger drags/taps as emulated mouse, and taps on UI never reach the board. Pinch never selects: press drag saturates."
     },
     {
      "name": "_process",
-     "line": 1197,
+     "line": 1201,
      "args": "delta: float"
     },
     {
      "name": "_tap_select",
-     "line": 1303,
+     "line": 1307,
      "args": "screen_pos: Vector2"
     },
     {
      "name": "_order",
-     "line": 1343,
+     "line": 1347,
      "args": "kind: String"
     },
     {
      "name": "part_tone",
-     "line": 1361,
+     "line": 1365,
      "args": "part_id: String",
      "doc": "Every head and tail part sounds like itself: pitch, length, slide and wave shape per part, so a Ram thud, a Vine whip and an Arc Beak zap are told apart with eyes closed. Pure table, pinned by the suite: all twelve parts distinct."
     },
     {
      "name": "state_tone",
-     "line": 1394,
+     "line": 1398,
      "args": "from_state: String, to_state: String",
      "doc": "A state change sounds like what the body does: the KO thud waits for the fall to land, a stun wobbles down, waking rises, shaking a stun off is a short bright wiggle. Pure table, pinned by the suite; delay is seconds before it plays."
     },
     {
      "name": "fanfare_notes",
-     "line": 1414,
+     "line": 1418,
      "args": "",
      "doc": "The victory fanfare is music, not an effect: both notes pay the Music row like the battle pulse, so turning music down quiets the celebration too. Part and state tones stay effects. Pure table, pinned."
     },
     {
      "name": "move_tone",
-     "line": 1430,
+     "line": 1434,
      "args": "limbs_id: String, step: int",
      "doc": "Movement sounds like the limbs: wings flap soft, Blast Hop boings, Burrow scrapes low, Rootstride knocks wood, Pounce springs, Slither hisses. Alternate steps sit a touch lower, left foot right foot. Pure table, pinned by the suite: all six limbs distinct."
     },
     {
      "name": "pulse_note",
-     "line": 1464,
+     "line": 1468,
      "args": "step: int, tense: bool",
      "doc": "The battle pulse: a quiet sixteen-step root pattern under the fight, rests included, deterministic so the suite can pin it. Tense adds a high ping on the off beats instead of speeding up: danger you can hear without panic. Volume is part of the note; music never shouts over a part sound."
     },
     {
      "name": "haptic_ms",
-     "line": 1486,
+     "line": 1490,
      "args": "event: String",
      "doc": "The phone answers the big beats in the hand, not only on screen: a crit ticks, a poise break thumps, a knockout lands heavier, and a netted capture is the longest buzz in the game. Ordinary hits and orders stay silent, so the buzz still means something. Pure table, pinned; unknown events never buzz."
     },
     {
      "name": "hitstop_frames",
-     "line": 1506,
+     "line": 1510,
      "args": "event: String",
      "doc": "The big beats also stop time for a breath: a crit catches, a poise break holds longer, a knockout longest. The netted capture never freezes, its struggle ceremony owns that time, and ordinary hits never do, so the catch still means something. Pure table, pinned; unknown events never freeze."
     },
     {
      "name": "burst_spec",
-     "line": 1521,
+     "line": 1525,
      "args": "event: String",
      "doc": "And they burst in the color their floater already wears, so eye, hand and clock all name the same beat. Count climbs with the beat; a failed net puffs pale and small. Pure table, pinned; unknown events throw nothing."
     },
     {
      "name": "actor_ring_spec",
-     "line": 1552,
+     "line": 1556,
      "args": "team: String",
      "doc": "Whose turn it is reads on the field, not only in the turn strip: a breathing ring under the acting creature, blue for yours (the move-range color), red for a wild. It sits outside the gold target ring, so actor and target can share a hex and both still read. Pure table, pinned; an unknown team earns"
     },
     {
      "name": "_big_beat",
-     "line": 1593,
+     "line": 1597,
      "args": "event: String, at: Vector3",
      "doc": "One gate for a big beat at a body: buzz in the hand, burst on screen, time catches where the table says. A poise break and a knockout also kick dust off the hex they land on. Callers name the event; the tables decide the rest, so the three channels cannot drift apart."
     },
     {
      "name": "_buzz",
-     "line": 1631,
+     "line": 1635,
      "args": "event: String"
     },
     {
      "name": "_state_sound",
-     "line": 1641,
+     "line": 1645,
      "args": "from_state: String, to_state: String"
     },
     {
      "name": "_play_part_tone",
-     "line": 1656,
+     "line": 1660,
      "args": "part_id: String"
     },
     {
      "name": "floater_rise",
-     "line": 1677,
+     "line": 1681,
      "args": "reduce: bool = false",
      "doc": "Damage and heal numbers rise and fade. Reduce motion holds the number where it landed; the fade still reads, like the feed hearts. Pure, pinned by the suite."
     },
     {
      "name": "_floater",
-     "line": 1681,
+     "line": 1685,
      "args": "at: Vector3, text: String, color: Color"
     },
     {
      "name": "net_arc_point",
-     "line": 1705,
+     "line": 1709,
      "args": "from: Vector3, to: Vector3, t: float",
      "doc": "The thrown net flies a real arc: ends meet the hands and the prey, the middle rides high. Pure math, pinned by the suite."
     },
     {
      "name": "_capture_reveal",
-     "line": 1926,
+     "line": 1930,
      "args": "unit: Dictionary, at: Vector3",
      "doc": "The capture reveal ceremony: burst and ring on the body, the creature pops proud, and the card stamps in with its name, bloodline and emblem. Non-blocking, words on the card, never floating over the field."
     },
     {
      "name": "part_effect",
-     "line": 2021,
+     "line": 2025,
      "args": "part_id: String",
      "doc": "Every head and tail part shows itself, not just sounds like itself. Kind is the geometry: arc lob, beam, burst, ring, slash, streaks. Pure table, pinned by the suite: all twelve parts distinct, unknown parts get nothing."
     },
     {
      "name": "_effect_mat",
-     "line": 2058,
+     "line": 2062,
      "args": "color: Color, alpha: float"
     },
     {
      "name": "_signature_tell",
-     "line": 2384,
+     "line": 2388,
      "args": "unit_id: String, sig_name: String",
      "doc": "A signature that fired gets its beat: ring flare grammar on the body, shape geometry in the signature color, gold crown glint on forbidden pairs, double ring on apex. No floating word; the think label and log carry the name. The core only reports signatures that actually did something, so this never"
     },
     {
      "name": "_animate_result",
-     "line": 2595,
+     "line": 2599,
      "args": "actor: String, result: Dictionary"
     },
     {
      "name": "_step",
-     "line": 2705,
+     "line": 2709,
      "args": ""
     },
     {
      "name": "_tile_color",
-     "line": 2713,
+     "line": 2717,
      "args": "level: int, fire: bool"
     },
     {
      "name": "hex_to_world",
-     "line": 2729,
+     "line": 2733,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r hex to world: odd rows shift half a hex east."
     },
     {
      "name": "_rebuild_world",
-     "line": 2739,
+     "line": 2743,
      "args": ""
     },
     {
      "name": "_part_name",
-     "line": 2913,
+     "line": 2917,
      "args": "unit: Dictionary, slot: String"
     },
     {
      "name": "_net_ready_usable",
-     "line": 2922,
+     "line": 2926,
      "args": "actor: Dictionary",
      "doc": "The foe Net would capture on tap, or empty. Core net_ready_foe is the window; warlord, empty hands, and already-moved-out-of-reach close it here so the button never promises a capture act() cannot pay."
     },
     {
      "name": "_refresh_orders",
-     "line": 2939,
+     "line": 2943,
      "args": "actor_id: String = \"\"",
      "doc": "Order buttons tell the truth: one actor, read once from the core clock, labels that actor only, enabled only when the order can fire. Capture buttons carry the exact next step in their state words. No hint bar, no log bar."
     },
     {
      "name": "_build_tile_tells",
-     "line": 3107,
+     "line": 3111,
      "args": "pos: Vector2i, top: Vector3",
      "doc": "Painted hexes explain themselves (battle audit terrain remainder): an owner ring (gold yours, red theirs), a glyph per kind so overlaps all show, one pip per maker-turn left, and a tall crown when the tile never fades. Spec comes from the core; this only builds geometry."
     },
     {
      "name": "_refresh",
-     "line": 3173,
+     "line": 3177,
      "args": ""
     }
    ],
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2965,
-   "bytes": 141905,
+   "lines": 3013,
+   "bytes": 144294,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 785,
-   "bytes": 28617,
+   "lines": 799,
+   "bytes": 29150,
    "functions": [
     {
      "name": "_init",
@@ -3409,35 +3409,30 @@
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
-     "name": "resolve_battle",
-     "line": 637,
-     "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
-    },
-    {
      "name": "craft_net",
-     "line": 704,
+     "line": 718,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 714,
+     "line": 728,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 727,
+     "line": 741,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 751,
+     "line": 765,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 784,
+     "line": 798,
      "args": "line: String"
     }
    ],
@@ -3702,8 +3697,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 914,
-   "bytes": 32198,
+   "lines": 915,
+   "bytes": 32238,
    "functions": [
     {
      "name": "_ready",
@@ -3827,80 +3822,74 @@
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore. Hungry is half work on this post too, same as the card word and the hunt: half the rank,"
     },
     {
-     "name": "resolve_battle",
-     "line": 499,
-     "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
-     "doc": "Resolve a finished battle through the empire, not the map alone: a claim (or a raided node won back) lands under the watch already posted the same day. Guard coverage used to refresh only at sleep, so the map called a guarded claim unguarded until night."
-    },
-    {
      "name": "assign_to_squad",
-     "line": 506,
+     "line": 507,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 523,
+     "line": 524,
      "args": "",
      "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 544,
+     "line": 545,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 630,
+     "line": 631,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 639,
+     "line": 640,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 677,
+     "line": 678,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 692,
+     "line": 693,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 703,
+     "line": 704,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 710,
+     "line": 711,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 726,
+     "line": 727,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 748,
+     "line": 749,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 754,
+     "line": 755,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 812,
+     "line": 813,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5736,8 +5725,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2796,
-   "bytes": 115597,
+   "lines": 2825,
+   "bytes": 116836,
    "functions": [
     {
      "name": "check",
@@ -10473,6 +10462,36 @@
    ],
    "extends": "SceneTree",
    "doc": "KO work render (TODO 8): Put creatures to work keeps one awake marching; a KO squad creature is not the one kept back. See test_homestead pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/kowork_render.gd -- portrait"
+  },
+  {
+   "path": "tools/koxp_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2107,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "KO XP render (TODO 8): a fighter knocked out in the battle still earns its fight XP, and the benched creature past the cap earns none. Roster card of the KO'd fighter, both orientations: godot --path . --resolution 720x1280 \\ -s tools/koxp_render.gd -- portrait"
   },
   {
    "path": "tools/limbs_render.gd",

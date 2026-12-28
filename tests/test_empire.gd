@@ -2676,6 +2676,35 @@ func _init() -> void:
 		int(gs_cap.expedition.roster[0].get("xp", 0)) > 0
 		and int(gs_cap.expedition.roster[5].get("xp", 0))
 			== benched_xp)
+	# XP pays who fought (TODO 8): the battle marks its
+	# knocked out before resolve, so a marching read at
+	# resolve dropped the KO'd fighter and pulled the
+	# first benched creature into the cap slice, paying
+	# the bench for a fight it missed. The caller names
+	# the fighters; the KO'd one earns, the bench does not.
+	var gs_ko = GameState.new()
+	gs_ko.new_game(7)
+	for i in range(5):
+		var ko_extra: Dictionary = Creatures.starter(
+			"briar", Vector2i.ZERO, "koxp_%d" % i)
+		ko_extra["assignment"] = "squad"
+		gs_ko.expedition.roster.append(ko_extra)
+	var ko_den: Dictionary = gs_ko.expedition.node_by_id("den_briar")
+	var ko_fielded: Array = []
+	for unit in gs_ko.expedition.battle_roster(ko_den):
+		if not unit.get("wild", false) \
+				and not unit.get("player_avatar", false):
+			ko_fielded.append(String(unit["id"]))
+	gs_ko.roster()[0]["ko_days"] = 1
+	gs_ko.expedition.warband_pos = ko_den["pos"]
+	gs_ko.resolve_battle(ko_den, true, [], 0, ko_fielded)
+	check("knocked out fighter earns, bench does not",
+		ko_fielded.size() == 4
+		and int(gs_ko.roster()[0].get("xp", 0)) > 0
+		and int(gs_ko.roster()[1].get("xp", 0)) > 0
+		and int(gs_ko.roster()[4].get("xp", 0)) == 0
+		and int(gs_ko.roster()[5].get("xp", 0)) == 0)
+	gs_ko.free()
 	var strong_a: Dictionary = gs_cap.expedition.node_by_id(
 		"stronghold_swarm")
 	gs_cap.expedition.warband_pos = strong_a["pos"]

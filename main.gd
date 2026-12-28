@@ -1074,8 +1074,12 @@ func _resolve_pending(force_loss: bool = false) -> void:
 		return
 	gs.inventory["net"] = battle.nets
 	var captured: Array = []
+	var fighter_ids: Array = []
 	var dead_wild := 0
 	for unit in battle.units:
+		if not bool(unit["wild"]) \
+				and not bool(unit.get("player_avatar", false)):
+			fighter_ids.append(String(unit["id"]))
 		if bool(unit["captured"]):
 			captured.append(unit)
 		elif bool(unit["wild"]) and bool(unit["dead"]):
@@ -1085,7 +1089,7 @@ func _resolve_pending(force_loss: bool = false) -> void:
 				if creature["id"] == unit["id"]:
 					creature["ko_days"] = 1
 	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
-	var result: Dictionary = gs.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
+	var result: Dictionary = gs.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild, fighter_ids)
 	_battle_xp = int(result.get("xp", 0))
 	_battle_level_ups = result.get("level_ups", [])
 	# Takeover presentation handoff: session meta only,

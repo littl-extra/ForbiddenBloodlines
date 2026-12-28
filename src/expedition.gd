@@ -634,7 +634,8 @@ static func award_xp(creature: Dictionary, amount: int) -> int:
 	return gained
 
 
-func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
+func resolve_battle(node: Dictionary, won: bool, captured: Array,
+		dead_wild: int, fighter_ids: Array = []) -> Dictionary:
 	# The gate lives in core, not the Fight button: a
 	# resolve below can_fight (sealed Spire, home ground,
 	# claimed node, empty den, warband elsewhere) pays
@@ -652,7 +653,20 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int
 		+ dead_wild * 5
 	result["xp"] = xp_gain
 	result["level_ups"] = []
-	for creature in marching_squad():
+	# XP pays the creatures who fought, named by the
+	# caller: the battle marks its knocked out before
+	# resolve, so marching_squad read here drops the
+	# KO'd fighter and pulls a benched creature into
+	# the cap slice, paying the bench for a fight it
+	# missed. No names (headless callers) keeps the
+	# marching truth.
+	var earners: Array = marching_squad()
+	if not fighter_ids.is_empty():
+		earners = []
+		for creature in roster:
+			if fighter_ids.has(String(creature.get("id", ""))):
+				earners.append(creature)
+	for creature in earners:
 		if award_xp(creature, xp_gain) > 0:
 			result["level_ups"].append(String(creature["name"]))
 	if dead_wild > 0:

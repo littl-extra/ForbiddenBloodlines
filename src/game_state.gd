@@ -496,9 +496,10 @@ func refresh_guards() -> Array:
 ## under the watch already posted the same day. Guard
 ## coverage used to refresh only at sleep, so the map
 ## called a guarded claim unguarded until night.
-func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
+func resolve_battle(node: Dictionary, won: bool, captured: Array,
+		dead_wild: int, fighter_ids: Array = []) -> Dictionary:
 	var result: Dictionary = expedition.resolve_battle(
-		node, won, captured, dead_wild)
+		node, won, captured, dead_wild, fighter_ids)
 	refresh_guards()
 	return result
 

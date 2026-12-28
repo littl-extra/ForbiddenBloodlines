@@ -2962,6 +2962,27 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
 
+- Knocked out fighter earns its XP 2026-12-28
+  (watchdog): empire-runs-itself audit. The battle marks
+  its knocked out before resolve, and resolve paid XP
+  to marching_squad read at that moment, so the KO'd
+  fighter earned nothing and the first benched creature
+  past the cap slid into the slice and earned for a
+  fight it missed. The caller now names the fighters
+  and XP pays them; headless callers keep the marching
+  truth. Pin in test_empire, red before green by probe
+  (KO xp 0, bench xp 30), awake fighter as control;
+  render tool tools/koxp_render.gd. 22 of 23 suites
+  green, zero script errors (3,069 PASS); eyes roster
+  card both orientations, XP 30/100 on the knocked out
+  card, words whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Baseline red unchanged, not this slice:
+  test_expedition 4 FAIL (den preview, march chip);
+  main front owns that slice and the pipe. Next in
+  item 8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
