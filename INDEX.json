@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 226,
+ "file_count": 227,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10942,
-   "bytes": 343882
+   "lines": 10980,
+   "bytes": 344727
   },
   {
    "path": "README.md",
@@ -391,8 +391,8 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 1140,
-   "bytes": 41346,
+   "lines": 1154,
+   "bytes": 42020,
    "functions": [
     {
      "name": "reveal_pose",
@@ -423,164 +423,164 @@
     },
     {
      "name": "_button",
-     "line": 328,
+     "line": 330,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 346,
+     "line": 348,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 355,
+     "line": 357,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 374,
+     "line": 376,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 405,
+     "line": 407,
      "args": ""
     },
     {
      "name": "_parents_in_roster",
-     "line": 430,
+     "line": 432,
      "args": "",
      "doc": "One gate for real against demo: these exact parents stand in the roster, or the staged pair prices and fuses against its own shelves. Without it a demo pair inherited the real empire's roster size and pantry the moment the save loaded, and its preview refused for creatures it never claimed to own."
     },
     {
      "name": "_inventory",
-     "line": 444,
+     "line": 446,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
      "name": "_clear_choices",
-     "line": 450,
+     "line": 452,
      "args": ""
     },
     {
      "name": "_dominant_index",
-     "line": 460,
+     "line": 462,
      "args": "",
      "doc": "Who leads, mirroring the core: higher tier on a graft, else the meal's parent. A shared meal leaves the core refusing until a leader is chosen; labels still read."
     },
     {
      "name": "_second_options",
-     "line": 475,
+     "line": 477,
      "args": "",
      "doc": "Legal seconds: the other parent's dominant, then its own second when it carries a different one."
     },
     {
      "name": "_trait_options",
-     "line": 488,
+     "line": 490,
      "args": "",
      "doc": "Legal traits: each parent's, then none. Keeping no trait is a choice the core honors, not a missing pick."
     },
     {
      "name": "_displayed_second",
-     "line": 498,
+     "line": 500,
      "args": ""
     },
     {
      "name": "_displayed_trait",
-     "line": 505,
+     "line": 507,
      "args": ""
     },
     {
      "name": "_cycle_second",
-     "line": 515,
+     "line": 517,
      "args": ""
     },
     {
      "name": "_cycle_trait",
-     "line": 527,
+     "line": 529,
      "args": ""
     },
     {
      "name": "_refresh_choices",
-     "line": 539,
+     "line": 541,
      "args": ""
     },
     {
      "name": "_preview",
-     "line": 549,
+     "line": 551,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 567,
+     "line": 569,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 610,
+     "line": 612,
      "args": "",
      "doc": "Ceremony motes in the light pool, accent from the first parent's bloodline. Rebuilds only on a line change."
     },
     {
      "name": "_displayed_parts",
-     "line": 625,
+     "line": 627,
      "args": "",
      "doc": "The parts on show: the player's choice once they tap, else the preview child's, else parent A's. A refused combo keeps showing the choice, never a child that does not exist, so tapping back is always possible."
     },
     {
      "name": "_swap_part",
-     "line": 638,
+     "line": 640,
      "args": "slot: String",
      "doc": "Tap a socket: that slot swaps to the other parent's part. The core still judges the combo (two from who leads, one from the other on a tier up) and its words land in the status; nothing here pre-refuses a tap."
     },
     {
      "name": "_refresh_sockets",
-     "line": 654,
+     "line": 656,
      "args": "",
      "doc": "Socket doors wear the displayed parts. Same painted faces as before, now buttons in the one scheme."
     },
     {
      "name": "_rebuild",
-     "line": 680,
+     "line": 682,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 814,
+     "line": 828,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 913,
+     "line": 927,
      "args": "delta: float"
     },
     {
      "name": "_start_feed_beat",
-     "line": 1028,
+     "line": 1042,
      "args": "slots: Array",
      "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
     },
     {
      "name": "_process_feed",
-     "line": 1061,
+     "line": 1075,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 1096,
+     "line": 1110,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 1104,
+     "line": 1118,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 1119,
+     "line": 1133,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2427,
-   "bytes": 115992,
+   "lines": 2452,
+   "bytes": 117321,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3647,8 +3647,8 @@
   {
    "path": "src/fusion.gd",
    "kind": "gd",
-   "lines": 300,
-   "bytes": 11979,
+   "lines": 305,
+   "bytes": 12196,
    "functions": [
     {
      "name": "_stats_of",
@@ -3668,7 +3668,7 @@
     },
     {
      "name": "confirm",
-     "line": 280,
+     "line": 285,
      "args": "roster: Array, inventory: Dictionary, result: Dictionary",
      "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
     }
@@ -5924,8 +5924,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 510,
-   "bytes": 22254,
+   "lines": 550,
+   "bytes": 24004,
    "functions": [
     {
      "name": "check",
@@ -9551,6 +9551,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Second/trait choice render (TODO 7): lab choice doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/choicepicker_render.gd -- portrait -s tools/choicepicker_render.gd -- landscape"
+  },
+  {
+   "path": "tools/coregate_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2116,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 16,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 20,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://fusion_lab.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Forbidden Core gate render (TODO 7): kiln leads, the fang parent already carries Blood Furnace, so preview names FORBIDDEN and waives the Core. One orientation per run: godot --path . --resolution 720x1280 \\ -s tools/coregate_render.gd -- portrait -s tools/coregate_render.gd -- landscape"
   },
   {
    "path": "tools/dressing_render.gd",

@@ -213,7 +213,9 @@ func _build_ui() -> void:
 	_status.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_status, 0, 1, 0, 1, 30, -260, 910, -30)
+	# Landscape top -300: a forbidden preview adds the
+	# Core gate line, seven lines whole above the fold.
+	Screen.wide(_status, 0, 1, 0, 1, 30, -300, 910, -30)
 	layer.add_child(_status)
 	_meal_btn = _button(layer, "Meal", Vector2(30, 1140), func() -> void:
 		_end_celebration()
@@ -787,16 +789,28 @@ func _rebuild() -> void:
 					stat_names[key], after, after - before])
 			else:
 				stat_words.append("%s %d" % [stat_names[key], after])
-		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s. Trait: %s.\n%s.\nTap a part to swap whose it is. Tap Second or Trait to choose." % [
+		var child_sig := Bloodlines.signature_for(
+			String(child.get("dominant", "")),
+			String(child.get("second", "")))
+		var forbidden := bool(child_sig.get("forbidden", false))
+		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature%s, immune to %s. Trait: %s.\n%s.\nTap a part to swap whose it is. Tap Second or Trait to choose." % [
 			Bloodlines.display_name(_meal), dominant_parent["name"],
 			child["name"], 5 - int(child["tier"]),
-			child["signature"], Bloodlines.display_name(child["immunity"]),
+			child["signature"], " FORBIDDEN" if forbidden else "",
+			Bloodlines.display_name(child["immunity"]),
 			Bloodlines.trait_line(child["trait"]),
 			"  ".join(stat_words)]
 		var costs := Fusion.cost_line(
 			_result.get("costs", {}), _inventory())
 		if costs != "":
 			_status.text += "\n" + costs
+		# The Core gate in plain words before confirming:
+		# first obtain pays, a parent already carrying the
+		# signature has paid it.
+		if forbidden:
+			_status.text += "\nHeirloom Core pays the first time this forbidden pair is made." \
+				if _result.get("costs", {}).has("heirloom_core") \
+				else "\nNo Heirloom Core: a parent already carries it."
 	else:
 		_status.text = "Cannot fuse: %s" % ", ".join(_result.get("errors", []))
 		# A refused pair still prices itself: have against need

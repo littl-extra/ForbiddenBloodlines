@@ -97,6 +97,28 @@ func _init() -> void:
 	var no_core := Fusion.preview(kiln, fang, {
 		"meal": "roast_meat", "roster_size": 4, "inventory": {"roast_meat": 1}})
 	check("missing core refused", not bool(no_core["ok"]))
+	# First obtain only (DESIGN rule 10): a parent who
+	# already carries the forbidden signature has paid
+	# the Core, whichever side leads. Kiln leads here,
+	# the Fang parent carries Blood Furnace, so the
+	# same child costs no second Core.
+	var kiln_lead = bonded("kiln", "k_lead", 2, "briar")
+	var fang_carrier = bonded("fang", "f_carry", 2, "kiln")
+	var carried := Fusion.preview(kiln_lead, fang_carrier, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"second": "fang",
+		"inventory": {"ember_pepper_skewer": 1}})
+	check("forbidden already carried by other parent costs no core",
+		bool(carried["ok"])
+		and carried["child"]["signature"] == "Blood Furnace"
+		and not carried["costs"].has("heirloom_core"))
+	var carried_lead := Fusion.preview(kiln_lead, fang_carrier, {
+		"meal": "roast_meat", "roster_size": 4, "second": "kiln",
+		"inventory": {"roast_meat": 1}})
+	check("forbidden carried by the leader costs no core",
+		bool(carried_lead["ok"])
+		and carried_lead["child"]["signature"] == "Blood Furnace"
+		and not carried_lead["costs"].has("heirloom_core"))
 
 	# Two tier 3s need a Catalyst. Two tier 4s cannot fuse.
 	var t3a = bonded("kiln", "k_t3", 3, "shell")
@@ -413,6 +435,24 @@ func _init() -> void:
 	scene._end_celebration()
 	check("next order clears to a fresh pair",
 		not scene._celebrated and scene._parent_bodies[0].visible)
+	# Lab words for the Core gate: preview names FORBIDDEN
+	# and says why no Core is charged when a parent
+	# already carries the signature.
+	scene._parents = [kiln_lead, fang_carrier]
+	scene._meal = "ember_pepper_skewer"
+	scene._chosen_parts = {}
+	scene._chosen_second = "fang"
+	scene._second_picked = true
+	scene._chosen_trait = ""
+	scene._trait_picked = false
+	scene._rebuild()
+	await process_frame
+	await process_frame
+	check("lab preview names forbidden and the waived core",
+		bool(scene._result.get("ok", false))
+		and scene._status.text.contains("Blood Furnace signature FORBIDDEN")
+		and scene._status.text.contains(
+			"No Heirloom Core: a parent already carries it."))
 	scene.queue_free()
 
 	# Display names cover every id the player can meet.

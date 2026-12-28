@@ -199,14 +199,19 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 		stat_take = ""
 
 	# Costs: meal, Catalyst for two tier 3s, Core for a Forbidden
-	# pair the dominant parent does not already carry.
+	# pair neither parent already carries. First obtain only:
+	# a parent wearing the signature has paid it, whichever
+	# side leads, so the same child never prices by meal.
 	var costs := {meal: 1}
 	if tier_a == 3 and tier_b == 3:
 		costs["pristine_catalyst"] = 1
 	var child_signature := Bloodlines.signature_for(String(dominant_parent["dominant"]), second)
 	if bool(child_signature.get("forbidden", false)):
-		var parent_signature := signature_of(dominant_parent)
-		if String(parent_signature.get("name", "")) != String(child_signature.get("name", "")):
+		var carried := String(signature_of(dominant_parent).get("name", "")) \
+			== String(child_signature.get("name", "")) \
+			or String(signature_of(other_parent).get("name", "")) \
+			== String(child_signature.get("name", ""))
+		if not carried:
 			costs["heirloom_core"] = 1
 	var inventory: Dictionary = opts.get("inventory", {})
 	if not inventory.is_empty():

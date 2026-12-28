@@ -2412,6 +2412,33 @@ does not ship. Introduce the consumers.
   that slice and the pipe. Next in item 7: tier-up,
   signatures and forbidden core gate audit.
 
+- Forbidden Core pays first obtain only 2026-12-27
+  (watchdog): tier-up, signatures and forbidden core
+  gate audit. Core charged whenever the dominant
+  parent lacked the signature, so a child whose other
+  parent already carried Blood Furnace paid a second
+  Heirloom Core, and the same child priced differently
+  by which meal led. Either parent carrying it now
+  waives the Core; neither carrying still pays one.
+  Lab preview names FORBIDDEN before confirming (card
+  and reveal already did) and states the gate in plain
+  words both ways; landscape status box grew 40px so
+  the seventh line reads whole. Pins in test_fusion,
+  red before green, leader-carries and neither-carries
+  as controls; render tool tools/coregate_render.gd.
+  22 of 23 suites green, zero script errors (2,994
+  PASS, 6 baseline FAIL); eyes landscape whole,
+  portrait FORBIDDEN whole with the Core line behind
+  the doors under the xvfb safe-area clamp,
+  pre-existing in the choicepicker baseline render;
+  phone verdict decides. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 7. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 7: squad cap grows with
+  strongholds audit.
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,
