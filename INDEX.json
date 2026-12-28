@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 263,
+ "file_count": 264,
  "files": [
   {
    "path": "INDEX.json",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 837,
-   "bytes": 30667,
+   "lines": 846,
+   "bytes": 31036,
    "functions": [
     {
      "name": "_init",
@@ -3410,29 +3410,29 @@
     },
     {
      "name": "craft_net",
-     "line": 756,
+     "line": 765,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 766,
+     "line": 775,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 779,
+     "line": 788,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 803,
+     "line": 812,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 836,
+     "line": 845,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1109,
-   "bytes": 47266,
+   "lines": 1126,
+   "bytes": 48040,
    "functions": [
     {
      "name": "check",
@@ -11873,6 +11873,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Warband empty render (TODO 8): with every creature working, the map file is You alone, never roster[0] dressed as marching while Fight says nobody marches. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/warbandempty_render.gd -- portrait"
+  },
+  {
+   "path": "tools/warlordnet_render.gd",
+   "kind": "gd",
+   "lines": 57,
+   "bytes": 1758,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Warlord net render (TODO 8): a resolve at the swarm stronghold naming a warlord capture. Core refuses it: the hold claims, the roster gains nobody, no capture XP pays. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/warlordnet_render.gd -- portrait"
   },
   {
    "path": "tools/warlordwords_render.gd",

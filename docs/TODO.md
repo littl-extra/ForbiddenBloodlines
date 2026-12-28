@@ -3235,6 +3235,25 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Warlord capture refused in core 2026-12-28
+  (watchdog): empire-runs-itself audit. Warlord
+  creatures cannot be netted in battle, but that gate
+  lived only in the battle scene: a resolve naming a
+  warlord capture below it rostered the beast and paid
+  capture XP. Core filters warlord captures now, so
+  the hold still claims and pays its Core while the
+  roster gains nobody; a plain wild capture at a den
+  still joins. Pin in test_expedition, red before
+  green, den capture as control; render tool
+  tools/warlordnet_render.gd. 23 of 23 suites green,
+  zero script errors (3,046 PASS counted suite by
+  suite); eyes map both orientations, Cores 1,
+  objective chip whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

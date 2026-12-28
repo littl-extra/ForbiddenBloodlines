@@ -690,7 +690,16 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 			"level_ups": [], "refused": true,
 			"reason": String(gate.get("reason", ""))}
 	var result := {"claimed": false, "rewards": {}}
-	var xp_gain := (30 if won else 10) + captured.size() * 10 \
+	# Warlord creatures cannot be netted: the battle
+	# refuses the net, and core refuses the capture a
+	# resolve names anyway, so no call below the scene
+	# rosters a warlord beast or pays capture XP for it.
+	var accepted: Array = []
+	for creature in captured:
+		if creature is Dictionary \
+				and not bool(creature.get("warlord", false)):
+			accepted.append(creature)
+	var xp_gain := (30 if won else 10) + accepted.size() * 10 \
 		+ dead_wild * 5
 	result["xp"] = xp_gain
 	result["level_ups"] = []
@@ -710,7 +719,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	if dead_wild > 0:
 		inventory["raw_meat"] = int(inventory["raw_meat"]) + dead_wild
 		result["rewards"]["raw_meat"] = dead_wild
-	for creature in captured:
+	for creature in accepted:
 		var joined := heal_record(creature)
 		joined["team"] = "player"
 		joined["wild"] = false

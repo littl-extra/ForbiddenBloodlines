@@ -444,6 +444,23 @@ func _init() -> void:
 		and int(bench_world.roster[3].get("xp", 0)) > 0
 		and int(bench_world.roster[4].get("xp", 0)) == 0
 		and int(bench_world.roster[5].get("xp", 0)) == 0)
+	# Warlord creatures cannot be netted, and that gate
+	# lives in core too: a resolve naming a warlord
+	# capture at its stronghold rosters nothing and pays
+	# no capture XP, however the call arrives. A plain
+	# wild capture at a den still joins (control above).
+	var war_world = Expedition.new(45)
+	var war_hold: Dictionary = war_world.node_by_id(
+		"stronghold_swarm")
+	war_world.warband_pos = war_hold["pos"]
+	war_world.roster[0]["xp"] = 0
+	var war_before: int = war_world.roster.size()
+	var war_result: Dictionary = war_world.resolve_battle(
+		war_hold, true, [war_world.warlord_squad("swarm")[0]], 0)
+	check("warlord capture refused in core",
+		bool(war_result.get("claimed", false))
+		and war_world.roster.size() == war_before
+		and int(war_result.get("xp", 0)) == 30)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1
