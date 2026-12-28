@@ -459,14 +459,18 @@ func assign_to_squad(creature_id: String) -> bool:
 	return false
 
 
-## End of day across the empire: nodes pay, dens respawn, the
-## farm runs its clock, everyone eats, bond grows on favorites.
+## End of day across the empire: the farm runs the rest of
+## the day that just ended, then nodes pay, dens respawn,
+## and the knocked out wake for tomorrow, then everyone
+## eats and bond grows on favorites. Farm first, or a
+## creature that wakes tonight works today retroactively
+## and tonight's node seed sows before it lands.
 func end_day() -> Dictionary:
-	refresh_guards()
-	var expedition_result: Dictionary = expedition.end_day()
 	refresh_guards()
 	var left: float = 720.0 - homestead.clock.seconds_into_day
 	homestead.advance(left)
+	var expedition_result: Dictionary = expedition.end_day()
+	refresh_guards()
 	var feeding: Dictionary = homestead.feed_day(roster())
 	save_game()
 	return {"expedition": expedition_result, "feeding": feeding,
@@ -529,7 +533,17 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 	for nid in exp.get("respawned", []):
 		lines.append("Wild creatures returned to %s." % _node_name(String(nid)))
 	for cid in exp.get("woke", []):
-		lines.append("%s woke up and can march again." % names.get(String(cid), cid))
+		# A worker wakes to its post, not the squad: the
+		# report names the morning it actually gets.
+		var back_to_work := false
+		for creature in roster():
+			if String(creature["id"]) == String(cid):
+				back_to_work = String(creature.get(
+					"assignment", "squad")) == "working"
+		lines.append(("%s woke up and returns to work."
+			if back_to_work else
+			"%s woke up and can march again.")
+			% names.get(String(cid), cid))
 	return "\n".join(lines)
 
 

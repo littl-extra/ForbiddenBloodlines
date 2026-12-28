@@ -2634,6 +2634,30 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Night runs in day order 2026-12-28 (watchdog):
+  empire-runs-itself audit. End Day woke the knocked
+  out and paid node yields before the farm ran the
+  rest of the day, so a KO worker hunted, tilled, and
+  cooked retroactively the night it woke, and tonight's
+  farmstead seed could sow before it landed. Farm
+  remainder runs first now, then nodes pay, dens
+  refill, and the KO wake for tomorrow; feeding still
+  last, so meals cooked that day are eaten that night.
+  Morning report also wakes a worker to its post
+  ("returns to work"), not the squad. Pins in
+  test_empire, red before green, next-day hunt as
+  positive control; render tool tools/konight_render.gd.
+  22 of 23 suites green, zero script errors (3,037
+  PASS); eyes farm night report both orientations,
+  waking line and Morning whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Baseline red unchanged, not this
+  slice: test_expedition 4 FAIL (den preview, march
+  chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

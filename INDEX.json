@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 235,
+ "file_count": 236,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11207,
-   "bytes": 350091
+   "lines": 11245,
+   "bytes": 351229
   },
   {
    "path": "README.md",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 789,
-   "bytes": 27315,
+   "lines": 803,
+   "bytes": 27869,
    "functions": [
     {
      "name": "_ready",
@@ -3827,68 +3827,68 @@
     },
     {
      "name": "end_day",
-     "line": 464,
+     "line": 468,
      "args": "",
-     "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
+     "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 480,
+     "line": 484,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 536,
+     "line": 550,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 545,
+     "line": 559,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 583,
+     "line": 597,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 598,
+     "line": 612,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 609,
+     "line": 623,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 616,
+     "line": 630,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 632,
+     "line": 646,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 654,
+     "line": 668,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 660,
+     "line": 674,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 714,
+     "line": 728,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5724,8 +5724,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2507,
-   "bytes": 103128,
+   "lines": 2539,
+   "bytes": 104469,
    "functions": [
     {
      "name": "check",
@@ -10165,6 +10165,36 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Item art render walk: farm sow/kitchen/eggs faces, map craft-net gear, lab meal, battle gambit manual."
+  },
+  {
+   "path": "tools/konight_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 1980,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "KO night render (TODO 8): a knocked out Fang worker does no work the night it wakes; morning report names the waking, meat stays zero, guard covers again. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/konight_render.gd -- portrait"
   },
   {
    "path": "tools/limbs_render.gd",

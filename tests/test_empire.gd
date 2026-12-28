@@ -2307,6 +2307,38 @@ func _init() -> void:
 		gs_guard.assign_to_squad("cap_fang")
 		and not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
 
+	# Night order: the farm runs the day that just ended
+	# before anyone wakes for tomorrow, so a knocked out
+	# worker does no work that night and wakes ready for
+	# the next day. Waking first let it hunt retroactively.
+	var gs_ko_night = GameState.new()
+	gs_ko_night.new_game(1)
+	var ko_rng = RandomNumberGenerator.new()
+	ko_rng.seed = 11
+	gs_ko_night.roster().append(Creatures.wild(
+		"fang", Vector2i(6, 2), ko_rng, "ko_fang"))
+	gs_ko_night.expedition.node_by_id("farmstead")["claimed"] = true
+	check("ko night fang takes the post",
+		gs_ko_night.assign_to_work("ko_fang"))
+	gs_ko_night.inventory["bread"] = 10
+	gs_ko_night.inventory["raw_meat"] = 0
+	gs_ko_night.roster()[1]["ko_days"] = 1
+	var ko_night: Dictionary = gs_ko_night.end_day()
+	check("knocked out worker does no work the night it wakes",
+		int(gs_ko_night.inventory.get("raw_meat", 0)) == 0
+		and int(gs_ko_night.roster()[1]["ko_days"]) == 0
+		and ko_night["expedition"]["woke"].has("ko_fang"))
+	check("night report wakes a worker to its post",
+		String(ko_night["report"]).contains(
+			"woke up and returns to work"))
+	check("woken guard covers again by morning",
+		bool(gs_ko_night.expedition.node_by_id(
+			"farmstead")["guarded"]))
+	gs_ko_night.end_day()
+	check("woken worker hunts the next day",
+		int(gs_ko_night.inventory.get("raw_meat", 0)) == 1)
+	gs_ko_night.free()
+
 	# A catch after Continue must never reuse an owned id.
 	var id_path := "user://test_ids.json"
 	var first = GameState.new()
