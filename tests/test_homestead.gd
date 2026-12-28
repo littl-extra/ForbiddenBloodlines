@@ -388,6 +388,24 @@ func _init() -> void:
 	hunt_big.advance(720.0)
 	check("rank 4 fang brings back 4 meat daily",
 		hunt_big.count("raw_meat") == 4)
+	# Hunt progress survives a relaunch (TODO 8): save
+	# restore rejoins the post through assign_worker, and
+	# that rejoin must not zero a nearly finished hunt,
+	# or closing the app at dusk costs the day's meat.
+	# A real job change still starts the new post fresh.
+	var hunt_save = Homestead.new(42)
+	var hunt_fang := {"id": "h_save", "name": "Dusk Cat",
+		"dominant": "fang", "second": "shell", "tier": 2}
+	hunt_save.assign_worker(hunt_fang)
+	hunt_save.advance(690.0)
+	hunt_save.assign_worker(hunt_fang, "guard_hunt")
+	hunt_save.advance(30.0)
+	check("rejoining the same post keeps hunt progress",
+		hunt_save.count("raw_meat") == 2)
+	hunt_fang["hunt_timer"] = 690.0
+	hunt_save.assign_worker(hunt_fang, "haul_mine")
+	check("changing jobs starts the hunt fresh",
+		float(hunt_fang["hunt_timer"]) == 0.0)
 
 	# Same-job crews stack coverage (TODO 8): two rank 1
 	# Briars cover eight plots between them, not the same

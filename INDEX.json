@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 236,
+ "file_count": 237,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11245,
-   "bytes": 351229
+   "lines": 11275,
+   "bytes": 352131
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2664,
-   "bytes": 127697,
+   "lines": 2688,
+   "bytes": 128837,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3917,8 +3917,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 580,
-   "bytes": 20049,
+   "lines": 589,
+   "bytes": 20453,
    "functions": [
     {
      "name": "_init",
@@ -4043,22 +4043,22 @@
     },
     {
      "name": "unassign_worker",
-     "line": 387,
+     "line": 396,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 420,
+     "line": 429,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 513,
+     "line": 522,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 537,
+     "line": 546,
      "args": "roster: Array"
     }
    ],
@@ -5973,8 +5973,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1055,
-   "bytes": 45322,
+   "lines": 1073,
+   "bytes": 46126,
    "functions": [
     {
      "name": "check",
@@ -10083,6 +10083,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Hunt rank render (TODO 8): a rank 4 Fang on Guard and Hunt brings 4 meat home in a day. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/huntrank_render.gd -- portrait"
+  },
+  {
+   "path": "tools/huntsave_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1863,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Hunt save render (TODO 8): a Fang rejoins its post after a relaunch near dusk and still brings meat home; progress is not zeroed by the rejoin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/huntsave_render.gd -- portrait"
   },
   {
    "path": "tools/iconwire_render.gd",

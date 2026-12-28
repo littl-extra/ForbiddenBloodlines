@@ -2658,6 +2658,26 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Hunt survives relaunch 2026-12-28 (watchdog):
+  empire-runs-itself audit. Save restore rejoins a
+  worker post through assign_worker, which zeroed
+  hunt progress and the hungry half-work phase, so
+  closing the app at dusk cost a nearly finished
+  hunt its meat. Rejoining the same post now keeps
+  both; a fresh post or job change still starts
+  clean. Pins in test_homestead, red before green,
+  job change as positive control; render tool
+  tools/huntsave_render.gd. 22 of 23 suites green,
+  zero script errors (3,039 PASS); eyes farm both
+  orientations, meat line and buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that
+  slice and the pipe. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked),
+  then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

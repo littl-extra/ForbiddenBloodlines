@@ -370,11 +370,20 @@ func assign_worker(creature: Dictionary, job: String = "") -> bool:
 	var chosen := job if job != "" else String(Bloodlines.JOBS.get(creature.get("dominant", ""), ""))
 	if chosen == "" or job_rank(creature, chosen) <= 0:
 		return false
+	# Rejoining the same post (save restore, relaunch)
+	# keeps hunt progress and the hungry half-work
+	# phase; a fresh post or a job change starts clean.
+	# Zeroing on rejoin cost a nearly finished hunt its
+	# meat every time the app closed at dusk.
+	var same_post := String(creature.get("assignment", "")) \
+			== "working" \
+		and String(creature.get("assigned_job", "")) == chosen
 	creature["assignment"] = "working"
 	creature["assigned_job"] = chosen
 	creature["hungry"] = bool(creature.get("hungry", false))
-	creature["work_toggle"] = false
-	creature["hunt_timer"] = 0.0
+	if not same_post:
+		creature["work_toggle"] = false
+		creature["hunt_timer"] = 0.0
 	for existing in workers:
 		if existing["id"] == creature["id"]:
 			return true
