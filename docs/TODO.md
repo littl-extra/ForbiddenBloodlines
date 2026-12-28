@@ -2935,6 +2935,33 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
 
+- Capture joins as itself 2026-12-28 (watchdog):
+  empire-runs-itself audit. The real capture flow hands
+  resolve a battle unit, not the wild record, and the
+  unit shape stripped species and rolled stats while
+  keeping the netted HP, statuses, and captured flag:
+  the new worker marched every later fight at the HP
+  it was netted at, on flat base stats, species blank
+  on its card, and a fusion child carried birth hp
+  under its level-grown max the same way. Identity
+  rides through the unit now (species, stats, level,
+  look), resolve heals the record to identity shape
+  with trait bonuses paid once, old battle-shaped
+  saves heal on load with bond and post kept, fusion
+  children carry no flat hp. Pins in test_empire, red
+  before green through the real battle-unit flow;
+  render tool tools/netidentity_render.gd. 22 of 23
+  suites green, zero script errors (3,068 PASS); eyes
+  roster card both orientations, Night Ferret stats
+  whole (portrait Settings overlaps the card title,
+  pre-existing). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Baseline red unchanged, not this slice:
+  test_expedition 4 FAIL (den preview, march chip);
+  main front owns that slice and the pipe. Next in
+  item 8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

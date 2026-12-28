@@ -560,6 +560,50 @@ func battle_roster(node: Dictionary) -> Array:
 	return units
 
 
+## Identity crosses the net, battle state does not. The
+## real capture flow hands over a battle unit: keeping its
+## shape left the capture on flat base stats with no
+## species, marching every later fight at the HP it was
+## netted at. A battle-shaped record with no stats block
+## rebuilds one from its flat fields, trait bonuses taken
+## back out so the next fight pays them once, not twice.
+## Bond and assignment are the caller's: resolve sets them
+## for a fresh capture, load keeps what the save earned.
+static func heal_record(creature: Dictionary) -> Dictionary:
+	var joined: Dictionary = creature.duplicate(true)
+	if not joined.get("stats", {}) is Dictionary \
+			or (joined.get("stats", {}) as Dictionary).is_empty():
+		var speed := int(joined.get("speed", 10)) \
+			- (1 if String(joined.get("trait", "")) \
+				== "quickblood" else 0)
+		var poise := float(joined.get("poise_max", 42.0)) \
+			/ (1.25 if String(joined.get("trait", "")) \
+				== "stonebelly" else 1.0)
+		joined["stats"] = {
+			"hp": int(joined.get("max_hp", 67)),
+			"power": int(joined.get("power", 24)),
+			"guard": int(joined.get("guard", 10)),
+			"speed": maxi(1, speed),
+			"poise": maxi(1, int(roundf(poise))),
+		}
+	for battle_key in ["hp", "max_hp", "power", "guard",
+			"speed", "poise", "poise_max", "ct", "statuses",
+			"keep", "warlord", "captured", "ko", "dead",
+			"stun_turns", "stun_gate", "shocked_since_turn",
+			"tarred_since_turn", "moved_this_turn",
+			"slipstream_active", "heat_stacks", "shield",
+			"counter_used", "poison_source", "facing",
+			"player_avatar", "pos"]:
+		joined.erase(battle_key)
+	if String(joined.get("species", "")) == "":
+		# A wild creature is named for its species, so an
+		# old battle-shaped save still knows what it is.
+		joined["species"] = String(joined.get("name", ""))
+	joined["level"] = clampi(int(joined.get("level", 1)), 1, 10)
+	joined["xp"] = maxi(int(joined.get("xp", 0)), 0)
+	return joined
+
+
 ## Resolve a finished battle against a node. Captures join the
 ## roster, dead wild pay meat, a win claims the node and pays
 ## stronghold and Spire rewards. Fights take no world time.
@@ -615,7 +659,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int
 		inventory["raw_meat"] = int(inventory["raw_meat"]) + dead_wild
 		result["rewards"]["raw_meat"] = dead_wild
 	for creature in captured:
-		var joined: Dictionary = creature.duplicate(true)
+		var joined := heal_record(creature)
 		joined["team"] = "player"
 		joined["wild"] = false
 		joined["assignment"] = "squad"

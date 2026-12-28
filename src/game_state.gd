@@ -863,6 +863,15 @@ func load_game(path: String = SAVE_PATH) -> bool:
 					raw_caches, key):
 				caches_taken[cell] = true
 	expedition.caches_taken = caches_taken
+	# Old saves can hold battle-shaped roster records: a
+	# capture that joined as a battle unit, a fusion child
+	# carrying birth hp. Heal those records to identity
+	# shape; bond and assignment are earned, keep them.
+	for i in range(expedition.roster.size()):
+		var record: Dictionary = expedition.roster[i]
+		if record.has("captured") or record.has("statuses") \
+				or record.has("hp") or record.has("max_hp"):
+			expedition.roster[i] = Expedition.heal_record(record)
 	_repair_ids()
 	# Older saves have no serial: read it off the ids they hold.
 	expedition._capture_serial = maxi(_highest_serial(),

@@ -241,8 +241,9 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 		"parts": parts.duplicate(),
 		"trait": trait_id,
 		"stats": stats,
-		"hp": int(stats["hp"]),
-		"max_hp": int(stats["hp"]),
+		# No flat hp on a roster record: stats carries the
+		# max, and a stale birth hp would start every
+		# later fight below the level-grown max.
 		"bond": 0,
 		"assignment": "squad",
 		"lineage": [String(a["id"]), String(b["id"])],

@@ -18,6 +18,7 @@ const PlayerAvatar = preload("res://src/player_avatar.gd")
 const Haptics = preload("res://addons/haptics/haptics.gd")
 const WeatherAir = preload("res://src/weather_air.gd")
 const MarchChip = preload("res://src/march_chip.gd")
+const Battle = preload("res://src/battle.gd")
 
 class FakeTree:
 	extends RefCounted
@@ -2700,6 +2701,76 @@ func _init() -> void:
 		gs_cap.expedition.squad_cap() == 6
 		and gs_cap.expedition.marching_squad().size() == 6)
 	gs_cap.free()
+
+	# A capture joins as itself (TODO 8): the real flow hands
+	# resolve a battle unit, not the wild record, and the unit
+	# shape used to strip species and rolled stats while
+	# keeping the netted HP, so the new worker marched every
+	# later fight at the HP it was netted at, on flat base
+	# stats, species blank on its card. Identity crosses the
+	# net; battle state does not.
+	var gs_net = GameState.new()
+	gs_net.new_game(11)
+	var net_rng = RandomNumberGenerator.new()
+	net_rng.seed = 3
+	var prey: Dictionary = Creatures.wild("fang", Vector2i(20, 10),
+		net_rng, "net_fang")
+	prey["stats"] = {"hp": 91, "power": 31, "guard": 7,
+		"speed": 13, "poise": 44}
+	prey["trait"] = "quickblood"
+	var net_battle = Battle.new()
+	var prey_unit: Dictionary = net_battle.add_unit(prey)
+	prey_unit["hp"] = 9
+	prey_unit["captured"] = true
+	prey_unit["statuses"] = {"poison": 2}
+	var net_den: Dictionary = gs_net.expedition.node_by_id("den_fang")
+	gs_net.expedition.warband_pos = net_den["pos"]
+	gs_net.expedition.resolve_battle(net_den, false, [prey_unit], 0)
+	var joined: Dictionary = gs_net.roster()[1]
+	check("capture keeps its species and rolled stats",
+		String(joined.get("species", "")) == String(prey["species"])
+		and joined.get("stats", {}) == prey["stats"])
+	check("capture leaves battle state in the battle",
+		not joined.has("hp") and not joined.has("statuses")
+		and not bool(joined.get("captured", false))
+		and String(joined.get("assignment", "")) == "squad"
+		and int(joined.get("bond", -1)) == 0)
+	var next_battle = Battle.new()
+	var joined_unit: Dictionary = next_battle.add_unit(joined)
+	check("capture marches next fight whole, trait paid once",
+		int(joined_unit["hp"]) == 91
+		and int(joined_unit["max_hp"]) == 91
+		and int(joined_unit["speed"]) == 14)
+	# An old save holding the battle shape heals on load,
+	# earned bond and post kept.
+	joined["bond"] = 2
+	joined["assignment"] = "working"
+	joined["assigned_job"] = "guard_hunt"
+	joined.erase("stats")
+	joined.erase("species")
+	joined["hp"] = 9
+	joined["max_hp"] = 91
+	joined["power"] = 31
+	joined["guard"] = 7
+	joined["speed"] = 14
+	joined["poise_max"] = 44.0
+	joined["captured"] = true
+	joined["statuses"] = {"poison": 1}
+	var net_path := "user://fb_net_heal_test.json"
+	gs_net.save_game(net_path)
+	var gs_healed = GameState.new()
+	var healed_ok: bool = gs_healed.load_game(net_path)
+	var healed: Dictionary = gs_healed.roster()[1] if healed_ok else {}
+	check("old battle-shaped save heals, bond and post kept",
+		healed_ok
+		and healed.get("stats", {}) == prey["stats"]
+		and String(healed.get("species", "")) == String(prey["name"])
+		and not healed.has("hp") and not healed.has("captured")
+		and int(healed.get("bond", -1)) == 2
+		and String(healed.get("assignment", "")) == "working")
+	DirAccess.remove_absolute(net_path)
+	gs_healed.free()
+	gs_net.free()
 
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.

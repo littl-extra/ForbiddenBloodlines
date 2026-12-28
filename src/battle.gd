@@ -125,6 +125,17 @@ func add_unit(u: Dictionary) -> Dictionary:
 		"poison_source": "",
 		"assignment": String(u.get("assignment", "squad")),
 		"lineage": u.get("lineage", []),
+		# Identity rides through the fight: a netted unit
+		# joins the roster as itself, so species, rolled
+		# stats, level, and look genome must survive the
+		# unit shape instead of being rebuilt flat after.
+		"species": String(u.get("species", "")),
+		"stats": stats.duplicate(),
+		"level": int(u.get("level", 1)),
+		"xp": int(u.get("xp", 0)),
+		"look": (u.get("look", {}) as Dictionary).duplicate(true),
+		"signature": String(u.get("signature", "")),
+		"immunity": String(u.get("immunity", "")),
 		"gambits": (u.get("gambits", []) as Array).duplicate(true),
 	}
 	if unit["gambits"].is_empty():
