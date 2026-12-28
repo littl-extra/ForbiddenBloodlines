@@ -2769,6 +2769,28 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Full day wraps to dawn 2026-12-28 (watchdog):
+  empire-runs-itself audit. A saved farm clock at or
+  past a full day clamped to exactly 720, and Sleep
+  advances 720 minus the clock, so every night ran
+  zero farm seconds forever while raids and hunger
+  kept running; the junk-save pin called 720 inside
+  the day. Load wraps a full day to dawn like
+  Clock.advance, pin restated to that ruling (stale
+  pin, not a regression: 720 elapsed is dawn, never
+  a time inside the day). Pins in test_empire, red
+  before green; render tool tools/clockwrap_render.gd.
+  22 of 23 suites green, zero script errors (3,051
+  PASS); eyes farm both orientations, Day 2 header
+  and message whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Baseline red unchanged, not this
+  slice: test_expedition 4 FAIL (den preview, march
+  chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

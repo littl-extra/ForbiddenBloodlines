@@ -837,9 +837,14 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			homestead.stations = stations
 	homestead.clock.day = SaveClean.clamped_int(
 		saved_farm.get("day"), 1, 9999, homestead.clock.day)
-	homestead.clock.seconds_into_day = clampf(
+	# A full day elapsed is dawn, not a time inside the
+	# day: 720 exactly left Sleep advancing zero every
+	# night and the farm frozen while raids and hunger
+	# kept running. Wrap it like Clock.advance does.
+	homestead.clock.seconds_into_day = fmod(clampf(
 		SaveClean.number(saved_farm.get("seconds_into_day"),
-			homestead.clock.seconds_into_day), 0.0, 720.0)
+			homestead.clock.seconds_into_day), 0.0, 720.0),
+		720.0)
 	# Workers rejoin their posts from roster assignments.
 	homestead.workers = []
 	for creature in roster():

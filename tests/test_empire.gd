@@ -379,8 +379,16 @@ func _init() -> void:
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
 	check("junk explored keeps only true cells",
 		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
-	check("junk farm clock clamps into the day",
-		gs9.homestead.clock.seconds_into_day == 720.0)
+	# 720 is the whole day elapsed, not a time inside it:
+	# clamping to 720 froze the farm forever, because Sleep
+	# advances 720 minus the clock, zero every night, while
+	# nodes raid and bellies empty. A full day wraps to dawn.
+	check("junk farm clock wraps a full day to dawn",
+		gs9.homestead.clock.seconds_into_day == 0.0)
+	gs9.end_day()
+	check("sleep after a wrapped clock runs the farm",
+		gs9.homestead.collect_eggs() == 12
+		and gs9.homestead.clock.seconds_into_day == 0.0)
 	DirAccess.remove_absolute("user://test_hard_save.json")
 	DirAccess.remove_absolute("user://test_torn_save.json")
 	DirAccess.remove_absolute("user://test_junk_save.json")

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 241,
+ "file_count": 242,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11401,
-   "bytes": 355478
+   "lines": 11431,
+   "bytes": 356154
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2774,
-   "bytes": 132910,
+   "lines": 2799,
+   "bytes": 134086,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 852,
-   "bytes": 29625,
+   "lines": 857,
+   "bytes": 29847,
    "functions": [
     {
      "name": "_ready",
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2597,
-   "bytes": 107049,
+   "lines": 2605,
+   "bytes": 107435,
    "functions": [
     {
      "name": "check",
@@ -9624,6 +9624,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Claim guard render (TODO 8): a farmstead claimed under a Fang already on Guard and Hunt work reads guarded the same day, chip and preview alike; guard coverage refreshes at resolve, not only at sleep. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimguard_render.gd -- portrait"
+  },
+  {
+   "path": "tools/clockwrap_render.gd",
+   "kind": "gd",
+   "lines": 55,
+   "bytes": 1640,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Clock wrap render (TODO 8): a saved clock at a full day elapsed wraps to dawn, so Sleep runs the farm instead of advancing zero every night; see test_empire pin. Farm shown after that sleep. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/clockwrap_render.gd -- portrait"
   },
   {
    "path": "tools/coregate_render.gd",
