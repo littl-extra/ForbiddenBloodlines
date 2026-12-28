@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 237,
+ "file_count": 238,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11275,
-   "bytes": 352131
+   "lines": 11305,
+   "bytes": 352843
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2688,
-   "bytes": 128837,
+   "lines": 2732,
+   "bytes": 130925,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3917,8 +3917,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 589,
-   "bytes": 20453,
+   "lines": 597,
+   "bytes": 20877,
    "functions": [
     {
      "name": "_init",
@@ -4053,12 +4053,12 @@
     },
     {
      "name": "meals_available",
-     "line": 522,
+     "line": 530,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 546,
+     "line": 554,
      "args": "roster: Array"
     }
    ],
@@ -5973,8 +5973,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1073,
-   "bytes": 46126,
+   "lines": 1097,
+   "bytes": 47162,
    "functions": [
     {
      "name": "check",
@@ -10683,6 +10683,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Part picker render (TODO 7): lab sockets as tappable doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/partpicker_render.gd -- portrait -s tools/partpicker_render.gd -- landscape refused"
+  },
+  {
+   "path": "tools/queuepantry_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1820,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Queue pantry render (TODO 8): a Kiln bakes a full day and the unspent flour stays in the pantry; the oven queue holds only the covered stations waiting. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/queuepantry_render.gd -- portrait"
   },
   {
    "path": "tools/render_walk.gd",

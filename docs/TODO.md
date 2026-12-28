@@ -2678,6 +2678,30 @@ does not ship. Introduce the consumers.
   lock (Micheal lock pending, not built unasked),
   then item 9 endgame locks.
 
+- Station queue keeps the pantry 2026-12-28
+  (watchdog): empire-runs-itself audit. A Kiln or Gale
+  queued rank times two every step with no cap, so one
+  End Day batch spent the whole pantry into a multi-day
+  oven or mill queue the player could not take back,
+  and a scarce favorite arriving mid-day queued behind
+  plain meals already spent. Workers refill covered
+  stations as they drain now (rank times two waiting);
+  throughput is the station's either way, 12 bakes and
+  24 mills a day, and unspent ingredients stay the
+  player's to redirect. Manual queueing stays uncapped,
+  that is the player's own choice. Pins in
+  test_homestead, red before green; render tool
+  tools/queuepantry_render.gd. 22 of 23 suites green,
+  zero script errors (3,041 PASS); eyes farm both
+  orientations, Bread 12 header, Kiln at the oven.
+  INDEX regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

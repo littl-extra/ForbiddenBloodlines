@@ -477,9 +477,13 @@ func _step_workers(step: float) -> void:
 						harvest(i)
 				collect_eggs()
 			"mill":
-				# Gale runs the mill and sawmill. One queue action
-				# per covered station each step.
-				for s in range(rank * 2):
+				# Gale runs the mill and sawmill. Refill the
+				# covered stations as they drain; never spend
+				# the whole pantry into a multi-day queue the
+				# player cannot take back. Throughput is the
+				# station's either way, and unqueued wheat
+				# stays the player's to redirect.
+				while station_queue("mill") < rank * 2:
 					if not queue_recipe("flour"):
 						break
 			"cook":
@@ -489,8 +493,12 @@ func _step_workers(step: float) -> void:
 				# their meat, eggs, and turnips. Ingredients
 				# only exist because the player grew or
 				# hunted them; the Kiln just keeps the oven
-				# working while they campaign.
-				for s in range(rank * 2):
+				# working while they campaign. Same refill
+				# rule as the mill: covered stations waiting,
+				# the rest of the pantry stays unspent, so a
+				# scarce favorite arriving mid-day still
+				# queues ahead of plain meals not yet spent.
+				while station_queue("oven") < rank * 2:
 					var queued := false
 					for meal in ["ember_pepper_skewer",
 							"elixir", "turnip_stew", "bread",

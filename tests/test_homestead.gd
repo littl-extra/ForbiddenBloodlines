@@ -1069,5 +1069,29 @@ func _init() -> void:
 	check("woken worker works again",
 		ko_farm.station_queue("mill") > 0)
 
+	# Station workers keep the pantry theirs (TODO 8): a
+	# Kiln or Gale refills its station as it drains, it
+	# does not spend the whole pantry into a multi-day
+	# queue the player cannot take back. Throughput is
+	# the station's either way: 12 bakes, 24 mills a day.
+	var queue_farm = Homestead.new(42)
+	queue_farm.inventory["flour"] = 40
+	queue_farm.assign_worker({"id": "q_kiln", "name": "Ember Boar",
+		"dominant": "kiln", "second": "", "tier": 1})
+	queue_farm.advance(720.0)
+	check("kiln bakes a full day without locking the pantry",
+		queue_farm.count("bread") == 12
+		and queue_farm.station_queue("oven") <= 2
+		and queue_farm.count("flour") >= 25)
+	var mill_farm = Homestead.new(42)
+	mill_farm.inventory["wheat"] = 40
+	mill_farm.assign_worker({"id": "q_gale", "name": "Squall Jay",
+		"dominant": "gale", "second": "", "tier": 1})
+	mill_farm.advance(720.0)
+	check("gale mills a full day without locking the pantry",
+		mill_farm.count("flour") == 24
+		and mill_farm.station_queue("mill") <= 2
+		and mill_farm.count("wheat") >= 10)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
