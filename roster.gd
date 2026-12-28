@@ -504,8 +504,10 @@ func _toggle_assignment() -> void:
 		return
 	var gs = get_node_or_null("/root/GameState")
 	var creature: Dictionary = roster[wrapi(_index, 0, roster.size())]
-	if String(creature.get("assignment", "squad")) == "squad":
-		gs.assign_to_work(creature["id"])
+	# Cycle: squad, dominant job, second job, recall.
+	var next_job: String = GameState.next_work_job(creature)
+	if next_job != "":
+		gs.assign_to_work(creature["id"], next_job)
 	else:
 		gs.assign_to_squad(creature["id"])
 	gs.save_game()
@@ -539,10 +541,16 @@ func _refresh() -> void:
 			or not gs_toggle.empire_live \
 			or gs_toggle.workers_unlocked()
 		_toggle.disabled = _portrait_ko
-		_toggle.text = GameState.work_toggle_text(
-			work_unlocked,
-			String(c.get("assignment", "squad")),
-			_portrait_ko)
+		_toggle.text = GameState.work_toggle_text_for(
+			work_unlocked, c, _portrait_ko)
+		# Long second-job words shrink to fit the pinned
+		# button instead of clipping in landscape. The
+		# authored meta moves with it, or the screen
+		# scaler sweep restores the authored 30.
+		var toggle_font := 30 if _toggle.text.length() <= 16 else 24
+		_toggle.set_meta("authored_font_size", toggle_font)
+		_toggle.add_theme_font_size_override(
+			"font_size", toggle_font)
 	var body := CreatureBody.build(c, true)
 	body.rotation.y = -0.6
 	_portrait_root.add_child(body)

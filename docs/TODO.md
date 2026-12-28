@@ -2611,6 +2611,29 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Second job has a door 2026-12-28 (watchdog):
+  empire-runs-itself audit. Second bloodline job rank
+  lived in core (tier minus one) with no way to pick
+  it: every door assigned the dominant job only, so a
+  hybrid could never fill the missing chore. The card
+  toggle now cycles squad, dominant job, second job,
+  recall, naming the second job on the button (Work:
+  Water and Brew); pure and rankless-second creatures
+  keep the plain two-state toggle. Long words shrink
+  with their authored meta, or the screen scaler
+  restored 30 and landscape clipped. Pins in
+  test_empire, red before green, pure and rankless as
+  controls; render tool tools/secondjob_render.gd.
+  22 of 23 suites green, zero script errors (3,032
+  PASS); eyes both orientations, toggle whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the
+  pipe. Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

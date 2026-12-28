@@ -106,6 +106,41 @@ static func work_toggle_text(unlocked: bool,
 	return "Capture to work"
 
 
+## The card toggle cycle (TODO 8): squad to dominant job,
+## dominant job to second bloodline job when that job has
+## rank, then recall. Empty means recall. The second job
+## rank lived in core with no door, so a hybrid could
+## never fill the missing chore; one job at a time stays
+## the rule, the player just picks which.
+static func next_work_job(creature: Dictionary) -> String:
+	var dominant_job := String(Bloodlines.JOBS.get(
+		String(creature.get("dominant", "")), ""))
+	if String(creature.get("assignment", "squad")) == "squad":
+		return dominant_job
+	if String(creature.get("assigned_job", "")) != dominant_job:
+		return ""
+	var second := String(creature.get("second", ""))
+	if second == "" or second == String(creature.get("dominant", "")):
+		return ""
+	if int(creature.get("tier", 1)) - 1 <= 0:
+		return ""
+	return String(Bloodlines.JOBS.get(second, ""))
+
+
+## Toggle words for one creature: the plain two-state
+## words, except a hybrid on its dominant job is offered
+## its second job by name before recall.
+static func work_toggle_text_for(unlocked: bool,
+		creature: Dictionary, knocked_out: bool) -> String:
+	if not knocked_out \
+			and String(creature.get("assignment", "squad")) != "squad":
+		var next := next_work_job(creature)
+		if next != "":
+			return "Work: " + Bloodlines.display_name(next)
+	return work_toggle_text(unlocked,
+		String(creature.get("assignment", "squad")), knocked_out)
+
+
 func _capture_pending() -> bool:
 	return expedition.roster.size() <= 1 and codex.is_empty()
 

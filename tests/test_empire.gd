@@ -83,6 +83,37 @@ func _init() -> void:
 		== "Recall to squad"
 		and GameState.work_toggle_text(false, "working", false)
 		== "Recall to squad")
+	# Second bloodline job has a door (TODO 8): the card
+	# toggle cycles squad, dominant job, second job, recall.
+	# Rank for the second job existed in core with no way
+	# for the player to pick it, so a hybrid could never
+	# fill the missing chore. Pure and rankless-second
+	# creatures keep the plain two-state toggle.
+	var hybrid := {"id": "hy_briar", "name": "Thorn Hare",
+		"dominant": "briar", "second": "mire", "tier": 2,
+		"assignment": "squad"}
+	check("toggle cycle starts at dominant job",
+		GameState.next_work_job(hybrid) == "farm")
+	hybrid["assignment"] = "working"
+	hybrid["assigned_job"] = "farm"
+	check("toggle cycle offers second job next",
+		GameState.next_work_job(hybrid) == "water_brew"
+		and GameState.work_toggle_text_for(true, hybrid, false)
+		== "Work: Water and Brew")
+	hybrid["assigned_job"] = "water_brew"
+	check("toggle cycle recalls after second job",
+		GameState.next_work_job(hybrid) == ""
+		and GameState.work_toggle_text_for(true, hybrid, false)
+		== "Recall to squad")
+	var pure := {"id": "pu_briar", "dominant": "briar",
+		"second": "", "tier": 2, "assignment": "working",
+		"assigned_job": "farm"}
+	var rankless := {"id": "rk_briar", "dominant": "briar",
+		"second": "mire", "tier": 1, "assignment": "working",
+		"assigned_job": "farm"}
+	check("pure and rankless second keep plain recall",
+		GameState.next_work_job(pure) == ""
+		and GameState.next_work_job(rankless) == "")
 	check("capture assigned to farm work", gs.assign_to_work("cap_briar"))
 	check("worker stands on homestead roster", gs.homestead.workers.size() == 1)
 	check("worker job is farm", String(gs.roster()[1]["assigned_job"]) == "farm")

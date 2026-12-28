@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 234,
+ "file_count": 235,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11184,
-   "bytes": 349578
+   "lines": 11207,
+   "bytes": 350091
   },
   {
    "path": "README.md",
@@ -1286,8 +1286,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 697,
-   "bytes": 25572,
+   "lines": 705,
+   "bytes": 25990,
    "functions": [
     {
      "name": "wide_rect",
@@ -1367,12 +1367,12 @@
     },
     {
      "name": "_refresh",
-     "line": 515,
+     "line": 517,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 683,
+     "line": 691,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2641,
-   "bytes": 126593,
+   "lines": 2664,
+   "bytes": 127697,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 754,
-   "bytes": 25902,
+   "lines": 789,
+   "bytes": 27315,
    "functions": [
     {
      "name": "_ready",
@@ -3739,150 +3739,156 @@
      "doc": "Workers are earned at the same first capture (FB-21): hands first, then chores leave your hands. One earn read for gambits, Auto, and work, so no door drifts."
     },
     {
+     "name": "next_work_job",
+     "line": 115,
+     "args": "creature: Dictionary",
+     "doc": "The card toggle cycle (TODO 8): squad to dominant job, dominant job to second bloodline job when that job has rank, then recall. Empty means recall. The second job rank lived in core with no door, so a hybrid could never fill the missing chore; one job at a time stays the rule, the player just picks"
+    },
+    {
      "name": "_capture_pending",
-     "line": 109,
-     "args": ""
-    },
-    {
-     "name": "_can_craft_net",
-     "line": 113,
-     "args": ""
-    },
-    {
-     "name": "_live_den",
-     "line": 118,
-     "args": ""
-    },
-    {
-     "name": "_has_fused",
-     "line": 126,
-     "args": ""
-    },
-    {
-     "name": "_full_bond_pair",
-     "line": 135,
-     "args": ""
-    },
-    {
-     "name": "_objective_stage",
      "line": 144,
      "args": ""
     },
     {
+     "name": "_can_craft_net",
+     "line": 148,
+     "args": ""
+    },
+    {
+     "name": "_live_den",
+     "line": 153,
+     "args": ""
+    },
+    {
+     "name": "_has_fused",
+     "line": 161,
+     "args": ""
+    },
+    {
+     "name": "_full_bond_pair",
+     "line": 170,
+     "args": ""
+    },
+    {
+     "name": "_objective_stage",
+     "line": 179,
+     "args": ""
+    },
+    {
      "name": "_net_route",
-     "line": 195,
+     "line": 230,
      "args": "",
      "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
     },
     {
      "name": "objective",
-     "line": 218,
+     "line": 253,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 273,
+     "line": 308,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 325,
+     "line": 360,
      "args": ""
     },
     {
      "name": "state_word",
-     "line": 332,
+     "line": 367,
      "args": "creature: Dictionary",
      "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
     },
     {
      "name": "roster_summary",
-     "line": 353,
+     "line": 388,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 385,
+     "line": 420,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 400,
+     "line": 435,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore."
     },
     {
      "name": "assign_to_squad",
-     "line": 416,
+     "line": 451,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 429,
+     "line": 464,
      "args": "",
      "doc": "End of day across the empire: nodes pay, dens respawn, the farm runs its clock, everyone eats, bond grows on favorites."
     },
     {
      "name": "night_report",
-     "line": 445,
+     "line": 480,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 501,
+     "line": 536,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 510,
+     "line": 545,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 548,
+     "line": 583,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 563,
+     "line": 598,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 574,
+     "line": 609,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 581,
+     "line": 616,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 597,
+     "line": 632,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 619,
+     "line": 654,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 625,
+     "line": 660,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 679,
+     "line": 714,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5718,8 +5724,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2476,
-   "bytes": 101718,
+   "lines": 2507,
+   "bytes": 103128,
    "functions": [
     {
      "name": "check",
@@ -10787,6 +10793,38 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on render of the roster monster card, one orientation per run, seeded with a fused creature so banner emblems, sockets, stats and signature all show. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roster_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/roster_render.gd -- landscape"
+  },
+  {
+   "path": "tools/secondjob_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1826,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures",
+    "GameState"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd",
+    "res://src/game_state.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Second job door render (TODO 8): a Briar/Mire hybrid on Farm work, card toggle offers Water and Brew by name. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/secondjob_render.gd \\ -- portrait"
   },
   {
    "path": "tools/settings_popup_render.gd",
