@@ -90,7 +90,8 @@ static func spec(input: Dictionary) -> Dictionary:
 		out["icon"] = IconSet.node_icon(kind)
 		out["objective"] = objective
 		var fight := _fight_state(node,
-			bool(input.get("spire_unlocked", false)))
+			bool(input.get("spire_unlocked", false)),
+			String(input.get("preview", "")))
 		out["fight"] = bool(fight["fight"])
 		out["state"] = String(fight["state"])
 		out["state_icon"] = String(fight["icon"])
@@ -147,7 +148,7 @@ static func arrival_message(place: String,
 
 
 static func _fight_state(node: Dictionary,
-		spire_unlocked: bool) -> Dictionary:
+		spire_unlocked: bool, preview: String = "") -> Dictionary:
 	var kind := String(node.get("kind", ""))
 	var claimed := bool(node.get("claimed", false))
 	var raided := bool(node.get("raided", false))
@@ -169,8 +170,13 @@ static func _fight_state(node: Dictionary,
 				return {"fight": false,
 					"state": "Yours",
 					"icon": "icon_ui_keep"}
+			# Distinct squads, distinct read: the chip
+			# names the synergy the march is buying.
 			return {"fight": true,
-				"state": "Warlords",
+				"state": "Winged venom"
+					if String(node.get("id", ""))
+						== "stronghold_swarm"
+					else "Plated artillery",
 				"icon": "icon_ui_fight"}
 		"spire":
 			if not spire_unlocked:
@@ -178,7 +184,9 @@ static func _fight_state(node: Dictionary,
 					"state": "Sealed",
 					"icon": "icon_node_spire"}
 			return {"fight": true,
-				"state": "Warlords",
+				"state": "Plated artillery"
+					if preview.contains("plated artillery")
+					else "Winged venom",
 				"icon": "icon_ui_fight"}
 		_:
 			# Resource nodes: the state line carries the

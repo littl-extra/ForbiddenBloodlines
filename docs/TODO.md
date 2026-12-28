@@ -2469,6 +2469,35 @@ does not ship. Introduce the consumers.
 
 ## 8. Conquest and automation (Stage 2-3)
 
+- Warlord squads read distinct 2026-12-27
+  (watchdog): item 8 audit opens. Both strongholds
+  previewed identical ("Three warlord beasts") and the
+  march chip said only Warlords, so the counter-squad
+  plan the design asks for was unreadable before the
+  march; preview words alone are a dead surface (chip
+  shows only den previews). Chip state now names the
+  squad (Winged venom / Plated artillery, Spire pays
+  its ascension squad), preview words teach the
+  synergy (early strike and double poison ticks;
+  rams and ember, hard to shake). Hybrids also paid
+  flat base stats: a Shell warlord guarded like a Gale.
+  Stats now pay dominant bloodline shape and species
+  lean with tier scale on top, species carried for the
+  body; Speed still never scales. Synergies verified
+  active in battle (aerial+venom, heavy) as positive
+  control. Pins in test_expedition, red before green;
+  render tool tools/warlordwords_render.gd. 22 of 23
+  suites green, zero script errors (3,006 PASS); eyes
+  portrait swarm and landscape wall, squad state
+  whole (chip title ellipsizes, pre-existing, map
+  label whole). INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Baseline red unchanged, not this slice:
+  test_expedition 6 FAIL (den fight/respawn/preview,
+  march chip); main front owns that slice and the
+  pipe. Next in item 8: Spire gate bypass audit
+  (resolve below can_fight) and patrol earn lock.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

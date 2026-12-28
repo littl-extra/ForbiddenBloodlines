@@ -349,13 +349,25 @@ func node_preview(pos: Vector2i) -> String:
 			var prize := "Win and your marching squad grows by one"
 			if not _any_stronghold_claimed():
 				prize += ", and the first Heirloom Core is yours"
-			return "Three warlord beasts hold it. Warlords " \
-				+ "cannot be netted. " + prize + "."
+			# Each squad is a distinct synergy; name it in
+			# plain words so the counter is a plan, not a
+			# surprise after the march is paid.
+			var squad := "A winged venom swarm holds it: " \
+				+ "they strike early and poison ticks twice." \
+				if String(node["id"]) == "stronghold_swarm" \
+				else "A plated artillery wall holds it: " \
+				+ "rams and ember fire, hard to shake loose."
+			return squad + " Warlords cannot be netted. " \
+				+ prize + "."
 		"spire":
 			if not spire_unlocked():
 				return "Sealed. Claim both strongholds to " \
 					+ "open the Spire."
-			return "Open. Warlord beasts, and warlords cannot " \
+			var spire_squad := "the winged venom swarm" \
+				if ascension_wins % 2 == 0 \
+				else "the plated artillery wall"
+			return "Open. %s holds it, and warlords cannot " \
+				% spire_squad \
 				+ "be netted. Win pays a Pristine Catalyst " \
 				+ "and an Heirloom Core."
 		_:
@@ -443,12 +455,19 @@ func can_fight(node: Dictionary) -> Dictionary:
 ## tier stats. Rigged synergies, not just big HP.
 func _hybrid(dominant: String, second: String, pos: Vector2i, id: String,
 		parts: Dictionary, tier: int = 2) -> Dictionary:
-	var stats: Dictionary = Bloodlines.BASE_STATS.duplicate()
+	# Identity like every creature: dominant bloodline
+	# shape and species lean first, tier scale on top.
+	# A Shell warlord guards, a Gale one does not, and
+	# Speed never scales with tier.
+	var stats: Dictionary = Creatures.species_base(dominant, 0)
 	for key in ["hp", "power", "guard", "poise"]:
 		stats[key] = int(floorf(float(stats[key]) * pow(1.2, tier - 1)))
+	var species_list: Array = Creatures.SPECIES.get(dominant, [])
 	return {
 		"id": id, "name": "%s-%s warlord beast" % [
 			Bloodlines.NAMES[dominant], Bloodlines.NAMES[second]],
+		"species": String(species_list[0]["name"])
+			if not species_list.is_empty() else "",
 		"team": "wild", "wild": true, "warlord": true, "tier": tier,
 		"dominant": dominant, "second": second, "parts": parts,
 		"trait": "", "pos": pos, "stats": stats, "lineage": [],

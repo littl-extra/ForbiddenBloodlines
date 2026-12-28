@@ -205,6 +205,52 @@ func _init() -> void:
 	check("warlord beast cannot be netted",
 		not bool(net_result["ok"]) and String(net_result.get("reason", "")).contains("warlord"))
 
+	# Item 8: each Warlord squad is a distinct synergy the
+	# player can read before marching, and its bodies pay
+	# bloodline identity like every other creature.
+	check("swarm synergy is aerial venom in battle",
+		battle.synergy_active("wild", "aerial")
+		and battle.synergy_active("wild", "venom")
+		and not battle.synergy_active("wild", "heavy"))
+	var wall: Array = world.warlord_squad("wall")
+	var wall_battle = Battle.new()
+	wall_battle.setup(wall.duplicate(true), 8, 6)
+	check("wall synergy is heavy in battle",
+		wall_battle.synergy_active("wild", "heavy")
+		and not wall_battle.synergy_active("wild", "aerial"))
+	check("warlord stats pay bloodline identity",
+		int(wall[0]["stats"]["guard"])
+			> int(swarm[0]["stats"]["guard"])
+		and int(swarm[1]["stats"]["hp"])
+			> int(swarm[0]["stats"]["hp"])
+		and int(wall[1]["stats"]["power"])
+			> int(wall[0]["stats"]["power"]))
+	check("warlord bodies carry species identity",
+		String(swarm[0].get("species", "")) != ""
+		and String(wall[0].get("species", "")) != "")
+	var swarm_words: String = world.node_preview(
+		world.node_by_id("stronghold_swarm")["pos"])
+	var wall_words: String = world.node_preview(
+		world.node_by_id("stronghold_wall")["pos"])
+	check("stronghold previews name distinct squads",
+		swarm_words.contains("winged venom")
+		and wall_words.contains("plated artillery")
+		and swarm_words != wall_words)
+	# Preview words alone are a dead surface: the march
+	# chip is what the player reads, so its state line
+	# carries the squad name for both strongholds.
+	var swarm_chip := MarchChip.spec({
+		"node": world.node_by_id("stronghold_swarm"),
+		"explored": true, "cost": 5, "move_left": 30,
+		"preview": swarm_words})
+	var wall_chip := MarchChip.spec({
+		"node": world.node_by_id("stronghold_wall"),
+		"explored": true, "cost": 5, "move_left": 30,
+		"preview": wall_words})
+	check("march chip names distinct warlord squads",
+		String(swarm_chip["state"]) == "Winged venom"
+		and String(wall_chip["state"]) == "Plated artillery")
+
 	# Strongholds pay first core, gate the Spire.
 	var swarm_hold := world.node_by_id("stronghold_swarm")
 	var wall_hold := world.node_by_id("stronghold_wall")

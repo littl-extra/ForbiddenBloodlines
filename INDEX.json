@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 228,
+ "file_count": 229,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11010,
-   "bytes": 345478
+   "lines": 11044,
+   "bytes": 346400
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2479,
-   "bytes": 118633,
+   "lines": 2528,
+   "bytes": 121107,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 710,
-   "bytes": 25321,
+   "lines": 729,
+   "bytes": 26163,
    "functions": [
     {
      "name": "_init",
@@ -3353,85 +3353,85 @@
     },
     {
      "name": "_defenders_line",
-     "line": 388,
+     "line": 400,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the order the fight fields them."
     },
     {
      "name": "_yield_line",
-     "line": 404,
+     "line": 416,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 415,
+     "line": 427,
      "args": ""
     },
     {
      "name": "can_fight",
-     "line": 422,
+     "line": 434,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 459,
+     "line": 478,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 485,
+     "line": 504,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 497,
+     "line": 516,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 508,
+     "line": 527,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "award_xp",
-     "line": 553,
+     "line": 572,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 574,
+     "line": 593,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 629,
+     "line": 648,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 639,
+     "line": 658,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 652,
+     "line": 671,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 676,
+     "line": 695,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 709,
+     "line": 728,
      "args": "line: String"
     }
    ],
@@ -4276,8 +4276,8 @@
   {
    "path": "src/march_chip.gd",
    "kind": "gd",
-   "lines": 252,
-   "bytes": 7974,
+   "lines": 260,
+   "bytes": 8297,
    "functions": [
     {
      "name": "spec",
@@ -4287,7 +4287,7 @@
     },
     {
      "name": "_pay_line",
-     "line": 210,
+     "line": 218,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber + 2 Wheat Seed/day\", the node's daily pay in display names, or \"\" when the node pays nothing."
     }
@@ -5783,8 +5783,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 861,
-   "bytes": 36437,
+   "lines": 907,
+   "bytes": 38433,
    "functions": [
     {
      "name": "check",
@@ -10913,6 +10913,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on title doors and build number, one orientation per run. The xvfb screen must match the window, or the safe-area clamp reads a window taller than the screen and shifts the menu stack (2026-12-27): xvfb-run -a -s \"-screen 0 720x1280x24\" godot \\ --path . --resolution 720x1280 \\ -s tools/title_render.gd -- portrait xvfb-run -a -s \"-screen 0 1280x720x24\" godot \\ --path . --resolution 1280x720 \\ -s tools/title_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/warlordwords_render.gd",
+   "kind": "gd",
+   "lines": 56,
+   "bytes": 1680,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Warlord squad words render (TODO 8): march chip over each stronghold names its distinct squad. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/warlordwords_render.gd -- portrait_swarm"
   },
   {
    "path": "tools/weather_render.gd",
