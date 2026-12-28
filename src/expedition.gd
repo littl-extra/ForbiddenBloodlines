@@ -715,6 +715,17 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		accepted.append(creature)
 		if capture_id != "":
 			accepted_ids.append(capture_id)
+	# Kills pay only foes fielded, same gate: the
+	# battle counts its dead off the units it fielded,
+	# and core pays no more than that count, however
+	# the call arrives. A netted foe is not also dead,
+	# so accepted captures come off the same count,
+	# and junk negative kills dock no XP.
+	var foes_fielded: int = warlord_squad("swarm").size() \
+		if String(node["kind"]) in ["stronghold", "spire"] \
+		else (node["bloodlines"] as Array).size()
+	dead_wild = clampi(dead_wild, 0,
+		maxi(foes_fielded - accepted.size(), 0))
 	var xp_gain := (30 if won else 10) + accepted.size() * 10 \
 		+ dead_wild * 5
 	result["xp"] = xp_gain

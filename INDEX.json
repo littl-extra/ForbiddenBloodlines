@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 265,
+ "file_count": 266,
  "files": [
   {
    "path": "INDEX.json",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 862,
-   "bytes": 31626,
+   "lines": 873,
+   "bytes": 32148,
    "functions": [
     {
      "name": "_init",
@@ -3410,29 +3410,29 @@
     },
     {
      "name": "craft_net",
-     "line": 781,
+     "line": 792,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 791,
+     "line": 802,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 804,
+     "line": 815,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 828,
+     "line": 839,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 861,
+     "line": 872,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1145,
-   "bytes": 48816,
+   "lines": 1190,
+   "bytes": 50656,
    "functions": [
     {
      "name": "check",
@@ -10572,6 +10572,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Join-once render (TODO 8): a resolve at the Thorn Den naming one wild twice plus a roster creature. Core joins the wild once, no twin, capture XP once. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/joinonce_render.gd -- portrait"
+  },
+  {
+   "path": "tools/killcount_render.gd",
+   "kind": "gd",
+   "lines": 55,
+   "bytes": 1590,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Kill-count render (TODO 8): a resolve at the Thorn Den naming nine dead where one foe stood. Core pays one meat, one kill of XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/killcount_render.gd -- portrait"
   },
   {
    "path": "tools/kofuse_render.gd",

@@ -141,7 +141,12 @@ func _init() -> void:
 	var before: int = world.roster.size()
 	world.resolve_battle(den, true, captured, 1)
 	check("capture joins roster", world.roster.size() == before + 1)
-	check("dead wild pays meat", int(world.inventory["raw_meat"]) == 1)
+	# Restated 2026-12-28: this pin named the den's
+	# only foe netted and dead at once and expected
+	# meat for both. One foe, one fate: netted pays
+	# no meat. Real kills still pay, pinned below.
+	check("netted only foe pays no meat",
+		int(world.inventory["raw_meat"]) == 0)
 	check("den empty while respawning", not bool(world.can_fight(den)["ok"]))
 	world.end_day()
 	world.end_day()
@@ -480,6 +485,46 @@ func _init() -> void:
 	check("capture joins once, no roster twin",
 		dup_world.roster.size() == dup_before + 1
 		and int(dup_result.get("xp", 0)) == 40)
+	# Kills pay only foes fielded, in core too: the
+	# Thorn Den fields one foe, so naming nine dead
+	# pays one meat and one kill of XP, however the
+	# call arrives. A netted foe is not also dead:
+	# at the three-foe Bog Den one capture leaves
+	# two kills to pay, and the capture still joins
+	# (control). Junk negative kills pay nothing and
+	# dock no XP.
+	var kill_world = Expedition.new(47)
+	var kill_den: Dictionary = kill_world.node_by_id(
+		"den_briar")
+	kill_world.warband_pos = kill_den["pos"]
+	var kill_result: Dictionary = kill_world.resolve_battle(
+		kill_den, true, [], 9)
+	check("kills pay only foes fielded",
+		int(kill_world.inventory["raw_meat"]) == 1
+		and int(kill_result.get("xp", 0)) == 35)
+	var bog_world = Expedition.new(48)
+	var bog_den: Dictionary = bog_world.node_by_id(
+		"den_mire")
+	bog_world.warband_pos = bog_den["pos"]
+	var bog_wild: Dictionary = bog_world.battle_roster(
+		bog_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var bog_before: int = bog_world.roster.size()
+	var bog_result: Dictionary = bog_world.resolve_battle(
+		bog_den, true, [bog_wild], 9)
+	check("netted foe is not also dead meat",
+		bog_world.roster.size() == bog_before + 1
+		and int(bog_world.inventory["raw_meat"]) == 2
+		and int(bog_result.get("xp", 0)) == 50)
+	var junk_world = Expedition.new(49)
+	var junk_den: Dictionary = junk_world.node_by_id(
+		"den_briar")
+	junk_world.warband_pos = junk_den["pos"]
+	var junk_result: Dictionary = junk_world.resolve_battle(
+		junk_den, true, [], -5)
+	check("junk negative kills dock no XP",
+		int(junk_world.inventory["raw_meat"]) == 0
+		and int(junk_result.get("xp", 0)) == 30)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

@@ -3272,6 +3272,28 @@ does not ship. Introduce the consumers.
   lock (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Kills pay only foes fielded 2026-12-28 (watchdog):
+  empire-runs-itself audit. Captures joined once and
+  warlords refused the net, but the dead count was
+  taken on faith: naming nine dead at the one-foe
+  Thorn Den paid nine meat and nine kills of XP, a
+  netted foe paid meat beside its capture, and junk
+  negative kills docked XP. Core clamps the dead to
+  the foes the node fields minus the captures it
+  accepted, so one foe has one fate. The old
+  dead-wild pin named the den's only foe netted and
+  dead at once; restated to the ruling, no floor
+  lowered, real kills pinned paying. Pins in
+  test_expedition, red before green, Bog Den capture
+  as control; render tool tools/killcount_render.gd.
+  23 of 23 suites green, zero script errors (3,105
+  PASS counted suite by suite); eyes map both
+  orientations, Bog Den chip whole, Fight dimmed.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in item
+  8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
