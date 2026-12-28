@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 233,
+ "file_count": 234,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11156,
-   "bytes": 348969
+   "lines": 11184,
+   "bytes": 349578
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2600,
-   "bytes": 124631,
+   "lines": 2641,
+   "bytes": 126593,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3911,8 +3911,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 570,
-   "bytes": 19587,
+   "lines": 580,
+   "bytes": 20049,
    "functions": [
     {
      "name": "_init",
@@ -4041,23 +4041,18 @@
      "args": "creature_id: String"
     },
     {
-     "name": "_covered_plots",
-     "line": 401,
-     "args": "creature: Dictionary, rank: int"
-    },
-    {
      "name": "_step_workers",
-     "line": 414,
+     "line": 420,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 503,
+     "line": 513,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 527,
+     "line": 537,
      "args": "roster: Array"
     }
    ],
@@ -5972,8 +5967,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1012,
-   "bytes": 43726,
+   "lines": 1055,
+   "bytes": 45322,
    "functions": [
     {
      "name": "check",
@@ -9587,6 +9582,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Forbidden Core gate render (TODO 7): kiln leads, the fang parent already carries Blood Furnace, so preview names FORBIDDEN and waives the Core. One orientation per run: godot --path . --resolution 720x1280 \\ -s tools/coregate_render.gd -- portrait -s tools/coregate_render.gd -- landscape"
+  },
+  {
+   "path": "tools/crewround_render.gd",
+   "kind": "gd",
+   "lines": 61,
+   "bytes": 1797,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Crew round render (TODO 8): two rank 1 Briars till eight plots between them, far field stays bare. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/crewround_render.gd -- portrait"
   },
   {
    "path": "tools/dressing_render.gd",

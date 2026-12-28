@@ -389,6 +389,49 @@ func _init() -> void:
 	check("rank 4 fang brings back 4 meat daily",
 		hunt_big.count("raw_meat") == 4)
 
+	# Same-job crews stack coverage (TODO 8): two rank 1
+	# Briars cover eight plots between them, not the same
+	# first four twice, so a second farmer is never wasted.
+	# One Briar alone still covers four (positive control
+	# is the lone field above).
+	var crew = Homestead.new(42)
+	crew.inventory["wood"] = 24
+	for i in range(4, 16):
+		crew.clear_plot(i)
+	crew.assign_worker({"id": "c_briar1", "name": "Thorn Hare",
+		"dominant": "briar", "second": "", "tier": 1})
+	crew.assign_worker({"id": "c_briar2", "name": "Bramble Hare",
+		"dominant": "briar", "second": "", "tier": 1})
+	crew.advance(30.0)
+	var crew_tilled := true
+	for i in range(8):
+		crew_tilled = crew_tilled \
+			and crew.plots[i]["state"] == "tilled"
+	check("two rank 1 briars till eight plots", crew_tilled)
+	check("crew leaves the far field bare",
+		crew.plots[8]["state"] == "bare"
+		and crew.plots[15]["state"] == "bare")
+	var crew_haul = Homestead.new(42)
+	crew_haul.inventory["wood"] = 24
+	for i in range(4, 16):
+		crew_haul.clear_plot(i)
+	for i in range(16):
+		crew_haul.plots[i]["state"] = "ready"
+		crew_haul.plots[i]["crop"] = "wheat"
+	crew_haul.assign_worker({"id": "c_shell1",
+		"name": "Crag Turtle", "dominant": "shell",
+		"second": "", "tier": 1})
+	crew_haul.assign_worker({"id": "c_shell2",
+		"name": "Reef Turtle", "dominant": "shell",
+		"second": "", "tier": 1})
+	crew_haul.advance(30.0)
+	var crew_hauled := true
+	for i in range(8):
+		crew_hauled = crew_hauled \
+			and crew_haul.plots[i]["state"] == "bare"
+	check("two rank 1 haulers harvest eight plots",
+		crew_hauled and crew_haul.plots[8]["state"] == "ready")
+
 	# Homestead scene loads.
 	var scene = load("res://homestead.tscn").instantiate()
 	root.add_child(scene)

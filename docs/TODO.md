@@ -2588,6 +2588,29 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Crews stack coverage 2026-12-28 (watchdog):
+  empire-runs-itself audit. Every plot worker covered
+  the same first plots, so a second Briar, Mire, or
+  Shell on the same job did nothing the first had not
+  already done that step; guard, hunt, mill, and cook
+  already stacked. Same-job rounds now claim their
+  plots per step and the next crewmate covers the next
+  plots, so two rank 1 Briars till eight and two rank 1
+  haulers harvest eight; a hungry or KO crewmate claims
+  nothing, so the awake partner still covers the first
+  plots. Pins in test_homestead, red before green, lone
+  field as positive control; render tool
+  tools/crewround_render.gd. 22 of 23 suites green,
+  zero script errors (3,028 PASS); eyes farm both
+  orientations, eight sprouted plots, far field bare.
+  INDEX regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

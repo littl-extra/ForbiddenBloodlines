@@ -397,8 +397,13 @@ func unassign_worker(creature_id: String) -> bool:
 	# count of UNLOCKED plots, in plot order. Locked land
 	# never eats coverage, so clearing the far row first
 	# still earns a round that reaches it; the locked pads
-	# between are not work anyone can do.
-func _covered_plots(creature: Dictionary, rank: int) -> Array:
+	# between are not work anyone can do. Plots a same-job
+	# crewmate already claimed this step are skipped and
+	# this round claims its own, so two rank 1 Briars cover
+	# eight plots between them instead of the same first
+	# four twice; a second farmer is never wasted.
+func _covered_plots(creature: Dictionary, rank: int,
+		claimed: Dictionary = {}) -> Array:
 	var coverage := rank * 4
 	if String(creature.get("trait", "")) == "green_thumb":
 		coverage += 2
@@ -406,12 +411,14 @@ func _covered_plots(creature: Dictionary, rank: int) -> Array:
 	for i in range(plots.size()):
 		if covered.size() >= coverage:
 			break
-		if _plot_unlocked(i):
+		if _plot_unlocked(i) and not claimed.has(i):
 			covered.append(i)
+			claimed[i] = true
 	return covered
 
 
 func _step_workers(step: float) -> void:
+	var claimed_by_job: Dictionary = {}
 	for worker in workers:
 		if int(worker.get("ko_days", 0)) > 0:
 			continue # down for the day: post kept, no work done
@@ -428,7 +435,8 @@ func _step_workers(step: float) -> void:
 				# Briar tills, sows, harvests. Watering is Mire's
 				# chore, so a lone Briar field grows at half rate
 				# until a Mire joins. That gap is the design.
-				for i in _covered_plots(worker, rank):
+				for i in _covered_plots(worker, rank,
+					claimed_by_job.get_or_add(job, {})):
 					match String(plots[i]["state"]):
 						"ready":
 							harvest(i)
@@ -445,7 +453,8 @@ func _step_workers(step: float) -> void:
 									or not sow(i, chosen):
 								sow(i, "wheat")
 			"water_brew":
-				for i in _covered_plots(worker, rank):
+				for i in _covered_plots(worker, rank,
+					claimed_by_job.get_or_add(job, {})):
 					if plots[i]["state"] == "growing" and not bool(plots[i]["watered"]):
 						water(i)
 				collect_eggs()
@@ -453,7 +462,8 @@ func _step_workers(step: float) -> void:
 				# Haul pays the same coverage as farm and
 				# water: rank 1 reaches 4 plots, fusion
 				# rank widens the round to the whole field.
-				for i in _covered_plots(worker, rank):
+				for i in _covered_plots(worker, rank,
+					claimed_by_job.get_or_add(job, {})):
 					if plots[i]["state"] == "ready":
 						harvest(i)
 				collect_eggs()
