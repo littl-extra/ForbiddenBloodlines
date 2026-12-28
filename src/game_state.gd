@@ -194,12 +194,70 @@ func _full_bond_pair_sleeping() -> bool:
 	return bonded >= 2 and not _full_bond_pair()
 
 
+## Whether one awake full-bond pair can fuse without an
+## Heirloom Core the pantry does not hold, read off the
+## Lab's own cost rule: a Forbidden signature costs a
+## Core on first obtain, unless a parent already wears
+## it. Same tier, either parent can lead; a graft, only
+## the higher tier leads. The second bloodline comes
+## from the other parent, dominant or its second.
+func _pair_fuse_payable(a: Dictionary, b: Dictionary) -> bool:
+	if int(inventory.get("heirloom_core", 0)) > 0:
+		return true
+	var leads: Array = [a, b]
+	if int(a.get("tier", 1)) != int(b.get("tier", 1)):
+		leads = [a] if int(a.get("tier", 1)) \
+			> int(b.get("tier", 1)) else [b]
+	for lead in leads:
+		var other: Dictionary = b if lead == a else a
+		var seconds: Array = [String(other.get("dominant", ""))]
+		if String(other.get("second", "")) != "":
+			seconds.append(String(other["second"]))
+		for second in seconds:
+			var signature := Bloodlines.signature_for(
+				String(lead.get("dominant", "")), second)
+			if not bool(signature.get("forbidden", false)):
+				return true
+			var worn := String(signature.get("name", ""))
+			if worn != "" and (worn == String(Fusion
+					.signature_of(a).get("name", ""))
+					or worn == String(Fusion
+					.signature_of(b).get("name", ""))):
+				return true
+	return false
+
+
+## A full-bond pair exists but every one of them is
+## Forbidden with no Core to pay: the unlock step is
+## the first stronghold boss, who pays the first Core,
+## not a Lab trip that ends in refusal.
+func _fuse_pair_needs_core() -> bool:
+	if not _full_bond_pair() \
+			or int(inventory.get("heirloom_core", 0)) > 0:
+		return false
+	var roster_list: Array = expedition.roster
+	for i in range(roster_list.size()):
+		for j in range(i + 1, roster_list.size()):
+			var a: Dictionary = roster_list[i]
+			var b: Dictionary = roster_list[j]
+			if int(a.get("bond", 0)) < Fusion.FULL_BOND \
+					or int(b.get("bond", 0)) < Fusion.FULL_BOND \
+					or int(a.get("ko_days", 0)) > 0 \
+					or int(b.get("ko_days", 0)) > 0:
+				continue
+			if _pair_fuse_payable(a, b):
+				return false
+	return true
+
+
 ## Favorite meals that would let an awake full-bond pair
 ## fuse, read off the same meal rule the Lab pays: same
 ## tier, either parent's favorite leads; a graft eats the
 ## higher tier parent's favorite only. Fusion eats one,
 ## so a full-bond pair with an empty pantry is a cooking
-## step, not a Lab trip that ends in refusal.
+## step, not a Lab trip that ends in refusal. Only pairs
+## the pantry can actually pay for count: a Forbidden
+## pair's meal in the pantry does not pay another pair.
 func _fuse_meal_options() -> Array:
 	var options: Array = []
 	var roster_list: Array = expedition.roster
@@ -210,7 +268,8 @@ func _fuse_meal_options() -> Array:
 			if int(a.get("bond", 0)) < Fusion.FULL_BOND \
 					or int(b.get("bond", 0)) < Fusion.FULL_BOND \
 					or int(a.get("ko_days", 0)) > 0 \
-					or int(b.get("ko_days", 0)) > 0:
+					or int(b.get("ko_days", 0)) > 0 \
+					or not _pair_fuse_payable(a, b):
 				continue
 			var parents: Array = [a, b]
 			if int(a.get("tier", 1)) != int(b.get("tier", 1)):
@@ -341,6 +400,15 @@ func objective() -> String:
 					return "Objective: fusion locks with only two, dens empty. End Day, then Capture a third."
 				return "Objective: fusion locks with only two. Capture a third, then fuse a chimera."
 			if _full_bond_pair():
+				# A Forbidden pair needs an Heirloom Core
+				# the first stronghold boss pays. Sending
+				# it to the Lab is a refusal, and this
+				# stage gates that stronghold behind the
+				# fuse, so the words name the Core step.
+				if _fuse_pair_needs_core():
+					return "Objective: Forbidden pair needs " \
+						+ "a Heirloom Core. Take a stronghold; " \
+						+ "its boss pays one."
 				var meals := _fuse_meal_options()
 				var pantry_pays := false
 				for meal in meals:
@@ -417,19 +485,24 @@ func objective_target() -> String:
 				# words say capture a third, so the ring
 				# stands where that capture lives.
 				if expedition.roster.size() > 2:
-					return ""
-				var den_best := ""
-				var den_cost := 1 << 30
-				for node in expedition.nodes:
-					if String(node["kind"]) != "den" \
-							or int(node["respawn_days"]) > 0:
-						continue
-					var den_path: int = expedition.path_cost(
-						node["pos"])
-					if den_path < den_cost:
-						den_cost = den_path
-						den_best = String(node["id"])
-				return den_best
+					# Forbidden pair, no Core: the words
+					# say take a stronghold, so the ring
+					# stands on the nearest one below.
+					if not _fuse_pair_needs_core():
+						return ""
+				else:
+					var den_best := ""
+					var den_cost := 1 << 30
+					for node in expedition.nodes:
+						if String(node["kind"]) != "den" \
+								or int(node["respawn_days"]) > 0:
+							continue
+						var den_path: int = expedition.path_cost(
+							node["pos"])
+						if den_path < den_cost:
+							den_cost = den_path
+							den_best = String(node["id"])
+					return den_best
 			var best := ""
 			var best_cost := 1 << 30
 			for node in expedition.nodes:

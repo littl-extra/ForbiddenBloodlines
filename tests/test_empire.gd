@@ -2899,6 +2899,46 @@ func _init() -> void:
 		gs_pair.objective().contains("Fuse them"))
 	gs_pair.free()
 
+	# A Forbidden pair (kiln+fang) eats a Heirloom Core
+	# on top of the meal, and the first Core drops from
+	# the first stronghold boss. Telling that pair to
+	# fuse before any stronghold is a Lab refusal, and
+	# the stage gates the stronghold behind the fuse:
+	# a loop with no step named. The objective names
+	# the Core and rings a stronghold; a Core in the
+	# pantry, or another payable full-bond pair,
+	# restores the fuse objective.
+	var gs_forbid = GameState.new()
+	gs_forbid.new_game(23)
+	gs_forbid.expedition.roster.append(Creatures.starter(
+		"fang", Vector2i.ZERO, "forbid_fang"))
+	gs_forbid.expedition.roster.append(Creatures.starter(
+		"mire", Vector2i.ZERO, "forbid_mire"))
+	for node_id in ["farmstead", "sawmill", "mine"]:
+		gs_forbid.expedition.node_by_id(node_id)["claimed"] = true
+	gs_forbid.roster()[0]["bond"] = 3
+	gs_forbid.roster()[1]["bond"] = 3
+	gs_forbid.inventory["ember_pepper_skewer"] = 1
+	gs_forbid.inventory["heirloom_core"] = 0
+	check("forbidden pair is told the Core step",
+		gs_forbid.objective().contains("Heirloom Core")
+		and gs_forbid.objective().contains("stronghold")
+		and not gs_forbid.objective().contains("Fuse them"))
+	check("forbidden pair rings a stronghold",
+		String(gs_forbid.expedition.node_by_id(
+			gs_forbid.objective_target()).get("kind", ""))
+			== "stronghold")
+	gs_forbid.inventory["heirloom_core"] = 1
+	check("a Core in the pantry restores fuse objective",
+		gs_forbid.objective().contains("Fuse them")
+		and gs_forbid.objective_target() == "")
+	gs_forbid.inventory["heirloom_core"] = 0
+	gs_forbid.roster()[2]["bond"] = 3
+	check("a payable pair restores fuse objective",
+		gs_forbid.objective().contains("Fuse them")
+		and gs_forbid.objective_target() == "")
+	gs_forbid.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)

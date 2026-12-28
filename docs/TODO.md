@@ -3107,6 +3107,30 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
 
+- Forbidden pair names its Core 2026-12-28
+  (watchdog): empire-runs-itself audit. A full-bond
+  Forbidden pair (kiln+fang and kin) with its meal
+  cooked was told to fuse in the Lab, where preview
+  refuses the missing Heirloom Core, and the first
+  Core drops from the first stronghold boss this
+  stage gates behind the fuse: a loop with no step
+  named. The objective now names the Core and the
+  stronghold whose boss pays it, and the ring stands
+  on the nearest stronghold; a Core in the pantry or
+  another payable full-bond pair restores Fuse them.
+  Meal options now count only pairs the pantry can
+  pay for, so a Forbidden pair's meal no longer
+  covers another pair. Pins in test_empire, red
+  before green, Core and payable pair as controls;
+  render tool tools/forbidcore_render.gd. 23 of 23
+  suites green, zero script errors (3,034 PASS
+  counted suite by suite); eyes farm both
+  orientations, objective whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
