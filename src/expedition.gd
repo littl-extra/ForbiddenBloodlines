@@ -653,13 +653,32 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# when no squad fighter is named. The named
 	# fighters are the ones who started it, and a
 	# worker at its post never marched: naming one
-	# opens no gate and earns it no fight XP.
+	# opens no gate and earns it no fight XP. The
+	# bench past the squad cap never entered the
+	# battle roster either, so an awake named fighter
+	# must be marching now, and knocked out named
+	# fighters fill only the cap the marchers leave:
+	# one fight fields squad_cap creatures, never
+	# the whole roster named at resolve.
+	var marching_ids: Array = []
+	for creature in marching_squad():
+		marching_ids.append(String(creature.get("id", "")))
 	var named_fighters: Array = []
+	var named_ko: Array = []
 	for creature in roster:
-		if fighter_ids.has(String(creature.get("id", ""))) \
-				and String(creature.get("assignment",
-					"squad")) == "squad":
+		if not fighter_ids.has(String(
+				creature.get("id", ""))) \
+				or String(creature.get("assignment",
+					"squad")) != "squad":
+			continue
+		if marching_ids.has(String(creature.get("id", ""))):
 			named_fighters.append(creature)
+		elif int(creature.get("ko_days", 0)) > 0:
+			named_ko.append(creature)
+	for creature in named_ko:
+		if named_fighters.size() >= squad_cap():
+			break
+		named_fighters.append(creature)
 	var gate := can_fight(node)
 	if not bool(gate["ok"]) \
 			and String(gate.get("reason", "")) \

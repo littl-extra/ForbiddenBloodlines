@@ -414,6 +414,36 @@ func _init() -> void:
 	check("named worker beside a marcher earns no fight XP",
 		int(post_worker.get("xp", 0)) == 0
 		and int(post_world.roster[0].get("xp", 0)) > 0)
+	# Naming the bench does not field it either: past
+	# the squad cap a squad creature never entered the
+	# battle roster, so a resolve naming every roster
+	# id pays the capped marchers only. A knocked out
+	# bench creature beside four awake marchers is
+	# still bench, not a fifth fighter.
+	var bench_world = Expedition.new(44)
+	var bench_den: Dictionary = bench_world.node_by_id(
+		"den_briar")
+	bench_world.warband_pos = bench_den["pos"]
+	bench_world.roster[0]["xp"] = 0
+	var bench_ids: Array = [String(
+		bench_world.roster[0]["id"])]
+	for i in range(5):
+		var bench_extra: Dictionary = \
+			bench_world.roster[0].duplicate(true)
+		bench_extra["id"] = "bench_%d" % i
+		bench_extra["assignment"] = "squad"
+		bench_extra["xp"] = 0
+		bench_extra["ko_days"] = 0
+		bench_world.roster.append(bench_extra)
+		bench_ids.append("bench_%d" % i)
+	bench_world.roster[5]["ko_days"] = 1
+	bench_world.resolve_battle(bench_den, true, [], 0,
+		bench_ids)
+	check("named bench past cap earns no fight XP",
+		int(bench_world.roster[0].get("xp", 0)) > 0
+		and int(bench_world.roster[3].get("xp", 0)) > 0
+		and int(bench_world.roster[4].get("xp", 0)) == 0
+		and int(bench_world.roster[5].get("xp", 0)) == 0)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

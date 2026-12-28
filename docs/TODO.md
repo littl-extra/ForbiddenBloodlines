@@ -3214,6 +3214,27 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Named bench earns no fight XP 2026-12-28
+  (watchdog): empire-runs-itself audit. The named
+  worker gate refused a post at home, but naming
+  the bench past the squad cap still paid it fight
+  XP beside the marchers, awake or knocked out,
+  though battle_roster never fielded it. An awake
+  named fighter must be marching now and knocked
+  out named fighters fill only the cap the
+  marchers leave, so one fight pays squad_cap
+  creatures at most; the all-KO finish still pays.
+  Pins in test_expedition, red before green,
+  marchers and all-KO finish as controls; render
+  tool tools/namedbench_render.gd. 23 of 23 suites
+  green, zero script errors (3,045 PASS counted
+  suite by suite); eyes map both orientations,
+  Fight dimmed, objective whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
