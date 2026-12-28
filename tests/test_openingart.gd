@@ -172,6 +172,7 @@ func _run() -> void:
 	var claim_world = Expedition.new()
 	var claim_farm: Dictionary = claim_world.node_by_id(
 		"farmstead")
+	claim_world.warband_pos = claim_farm["pos"]
 	var result: Dictionary = claim_world.resolve_battle(
 		claim_farm, true, [], 1)
 	check("core claim pays meat not yield instantly",

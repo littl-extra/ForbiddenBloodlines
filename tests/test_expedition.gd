@@ -118,7 +118,7 @@ func _init() -> void:
 
 	# Den battle roster: any wild nets, no flag.
 	world.move_left = 30
-	world.move_to(Vector2i(18, 88))
+	world.move_to(Vector2i(13, 100))
 	var den := world.node_by_id("den_briar")
 	check("can fight standing on den", bool(world.can_fight(den)["ok"]))
 	var units: Array = world.battle_roster(den)
@@ -167,6 +167,7 @@ func _init() -> void:
 
 	# Unguarded node can be raided and stops producing.
 	var sawmill := world.node_by_id("sawmill")
+	world.warband_pos = sawmill["pos"]
 	world.resolve_battle(sawmill, true, [], 0)
 	var raided_seen := false
 	for i in range(40):
@@ -255,10 +256,12 @@ func _init() -> void:
 	var swarm_hold := world.node_by_id("stronghold_swarm")
 	var wall_hold := world.node_by_id("stronghold_wall")
 	var cores_before: int = int(world.inventory["heirloom_core"])
+	world.warband_pos = swarm_hold["pos"]
 	world.resolve_battle(swarm_hold, true, [], 0)
 	check("first stronghold pays heirloom core",
 		int(world.inventory["heirloom_core"]) == cores_before + 1)
 	check("spire still locked with one stronghold", not world.spire_unlocked())
+	world.warband_pos = wall_hold["pos"]
 	world.resolve_battle(wall_hold, true, [], 0)
 	check("spire unlocks after both strongholds", world.spire_unlocked())
 	check("second stronghold pays no second core",
@@ -274,6 +277,85 @@ func _init() -> void:
 		int(world.inventory["pristine_catalyst"]) == catalysts_before + 1
 		and int(world.inventory["heirloom_core"]) == cores_before + 2)
 	check("ascension win counted", world.ascension_wins == 1)
+
+	# Item 8: the gate lives in core, not the Fight
+	# button. Resolving below can_fight pays nothing:
+	# a sealed Spire grants no catalyst, core, ascension,
+	# capture, meat or XP, however the call arrives.
+	var sealed = Expedition.new(42)
+	var sealed_spire: Dictionary = sealed.node_by_id("spire")
+	sealed.warband_pos = sealed_spire["pos"]
+	var sealed_xp := int(sealed.roster[0].get("xp", 0))
+	var sealed_result: Dictionary = sealed.resolve_battle(
+		sealed_spire, true, [sealed.roster[0].duplicate(true)], 1)
+	check("sealed spire resolve refused in core",
+		bool(sealed_result.get("refused", false))
+		and String(sealed_result.get("reason", ""))
+			.contains("strongholds")
+		and sealed.ascension_wins == 0
+		and int(sealed.inventory["pristine_catalyst"]) == 0
+		and int(sealed.inventory["heirloom_core"]) == 0
+		and int(sealed.inventory["raw_meat"]) == 0
+		and sealed.roster.size() == 1
+		and int(sealed.roster[0].get("xp", 0)) == sealed_xp)
+	# One stronghold is not both: still sealed below.
+	var one_hold: Dictionary = sealed.node_by_id(
+		"stronghold_swarm")
+	sealed.warband_pos = one_hold["pos"]
+	sealed.resolve_battle(one_hold, true, [], 0)
+	sealed.warband_pos = sealed_spire["pos"]
+	var one_result: Dictionary = sealed.resolve_battle(
+		sealed_spire, true, [], 0)
+	check("one stronghold still seals spire resolve",
+		bool(one_result.get("refused", false))
+		and sealed.ascension_wins == 0
+		and int(sealed.inventory["pristine_catalyst"]) == 0)
+	# Positive control: both strongholds, standing on
+	# the Spire, the same call pays.
+	var two_hold: Dictionary = sealed.node_by_id(
+		"stronghold_wall")
+	sealed.warband_pos = two_hold["pos"]
+	sealed.resolve_battle(two_hold, true, [], 0)
+	sealed.warband_pos = sealed_spire["pos"]
+	var open_result: Dictionary = sealed.resolve_battle(
+		sealed_spire, true, [], 0)
+	check("open spire resolve still pays",
+		not bool(open_result.get("refused", false))
+		and sealed.ascension_wins == 1
+		and int(sealed.inventory["pristine_catalyst"]) == 1)
+	# The same refusal covers every can_fight no: home
+	# ground, an already claimed node, an empty den, and
+	# a fight resolved from somewhere else entirely.
+	var gate_world = Expedition.new(42)
+	var home: Dictionary = gate_world.node_by_id("homestead")
+	gate_world.warband_pos = home["pos"]
+	check("home ground resolve refused in core",
+		bool(gate_world.resolve_battle(
+			home, true, [], 1).get("refused", false))
+		and int(gate_world.inventory["raw_meat"]) == 0)
+	var gate_farm: Dictionary = gate_world.node_by_id(
+		"farmstead")
+	gate_world.warband_pos = gate_farm["pos"]
+	gate_world.resolve_battle(gate_farm, true, [], 0)
+	var gate_xp := int(gate_world.roster[0].get("xp", 0))
+	check("claimed node resolve pays nothing twice",
+		bool(gate_world.resolve_battle(
+			gate_farm, true, [], 1).get("refused", false))
+		and int(gate_world.inventory["raw_meat"]) == 0
+		and int(gate_world.roster[0].get("xp", 0)) == gate_xp)
+	var gate_den: Dictionary = gate_world.node_by_id(
+		"den_briar")
+	gate_world.warband_pos = gate_den["pos"]
+	gate_world.resolve_battle(gate_den, true, [], 0)
+	check("empty den resolve refused in core",
+		bool(gate_world.resolve_battle(
+			gate_den, true, [], 1).get("refused", false))
+		and int(gate_world.inventory["raw_meat"]) == 0)
+	var far_mine: Dictionary = gate_world.node_by_id("mine")
+	check("resolve from afar refused in core",
+		bool(gate_world.resolve_battle(
+			far_mine, true, [], 0).get("refused", false))
+		and not bool(far_mine["claimed"]))
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

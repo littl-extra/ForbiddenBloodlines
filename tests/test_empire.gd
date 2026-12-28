@@ -43,6 +43,7 @@ func _catch(gs) -> String:
 	var den: Dictionary = gs.expedition.node_by_id("den_briar")
 	var wild: Dictionary = gs.expedition.battle_roster(den).filter(
 		func(u): return u.get("wild", false))[0]
+	gs.expedition.warband_pos = den["pos"]
 	gs.expedition.resolve_battle(den, false, [wild], 0)
 	return String(wild["id"])
 
@@ -68,6 +69,7 @@ func _init() -> void:
 	rng.seed = 7
 	var den: Dictionary = gs.expedition.node_by_id("den_briar")
 	var captured: Dictionary = Creatures.wild("briar", Vector2i(6, 2), rng, "cap_briar")
+	gs.expedition.warband_pos = den["pos"]
 	gs.expedition.resolve_battle(den, true, [captured], 0)
 	check("capture joins empire roster", gs.roster().size() == 2)
 	check("first capture unlocks workers", gs.workers_unlocked())
@@ -127,6 +129,7 @@ func _init() -> void:
 	gs.inventory["turnip_stew"] = 10
 	# Fusion locks at two owned: capture a third first.
 	var cap2: Dictionary = Creatures.wild("gale", Vector2i(6, 3), rng, "cap_gale")
+	gs.expedition.warband_pos = den["pos"]
 	gs.expedition.resolve_battle(den, true, [cap2], 0)
 	# Fuse from the roster once bond is full.
 	for creature in gs.roster():
@@ -290,6 +293,7 @@ func _init() -> void:
 	rng5.seed = 3
 	var farmstead: Dictionary = gs5.expedition.node_by_id("farmstead")
 	var netted: Dictionary = Creatures.wild("gale", Vector2i(6, 2), rng5, "cap_gale")
+	gs5.expedition.warband_pos = farmstead["pos"]
 	var retreat: Dictionary = gs5.expedition.resolve_battle(farmstead, false, [netted], 1)
 	check("retreat keeps netted creature", gs5.roster().size() == 2)
 	check("retreat claims nothing", not bool(retreat["claimed"]) and not bool(farmstead.get("claimed", false)))
@@ -2243,6 +2247,7 @@ func _init() -> void:
 	fang_rng.seed = 11
 	var fang: Dictionary = Creatures.wild(
 		"fang", Vector2i(6, 2), fang_rng, "cap_fang")
+	gs_guard.expedition.warband_pos = gs_guard.expedition.node_by_id("den_fang")["pos"]
 	gs_guard.expedition.resolve_battle(
 		gs_guard.expedition.node_by_id("den_fang"), true, [fang], 0)
 	check("claimed nodes start unguarded",
@@ -2423,6 +2428,7 @@ func _init() -> void:
 		cap_fielded == 4)
 	var benched_xp := int(gs_cap.expedition.roster[5].get(
 		"xp", 0))
+	gs_cap.expedition.warband_pos = cap_den["pos"]
 	gs_cap.expedition.resolve_battle(cap_den, true, [], 0)
 	check("benched past cap earns no fight XP",
 		int(gs_cap.expedition.roster[0].get("xp", 0)) > 0
@@ -2430,6 +2436,7 @@ func _init() -> void:
 			== benched_xp)
 	var strong_a: Dictionary = gs_cap.expedition.node_by_id(
 		"stronghold_swarm")
+	gs_cap.expedition.warband_pos = strong_a["pos"]
 	var strong_result: Dictionary = gs_cap.expedition.resolve_battle(strong_a, true, [], 0)
 	check("first stronghold grows squad to five",
 		gs_cap.expedition.squad_cap() == 5
@@ -2438,6 +2445,7 @@ func _init() -> void:
 		and gs_cap.expedition.marching_squad().size() == 5)
 	var strong_b: Dictionary = gs_cap.expedition.node_by_id(
 		"stronghold_wall")
+	gs_cap.expedition.warband_pos = strong_b["pos"]
 	gs_cap.expedition.resolve_battle(strong_b, true, [], 0)
 	check("second stronghold grows squad to six",
 		gs_cap.expedition.squad_cap() == 6

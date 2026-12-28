@@ -2498,6 +2498,33 @@ does not ship. Introduce the consumers.
   pipe. Next in item 8: Spire gate bypass audit
   (resolve below can_fight) and patrol earn lock.
 
+- Spire gate lives in core 2026-12-27 (watchdog):
+  Spire gate bypass audit. can_fight sealed the Spire,
+  resolve_battle below it never asked: a sealed resolve
+  paid catalyst, core, ascension, captures, meat and
+  XP, and the same hole claimed home ground, re-paid
+  claimed nodes and empty dens, and resolved fights
+  from anywhere on the map. Resolve now refuses below
+  can_fight with the gate's reason and pays nothing; a
+  real fight starts through the gate and neither
+  warband nor node moves while it runs, so the same
+  gate passes at resolve. Fixtures that resolved from
+  afar now stand on their node, including the den
+  march, which closed the den fight/respawn baseline
+  pins without touching them. Pins in test_expedition,
+  red before green, one-stronghold still sealed and
+  both-strongholds pays as controls; render tool
+  tools/spiregate_render.gd. 22 of 23 suites green,
+  zero script errors (3,015 PASS); eyes sealed chip
+  both orientations, words whole (portrait map seal
+  line under the Fiber cache label, pre-existing).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  now 4 FAIL, not this slice: test_expedition den
+  preview and march chip; main front owns that slice
+  and the pipe. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked).
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

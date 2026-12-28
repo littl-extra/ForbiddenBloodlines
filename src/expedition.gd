@@ -591,6 +591,18 @@ static func award_xp(creature: Dictionary, amount: int) -> int:
 
 
 func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
+	# The gate lives in core, not the Fight button: a
+	# resolve below can_fight (sealed Spire, home ground,
+	# claimed node, empty den, warband elsewhere) pays
+	# nothing at all, however the call arrives. A real
+	# fight starts through can_fight and neither the
+	# warband nor the node moves while it runs, so the
+	# same gate still passes at resolve.
+	var gate := can_fight(node)
+	if not bool(gate["ok"]):
+		return {"claimed": false, "rewards": {}, "xp": 0,
+			"level_ups": [], "refused": true,
+			"reason": String(gate.get("reason", ""))}
 	var result := {"claimed": false, "rewards": {}}
 	var xp_gain := (30 if won else 10) + captured.size() * 10 \
 		+ dead_wild * 5
