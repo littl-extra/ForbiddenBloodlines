@@ -2894,6 +2894,27 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Warband file empty when nobody marches 2026-12-28
+  (watchdog): empire-runs-itself audit. The map file
+  re-derived marching on its own and, with every
+  creature working or knocked out, dressed roster[0]
+  as marching while Fight said nobody is marching.
+  The file reads core marching_squad now, one truth
+  for battle, XP, card word, and map; nobody marching
+  is You alone. Pin in test_expedition, red before
+  green, one awake squad creature as control; render
+  tool tools/warbandempty_render.gd. 22 of 23 suites
+  green, zero script errors (3,061 PASS). Eyes map
+  both orientations, You alone at the Homestead,
+  Fight dimmed, message whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Baseline red unchanged, not this
+  slice: test_expedition 4 FAIL (den preview, march
+  chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 247,
+ "file_count": 248,
  "files": [
   {
    "path": "INDEX.json",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2367,
-   "bytes": 82915,
+   "lines": 2363,
+   "bytes": 82801,
    "functions": [
     {
      "name": "_ready",
@@ -157,155 +157,155 @@
     },
     {
      "name": "_marching_roster",
-     "line": 1316,
+     "line": 1319,
      "args": "",
-     "doc": "Who is actually marching: squad assignment, awake. Workers and the knocked out stay off the map, same gate Fight uses."
+     "doc": "Who is actually marching: the core marching_squad truth, squad assignment, awake, capped. Workers and the knocked out stay off the map, same gate Fight uses; with nobody marching the file is empty, never roster[0] dressed as marching while Fight says nobody is marching."
     },
     {
      "name": "_sync_warband",
-     "line": 1327,
+     "line": 1323,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 1366,
+     "line": 1362,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 1387,
+     "line": 1383,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 1403,
+     "line": 1399,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1489,
+     "line": 1485,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1496,
+     "line": 1492,
      "args": "at: Vector2"
     },
     {
      "name": "_march_to",
-     "line": 1504,
+     "line": 1500,
      "args": "at: Vector2"
     },
     {
      "name": "_ask_march",
-     "line": 1527,
+     "line": 1523,
      "args": "cell: Vector2i"
     },
     {
      "name": "_place_march_chip",
-     "line": 1579,
+     "line": 1575,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1614,
+     "line": 1610,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1625,
+     "line": 1621,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1629,
+     "line": 1625,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1636,
+     "line": 1632,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1668,
+     "line": 1664,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1707,
+     "line": 1703,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1737,
+     "line": 1733,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1743,
+     "line": 1739,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1751,
+     "line": 1747,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1765,
+     "line": 1761,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1828,
+     "line": 1824,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1872,
+     "line": 1868,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1993,
+     "line": 1989,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 2054,
+     "line": 2050,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 2061,
+     "line": 2057,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2294,
+     "line": 2290,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2305,
+     "line": 2301,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2327,
+     "line": 2323,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -5790,8 +5790,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 989,
-   "bytes": 42013,
+   "lines": 1013,
+   "bytes": 43081,
    "functions": [
     {
      "name": "check",
@@ -11388,6 +11388,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on title doors and build number, one orientation per run. The xvfb screen must match the window, or the safe-area clamp reads a window taller than the screen and shifts the menu stack (2026-12-27): xvfb-run -a -s \"-screen 0 720x1280x24\" godot \\ --path . --resolution 720x1280 \\ -s tools/title_render.gd -- portrait xvfb-run -a -s \"-screen 0 1280x720x24\" godot \\ --path . --resolution 1280x720 \\ -s tools/title_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/warbandempty_render.gd",
+   "kind": "gd",
+   "lines": 55,
+   "bytes": 1632,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Warband empty render (TODO 8): with every creature working, the map file is You alone, never roster[0] dressed as marching while Fight says nobody marches. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/warbandempty_render.gd -- portrait"
   },
   {
    "path": "tools/warlordwords_render.gd",

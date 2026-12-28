@@ -1311,17 +1311,13 @@ static func patrol_pose(kind: String, time: float,
 		"heading": -atan2(travel.y, travel.x)}
 
 
-## Who is actually marching: squad assignment, awake. Workers
-## and the knocked out stay off the map, same gate Fight uses.
+## Who is actually marching: the core marching_squad truth,
+## squad assignment, awake, capped. Workers and the knocked
+## out stay off the map, same gate Fight uses; with nobody
+## marching the file is empty, never roster[0] dressed as
+## marching while Fight says nobody is marching.
 func _marching_roster() -> Array:
-	var out: Array = []
-	for creature in world.roster:
-		if String(creature.get("assignment", "squad")) == "squad" \
-				and int(creature.get("ko_days", 0)) <= 0:
-			out.append(creature)
-	if out.is_empty() and not world.roster.is_empty():
-		out.append(world.roster[0])
-	return out.slice(0, world.squad_cap())
+	return world.marching_squad()
 
 
 func _sync_warband() -> void:

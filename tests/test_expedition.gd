@@ -501,6 +501,30 @@ func _init() -> void:
 		not scene._marching
 		and scene._warband_bodies[0].position.distance_to(
 			scene.hex_to_world(Vector2i(10, 100)) + Vector3(0, 0.03, 0)) < 1.0)
+	# Warband file truth (TODO 8): workers and the knocked
+	# out stay off the map. With nobody marching the file is
+	# empty, never roster[0] dressed as marching while Fight
+	# says nobody is marching; one awake squad creature is
+	# the positive control.
+	var saved_posts: Array = []
+	for creature in scene.world.roster:
+		saved_posts.append([String(creature.get(
+			"assignment", "squad")),
+			int(creature.get("ko_days", 0))])
+	for creature in scene.world.roster:
+		creature["assignment"] = "working"
+		creature["ko_days"] = 0
+	var all_working_empty: bool = scene._marching_roster().is_empty()
+	scene.world.roster[0]["assignment"] = "squad"
+	scene.world.roster[0]["ko_days"] = 1
+	var ko_only_empty: bool = scene._marching_roster().is_empty()
+	scene.world.roster[0]["ko_days"] = 0
+	check("warband file empty when nobody marches",
+		all_working_empty and ko_only_empty
+		and scene._marching_roster().size() == 1)
+	for i in range(scene.world.roster.size()):
+		scene.world.roster[i]["assignment"] = saved_posts[i][0]
+		scene.world.roster[i]["ko_days"] = saved_posts[i][1]
 	# Layout truth (audit 18 remainder): map words stretch
 	# with the frame and right-hand doors ride the right edge.
 	check("map objective card and status stretch with frame",
