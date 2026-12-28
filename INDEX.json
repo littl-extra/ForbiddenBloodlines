@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 264,
+ "file_count": 265,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12092,
-   "bytes": 373577
+   "lines": 12148,
+   "bytes": 374949
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3265,
-   "bytes": 156066,
+   "lines": 3302,
+   "bytes": 157841,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 846,
-   "bytes": 31036,
+   "lines": 862,
+   "bytes": 31626,
    "functions": [
     {
      "name": "_init",
@@ -3410,29 +3410,29 @@
     },
     {
      "name": "craft_net",
-     "line": 765,
+     "line": 781,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 775,
+     "line": 791,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 788,
+     "line": 804,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 812,
+     "line": 828,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 845,
+     "line": 861,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1126,
-   "bytes": 48040,
+   "lines": 1145,
+   "bytes": 48816,
    "functions": [
     {
      "name": "check",
@@ -10544,6 +10544,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Item art render walk: farm sow/kitchen/eggs faces, map craft-net gear, lab meal, battle gambit manual."
+  },
+  {
+   "path": "tools/joinonce_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1797,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Join-once render (TODO 8): a resolve at the Thorn Den naming one wild twice plus a roster creature. Core joins the wild once, no twin, capture XP once. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/joinonce_render.gd -- portrait"
   },
   {
    "path": "tools/kofuse_render.gd",

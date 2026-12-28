@@ -461,6 +461,25 @@ func _init() -> void:
 		bool(war_result.get("claimed", false))
 		and war_world.roster.size() == war_before
 		and int(war_result.get("xp", 0)) == 30)
+	# A creature joins once, in core too: naming the
+	# same wild twice, or naming a creature already on
+	# the roster, rosters no twin and pays capture XP
+	# once. The one real wild still joins (control).
+	var dup_world = Expedition.new(46)
+	var dup_den: Dictionary = dup_world.node_by_id(
+		"den_briar")
+	dup_world.warband_pos = dup_den["pos"]
+	var dup_wild: Dictionary = dup_world.battle_roster(
+		dup_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var dup_before: int = dup_world.roster.size()
+	var dup_result: Dictionary = dup_world.resolve_battle(
+		dup_den, true,
+		[dup_wild, dup_wild.duplicate(true),
+			dup_world.roster[0]], 0)
+	check("capture joins once, no roster twin",
+		dup_world.roster.size() == dup_before + 1
+		and int(dup_result.get("xp", 0)) == 40)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

@@ -3254,6 +3254,24 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Capture joins once 2026-12-28 (watchdog): empire-runs-
+  itself audit. Warlord captures were refused in core,
+  but any other named capture joined: naming one wild
+  twice rostered twins and paid capture XP twice, and
+  naming a creature already on the roster (or you)
+  rostered a copy of your own. Only a wild foe nets now,
+  a roster id joins no twin, and one wild named twice
+  joins and pays once; the one real wild still joins.
+  Pin in test_expedition, red before green; render tool
+  tools/joinonce_render.gd. 23 of 23 suites green, zero
+  script errors (3,102 PASS counted suite by suite);
+  eyes map both orientations, Old Farmstead chip whole,
+  two-creature warband plus You, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

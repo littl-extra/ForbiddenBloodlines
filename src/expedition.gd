@@ -694,11 +694,27 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# refuses the net, and core refuses the capture a
 	# resolve names anyway, so no call below the scene
 	# rosters a warlord beast or pays capture XP for it.
+	# A creature joins once, same gate: only a wild foe
+	# nets, so naming your own roster (or you) rosters
+	# no twin, and naming one wild twice joins it and
+	# pays its capture XP once.
+	var roster_ids: Array = []
+	for creature in roster:
+		roster_ids.append(String(creature.get("id", "")))
 	var accepted: Array = []
+	var accepted_ids: Array = []
 	for creature in captured:
-		if creature is Dictionary \
-				and not bool(creature.get("warlord", false)):
-			accepted.append(creature)
+		if not creature is Dictionary \
+				or bool(creature.get("warlord", false)) \
+				or not bool(creature.get("wild", false)):
+			continue
+		var capture_id := String(creature.get("id", ""))
+		if capture_id != "" and (roster_ids.has(capture_id)
+				or accepted_ids.has(capture_id)):
+			continue
+		accepted.append(creature)
+		if capture_id != "":
+			accepted_ids.append(capture_id)
 	var xp_gain := (30 if won else 10) + accepted.size() * 10 \
 		+ dead_wild * 5
 	result["xp"] = xp_gain
