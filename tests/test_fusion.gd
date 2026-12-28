@@ -143,6 +143,28 @@ func _init() -> void:
 	check("child lineage names parents", done["child"]["lineage"] == ["k1", "s1"])
 	check("meal spent on confirm", int(inventory["bread"]) == 0)
 
+	# Look genome truth (TODO 7): pattern bleed is the
+	# second bloodline the body wears, so choosing the
+	# other parent's second must move the genome word
+	# with it; the default choice keeps the old word.
+	var shell_gale = bonded("shell", "sg1", 1, "gale")
+	var kiln_plain = bonded("kiln", "kp1")
+	var gale_second := Fusion.preview(kiln_plain, shell_gale, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"inventory": {"ember_pepper_skewer": 1},
+		"second": "gale"})
+	check("look pattern pays chosen second",
+		bool(gale_second["ok"])
+		and gale_second["child"]["second"] == "gale"
+		and gale_second["child"]["look"]["pattern"] == "gale"
+		and gale_second["child"]["look"]["iris"] == "gale")
+	var shell_second := Fusion.preview(kiln_plain, shell_gale, {
+		"meal": "ember_pepper_skewer", "roster_size": 4,
+		"inventory": {"ember_pepper_skewer": 1}})
+	check("look pattern default second unchanged",
+		bool(shell_second["ok"])
+		and shell_second["child"]["look"]["pattern"] == "shell")
+
 	# Fusion lab scene loads in 3D.
 	var scene = load("res://fusion_lab.tscn").instantiate()
 	root.add_child(scene)

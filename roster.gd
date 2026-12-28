@@ -639,15 +639,18 @@ func _refresh() -> void:
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_card.add_child(bar)
 		_labels.append(bar)
-	# Signature, trait and gambit lines under the stats.
+	# Signature, trait, lineage and gambit lines under
+	# the stats: three lines share the band the two
+	# held, each fit-shrunk so long names never clip.
 	var sig: Dictionary = Bloodlines.signature_for(dominant, second)
 	var trait_id := String(c.get("trait", ""))
 	var line1 := "Trait: %s" % Bloodlines.TRAITS.get(trait_id, "none yet")
 	if not sig.is_empty():
 		line1 = String(sig["name"]) + (" FORBIDDEN" if bool(
 			sig.get("forbidden", false)) else "") + "   " + line1
-	_card_label(line1, 0.115, 0.892, 0.89, 0.922, 21,
-		Color(1.0, 0.90, 0.65))
+	_card_label(line1, 0.115, 0.882, 0.89, 0.906, 20,
+		Color(1.0, 0.90, 0.65), HORIZONTAL_ALIGNMENT_LEFT,
+		true, true)
 	var gambits: Array = c.get("gambits", [])
 	# Locked reads as a goal with its earn source named
 	# (TODO 5): no bare "0 lines" before first capture.
@@ -655,9 +658,19 @@ func _refresh() -> void:
 	var gambits_unlocked: bool = gs_card == null \
 		or not gs_card.empire_live \
 		or gs_card.gambits_unlocked()
+	# Parents named from the codex they retired to
+	# (TODO 7); demo and fresh cards read first of
+	# its line, never a bare id.
+	var codex_now: Array = gs_card.codex \
+		if gs_card != null else []
+	_card_label(BattleRead.lineage_card_text(c, codex_now),
+		0.115, 0.906, 0.89, 0.930, 20,
+		Color(0.92, 0.85, 0.70), HORIZONTAL_ALIGNMENT_LEFT,
+		true, true)
 	_card_label(BattleRead.gambit_card_text(
-		gambits_unlocked, gambits.size()), 0.115, 0.922,
-		0.89, 0.952, 21, Color(0.88, 0.92, 1.0))
+		gambits_unlocked, gambits.size()), 0.115, 0.930,
+		0.89, 0.954, 20, Color(0.88, 0.92, 1.0),
+		HORIZONTAL_ALIGNMENT_LEFT, true, true)
 	var counter := _label(layer, "%d / %d" % [_index + 1, roster.size()],
 		Vector2(24, 30), 30, Color(0.85, 0.85, 0.95))
 	counter.name = "Counter"

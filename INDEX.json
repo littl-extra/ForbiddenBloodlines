@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 224,
+ "file_count": 225,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10834,
-   "bytes": 341374
+   "lines": 10910,
+   "bytes": 343125
   },
   {
    "path": "README.md",
@@ -1286,8 +1286,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 684,
-   "bytes": 25039,
+   "lines": 697,
+   "bytes": 25572,
    "functions": [
     {
      "name": "wide_rect",
@@ -1372,7 +1372,7 @@
     },
     {
      "name": "_unhandled_input",
-     "line": 670,
+     "line": 683,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2372,
-   "bytes": 113357,
+   "lines": 2427,
+   "bytes": 115992,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -2460,8 +2460,8 @@
   {
    "path": "src/battle_read.gd",
    "kind": "gd",
-   "lines": 613,
-   "bytes": 20222,
+   "lines": 650,
+   "bytes": 21545,
    "functions": [
     {
      "name": "side_color",
@@ -2504,60 +2504,60 @@
     },
     {
      "name": "tile_spec",
-     "line": 242,
+     "line": 279,
      "args": "kind: String"
     },
     {
      "name": "terrain_color",
-     "line": 265,
+     "line": 302,
      "args": "level: int, kind: String = \"\"",
      "doc": "Terrain tiers stay distinct under the move wash: deep meadow low, meadow, dry olive, pale stone high. Painted ground kinds override with their own hue."
     },
     {
      "name": "capture_state",
-     "line": 289,
+     "line": 326,
      "args": "state: Dictionary",
      "doc": "Capture path in plain button words (Micheal, 2026-12-26: Keep useless, go). One verb: Net. Any stunned wild foe is the moment; before that the button says the plain next step, fill poise. Ready means the core would capture on tap."
     },
     {
      "name": "matchup_word",
-     "line": 341,
+     "line": 378,
      "args": "matchup: int",
      "doc": "Matchup in one plain word. 99 means no matchup was read, so no word prints."
     },
     {
      "name": "mini_word",
-     "line": 396,
+     "line": 433,
      "args": "u: Dictionary",
      "doc": "The one word a mini plate may carry. Capture state outranks everything: a stunned wild foe is the net moment and says so. Trait and long status lists never print here; the target card owns those."
     },
     {
      "name": "chip_shows_name",
-     "line": 471,
+     "line": 508,
      "args": "index: int",
      "doc": "Strip faces carry no names at all. Six truncated names repeated the plates as noise."
     },
     {
      "name": "chevron_offset",
-     "line": 477,
+     "line": 514,
      "args": "t: float, reduce_motion: bool",
      "doc": "Actor chevron bob: fast, small, bounded. Reduce motion parks it at rest through the same call."
     },
     {
      "name": "chip_width",
-     "line": 485,
+     "line": 522,
      "args": "panel_w: float, count: int",
      "doc": "Strip face width inside the panel: every living unit up to the cap shares the row, never overflow."
     },
     {
      "name": "why_fit",
-     "line": 514,
+     "line": 551,
      "args": "wide: bool",
      "doc": "Skill why fit: the longest whys wrap to two lines (Ram numbers, Smoke Veil reach). Font height runs about 1.45x font size, so the old area (46px portrait, 40px landscape, spacing 3) held one line and clipped the poise number and the reach word. Offsets and spacing here hold both lines whole inside t"
     },
     {
      "name": "bar_spec",
-     "line": 604,
+     "line": 641,
      "args": ""
     }
    ],
@@ -3647,8 +3647,8 @@
   {
    "path": "src/fusion.gd",
    "kind": "gd",
-   "lines": 297,
-   "bytes": 11900,
+   "lines": 300,
+   "bytes": 11979,
    "functions": [
     {
      "name": "_stats_of",
@@ -3668,7 +3668,7 @@
     },
     {
      "name": "confirm",
-     "line": 277,
+     "line": 280,
      "args": "roster: Array, inventory: Dictionary, result: Dictionary",
      "doc": "Confirm a previewed fusion against a roster and inventory. Parents leave the roster and stay in the returned codex."
     }
@@ -5546,8 +5546,8 @@
   {
    "path": "tests/test_battle_read.gd",
    "kind": "gd",
-   "lines": 651,
-   "bytes": 25569,
+   "lines": 687,
+   "bytes": 26947,
    "functions": [
     {
      "name": "check",
@@ -5924,8 +5924,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 488,
-   "bytes": 21263,
+   "lines": 510,
+   "bytes": 22254,
    "functions": [
     {
      "name": "check",
@@ -10023,6 +10023,38 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on limb silhouette renders: six pure limbs, six foreign limbs on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/limbs_render.gd"
+  },
+  {
+   "path": "tools/lineagewords_render.gd",
+   "kind": "gd",
+   "lines": 86,
+   "bytes": 2683,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures",
+    "Fusion"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd",
+    "res://src/fusion.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Lineage words render (TODO 7): fused child card naming its codex parents in the third bottom line, signature and gambit lines whole beside it, one orientation per run: godot --path . \\ --resolution 720x1280 \\ -s tools/lineagewords_render.gd -- portrait"
   },
   {
    "path": "tools/maplove_render.gd",

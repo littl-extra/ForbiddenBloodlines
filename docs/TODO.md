@@ -2359,6 +2359,34 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 7: look genome and card
   lineage words audit.
 
+- Parents reach the card 2026-12-27 (watchdog):
+  look genome and card lineage audit. Parents lived
+  only as lineage ids on the child and codex rows no
+  surface showed, so a fusion's history vanished at
+  confirm; and look.pattern named the other parent's
+  dominant while the body bleeds the chosen second,
+  so picking the other parent's second made the
+  genome lie. Card carries a third bottom line now
+  (Parents named from the codex, ancestry species
+  cover a missing row, unresolved stays honest,
+  no parents reads first of its line; three lines
+  fit-shrunk in the band two held, eyes caught the
+  gambit line riding the frame ornament, band moved
+  up). Pattern pays the chosen second, default
+  unchanged. Pins in test_battle_read and
+  test_fusion, red before green; render tool
+  tools/lineagewords_render.gd. 22 of 23 suites
+  green, zero script errors (2,984 PASS); eyes both
+  orientations, parents, signature, and gambit lines
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 7. Baseline
+  red unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice and the pipe. Next in
+  item 7: look genome body consumption audit
+  (posture, skin, ear, and tail-tip fields still
+  unread by the body).
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,

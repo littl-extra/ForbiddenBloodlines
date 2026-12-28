@@ -647,5 +647,41 @@ func _init() -> void:
 		main_src.contains("_battle_xp")
 		and main_src.contains("_battle_level_ups"))
 
+	# Lineage words (TODO 7): parents lived only as ids
+	# and codex rows no surface showed; the card names
+	# them, ancestry species cover a missing codex row,
+	# and a creature with no parents says so plain.
+	check("lineage first of its line",
+		BattleRead.lineage_card_text({"lineage": []})
+		== "Lineage: first of its line")
+	check("lineage names codex parents",
+		BattleRead.lineage_card_text(
+			{"lineage": ["k1", "s1"]},
+			[{"id": "k1", "name": "Ember Pup"},
+				{"id": "s1", "name": "Crag Turtle"}])
+		== "Parents: Ember Pup + Crag Turtle")
+	check("lineage ancestry covers missing codex",
+		BattleRead.lineage_card_text(
+			{"lineage": ["k1", "gone"],
+				"look": {"ancestry": ["Ember Pup",
+					"Crag Turtle"]}},
+			[{"id": "k1", "name": "Ember Pup"}])
+		== "Parents: Ember Pup + Crag Turtle")
+	check("lineage unresolved stays honest",
+		BattleRead.lineage_card_text(
+			{"lineage": ["gone_a", "gone_b"]}, [])
+		== "Parents: kept in the lineage codex")
+	check("lineage junk clamps",
+		BattleRead.lineage_card_text(
+			{"lineage": "k1"}, "nope")
+		== "Lineage: first of its line"
+		and BattleRead.lineage_card_text(
+			{"lineage": ["k1", "s1"]},
+			["junk", {"id": "k1", "name": ""},
+				{"id": "s1", "name": "Crag Turtle"}])
+		== "Parents: kept in the lineage codex")
+	check("roster card reads pure lineage text",
+		roster_src.contains("BattleRead.lineage_card_text"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

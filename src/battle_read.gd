@@ -218,6 +218,43 @@ static func growth_card_text(creature: Dictionary) -> String:
 		bond_word]
 
 
+## Lineage words (TODO 7): parents lived only as ids
+## on the child and rows in the codex no surface
+## showed, so a fusion's history vanished at confirm.
+## One pure read for the card: codex names first, the
+## look genome ancestry species cover a missing row,
+## unresolved parents stay honest, no parents reads
+## as the start of a line. Junk clamps, never crashes.
+static func lineage_card_text(creature: Dictionary,
+		codex: Variant = []) -> String:
+	var lineage: Variant = creature.get("lineage", [])
+	if not lineage is Array or lineage.is_empty():
+		return "Lineage: first of its line"
+	var names_by_id := {}
+	if codex is Array:
+		for row in codex:
+			if row is Dictionary:
+				var row_name := String(
+					row.get("name", "")).strip_edges()
+				if row_name != "":
+					names_by_id[String(row.get("id", ""))] \
+						= row_name
+	var look: Variant = creature.get("look", {})
+	var ancestry: Array = []
+	if look is Dictionary and look.get("ancestry") is Array:
+		ancestry = look["ancestry"]
+	var words: Array = []
+	for i in lineage.size():
+		var word := String(names_by_id.get(
+			String(lineage[i]), ""))
+		if word == "" and i < ancestry.size():
+			word = String(ancestry[i]).strip_edges()
+		if word == "":
+			return "Parents: kept in the lineage codex"
+		words.append(word)
+	return "Parents: " + " + ".join(words)
+
+
 static func victory_text(winner: String, captured: int,
 		first_capture: bool, xp: int = 0,
 		level_ups: Array = []) -> String:

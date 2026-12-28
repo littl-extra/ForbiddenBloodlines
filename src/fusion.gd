@@ -245,13 +245,16 @@ static func preview(a: Dictionary, b: Dictionary, opts: Dictionary = {}) -> Dict
 		"immunity": Bloodlines.immunity_for(second),
 		"species": String(dominant_parent.get("species", "")),
 		# Look genome, Jade Cocoon pattern: posture from the
-		# dominant parent, skin and pattern bleed from the
-		# other, tint by bloodline ratio. Deterministic, so
-		# the lab preview is exactly the child you get.
+		# dominant parent, skin from the other, pattern
+		# bleed in the chosen second bloodline the body
+		# wears (the other parent's second when picked,
+		# not its dominant), tint by bloodline ratio.
+		# Deterministic, so the lab preview is exactly
+		# the child you get.
 		"look": {
 			"posture_species": String(dominant_parent.get("species", "")),
 			"skin_species": String(other_parent.get("species", "")),
-			"pattern": String(other_parent.get("dominant", "")),
+			"pattern": second,
 			"pattern_ratio": 0.34,
 			"iris": second,
 			"ear_source": String(other_parent.get("species", "")),
