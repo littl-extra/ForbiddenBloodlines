@@ -372,7 +372,14 @@ func objective() -> String:
 				if not _node_claimed("farmstead"):
 					return "Objective: the dens are empty until tomorrow. Claim the Old Farmstead meanwhile."
 				return "Objective: the dens are empty until tomorrow. End Day and hunt again."
-			if expedition.day == 1:
+			# Day one names the Thorn Den only while it
+			# stands live: won without a capture, it is
+			# empty and Fight refuses there, while the
+			# ring already stands on a live den. Words
+			# and ring name the same hunt.
+			if expedition.day == 1 and int(expedition \
+					.node_by_id("den_briar") \
+					.get("respawn_days", 1)) <= 0:
 				return "Objective: march to the Thorn Den and Fight. Stun a wild creature and Net it."
 			return "Objective: capture a wild creature. Poise bar full means stunned; then Net."
 		"reclaim":

@@ -230,7 +230,17 @@ func _init() -> void:
 	var gs4 = GameState.new()
 	gs4.new_game(11)
 	check("day one ring on Thorn Den", gs4.objective_target() == "den_briar")
+	check("day one words name the live Thorn Den",
+		"Thorn Den" in gs4.objective())
 	gs4.expedition.node_by_id("den_briar")["respawn_days"] = 2
+	# Won day one without a capture: the Thorn Den stands
+	# empty, so the words stop naming it and agree with
+	# the ring on a live den instead of sending the
+	# player to a Fight the empty den refuses.
+	check("empty Thorn Den stops naming itself day one",
+		"Thorn Den" not in gs4.objective()
+		and "capture a wild creature" in gs4.objective()
+		and gs4.objective_target() in ["den_mire", "den_fang"])
 	gs4.expedition.day = 2
 	check("empty den ring moves to a live den",
 		gs4.objective_target() in ["den_mire", "den_fang"])

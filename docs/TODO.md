@@ -3153,6 +3153,25 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Empty Thorn Den stops naming itself 2026-12-28
+  (watchdog): empire-runs-itself audit. Day one won
+  at the Thorn Den without a capture left it empty,
+  but the objective still said march there and Fight,
+  a Fight the empty den refuses, while the ring
+  already stood on a live den: words and ring named
+  different hunts. Day one names the Thorn Den only
+  while it stands live; empty, the generic capture
+  words agree with the ring. Pins in test_empire,
+  red before green, live Thorn Den as control;
+  render tool tools/emptythorn_render.gd. 23 of 23
+  suites green, zero script errors (3,094 PASS
+  counted suite by suite); eyes map both
+  orientations, Bog Den card whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
