@@ -3004,6 +3004,26 @@ does not ship. Introduce the consumers.
   lock (Micheal lock pending, not built unasked),
   then item 9 endgame locks.
 
+- New empire inherits no old seal 2026-12-28
+  (watchdog): empire-runs-itself audit. A takeover
+  seal and a pending fight are session handoffs, and
+  new_game cleared neither: claim a node, leave
+  through Settings to Title instead of Return to Map,
+  start New Game, and the fresh map sealed a takeover
+  the new empire never won. new_game clears both now;
+  load rides through it too. Pins in test_empire, red
+  before green; render tool tools/freshstart_render.gd.
+  22 of 23 suites green, zero script errors (3,075
+  PASS lines counted suite by suite); eyes map both
+  orientations, Day 1 Thorn Den objective whole, no
+  seal. INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that
+  slice and the pipe. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked),
+  then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

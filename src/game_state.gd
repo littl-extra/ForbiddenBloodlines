@@ -45,6 +45,13 @@ func _notification(what: int) -> void:
 
 func new_game(seed_value: int = 20261224) -> void:
 	empire_live = true
+	# Session handoffs belong to the empire that made
+	# them: a takeover seal or pending fight left behind
+	# at the title must not greet the next empire's map
+	# as a win it never won. Load rides through here too.
+	pending_battle = {}
+	if has_meta("takeover_presentation"):
+		remove_meta("takeover_presentation")
 	expedition = Expedition.new(seed_value)
 	homestead = Homestead.new(seed_value)
 	codex = []

@@ -2832,6 +2832,25 @@ func _init() -> void:
 		and String(kopost["assigned_job"]) == "water_brew")
 	gs_kopost.free()
 
+	# A new empire inherits no session handoff from the old
+	# one: claim a node, leave through Settings to Title
+	# instead of Return to Map, start New Game, and the map
+	# must not seal a takeover the new empire never won,
+	# nor carry the old fight as pending.
+	var gs_fresh = GameState.new()
+	gs_fresh.new_game(17)
+	gs_fresh.pending_battle = {"node_id": "farmstead",
+		"units": [], "levels": {}}
+	gs_fresh.set_meta("takeover_presentation", {
+		"node_id": "farmstead",
+		"rewards": {"fiber": 2}, "captured": []})
+	gs_fresh.new_game(17)
+	check("new game clears the old takeover seal",
+		not gs_fresh.has_meta("takeover_presentation"))
+	check("new game clears the old pending battle",
+		gs_fresh.pending_battle.is_empty())
+	gs_fresh.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)
