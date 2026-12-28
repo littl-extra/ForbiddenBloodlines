@@ -2810,6 +2810,28 @@ does not ship. Introduce the consumers.
   lock (Micheal lock pending, not built unasked),
   then item 9 endgame locks.
 
+- Woke benched reads benched 2026-12-28
+  (watchdog): empire-runs-itself audit. The card word
+  and summary paid squad-cap truth, but the night
+  report woke every squad creature "can march again",
+  benched past the cap included. Woke line now reads
+  the same state_word_for truth: worker returns to
+  work, benched wakes benched, marching marches. Pin
+  in test_empire, red before green, marching wake as
+  control; render tool tools/wokereport_render.gd.
+  22 of 23 suites green, zero script errors (2,998
+  PASS recounted suite by suite; prior 3,052 paper
+  did not recount). Eyes farm night report both
+  orientations, portrait both woke lines whole,
+  landscape benched line scrolls, Morning whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that
+  slice and the pipe. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked),
+  then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

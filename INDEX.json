@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 243,
+ "file_count": 244,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11459,
-   "bytes": 356868
+   "lines": 11489,
+   "bytes": 357599
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2821,
-   "bytes": 135104,
+   "lines": 2862,
+   "bytes": 137043,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 871,
-   "bytes": 30367,
+   "lines": 877,
+   "bytes": 30600,
    "functions": [
     {
      "name": "_ready",
@@ -3845,56 +3845,56 @@
     },
     {
      "name": "_node_name",
-     "line": 613,
+     "line": 619,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 622,
+     "line": 628,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 660,
+     "line": 666,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 675,
+     "line": 681,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 686,
+     "line": 692,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 693,
+     "line": 699,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 709,
+     "line": 715,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 731,
+     "line": 737,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 737,
+     "line": 743,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 791,
+     "line": 797,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2619,
-   "bytes": 108096,
+   "lines": 2627,
+   "bytes": 108479,
    "functions": [
     {
      "name": "check",
@@ -11416,6 +11416,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Why-fit render: the longest Head why (Ram numbers) and longest Tail why (Smoke Veil) on the real skill cards, one orientation per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/whyfit_render.gd -- portrait Prints label metrics so a clipped second line is measured, not guessed."
+  },
+  {
+   "path": "tools/wokereport_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1877,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Woke report render (TODO 8): the night report wakes benched past the cap as benched, marching as marching; see test_empire pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/wokereport_render.gd -- portrait"
   },
   {
    "path": "tools/workgate_render.gd",

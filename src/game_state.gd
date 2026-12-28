@@ -596,17 +596,23 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 	for nid in exp.get("respawned", []):
 		lines.append("Wild creatures returned to %s." % _node_name(String(nid)))
 	for cid in exp.get("woke", []):
-		# A worker wakes to its post, not the squad: the
-		# report names the morning it actually gets.
-		var back_to_work := false
+		# A worker wakes to its post, not the squad, and
+		# past the cap a squad creature wakes benched:
+		# the report names the morning it actually gets,
+		# read off the same state word as its card.
+		var morning := "can march again"
 		for creature in roster():
 			if String(creature["id"]) == String(cid):
-				back_to_work = String(creature.get(
-					"assignment", "squad")) == "working"
-		lines.append(("%s woke up and returns to work."
-			if back_to_work else
-			"%s woke up and can march again.")
-			% names.get(String(cid), cid))
+				if String(creature.get(
+						"assignment", "squad")) == "working":
+					morning = "returns to work"
+				elif state_word_for(creature).begins_with(
+						"benched"):
+					morning = "benched, squad full"
+		lines.append("%s woke up%s." % [
+			names.get(String(cid), cid),
+			", " + morning if morning.begins_with("benched")
+				else " and " + morning])
 	return "\n".join(lines)
 
 

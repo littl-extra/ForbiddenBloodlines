@@ -2552,6 +2552,14 @@ func _init() -> void:
 		and hungry_report.count("Slower until fed.") == 1
 		and hungry_report.count("went hungry.") == 3)
 	gs_cap.roster()[4]["assignment"] = "squad"
+	# Woke line pays the same cap truth: benched wakes
+	# benched, never "can march again" past the cap.
+	var woke_report := gs_cap.night_report(
+		{"woke": [gs_cap.roster()[0]["id"],
+			gs_cap.roster()[5]["id"]]}, {})
+	check("woke report names benched, marching control marches",
+		woke_report.contains("woke up, benched, squad full.")
+		and woke_report.count("can march again") == 1)
 	var cap_den: Dictionary = gs_cap.expedition.node_by_id(
 		"den_briar")
 	var cap_fielded := 0
