@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 242,
+ "file_count": 243,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11431,
-   "bytes": 356154
+   "lines": 11459,
+   "bytes": 356868
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2799,
-   "bytes": 134086,
+   "lines": 2821,
+   "bytes": 135104,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 857,
-   "bytes": 29847,
+   "lines": 871,
+   "bytes": 30367,
    "functions": [
     {
      "name": "_ready",
@@ -3845,56 +3845,56 @@
     },
     {
      "name": "_node_name",
-     "line": 599,
+     "line": 613,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 608,
+     "line": 622,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 646,
+     "line": 660,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 661,
+     "line": 675,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 672,
+     "line": 686,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 679,
+     "line": 693,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 695,
+     "line": 709,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 717,
+     "line": 731,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 723,
+     "line": 737,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 777,
+     "line": 791,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2605,
-   "bytes": 107435,
+   "lines": 2619,
+   "bytes": 108096,
    "functions": [
     {
      "name": "check",
@@ -10179,6 +10179,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on hide silhouette renders: six pure hides, six foreign hides on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/hides_render.gd"
+  },
+  {
+   "path": "tools/hungryreport_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1864,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Hungry report render (TODO 8): the night report names each hungry post's real cost, marching slower, worker half work, benched plain; see test_empire pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/hungryreport_render.gd -- portrait"
   },
   {
    "path": "tools/huntrank_render.gd",

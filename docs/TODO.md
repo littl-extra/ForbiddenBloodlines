@@ -2791,6 +2791,25 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Hungry report names the post's cost 2026-12-28
+  (watchdog): empire-runs-itself audit. The card word
+  paid hungry truth by post (marching slower, worker
+  half work, benched plain), but the night report told
+  every hungry creature "Slower until fed", workers
+  and benched included. Report now reads the same
+  state_word_for truth. Pin in test_empire, red before
+  green; render tool tools/hungryreport_render.gd.
+  22 of 23 suites green, zero script errors (3,052
+  PASS); eyes farm night report both orientations,
+  hungry lines and Morning whole, rest scrolls.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that
+  slice and the pipe. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked),
+  then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

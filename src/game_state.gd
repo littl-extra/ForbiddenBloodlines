@@ -552,7 +552,21 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 	for cid in feeding.get("rested", []):
 		lines.append("%s is Tireless and needed no meal tonight." % names.get(String(cid), cid))
 	for cid in feeding.get("hungry", []):
-		lines.append("%s went hungry. Slower until fed." % names.get(String(cid), cid))
+		# Hungry cost by post, same truth as the card
+		# word: marching slower, worker half work,
+		# benched or knocked out plain hungry.
+		var cost := ""
+		for creature in roster():
+			if String(creature["id"]) == String(cid):
+				var hungry_creature: Dictionary = creature.duplicate()
+				hungry_creature["hungry"] = true
+				var word := state_word_for(hungry_creature)
+				if word.ends_with("hungry, slower"):
+					cost = " Slower until fed."
+				elif word.ends_with("hungry, half work"):
+					cost = " Half work until fed."
+		lines.append("%s went hungry.%s" % [
+			names.get(String(cid), cid), cost])
 	var yields: Dictionary = exp.get("yields", {})
 	if yields.is_empty():
 		# Empty pay has two truths: nothing claimed yet, or

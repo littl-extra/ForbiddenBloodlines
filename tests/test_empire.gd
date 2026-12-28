@@ -2538,6 +2538,20 @@ func _init() -> void:
 		and gs_cap.state_word_for(gs_cap.roster()[5])
 			== "benched, squad full, hungry")
 	gs_cap.roster()[5]["hungry"] = false
+	# Night report hungry line pays the same post truth
+	# as the card word: marching slower, worker half
+	# work, benched plain (no fight missed slower).
+	gs_cap.roster()[4]["assignment"] = "working"
+	var hungry_report := gs_cap.night_report({}, {"hungry": [
+		gs_cap.roster()[0]["id"], gs_cap.roster()[4]["id"],
+		gs_cap.roster()[5]["id"]]})
+	check("hungry report names each post's cost",
+		hungry_report.contains("went hungry. Slower until fed.")
+		and hungry_report.contains(
+			"went hungry. Half work until fed.")
+		and hungry_report.count("Slower until fed.") == 1
+		and hungry_report.count("went hungry.") == 3)
+	gs_cap.roster()[4]["assignment"] = "squad"
 	var cap_den: Dictionary = gs_cap.expedition.node_by_id(
 		"den_briar")
 	var cap_fielded := 0
