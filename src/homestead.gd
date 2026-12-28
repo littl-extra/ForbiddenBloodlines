@@ -547,7 +547,11 @@ func meals_available() -> int:
 ## at 3, the fusion and gambit gate, and a full creature eats
 ## plain first so its favorite survives for fusion or a kin
 ## still bonding; a favorite-only night still feeds, with no
-## Bond +1 claimed past the cap.
+## Bond +1 claimed past the cap. Favorites are reserved
+## roster-wide (TODO 8): bonding kin eat favorites in a
+## first pass, so a plain eater earlier in the roster
+## cannot spend the meal another creature would bond on
+## while a different meal stands for it.
 const FULL_BOND := 3
 
 
@@ -556,42 +560,52 @@ func feed_day(roster: Array) -> Dictionary:
 	var hungry: Array = []
 	var bonded: Array = []
 	var rested: Array = []
-	for creature in roster:
-		if String(creature.get("trait", "")) == "tireless" \
-				and bool(creature.get("meal_rest", false)):
-			creature["meal_rest"] = false
-			creature["hungry"] = false
-			rested.append(creature["id"])
-			continue
-		var bond := clampi(int(creature.get("bond", 0)), 0, FULL_BOND)
-		creature["bond"] = bond
-		var favorite := String(Bloodlines.FAVORITE_MEAL.get(creature.get("dominant", ""), ""))
-		if bond < FULL_BOND and favorite != "" and count(favorite) > 0:
-			_add(favorite, -1)
-			creature["bond"] = bond + 1
-			creature["hungry"] = false
-			creature["meal_rest"] = String(
-				creature.get("trait", "")) == "tireless"
-			fed.append(creature["id"])
-			bonded.append(creature["id"])
-			continue
-		var ate := false
-		for meal in MEALS:
-			# Plain before favorite at full bond; the favorite
-			# is the last meal standing, never skipped hungry.
-			if bond >= FULL_BOND and meal == favorite \
-					and meals_available() > count(favorite):
+	var settled: Dictionary = {}
+	# Pass one reserves favorites for bonding kin; pass
+	# two feeds everyone left plain. Rested Tireless
+	# settles in pass one and never reaches pass two.
+	for favorite_pass in [true, false]:
+		for creature in roster:
+			if settled.has(creature["id"]):
 				continue
-			if count(meal) > 0:
-				_add(meal, -1)
+			if String(creature.get("trait", "")) == "tireless" \
+					and bool(creature.get("meal_rest", false)):
+				creature["meal_rest"] = false
 				creature["hungry"] = false
-				creature["meal_rest"] = String(
-					creature.get("trait", "")) == "tireless"
-				fed.append(creature["id"])
-				ate = true
-				break
-		if not ate:
-			creature["hungry"] = true
-			hungry.append(creature["id"])
+				rested.append(creature["id"])
+				settled[creature["id"]] = true
+				continue
+			var bond := clampi(int(creature.get("bond", 0)), 0, FULL_BOND)
+			creature["bond"] = bond
+			var favorite := String(Bloodlines.FAVORITE_MEAL.get(creature.get("dominant", ""), ""))
+			if favorite_pass:
+				if bond < FULL_BOND and favorite != "" and count(favorite) > 0:
+					_add(favorite, -1)
+					creature["bond"] = bond + 1
+					creature["hungry"] = false
+					creature["meal_rest"] = String(
+						creature.get("trait", "")) == "tireless"
+					fed.append(creature["id"])
+					bonded.append(creature["id"])
+					settled[creature["id"]] = true
+				continue
+			var ate := false
+			for meal in MEALS:
+				# Plain before favorite at full bond; the favorite
+				# is the last meal standing, never skipped hungry.
+				if bond >= FULL_BOND and meal == favorite \
+						and meals_available() > count(favorite):
+					continue
+				if count(meal) > 0:
+					_add(meal, -1)
+					creature["hungry"] = false
+					creature["meal_rest"] = String(
+						creature.get("trait", "")) == "tireless"
+					fed.append(creature["id"])
+					ate = true
+					break
+			if not ate:
+				creature["hungry"] = true
+				hungry.append(creature["id"])
 	return {"fed": fed, "hungry": hungry, "bonded": bonded,
 		"rested": rested}

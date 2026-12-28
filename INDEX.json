@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 238,
+ "file_count": 239,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11305,
-   "bytes": 352843
+   "lines": 11335,
+   "bytes": 353570
   },
   {
    "path": "README.md",
@@ -3917,8 +3917,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 597,
-   "bytes": 20877,
+   "lines": 611,
+   "bytes": 21513,
    "functions": [
     {
      "name": "_init",
@@ -4058,7 +4058,7 @@
     },
     {
      "name": "feed_day",
-     "line": 554,
+     "line": 558,
      "args": "roster: Array"
     }
    ],
@@ -5973,8 +5973,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1097,
-   "bytes": 47162,
+   "lines": 1116,
+   "bytes": 47944,
    "functions": [
     {
      "name": "check",
@@ -9841,6 +9841,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Farm rebuild render walk, one orientation per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/farmrebuild_render.gd -- portrait_before Suffix names the shot; size follows the suffix word."
+  },
+  {
+   "path": "tools/favoritereserve_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1817,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Favorite reserve render (TODO 8): a plain eater leaves the favorite for bonding kin; see test_homestead pin; farm shown with the night words. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/favoritereserve_render.gd -- portrait"
   },
   {
    "path": "tools/firstcapture_render.gd",

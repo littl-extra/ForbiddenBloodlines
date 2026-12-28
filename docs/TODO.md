@@ -2702,6 +2702,26 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Favorites reserved for bonding kin 2026-12-28
+  (watchdog): empire-runs-itself audit. Feeding walked
+  the roster in order, so a plain eater ahead of a
+  Shell spent the bread it would bond on while another
+  meal stood, and bond stalled for roster-order luck.
+  Bonding kin eat favorites in a first pass now, plain
+  feeding after; full-bond plain-first and favorite-
+  only feeding unchanged. Pin in test_homestead, red
+  before green; render tool
+  tools/favoritereserve_render.gd. 22 of 23 suites
+  green, zero script errors (3,042 PASS); eyes farm
+  both orientations, favorite line whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

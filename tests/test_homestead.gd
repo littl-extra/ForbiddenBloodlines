@@ -230,6 +230,25 @@ func _init() -> void:
 		and fav_result["bonded"].is_empty()
 		and int(fav_roster[0]["bond"]) == 3)
 
+	# Favorites are reserved for bonding kin (TODO 8):
+	# a plain eater earlier in the roster must not spend
+	# the bread a Shell would bond on while another meal
+	# stands. The plain eater still feeds.
+	var reserve_kitchen = Homestead.new(42)
+	reserve_kitchen.inventory["bread"] = 1
+	reserve_kitchen.inventory["omelet"] = 1
+	var reserve_roster: Array = [
+		{"id": "fang_plain", "dominant": "fang", "bond": 0},
+		{"id": "shell_bonding", "dominant": "shell", "bond": 0},
+	]
+	var reserve_result: Dictionary = reserve_kitchen.feed_day(
+		reserve_roster)
+	check("plain eater leaves favorite for bonding kin",
+		reserve_result["bonded"] == ["shell_bonding"]
+		and reserve_result["fed"].has("fang_plain")
+		and reserve_result["hungry"].is_empty()
+		and int(reserve_roster[1]["bond"]) == 1)
+
 	# Skipped days: one big jump, stations finish their queue only.
 	var skipped = Homestead.new(42)
 	skipped.inventory["flour"] = 3
