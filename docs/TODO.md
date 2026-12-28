@@ -3066,6 +3066,26 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Knocked out parent waits to wake 2026-12-28
+  (watchdog): empire-runs-itself audit. A full-bond
+  pair with one parent knocked out read "grow bond
+  with favorite meals", though bond was already full
+  and the Lab refuses a KO parent: the unlock step
+  is waking, not feeding. The objective now names
+  the knocked out parent, End Day, then fuse; an
+  awake pair still reads Fuse them, and a third
+  full-bond creature awake keeps the fuse objective
+  (sleeping pair only when no awake pair exists).
+  Pins in test_empire, red before green, woken
+  parent as control; render tool
+  tools/kofuse_render.gd. 23 of 23 suites green,
+  zero script errors (3,084 PASS counted suite by
+  suite); eyes farm both orientations, objective
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

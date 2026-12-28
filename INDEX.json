@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 254,
+ "file_count": 255,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11780,
-   "bytes": 364878
+   "lines": 11810,
+   "bytes": 365665
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3076,
-   "bytes": 147283,
+   "lines": 3096,
+   "bytes": 148203,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3697,8 +3697,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 947,
-   "bytes": 33544,
+   "lines": 960,
+   "bytes": 34062,
    "functions": [
     {
      "name": "_ready",
@@ -3771,125 +3771,131 @@
      "args": ""
     },
     {
+     "name": "_full_bond_pair_sleeping",
+     "line": 189,
+     "args": "",
+     "doc": "Full bond counting the knocked out: a pair exists on paper but the Lab refuses a KO parent, so the unlock step is waking, not growing bond already grown."
+    },
+    {
      "name": "_objective_stage",
-     "line": 186,
+     "line": 197,
      "args": ""
     },
     {
      "name": "_net_route",
-     "line": 237,
+     "line": 248,
      "args": "",
      "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
     },
     {
      "name": "objective",
-     "line": 260,
+     "line": 271,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 323,
+     "line": 336,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 392,
+     "line": 405,
      "args": ""
     },
     {
      "name": "state_word_for",
-     "line": 431,
+     "line": 444,
      "args": "creature: Dictionary",
      "doc": "The card word for a roster creature, benched read off the same marching_squad truth battle, fight XP and the warband file pay: awake, on the squad, past cap."
     },
     {
      "name": "roster_summary",
-     "line": 449,
+     "line": 462,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 489,
+     "line": 502,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 507,
+     "line": 520,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore. Hungry is half work on this post too, same as the card word and the hunt: half the rank,"
     },
     {
      "name": "assign_to_squad",
-     "line": 539,
+     "line": 552,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 556,
+     "line": 569,
      "args": "",
      "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 577,
+     "line": 590,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 663,
+     "line": 676,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 672,
+     "line": 685,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 710,
+     "line": 723,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 725,
+     "line": 738,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 736,
+     "line": 749,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 743,
+     "line": 756,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 759,
+     "line": 772,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 781,
+     "line": 794,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 787,
+     "line": 800,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 845,
+     "line": 858,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5725,8 +5731,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2900,
-   "bytes": 119984,
+   "lines": 2913,
+   "bytes": 120602,
    "functions": [
     {
      "name": "check",
@@ -10432,6 +10438,36 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Item art render walk: farm sow/kitchen/eggs faces, map craft-net gear, lab meal, battle gambit manual."
+  },
+  {
+   "path": "tools/kofuse_render.gd",
+   "kind": "gd",
+   "lines": 58,
+   "bytes": 1798,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Knocked out parent render (TODO 8): a full-bond parent knocked out, so the objective names waking tomorrow instead of growing bond already grown and sending the pair to the Lab to be refused. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/kofuse_render.gd -- portrait"
   },
   {
    "path": "tools/konight_render.gd",

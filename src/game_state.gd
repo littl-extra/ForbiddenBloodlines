@@ -183,6 +183,17 @@ func _full_bond_pair() -> bool:
 	return ready >= 2
 
 
+## Full bond counting the knocked out: a pair exists on
+## paper but the Lab refuses a KO parent, so the unlock
+## step is waking, not growing bond already grown.
+func _full_bond_pair_sleeping() -> bool:
+	var bonded := 0
+	for creature in expedition.roster:
+		if int(creature.get("bond", 0)) >= Fusion.FULL_BOND:
+			bonded += 1
+	return bonded >= 2 and not _full_bond_pair()
+
+
 func _objective_stage() -> String:
 	if expedition == null:
 		return ""
@@ -301,6 +312,8 @@ func objective() -> String:
 				return "Objective: fusion locks with only two. Capture a third, then fuse a chimera."
 			if _full_bond_pair():
 				return "Objective: two creatures hold full bond. Fuse them in the Lab, then take a stronghold."
+			if _full_bond_pair_sleeping():
+				return "Objective: a full-bond parent is knocked out and wakes tomorrow. End Day, then fuse in the Lab."
 			return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
 		"stronghold_last":
 			for node in expedition.nodes:

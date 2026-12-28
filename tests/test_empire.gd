@@ -2874,6 +2874,19 @@ func _init() -> void:
 	check("third creature restores the fuse objective",
 		gs_pair.objective().contains("Fuse them")
 		and gs_pair.objective_target() == "")
+	# A knocked out full-bond parent is not a bond
+	# problem: bond is already full, the Lab refuses
+	# the KO parent, and the step that unlocks fusion
+	# is waking tomorrow. The objective must say so,
+	# not send the player growing bond already grown.
+	gs_pair.roster()[1]["ko_days"] = 1
+	check("knocked out full-bond parent waits to wake",
+		gs_pair.objective().contains("wakes tomorrow")
+		and not gs_pair.objective().contains("grow bond")
+		and gs_pair.objective_target() == "")
+	gs_pair.roster()[1]["ko_days"] = 0
+	check("woken full-bond parent restores fuse objective",
+		gs_pair.objective().contains("Fuse them"))
 	gs_pair.free()
 
 	# Pause saves a live empire; the fresh state behind the
