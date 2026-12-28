@@ -201,6 +201,35 @@ func _init() -> void:
 	check("third creature hungry, not dead", result["hungry"] == ["kiln_one"])
 	check("meals spent", kitchen.meals_available() == 0)
 
+	# Full bond is full (TODO 6): bond caps at 3, a full
+	# creature eats plain first so its favorite survives
+	# for fusion or a kin still bonding, and a favorite-only
+	# night feeds without claiming Bond +1 past the cap.
+	var full_kitchen = Homestead.new(42)
+	full_kitchen.inventory["bread"] = 1
+	full_kitchen.inventory["omelet"] = 1
+	var full_roster: Array = [
+		{"id": "shell_full", "dominant": "shell", "bond": 3},
+	]
+	var full_result: Dictionary = full_kitchen.feed_day(full_roster)
+	check("full bond eats plain, favorite saved",
+		int(full_kitchen.count("bread")) == 1
+		and int(full_kitchen.count("omelet")) == 0
+		and full_result["fed"] == ["shell_full"])
+	check("full bond stays at cap, no bonded claim",
+		int(full_roster[0]["bond"]) == 3
+		and full_result["bonded"].is_empty())
+	var fav_only = Homestead.new(42)
+	fav_only.inventory["bread"] = 1
+	var fav_roster: Array = [
+		{"id": "shell_fav", "dominant": "shell", "bond": 7},
+	]
+	var fav_result: Dictionary = fav_only.feed_day(fav_roster)
+	check("favorite-only night feeds, legacy bond clamps",
+		fav_result["fed"] == ["shell_fav"]
+		and fav_result["bonded"].is_empty()
+		and int(fav_roster[0]["bond"]) == 3)
+
 	# Skipped days: one big jump, stations finish their queue only.
 	var skipped = Homestead.new(42)
 	skipped.inventory["flour"] = 3

@@ -202,15 +202,41 @@ static func gambit_card_text(unlocked: bool,
 	return "Gambits: %d line%s" % [n, "" if n == 1 else "s"]
 
 
+## Growth words (TODO 6): level and XP lived only in core,
+## no surface named them, and bond could read past its cap.
+## One pure read for the card; junk clamps to shipped truth
+## (levels 1 to 10, threshold 100 x level, bond full at 3).
+static func growth_card_text(creature: Dictionary) -> String:
+	var level := clampi(int(creature.get("level", 1)), 1, 10)
+	var bond := clampi(int(creature.get("bond", 0)), 0, 3)
+	var bond_word := "bond full" if bond >= 3 \
+		else "bond %d/3" % bond
+	if level >= 10:
+		return "Lv 10 max · %s" % bond_word
+	var xp := clampi(int(creature.get("xp", 0)), 0, 100 * level - 1)
+	return "Lv %d · XP %d/%d · %s" % [level, xp, 100 * level,
+		bond_word]
+
+
 static func victory_text(winner: String, captured: int,
-		first_capture: bool) -> String:
+		first_capture: bool, xp: int = 0,
+		level_ups: Array = []) -> String:
+	var growth := ""
+	if xp > 0:
+		growth = "\nSquad earned %d XP." % xp
+		if not level_ups.is_empty():
+			var names: Array = []
+			for entry in level_ups:
+				names.append(String(entry))
+			growth += " Level up: %s." % ", ".join(names)
 	if winner != "player":
 		return "Defeat.\nKnocked out, never lost. " \
-			+ "Rest and return."
+			+ "Rest and return." + growth
 	if first_capture and captured > 0:
 		return "Victory!\nCaptured %d. " % captured \
-			+ "Gambits and Auto unlocked."
-	return "Victory!\nCaptured %d. The empire grows." % captured
+			+ "Gambits and Auto unlocked." + growth
+	return "Victory!\nCaptured %d. The empire grows." % captured \
+		+ growth
 
 
 static func tile_spec(kind: String) -> Dictionary:

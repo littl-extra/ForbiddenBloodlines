@@ -614,5 +614,38 @@ func _init() -> void:
 	check("roster card reads pure gambit text",
 		roster_src.contains("BattleRead.gambit_card_text"))
 
+	# Bond and XP words (TODO 6): level/XP reach the card
+	# and the victory panel, caps read as caps, junk clamps.
+	check("growth card names level xp bond",
+		BattleRead.growth_card_text(
+			{"level": 4, "xp": 30, "bond": 2})
+		== "Lv 4 · XP 30/400 · bond 2/3")
+	check("growth card caps read max and full",
+		BattleRead.growth_card_text(
+			{"level": 10, "xp": 999, "bond": 3})
+		== "Lv 10 max · bond full")
+	check("growth card junk clamps",
+		BattleRead.growth_card_text(
+			{"level": 99, "xp": -5, "bond": 7})
+		== "Lv 10 max · bond full"
+		and BattleRead.growth_card_text({})
+		== "Lv 1 · XP 0/100 · bond 0/3")
+	check("victory names xp and level up",
+		BattleRead.victory_text("player", 1, false, 40,
+			["Ember Pup"]).contains("Squad earned 40 XP")
+		and BattleRead.victory_text("player", 1, false, 40,
+			["Ember Pup"]).contains("Level up: Ember Pup"))
+	check("defeat still names earned xp",
+		BattleRead.victory_text("wild", 0, false, 10, [])
+		.contains("Squad earned 10 XP"))
+	check("no xp no growth line",
+		not BattleRead.victory_text("player", 1, false)
+		.contains("XP"))
+	check("roster card reads pure growth text",
+		roster_src.contains("BattleRead.growth_card_text"))
+	check("main victory passes resolved xp",
+		main_src.contains("_battle_xp")
+		and main_src.contains("_battle_level_ups"))
+
 	print("BATTLE_READ %d PASS %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

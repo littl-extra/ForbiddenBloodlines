@@ -304,8 +304,14 @@ func _card_label(text: String, x0: float, y0: float, x1: float,
 	label.clip_text = true
 	var font_size := _fs(size)
 	if fit:
-		var card_w := _card.size.x if _card != null \
-			and _card.size.x > 0.0 else 640.0
+		# Authored card width by orientation, never the
+		# live size: on landscape entry the card still
+		# measures portrait-wide at first refresh, so fit
+		# promised room the settled card does not have
+		# and long sub lines clipped both ends (TODO 6).
+		var view := get_viewport().get_visible_rect().size
+		var card_w := wide_rect("card", view).size.x \
+			if Screen.is_wide(view) else 640.0
 		font_size = fit_font_size(text, font_size,
 			(x1 - x0) * card_w)
 	label.add_theme_font_size_override("font_size", font_size)
@@ -565,8 +571,8 @@ func _refresh() -> void:
 	var species := String(c.get("species", ""))
 	if species != "" and species != String(c["name"]):
 		blood = species + "   " + blood
-	var sub := "%s · bond %d/3 · %s" % [blood, int(c.get("bond", 0)),
-		GameState.state_word(c)]
+	var sub := "%s · %s · %s" % [blood,
+		BattleRead.growth_card_text(c), GameState.state_word(c)]
 	_card_label(sub, 0.20, 0.112, 0.80, 0.148, 20,
 		accent.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER,
 		false, true)

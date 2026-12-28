@@ -451,8 +451,9 @@ func night_report(exp: Dictionary, feeding: Dictionary) -> String:
 		var meal := ""
 		for creature in roster():
 			if String(creature["id"]) == String(cid):
-				meal = String(Bloodlines.FAVORITE_MEAL.get(
-					creature.get("dominant", ""), "")).replace("_", " ")
+				meal = Bloodlines.display_name(String(
+					Bloodlines.FAVORITE_MEAL.get(
+						creature.get("dominant", ""), "")))
 		lines.append("%s ate a favorite (%s). Bond +1." % [names.get(String(cid), cid), meal])
 	var plain: Array = []
 	for cid in feeding.get("fed", []):

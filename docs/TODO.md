@@ -2257,6 +2257,41 @@ does not ship. Introduce the consumers.
   6: bond feeding favorites / XP levels 1-10 words
   audit.
 
+- Bond caps, growth words reach the player
+  2026-12-27 (watchdog): bond/XP audit. Nightly feeding
+  grew bond past full (7/3 on the card) and a full
+  creature ate its favorite every night for nothing;
+  level and XP lived only in core, no surface named
+  them, victory swallowed the XP and level-ups core
+  paid, max level banked an XP pile in the save, and
+  the night report printed the favorite meal raw.
+  Bond caps at 3 now, full eats plain first so the
+  favorite survives for fusion or kin still bonding,
+  favorite-only still feeds with no Bond +1 claimed,
+  legacy bond clamps. One pure growth read on the card
+  (Lv, XP toward next, bond or bond full, junk
+  clamped); victory and defeat name squad XP and level
+  ups; award_xp clamps and banks nothing at cap; meal
+  reads display name. Eyes caught the XP line hiding
+  under the Return button (panel grown, words whole
+  above it) and the card sub clipping landscape on
+  entry (fit measured the stale portrait card width;
+  authored width by orientation now). Pins in
+  test_homestead, test_battle_read, test_expedition,
+  red before green; render tool
+  tools/growthwords_render.gd. 22 of 23 suites green,
+  zero script errors (2,966 PASS); eyes card and
+  victory both orientations, words whole (portrait
+  card Settings/Map overlay in xvfb renders,
+  pre-existing; phone verdict decides). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 6. Baseline red unchanged,
+  not this slice: test_expedition 6 FAIL (den
+  fight/respawn/preview, march chip); main front owns
+  that slice and the pipe. Next: item 7 fusion and
+  feeding engine audit (lab preview exact, meal picks
+  dominant, part picker, cost have/need).
+
 - Capture joins roster, gambits and Auto unlock.
   FFXII lines ON/OFF reorder, compound AND/NOT.
   Catalog earn ladder: Micheal lock pending. Player gambits/automation later, earned, not day one. Tier 1 top best, starter Tier 4, fusion climbs 4 to 1.

@@ -541,8 +541,8 @@ func battle_roster(node: Dictionary) -> Array:
 ## each level +3% HP/Power/Guard/Poise. Speed never
 ## scales, same law as tier.
 static func award_xp(creature: Dictionary, amount: int) -> int:
-	var level := int(creature.get("level", 1))
-	var xp := int(creature.get("xp", 0)) + amount
+	var level := clampi(int(creature.get("level", 1)), 1, 10)
+	var xp := maxi(int(creature.get("xp", 0)), 0) + maxi(amount, 0)
 	var gained := 0
 	while level < 10 and xp >= 100 * level:
 		xp -= 100 * level
@@ -555,7 +555,9 @@ static func award_xp(creature: Dictionary, amount: int) -> int:
 					float(stats[key]) * 1.03)))
 		creature["stats"] = stats
 	creature["level"] = level
-	creature["xp"] = xp
+	# At the cap XP has nowhere to go; it does not pile up
+	# in the save behind a max level word.
+	creature["xp"] = 0 if level >= 10 else xp
 	return gained
 
 

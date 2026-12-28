@@ -487,7 +487,14 @@ func meals_available() -> int:
 ## a Tireless creature that went hungry stays due the next day
 ## instead of resting on an empty stomach. The rested list
 ## names who skipped, so the night report can say why no meal
-## was spent on them.
+## was spent on them. Full bond is full (TODO 6): bond caps
+## at 3, the fusion and gambit gate, and a full creature eats
+## plain first so its favorite survives for fusion or a kin
+## still bonding; a favorite-only night still feeds, with no
+## Bond +1 claimed past the cap.
+const FULL_BOND := 3
+
+
 func feed_day(roster: Array) -> Dictionary:
 	var fed: Array = []
 	var hungry: Array = []
@@ -500,10 +507,12 @@ func feed_day(roster: Array) -> Dictionary:
 			creature["hungry"] = false
 			rested.append(creature["id"])
 			continue
+		var bond := clampi(int(creature.get("bond", 0)), 0, FULL_BOND)
+		creature["bond"] = bond
 		var favorite := String(Bloodlines.FAVORITE_MEAL.get(creature.get("dominant", ""), ""))
-		if favorite != "" and count(favorite) > 0:
+		if bond < FULL_BOND and favorite != "" and count(favorite) > 0:
 			_add(favorite, -1)
-			creature["bond"] = int(creature.get("bond", 0)) + 1
+			creature["bond"] = bond + 1
 			creature["hungry"] = false
 			creature["meal_rest"] = String(
 				creature.get("trait", "")) == "tireless"
@@ -512,6 +521,11 @@ func feed_day(roster: Array) -> Dictionary:
 			continue
 		var ate := false
 		for meal in MEALS:
+			# Plain before favorite at full bond; the favorite
+			# is the last meal standing, never skipped hungry.
+			if bond >= FULL_BOND and meal == favorite \
+					and meals_available() > count(favorite):
+				continue
 			if count(meal) > 0:
 				_add(meal, -1)
 				creature["hungry"] = false

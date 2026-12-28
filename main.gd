@@ -63,6 +63,11 @@ var auto_mode := false
 ## began: a capture here is the first, and the victory
 ## panel names what it earned (TODO 5).
 var _gambits_locked_at_start := false
+## XP the resolved fight paid the squad (TODO 6): core
+## computed it, no surface named it. Stored at resolve,
+## read by the victory panel next refresh.
+var _battle_xp := 0
+var _battle_level_ups: Array = []
 var _auto_button: Button
 var _wait_button: Button
 var _gambits_button: Button
@@ -385,7 +390,10 @@ func _build_ui() -> void:
 	retreat_no.size = Vector2(210, 84)
 	retreat_no.add_theme_font_size_override("font_size", 26)
 	_victory_panel = Panel.new()
-	place(_victory_panel, 0.5, 0.5, 0.5, 0.5, -270, -210, 270, 110)
+	# Taller than the old 320: XP and level-up words
+	# (TODO 6) ride under the capture line, whole
+	# above the button, never behind it.
+	place(_victory_panel, 0.5, 0.5, 0.5, 0.5, -270, -260, 270, 200)
 	var victory_style := StyleBoxFlat.new()
 	victory_style.bg_color = Color(0.08, 0.10, 0.22, 0.97)
 	victory_style.border_color = Color(0.95, 0.78, 0.35)
@@ -396,12 +404,12 @@ func _build_ui() -> void:
 	layer.add_child(_victory_panel)
 	_victory_label = Label.new()
 	_victory_label.position = Vector2(30, 30)
-	_victory_label.size = Vector2(480, 150)
+	_victory_label.size = Vector2(480, 250)
 	_victory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_victory_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_victory_label.add_theme_font_size_override("font_size", 36)
+	_victory_label.add_theme_font_size_override("font_size", 32)
 	_victory_panel.add_child(_victory_label)
-	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 200), func() -> void: _on_exit())
+	_return_button = _button(_victory_panel, "Return to Map", Vector2(120, 310), func() -> void: _on_exit())
 	_return_button.size = Vector2(300, 84)
 	_editor = Panel.new()
 	place(_editor, 0.5, 0.5, 0.5, 0.5, -330, -560, 330, 300)
@@ -1078,6 +1086,8 @@ func _resolve_pending(force_loss: bool = false) -> void:
 					creature["ko_days"] = 1
 	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
 	var result: Dictionary = gs.expedition.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
+	_battle_xp = int(result.get("xp", 0))
+	_battle_level_ups = result.get("level_ups", [])
 	# Takeover presentation handoff: session meta only,
 	# never a save field. The map seal panel reads the
 	# claim and rewards core just paid, shows once,
@@ -3715,7 +3725,8 @@ func _refresh() -> void:
 			if bool(u["captured"]):
 				captured += 1
 		_victory_label.text = BattleRead.victory_text(
-			winner, captured, _gambits_locked_at_start)
+			winner, captured, _gambits_locked_at_start,
+			_battle_xp, _battle_level_ups)
 		_victory_panel.visible = true
 		if winner == "player":
 			# The standing squad hops, staggered, never in

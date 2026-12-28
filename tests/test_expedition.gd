@@ -844,5 +844,18 @@ func _init() -> void:
 	scene.queue_free()
 	await process_frame
 
+	# XP cap truth (TODO 6): level 10 banks no XP pile,
+	# junk level/xp/amount clamp instead of drifting.
+	var capped := {"level": 10, "xp": 500, "stats": {"hp": 10}}
+	check("max level banks no xp pile",
+		Expedition.award_xp(capped, 100) == 0
+		and int(capped["level"]) == 10
+		and int(capped["xp"]) == 0)
+	var junk_xp := {"level": 0, "xp": -50, "stats": {"hp": 10}}
+	check("junk xp clamps, real award still lands",
+		Expedition.award_xp(junk_xp, 30) == 0
+		and int(junk_xp["level"]) == 1
+		and int(junk_xp["xp"]) == 30)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
