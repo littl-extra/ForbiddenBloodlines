@@ -469,6 +469,9 @@ func assign_to_work(creature_id: String, job: String = "") -> bool:
 ## workers on Guard and Hunt work guard one node per job
 ## rank. A knocked out guard keeps the post but covers
 ## nothing until it wakes, same as every other chore.
+## Hungry is half work on this post too, same as the card
+## word and the hunt: half the rank, rounded up so a
+## rank one watch still stands over its one node.
 func refresh_guards() -> Array:
 	if expedition == null or homestead == null:
 		return []
@@ -478,9 +481,12 @@ func refresh_guards() -> Array:
 			continue
 		if int(worker.get("ko_days", 0)) > 0:
 			continue
+		var rank: int = homestead.job_rank(worker, "guard_hunt")
+		if bool(worker.get("hungry", false)):
+			rank = (rank + 1) / 2
 		guards.append({
 			"name": String(worker.get("name", worker.get("id", ""))),
-			"rank": homestead.job_rank(worker, "guard_hunt"),
+			"rank": rank,
 		})
 	return expedition.apply_guard_coverage(guards)
 

@@ -2305,6 +2305,22 @@ func _init() -> void:
 	gs_guard.refresh_guards()
 	check("woken guard stands watch again",
 		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
+	# Hungry is half work on every post, guard included:
+	# a tier 2 watch covers two nodes fed, one hungry,
+	# never the full rank on an empty stomach.
+	gs_guard.roster()[1]["tier"] = 2
+	gs_guard.refresh_guards()
+	check("fed tier two guard covers both claims",
+		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"])
+		and bool(gs_guard.expedition.node_by_id("sawmill")["guarded"]))
+	gs_guard.roster()[1]["hungry"] = true
+	gs_guard.refresh_guards()
+	check("hungry guard covers half its rank",
+		bool(gs_guard.expedition.node_by_id("farmstead")["guarded"])
+		and not bool(gs_guard.expedition.node_by_id("sawmill")["guarded"]))
+	gs_guard.roster()[1]["hungry"] = false
+	gs_guard.roster()[1]["tier"] = 1
+	gs_guard.refresh_guards()
 	var fiber_before := int(gs_guard.inventory.get("fiber", 0))
 	for d in range(30):
 		gs_guard.end_day()
