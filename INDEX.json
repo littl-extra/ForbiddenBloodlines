@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 232,
+ "file_count": 233,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11128,
-   "bytes": 348338
+   "lines": 11156,
+   "bytes": 348969
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2580,
-   "bytes": 123673,
+   "lines": 2600,
+   "bytes": 124631,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3911,8 +3911,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 567,
-   "bytes": 19442,
+   "lines": 570,
+   "bytes": 19587,
    "functions": [
     {
      "name": "_init",
@@ -4052,12 +4052,12 @@
     },
     {
      "name": "meals_available",
-     "line": 500,
+     "line": 503,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 524,
+     "line": 527,
      "args": "roster: Array"
     }
    ],
@@ -5972,8 +5972,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1004,
-   "bytes": 43369,
+   "lines": 1012,
+   "bytes": 43726,
    "functions": [
     {
      "name": "check",
@@ -10026,6 +10026,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on hide silhouette renders: six pure hides, six foreign hides on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/hides_render.gd"
+  },
+  {
+   "path": "tools/huntrank_render.gd",
+   "kind": "gd",
+   "lines": 58,
+   "bytes": 1650,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Hunt rank render (TODO 8): a rank 4 Fang on Guard and Hunt brings 4 meat home in a day. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/huntrank_render.gd -- portrait"
   },
   {
    "path": "tools/iconwire_render.gd",

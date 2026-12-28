@@ -380,6 +380,14 @@ func _init() -> void:
 	hunt.assign_worker({"id": "h_fang", "name": "Dusk Cat", "dominant": "fang", "second": "", "tier": 1})
 	hunt.advance(720.0)
 	check("fang brings back meat daily", hunt.count("raw_meat") == 1)
+	# Hunt yield pays job rank like guard coverage and
+	# station rounds: a fused Fang brings more home.
+	var hunt_big = Homestead.new(42)
+	hunt_big.assign_worker({"id": "h_fang4", "name": "Dusk Cat",
+		"dominant": "fang", "second": "fang", "tier": 3})
+	hunt_big.advance(720.0)
+	check("rank 4 fang brings back 4 meat daily",
+		hunt_big.count("raw_meat") == 4)
 
 	# Homestead scene loads.
 	var scene = load("res://homestead.tscn").instantiate()

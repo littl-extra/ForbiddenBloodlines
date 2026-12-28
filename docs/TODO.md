@@ -2570,6 +2570,24 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Hunt pays rank 2026-12-28 (watchdog):
+  empire-runs-itself audit. Guard coverage, station
+  rounds, and plot rounds all widened with job rank,
+  but a Fang hunted 1 meat a day at every rank, so
+  fusing a Fang widened the watch and never the hunt.
+  Hunt now pays one meat per rank each day. Pin in
+  test_homestead, red before green, rank 1 as positive
+  control; render tool tools/huntrank_render.gd. 22 of
+  23 suites green, zero script errors (3,025 PASS);
+  eyes farm both orientations, Dusk Cat on post.
+  INDEX regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

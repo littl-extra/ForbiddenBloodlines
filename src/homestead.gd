@@ -482,10 +482,13 @@ func _step_workers(step: float) -> void:
 					if not queued:
 						break
 			"guard_hunt":
+				# Hunt yield pays rank like guard coverage:
+				# one meat per rank each day, so fusing a
+				# Fang widens the hunt, not only the watch.
 				worker["hunt_timer"] = float(worker.get("hunt_timer", 0.0)) + step
 				if float(worker["hunt_timer"]) >= 720.0:
 					worker["hunt_timer"] = 0.0
-					_add("raw_meat", 1)
+					_add("raw_meat", rank)
 					_log("%s brings back meat." % worker.get("name", worker["id"]))
 
 
