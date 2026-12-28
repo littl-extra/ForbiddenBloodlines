@@ -2915,6 +2915,26 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Taken cache stays taken 2026-12-28 (watchdog):
+  empire-runs-itself audit. A cache pays once, ever,
+  in the march code, but caches_taken never entered
+  the save, so Continue refilled every cache the road
+  already paid and the same wood could be gathered
+  every relaunch. The taken set saves and loads now,
+  cleaned like explored; an old save without the
+  field loads empty and playable. Pins in test_empire,
+  red before green, gather before save as control;
+  render tool tools/cachesave_render.gd. 22 of 23
+  suites green, zero script errors (3,064 PASS);
+  eyes map both orientations, Wood 2 and the taken
+  line whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Baseline red unchanged, not this slice:
+  test_expedition 4 FAIL (den preview, march chip);
+  main front owns that slice and the pipe. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

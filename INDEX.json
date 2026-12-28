@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 248,
+ "file_count": 249,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11607,
-   "bytes": 360524
+   "lines": 11635,
+   "bytes": 361365
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2924,
-   "bytes": 139960,
+   "lines": 2945,
+   "bytes": 140944,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 888,
-   "bytes": 31088,
+   "lines": 905,
+   "bytes": 31729,
    "functions": [
     {
      "name": "_ready",
@@ -3894,7 +3894,7 @@
     },
     {
      "name": "load_game",
-     "line": 808,
+     "line": 812,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2688,
-   "bytes": 111305,
+   "lines": 2725,
+   "bytes": 112729,
    "functions": [
     {
      "name": "check",
@@ -9505,6 +9505,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Cache indicator render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/cachelove_render.gd -- portrait_after Labels: <portrait|landscape>_<before|after> default zoom over the explored corridor cache cluster, <portrait|landscape>_fogedge staring at the reveal boundary (explored caches beacon, unexplored ground beyond shows nothing), <portrait|landscape>_zoomout for distance read. Setup identical before and after so the pair is an honest comparison."
+  },
+  {
+   "path": "tools/cachesave_render.gd",
+   "kind": "gd",
+   "lines": 59,
+   "bytes": 1766,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cache save render (TODO 8): a cache gathered, saved, and reloaded stays taken, so the road pays once, ever. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cachesave_render.gd -- portrait"
   },
   {
    "path": "tools/capturemath_render.gd",

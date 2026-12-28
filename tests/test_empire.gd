@@ -2490,6 +2490,43 @@ func _init() -> void:
 	rolled.free()
 	continued.free()
 
+	# A cache pays once, ever (TODO 8): the taken set is
+	# empire state, so Continue must not refill a cache
+	# the road already paid. Old saves without the field
+	# still load playable.
+	var cache_path := "user://test_cache_save.json"
+	var gatherer = GameState.new()
+	gatherer.new_game(42)
+	var gathered: Dictionary = gatherer.expedition.move_to(
+		Vector2i(28, 100))
+	check("road cache gathers before save, control",
+		bool(gathered.get("ok", false))
+		and int(gatherer.inventory.get("wood", 0)) == 2
+		and gatherer.expedition.caches_taken.has("18,100"))
+	gatherer.save_game(cache_path)
+	var returned = GameState.new()
+	returned.load_game(cache_path)
+	returned.expedition.move_left = 30
+	var rewalked: Dictionary = returned.expedition.move_to(
+		Vector2i(8, 100))
+	check("taken cache stays taken after reload",
+		bool(rewalked.get("ok", false))
+		and rewalked.get("found_all", [1]).is_empty()
+		and int(returned.inventory.get("wood", 0)) == 2)
+	var cache_raw: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(cache_path))
+	cache_raw["expedition"].erase("caches_taken")
+	FileAccess.open(cache_path, FileAccess.WRITE).store_string(
+		JSON.stringify(cache_raw))
+	var legacy = GameState.new()
+	check("old save without cache field still loads",
+		legacy.load_game(cache_path)
+		and legacy.expedition.caches_taken.is_empty())
+	DirAccess.remove_absolute(cache_path)
+	gatherer.free()
+	returned.free()
+	legacy.free()
+
 	# Claimed node words (TODO 6): the night report must not
 	# tell a player to claim nodes they already own raided,
 	# yields read in display names, and the march preview

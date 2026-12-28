@@ -764,6 +764,10 @@ func save_game(path: String = SAVE_PATH) -> bool:
 			"nodes": _encode(expedition.nodes),
 			"ascension_wins": expedition.ascension_wins,
 			"explored": expedition.explored,
+			# A cache pays once, ever: the taken set is
+			# empire state, or Continue refills every
+			# cache the road already paid.
+			"caches_taken": expedition.caches_taken,
 			"capture_serial": expedition._capture_serial,
 			# Random stays random (Micheal, 2026-12-25): the
 			# dice sequence is saved, so Continue never
@@ -846,6 +850,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 					raw_explored, key):
 				explored[cell] = true
 	expedition.explored = explored
+	# Taken caches stay taken across Continue; an old
+	# save without the field starts empty and playable.
+	var caches_taken: Dictionary = {}
+	var raw_caches: Variant = saved_exp.get("caches_taken")
+	if raw_caches is Dictionary:
+		for key in raw_caches:
+			if caches_taken.size() >= 4096:
+				break
+			var cell := SaveClean.text(key, 16)
+			if cell != "" and SaveClean.bool_field(
+					raw_caches, key):
+				caches_taken[cell] = true
+	expedition.caches_taken = caches_taken
 	_repair_ids()
 	# Older saves have no serial: read it off the ids they hold.
 	expedition._capture_serial = maxi(_highest_serial(),
