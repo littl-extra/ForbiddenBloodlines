@@ -189,6 +189,60 @@ func _init() -> void:
 	check("lab meal button names the meal",
 		scene._meal_btn.text.begins_with("Meal: ")
 		and not scene._meal_btn.text.contains("_"))
+	# Part picker (TODO 7): sockets are doors, not pictures.
+	# Tap swaps that slot to the other parent's part in the
+	# preview child; tap again swaps back. A combo the core
+	# refuses still shows the chosen parts, so the player
+	# can tap their way back instead of guessing.
+	var socket_limbs: Button = scene.find_child(
+		"Socket_limbs", true, false) as Button
+	check("lab sockets are tappable part doors",
+		socket_limbs != null
+		and scene._status.text.contains("Tap a part"))
+	var limbs_before := String(
+		scene._result["child"]["parts"]["limbs"])
+	if socket_limbs != null:
+		socket_limbs.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping a part swaps it in the preview child",
+		bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["parts"]["limbs"])
+			!= limbs_before)
+	socket_limbs = scene.find_child(
+		"Socket_limbs", true, false) as Button
+	if socket_limbs != null:
+		socket_limbs.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping again swaps the part back",
+		bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["parts"]["limbs"])
+			== limbs_before)
+	for slot in ["head", "hide"]:
+		var socket: Button = scene.find_child(
+			"Socket_" + slot, true, false) as Button
+		if socket != null:
+			socket.pressed.emit()
+			await process_frame
+			await process_frame
+	var socket_head: Button = scene.find_child(
+		"Socket_head", true, false) as Button
+	check("refused combo shows chosen parts and the rule",
+		not bool(scene._result.get("ok", true))
+		and scene._status.text.contains(
+			"at least two parts from the dominant parent")
+		and socket_head != null
+		and socket_head.text.contains("Ember Lob"))
+	for slot in ["head", "hide"]:
+		var socket: Button = scene.find_child(
+			"Socket_" + slot, true, false) as Button
+		if socket != null:
+			socket.pressed.emit()
+			await process_frame
+			await process_frame
+	check("tapping back recovers a legal preview",
+		bool(scene._result.get("ok", false)))
 	# Settings door in the lab (TODO 1): same surface,
 	# Close returns to the lab, Back saves like Close.
 	var lab_settings: Button = null

@@ -2302,6 +2302,36 @@ does not ship. Introduce the consumers.
 
 ## 7. Fusion and feeding engine (Stage 2-3)
 
+- Part picker reaches the lab 2026-12-27
+  (watchdog): item 7 audit. Core chose parts, the lab
+  only pictured them: sockets were mouse-blind chips,
+  no tap could swap a slot, and the real fuse never
+  carried a part choice, so preview exactness rested
+  on defaults nobody picked. Sockets are doors now,
+  tap swaps that slot to the other parent's part,
+  preview and confirm both pay the choice, a refused
+  combo keeps showing the chosen parts with the core
+  rule in words so tapping back recovers. Eyes caught
+  the status overflowing behind sockets and doors
+  with costs clipped both orientations: stats print
+  once with their change, status gets the empty band
+  portrait and the full width landscape, sockets sit
+  above the parent doors. Demo pair no longer prices
+  against the real empire once the save loads; one
+  parents-in-roster gate pays preview, pantry, Stored
+  list, and fuse. Pins in test_fusion, red before
+  green, swap-back and tap-back recovery as positive
+  controls; render tool tools/partpicker_render.gd.
+  22 of 23 suites green, zero script errors; eyes
+  legal both orientations and refused portrait, words
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 7. Baseline
+  red unchanged, not this slice: test_expedition
+  6 FAIL (den fight/respawn/preview, march chip);
+  main front owns that slice and the pipe. Next in
+  item 7: second bloodline and trait choice audit
+  (both still auto-picked by the meal side).
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,

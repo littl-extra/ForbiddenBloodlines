@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 222,
+ "file_count": 223,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10753,
-   "bytes": 338861
+   "lines": 10788,
+   "bytes": 339773
   },
   {
    "path": "README.md",
@@ -391,130 +391,148 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 953,
-   "bytes": 35623,
+   "lines": 1013,
+   "bytes": 37599,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 76,
+     "line": 78,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 137,
+     "line": 139,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 147,
+     "line": 149,
      "args": "what: int",
      "doc": "Android Back closes Settings first through close(), so Back saves and applies like Close (TODO 1); at the root it goes up a screen, to the farm."
     },
     {
      "name": "_build_stage",
-     "line": 156,
+     "line": 158,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 177,
+     "line": 179,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 301,
+     "line": 306,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 319,
+     "line": 324,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 328,
+     "line": 333,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 345,
+     "line": 351,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 376,
+     "line": 382,
      "args": ""
     },
     {
+     "name": "_parents_in_roster",
+     "line": 406,
+     "args": "",
+     "doc": "One gate for real against demo: these exact parents stand in the roster, or the staged pair prices and fuses against its own shelves. Without it a demo pair inherited the real empire's roster size and pantry the moment the save loaded, and its preview refused for creatures it never claimed to own."
+    },
+    {
      "name": "_inventory",
-     "line": 396,
+     "line": 420,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
      "name": "_preview",
-     "line": 403,
+     "line": 426,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 415,
+     "line": 442,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 461,
+     "line": 484,
      "args": "",
      "doc": "Ceremony motes in the light pool, accent from the first parent's bloodline. Rebuilds only on a line change."
     },
     {
-     "name": "_refresh_sockets",
-     "line": 475,
+     "name": "_displayed_parts",
+     "line": 499,
      "args": "",
-     "doc": "Socket chips wear the preview child's parts when the ring can fuse, else parent A's, so the row never lies about a child that does not exist yet."
+     "doc": "The parts on show: the player's choice once they tap, else the preview child's, else parent A's. A refused combo keeps showing the choice, never a child that does not exist, so tapping back is always possible."
+    },
+    {
+     "name": "_swap_part",
+     "line": 512,
+     "args": "slot: String",
+     "doc": "Tap a socket: that slot swaps to the other parent's part. The core still judges the combo (two from who leads, one from the other on a tier up) and its words land in the status; nothing here pre-refuses a tap."
+    },
+    {
+     "name": "_refresh_sockets",
+     "line": 528,
+     "args": "",
+     "doc": "Socket doors wear the displayed parts. Same painted faces as before, now buttons in the one scheme."
     },
     {
      "name": "_rebuild",
-     "line": 500,
+     "line": 554,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 629,
+     "line": 687,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 726,
+     "line": 786,
      "args": "delta: float"
     },
     {
      "name": "_start_feed_beat",
-     "line": 841,
+     "line": 901,
      "args": "slots: Array",
      "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
     },
     {
      "name": "_process_feed",
-     "line": 874,
+     "line": 934,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 909,
+     "line": 969,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 917,
+     "line": 977,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 932,
+     "line": 992,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1800,8 +1818,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2307,
-   "bytes": 110151,
+   "lines": 2342,
+   "bytes": 111867,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5858,8 +5876,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 377,
-   "bytes": 17164,
+   "lines": 431,
+   "bytes": 19162,
    "functions": [
     {
      "name": "check",
@@ -10282,6 +10300,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Part icon card render walk: all six starters landscape, one portrait proof that portrait is pinned. Usage under xvfb: godot --path . --resolution 1280x720 \\ -s tools/roster_center_render.gd -- landscape godot --path . --resolution 720x1280 \\ -s tools/roster_center_render.gd -- portrait"
+  },
+  {
+   "path": "tools/partpicker_render.gd",
+   "kind": "gd",
+   "lines": 71,
+   "bytes": 2266,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://fusion_lab.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Part picker render (TODO 7): lab sockets as tappable doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/partpicker_render.gd -- portrait -s tools/partpicker_render.gd -- landscape refused"
   },
   {
    "path": "tools/render_walk.gd",

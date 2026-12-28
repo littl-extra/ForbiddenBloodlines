@@ -31,6 +31,8 @@ var _parents: Array = []
 var _result: Dictionary = {}
 var _roster_label: Label
 var _socket_row: HBoxContainer
+var _chosen_parts: Dictionary = {}
+var _socket_buttons: Array = []
 var _fuse_armed := false
 var _parent_a_btn: Button
 var _parent_b_btn: Button
@@ -195,14 +197,17 @@ func _build_ui() -> void:
 	Screen.wide(_roster_label, 0, 0, 0, 0, 30, 110, 430, 440)
 	layer.add_child(_roster_label)
 	_status = Label.new()
-	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -576, -30, -416)
+	# Room for the whole preview read: meal, child, stats,
+	# part teach, costs. The old box held five lines and
+	# the rest hid behind the sockets and parent doors.
+	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -576, -30, -324)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 27)
+	_status.add_theme_font_size_override("font_size", 26)
 	_status.add_theme_color_override("font_color", Palette.CREAM)
 	_status.add_theme_color_override("font_shadow_color", Palette.TEXT_SHADOW)
 	_status.add_theme_constant_override("shadow_offset_x", 2)
 	_status.add_theme_constant_override("shadow_offset_y", 2)
-	Screen.wide(_status, 0, 1, 0, 1, 30, -260, 460, -30)
+	Screen.wide(_status, 0, 1, 0, 1, 30, -260, 910, -30)
 	layer.add_child(_status)
 	_meal_btn = _button(layer, "Meal", Vector2(30, 1140), func() -> void:
 		_end_celebration()
@@ -227,20 +232,20 @@ func _build_ui() -> void:
 	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
 	# Preview sockets: the child's four parts as painted
-	# chips above the parent doors, same faces as the card
-	# sockets and the battle order buttons. Words stay.
+	# doors above the parent buttons, same faces as the
+	# card sockets and the battle order buttons. Tap one
+	# to swap that slot to the other parent's part; the
+	# preview child and the fuse both pay the choice.
 	var socket_panel := PanelContainer.new()
 	socket_panel.name = "PreviewSockets"
 	socket_panel.add_theme_stylebox_override("panel",
 		Palette.panel_style(0.88))
-	socket_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	place(socket_panel, 0.0, 1.0, 1.0, 1.0, 16, -408, -16, -348)
+	place(socket_panel, 0.0, 1.0, 1.0, 1.0, 16, -316, -16, -256)
 	Screen.wide(socket_panel, 0, 1, 0, 1, 30, -404, 700, -344)
 	layer.add_child(socket_panel)
 	_socket_row = HBoxContainer.new()
 	_socket_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_socket_row.add_theme_constant_override("separation", 14)
-	_socket_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_socket_row.add_theme_constant_override("separation", 8)
 	socket_panel.add_child(_socket_row)
 	for b in layer.get_children():
 		if b is Button and b.text == "Feed":
@@ -338,6 +343,7 @@ func _cycle_parent(slot: int) -> void:
 			_parents[slot] = candidate
 			break
 	_fuse_armed = false
+	_chosen_parts = {}
 	_meal = _favorite_meals()[1]
 	_rebuild()
 
@@ -374,6 +380,7 @@ func _feed() -> void:
 
 
 func _reset_parents() -> void:
+	_chosen_parts = {}
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition != null and gs.roster().size() >= 2:
 		_parents = [gs.roster()[0], gs.roster()[1]]
@@ -390,26 +397,46 @@ func _reset_parents() -> void:
 	_parents = [kiln, shell]
 
 
+## One gate for real against demo: these exact parents
+## stand in the roster, or the staged pair prices and
+## fuses against its own shelves. Without it a demo pair
+## inherited the real empire's roster size and pantry the
+## moment the save loaded, and its preview refused for
+## creatures it never claimed to own.
+func _parents_in_roster() -> bool:
+	var gs = get_node_or_null("/root/GameState")
+	if gs == null or gs.expedition == null or _parents.size() < 2:
+		return false
+	var ids: Array = []
+	for creature in gs.roster():
+		ids.append(String(creature["id"]))
+	return ids.has(String(_parents[0]["id"])) \
+		and ids.has(String(_parents[1]["id"]))
+
+
 ## The pantry the preview prices against: the real empire's,
 ## or the demo pair's. One gate, so cost words and the fuse
 ## itself always read the same shelves.
 func _inventory() -> Dictionary:
-	var gs = get_node_or_null("/root/GameState")
-	if gs != null and gs.expedition != null:
-		return gs.inventory
+	if _parents_in_roster():
+		return get_node("/root/GameState").inventory
 	return {"bread": 1, "ember_pepper_skewer": 1}
 
 
 func _preview() -> Dictionary:
 	var gs = get_node_or_null("/root/GameState")
+	var real := _parents_in_roster()
 	var trait_id := String(_parents[1].get("trait", "")) if _meal == _favorite_meals()[1] else String(_parents[0].get("trait", ""))
-	return Fusion.preview(_parents[0], _parents[1], {
+	var opts := {
 		"meal": _meal,
 		"trait": trait_id,
-		"roster_size": gs.roster().size() if gs != null and gs.expedition != null else 4,
+		"roster_size": gs.roster().size() if real else 4,
 		"inventory": _inventory(),
-		"child_id": "chimera_%d" % (gs.codex.size() + gs.roster().size() if gs != null and gs.expedition != null else 1),
-	})
+		"child_id": "chimera_%d" % (gs.codex.size() + gs.roster().size() if real else 1),
+	}
+	if not _chosen_parts.is_empty():
+		opts["parts"] = _chosen_parts.duplicate()
+	return Fusion.preview(_parents[0], _parents[1], opts)
 
 
 func _fuse() -> void:
@@ -433,16 +460,12 @@ func _fuse() -> void:
 	# Real fuse only when these exact parents stand in the
 	# roster; a demo pair on stage must never fuse ghost ids
 	# against the real empire and fail in silence.
-	var in_roster := false
-	if gs != null and gs.expedition != null:
-		var ids: Array = []
-		for creature in gs.roster():
-			ids.append(String(creature["id"]))
-		in_roster = ids.has(String(_parents[0]["id"])) \
-			and ids.has(String(_parents[1]["id"]))
-	if in_roster:
+	if _parents_in_roster():
 		done = gs.fuse(_parents[0]["id"], _parents[1]["id"],
-			{"meal": _meal, "trait": String(_result["child"].get("trait", ""))})
+			{"meal": _meal,
+			"trait": String(_result["child"].get("trait", "")),
+			"parts": Dictionary(
+				_result["child"].get("parts", {})).duplicate()})
 	else:
 		var roster: Array = _parents.duplicate()
 		roster.append({"id": "spare_one"})
@@ -469,32 +492,63 @@ func _refresh_weather() -> void:
 		Vector3(0, 1.4, -0.5), Vector3(3.2, 1.6, 1.6))
 
 
-## Socket chips wear the preview child's parts when the
-## ring can fuse, else parent A's, so the row never lies
-## about a child that does not exist yet.
+## The parts on show: the player's choice once they tap,
+## else the preview child's, else parent A's. A refused
+## combo keeps showing the choice, never a child that
+## does not exist, so tapping back is always possible.
+func _displayed_parts() -> Dictionary:
+	if not _chosen_parts.is_empty():
+		return _chosen_parts.duplicate()
+	if bool(_result.get("ok", false)):
+		return Dictionary(
+			_result["child"].get("parts", {})).duplicate()
+	return Dictionary(_parents[0].get("parts", {})).duplicate()
+
+
+## Tap a socket: that slot swaps to the other parent's
+## part. The core still judges the combo (two from who
+## leads, one from the other on a tier up) and its words
+## land in the status; nothing here pre-refuses a tap.
+func _swap_part(slot: String) -> void:
+	_end_celebration()
+	if _parents.size() < 2:
+		return
+	var parts := _displayed_parts()
+	var current := String(parts.get(slot, ""))
+	var a_part := String(_parents[0].get("parts", {}).get(slot, ""))
+	var b_part := String(_parents[1].get("parts", {}).get(slot, ""))
+	parts[slot] = b_part if current == a_part else a_part
+	_chosen_parts = parts
+	_fuse_armed = false
+	_rebuild()
+
+
+## Socket doors wear the displayed parts. Same painted
+## faces as before, now buttons in the one scheme.
 func _refresh_sockets() -> void:
 	if _socket_row == null or _parents.is_empty():
 		return
 	for child in _socket_row.get_children():
+		_socket_row.remove_child(child)
 		child.queue_free()
-	var source: Dictionary = _parents[0]
-	if bool(_result.get("ok", false)):
-		source = _result["child"]
-	var parts: Dictionary = source.get("parts", {})
+	_socket_buttons = []
+	if _kit == null:
+		_kit = UiKit.new(Palette.kit_config())
+	var parts := _displayed_parts()
 	for slot in ["head", "limbs", "hide", "tail"]:
 		var part_id := String(parts.get(slot, ""))
 		var part_name := String(Bloodlines.part(part_id).get(
 			"name", slot.capitalize()))
-		var chip := IconSet.chip(IconSet.part_icon(part_id, slot),
-			part_name, 40, 20)
-		chip.name = "Socket_" + slot
-		for node in chip.get_children():
-			if node is Label:
-				node.add_theme_color_override("font_color",
-					Palette.CREAM)
-				node.add_theme_color_override("font_shadow_color",
-					Palette.TEXT_SHADOW)
-		_socket_row.add_child(chip)
+		var door: Button = ButtonStyle.apply(
+			_kit.button(part_name, {"variant": "primary"}))
+		door.name = "Socket_" + slot
+		door.add_theme_font_size_override("font_size", 18)
+		door.custom_minimum_size = Vector2(0, 52)
+		IconSet.on_button(door,
+			IconSet.part_icon(part_id, slot), 30, true)
+		door.pressed.connect(_swap_part.bind(slot))
+		_socket_row.add_child(door)
+		_socket_buttons.append(door)
 
 
 func _rebuild() -> void:
@@ -569,7 +623,7 @@ func _rebuild() -> void:
 		IconSet.on_button(_meal_btn, IconSet.meal_icon(_meal), 36)
 	_refresh_sockets()
 	var gs = get_node_or_null("/root/GameState")
-	if gs != null and gs.expedition != null:
+	if _parents_in_roster():
 		var lines: Array = ["Stored"]
 		for creature in gs.roster():
 			lines.append("%s  T%d bond %d" % [creature["name"], 5 - int(creature.get("tier", 1)), int(creature.get("bond", 0))])
@@ -593,22 +647,25 @@ func _rebuild() -> void:
 		var dominant_parent: Dictionary = _parents[0] if _result["dominant_id"] == _parents[0]["id"] else _parents[1]
 		var stat_names := {"hp": "HP", "power": "Power", "guard": "Guard",
 			"speed": "Speed", "poise": "Poise"}
-		var deltas: Array = []
+		# One stat read, value and change together. The
+		# old status printed every stat twice, once plain
+		# and once as deltas, and the costs fell off the
+		# bottom behind the parent doors.
+		var stat_words: Array = []
 		for key in ["hp", "power", "guard", "speed", "poise"]:
 			var before := int(dominant_parent.get("stats", {}).get(key, 0))
 			var after := int(child["stats"][key])
 			if after != before:
-				deltas.append("%s %d (%+d)" % [stat_names[key], after, after - before])
-		var delta_text := "  ".join(deltas) if not deltas.is_empty() else "stats held"
-		_status.text = "%s + %s, result in the ring.\nMeal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s.\nHP %d Power %d Guard %d Speed %d Poise %d. Trait: %s." % [
-			_parents[0]["name"], _parents[1]["name"],
+				stat_words.append("%s %d (%+d)" % [
+					stat_names[key], after, after - before])
+			else:
+				stat_words.append("%s %d" % [stat_names[key], after])
+		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s. Trait: %s.\n%s.\nTap a part to swap whose it is." % [
 			Bloodlines.display_name(_meal), dominant_parent["name"],
 			child["name"], 5 - int(child["tier"]),
 			child["signature"], Bloodlines.display_name(child["immunity"]),
-			child["stats"]["hp"], child["stats"]["power"], child["stats"]["guard"],
-			child["stats"]["speed"], child["stats"]["poise"],
-			Bloodlines.trait_line(child["trait"])]
-		_status.text += "\n" + delta_text
+			Bloodlines.trait_line(child["trait"]),
+			"  ".join(stat_words)]
 		var costs := Fusion.cost_line(
 			_result.get("costs", {}), _inventory())
 		if costs != "":
@@ -621,6 +678,7 @@ func _rebuild() -> void:
 			_result.get("costs", {}), _inventory())
 		if refused != "":
 			_status.text += "\n" + refused
+		_status.text += "\nTap a part to swap whose it is."
 
 
 ## The confirmed fuse plays out instead of swapping bodies in
@@ -633,6 +691,8 @@ func _start_reveal(child: Dictionary) -> void:
 	_celebrated = false
 	for button in _buttons:
 		button.disabled = true
+	for door in _socket_buttons:
+		door.disabled = true
 	_status.text = "%s and %s step into the ring..." % [
 		_parents[0]["name"], _parents[1]["name"]]
 	var sig := Bloodlines.signature_for(
