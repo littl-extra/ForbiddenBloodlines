@@ -701,9 +701,19 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	var roster_ids: Array = []
 	for creature in roster:
 		roster_ids.append(String(creature.get("id", "")))
+	# Captures join only foes fielded, same gate:
+	# naming nine distinct wilds at the one-foe
+	# Thorn Den rostered nine and paid nine captures
+	# of XP. One foe has one fate, so accepted
+	# captures cap at the field the node fields.
+	var foes_fielded: int = warlord_squad("swarm").size() \
+		if String(node["kind"]) in ["stronghold", "spire"] \
+		else (node["bloodlines"] as Array).size()
 	var accepted: Array = []
 	var accepted_ids: Array = []
 	for creature in captured:
+		if accepted.size() >= foes_fielded:
+			break
 		if not creature is Dictionary \
 				or bool(creature.get("warlord", false)) \
 				or not bool(creature.get("wild", false)):
@@ -721,9 +731,6 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# the call arrives. A netted foe is not also dead,
 	# so accepted captures come off the same count,
 	# and junk negative kills dock no XP.
-	var foes_fielded: int = warlord_squad("swarm").size() \
-		if String(node["kind"]) in ["stronghold", "spire"] \
-		else (node["bloodlines"] as Array).size()
 	dead_wild = clampi(dead_wild, 0,
 		maxi(foes_fielded - accepted.size(), 0))
 	var xp_gain := (30 if won else 10) + accepted.size() * 10 \

@@ -525,6 +525,30 @@ func _init() -> void:
 	check("junk negative kills dock no XP",
 		int(junk_world.inventory["raw_meat"]) == 0
 		and int(junk_result.get("xp", 0)) == 30)
+	# Captures join only foes fielded, in core too:
+	# kills clamped to the field, but naming nine
+	# distinct wilds at the one-foe Thorn Den still
+	# rostered nine and paid nine captures of XP.
+	# One foe, one fate: the first real wild joins
+	# (control), the rest were never there.
+	var field_world = Expedition.new(50)
+	var field_den: Dictionary = field_world.node_by_id(
+		"den_briar")
+	field_world.warband_pos = field_den["pos"]
+	var field_wild: Dictionary = field_world.battle_roster(
+		field_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var field_named: Array = [field_wild]
+	for i in range(8):
+		var extra: Dictionary = field_wild.duplicate(true)
+		extra["id"] = "wild_never_fielded_%d" % i
+		field_named.append(extra)
+	var field_before: int = field_world.roster.size()
+	var field_result: Dictionary = field_world.resolve_battle(
+		field_den, true, field_named, 0)
+	check("captures join only foes fielded",
+		field_world.roster.size() == field_before + 1
+		and int(field_result.get("xp", 0)) == 40)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

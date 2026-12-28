@@ -3294,6 +3294,23 @@ does not ship. Introduce the consumers.
   8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
 
+- Captures join only foes fielded 2026-12-28
+  (watchdog): empire-runs-itself audit. Kills clamped
+  to the field, but naming nine distinct wilds at the
+  one-foe Thorn Den still rostered nine and paid nine
+  captures of XP. Accepted captures cap at the foes
+  the node fields now, one foe one fate; the first
+  real wild still joins. Pin in test_expedition, red
+  before green; render tool tools/netfield_render.gd.
+  23 of 23 suites green, zero script errors (3,106
+  PASS counted suite by suite); eyes map both
+  orientations, two-creature warband plus You,
+  objective chip whole, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

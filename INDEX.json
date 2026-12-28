@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 266,
+ "file_count": 267,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12148,
-   "bytes": 374949
+   "lines": 12176,
+   "bytes": 375604
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3302,
-   "bytes": 157841,
+   "lines": 3324,
+   "bytes": 158891,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 873,
-   "bytes": 32148,
+   "lines": 880,
+   "bytes": 32427,
    "functions": [
     {
      "name": "_init",
@@ -3410,29 +3410,29 @@
     },
     {
      "name": "craft_net",
-     "line": 792,
+     "line": 799,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 802,
+     "line": 809,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 815,
+     "line": 822,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 839,
+     "line": 846,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 872,
+     "line": 879,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1190,
-   "bytes": 50656,
+   "lines": 1214,
+   "bytes": 51672,
    "functions": [
     {
      "name": "check",
@@ -11042,6 +11042,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named worker render (TODO 8): every creature working, standing on the Thorn Den, and a resolve naming the worker as a fighter. The core gate refuses: naming a post at home marches nobody, Fight stays dimmed. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedworker_render.gd -- portrait"
+  },
+  {
+   "path": "tools/netfield_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1865,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Net-field render (TODO 8): a resolve at the Thorn Den naming nine distinct wilds where one foe stood. Core rosters one, pays one capture of XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netfield_render.gd -- portrait"
   },
   {
    "path": "tools/netidentity_render.gd",
