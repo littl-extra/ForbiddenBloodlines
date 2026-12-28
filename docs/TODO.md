@@ -2332,6 +2332,33 @@ does not ship. Introduce the consumers.
   item 7: second bloodline and trait choice audit
   (both still auto-picked by the meal side).
 
+- Second and trait doors reach the lab 2026-12-27
+  (watchdog): second/trait audit. Core always took
+  both choices, the lab auto-picked them by meal side:
+  a second bloodline carried by the other parent was
+  unreachable, the non-meal trait and keeping no trait
+  were unreachable, and the real fuse never carried a
+  second choice at all. Second and Trait doors now sit
+  above the part sockets, tap cycles the legal options
+  (other parent's dominant then its second; each
+  parent's trait then none), preview and fuse both pay
+  the choice, meal or parent change clears it so a
+  stale pick cannot price a new pair. Status teaches
+  the doors. Pins in test_fusion, red before green,
+  cycle-back as positive control; render tool
+  tools/choicepicker_render.gd. 22 of 23 suites green,
+  zero script errors (2,976 PASS); eyes landscape
+  whole, portrait doors whole in anchor rects (xvfb
+  safe-area clamp parks the parent row over them,
+  pre-existing in the partpicker baseline render;
+  phone verdict decides). INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 7. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice
+  and the pipe. Next in item 7: look genome and card
+  lineage words audit.
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,

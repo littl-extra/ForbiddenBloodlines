@@ -32,6 +32,12 @@ var _result: Dictionary = {}
 var _roster_label: Label
 var _socket_row: HBoxContainer
 var _chosen_parts: Dictionary = {}
+var _second_btn: Button
+var _trait_btn: Button
+var _chosen_second := ""
+var _second_picked := false
+var _chosen_trait := ""
+var _trait_picked := false
 var _socket_buttons: Array = []
 var _fuse_armed := false
 var _parent_a_btn: Button
@@ -200,7 +206,7 @@ func _build_ui() -> void:
 	# Room for the whole preview read: meal, child, stats,
 	# part teach, costs. The old box held five lines and
 	# the rest hid behind the sockets and parent doors.
-	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -576, -30, -324)
+	place(_status, 0.0, 1.0, 1.0, 1.0, 30, -640, -30, -388)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 26)
 	_status.add_theme_color_override("font_color", Palette.CREAM)
@@ -213,6 +219,7 @@ func _build_ui() -> void:
 		_end_celebration()
 		var favorites := _favorite_meals()
 		_meal = favorites[1] if _meal == favorites[0] else favorites[0]
+		_clear_choices()
 		_fuse_armed = false
 		_rebuild(), 320.0)
 	_button(layer, "Feed", Vector2(370, 1140), func() -> void: _feed())
@@ -229,6 +236,21 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
 	_button(layer, "Map", Vector2(540, 24), func() -> void:
 		get_tree().change_scene_to_file("res://homestead.tscn"))
+	# Second and trait doors (TODO 7): the core always
+	# took both choices, the lab auto-picked them by meal
+	# side, so a second bloodline on the other parent and
+	# the non-meal trait were unreachable. Tap cycles the
+	# legal options; preview and fuse pay the choice.
+	_second_btn = _button(layer, "Second", Vector2(30, 900),
+		func() -> void: _cycle_second(), 320.0)
+	_second_btn.name = "Choice_second"
+	_second_btn.add_theme_font_size_override("font_size", 24)
+	Screen.wide(_second_btn, 0, 1, 0, 1, 30, -468, 350, -408)
+	_trait_btn = _button(layer, "Trait", Vector2(370, 900),
+		func() -> void: _cycle_trait(), 320.0)
+	_trait_btn.name = "Choice_trait"
+	_trait_btn.add_theme_font_size_override("font_size", 24)
+	Screen.wide(_trait_btn, 0, 1, 0, 1, 370, -468, 700, -408)
 	_parent_a_btn = _button(layer, "Parent A", Vector2(30, 1040), func() -> void: _cycle_parent(0), 320.0)
 	_parent_b_btn = _button(layer, "Parent B", Vector2(370, 1040), func() -> void: _cycle_parent(1), 320.0)
 	# Preview sockets: the child's four parts as painted
@@ -344,6 +366,7 @@ func _cycle_parent(slot: int) -> void:
 			break
 	_fuse_armed = false
 	_chosen_parts = {}
+	_clear_choices()
 	_meal = _favorite_meals()[1]
 	_rebuild()
 
@@ -381,6 +404,7 @@ func _feed() -> void:
 
 func _reset_parents() -> void:
 	_chosen_parts = {}
+	_clear_choices()
 	var gs = get_node_or_null("/root/GameState")
 	if gs != null and gs.expedition != null and gs.roster().size() >= 2:
 		_parents = [gs.roster()[0], gs.roster()[1]]
@@ -423,10 +447,109 @@ func _inventory() -> Dictionary:
 	return {"bread": 1, "ember_pepper_skewer": 1}
 
 
+func _clear_choices() -> void:
+	_chosen_second = ""
+	_second_picked = false
+	_chosen_trait = ""
+	_trait_picked = false
+
+
+## Who leads, mirroring the core: higher tier on a graft,
+## else the meal's parent. A shared meal leaves the core
+## refusing until a leader is chosen; labels still read.
+func _dominant_index() -> int:
+	if _parents.size() < 2:
+		return 0
+	var tier_a := int(_parents[0].get("tier", 1))
+	var tier_b := int(_parents[1].get("tier", 1))
+	if tier_a != tier_b:
+		return 0 if tier_a > tier_b else 1
+	var favorites := _favorite_meals()
+	if _meal == favorites[0] and _meal != favorites[1]:
+		return 0
+	return 1
+
+
+## Legal seconds: the other parent's dominant, then its
+## own second when it carries a different one.
+func _second_options() -> Array:
+	if _parents.size() < 2:
+		return []
+	var other: Dictionary = _parents[1 - _dominant_index()]
+	var options: Array = [String(other.get("dominant", ""))]
+	var own := String(other.get("second", ""))
+	if own != "" and not options.has(own):
+		options.append(own)
+	return options
+
+
+## Legal traits: each parent's, then none. Keeping no
+## trait is a choice the core honors, not a missing pick.
+func _trait_options() -> Array:
+	var options: Array = []
+	for parent in _parents:
+		var trait_id := String(parent.get("trait", ""))
+		if trait_id != "" and not options.has(trait_id):
+			options.append(trait_id)
+	options.append("")
+	return options
+
+
+func _displayed_second() -> String:
+	if _second_picked:
+		return _chosen_second
+	var options := _second_options()
+	return String(options[0]) if not options.is_empty() else ""
+
+
+func _displayed_trait() -> String:
+	if _trait_picked:
+		return _chosen_trait
+	if _parents.size() < 2:
+		return ""
+	return String(_parents[1].get("trait", "")) \
+		if _meal == _favorite_meals()[1] \
+		else String(_parents[0].get("trait", ""))
+
+
+func _cycle_second() -> void:
+	_end_celebration()
+	var options := _second_options()
+	if options.size() < 2:
+		return
+	var idx := options.find(_displayed_second())
+	_chosen_second = String(options[(idx + 1) % options.size()])
+	_second_picked = true
+	_fuse_armed = false
+	_rebuild()
+
+
+func _cycle_trait() -> void:
+	_end_celebration()
+	var options := _trait_options()
+	if options.size() < 2:
+		return
+	var idx := options.find(_displayed_trait())
+	_chosen_trait = String(options[(idx + 1) % options.size()])
+	_trait_picked = true
+	_fuse_armed = false
+	_rebuild()
+
+
+func _refresh_choices() -> void:
+	if _second_btn:
+		_second_btn.text = "Second: " + Bloodlines.display_name(
+			_displayed_second())
+	if _trait_btn:
+		var trait_id := _displayed_trait()
+		_trait_btn.text = "Trait: " + (Bloodlines.display_name(
+			trait_id) if trait_id != "" else "none")
+
+
 func _preview() -> Dictionary:
 	var gs = get_node_or_null("/root/GameState")
 	var real := _parents_in_roster()
-	var trait_id := String(_parents[1].get("trait", "")) if _meal == _favorite_meals()[1] else String(_parents[0].get("trait", ""))
+	var trait_id := _displayed_trait()
 	var opts := {
 		"meal": _meal,
 		"trait": trait_id,
@@ -436,6 +559,8 @@ func _preview() -> Dictionary:
 	}
 	if not _chosen_parts.is_empty():
 		opts["parts"] = _chosen_parts.duplicate()
+	if _second_picked:
+		opts["second"] = _chosen_second
 	return Fusion.preview(_parents[0], _parents[1], opts)
 
 
@@ -463,6 +588,7 @@ func _fuse() -> void:
 	if _parents_in_roster():
 		done = gs.fuse(_parents[0]["id"], _parents[1]["id"],
 			{"meal": _meal,
+			"second": String(_result["child"].get("second", "")),
 			"trait": String(_result["child"].get("trait", "")),
 			"parts": Dictionary(
 				_result["child"].get("parts", {})).duplicate()})
@@ -621,6 +747,7 @@ func _rebuild() -> void:
 	if _meal_btn:
 		_meal_btn.text = "Meal: " + Bloodlines.display_name(_meal)
 		IconSet.on_button(_meal_btn, IconSet.meal_icon(_meal), 36)
+	_refresh_choices()
 	_refresh_sockets()
 	var gs = get_node_or_null("/root/GameState")
 	if _parents_in_roster():
@@ -660,7 +787,7 @@ func _rebuild() -> void:
 					stat_names[key], after, after - before])
 			else:
 				stat_words.append("%s %d" % [stat_names[key], after])
-		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s. Trait: %s.\n%s.\nTap a part to swap whose it is." % [
+		_status.text = "Meal: %s. %s leads.\nChild: %s, tier %d, %s signature, immune to %s. Trait: %s.\n%s.\nTap a part to swap whose it is. Tap Second or Trait to choose." % [
 			Bloodlines.display_name(_meal), dominant_parent["name"],
 			child["name"], 5 - int(child["tier"]),
 			child["signature"], Bloodlines.display_name(child["immunity"]),
@@ -678,7 +805,7 @@ func _rebuild() -> void:
 			_result.get("costs", {}), _inventory())
 		if refused != "":
 			_status.text += "\n" + refused
-		_status.text += "\nTap a part to swap whose it is."
+		_status.text += "\nTap a part to swap whose it is. Tap Second or Trait to choose."
 
 
 ## The confirmed fuse plays out instead of swapping bodies in

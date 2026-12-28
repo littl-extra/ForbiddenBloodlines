@@ -243,6 +243,63 @@ func _init() -> void:
 			await process_frame
 	check("tapping back recovers a legal preview",
 		bool(scene._result.get("ok", false)))
+	# Second and trait doors (TODO 7): core always took
+	# both choices, the lab auto-picked them by meal side.
+	# Give parent A a second bloodline so the other
+	# parent offers two seconds; tap cycles, tap back.
+	scene._parents[0]["second"] = "gale"
+	scene._rebuild()
+	await process_frame
+	var second_door: Button = scene.find_child(
+		"Choice_second", true, false) as Button
+	var trait_door: Button = scene.find_child(
+		"Choice_trait", true, false) as Button
+	check("lab second and trait are tappable doors",
+		second_door != null and trait_door != null
+		and second_door.text == "Second: Kiln"
+		and trait_door.text == "Trait: Stonebelly"
+		and scene._status.text.contains("Tap Second or Trait"))
+	if second_door != null:
+		second_door.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping Second takes the other parent's second",
+		bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["second"]) == "gale"
+		and String(scene._result["child"]["immunity"]) == "shock")
+	second_door = scene.find_child(
+		"Choice_second", true, false) as Button
+	if second_door != null:
+		second_door.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping Second again cycles back",
+		second_door != null
+		and second_door.text == "Second: Kiln"
+		and bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["second"]) == "kiln")
+	# Trait cycles meal-side default, none, other parent.
+	if trait_door != null:
+		trait_door.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping Trait can keep no trait",
+		bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["trait"]) == "")
+	trait_door = scene.find_child(
+		"Choice_trait", true, false) as Button
+	if trait_door != null:
+		trait_door.pressed.emit()
+		await process_frame
+		await process_frame
+	check("tapping Trait again takes the other parent's",
+		bool(scene._result.get("ok", false))
+		and String(scene._result["child"]["trait"])
+			== "quickblood")
+	scene._parents[0]["second"] = ""
+	scene._reset_parents()
+	scene._rebuild()
+	await process_frame
 	# Settings door in the lab (TODO 1): same surface,
 	# Close returns to the lab, Back saves like Close.
 	var lab_settings: Button = null

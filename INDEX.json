@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 223,
+ "file_count": 224,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10788,
-   "bytes": 339773
+   "lines": 10834,
+   "bytes": 341374
   },
   {
    "path": "README.md",
@@ -391,148 +391,196 @@
   {
    "path": "fusion_lab.gd",
    "kind": "gd",
-   "lines": 1013,
-   "bytes": 37599,
+   "lines": 1140,
+   "bytes": 41346,
    "functions": [
     {
      "name": "reveal_pose",
-     "line": 78,
+     "line": 84,
      "args": "elapsed: float",
      "doc": "The fusion ceremony as pure math, pinned by the suite. Gather: parents step to the ring while the preview child gathers small. Merge: parents fade into the ring as it flares. Reveal: the child pops with a spin, overshoot and hop, burst rings and motes flying. Then it settles and holds center stage u"
     },
     {
      "name": "_ready",
-     "line": 139,
+     "line": 145,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 149,
+     "line": 155,
      "args": "what: int",
      "doc": "Android Back closes Settings first through close(), so Back saves and applies like Close (TODO 1); at the root it goes up a screen, to the farm."
     },
     {
      "name": "_build_stage",
-     "line": 158,
+     "line": 164,
      "args": ""
     },
     {
      "name": "_build_ui",
-     "line": 179,
+     "line": 185,
      "args": ""
     },
     {
      "name": "_button",
-     "line": 306,
+     "line": 328,
      "args": "layer: CanvasLayer, text: String, pos: Vector2, on_press: Callable, width := 150.0"
     },
     {
      "name": "_favorite_meals",
-     "line": 324,
+     "line": 346,
      "args": ""
     },
     {
      "name": "_cycle_parent",
-     "line": 333,
+     "line": 355,
      "args": "slot: int"
     },
     {
      "name": "_feed",
-     "line": 351,
+     "line": 374,
      "args": ""
     },
     {
      "name": "_reset_parents",
-     "line": 382,
+     "line": 405,
      "args": ""
     },
     {
      "name": "_parents_in_roster",
-     "line": 406,
+     "line": 430,
      "args": "",
      "doc": "One gate for real against demo: these exact parents stand in the roster, or the staged pair prices and fuses against its own shelves. Without it a demo pair inherited the real empire's roster size and pantry the moment the save loaded, and its preview refused for creatures it never claimed to own."
     },
     {
      "name": "_inventory",
-     "line": 420,
+     "line": 444,
      "args": "",
      "doc": "The pantry the preview prices against: the real empire's, or the demo pair's. One gate, so cost words and the fuse itself always read the same shelves."
     },
     {
+     "name": "_clear_choices",
+     "line": 450,
+     "args": ""
+    },
+    {
+     "name": "_dominant_index",
+     "line": 460,
+     "args": "",
+     "doc": "Who leads, mirroring the core: higher tier on a graft, else the meal's parent. A shared meal leaves the core refusing until a leader is chosen; labels still read."
+    },
+    {
+     "name": "_second_options",
+     "line": 475,
+     "args": "",
+     "doc": "Legal seconds: the other parent's dominant, then its own second when it carries a different one."
+    },
+    {
+     "name": "_trait_options",
+     "line": 488,
+     "args": "",
+     "doc": "Legal traits: each parent's, then none. Keeping no trait is a choice the core honors, not a missing pick."
+    },
+    {
+     "name": "_displayed_second",
+     "line": 498,
+     "args": ""
+    },
+    {
+     "name": "_displayed_trait",
+     "line": 505,
+     "args": ""
+    },
+    {
+     "name": "_cycle_second",
+     "line": 515,
+     "args": ""
+    },
+    {
+     "name": "_cycle_trait",
+     "line": 527,
+     "args": ""
+    },
+    {
+     "name": "_refresh_choices",
+     "line": 539,
+     "args": ""
+    },
+    {
      "name": "_preview",
-     "line": 426,
+     "line": 549,
      "args": ""
     },
     {
      "name": "_fuse",
-     "line": 442,
+     "line": 567,
      "args": ""
     },
     {
      "name": "_refresh_weather",
-     "line": 484,
+     "line": 610,
      "args": "",
      "doc": "Ceremony motes in the light pool, accent from the first parent's bloodline. Rebuilds only on a line change."
     },
     {
      "name": "_displayed_parts",
-     "line": 499,
+     "line": 625,
      "args": "",
      "doc": "The parts on show: the player's choice once they tap, else the preview child's, else parent A's. A refused combo keeps showing the choice, never a child that does not exist, so tapping back is always possible."
     },
     {
      "name": "_swap_part",
-     "line": 512,
+     "line": 638,
      "args": "slot: String",
      "doc": "Tap a socket: that slot swaps to the other parent's part. The core still judges the combo (two from who leads, one from the other on a tier up) and its words land in the status; nothing here pre-refuses a tap."
     },
     {
      "name": "_refresh_sockets",
-     "line": 528,
+     "line": 654,
      "args": "",
      "doc": "Socket doors wear the displayed parts. Same painted faces as before, now buttons in the one scheme."
     },
     {
      "name": "_rebuild",
-     "line": 554,
+     "line": 680,
      "args": ""
     },
     {
      "name": "_start_reveal",
-     "line": 687,
+     "line": 814,
      "args": "child: Dictionary",
      "doc": "The confirmed fuse plays out instead of swapping bodies in a blink. State already saved by the core; this is the eyes and ears catching up with what the roster already knows."
     },
     {
      "name": "_process",
-     "line": 786,
+     "line": 913,
      "args": "delta: float"
     },
     {
      "name": "_start_feed_beat",
-     "line": 901,
+     "line": 1028,
      "args": "slots: Array",
      "doc": "Bond feed beat: fed parents hop, hearts rise over them. Presentation only, bond already saved by the core path."
     },
     {
      "name": "_process_feed",
-     "line": 934,
+     "line": 1061,
      "args": "delta: float"
     },
     {
      "name": "_end_celebration",
-     "line": 969,
+     "line": 1096,
      "args": "",
      "doc": "First order after the ceremony clears the stage to a fresh pair, then that order runs on the fresh pair as tapped."
     },
     {
      "name": "_set_alpha",
-     "line": 977,
+     "line": 1104,
      "args": "root: Node, alpha: float"
     },
     {
      "name": "_play_note",
-     "line": 992,
+     "line": 1119,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1818,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2342,
-   "bytes": 111867,
+   "lines": 2372,
+   "bytes": 113357,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -5876,8 +5924,8 @@
   {
    "path": "tests/test_fusion.gd",
    "kind": "gd",
-   "lines": 431,
-   "bytes": 19162,
+   "lines": 488,
+   "bytes": 21263,
    "functions": [
     {
      "name": "check",
@@ -9475,6 +9523,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Card-numbers render: target card with dominant, matchup word and shield note, plus Head why, on the real battle screen, one orientation per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cardnumbers_render.gd -- portrait Prints label metrics so a clipped second line is measured, not guessed."
+  },
+  {
+   "path": "tools/choicepicker_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 2124,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://fusion_lab.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Second/trait choice render (TODO 7): lab choice doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/choicepicker_render.gd -- portrait -s tools/choicepicker_render.gd -- landscape"
   },
   {
    "path": "tools/dressing_render.gd",
