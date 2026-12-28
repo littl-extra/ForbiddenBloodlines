@@ -896,10 +896,15 @@ func _assign_demo_workers() -> void:
 			_rebuild_world()
 			return
 		var assigned := 0
-		# Keep at least one marching so Fight is never a trap.
+		# Keep at least one marching so Fight is never a
+		# trap. Marching is awake: a knocked out squad
+		# creature cannot be the one kept back, or the
+		# only awake creature goes to a chore and nobody
+		# can march until tomorrow.
 		var squad_size := 0
 		for creature in gs.roster():
-			if String(creature.get("assignment", "squad")) == "squad":
+			if String(creature.get("assignment", "squad")) == "squad" \
+					and int(creature.get("ko_days", 0)) <= 0:
 				squad_size += 1
 		for creature in gs.roster():
 			if String(creature.get("assignment", "squad")) == "squad" and assigned < 5 and squad_size - assigned > 1:

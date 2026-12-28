@@ -922,6 +922,33 @@ func _init() -> void:
 		and farm_scroll.scroll_vertical == 0)
 	scene._report_panel.visible = false
 	scene._menu_panel.visible = false
+	# Put creatures to work keeps one marching (TODO 8):
+	# a knocked out squad creature does not march, so it
+	# cannot be the one kept back while the only awake
+	# creature is sent to a chore and nobody can Fight.
+	var gs_work = root.get_node_or_null("GameState")
+	if gs_work != null:
+		gs_work.new_game(7)
+		scene.farm = gs_work.homestead
+		var second: Dictionary = gs_work.roster()[0].duplicate(true)
+		second["id"] = "work_second"
+		gs_work.roster().append(second)
+		scene._assign_demo_workers()
+		check("work button keeps one awake marching, control",
+			gs_work.expedition.marching_squad().size() == 1
+			and gs_work.homestead.workers.size() == 1)
+		scene._assign_demo_workers()
+		gs_work.roster()[1]["ko_days"] = 1
+		scene._assign_demo_workers()
+		check("work button never strands the march on a KO",
+			gs_work.expedition.marching_squad().size() == 1
+			and gs_work.homestead.workers.is_empty()
+			and String(scene._message).contains("Nobody free"))
+		gs_work.roster()[1]["ko_days"] = 0
+		for creature in gs_work.roster():
+			gs_work.assign_to_squad(String(creature["id"]))
+		DirAccess.remove_absolute(gs_work.SAVE_PATH)
+		gs_work.empire_live = false
 	scene.queue_free()
 	await process_frame
 

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 244,
+ "file_count": 245,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11489,
-   "bytes": 357599
+   "lines": 11519,
+   "bytes": 358299
   },
   {
    "path": "README.md",
@@ -646,8 +646,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1574,
-   "bytes": 57850,
+   "lines": 1579,
+   "bytes": 58071,
    "functions": [
     {
      "name": "_ready",
@@ -749,57 +749,57 @@
     },
     {
      "name": "_rng",
-     "line": 930,
+     "line": 935,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 940,
+     "line": 945,
      "args": "what: int",
      "doc": "Android Back closes the open panel first (TODO 1): Settings through close() so Back saves and applies like Close, then Menu, Kitchen, report. At the farm root Back does nothing; home is not an exit."
     },
     {
      "name": "_unhandled_input",
-     "line": 963,
+     "line": 968,
      "args": "event: InputEvent",
      "doc": "Camera input, one mechanism per gesture, tap never fights camera: two raw touches pinch zoom (the phone path), magnify and wheel zoom on desktop, one-finger drag pans locked to the farm, a short tap walks or tends. Only what no button or panel took reaches here."
     },
     {
      "name": "tap_is_coop",
-     "line": 1080,
+     "line": 1085,
      "args": "local: Vector2",
      "doc": "The coop and its run, yard-local: tap here and you walk in and collect. Pond east of the run is not the coop; plots west are not either."
     },
     {
      "name": "_collect_eggs_by_hand",
-     "line": 1088,
+     "line": 1093,
      "args": "",
      "doc": "Collect eggs by hand (TODO 3): one press gathers every nest into the pantry through the core gate workers already use. Empty nests say so plainly."
     },
     {
      "name": "_box",
-     "line": 1096,
+     "line": 1101,
      "args": "parent: Node3D, pos: Vector3, size: Vector3, color: Color"
     },
     {
      "name": "_rebuild_world",
-     "line": 1151,
+     "line": 1156,
      "args": ""
     },
     {
      "name": "_build_prop",
-     "line": 1456,
+     "line": 1461,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1521,
+     "line": 1526,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1553,
+     "line": 1558,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -5979,8 +5979,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1116,
-   "bytes": 47944,
+   "lines": 1143,
+   "bytes": 49101,
    "functions": [
     {
      "name": "check",
@@ -10379,6 +10379,34 @@
    ],
    "extends": "SceneTree",
    "doc": "KO night render (TODO 8): a knocked out Fang worker does no work the night it wakes; morning report names the waking, meat stays zero, guard covers again. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/konight_render.gd -- portrait"
+  },
+  {
+   "path": "tools/kowork_render.gd",
+   "kind": "gd",
+   "lines": 58,
+   "bytes": 1677,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "KO work render (TODO 8): Put creatures to work keeps one awake marching; a KO squad creature is not the one kept back. See test_homestead pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/kowork_render.gd -- portrait"
   },
   {
    "path": "tools/limbs_render.gd",
