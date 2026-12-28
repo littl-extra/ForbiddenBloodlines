@@ -490,6 +490,19 @@ func squad_cap() -> int:
 	return mini(cap, 6)
 
 
+## Who actually marches: squad assignment, awake, capped.
+## One truth for battle, fight XP and the map warband file;
+## creatures past the cap are benched, not silently shown
+## marching on the map and dropped in battle.
+func marching_squad() -> Array:
+	var out: Array = []
+	for creature in roster:
+		if (String(creature.get("assignment", "squad")) == "squad"
+				and int(creature.get("ko_days", 0)) <= 0):
+			out.append(creature)
+	return out.slice(0, squad_cap())
+
+
 ## Battle roster for a node: your marching squad against its
 ## defenders. Any stunned wild foe can be netted; no flag.
 func battle_roster(node: Dictionary) -> Array:
@@ -505,11 +518,8 @@ func battle_roster(node: Dictionary) -> Array:
 	you["player_avatar"] = true
 	you["stats"] = {"hp": 80, "power": 18, "guard": 8, "speed": 10, "poise": 50}
 	units.append(you)
-	var marching: Array = []
-	for creature in roster:
-		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
-			marching.append(creature)
-	for i in range(mini(marching.size(), squad_cap())):
+	var marching: Array = marching_squad()
+	for i in range(marching.size()):
 		var unit: Dictionary = marching[i].duplicate(true)
 		unit["team"] = "player"
 		unit["wild"] = false
@@ -567,10 +577,9 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int
 		+ dead_wild * 5
 	result["xp"] = xp_gain
 	result["level_ups"] = []
-	for creature in roster:
-		if String(creature.get("assignment", "squad")) == "squad":
-			if award_xp(creature, xp_gain) > 0:
-				result["level_ups"].append(String(creature["name"]))
+	for creature in marching_squad():
+		if award_xp(creature, xp_gain) > 0:
+			result["level_ups"].append(String(creature["name"]))
 	if dead_wild > 0:
 		inventory["raw_meat"] = int(inventory["raw_meat"]) + dead_wild
 		result["rewards"]["raw_meat"] = dead_wild
@@ -600,6 +609,9 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int
 				if cores == 1:
 					inventory["heirloom_core"] = int(inventory["heirloom_core"]) + 1
 					result["rewards"]["heirloom_core"] = 1
+				# Conquest widens the squad; the takeover
+				# panel names the new cap in plain words.
+				result["rewards"]["squad_cap"] = squad_cap()
 		"spire":
 			ascension_wins += 1
 			inventory["pristine_catalyst"] = int(inventory["pristine_catalyst"]) + 1

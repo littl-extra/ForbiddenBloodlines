@@ -1321,7 +1321,7 @@ func _marching_roster() -> Array:
 			out.append(creature)
 	if out.is_empty() and not world.roster.is_empty():
 		out.append(world.roster[0])
-	return out.slice(0, 6)
+	return out.slice(0, world.squad_cap())
 
 
 func _sync_warband() -> void:

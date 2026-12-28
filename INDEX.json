@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 227,
+ "file_count": 228,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10980,
-   "bytes": 344727
+   "lines": 11010,
+   "bytes": 345478
   },
   {
    "path": "README.md",
@@ -24,7 +24,7 @@
    "path": "expedition.gd",
    "kind": "gd",
    "lines": 2367,
-   "bytes": 82899,
+   "bytes": 82915,
    "functions": [
     {
      "name": "_ready",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2452,
-   "bytes": 117321,
+   "lines": 2479,
+   "bytes": 118633,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 698,
-   "bytes": 24926,
+   "lines": 710,
+   "bytes": 25321,
    "functions": [
     {
      "name": "_init",
@@ -3385,47 +3385,53 @@
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
+     "name": "marching_squad",
+     "line": 497,
+     "args": "",
+     "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
+    },
+    {
      "name": "battle_roster",
-     "line": 495,
+     "line": 508,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "award_xp",
-     "line": 543,
+     "line": 553,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "resolve_battle",
-     "line": 564,
+     "line": 574,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int"
     },
     {
      "name": "craft_net",
-     "line": 617,
+     "line": 629,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 627,
+     "line": 639,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 640,
+     "line": 652,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 664,
+     "line": 676,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 697,
+     "line": 709,
      "args": "line: String"
     }
    ],
@@ -4312,8 +4318,8 @@
   {
    "path": "src/opening_art.gd",
    "kind": "gd",
-   "lines": 572,
-   "bytes": 20035,
+   "lines": 578,
+   "bytes": 20260,
    "functions": [
     {
      "name": "item_label",
@@ -4329,30 +4335,30 @@
     },
     {
      "name": "prep_faces",
-     "line": 184,
+     "line": 190,
      "args": "",
      "doc": "Painted manual, gear, and seal faces with no core grant behind them yet. Art prep only: claim is false on every row, the strip says so in words, and no live reward surface reads this table. Main owns the core tables that would earn a face a place in takeover_spec rows."
     },
     {
      "name": "pose",
-     "line": 211,
+     "line": 217,
      "args": "time: float, reduce_motion: bool",
      "doc": "Pure takeover arrival pose. The seal stamps in oversized and settles exact; sparkle pips flare once around it. Reduce motion rests exact from the first frame: the read stays, the dance goes."
     },
     {
      "name": "_icon_rect",
-     "line": 244,
+     "line": 250,
      "args": "icon_name: String, px: int"
     },
     {
      "name": "build_objective_card",
-     "line": 261,
+     "line": 267,
      "args": "",
      "doc": "Objective card: Indigo Dawn panel, objective face, place name, and distance. Nothing else. The caller owns placement and refresh; labels carry names so refresh and tests find them without walking positions."
     },
     {
      "name": "build_prep_strip",
-     "line": 542,
+     "line": 548,
      "args": "",
      "doc": "Art prep strip for render review only. Says in plain words that these faces are not rewards yet, so a screenshot can never be read as a grant."
     }
@@ -5717,8 +5723,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2423,
-   "bytes": 99536,
+   "lines": 2468,
+   "bytes": 101320,
    "functions": [
     {
      "name": "check",
@@ -6129,8 +6135,8 @@
   {
    "path": "tests/test_openingart.gd",
    "kind": "gd",
-   "lines": 393,
-   "bytes": 14781,
+   "lines": 403,
+   "bytes": 15199,
    "functions": [
     {
      "name": "check",
@@ -10806,6 +10812,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on skin renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../skins_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
+  },
+  {
+   "path": "tools/squadcap_render.gd",
+   "kind": "gd",
+   "lines": 54,
+   "bytes": 1536,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Squad cap growth render (TODO 7): stronghold takeover panel names the new marching cap. One orientation per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/squadcap_render.gd -- portrait"
   },
   {
    "path": "tools/tails_render.gd",

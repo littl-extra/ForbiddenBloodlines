@@ -235,6 +235,16 @@ func _run() -> void:
 		and (junk["reward_rows"] as Array).is_empty()
 		and (junk["captured"] as Array).is_empty())
 
+	var strong_spec := OpeningArt.takeover_spec(
+		{"name": "Swarm Stronghold", "kind": "stronghold",
+			"claimed": true, "yield": {}},
+		{"heirloom_core": 1, "squad_cap": 5}, [], "")
+	check("stronghold takeover names squad growth",
+		String(strong_spec["state_line"]).contains("5 march")
+		and (strong_spec["reward_rows"] as Array).size() == 1
+		and String(strong_spec["reward_rows"][0]["item"])
+			== "heirloom_core")
+
 	# Manual and gear faces: prep only, never claimed,
 	# never inside takeover rows.
 	var prep := OpeningArt.prep_faces()

@@ -2399,6 +2399,51 @@ func _init() -> void:
 		and String(wild_chip["state"]).contains("/day"))
 	gs_nodes.free()
 
+	# Squad cap grows with strongholds (TODO 7): cap is
+	# one truth for battle, XP and the marching file.
+	var gs_cap = GameState.new()
+	gs_cap.new_game(7)
+	for i in range(5):
+		var extra: Dictionary = Creatures.starter(
+			"briar", Vector2i.ZERO, "cap_%d" % i)
+		extra["assignment"] = "squad"
+		gs_cap.expedition.roster.append(extra)
+	check("cap starts at four marching",
+		gs_cap.expedition.squad_cap() == 4
+		and gs_cap.expedition.has_method("marching_squad")
+		and gs_cap.expedition.marching_squad().size() == 4)
+	var cap_den: Dictionary = gs_cap.expedition.node_by_id(
+		"den_briar")
+	var cap_fielded := 0
+	for unit in gs_cap.expedition.battle_roster(cap_den):
+		if (not unit.get("wild", false)
+				and not unit.get("player_avatar", false)):
+			cap_fielded += 1
+	check("battle fields the capped squad only",
+		cap_fielded == 4)
+	var benched_xp := int(gs_cap.expedition.roster[5].get(
+		"xp", 0))
+	gs_cap.expedition.resolve_battle(cap_den, true, [], 0)
+	check("benched past cap earns no fight XP",
+		int(gs_cap.expedition.roster[0].get("xp", 0)) > 0
+		and int(gs_cap.expedition.roster[5].get("xp", 0))
+			== benched_xp)
+	var strong_a: Dictionary = gs_cap.expedition.node_by_id(
+		"stronghold_swarm")
+	var strong_result: Dictionary = gs_cap.expedition.resolve_battle(strong_a, true, [], 0)
+	check("first stronghold grows squad to five",
+		gs_cap.expedition.squad_cap() == 5
+		and int(strong_result["rewards"].get(
+			"squad_cap", 0)) == 5
+		and gs_cap.expedition.marching_squad().size() == 5)
+	var strong_b: Dictionary = gs_cap.expedition.node_by_id(
+		"stronghold_wall")
+	gs_cap.expedition.resolve_battle(strong_b, true, [], 0)
+	check("second stronghold grows squad to six",
+		gs_cap.expedition.squad_cap() == 6
+		and gs_cap.expedition.marching_squad().size() == 6)
+	gs_cap.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)

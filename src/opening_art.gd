@@ -140,8 +140,14 @@ static func takeover_spec(node: Dictionary,
 		if amount > 0:
 			yield_rows.append(_row(String(item), amount,
 				"every day"))
+	# Squad growth is a state line, not an item row.
+	if claimed and int(rewards.get("squad_cap", 0)) > 0:
+		state_line = "Squad grows: %d march now" % int(
+			rewards["squad_cap"])
 	var reward_rows: Array = []
 	for item in rewards:
+		if String(item) == "squad_cap":
+			continue
 		var amount := int(rewards[item])
 		if amount > 0:
 			reward_rows.append(_row(String(item), amount,

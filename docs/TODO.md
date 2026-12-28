@@ -2439,6 +2439,26 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 7: squad cap grows with
   strongholds audit.
 
+- Squad cap is one truth 2026-12-27 (watchdog): squad
+  cap grows with strongholds audit. Cap lived only in
+  battle_roster: the map warband file showed six marching
+  at cap four, benched creatures past the cap still earned
+  fight XP, and claiming a stronghold never named the
+  growth. marching_squad() in core now feeds battle, XP
+  and the warband file; stronghold claim pays squad_cap
+  in rewards and the takeover panel reads it as a state
+  line (Squad grows: 5 march now), never an item row.
+  Pins in test_empire and test_openingart, red before
+  green; render tool tools/squadcap_render.gd. 22 of 23
+  suites green, zero script errors; eyes both
+  orientations, growth line and Core row whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 7. Baseline red unchanged, not this
+  slice: test_expedition 6 FAIL (den fight/respawn/
+  preview, march chip); main front owns that slice and
+  the pipe. Item 7 checklist below now fully audited;
+  next is item 8 conquest and automation audit.
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,
