@@ -352,6 +352,77 @@ func _init() -> void:
 				"SpeciesFeature")) >= 2)
 		starter.free()
 
+	# Look genome body consumption: posture species sets the
+	# plan, skin species sets the coat, ear source grafts its
+	# ears over an ear feature, tail tip names the tail built.
+	# Same-species genome is the positive control: no graft,
+	# feature intact.
+	var genome_child := creature("genome", "kiln", "briar",
+		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate())
+	genome_child["look"] = {"posture_species": "Cinder Boar",
+		"skin_species": "Thorn Hare", "pattern": "briar",
+		"pattern_ratio": 0.34, "iris": "briar",
+		"ear_source": "Thorn Hare", "tail_tip": "pollen_puff",
+		"forbidden_vein": false,
+		"ancestry": ["Cinder Boar", "Thorn Hare"]}
+	var genome_body := Body.build(genome_child, true)
+	var genome_rig := find_named(genome_body, "Rig") as Node3D
+	check("genome posture species sets body plan",
+		genome_rig != null
+		and absf(genome_rig.scale.x - 1.13 * 1.15) < 0.01
+		and absf(genome_rig.scale.y - 1.13 * 0.9) < 0.01)
+	var genome_coat := find_named(genome_body, "SpeciesCoat")
+	var genome_coat_mat: StandardMaterial3D = null
+	if genome_coat != null and genome_coat.get_child_count() > 0:
+		genome_coat_mat = (genome_coat.get_child(0)
+			as MeshInstance3D).material_override \
+			as StandardMaterial3D
+	check("genome skin species sets coat color",
+		genome_coat_mat != null and color_close(
+			genome_coat_mat.albedo_color,
+			Color(0.62, 0.88, 0.35), 0.12))
+	var genome_ears := find_named(genome_body, "GenomeEars")
+	check("genome ear source grafts ears",
+		genome_ears != null and visible_meshes(genome_ears) >= 2)
+	check("genome posture feature stays beside graft",
+		visible_meshes(find_named(genome_body,
+			"SpeciesFeature")) >= 2)
+	var ear_child := creature("earchild", "kiln", "briar",
+		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate())
+	ear_child["look"] = {"posture_species": "Ember Pup",
+		"skin_species": "Thorn Hare", "pattern": "briar",
+		"pattern_ratio": 0.34, "iris": "briar",
+		"ear_source": "Thorn Hare",
+		"tail_tip": String(Bloodlines.OWN_PARTS["kiln"]["tail"]),
+		"forbidden_vein": false,
+		"ancestry": ["Ember Pup", "Thorn Hare"]}
+	var ear_body := Body.build(ear_child, true)
+	var ear_feature := find_named(ear_body, "SpeciesFeature")
+	check("genome ear graft replaces ear feature",
+		find_named(ear_body, "GenomeEars") != null
+		and (ear_feature == null
+			or visible_meshes(ear_feature) == 0))
+	ear_body.free()
+	check("genome tail tip names tail built",
+		String(mesh_mat(genome_body, "TailMesh").get_meta(
+			"skin_bloodline", "")) == "briar")
+	genome_body.free()
+	var own_genome := creature("own", "kiln", "briar",
+		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate())
+	own_genome["look"] = {"posture_species": "Ember Pup",
+		"skin_species": "Ember Pup", "pattern": "briar",
+		"pattern_ratio": 0.34, "iris": "briar",
+		"ear_source": "Ember Pup",
+		"tail_tip": String(Bloodlines.OWN_PARTS["kiln"]["tail"]),
+		"forbidden_vein": false,
+		"ancestry": ["Ember Pup", "Ember Pup"]}
+	var own_body := Body.build(own_genome, true)
+	check("own genome keeps feature, no graft",
+		find_named(own_body, "GenomeEars") == null
+		and visible_meshes(find_named(own_body,
+			"SpeciesFeature")) >= 2)
+	own_body.free()
+
 	# Tells still build and toggle exactly as before.
 	var told := Body.build(creature("told", "kiln", "",
 		"Ember Pup", Bloodlines.OWN_PARTS["kiln"].duplicate(),

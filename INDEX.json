@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 225,
+ "file_count": 226,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 10910,
-   "bytes": 343125
+   "lines": 10942,
+   "bytes": 343882
   },
   {
    "path": "README.md",
@@ -2837,8 +2837,8 @@
   {
    "path": "src/creature_body.gd",
    "kind": "gd",
-   "lines": 2654,
-   "bytes": 99247,
+   "lines": 2764,
+   "bytes": 103174,
    "functions": [
     {
      "name": "apply_trait_tell",
@@ -2934,13 +2934,13 @@
     },
     {
      "name": "_joint_limbs",
-     "line": 2572,
+     "line": 2682,
      "args": "socket: Node3D, limbs: String",
      "doc": "Named limb joints for per-limb gait. Meshes are built in body space first, then reparented under hip, shoulder or fin joints with offsets preserved, so silhouettes do not move a hair and the rig can swing each leg, beat each wing segment, and wave the slither fin ridge. Seat decides: low and wide is"
     },
     {
      "name": "_legs",
-     "line": 2648,
+     "line": 2758,
      "args": "root: Node3D, mat: Material, height: float"
     }
    ],
@@ -6244,8 +6244,8 @@
   {
    "path": "tests/test_skins.gd",
    "kind": "gd",
-   "lines": 792,
-   "bytes": 32436,
+   "lines": 863,
+   "bytes": 35585,
    "functions": [
     {
      "name": "check",
@@ -9777,6 +9777,44 @@
    ],
    "extends": "SceneTree",
    "doc": "First-capture earn words render (TODO 5): locked roster card naming the earn source, and the victory panel naming the unlock, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/firstcapture_render.gd -- portrait card -s tools/firstcapture_render.gd -- portrait victory"
+  },
+  {
+   "path": "tools/genomebody_render.gd",
+   "kind": "gd",
+   "lines": 137,
+   "bytes": 4417,
+   "functions": [
+    {
+     "name": "_items",
+     "line": 27,
+     "args": ""
+    },
+    {
+     "name": "_init",
+     "line": 110,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 114,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Body",
+    "Creatures",
+    "Fusion",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://src/creature_body.gd",
+    "res://src/creatures.gd",
+    "res://src/fusion.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Look genome body render (TODO 7): both parents beside both meal orders of the real fuse, so posture, skin coat, ear graft and tail tip read against their sources. Usage under xvfb: godot --path . --resolution 1280x720 \\ -s tools/genomebody_render.gd"
   },
   {
    "path": "tools/growthwords_render.gd",

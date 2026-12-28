@@ -986,23 +986,91 @@ static func _pattern_bleed(torso: Node3D, limbs_socket: Node3D,
 	return placed
 
 
-## Species coat and signature feature, worn under the bleed:
-## wild spawns wear this pure, fused children keep the
-## dominant parent coat with the second bleeding over it.
-## Geometry is small on purpose; silhouette and one feature
-## carry the species read at battle distance.
-static func _species_coat(torso: Node3D, head_socket: Node3D,
-		skin: Dictionary, dominant: String, rim_color: Color,
-		head_pos: Vector3, slither: bool) -> void:
-	if skin.is_empty():
+## Ear graft from the look genome ear source species: the
+## other parent ears on the posture parent head, shape from
+## skin_data ear id, worn in that species coat color. Only
+## built when the source differs from the posture species;
+## ear "none" grafts nothing and the feature stays.
+static func _genome_ears(head_socket: Node3D,
+		ear_skin: Dictionary, head_pos: Vector3,
+		rim_color: Color) -> void:
+	var ear_id := String(ear_skin.get("ear", ""))
+	if ear_id == "" or ear_id == "none":
 		return
-	var coat_color: Color = skin.get("coat_color", Color.WHITE)
+	var ear_mat := _skin_mat("part",
+		String(ear_skin.get("bloodline", "kiln")),
+		ear_skin.get("coat_color", Color.WHITE),
+		{"rim_color": rim_color})
+	var ears := Node3D.new()
+	ears.name = "GenomeEars"
+	head_socket.add_child(ears)
+	for side in [-1.0, 1.0]:
+		var seat := head_pos + Vector3(-0.05, 0.34,
+			0.16 * side)
+		var ear_mesh: MeshInstance3D
+		match ear_id:
+			"flame":
+				ear_mesh = _cone_mat(ears, seat, 0.10, 0.36,
+					ear_mat, Vector3(0.25 * side, 0, 0.2))
+			"thorn":
+				ear_mesh = _cone_mat(ears, seat
+					+ Vector3(0, 0.12, 0), 0.07, 0.62,
+					ear_mat, Vector3(0.3 * side, 0, 0.25))
+			"crescent":
+				ear_mesh = _box_mat(ears, seat,
+					Vector3(0.16, 0.32, 0.04), ear_mat,
+					Vector3(0.3 * side, 0, -0.3))
+			"big":
+				ear_mesh = _sphere_mat(ears, seat, 0.17,
+					ear_mat, Vector3(0.7, 1.3, 0.5))
+			"tall":
+				ear_mesh = _cone_mat(ears, seat
+					+ Vector3(0, 0.06, 0), 0.08, 0.48,
+					ear_mat, Vector3(0.2 * side, 0, 0.15))
+			"pointed":
+				ear_mesh = _cone_mat(ears, seat, 0.09, 0.34,
+					ear_mat, Vector3(0.25 * side, 0, 0.2))
+			"crest":
+				ear_mesh = _box_mat(ears, seat
+					+ Vector3(-0.04, 0.04, -0.08 * side),
+					Vector3(0.30, 0.24, 0.04), ear_mat,
+					Vector3(0, 0, 0.35))
+			"eyestalk":
+				_cylinder_mat(ears, seat
+					+ Vector3(0.08, 0.02, -0.02 * side),
+					0.035, 0.34, ear_mat,
+					Vector3(0.2 * side, 0, -0.25))
+				ear_mesh = _sphere_mat(ears, seat
+					+ Vector3(0.14, 0.20, -0.04 * side),
+					0.09, ear_mat)
+			_:
+				ear_mesh = _sphere_mat(ears, seat, 0.09,
+					ear_mat, Vector3(1.0, 0.8, 0.6))
+		ear_mesh.name = "GenomeEarL" if side < 0.0 \
+			else "GenomeEarR"
+
+
+## Species coat and signature feature, worn under the bleed:
+## wild spawns wear this pure; a fused child wears the skin
+## parent coat (look.skin_species) under the bleed and keeps
+## the posture parent signature feature, unless the ear graft
+## replaces an ear feature. Geometry is small on purpose;
+## silhouette and one feature carry the species read.
+static func _species_coat(torso: Node3D, head_socket: Node3D,
+		coat_skin: Dictionary, feature_skin: Dictionary,
+		dominant: String, rim_color: Color,
+		head_pos: Vector3, slither: bool,
+		suppress_ear_feature: bool = false) -> void:
+	if coat_skin.is_empty() and feature_skin.is_empty():
+		return
+	var coat_color: Color = coat_skin.get("coat_color",
+		Color.WHITE)
 	var coat_mat := _skin_mat("part", dominant, coat_color,
 		{"rim_color": rim_color})
 	var coat := Node3D.new()
 	coat.name = "SpeciesCoat"
 	torso.add_child(coat)
-	match String(skin.get("coat", "plain")):
+	match String(coat_skin.get("coat", "plain")):
 		"freckle":
 			for seat in _mark_offsets(4, slither):
 				_sphere_mat(coat, seat, 0.07, coat_mat,
@@ -1026,15 +1094,24 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 	feature.name = "SpeciesFeature"
 	var bone_mat := _skin_mat("bone", dominant, BONE,
 		{"rim_color": rim_color})
+	var feature_color: Color = feature_skin.get(
+		"coat_color", coat_color)
+	var feature_mat := _skin_mat("part", dominant,
+		feature_color, {"rim_color": rim_color})
 	var dark_mat := _skin_mat("part", dominant,
-		coat_color.darkened(0.45), {"rim_color": rim_color})
-	match String(skin.get("feature", "")):
+		feature_color.darkened(0.45), {"rim_color": rim_color})
+	var feature_id := String(feature_skin.get("feature", ""))
+	if suppress_ear_feature and feature_id in ["flame_ears",
+			"thorn_ears", "crescent_ears",
+			"cloud_fluff_big_ears"]:
+		feature_id = ""
+	match feature_id:
 		"flame_ears":
 			head_socket.add_child(feature)
 			for side in [-1.0, 1.0]:
 				_cone_mat(feature, head_pos
 					+ Vector3(-0.05, 0.34, 0.16 * side),
-					0.10, 0.36, coat_mat, Vector3(0.25 * side, 0, 0.2))
+					0.10, 0.36, feature_mat, Vector3(0.25 * side, 0, 0.2))
 		"ash_bristles_tusks":
 			torso.add_child(feature)
 			_sphere_mat(feature, Vector3(-0.05, 0.88, 0), 0.40,
@@ -1050,7 +1127,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 				Color(0.92, 0.42, 0.14), {"rim_color": rim_color})
 			for side in [-1.0, 1.0]:
 				_cone_mat(feature, Vector3(0.50, 1.28, 0.15 * side),
-					0.09, 0.38, coat_mat, Vector3(0.2 * side, 0, 0.1))
+					0.09, 0.38, feature_mat, Vector3(0.2 * side, 0, 0.1))
 				_sphere_mat(feature, Vector3(0.32, 0.10, 0.26 * side),
 					0.10, ember_mat, Vector3(1.0, 0.8, 1.0))
 			_sphere_mat(feature, Vector3(-0.95, 1.05, 0), 0.12,
@@ -1060,7 +1137,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 			for side in [-1.0, 1.0]:
 				_cone_mat(feature, head_pos
 					+ Vector3(-0.08, 0.42, 0.14 * side),
-					0.07, 0.62, coat_mat, Vector3(0.3 * side, 0, 0.25))
+					0.07, 0.62, feature_mat, Vector3(0.3 * side, 0, 0.25))
 		"moss_blanket_antlers":
 			torso.add_child(feature)
 			_sphere_mat(feature, Vector3(-0.08, 0.90, 0), 0.42,
@@ -1073,18 +1150,18 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 				_cylinder_mat(feature, Vector3(0.48, 1.42, 0.20 * side),
 					0.035, 0.55, bark_mat, Vector3(0.65 * side, 0, -0.35))
 				_sphere_mat(feature, Vector3(0.36, 1.62, 0.34 * side),
-					0.07, coat_mat, Vector3(0.8, 1.3, 0.8))
+					0.07, feature_mat, Vector3(0.8, 1.3, 0.8))
 		"spine_stripe":
 			torso.add_child(feature)
 			_box_mat(feature, Vector3(-0.05, 0.98, 0),
 				Vector3(0.85, 0.10, 0.18), dark_mat)
 			for i in range(3):
 				_cone_mat(feature, Vector3(0.28 - 0.28 * i, 1.08, 0),
-					0.06, 0.22, coat_mat, Vector3(0, 0, -0.3))
+					0.06, 0.22, feature_mat, Vector3(0, 0, -0.3))
 		"peak_dome":
 			torso.add_child(feature)
 			_sphere_mat(feature, Vector3(-0.05, 0.82, 0), 0.46,
-				coat_mat, Vector3(1.2, 0.62, 1.0))
+				feature_mat, Vector3(1.2, 0.62, 1.0))
 			_cone_mat(feature, Vector3(-0.10, 1.22, 0), 0.18, 0.42,
 				dark_mat)
 		"crenellated_wall_claws":
@@ -1093,7 +1170,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 				var angle := -0.9 + 0.45 * i
 				_box_mat(feature, Vector3(-0.05 + 0.42 * sin(angle),
 					1.02, 0.42 * cos(angle)),
-					Vector3(0.14, 0.20, 0.14), coat_mat,
+					Vector3(0.14, 0.20, 0.14), feature_mat,
 					Vector3(0, angle, 0))
 			for side in [-1.0, 1.0]:
 				_box_mat(feature, Vector3(0.52, 0.42, 0.44 * side),
@@ -1107,7 +1184,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 			for i in range(pebbles.size()):
 				_sphere_mat(feature, pebbles[i],
 					0.09 + 0.02 * float(i % 3),
-					coat_mat if i % 2 == 0 else dark_mat)
+					feature_mat if i % 2 == 0 else dark_mat)
 		"crescent_ears":
 			head_socket.add_child(feature)
 			for side in [-1.0, 1.0]:
@@ -1116,7 +1193,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 					0.10, 0.34, dark_mat, Vector3(0.25 * side, 0, 0.15))
 				_sphere_mat(feature, head_pos
 					+ Vector3(0.02, 0.38, 0.20 * side),
-					0.05, coat_mat, Vector3(0.6, 1.2, 0.6))
+					0.05, feature_mat, Vector3(0.6, 1.2, 0.6))
 		"grey_mane_scar":
 			head_socket.add_child(feature)
 			_sphere_mat(feature, head_pos + Vector3(-0.20, 0.02, 0),
@@ -1126,7 +1203,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 			for i in range(2):
 				_box_mat(feature, head_pos
 					+ Vector3(0.24, -0.02 - 0.09 * i, 0.14),
-					Vector3(0.16, 0.03, 0.04), coat_mat,
+					Vector3(0.16, 0.03, 0.04), feature_mat,
 					Vector3(0, 0.4, -0.5))
 		"mask_band":
 			head_socket.add_child(feature)
@@ -1139,7 +1216,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 		"white_belly_cheek":
 			torso.add_child(feature)
 			_sphere_mat(feature, Vector3(0.10, 0.42, 0), 0.34,
-				coat_mat, Vector3(1.1, 0.6, 0.72))
+				feature_mat, Vector3(1.1, 0.6, 0.72))
 			for side in [-1.0, 1.0]:
 				_sphere_mat(feature, Vector3(0.62, 0.92, 0.24 * side),
 					0.08, _skin_mat("part", dominant,
@@ -1150,20 +1227,20 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 			torso.add_child(feature)
 			for side in [-1.0, 1.0]:
 				_box_mat(feature, Vector3(-0.05, 0.92, 0.38 * side),
-					Vector3(0.42, 0.05, 0.07), coat_mat,
+					Vector3(0.42, 0.05, 0.07), feature_mat,
 					Vector3(0, 0.3 * side, -0.45))
 				_box_mat(feature, Vector3(-0.28, 0.76, 0.40 * side),
-					Vector3(0.30, 0.05, 0.07), coat_mat,
+					Vector3(0.30, 0.05, 0.07), feature_mat,
 					Vector3(0, 0.3 * side, 0.55))
 		"cloud_fluff_big_ears":
 			torso.add_child(feature)
 			for offset in [Vector3(0.18, 0.82, 0.20),
 					Vector3(-0.25, 0.86, -0.15),
 					Vector3(-0.02, 0.66, 0.30)]:
-				_sphere_mat(feature, offset, 0.24, coat_mat)
+				_sphere_mat(feature, offset, 0.24, feature_mat)
 			for side in [-1.0, 1.0]:
 				_cone_mat(feature, Vector3(0.50, 1.30, 0.18 * side),
-					0.12, 0.42, coat_mat, Vector3(0.3 * side, 0, 0.1))
+					0.12, 0.42, feature_mat, Vector3(0.3 * side, 0, 0.1))
 		"lily_pad_warts":
 			torso.add_child(feature)
 			_cylinder_mat(feature, Vector3(-0.08, 0.98, 0), 0.26,
@@ -1188,7 +1265,7 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 					Vector3(1.1, 0.6, 0.75))
 				_box_mat(feature, Vector3(0.40 - 0.40 * i,
 					0.60, 0), Vector3(0.22, 0.22, 0.04),
-					coat_mat, Vector3(0, 0, 0.3))
+					feature_mat, Vector3(0, 0, 0.3))
 		"spiral_shell_eyestalks":
 			torso.add_child(feature)
 			for i in range(3):
@@ -1200,17 +1277,17 @@ static func _species_coat(torso: Node3D, head_socket: Node3D,
 				ring.position = Vector3(-0.12 + 0.05 * i,
 					0.92 + 0.10 * i, 0)
 				ring.rotation = Vector3(PI / 2.0, 0, 0)
-				ring.material_override = coat_mat if i % 2 == 0 \
+				ring.material_override = feature_mat if i % 2 == 0 \
 					else dark_mat
 				feature.add_child(ring)
 			for side in [-1.0, 1.0]:
 				_cylinder_mat(feature, Vector3(0.62, 0.95, 0.14 * side),
-					0.035, 0.42, coat_mat, Vector3(0.2 * side, 0, -0.25))
+					0.035, 0.42, feature_mat, Vector3(0.2 * side, 0, -0.25))
 				_sphere_mat(feature, Vector3(0.72, 1.18, 0.18 * side),
 					0.06, dark_mat)
 		_:
 			torso.add_child(feature)
-	if slither and String(skin.get("feature", "")) in [
+	if slither and feature_id in [
 			"lily_pad_warts", "spiral_shell_eyestalks"]:
 		feature.position.y -= 0.30
 
@@ -1689,7 +1766,27 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	var forbidden := bool(signature.get("forbidden", false))
 	var apex := second != "" and second == dominant
 	var species_name := String(creature.get("species", ""))
-	var skin := SkinData.skin_for(species_name)
+	# Look genome consumption: posture species carries the
+	# plan and signature feature, skin species carries the
+	# coat, ear source grafts its ears. No genome (wild, pure,
+	# old saves) reads as the creature own species throughout.
+	var posture_species := String(look.get(
+		"posture_species", species_name))
+	if posture_species == "":
+		posture_species = species_name
+	var skin_species := String(look.get(
+		"skin_species", species_name))
+	if skin_species == "":
+		skin_species = species_name
+	var ear_source := String(look.get(
+		"ear_source", species_name))
+	if ear_source == "":
+		ear_source = species_name
+	var skin := SkinData.skin_for(skin_species)
+	var posture_skin := SkinData.skin_for(posture_species)
+	var ear_skin := SkinData.skin_for(ear_source)
+	var graft_ears := ear_source != posture_species \
+		and String(ear_skin.get("ear", "")) not in ["", "none"]
 	var body_color: Color = body_tint(dominant, second, blend_ratio)
 	if not skin.is_empty():
 		body_color = body_color.lerp(skin["coat_color"],
@@ -1771,8 +1868,12 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	var coat_skin := skin.duplicate()
 	if second != "" and String(coat_skin.get("coat", "")) == "gradient":
 		coat_skin["coat"] = "plain" # pattern belly covers it
-	_species_coat(torso, sockets["Head"], coat_skin, dominant,
-		rim_color, head_pos, slither)
+	_species_coat(torso, sockets["Head"], coat_skin,
+		posture_skin, dominant, rim_color, head_pos, slither,
+		graft_ears)
+	if graft_ears:
+		_genome_ears(sockets["Head"], ear_skin, head_pos,
+			rim_color)
 
 	# Hide: the passive worn on the back, six silhouettes in
 	# the hide part own bloodline kind and color. Sap skin on
@@ -1795,7 +1896,11 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 		rim_color, body_color)
 	# Tail: the quick skill, worn behind, six silhouettes in
 	# the tail part own bloodline, tip shape naming the skill.
-	var tail_id := String(parts.get("tail", ""))
+	# Tail tip genome names the tail built; fusion writes it
+	# from the chosen tail part, so preview and child agree.
+	var tail_id := String(look.get("tail_tip", ""))
+	if tail_id == "":
+		tail_id = String(parts.get("tail", ""))
 	_build_tail(sockets["Tail"], tail_id, tail_base, dominant,
 		rim_color, slither)
 
@@ -1826,10 +1931,15 @@ static func build(creature: Dictionary, hide_plate: bool = false,
 	# own-lit when apex. Forbidden pairs wear a gold crown.
 	var tier := int(creature.get("tier", 1))
 	rig.scale = Vector3.ONE * (1.0 + 0.13 * float(tier - 1))
-	if species_name != "":
-		for entry in Creatures.SPECIES.get(dominant, []):
-			if String(entry["name"]) == species_name:
-				rig.scale *= entry["plan"]
+	if posture_species != "":
+		for bloodline in Creatures.SPECIES:
+			var plan_found := false
+			for entry in Creatures.SPECIES[bloodline]:
+				if String(entry["name"]) == posture_species:
+					rig.scale *= entry["plan"]
+					plan_found = true
+					break
+			if plan_found:
 				break
 	root.set("base_scale", rig.scale)
 	root.call("configure", {"dominant": dominant,

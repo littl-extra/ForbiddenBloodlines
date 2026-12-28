@@ -2387,6 +2387,31 @@ does not ship. Introduce the consumers.
   (posture, skin, ear, and tail-tip fields still
   unread by the body).
 
+- Genome reaches the body 2026-12-27 (watchdog): look
+  genome body consumption audit. Posture, skin, ear and
+  tail-tip fields were written at fusion and read by
+  nobody; the body wore the dominant species coat and
+  feature pure, so order of parents changed stats and
+  parts but not the graft. Body consumes the genome now:
+  posture species sets the plan and keeps its signature
+  feature, skin species sets coat pattern, color and tint
+  blend, ear source grafts its ear shape in its coat color
+  (replacing an ear feature, never doubling it; ear none
+  grafts nothing), tail tip names the tail built. No
+  genome reads as own species throughout, wild and pure
+  unchanged. Pins in test_skins, red before green,
+  same-species genome as positive control; render tool
+  tools/genomebody_render.gd, real fuse both meal orders
+  beside both parents. 22 of 23 suites green, zero script
+  errors (2,936 PASS); eyes both orientations, thorn ears
+  and dapple on the kiln child, flame ears and freckle on
+  the briar child. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 7. Baseline
+  red unchanged, not this slice: test_expedition 6 FAIL
+  (den fight/respawn/preview, march chip); main front owns
+  that slice and the pipe. Next in item 7: tier-up,
+  signatures and forbidden core gate audit.
+
 - Lab parents to result preview exact, meal picks
   dominant, part picker, cost have/need.
 - Look genome: parts, pattern bleed, forbidden gold,
