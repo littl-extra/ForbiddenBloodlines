@@ -450,7 +450,10 @@ func _step_workers(step: float) -> void:
 						water(i)
 				collect_eggs()
 			"haul_mine":
-				for i in range(plots.size()):
+				# Haul pays the same coverage as farm and
+				# water: rank 1 reaches 4 plots, fusion
+				# rank widens the round to the whole field.
+				for i in _covered_plots(worker, rank):
 					if plots[i]["state"] == "ready":
 						harvest(i)
 				collect_eggs()

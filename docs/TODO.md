@@ -2550,6 +2550,26 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then item
   9 endgame locks.
 
+- Haul pays coverage 2026-12-28 (watchdog):
+  empire-runs-itself audit. Briar and Mire worked
+  their covered plots (4 per rank), but a rank 1 Shell
+  harvested all 16 ready plots, so fusion rank widened
+  nothing for haul and the rank 2/3 cover-the-field
+  progression was already free. Haul now harvests its
+  covered plots like farm and water; rank 4 still takes
+  the whole field. Pins in test_homestead, red before
+  green, rank 4 as positive control; render tool
+  tools/haulround_render.gd. 22 of 23 suites green,
+  zero script errors (3,024 PASS); eyes farm both
+  orientations, covered rows bare, far wheat standing.
+  INDEX regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -331,6 +331,40 @@ func _init() -> void:
 		far_row.plots[4]["state"] == "bare"
 		and not bool(far_row.plots[4].get("unlocked", false)))
 
+	# Haul pays coverage like farm and water (TODO 8): a
+	# rank 1 Shell harvests its 4 covered plots, not the
+	# whole 16-plot field, so fusion rank still widens the
+	# round. Rank 4 covers all 16 as the positive control.
+	var haul_round = Homestead.new(42)
+	haul_round.inventory["wood"] = 24
+	for i in range(4, 16):
+		haul_round.clear_plot(i)
+	for i in range(16):
+		haul_round.plots[i]["state"] = "ready"
+		haul_round.plots[i]["crop"] = "wheat"
+	haul_round.assign_worker({"id": "h_shell", "name": "Crag Turtle", "dominant": "shell", "second": "", "tier": 1})
+	haul_round.advance(30.0)
+	var haul_covered := true
+	for i in range(4):
+		haul_covered = haul_covered and haul_round.plots[i]["state"] == "bare"
+	check("rank 1 hauler harvests its covered plots", haul_covered)
+	check("rank 1 hauler leaves the far field standing",
+		haul_round.plots[4]["state"] == "ready"
+		and haul_round.plots[15]["state"] == "ready")
+	var haul_full = Homestead.new(42)
+	haul_full.inventory["wood"] = 24
+	for i in range(4, 16):
+		haul_full.clear_plot(i)
+	for i in range(16):
+		haul_full.plots[i]["state"] = "ready"
+		haul_full.plots[i]["crop"] = "wheat"
+	haul_full.assign_worker({"id": "h_shell4", "name": "Crag Turtle", "dominant": "shell", "second": "shell", "tier": 3})
+	haul_full.advance(30.0)
+	var haul_all := true
+	for i in range(16):
+		haul_all = haul_all and haul_full.plots[i]["state"] == "bare"
+	check("rank 4 hauler harvests the whole field", haul_all)
+
 	# Hungry workers do half work.
 	var hungry_farm = Homestead.new(42)
 	hungry_farm.inventory["wheat"] = 10

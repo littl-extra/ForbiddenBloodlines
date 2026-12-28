@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 231,
+ "file_count": 232,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11100,
-   "bytes": 347679
+   "lines": 11128,
+   "bytes": 348338
   },
   {
    "path": "README.md",
@@ -3911,8 +3911,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 564,
-   "bytes": 19295,
+   "lines": 567,
+   "bytes": 19442,
    "functions": [
     {
      "name": "_init",
@@ -4052,12 +4052,12 @@
     },
     {
      "name": "meals_available",
-     "line": 497,
+     "line": 500,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 521,
+     "line": 524,
      "args": "roster: Array"
     }
    ],
@@ -5972,8 +5972,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 970,
-   "bytes": 41927,
+   "lines": 1004,
+   "bytes": 43369,
    "functions": [
     {
      "name": "check",
@@ -9908,6 +9908,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Growth words render (TODO 6): roster card naming level, XP and bond, and the victory panel naming earned XP and a level up, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/growthwords_render.gd -- portrait card -s tools/growthwords_render.gd -- portrait victory"
+  },
+  {
+   "path": "tools/haulround_render.gd",
+   "kind": "gd",
+   "lines": 59,
+   "bytes": 1709,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Haul round render (TODO 8): a rank 1 Shell harvests its 4 covered plots and leaves the far field standing. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/haulround_render.gd -- portrait"
   },
   {
    "path": "tools/heads_render.gd",
