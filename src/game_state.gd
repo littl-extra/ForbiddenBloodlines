@@ -527,6 +527,11 @@ func end_day() -> Dictionary:
 	var expedition_result: Dictionary = expedition.end_day()
 	refresh_guards()
 	var feeding: Dictionary = homestead.feed_day(roster())
+	# Tonight's feeding moves the watch by morning: a guard
+	# fed tonight covers full rank, a guard who went hungry
+	# covers half, and the map must say so before the player
+	# trusts it, not at the next night's raid roll.
+	refresh_guards()
 	save_game()
 	return {"expedition": expedition_result, "feeding": feeding,
 		"day": expedition.day,

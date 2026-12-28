@@ -2363,6 +2363,51 @@ func _init() -> void:
 		and not bool(claim_sawmill["guarded"]))
 	gs_claim.free()
 
+	# The watch follows tonight's feeding by morning: guard
+	# coverage refreshed before feed_day and never after, so a
+	# guard fed tonight still covered half rank on the map all
+	# next day, and a guard who went hungry still read guarded
+	# over both claims until the next night's raid roll.
+	var gs_watch = GameState.new()
+	# Seed 7: the unguarded sawmill survives the hungry
+	# night unraided, so coverage is the only variable.
+	gs_watch.new_game(7)
+	for nid in ["farmstead", "sawmill"]:
+		gs_watch.expedition.node_by_id(nid)["claimed"] = true
+	var watch_rng = RandomNumberGenerator.new()
+	watch_rng.seed = 11
+	var watch_fang: Dictionary = Creatures.wild(
+		"fang", Vector2i(6, 2), watch_rng, "watch_fang")
+	gs_watch.expedition.warband_pos = gs_watch.expedition.node_by_id("den_fang")["pos"]
+	gs_watch.expedition.resolve_battle(
+		gs_watch.expedition.node_by_id("den_fang"), true, [watch_fang], 0)
+	# Capture duplicates into the roster; the post is the
+	# roster entry, not the wild dictionary handed over.
+	watch_fang = gs_watch.roster()[1]
+	watch_fang["tier"] = 2
+	watch_fang["hungry"] = true
+	gs_watch.assign_to_work("watch_fang")
+	check("hungry watch covers one claim before sleep",
+		bool(gs_watch.expedition.node_by_id("farmstead")["guarded"])
+		and not bool(gs_watch.expedition.node_by_id("sawmill")["guarded"]))
+	for meal in ["bread", "ember_pepper_skewer", "omelet",
+			"turnip_stew", "roast_meat", "elixir"]:
+		gs_watch.inventory[meal] = 5
+	gs_watch.end_day()
+	check("fed watch widens by morning, no repost",
+		not bool(watch_fang.get("hungry", true))
+		and bool(gs_watch.expedition.node_by_id("farmstead")["guarded"])
+		and bool(gs_watch.expedition.node_by_id("sawmill")["guarded"]))
+	for meal in ["bread", "ember_pepper_skewer", "omelet",
+			"turnip_stew", "roast_meat", "elixir"]:
+		gs_watch.inventory[meal] = 0
+	gs_watch.end_day()
+	check("hungry watch narrows by morning, no repost",
+		bool(watch_fang.get("hungry", false))
+		and bool(gs_watch.expedition.node_by_id("farmstead")["guarded"])
+		and not bool(gs_watch.expedition.node_by_id("sawmill")["guarded"]))
+	gs_watch.free()
+
 	# Night order: the farm runs the day that just ended
 	# before anyone wakes for tomorrow, so a knocked out
 	# worker does no work that night and wakes ready for

@@ -2873,6 +2873,27 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Watch follows tonight's feeding 2026-12-28
+  (watchdog): empire-runs-itself audit. Guard coverage
+  refreshed before feed_day and never after, so a guard
+  fed tonight still covered half rank on the map all next
+  day, and a guard who went hungry still read guarded
+  over both claims until the next night's raid roll
+  narrowed it without warning. end_day now refreshes
+  guards after feeding, before save. Pins in test_empire,
+  red before green both directions, hungry watch before
+  sleep as control; render tool
+  tools/watchmorning_render.gd. 22 of 23 suites green,
+  zero script errors (3,060 PASS). Eyes farm both
+  orientations, fed watch dawn line and Menu whole.
+  INDEX regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Baseline red unchanged,
+  not this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

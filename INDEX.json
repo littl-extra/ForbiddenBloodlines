@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 246,
+ "file_count": 247,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11547,
-   "bytes": 358959
+   "lines": 11607,
+   "bytes": 360524
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2883,
-   "bytes": 138024,
+   "lines": 2924,
+   "bytes": 139960,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 883,
-   "bytes": 30849,
+   "lines": 888,
+   "bytes": 31088,
    "functions": [
     {
      "name": "_ready",
@@ -3839,62 +3839,62 @@
     },
     {
      "name": "night_report",
-     "line": 539,
+     "line": 544,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 625,
+     "line": 630,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 634,
+     "line": 639,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 672,
+     "line": 677,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 687,
+     "line": 692,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 698,
+     "line": 703,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 705,
+     "line": 710,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 721,
+     "line": 726,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 743,
+     "line": 748,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 749,
+     "line": 754,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 803,
+     "line": 808,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2643,
-   "bytes": 109211,
+   "lines": 2688,
+   "bytes": 111305,
    "functions": [
     {
      "name": "check",
@@ -11416,6 +11416,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Warlord squad words render (TODO 8): march chip over each stronghold names its distinct squad. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/warlordwords_render.gd -- portrait_swarm"
+  },
+  {
+   "path": "tools/watchmorning_render.gd",
+   "kind": "gd",
+   "lines": 76,
+   "bytes": 2381,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 16,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 20,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Creatures",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Watch morning render (TODO 8): tonight's feeding moves the watch by morning; a hungry tier 2 guard fed at sleep covers both claims at dawn with no repost. See test_empire pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/watchmorning_render.gd -- portrait"
   },
   {
    "path": "tools/weather_render.gd",
