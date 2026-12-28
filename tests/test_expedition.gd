@@ -377,6 +377,19 @@ func _init() -> void:
 		and int(idle_world.inventory["raw_meat"]) == 0
 		and int(idle_world.roster[0].get("xp", 0)) == idle_xp
 		and int(idle_den["respawn_days"]) == 0)
+	# Naming a worker as a fighter does not march it:
+	# the named-fighter exception is for squad creatures
+	# knocked out in a fight that really started, never
+	# a post at home. A named worker earns no fight XP
+	# beside a real marcher either.
+	check("named worker cannot bypass nobody marching",
+		bool(idle_world.resolve_battle(
+			idle_den, true, [], 1,
+			[String(idle_world.roster[0]["id"])]).get(
+				"refused", false))
+		and int(idle_world.inventory["raw_meat"]) == 0
+		and int(idle_world.roster[0].get("xp", 0)) == idle_xp
+		and int(idle_den["respawn_days"]) == 0)
 	idle_world.roster[0]["assignment"] = "squad"
 	check("one marching creature can fight again",
 		bool(idle_world.can_fight(idle_den)["ok"]))
@@ -388,6 +401,19 @@ func _init() -> void:
 		not bool(ko_finish.get("refused", false))
 		and int(idle_den["respawn_days"]) == 2
 		and int(idle_world.roster[0].get("xp", 0)) > idle_xp)
+	var post_world = Expedition.new(43)
+	var post_den: Dictionary = post_world.node_by_id("den_briar")
+	post_world.warband_pos = post_den["pos"]
+	var post_worker: Dictionary = post_world.roster[0].duplicate(true)
+	post_worker["id"] = "post_worker"
+	post_worker["assignment"] = "working"
+	post_worker["xp"] = 0
+	post_world.roster.append(post_worker)
+	post_world.resolve_battle(post_den, true, [], 0,
+		[String(post_world.roster[0]["id"]), "post_worker"])
+	check("named worker beside a marcher earns no fight XP",
+		int(post_worker.get("xp", 0)) == 0
+		and int(post_world.roster[0].get("xp", 0)) > 0)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

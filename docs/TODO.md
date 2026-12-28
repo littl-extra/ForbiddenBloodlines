@@ -3194,6 +3194,26 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Named worker marches nobody 2026-12-28
+  (watchdog): empire-runs-itself audit. The
+  nobody-marching gate refused a worker-only resolve,
+  but naming that worker as a fighter reopened it:
+  the named-fighter exception took any roster id, so
+  a post at home paid XP, meat, and a cleared den
+  for a fight it never marched to, and earned fight
+  XP beside a real marcher. Named fighters must hold
+  squad assignment now; a squad creature knocked out
+  in a real fight still pays. Pins in test_expedition,
+  red before green, all-KO finish as control; render
+  tool tools/namedworker_render.gd. 23 of 23 suites
+  green, zero script errors (3,099 PASS counted suite
+  by suite); eyes map both orientations, Fight dimmed,
+  recall message whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

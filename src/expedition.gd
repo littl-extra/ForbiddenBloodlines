@@ -650,17 +650,22 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# same gate still passes at resolve. One exception:
 	# a real fight can finish with every fighter knocked
 	# out, so nobody marching at resolve refuses only
-	# when no roster fighter is named. The named
-	# fighters are the ones who started it.
+	# when no squad fighter is named. The named
+	# fighters are the ones who started it, and a
+	# worker at its post never marched: naming one
+	# opens no gate and earns it no fight XP.
+	var named_fighters: Array = []
+	for creature in roster:
+		if fighter_ids.has(String(creature.get("id", ""))) \
+				and String(creature.get("assignment",
+					"squad")) == "squad":
+			named_fighters.append(creature)
 	var gate := can_fight(node)
 	if not bool(gate["ok"]) \
 			and String(gate.get("reason", "")) \
 				== "nobody is marching" \
-			and not fighter_ids.is_empty():
-		for creature in roster:
-			if fighter_ids.has(String(creature.get("id", ""))):
-				gate = {"ok": true}
-				break
+			and not named_fighters.is_empty():
+		gate = {"ok": true}
 	if not bool(gate["ok"]):
 		return {"claimed": false, "rewards": {}, "xp": 0,
 			"level_ups": [], "refused": true,
@@ -679,10 +684,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# marching truth.
 	var earners: Array = marching_squad()
 	if not fighter_ids.is_empty():
-		earners = []
-		for creature in roster:
-			if fighter_ids.has(String(creature.get("id", ""))):
-				earners.append(creature)
+		earners = named_fighters
 	for creature in earners:
 		if award_xp(creature, xp_gain) > 0:
 			result["level_ups"].append(String(creature["name"]))
