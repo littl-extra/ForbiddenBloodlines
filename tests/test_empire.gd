@@ -2949,6 +2949,35 @@ func _init() -> void:
 		and gs_forbid.objective_target() == "")
 	gs_forbid.free()
 
+	# A raided node is already owned: the netless route and
+	# the empty-den step bypass the reclaim stage, so both
+	# must say win back, never claim a node the player owns.
+	# Unclaiming it restores the claim words as control.
+	var gs_raid = GameState.new()
+	gs_raid.new_game(43)
+	gs_raid.inventory["net"] = 0
+	gs_raid.inventory["fiber"] = 0
+	gs_raid.inventory["wood"] = 0
+	gs_raid.expedition.node_by_id("farmstead")["claimed"] = true
+	gs_raid.expedition.node_by_id("farmstead")["raided"] = true
+	check("netless route wins back a raided farmstead",
+		gs_raid.objective().contains("Win back the Old Farmstead")
+		and not gs_raid.objective().contains("Claim the")
+		and gs_raid.objective_target() == "farmstead")
+	gs_raid.inventory["net"] = 1
+	for den_id in ["den_briar", "den_mire", "den_fang",
+			"den_kiln", "den_shell", "den_gale", "den_fang_east"]:
+		gs_raid.expedition.node_by_id(den_id)["respawn_days"] = 1
+	check("empty dens win back a raided farmstead",
+		gs_raid.objective().contains("Win back the Old Farmstead")
+		and not gs_raid.objective().contains("Claim the")
+		and gs_raid.objective_target() == "farmstead")
+	gs_raid.expedition.node_by_id("farmstead")["claimed"] = false
+	gs_raid.expedition.node_by_id("farmstead")["raided"] = false
+	check("unclaimed farmstead still reads claim",
+		gs_raid.objective().contains("Claim the Old Farmstead"))
+	gs_raid.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)

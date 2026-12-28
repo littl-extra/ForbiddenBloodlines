@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 259,
+ "file_count": 261,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11952,
-   "bytes": 370016
+   "lines": 11980,
+   "bytes": 370715
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3183,
-   "bytes": 152295,
+   "lines": 3202,
+   "bytes": 153172,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3697,8 +3697,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1089,
-   "bytes": 38972,
+   "lines": 1098,
+   "bytes": 39525,
    "functions": [
     {
      "name": "_ready",
@@ -3807,113 +3807,113 @@
     },
     {
      "name": "objective",
-     "line": 360,
+     "line": 366,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 460,
+     "line": 469,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 534,
+     "line": 543,
      "args": ""
     },
     {
      "name": "state_word_for",
-     "line": 573,
+     "line": 582,
      "args": "creature: Dictionary",
      "doc": "The card word for a roster creature, benched read off the same marching_squad truth battle, fight XP and the warband file pay: awake, on the squad, past cap."
     },
     {
      "name": "roster_summary",
-     "line": 591,
+     "line": 600,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 631,
+     "line": 640,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 649,
+     "line": 658,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore. Hungry is half work on this post too, same as the card word and the hunt: half the rank,"
     },
     {
      "name": "assign_to_squad",
-     "line": 681,
+     "line": 690,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 698,
+     "line": 707,
      "args": "",
      "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 719,
+     "line": 728,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 805,
+     "line": 814,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 814,
+     "line": 823,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 852,
+     "line": 861,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 867,
+     "line": 876,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 878,
+     "line": 887,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 885,
+     "line": 894,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 901,
+     "line": 910,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 923,
+     "line": 932,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 929,
+     "line": 938,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 987,
+     "line": 996,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5749,8 +5749,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2973,
-   "bytes": 123302,
+   "lines": 3002,
+   "bytes": 124672,
    "functions": [
     {
      "name": "check",
@@ -11240,6 +11240,62 @@
    ],
    "extends": "SceneTree",
    "doc": "Queue pantry render (TODO 8): a Kiln bakes a full day and the unspent flour stays in the pantry; the oven queue holds only the covered stations waiting. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/queuepantry_render.gd -- portrait"
+  },
+  {
+   "path": "tools/raidwords_farm_render.gd",
+   "kind": "gd",
+   "lines": 52,
+   "bytes": 1560,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Win-back words render (TODO 8): netless, the Old Farmstead claimed and raided, so the netless route says win back, never claim, and the ring stands on the farmstead. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/raidwords_farm_render.gd -- portrait"
+  },
+  {
+   "path": "tools/raidwords_render.gd",
+   "kind": "gd",
+   "lines": 52,
+   "bytes": 1551,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Win-back words render (TODO 8): netless, the Old Farmstead claimed and raided, so the netless route says win back, never claim, and the ring stands on the farmstead. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/raidwords_render.gd -- portrait"
   },
   {
    "path": "tools/render_walk.gd",

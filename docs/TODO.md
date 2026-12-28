@@ -3172,6 +3172,28 @@ does not ship. Introduce the consumers.
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
 
+- Raided farmstead stops reading unclaimed
+  2026-12-28 (watchdog): empire-runs-itself audit.
+  The reclaim stage names a raided node win back, but
+  the netless route and the empty-den step bypass that
+  stage and read _node_claimed alone, so a farmstead
+  claimed then raided before its first fiber paid was
+  told "Claim the Old Farmstead": claim words over a
+  node the player already owns. Both steps now read
+  claimed-and-raided and say Win back, ring unchanged;
+  unclaimed keeps Claim as control. Pins in
+  test_empire, red before green; render tools
+  tools/raidwords_render.gd and
+  tools/raidwords_farm_render.gd. 23 of 23 suites
+  green, zero script errors (3,042 PASS counted suite
+  by suite); eyes farm and map both orientations,
+  win-back objective whole in the panel, chip on the
+  farmstead. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

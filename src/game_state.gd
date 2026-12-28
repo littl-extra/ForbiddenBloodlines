@@ -345,8 +345,14 @@ func _net_route() -> Array:
 		missing.append(["wood", "sawmill", "Sawmill"])
 	for need in missing:
 		if not _node_claimed(String(need[1])):
-			return ["Objective: no nets left. Claim the %s " \
-				% String(need[2]) \
+			# Claimed and raided is owned, not unclaimed:
+			# the step is winning it back, and claim words
+			# over your own node read as a broken game.
+			var need_node: Dictionary = expedition.node_by_id(String(need[1]))
+			var verb := "Win back" if bool(need_node.get("claimed", false)) \
+					and bool(need_node.get("raided", false)) else "Claim"
+			return ["Objective: no nets left. %s the %s " \
+				% [verb, String(need[2])] \
 				+ "for %s, then craft a Net (1 wood, 1 fiber)." \
 				% String(need[0]), String(need[1])]
 	var pays: Array = []
@@ -370,7 +376,10 @@ func objective() -> String:
 		"capture":
 			if not _live_den():
 				if not _node_claimed("farmstead"):
-					return "Objective: the dens are empty until tomorrow. Claim the Old Farmstead meanwhile."
+					var farm_node: Dictionary = expedition.node_by_id("farmstead")
+					var verb := "Win back" if bool(farm_node.get("claimed", false)) \
+							and bool(farm_node.get("raided", false)) else "Claim"
+					return "Objective: the dens are empty until tomorrow. %s the Old Farmstead meanwhile." % verb
 				return "Objective: the dens are empty until tomorrow. End Day and hunt again."
 			# Day one names the Thorn Den only while it
 			# stands live: won without a capture, it is
