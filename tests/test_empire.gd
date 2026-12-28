@@ -2851,6 +2851,31 @@ func _init() -> void:
 		gs_fresh.pending_battle.is_empty())
 	gs_fresh.free()
 
+	# Fusion locks when you own only two creatures, so the
+	# bond-and-fuse objective must not send a two-creature
+	# empire to the Lab to be refused: it names the third
+	# capture that unlocks fusion and rings a live den.
+	# A third creature restores the fuse objective.
+	var gs_pair = GameState.new()
+	gs_pair.new_game(19)
+	gs_pair.expedition.roster.append(Creatures.starter(
+		"briar", Vector2i.ZERO, "pair_briar"))
+	for node_id in ["farmstead", "sawmill", "mine"]:
+		gs_pair.expedition.node_by_id(node_id)["claimed"] = true
+	check("two creatures are told to capture a third",
+		gs_pair.objective().contains("Capture a third"))
+	for creature in gs_pair.roster():
+		creature["bond"] = 3
+	check("full bond pair still needs the third capture",
+		gs_pair.objective().contains("Capture a third")
+		and gs_pair.objective_target() == "den_briar")
+	gs_pair.expedition.roster.append(Creatures.starter(
+		"mire", Vector2i.ZERO, "pair_mire"))
+	check("third creature restores the fuse objective",
+		gs_pair.objective().contains("Fuse them")
+		and gs_pair.objective_target() == "")
+	gs_pair.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)

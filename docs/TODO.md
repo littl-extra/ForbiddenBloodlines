@@ -3046,6 +3046,26 @@ does not ship. Introduce the consumers.
   lock pending, not built unasked), then item 9
   endgame locks.
 
+- Third capture unlocks fusion 2026-12-28
+  (watchdog): empire-runs-itself audit. Fusion locks
+  with only two creatures, but the bond-and-fuse
+  objective sent a two-creature empire to the Lab
+  anyway, full bond or not, and the ring pointed
+  nowhere: a refusal dressed as a plan. The objective
+  now names the third capture that unlocks fusion
+  (empty dens say End Day first) and rings the
+  nearest live den, same truth as the capture
+  objective. Pins in test_empire, red before green,
+  third creature restoring the fuse objective as
+  control; render tool tools/thirdcapture_render.gd.
+  23 of 23 suites green, zero script errors (3,082
+  PASS counted suite by suite); eyes farm both
+  orientations, objective whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

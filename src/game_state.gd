@@ -291,6 +291,14 @@ func objective() -> String:
 		"bond_fuse":
 			if _has_fused():
 				return "Objective: take a stronghold. Your chimera is ready; the first Heirloom Core waits."
+			# Fusion locks at two creatures: sending the
+			# pair to the Lab is a refusal, not a plan.
+			# The third capture is the step that unlocks
+			# it, bond or no bond yet.
+			if expedition.roster.size() <= 2:
+				if not _live_den():
+					return "Objective: fusion locks with only two, dens empty. End Day, then Capture a third."
+				return "Objective: fusion locks with only two. Capture a third, then fuse a chimera."
 			if _full_bond_pair():
 				return "Objective: two creatures hold full bond. Fuse them in the Lab, then take a stronghold."
 			return "Objective: grow bond with favorite meals, fuse a chimera, then take a stronghold."
@@ -342,7 +350,24 @@ func objective_target() -> String:
 			return ""
 		"bond_fuse":
 			if not _has_fused():
-				return ""
+				# Two creatures ring the nearest live den,
+				# same truth as the capture objective: the
+				# words say capture a third, so the ring
+				# stands where that capture lives.
+				if expedition.roster.size() > 2:
+					return ""
+				var den_best := ""
+				var den_cost := 1 << 30
+				for node in expedition.nodes:
+					if String(node["kind"]) != "den" \
+							or int(node["respawn_days"]) > 0:
+						continue
+					var den_path: int = expedition.path_cost(
+						node["pos"])
+					if den_path < den_cost:
+						den_cost = den_path
+						den_best = String(node["id"])
+				return den_best
 			var best := ""
 			var best_cost := 1 << 30
 			for node in expedition.nodes:
