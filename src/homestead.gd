@@ -102,6 +102,7 @@ func clear_plot(index: int) -> bool:
 	_add("wood", -CLEAR_WOOD_COST)
 	plots[index]["unlocked"] = true
 	plots[index]["state"] = "bare"
+	plots[index]["crop"] = ""
 	_log("Cleared plot %d." % (index + 1))
 	return true
 
@@ -173,7 +174,12 @@ func harvest(index: int) -> bool:
 		"ember_pepper":
 			_add("ember_pepper", 2)
 			_add("ember_pepper_seed", 1)
-	plots[index] = {"state": "bare", "crop": "", "growth": 0.0, "watered": false, "unlocked": true}
+	# The plot remembers its crop: seed choice is the
+	# player's, and a Briar worker resows that choice so a
+	# turnip or pepper field keeps cycling while the
+	# player campaigns. Bare/tilled crop reads as history,
+	# never as a growing plant.
+	plots[index] = {"state": "bare", "crop": crop, "growth": 0.0, "watered": false, "unlocked": true}
 	_log("Harvested %s." % crop)
 	return true
 
@@ -429,7 +435,15 @@ func _step_workers(step: float) -> void:
 						"bare":
 							till(i)
 						"tilled":
-							sow(i, "wheat")
+							# Resow the player's choice for
+							# this plot; wheat is the
+							# no-history default and the
+							# fallback when that seed is out.
+							var chosen := String(
+								plots[i].get("crop", ""))
+							if not CROPS.has(chosen) \
+									or not sow(i, chosen):
+								sow(i, "wheat")
 			"water_brew":
 				for i in _covered_plots(worker, rank):
 					if plots[i]["state"] == "growing" and not bool(plots[i]["watered"]):
@@ -447,14 +461,23 @@ func _step_workers(step: float) -> void:
 					if not queue_recipe("flour"):
 						break
 			"cook":
+				# Every favorite, scarce-ingredient meals
+				# first, so skewer, elixir, and stew are not
+				# starved by bread, omelet, and roast eating
+				# their meat, eggs, and turnips. Ingredients
+				# only exist because the player grew or
+				# hunted them; the Kiln just keeps the oven
+				# working while they campaign.
 				for s in range(rank * 2):
-					if queue_recipe("bread"):
-						continue
-					if queue_recipe("omelet"):
-						continue
-					if queue_recipe("roast_meat"):
-						continue
-					break
+					var queued := false
+					for meal in ["ember_pepper_skewer",
+							"elixir", "turnip_stew", "bread",
+							"omelet", "roast_meat"]:
+						if queue_recipe(meal):
+							queued = true
+							break
+					if not queued:
+						break
 			"guard_hunt":
 				worker["hunt_timer"] = float(worker.get("hunt_timer", 0.0)) + step
 				if float(worker["hunt_timer"]) >= 720.0:

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 230,
+ "file_count": 231,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11072,
-   "bytes": 347033
+   "lines": 11100,
+   "bytes": 347679
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2528,
-   "bytes": 121107,
+   "lines": 2580,
+   "bytes": 123673,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3911,8 +3911,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 541,
-   "bytes": 18346,
+   "lines": 564,
+   "bytes": 19295,
    "functions": [
     {
      "name": "_init",
@@ -3947,117 +3947,117 @@
     },
     {
      "name": "till",
-     "line": 109,
+     "line": 110,
      "args": "index: int"
     },
     {
      "name": "sow",
-     "line": 117,
+     "line": 118,
      "args": "index: int, crop: String"
     },
     {
      "name": "water",
-     "line": 134,
+     "line": 135,
      "args": "index: int"
     },
     {
      "name": "tend",
-     "line": 144,
+     "line": 145,
      "args": "index: int, crop: String = \"wheat\"",
      "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
     },
     {
      "name": "harvest",
-     "line": 161,
+     "line": 162,
      "args": "index: int"
     },
     {
      "name": "recipe_cost_line",
-     "line": 185,
+     "line": 191,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 198,
+     "line": 204,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 207,
+     "line": 213,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 217,
+     "line": 223,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 228,
+     "line": 234,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "collect_eggs",
-     "line": 269,
+     "line": 275,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 286,
+     "line": 292,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 302,
+     "line": 308,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 312,
+     "line": 318,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 320,
+     "line": 326,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 345,
+     "line": 351,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 356,
+     "line": 362,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 381,
+     "line": 387,
      "args": "creature_id: String"
     },
     {
      "name": "_covered_plots",
-     "line": 395,
+     "line": 401,
      "args": "creature: Dictionary, rank: int"
     },
     {
      "name": "_step_workers",
-     "line": 408,
+     "line": 414,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 474,
+     "line": 497,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 498,
+     "line": 521,
      "args": "roster: Array"
     }
    ],
@@ -5972,8 +5972,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 929,
-   "bytes": 40050,
+   "lines": 970,
+   "bytes": 41927,
    "functions": [
     {
      "name": "check",
@@ -9640,6 +9640,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Stage edges render walk: six scenes, one orientation and one prefix per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/edges_render.gd -- portrait before Shots land in ../edges_renders/ beside the tree."
+  },
+  {
+   "path": "tools/empirekitchen_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2106,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Empire kitchen render (TODO 8): Briar resows the player's turnip/pepper choices, Kiln cooks skewer, elixir, and stew favorites. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/empirekitchen_render.gd -- portrait"
   },
   {
    "path": "tools/farm_render.gd",

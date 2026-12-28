@@ -2525,6 +2525,31 @@ does not ship. Introduce the consumers.
   and the pipe. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked).
 
+- Empire keeps the player's choices 2026-12-27
+  (watchdog): empire-runs-itself audit. A Briar resowed
+  wheat over every plot, so a turnip or pepper field the
+  player planted died after one harvest, and the Kiln
+  cooked only bread, omelet, and roast, so skewer,
+  elixir, and stew favorites could never automate and
+  three bloodlines could not bond while campaigning.
+  Plots remember their crop through harvest and the
+  Briar resows that choice (wheat stays the no-history
+  default and the out-of-seed fallback); the Kiln queues
+  every favorite, scarce-ingredient meals first so they
+  are not starved by the plain three. Pins in
+  test_homestead, red before green, wheat default as
+  positive control; render tool
+  tools/empirekitchen_render.gd. 22 of 23 suites green,
+  zero script errors (3,021 PASS); eyes farm both
+  orientations, Meals 4, resown sprouts, workers on
+  post. INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that slice
+  and the pipe. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then item
+  9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

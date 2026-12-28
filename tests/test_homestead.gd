@@ -264,6 +264,47 @@ func _init() -> void:
 	check("workers keep the field cycling", auto.count("wheat_seed") >= 0 and auto.plots[0]["state"] != "bare")
 	check("hauler collects eggs", auto.count("egg") + auto.count("omelet") > 0)
 
+	# Empire while campaigning (TODO 8): the player's seed
+	# choice survives harvest. A Briar resows the crop that
+	# plot last grew, so turnip and pepper fields keep
+	# feeding stew, elixir, and skewer without hand sowing;
+	# wheat stays the default on a plot with no history.
+	var rotation = Homestead.new(42)
+	rotation.till(0)
+	rotation.sow(0, "turnip")
+	rotation.till(1)
+	rotation.sow(1, "ember_pepper")
+	rotation.plots[0]["state"] = "ready"
+	rotation.plots[1]["state"] = "ready"
+	rotation.assign_worker({"id": "r_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 1})
+	rotation.advance(90.0) # harvest, till, sow steps
+	check("briar resows the player's turnip choice",
+		rotation.plots[0]["state"] == "growing"
+		and String(rotation.plots[0]["crop"]) == "turnip")
+	check("briar resows the player's pepper choice",
+		rotation.plots[1]["state"] == "growing"
+		and String(rotation.plots[1]["crop"]) == "ember_pepper")
+	check("plot with no history still sows wheat",
+		rotation.plots[2]["state"] == "growing"
+		and String(rotation.plots[2]["crop"]) == "wheat")
+
+	# The Kiln cooks every favorite, not only bread, omelet,
+	# and roast: skewer, elixir, and stew ingredients in the
+	# pantry become meals while the player campaigns.
+	var campaign_kitchen = Homestead.new(42)
+	campaign_kitchen.inventory["ember_pepper"] = 1
+	campaign_kitchen.inventory["raw_meat"] = 1
+	campaign_kitchen.inventory["turnip"] = 3
+	campaign_kitchen.inventory["egg"] = 1
+	campaign_kitchen.assign_worker({"id": "k_kiln", "name": "Ember Pup", "dominant": "kiln", "second": "", "tier": 1})
+	campaign_kitchen.advance(720.0)
+	check("kiln cooks the skewer favorite",
+		campaign_kitchen.count("ember_pepper_skewer") == 1)
+	check("kiln cooks the elixir favorite",
+		campaign_kitchen.count("elixir") == 1)
+	check("kiln cooks the stew favorite",
+		campaign_kitchen.count("turnip_stew") == 1)
+
 	# A lone Briar field grows at half rate without Mire watering.
 	var lone = Homestead.new(42)
 	lone.assign_worker({"id": "l_briar", "name": "Thorn Hare", "dominant": "briar", "second": "", "tier": 1})
