@@ -194,6 +194,36 @@ func _full_bond_pair_sleeping() -> bool:
 	return bonded >= 2 and not _full_bond_pair()
 
 
+## Favorite meals that would let an awake full-bond pair
+## fuse, read off the same meal rule the Lab pays: same
+## tier, either parent's favorite leads; a graft eats the
+## higher tier parent's favorite only. Fusion eats one,
+## so a full-bond pair with an empty pantry is a cooking
+## step, not a Lab trip that ends in refusal.
+func _fuse_meal_options() -> Array:
+	var options: Array = []
+	var roster_list: Array = expedition.roster
+	for i in range(roster_list.size()):
+		for j in range(i + 1, roster_list.size()):
+			var a: Dictionary = roster_list[i]
+			var b: Dictionary = roster_list[j]
+			if int(a.get("bond", 0)) < Fusion.FULL_BOND \
+					or int(b.get("bond", 0)) < Fusion.FULL_BOND \
+					or int(a.get("ko_days", 0)) > 0 \
+					or int(b.get("ko_days", 0)) > 0:
+				continue
+			var parents: Array = [a, b]
+			if int(a.get("tier", 1)) != int(b.get("tier", 1)):
+				parents = [a] if int(a.get("tier", 1)) \
+					> int(b.get("tier", 1)) else [b]
+			for parent in parents:
+				var meal := String(Bloodlines.FAVORITE_MEAL.get(
+					parent.get("dominant", ""), ""))
+				if meal != "" and not options.has(meal):
+					options.append(meal)
+	return options
+
+
 func _objective_stage() -> String:
 	if expedition == null:
 		return ""
@@ -311,6 +341,25 @@ func objective() -> String:
 					return "Objective: fusion locks with only two, dens empty. End Day, then Capture a third."
 				return "Objective: fusion locks with only two. Capture a third, then fuse a chimera."
 			if _full_bond_pair():
+				var meals := _fuse_meal_options()
+				var pantry_pays := false
+				for meal in meals:
+					if int(inventory.get(meal, 0)) > 0:
+						pantry_pays = true
+				if not pantry_pays and not meals.is_empty():
+					var names: Array = []
+					for meal in meals:
+						names.append(Bloodlines.display_name(
+							String(meal)))
+					var cook := "a favorite meal" \
+						if names.size() > 2 \
+						else " or ".join(names)
+					# Two wrapped lines is the farm
+					# panel's reserve: keep the words
+					# inside it, meal names included.
+					return "Objective: full bond, fusion " \
+						+ "eats a meal. Cook %s, then fuse." \
+						% cook
 				return "Objective: two creatures hold full bond. Fuse them in the Lab, then take a stronghold."
 			if _full_bond_pair_sleeping():
 				return "Objective: a full-bond parent is knocked out and wakes tomorrow. End Day, then fuse in the Lab."

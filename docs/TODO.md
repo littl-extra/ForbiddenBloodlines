@@ -3086,6 +3086,27 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
 
+- Full bond cooks its meal first 2026-12-28
+  (watchdog): empire-runs-itself audit. Fusion eats a
+  favorite meal, but a full-bond pair with an empty
+  pantry was told to fuse in the Lab, where preview
+  refuses the missing meal: a refusal dressed as a
+  plan, same class as the netless capture. The
+  objective now names the meal to cook, read off the
+  Lab's own meal rule (same tier either favorite, a
+  graft the higher tier favorite); a meal in the
+  pantry restores Fuse them. First wording ran a
+  third line over the farm hint; shortened inside the
+  panel's two-line reserve. Pin in test_empire, red
+  before green, meal in pantry as control; render
+  tool tools/fusemeal_render.gd. 23 of 23 suites
+  green, zero script errors (3,085 PASS counted suite
+  by suite); eyes farm both orientations, objective
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

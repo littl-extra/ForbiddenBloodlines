@@ -2871,6 +2871,16 @@ func _init() -> void:
 		and gs_pair.objective_target() == "den_briar")
 	gs_pair.expedition.roster.append(Creatures.starter(
 		"mire", Vector2i.ZERO, "pair_mire"))
+	# Fusion eats a favorite meal, and the pantry holds
+	# none: sending the pair to the Lab is a refusal, not
+	# a plan. The objective names the meal to cook first;
+	# a meal in the pantry restores the fuse objective.
+	check("full bond without a meal cooks first",
+		gs_pair.objective().contains("Cook")
+		and gs_pair.objective().contains("Turnip Stew")
+		and not gs_pair.objective().contains("Fuse them")
+		and gs_pair.objective_target() == "")
+	gs_pair.inventory["turnip_stew"] = 1
 	check("third creature restores the fuse objective",
 		gs_pair.objective().contains("Fuse them")
 		and gs_pair.objective_target() == "")
