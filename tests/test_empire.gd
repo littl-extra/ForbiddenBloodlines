@@ -2307,6 +2307,38 @@ func _init() -> void:
 		gs_guard.assign_to_squad("cap_fang")
 		and not bool(gs_guard.expedition.node_by_id("farmstead")["guarded"]))
 
+	# A claim lands under the watch already posted: guard
+	# coverage refreshes at resolve, not only at sleep, so
+	# the map never calls a guarded claim unguarded all day.
+	var gs_claim = GameState.new()
+	gs_claim.new_game(42)
+	var claim_rng = RandomNumberGenerator.new()
+	claim_rng.seed = 11
+	var claim_fang: Dictionary = Creatures.wild(
+		"fang", Vector2i(6, 2), claim_rng, "claim_fang")
+	gs_claim.expedition.warband_pos = gs_claim.expedition.node_by_id("den_fang")["pos"]
+	gs_claim.expedition.resolve_battle(
+		gs_claim.expedition.node_by_id("den_fang"), true, [claim_fang], 0)
+	check("claim fang takes the post before any claim",
+		gs_claim.assign_to_work("claim_fang"))
+	var claim_node: Dictionary = gs_claim.expedition.node_by_id("farmstead")
+	gs_claim.expedition.warband_pos = claim_node["pos"]
+	var claim_result: Dictionary = gs_claim.resolve_battle(
+		claim_node, true, [], 0)
+	check("new claim is guarded the same day",
+		bool(claim_result.get("claimed", false))
+		and bool(claim_node["guarded"])
+		and String(claim_node.get("guard_name", "")) != "")
+	check("new claim preview names its guard",
+		gs_claim.expedition.node_preview(claim_node["pos"]).contains("Guarded by"))
+	var claim_sawmill: Dictionary = gs_claim.expedition.node_by_id("sawmill")
+	gs_claim.expedition.warband_pos = claim_sawmill["pos"]
+	gs_claim.resolve_battle(claim_sawmill, true, [], 0)
+	check("rank one watch still leaves the second claim open",
+		bool(claim_sawmill["claimed"])
+		and not bool(claim_sawmill["guarded"]))
+	gs_claim.free()
+
 	# Night order: the farm runs the day that just ended
 	# before anyone wakes for tomorrow, so a knocked out
 	# worker does no work that night and wakes ready for

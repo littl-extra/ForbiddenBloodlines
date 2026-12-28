@@ -448,6 +448,18 @@ func refresh_guards() -> Array:
 	return expedition.apply_guard_coverage(guards)
 
 
+## Resolve a finished battle through the empire, not the
+## map alone: a claim (or a raided node won back) lands
+## under the watch already posted the same day. Guard
+## coverage used to refresh only at sleep, so the map
+## called a guarded claim unguarded until night.
+func resolve_battle(node: Dictionary, won: bool, captured: Array, dead_wild: int) -> Dictionary:
+	var result: Dictionary = expedition.resolve_battle(
+		node, won, captured, dead_wild)
+	refresh_guards()
+	return result
+
+
 func assign_to_squad(creature_id: String) -> bool:
 	homestead.unassign_worker(creature_id)
 	for creature in roster():

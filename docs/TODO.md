@@ -2722,6 +2722,28 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Claims land under the watch 2026-12-28
+  (watchdog): empire-runs-itself audit. Guard coverage
+  refreshed only at sleep, assign, recall, and load, so
+  a node claimed (or won back from a raid) under a Fang
+  already on Guard and Hunt work read Unguarded on the
+  chip and preview all day, then guarded itself at
+  night. Battle resolve now runs through GameState,
+  which refreshes coverage at resolve; the battle scene
+  calls that door. Pins in test_empire, red before
+  green, rank one leaving the second claim open as
+  control; render tool tools/claimguard_render.gd. 22
+  of 23 suites green, zero script errors (3,046 PASS);
+  eyes map both orientations, Guarded state whole
+  (chip title ellipsizes, pre-existing). INDEX
+  regenerated. LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Baseline red unchanged, not
+  this slice: test_expedition 4 FAIL (den preview,
+  march chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

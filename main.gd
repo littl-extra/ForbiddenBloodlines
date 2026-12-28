@@ -1085,7 +1085,7 @@ func _resolve_pending(force_loss: bool = false) -> void:
 				if creature["id"] == unit["id"]:
 					creature["ko_days"] = 1
 	var node: Dictionary = gs.expedition.node_by_id(_pending_node_id)
-	var result: Dictionary = gs.expedition.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
+	var result: Dictionary = gs.resolve_battle(node, not force_loss and battle.winner() == "player", captured, dead_wild)
 	_battle_xp = int(result.get("xp", 0))
 	_battle_level_ups = result.get("level_ups", [])
 	# Takeover presentation handoff: session meta only,
