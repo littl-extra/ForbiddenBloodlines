@@ -579,8 +579,11 @@ func _refresh() -> void:
 	var species := String(c.get("species", ""))
 	if species != "" and species != String(c["name"]):
 		blood = species + "   " + blood
+	var gs_state = get_node_or_null("/root/GameState")
+	var state: String = gs_state.state_word_for(c) \
+		if gs_state != null else GameState.state_word(c)
 	var sub := "%s · %s · %s" % [blood,
-		BattleRead.growth_card_text(c), GameState.state_word(c)]
+		BattleRead.growth_card_text(c), state]
 	_card_label(sub, 0.20, 0.112, 0.80, 0.148, 20,
 		accent.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER,
 		false, true)

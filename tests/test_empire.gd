@@ -2512,6 +2512,24 @@ func _init() -> void:
 		gs_cap.expedition.squad_cap() == 4
 		and gs_cap.expedition.has_method("marching_squad")
 		and gs_cap.expedition.marching_squad().size() == 4)
+	# Benched past the cap reads benched, never marching:
+	# the card word and the summary pay the same
+	# marching_squad truth battle, XP and the warband do.
+	check("summary splits marching and benched",
+		gs_cap.roster_summary()
+			== "Roster: 4 marching, 2 benched.")
+	check("benched card word names the full squad",
+		gs_cap.has_method("state_word_for")
+		and gs_cap.state_word_for(gs_cap.roster()[5])
+			== "benched, squad full"
+		and gs_cap.state_word_for(gs_cap.roster()[0])
+			== "marching")
+	gs_cap.roster()[5]["hungry"] = true
+	check("hungry benched is not slower in a fight it misses",
+		gs_cap.has_method("state_word_for")
+		and gs_cap.state_word_for(gs_cap.roster()[5])
+			== "benched, squad full, hungry")
+	gs_cap.roster()[5]["hungry"] = false
 	var cap_den: Dictionary = gs_cap.expedition.node_by_id(
 		"den_briar")
 	var cap_fielded := 0
@@ -2533,6 +2551,14 @@ func _init() -> void:
 		"stronghold_swarm")
 	gs_cap.expedition.warband_pos = strong_a["pos"]
 	var strong_result: Dictionary = gs_cap.expedition.resolve_battle(strong_a, true, [], 0)
+	check("grown cap marches the fifth, sixth still benched",
+		gs_cap.has_method("state_word_for")
+		and gs_cap.state_word_for(gs_cap.roster()[4])
+			== "marching"
+		and gs_cap.state_word_for(gs_cap.roster()[5])
+			== "benched, squad full"
+		and gs_cap.roster_summary()
+			== "Roster: 5 marching, 1 benched.")
 	check("first stronghold grows squad to five",
 		gs_cap.expedition.squad_cap() == 5
 		and int(strong_result["rewards"].get(

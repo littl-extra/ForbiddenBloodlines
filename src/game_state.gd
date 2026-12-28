@@ -364,7 +364,11 @@ func roster() -> Array:
 ## One creature's honest state, in words a new player reads at
 ## a glance. Knocked out outranks assignment: a KO creature is
 ## not marching or working, whatever its assignment says.
-static func state_word(creature: Dictionary) -> String:
+## Benched outranks the squad assignment too: past the cap a
+## creature neither marches, fights, nor earns fight XP, so
+## its card must not say marching.
+static func state_word(creature: Dictionary,
+		benched: bool = false) -> String:
 	if int(creature.get("ko_days", 0)) > 0:
 		return "knocked out, wakes tomorrow"
 	var word := "marching"
@@ -374,19 +378,49 @@ static func state_word(creature: Dictionary) -> String:
 		var job := String(creature.get("assigned_job", ""))
 		word = Bloodlines.display_name(job) \
 			if job != "" else "working"
+	elif benched:
+		word = "benched, squad full"
 	if bool(creature.get("hungry", false)):
 		# Hungry truth by post: half work on the farm,
-		# slower in a fight. Never death either way.
-		word += ", hungry, half work" if working \
-			else ", hungry, slower"
+		# slower in a fight, plain hungry on the bench
+		# where no fight is missed slower. Never death.
+		if working:
+			word += ", hungry, half work"
+		elif benched:
+			word += ", hungry"
+		else:
+			word += ", hungry, slower"
 	return word
+
+
+## The card word for a roster creature, benched read off
+## the same marching_squad truth battle, fight XP and
+## the warband file pay: awake, on the squad, past cap.
+func state_word_for(creature: Dictionary) -> String:
+	var benched := false
+	if expedition != null \
+			and String(creature.get("assignment", "squad")) \
+				== "squad" \
+			and int(creature.get("ko_days", 0)) <= 0:
+		benched = true
+		for marching in expedition.marching_squad():
+			if String(marching.get("id", "")) \
+					== String(creature.get("id", "")):
+				benched = false
+				break
+	return state_word(creature, benched)
 
 
 ## The map status line: real counts, only the states that
 ## exist right now. Never "marching and working" over a roster
 ## that is knocked out or idle.
 func roster_summary() -> String:
-	var marching := 0
+	# Marching is marching_squad's count, not every awake
+	# squad assignment: past the cap the rest are benched,
+	# and the summary must not march them on paper.
+	var marching: int = expedition.marching_squad().size() \
+		if expedition != null else 0
+	var benched := 0
 	var working := 0
 	var knocked_out := 0
 	var hungry := 0
@@ -396,12 +430,15 @@ func roster_summary() -> String:
 		elif String(creature.get("assignment", "squad")) == "working":
 			working += 1
 		else:
-			marching += 1
+			benched += 1
 		if bool(creature.get("hungry", false)):
 			hungry += 1
+	benched = maxi(0, benched - marching)
 	var parts: Array = []
 	if marching > 0:
 		parts.append("%d marching" % marching)
+	if benched > 0:
+		parts.append("%d benched" % benched)
 	if working > 0:
 		parts.append("%d working" % working)
 	if knocked_out > 0:

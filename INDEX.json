@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 240,
+ "file_count": 241,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11395,
-   "bytes": 355070
+   "lines": 11401,
+   "bytes": 355478
   },
   {
    "path": "README.md",
@@ -1286,8 +1286,8 @@
   {
    "path": "roster.gd",
    "kind": "gd",
-   "lines": 705,
-   "bytes": 25990,
+   "lines": 708,
+   "bytes": 26125,
    "functions": [
     {
      "name": "wide_rect",
@@ -1372,7 +1372,7 @@
     },
     {
      "name": "_unhandled_input",
-     "line": 691,
+     "line": 694,
      "args": "event: InputEvent",
      "doc": "Swipe/drag anywhere on the card turns the creature."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 2752,
-   "bytes": 131854,
+   "lines": 2774,
+   "bytes": 132910,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3696,8 +3696,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 815,
-   "bytes": 28358,
+   "lines": 852,
+   "bytes": 29625,
    "functions": [
     {
      "name": "_ready",
@@ -3797,104 +3797,104 @@
      "args": ""
     },
     {
-     "name": "state_word",
-     "line": 367,
+     "name": "state_word_for",
+     "line": 399,
      "args": "creature: Dictionary",
-     "doc": "One creature's honest state, in words a new player reads at a glance. Knocked out outranks assignment: a KO creature is not marching or working, whatever its assignment says."
+     "doc": "The card word for a roster creature, benched read off the same marching_squad truth battle, fight XP and the warband file pay: awake, on the squad, past cap."
     },
     {
      "name": "roster_summary",
-     "line": 388,
+     "line": 417,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 420,
+     "line": 457,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 435,
+     "line": 472,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore."
     },
     {
      "name": "resolve_battle",
-     "line": 456,
+     "line": 493,
      "args": "node: Dictionary, won: bool, captured: Array, dead_wild: int",
      "doc": "Resolve a finished battle through the empire, not the map alone: a claim (or a raided node won back) lands under the watch already posted the same day. Guard coverage used to refresh only at sleep, so the map called a guarded claim unguarded until night."
     },
     {
      "name": "assign_to_squad",
-     "line": 463,
+     "line": 500,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 480,
+     "line": 517,
      "args": "",
      "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 496,
+     "line": 533,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 562,
+     "line": 599,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 571,
+     "line": 608,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 609,
+     "line": 646,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 624,
+     "line": 661,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 635,
+     "line": 672,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 642,
+     "line": 679,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 658,
+     "line": 695,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 680,
+     "line": 717,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 686,
+     "line": 723,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 740,
+     "line": 777,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5730,8 +5730,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2571,
-   "bytes": 105986,
+   "lines": 2597,
+   "bytes": 107049,
    "functions": [
     {
      "name": "check",
@@ -9440,6 +9440,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Battle strip render walk: actor truth, capture path, compact landscape, no log or hint bar. One orientation per run under xvfb: godot --path . --resolution 1280x720 \\ -s tools/battlestrip_render.gd -- landscape Shots land in ../battlestrip_renders/ beside the tree. States: You acting with Net unavailable, creature acting with Net ready, creature acting Keep first, wild acting with orders dead and named truthfully."
+  },
+  {
+   "path": "tools/benchedcard_render.gd",
+   "kind": "gd",
+   "lines": 56,
+   "bytes": 1651,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Benched card render (TODO 8): sixth squad creature at cap four reads benched, squad full on its card, never marching. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/benchedcard_render.gd \\ -- portrait"
   },
   {
    "path": "tools/cachelove_render.gd",

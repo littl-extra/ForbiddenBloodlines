@@ -2744,6 +2744,31 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Benched reads benched 2026-12-28 (watchdog):
+  empire-runs-itself audit. Squad cap was one truth
+  for battle, fight XP and the warband file, but the
+  card word and roster summary still read assignment
+  alone, so a sixth creature at cap four said
+  marching while it neither marched, fought, nor
+  earned XP. Card word now reads benched, squad full
+  off marching_squad (hungry benched is plain hungry,
+  not slower in a fight it misses), and the summary
+  splits marching and benched. Pins in test_empire,
+  red before green, first creature marching and the
+  grown cap marching the fifth as controls; render
+  tool tools/benchedcard_render.gd. 22 of 23 suites
+  green, zero script errors (3,050 PASS); eyes card
+  landscape, benched word whole, portrait sub line
+  behind Settings/Map as in the secondjob baseline
+  render, pre-existing. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Baseline red unchanged, not this
+  slice: test_expedition 4 FAIL (den preview, march
+  chip); main front owns that slice and the pipe.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
