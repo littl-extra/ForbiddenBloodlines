@@ -2983,6 +2983,27 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
 
+- Knocked out worker takes no fresh post 2026-12-28
+  (watchdog): empire-runs-itself audit. The card toggle
+  read Knocked out and core refused a KO squad creature
+  a post, but a KO worker could still be reposted to
+  its second job below the button, waking on a post it
+  never took awake. The gate now refuses any job but
+  the one it holds; same-post rejoin stays open for
+  save restore, awake repost as control. Pins in
+  test_empire, red before green; render tool
+  tools/kopost_render.gd. 22 of 23 suites green, zero
+  script errors (3,073 PASS); eyes roster card both
+  orientations, Knocked out toggle whole (portrait
+  Settings overlaps the card title, pre-existing).
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Baseline red
+  unchanged, not this slice: test_expedition 4 FAIL
+  (den preview, march chip); main front owns that
+  slice and the pipe. Next in item 8: patrol earn
+  lock (Micheal lock pending, not built unasked),
+  then item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

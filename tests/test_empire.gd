@@ -2801,6 +2801,37 @@ func _init() -> void:
 	gs_healed.free()
 	gs_net.free()
 
+	# A knocked out worker keeps its post, it does not take
+	# a fresh one: the card toggle reads Knocked out, and
+	# the gate lives in core, so a repost below the button
+	# refuses too. Same-post rejoin stays open (save
+	# restore rejoins a KO worker to the post it holds),
+	# and an awake repost still works.
+	var gs_kopost = GameState.new()
+	gs_kopost.new_game(13)
+	var kopost: Dictionary = Creatures.starter(
+		"briar", Vector2i.ZERO, "kopost_hybrid")
+	kopost["second"] = "mire"
+	kopost["tier"] = 2
+	gs_kopost.expedition.roster.append(kopost)
+	check("awake hybrid takes its dominant post",
+		gs_kopost.assign_to_work("kopost_hybrid", "farm")
+		and String(kopost["assigned_job"]) == "farm")
+	kopost["ko_days"] = 1
+	check("knocked out worker cannot take a fresh post",
+		not gs_kopost.assign_to_work("kopost_hybrid", "water_brew")
+		and String(kopost["assigned_job"]) == "farm"
+		and String(kopost["assignment"]) == "working")
+	gs_kopost.homestead.workers = []
+	check("knocked out worker rejoins the post it holds",
+		gs_kopost.assign_to_work("kopost_hybrid", "farm")
+		and gs_kopost.homestead.workers.size() == 1)
+	kopost["ko_days"] = 0
+	check("awake worker still reposts to its second job",
+		gs_kopost.assign_to_work("kopost_hybrid", "water_brew")
+		and String(kopost["assigned_job"]) == "water_brew")
+	gs_kopost.free()
+
 	# Pause saves a live empire; the fresh state behind the
 	# title screen never invents a save.
 	DirAccess.remove_absolute(GameState.SAVE_PATH)

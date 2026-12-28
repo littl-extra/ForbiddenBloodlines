@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 251,
+ "file_count": 252,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11703,
-   "bytes": 363228
+   "lines": 11722,
+   "bytes": 363398
   },
   {
    "path": "README.md",
@@ -3918,8 +3918,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 611,
-   "bytes": 21513,
+   "lines": 615,
+   "bytes": 21635,
    "functions": [
     {
      "name": "_init",
@@ -4044,22 +4044,22 @@
     },
     {
      "name": "unassign_worker",
-     "line": 396,
+     "line": 400,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 429,
+     "line": 433,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 530,
+     "line": 534,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 558,
+     "line": 562,
      "args": "roster: Array"
     }
    ],
@@ -5725,8 +5725,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 2825,
-   "bytes": 116836,
+   "lines": 2856,
+   "bytes": 118159,
    "functions": [
     {
      "name": "check",
@@ -10434,6 +10434,36 @@
    ],
    "extends": "SceneTree",
    "doc": "KO night render (TODO 8): a knocked out Fang worker does no work the night it wakes; morning report names the waking, meat stays zero, guard covers again. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/konight_render.gd -- portrait"
+  },
+  {
+   "path": "tools/kopost_render.gd",
+   "kind": "gd",
+   "lines": 61,
+   "bytes": 1831,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://roster.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "KO post render (TODO 8): a knocked out worker keeps the post it holds and cannot take a fresh one below the disabled card toggle; same-post rejoin (save restore) stays open. Roster card, both orientations: godot --path . --resolution 720x1280 \\ -s tools/kopost_render.gd -- portrait"
   },
   {
    "path": "tools/kowork_render.gd",
