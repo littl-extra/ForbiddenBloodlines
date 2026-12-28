@@ -1671,20 +1671,15 @@ func _fight() -> void:
 	var node: Dictionary = world.node_at(world.warband_pos)
 	var gate: Dictionary = world.can_fight(node)
 	if not bool(gate["ok"]):
-		_message = gate["reason"] + "."
+		_message = "Nobody is marching. Recall workers " \
+			+ "on the Farm first." \
+			if String(gate["reason"]) == "nobody is marching" \
+			else gate["reason"] + "."
 		_refresh_ui()
 		return
 	var gs = get_node_or_null("/root/GameState")
 	if gs == null or gs.expedition != world:
 		_message = "No empire state to fight from."
-		_refresh_ui()
-		return
-	var marching := 0
-	for creature in world.roster:
-		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
-			marching += 1
-	if marching == 0:
-		_message = "Nobody is marching. Recall workers on the Farm first."
 		_refresh_ui()
 		return
 	var levels := Battle.generate_levels(
@@ -2328,11 +2323,7 @@ func _refresh_ui() -> void:
 	# Fight only lights up where a fight can actually start.
 	# Status carries events and refusals, not instructions.
 	var gate: Dictionary = world.can_fight(world.node_at(world.warband_pos))
-	var marching := 0
-	for creature in world.roster:
-		if String(creature.get("assignment", "squad")) == "squad" and int(creature.get("ko_days", 0)) <= 0:
-			marching += 1
-	var fight_ready := bool(gate["ok"]) and marching > 0
+	var fight_ready := bool(gate["ok"])
 	_fight_ready = fight_ready
 	if _fight_button != null:
 		_fight_button.disabled = not fight_ready

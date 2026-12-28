@@ -3131,6 +3131,28 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Nobody marching gate lives in core 2026-12-28
+  (watchdog): empire-runs-itself audit. The Fight
+  button and scene counted marching themselves, but
+  can_fight never did, so a resolve arriving below
+  the scene with every creature working paid XP,
+  meat, captures, and claims for a fight nobody
+  marched to. can_fight refuses nobody marching now
+  and the scene reads that one gate, recall words
+  kept. A real fight names its fighters, so an
+  all-KO finish still pays: the gate stands at the
+  start, not retroactively at the finish. Pins in
+  test_expedition, red before green, one marching
+  and named all-KO finish as controls; render tool
+  tools/nomarch_render.gd. 23 of 23 suites green,
+  zero script errors (3,092 PASS counted suite by
+  suite); eyes map both orientations, Fight dimmed,
+  recall message whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

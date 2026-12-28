@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 257,
+ "file_count": 258,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11882,
-   "bytes": 367817
+   "lines": 11924,
+   "bytes": 369300
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2363,
-   "bytes": 82801,
+   "lines": 2354,
+   "bytes": 82464,
    "functions": [
     {
      "name": "_ready",
@@ -238,74 +238,74 @@
     },
     {
      "name": "hex_to_world",
-     "line": 1703,
+     "line": 1698,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1733,
+     "line": 1728,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1739,
+     "line": 1734,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1747,
+     "line": 1742,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1761,
+     "line": 1756,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1824,
+     "line": 1819,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1868,
+     "line": 1863,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1989,
+     "line": 1984,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 2050,
+     "line": 2045,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 2057,
+     "line": 2052,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2290,
+     "line": 2285,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2301,
+     "line": 2296,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2323,
+     "line": 2318,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 799,
-   "bytes": 29150,
+   "lines": 816,
+   "bytes": 29854,
    "functions": [
     {
      "name": "_init",
@@ -3375,64 +3375,64 @@
     },
     {
      "name": "warlord_squad",
-     "line": 478,
+     "line": 483,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 504,
+     "line": 509,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 516,
+     "line": 521,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 527,
+     "line": 532,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "heal_record",
-     "line": 572,
+     "line": 577,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 616,
+     "line": 621,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 718,
+     "line": 735,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 728,
+     "line": 745,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 741,
+     "line": 758,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 765,
+     "line": 782,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 798,
+     "line": 815,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1021,
-   "bytes": 43419,
+   "lines": 1053,
+   "bytes": 44910,
    "functions": [
     {
      "name": "check",
@@ -10991,6 +10991,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Node words render (TODO 6): claimed unguarded farmstead chip names the daily pay and the missing watch, whole inside the pinned strip. One orientation per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/nodewords_render.gd -- portrait"
+  },
+  {
+   "path": "tools/nomarch_render.gd",
+   "kind": "gd",
+   "lines": 57,
+   "bytes": 1678,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Nobody marching render (TODO 8): every creature working, standing on the Thorn Den, so the core can_fight gate refuses and Fight stays dimmed with the recall words, not only a scene-side count. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/nomarch_render.gd -- portrait"
   },
   {
    "path": "tools/openingart_render.gd",

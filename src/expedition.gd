@@ -448,6 +448,11 @@ func can_fight(node: Dictionary) -> Dictionary:
 		_:
 			if bool(node["claimed"]) and not bool(node["raided"]):
 				return {"ok": false, "reason": "already claimed"}
+	# Nobody marching cannot start a fight: workers and
+	# the knocked out are not a warband, however the call
+	# arrives. The Fight button dims off this same read.
+	if marching_squad().is_empty():
+		return {"ok": false, "reason": "nobody is marching"}
 	return {"ok": true}
 
 
@@ -642,8 +647,20 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# nothing at all, however the call arrives. A real
 	# fight starts through can_fight and neither the
 	# warband nor the node moves while it runs, so the
-	# same gate still passes at resolve.
+	# same gate still passes at resolve. One exception:
+	# a real fight can finish with every fighter knocked
+	# out, so nobody marching at resolve refuses only
+	# when no roster fighter is named. The named
+	# fighters are the ones who started it.
 	var gate := can_fight(node)
+	if not bool(gate["ok"]) \
+			and String(gate.get("reason", "")) \
+				== "nobody is marching" \
+			and not fighter_ids.is_empty():
+		for creature in roster:
+			if fighter_ids.has(String(creature.get("id", ""))):
+				gate = {"ok": true}
+				break
 	if not bool(gate["ok"]):
 		return {"claimed": false, "rewards": {}, "xp": 0,
 			"level_ups": [], "refused": true,
