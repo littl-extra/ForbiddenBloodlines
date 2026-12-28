@@ -3024,6 +3024,28 @@ does not ship. Introduce the consumers.
   lock (Micheal lock pending, not built unasked),
   then item 9 endgame locks.
 
+- Den pins follow the den 2026-12-28 (watchdog):
+  baseline red classified stale pin, not regression,
+  ruling cited: Micheal moved the Thorn Den closer
+  for the opening (2026-12-26, 13,100), and four
+  test_expedition pins plus the march chip render
+  tool kept probing its old hex (18,88), empty
+  ground, so den preview, empty-den respawn words,
+  and the chip destination read red while the game
+  read right. Pins and render tool now read the
+  den's hex off node_by_id, one truth in NODE_SPECS,
+  so the next move cannot stale them. Red before
+  green firsthand (147 PASS, 4 FAIL to 151/0).
+  23 of 23 suites green, zero script errors (3,079
+  PASS counted suite by suite); eyes chip both
+  orientations, Thorn Den, 1 Briar, cost whole, ring
+  on the den. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Baseline red is gone: no suite carries a standing
+  FAIL. Next in item 8: patrol earn lock (Micheal
+  lock pending, not built unasked), then item 9
+  endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

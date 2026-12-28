@@ -18,7 +18,7 @@ func _reveal_corridor(scene) -> void:
 	var world = scene.world
 	for x in range(8, 36, 3):
 		world.reveal(Vector2i(x, 100), 3)
-	world.reveal(Vector2i(18, 88), 3)
+	world.reveal(world.node_by_id("den_briar")["pos"], 3)
 	world.reveal(Vector2i(18, 112), 3)
 	world.reveal(Vector2i(30, 100), 3)
 
@@ -56,7 +56,10 @@ func _run() -> void:
 	world.warband_pos = Vector2i(8, 100)
 	world.move_left = 30
 	if label.contains("edge"):
-		target = Vector2i(18, 88)
+		# The den's hex from the node, never typed: the
+		# Thorn Den moved closer (2026-12-26) and typed
+		# targets kept rendering the empty ground it left.
+		target = world.node_by_id("den_briar")["pos"]
 		camera_cell = Vector2i(11, 101)
 		world.warband_pos = Vector2i(12, 98)
 		scene._cam_zoom = 0.72
@@ -70,7 +73,7 @@ func _run() -> void:
 		camera_cell = target
 		world.warband_pos = target + Vector2i(-4, 0)
 	elif label.contains("objective"):
-		target = Vector2i(18, 88)
+		target = world.node_by_id("den_briar")["pos"]
 		camera_cell = target
 		world.warband_pos = Vector2i(14, 96)
 		var gs = root.get_node_or_null("GameState")

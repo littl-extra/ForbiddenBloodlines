@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 11752,
-   "bytes": 364137
+   "lines": 11780,
+   "bytes": 364878
   },
   {
    "path": "README.md",
@@ -5787,8 +5787,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1013,
-   "bytes": 43081,
+   "lines": 1021,
+   "bytes": 43419,
    "functions": [
     {
      "name": "check",
@@ -10664,8 +10664,8 @@
   {
    "path": "tools/marchchip_render.gd",
    "kind": "gd",
-   "lines": 101,
-   "bytes": 2968,
+   "lines": 104,
+   "bytes": 3181,
    "functions": [
     {
      "name": "_init",

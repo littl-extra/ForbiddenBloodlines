@@ -364,8 +364,14 @@ func _init() -> void:
 
 	# March preview truth (new player audit 14): the popup
 	# names what a place holds before move is paid for it.
+	# The den's hex is read off the node, never typed here:
+	# Micheal moved the Thorn Den closer for the opening
+	# (2026-12-26) and typed pins kept probing the empty
+	# ground it left, red for two days over a stale pin,
+	# not a regression. One truth: NODE_SPECS.
 	var scout = Expedition.new(7)
-	var den_words: String = scout.node_preview(Vector2i(18, 88))
+	var den_pos: Vector2i = scout.node_by_id("den_briar")["pos"]
+	var den_words: String = scout.node_preview(den_pos)
 	check("den preview names defenders and capture",
 		den_words.contains("1 Briar")
 		and den_words.contains("Stun one, net it"))
@@ -399,10 +405,10 @@ func _init() -> void:
 	var scout_den := scout.node_by_id("den_briar")
 	scout_den["respawn_days"] = 2
 	check("empty den preview counts the respawn",
-		scout.node_preview(Vector2i(18, 88)).contains("in 2 days"))
+		scout.node_preview(den_pos).contains("in 2 days"))
 	scout_den["respawn_days"] = 1
 	check("empty den preview says tomorrow at one day",
-		scout.node_preview(Vector2i(18, 88)).contains("tomorrow"))
+		scout.node_preview(den_pos).contains("tomorrow"))
 	var scout_farm := scout.node_by_id("farmstead")
 	scout_farm["claimed"] = true
 	check("claimed preview pays and warns unguarded",
@@ -611,10 +617,12 @@ func _init() -> void:
 	# Micheal ruling 2026-12-25 replaces the march panel
 	# pins: small transparent chip over the destination,
 	# icon and name, short state, move number, check/cross.
-	scene.world.reveal(Vector2i(18, 88), 3)
-	scene._cam_target = scene.hex_to_world(Vector2i(18, 88))
+	var chip_den: Vector2i = scene.world.node_by_id(
+		"den_briar")["pos"]
+	scene.world.reveal(chip_den, 3)
+	scene._cam_target = scene.hex_to_world(chip_den)
 	scene._apply_camera()
-	scene._ask_march(Vector2i(18, 88))
+	scene._ask_march(chip_den)
 	check("march chip carries destination and wild state",
 		scene._popup.visible
 		and scene._popup_label.text == "Thorn Den"
@@ -846,7 +854,7 @@ func _init() -> void:
 	check("resting squad mutters, then quiet between lines",
 		scene._last_speaker >= 0
 		and scene._next_chatter > scene._pulse + 3.0)
-	scene.world.reveal(Vector2i(18, 88), 3)
+	scene.world.reveal(chip_den, 3)
 	scene._rebuild()
 	check("map defenders stand their posts",
 		scene._defenders.size() >= 1)
