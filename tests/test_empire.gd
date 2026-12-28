@@ -160,9 +160,13 @@ func _init() -> void:
 
 	gs.inventory["turnip_stew"] = 10
 	# Fusion locks at two owned: capture a third first.
-	var cap2: Dictionary = Creatures.wild("gale", Vector2i(6, 3), rng, "cap_gale")
-	gs.expedition.warband_pos = den["pos"]
-	gs.expedition.resolve_battle(den, true, [cap2], 0)
+	# The third is a foe the Bog Den fields (mire);
+	# naming a Gale at the Briar den was the bypass
+	# core now refuses.
+	var bog: Dictionary = gs.expedition.node_by_id("den_mire")
+	var cap2: Dictionary = Creatures.wild("mire", Vector2i(6, 3), rng, "cap_mire")
+	gs.expedition.warband_pos = bog["pos"]
+	gs.expedition.resolve_battle(bog, true, [cap2], 0)
 	# Fuse from the roster once bond is full.
 	for creature in gs.roster():
 		creature["bond"] = 3
@@ -334,7 +338,7 @@ func _init() -> void:
 	var rng5 = RandomNumberGenerator.new()
 	rng5.seed = 3
 	var farmstead: Dictionary = gs5.expedition.node_by_id("farmstead")
-	var netted: Dictionary = Creatures.wild("gale", Vector2i(6, 2), rng5, "cap_gale")
+	var netted: Dictionary = Creatures.wild("shell", Vector2i(6, 2), rng5, "cap_shell") # farmstead fields briar/shell
 	gs5.expedition.warband_pos = farmstead["pos"]
 	var retreat: Dictionary = gs5.expedition.resolve_battle(farmstead, false, [netted], 1)
 	check("retreat keeps netted creature", gs5.roster().size() == 2)

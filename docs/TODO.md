@@ -3311,6 +3311,29 @@ does not ship. Introduce the consumers.
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
 
+- Captures are the foes fielded 2026-12-28
+  (watchdog): empire-runs-itself audit. Capture
+  count capped at the field, but identity was not:
+  a Kiln wild named at the one-Briar Thorn Den
+  joined and paid capture XP, handing any bloodline
+  to day one. Each accepted capture spends one
+  fielded slot of its bloodline now; strongholds
+  and the Spire field warlords only, so no plain
+  wild nets there. Two empire fixtures named the
+  bypass (Gale at the Briar den, Gale at the
+  Briar/Shell farmstead); restated to fielded
+  captures, no floor lowered. Pins in
+  test_expedition, red before green, fielded Briar
+  as control; render tool tools/netkind_render.gd.
+  23 of 23 suites green, zero script errors (3,108
+  PASS counted suite by suite); eyes map both
+  orientations, Bog Den chip whole, Fight dimmed,
+  one creature plus You. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

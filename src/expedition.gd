@@ -709,6 +709,16 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	var foes_fielded: int = warlord_squad("swarm").size() \
 		if String(node["kind"]) in ["stronghold", "spire"] \
 		else (node["bloodlines"] as Array).size()
+	# And captures are the foes fielded, not just as
+	# many: a Kiln wild named at the one-Briar Thorn
+	# Den joined, handing any bloodline to day one.
+	# Each accepted capture spends one fielded slot
+	# of its bloodline. Strongholds and the Spire
+	# field warlords only, so no plain wild nets
+	# there however it is named.
+	var fielded_left: Array = [] \
+		if String(node["kind"]) in ["stronghold", "spire"] \
+		else (node["bloodlines"] as Array).duplicate()
 	var accepted: Array = []
 	var accepted_ids: Array = []
 	for creature in captured:
@@ -718,10 +728,15 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 				or bool(creature.get("warlord", false)) \
 				or not bool(creature.get("wild", false)):
 			continue
+		var capture_kind := String(
+			creature.get("dominant", ""))
+		if not fielded_left.has(capture_kind):
+			continue
 		var capture_id := String(creature.get("id", ""))
 		if capture_id != "" and (roster_ids.has(capture_id)
 				or accepted_ids.has(capture_id)):
 			continue
+		fielded_left.erase(capture_kind)
 		accepted.append(creature)
 		if capture_id != "":
 			accepted_ids.append(capture_id)

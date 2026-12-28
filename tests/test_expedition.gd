@@ -549,6 +549,42 @@ func _init() -> void:
 	check("captures join only foes fielded",
 		field_world.roster.size() == field_before + 1
 		and int(field_result.get("xp", 0)) == 40)
+	# Captures are the foes fielded, in core too:
+	# count capped, but a Kiln wild named at the
+	# one-Briar Thorn Den still joined, handing any
+	# bloodline to day one. The fielded Briar still
+	# joins (control); a bloodline the node never
+	# fielded, or a second of a bloodline it fielded
+	# once, was never there.
+	var kind_world = Expedition.new(51)
+	var kind_den: Dictionary = kind_world.node_by_id(
+		"den_briar")
+	kind_world.warband_pos = kind_den["pos"]
+	var kind_wild: Dictionary = kind_world.battle_roster(
+		kind_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var stranger: Dictionary = kind_wild.duplicate(true)
+	stranger["id"] = "wild_kiln_never_here"
+	stranger["dominant"] = "kiln"
+	var kind_before: int = kind_world.roster.size()
+	var kind_result: Dictionary = kind_world.resolve_battle(
+		kind_den, true, [stranger], 0)
+	check("capture of unfielded bloodline refused",
+		kind_world.roster.size() == kind_before
+		and int(kind_result.get("xp", 0)) == 30)
+	var kind2_world = Expedition.new(52)
+	var kind2_den: Dictionary = kind2_world.node_by_id(
+		"den_briar")
+	kind2_world.warband_pos = kind2_den["pos"]
+	var kind2_wild: Dictionary = kind2_world.battle_roster(
+		kind2_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var kind2_before: int = kind2_world.roster.size()
+	var kind2_result: Dictionary = kind2_world.resolve_battle(
+		kind2_den, true, [kind2_wild], 0)
+	check("fielded bloodline capture still joins",
+		kind2_world.roster.size() == kind2_before + 1
+		and int(kind2_result.get("xp", 0)) == 40)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1
