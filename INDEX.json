@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 311,
+ "file_count": 312,
  "files": [
   {
    "path": "INDEX.json",
@@ -3257,212 +3257,212 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1214,
-   "bytes": 45882,
+   "lines": 1238,
+   "bytes": 46893,
    "functions": [
     {
      "name": "_init",
-     "line": 36,
+     "line": 37,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "_build_map",
-     "line": 94,
+     "line": 95,
      "args": ""
     },
     {
      "name": "heal_node_identity",
-     "line": 155,
+     "line": 156,
      "args": ""
     },
     {
      "name": "node_at",
-     "line": 192,
+     "line": 193,
      "args": "pos: Vector2i"
     },
     {
      "name": "node_by_id",
-     "line": 199,
+     "line": 200,
      "args": "id: String"
     },
     {
      "name": "_noise",
-     "line": 241,
+     "line": 242,
      "args": "pos: Vector2i, cell: int",
      "doc": "The filled country: deterministic geography every visit. A river winds north-south through the middle, the road runs east from home to the Spire with branches to the sawmill and strongholds, forest and bog and hill country fill everything between."
     },
     {
      "name": "terrain_kind",
-     "line": 256,
+     "line": 257,
      "args": "pos: Vector2i"
     },
     {
      "name": "terrain_cost",
-     "line": 275,
+     "line": 276,
      "args": "pos: Vector2i"
     },
     {
      "name": "in_bounds",
-     "line": 285,
+     "line": 286,
      "args": "pos: Vector2i"
     },
     {
      "name": "path_to",
-     "line": 292,
+     "line": 293,
      "args": "target: Vector2i",
      "doc": "Cheapest path, start tile first, target last. One search owns both the price and the road the warband walks, so the march the player watches is the march they paid for."
     },
     {
      "name": "_hex_distance",
-     "line": 339,
+     "line": 340,
      "args": "a: Vector2i, b: Vector2i"
     },
     {
      "name": "path_cost",
-     "line": 348,
+     "line": 349,
      "args": "target: Vector2i",
      "doc": "Cheapest path cost over terrain costs."
     },
     {
      "name": "cache_at",
-     "line": 361,
+     "line": 362,
      "args": "pos: Vector2i",
      "doc": "Finds in the country: deterministic caches, roughly one per 30 hexes, collected by marching onto them. Reason to explore beyond the road."
     },
     {
      "name": "move_to",
-     "line": 380,
+     "line": 381,
      "args": "target: Vector2i"
     },
     {
      "name": "reveal",
-     "line": 432,
+     "line": 433,
      "args": "center: Vector2i, radius: int",
      "doc": "Fog of war: marching reveals the land around the warband. Claimed nodes and the objective always show through, so the player is never lost, only curious."
     },
     {
      "name": "is_explored",
-     "line": 447,
+     "line": 448,
      "args": "pos: Vector2i"
     },
     {
      "name": "spire_unlocked",
-     "line": 451,
+     "line": 452,
      "args": ""
     },
     {
      "name": "node_preview",
-     "line": 467,
+     "line": 468,
      "args": "pos: Vector2i",
      "doc": "What a place holds, in words, before the player pays move to learn it the hard way (new player audit 14). One read owns the march popup: defenders and capture, daily yield, claimed/raided/empty state, warlord and Spire terms. The scene adds only the name and the march cost."
     },
     {
      "name": "_defenders_line",
-     "line": 538,
+     "line": 539,
      "args": "node: Dictionary",
      "doc": "\"2 Briar, 1 Gale\", in the order the fight fields them, so the order the fight fields them."
     },
     {
      "name": "_yield_line",
-     "line": 557,
+     "line": 558,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words. Spec yield, same read end_day pays, so the words never promise what the day does not pay."
     },
     {
      "name": "_claimed_stronghold_count",
-     "line": 573,
+     "line": 574,
      "args": "",
      "doc": "Claimed strongholds are the two named holds, read by id like the Spire gate: a duplicate of one hold or an invented claimed stronghold in the node list is not a conquest, however the list arrived."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 583,
+     "line": 584,
      "args": ""
     },
     {
      "name": "_named_nodes",
-     "line": 593,
+     "line": 594,
      "args": "",
      "doc": "The map's places are the named specs, read by id in spec order: a duplicate or invented record in the node list (mangled save) is not a place, however the list arrived. Daily pay, the raid roll, respawn, and the guard watch all read this list, never the raw one, so no place pays or eats a watch slot"
     },
     {
      "name": "_spec_yield",
-     "line": 605,
+     "line": 606,
      "args": "id: String",
      "doc": "A node's daily pay is its spec yield, not the yield named in its record: a record naming 99 fiber paid 99 a day. One source, the spec table."
     },
     {
      "name": "spec_bloodlines",
-     "line": 618,
+     "line": 619,
      "args": "id: String",
      "doc": "A node's defenders are its spec bloodlines, not the list named in its record: a Thorn Den record naming nine Kiln fielded nine Kiln on day one, previewed them, and paid nine kills, and an emptied record fielded nobody. Preview, battle, and resolve all read this list, one source, the spec table."
     },
     {
      "name": "_canonical_node",
-     "line": 631,
+     "line": 632,
      "args": "node: Dictionary",
      "doc": "The node a caller names is read against the map, never taken on faith: an invented stronghold dict at the warband's feet paid its Core at home, and a copy of a den paid again because the real den never emptied. One truth: the canonical node by id, its place, kind, and claimed state core's own."
     },
     {
      "name": "can_fight",
-     "line": 637,
+     "line": 638,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 687,
+     "line": 688,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 713,
+     "line": 714,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 721,
+     "line": 722,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 737,
+     "line": 738,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag. The defenders are the node on the map, never the dict named: a den dict wearing stronghold kind fielded warlords below the scene, and an invented den fielded foes that exist nowhere. Can"
     },
     {
      "name": "heal_record",
-     "line": 786,
+     "line": 795,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 830,
+     "line": 854,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 1132,
+     "line": 1156,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 1149,
+     "line": 1173,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 1179,
+     "line": 1203,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1213,
+     "line": 1237,
      "args": "line: String"
     }
    ],
@@ -3471,6 +3471,7 @@
     "Bloodlines",
     "Creatures",
     "Battle",
+    "SaveClean",
     "MAP_W",
     "MAP_H",
     "MOVE_PER_DAY",
@@ -3479,6 +3480,7 @@
    ],
    "exports": [],
    "refs": [
+    "res://addons/save_clean/save_clean.gd",
     "res://src/battle.gd",
     "res://src/bloodlines.gd",
     "res://src/creatures.gd"
@@ -5808,8 +5810,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3588,
-   "bytes": 147444,
+   "lines": 3646,
+   "bytes": 149747,
    "functions": [
     {
      "name": "check",
@@ -9517,6 +9519,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Battle readability render walk: default start, move, target, and gambit states, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/battleread_render.gd -- portrait before Shots land in ../battleread_renders/ beside the tree. Mid-fight states stage a deterministic 3v3 at center field: your Kiln acting, a stunned Keep foe in net window, a poisoned foe, varied HP, poise, and CT."
+  },
+  {
+   "path": "tools/battleshape_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2342,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Battleshape render (TODO 8): an old battle-shaped record with junk flat fields and a named power of 99999, beside an honest old record. The rebuild pays the field heal's bounds; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/battleshape_render.gd -- portrait"
   },
   {
    "path": "tools/battlestrip_render.gd",

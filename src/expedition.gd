@@ -9,6 +9,7 @@ extends RefCounted
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
 const Battle = preload("res://src/battle.gd")
+const SaveClean = preload("res://addons/save_clean/save_clean.gd")
 
 # 200x200 filled country, fogged whole (Micheal,
 # 2026-12-25: "I want like 200 by 200 or something.
@@ -783,22 +784,38 @@ func battle_roster(node: Dictionary) -> Array:
 ## back out so the next fight pays them once, not twice.
 ## Bond and assignment are the caller's: resolve sets them
 ## for a fresh capture, load keeps what the save earned.
+## Battle shape cannot unheal: load heals every field
+## first, then this rebuild read the flat battle fields
+## raw, so a dict max_hp crashed Continue and a named
+## power of 99999 stood past every cap just paid. The
+## rebuild pays the same bounds the field heal pays:
+## junk types stand at base, real numbers clamp to four
+## times base, speed near base because speed never
+## scales.
 static func heal_record(creature: Dictionary) -> Dictionary:
 	var joined: Dictionary = creature.duplicate(true)
 	if not joined.get("stats", {}) is Dictionary \
 			or (joined.get("stats", {}) as Dictionary).is_empty():
-		var speed := int(joined.get("speed", 10)) \
-			- (1 if String(joined.get("trait", "")) \
-				== "quickblood" else 0)
-		var poise := float(joined.get("poise_max", 42.0)) \
-			/ (1.25 if String(joined.get("trait", "")) \
-				== "stonebelly" else 1.0)
+		var trait_id := SaveClean.text(joined.get("trait"), 32)
+		var speed := SaveClean.clamped_int(
+			joined.get("speed"), 1, 20, 10) \
+			- (1 if trait_id == "quickblood" else 0)
+		var poise := SaveClean.number(
+			joined.get("poise_max"), 42.0) \
+			/ (1.25 if trait_id == "stonebelly" else 1.0)
 		joined["stats"] = {
-			"hp": int(joined.get("max_hp", 67)),
-			"power": int(joined.get("power", 24)),
-			"guard": int(joined.get("guard", 10)),
-			"speed": maxi(1, speed),
-			"poise": maxi(1, int(roundf(poise))),
+			"hp": SaveClean.clamped_int(
+				joined.get("max_hp"), 1,
+				4 * int(Bloodlines.BASE_STATS["hp"]), 67),
+			"power": SaveClean.clamped_int(
+				joined.get("power"), 1,
+				4 * int(Bloodlines.BASE_STATS["power"]), 24),
+			"guard": SaveClean.clamped_int(
+				joined.get("guard"), 1,
+				4 * int(Bloodlines.BASE_STATS["guard"]), 10),
+			"speed": clampi(speed, 1, 20),
+			"poise": clampi(int(roundf(poise)), 1,
+				4 * int(Bloodlines.BASE_STATS["poise"])),
 		}
 	for battle_key in ["hp", "max_hp", "power", "guard",
 			"speed", "poise", "poise_max", "ct", "statuses",
@@ -809,12 +826,19 @@ static func heal_record(creature: Dictionary) -> Dictionary:
 			"counter_used", "poison_source", "facing",
 			"player_avatar", "pos"]:
 		joined.erase(battle_key)
-	if String(joined.get("species", "")) == "":
+	if SaveClean.text(joined.get("species"), 64) == "":
 		# A wild creature is named for its species, so an
 		# old battle-shaped save still knows what it is.
-		joined["species"] = String(joined.get("name", ""))
-	joined["level"] = clampi(int(joined.get("level", 1)), 1, 10)
-	joined["xp"] = maxi(int(joined.get("xp", 0)), 0)
+		joined["species"] = SaveClean.text(
+			joined.get("name"), 64)
+	joined["level"] = SaveClean.clamped_int(
+		joined.get("level"), 1, 10, 1)
+	# XP inside its threshold, none banked at the cap:
+	# the rebuild must not hand back the pile the field
+	# heal just cleared.
+	joined["xp"] = 0 if int(joined["level"]) >= 10 \
+		else SaveClean.clamped_int(joined.get("xp"), 0,
+			100 * int(joined["level"]) - 1, 0)
 	return joined
 
 

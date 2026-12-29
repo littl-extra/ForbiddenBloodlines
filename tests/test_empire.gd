@@ -950,6 +950,64 @@ func _init() -> void:
 		and gs_daystate.roster()[2].get("hunt_timer") == 360.0)
 	gs_daystate.free()
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Battle shape cannot unheal (2026-12-29 watchdog):
+	# day state stood honest, but an old battle-shaped
+	# record healed after every field heal, rebuilding
+	# stats from flat battle fields with raw int()
+	# reads, so a dict max_hp crashed Continue and a
+	# named power of 99999 stood past every cap the
+	# field heal had just paid, with an xp pile back
+	# on a level 10. The rebuild pays the same bounds:
+	# junk types stand at base, real numbers clamp to
+	# four times base (speed near base), xp inside
+	# its threshold. An honest old record stands as
+	# control, battle keys gone.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "battleshaped", "name": "Battleshaped",
+				"dominant": "kiln", "captured": true,
+				"max_hp": {"x": 1}, "power": 99999,
+				"guard": "yes", "speed": {"x": 1},
+				"poise_max": [1], "level": 10,
+				"xp": 500},
+			{"id": "honestold", "name": "Honestold",
+				"dominant": "briar", "captured": true,
+				"max_hp": 80, "power": 30, "guard": 12,
+				"speed": 11, "poise_max": 50,
+				"level": 3, "xp": 40}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_battleshape = GameState.new()
+	var battleshape_ok: bool = gs_battleshape.load_game(
+		"user://test_roster_save.json")
+	var shaped_stats: Dictionary = {}
+	var honest_stats: Dictionary = {}
+	if battleshape_ok and gs_battleshape.roster().size() == 2:
+		shaped_stats = gs_battleshape.roster()[0].get(
+			"stats", {})
+		honest_stats = gs_battleshape.roster()[1].get(
+			"stats", {})
+	check("battle shape cannot unheal",
+		battleshape_ok
+		and gs_battleshape.roster().size() == 2
+		and shaped_stats.get("hp") == 67
+		and shaped_stats.get("power") == 96
+		and shaped_stats.get("guard") == 10
+		and shaped_stats.get("speed") == 10
+		and shaped_stats.get("poise") == 42
+		and gs_battleshape.roster()[0].get("xp") == 0
+		and not gs_battleshape.roster()[0].has("captured")
+		and honest_stats.get("hp") == 80
+		and honest_stats.get("power") == 30
+		and honest_stats.get("guard") == 12
+		and honest_stats.get("speed") == 11
+		and honest_stats.get("poise") == 50
+		and gs_battleshape.roster()[1].get("xp") == 40)
+	gs_battleshape.free()
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
