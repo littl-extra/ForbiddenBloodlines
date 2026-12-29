@@ -796,6 +796,39 @@ func _init() -> void:
 			"id", "")) == String(bog3_mire["id"])
 		and int(borrowed_result.get("xp", 0)) == 40)
 
+	# And no identity from the future either: wild ids
+	# carry the serial battle_roster minted them with,
+	# so a capture wearing the next serial the Bog Den
+	# will field joined today and tomorrow's battle
+	# fielded two units under one id, the capture
+	# marching beside its namesake foe. A serial past
+	# the counter was never fielded; the real foe
+	# beside it still joins (control).
+	var future_world = Expedition.new(60)
+	var bog4_den: Dictionary = future_world.node_by_id(
+		"den_mire")
+	future_world.warband_pos = bog4_den["pos"]
+	var bog4_mire: Dictionary = future_world.battle_roster(
+		bog4_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var future_id := "wild_den_mire_%d" % (
+		future_world._capture_serial + 1)
+	var wearing_future: Dictionary = bog4_mire.duplicate(true)
+	wearing_future["id"] = future_id
+	var future_before: int = future_world.roster.size()
+	var future_result: Dictionary = \
+		future_world.resolve_battle(
+			bog4_den, true, [wearing_future, bog4_mire], 0)
+	var future_ids: Array = []
+	for creature in future_world.roster:
+		future_ids.append(String(creature.get("id", "")))
+	check("capture wearing a future foe id joins nobody",
+		future_world.roster.size() == future_before + 1
+		and not future_ids.has(future_id)
+		and String(future_world.roster.back().get(
+			"id", "")) == String(bog4_mire["id"])
+		and int(future_result.get("xp", 0)) == 40)
+
 	# The node named at resolve is the node on the map,
 	# in core too: captures, kills, and fighters were
 	# all read against core truth, but the node dict

@@ -771,8 +771,21 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		# (or a warlord's) joined past the roster read
 		# and the next battle fielded two units under
 		# one id. Those ids are never a wild foe's own.
+		# Future identity too: wild ids carry the serial
+		# battle_roster minted them with, so a capture
+		# wearing the next serial a den will field joined
+		# today and a later battle fielded two units under
+		# one id, the capture marching beside its namesake
+		# foe. A serial past the counter was never fielded.
+		var future_id := false
+		if capture_id.begins_with("wild_"):
+			var serial_text := capture_id.get_slice("_",
+				capture_id.get_slice_count("_") - 1)
+			future_id = serial_text.is_valid_int() \
+				and int(serial_text) > _capture_serial
 		if capture_id == "" or capture_id == "player_avatar" \
 				or capture_id.begins_with("wl_") \
+				or future_id \
 				or roster_ids.has(capture_id) \
 				or accepted_ids.has(capture_id):
 			continue
