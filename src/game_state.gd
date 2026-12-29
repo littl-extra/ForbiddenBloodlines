@@ -10,6 +10,7 @@ const Homestead = preload("res://src/homestead.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
+const Battle = preload("res://src/battle.gd")
 const AtomicJson = preload("res://addons/atomic_json/atomic_json.gd")
 const SaveClean = preload("res://addons/save_clean/save_clean.gd")
 
@@ -1254,6 +1255,45 @@ func load_game(path: String = SAVE_PATH) -> bool:
 							ancestry.append(clean_name)
 				look["ancestry"] = ancestry
 		creature["look"] = look
+		# Gambit lines are real lines: identity stood
+		# real, but gambits loaded as named, so a bare
+		# word for the program, junk rows among the
+		# lines, a line missing its if/do (the editor
+		# indexes both directly), junk clause and on
+		# fields, and more lines than the editor can
+		# ever write (mangled save) crashed battle and
+		# the editor. Keep at most the written lines,
+		# dict rows only, text if/do with the plain
+		# fallback, a text clause, a bool on; unknown
+		# words stand, the editor warns on them in the
+		# core's own words instead of failing silently.
+		var gambit_lines: Array = []
+		if creature.get("gambits") is Array:
+			for raw_line in creature["gambits"]:
+				if gambit_lines.size() \
+						>= Battle.MAX_GAMBIT_LINES:
+					break
+				if not raw_line is Dictionary:
+					continue
+				var line := {}
+				var cond := SaveClean.text(
+					raw_line.get("if"), 32).strip_edges()
+				line["if"] = cond if cond != "" \
+					else "always_nearest"
+				var action := SaveClean.text(
+					raw_line.get("do"), 32).strip_edges()
+				line["do"] = action if action != "" \
+					else "head"
+				for clause_key in ["and", "not"]:
+					var clause := SaveClean.text(
+						raw_line.get(clause_key),
+						32).strip_edges()
+					if clause != "":
+						line[clause_key] = clause
+				if raw_line.get("on") is bool:
+					line["on"] = bool(raw_line["on"])
+				gambit_lines.append(line)
+		creature["gambits"] = gambit_lines
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()

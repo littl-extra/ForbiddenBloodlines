@@ -4092,6 +4092,29 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Gambit lines are real lines 2026-12-29
+  (watchdog): empire-runs-itself audit. Identity
+  stood real, but gambits loaded as named: a bare
+  word for the program, junk rows among the lines, a
+  line missing its if/do (the editor indexes both
+  directly), junk clause and on fields, and more
+  lines than the editor can ever write (mangled
+  save) crashed battle and the editor. Load keeps at
+  most the six written lines, dict rows only, text
+  if/do with the plain fallback, a text clause, a
+  bool on; unknown words stand, the editor warns on
+  them in the core's own words. An honest compound
+  line switched off stands as control. Pin in
+  test_empire, red before green (268 PASS, 1 FAIL to
+  269/0); render tool tools/namedgambits_render.gd.
+  23 of 23 suites green, zero script errors (3,156
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, objective chip whole,
+  Fight dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

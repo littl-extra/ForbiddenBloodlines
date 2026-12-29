@@ -788,6 +788,80 @@ func _init() -> void:
 		and (identity_look.get("ancestry", []) as Array)
 			== ["Cinder Boar"])
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Gambit lines are real lines (2026-12-29 watchdog):
+	# identity stood real, but gambits loaded as named, so
+	# a bare word for the program, junk rows among the
+	# lines, a line missing its if/do (the editor indexes
+	# both directly), junk clause and on fields, and more
+	# lines than the editor can ever write (mangled save)
+	# crashed battle and the editor. Load keeps at most
+	# the six written lines, dict rows only, text if/do
+	# with the plain fallback, text clause, bool on. An
+	# honest compound line switched off stands as control.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "wordy", "name": "Wordy",
+				"dominant": "kiln", "gambits": "attack"},
+			{"id": "mangled", "name": "Mangled",
+				"dominant": "briar", "gambits": [
+					"junk", 7,
+					{"do": "tail"},
+					{"if": 9, "do": 9, "and": 9,
+						"on": "yes"},
+					{"if": "foe_poisoned",
+						"and": "foe_poised",
+						"do": "head", "on": false},
+					{"if": "always_nearest", "do": "head"},
+					{"if": "always_nearest", "do": "head"},
+					{"if": "always_nearest", "do": "head"},
+					{"if": "always_nearest", "do": "head"},
+					{"if": "always_nearest", "do": "head"}]}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_gambits = GameState.new()
+	var gambits_ok: bool = gs_gambits.load_game(
+		"user://test_roster_save.json")
+	var gambits_wordy: Variant = gs_gambits.roster()[0] \
+		.get("gambits") if gambits_ok \
+			and gs_gambits.roster().size() == 2 else null
+	var gambits_lines: Array = gs_gambits.roster()[1] \
+		.get("gambits", []) if gambits_ok \
+			and gs_gambits.roster().size() == 2 \
+			and gs_gambits.roster()[1].get("gambits") \
+				is Array else []
+	var gambits_shape := gambits_lines.size() == 6
+	if gambits_shape:
+		for line in gambits_lines:
+			if not line is Dictionary \
+					or not line.get("if") is String \
+					or not line.get("do") is String:
+				gambits_shape = false
+	check("gambit lines are real lines",
+		gambits_ok
+		and gambits_wordy is Array
+		and (gambits_wordy as Array).is_empty()
+		and gambits_shape
+		and String(gambits_lines[0].get("if", ""))
+			== "always_nearest"
+		and String(gambits_lines[0].get("do", ""))
+			== "tail"
+		and String(gambits_lines[1].get("if", ""))
+			== "always_nearest"
+		and String(gambits_lines[1].get("do", ""))
+			== "head"
+		and not gambits_lines[1].has("and")
+		and not gambits_lines[1].has("on")
+		and String(gambits_lines[2].get("if", ""))
+			== "foe_poisoned"
+		and String(gambits_lines[2].get("and", ""))
+			== "foe_poised"
+		and String(gambits_lines[2].get("do", ""))
+			== "head"
+		and gambits_lines[2].get("on") == false)
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
