@@ -704,6 +704,39 @@ func _init() -> void:
 			"trait", "")) == "tireless"
 		and not bool(unfed_world.roster.back().get(
 			"meal_rest", true)))
+	# And no written program: gambit lines are earned
+	# by tier and bond, but the record named at resolve
+	# could carry six lines already written. Battle
+	# reads only the cap today, so the extra lines sit
+	# locked until tier and bond grow, then wake as a
+	# program nobody earned or wrote. A wild foe fields
+	# its two default lines; the joined record is too.
+	var prog_world = Expedition.new(58)
+	var prog_den: Dictionary = prog_world.node_by_id(
+		"den_briar")
+	prog_world.warband_pos = prog_den["pos"]
+	var programmed: Dictionary = prog_world.battle_roster(
+		prog_den).filter(
+		func(u): return u.get("wild", false))[0].duplicate(true)
+	programmed["gambits"] = [
+		{"if": "foe_is_warlord", "do": "retreat"},
+		{"if": "foes_outnumber_us", "do": "retreat"},
+		{"if": "ally_count_down", "do": "tail"},
+		{"if": "high_ground_in_reach", "do": "take_ground"},
+		{"if": "foe_on_fire_tile", "do": "hold"},
+		{"if": "only_keep_left", "do": "net"}]
+	var prog_before: int = prog_world.roster.size()
+	prog_world.resolve_battle(prog_den, true, [programmed], 0)
+	var joined_lines: Array = prog_world.roster.back().get(
+		"gambits", []) if prog_world.roster.size() \
+		== prog_before + 1 else []
+	check("capture joins with its own default program",
+		prog_world.roster.size() == prog_before + 1
+		and joined_lines.size() == 2
+		and String((joined_lines[0] as Dictionary).get(
+			"if", "")) == "stunned_keep_foe"
+		and String((joined_lines[1] as Dictionary).get(
+			"if", "")) == "foe_weak_to_head")
 	# A capture joins once, identity included: the
 	# join-once gate read ids, but an empty id skipped
 	# it, so the same nameless Mire named twice at the

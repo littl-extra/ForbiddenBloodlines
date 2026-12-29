@@ -8,6 +8,7 @@ extends RefCounted
 
 const Bloodlines = preload("res://src/bloodlines.gd")
 const Creatures = preload("res://src/creatures.gd")
+const Battle = preload("res://src/battle.gd")
 
 # 200x200 filled country, fogged whole (Micheal,
 # 2026-12-25: "I want like 200 by 200 or something.
@@ -879,6 +880,13 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		# its first dawn without ever eating. The trait
 		# is the foe's own and crosses; the credit is not.
 		joined["meal_rest"] = false
+		# No written program either: gambit lines are
+		# earned by tier and bond, so six lines named
+		# at resolve sat locked only until both grew,
+		# then woke as a program nobody earned or
+		# wrote. The foe fielded its tier 1 defaults;
+		# the joined record carries those, one source.
+		joined["gambits"] = Battle.default_gambits(joined)
 		roster.append(joined)
 	if not won:
 		_log("Driven off %s." % node["name"])

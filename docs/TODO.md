@@ -3516,6 +3516,26 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Capture joins with its own default program
+  2026-12-28 (watchdog): empire-runs-itself audit.
+  Captures joined wild-shaped, unmarked, awake,
+  own-faced, own-named, and unfed, but a written
+  gambit program crossed the net: six lines named
+  at resolve sat locked only until tier and bond
+  grew, then woke as a program nobody earned or
+  wrote. The joined record carries the foe's tier 1
+  defaults now, one source in Battle (default
+  program made static, expedition reads it). Pin in
+  test_expedition, red before green (176 PASS, 1
+  FAIL to 177/0); render tool
+  tools/ownprogram_render.gd. 23 of 23 suites
+  green, zero script errors (3,120 PASS counted
+  suite by suite); eyes map both orientations, Old
+  Farmstead chip whole, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

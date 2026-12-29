@@ -216,7 +216,7 @@ static func gambit_line_cap(unit: Dictionary) -> int:
 ## Tier + 1 gambit lines, read top down. Fusion makes smarter
 ## fighters because higher tiers read more lines. The plain
 ## head-nearest fallback always sits under the lines.
-func default_gambits(unit: Dictionary) -> Array:
+static func default_gambits(unit: Dictionary) -> Array:
 	var lines: Array = [
 		{"if": "stunned_keep_foe", "do": "net"},
 		{"if": "foe_weak_to_head", "do": "head"},
