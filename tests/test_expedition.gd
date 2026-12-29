@@ -765,6 +765,36 @@ func _init() -> void:
 		and String(nameless_world.roster.back().get(
 			"id", "")) == String(bog2_mire["id"])
 		and int(nameless_result.get("xp", 0)) == 40)
+	# And no borrowed identity: join-once read roster
+	# ids, but You and the warlords are fielded fresh
+	# every fight and never sit in the roster, so a
+	# capture wearing your id (or a warlord's) joined
+	# and the next battle fielded two units under one
+	# id, orders and fighter naming reaching only the
+	# first. A foe fielded carries its own wild id;
+	# the real Mire beside it still joins (control).
+	var borrowed_world = Expedition.new(59)
+	var bog3_den: Dictionary = borrowed_world.node_by_id(
+		"den_mire")
+	borrowed_world.warband_pos = bog3_den["pos"]
+	var bog3_mire: Dictionary = borrowed_world.battle_roster(
+		bog3_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var wearing_you: Dictionary = bog3_mire.duplicate(true)
+	wearing_you["id"] = "player_avatar"
+	var borrowed_before: int = borrowed_world.roster.size()
+	var borrowed_result: Dictionary = \
+		borrowed_world.resolve_battle(
+			bog3_den, true, [wearing_you, bog3_mire], 0)
+	var borrowed_ids: Array = []
+	for creature in borrowed_world.roster:
+		borrowed_ids.append(String(creature.get("id", "")))
+	check("capture wearing your id joins nobody, real foe joins",
+		borrowed_world.roster.size() == borrowed_before + 1
+		and not borrowed_ids.has("player_avatar")
+		and String(borrowed_world.roster.back().get(
+			"id", "")) == String(bog3_mire["id"])
+		and int(borrowed_result.get("xp", 0)) == 40)
 
 	# The node named at resolve is the node on the map,
 	# in core too: captures, kills, and fighters were

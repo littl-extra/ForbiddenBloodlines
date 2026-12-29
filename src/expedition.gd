@@ -765,7 +765,15 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		# twice, rostered with nothing for save, editor,
 		# or fighter naming to tell apart. Every foe
 		# fielded carries an id; none means never fielded.
-		if capture_id == "" or roster_ids.has(capture_id) \
+		# Borrowed identity too: You and the warlords
+		# are fielded fresh every fight and never sit
+		# in the roster, so a capture wearing your id
+		# (or a warlord's) joined past the roster read
+		# and the next battle fielded two units under
+		# one id. Those ids are never a wild foe's own.
+		if capture_id == "" or capture_id == "player_avatar" \
+				or capture_id.begins_with("wl_") \
+				or roster_ids.has(capture_id) \
 				or accepted_ids.has(capture_id):
 			continue
 		fielded_left.erase(capture_kind)

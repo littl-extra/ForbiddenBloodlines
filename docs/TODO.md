@@ -3536,6 +3536,28 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Capture joins under no borrowed identity
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Captures joined wild-shaped, unmarked, awake,
+  own-faced, own-named, unfed, and with their own
+  default program, but join-once read roster ids
+  only: You and the warlords are fielded fresh
+  every fight and never sit in the roster, so a
+  capture wearing your id (or a warlord's) joined
+  and the next battle fielded two units under one
+  id, orders and fighter naming reaching only the
+  first. Those ids are never a wild foe's own and
+  join nobody now; the real foe beside it still
+  joins. Pin in test_expedition, red before green
+  (177 PASS, 1 FAIL to 178/0); render tool
+  tools/borrowedid_render.gd. 23 of 23 suites green,
+  zero script errors (3,121 PASS counted suite by
+  suite); eyes map both orientations, Old Farmstead
+  chip whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

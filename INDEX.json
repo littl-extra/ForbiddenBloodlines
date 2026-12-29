@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 278,
+ "file_count": 279,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12487,
-   "bytes": 383793
+   "lines": 12517,
+   "bytes": 384526
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3546,
-   "bytes": 169237,
+   "lines": 3566,
+   "bytes": 170183,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1002,
-   "bytes": 37548,
+   "lines": 1010,
+   "bytes": 37917,
    "functions": [
     {
      "name": "_init",
@@ -3416,24 +3416,24 @@
     },
     {
      "name": "craft_net",
-     "line": 927,
+     "line": 935,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 944,
+     "line": 952,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 968,
+     "line": 976,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1001,
+     "line": 1009,
      "args": "line: String"
     }
    ],
@@ -5814,8 +5814,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1542,
-   "bytes": 66120,
+   "lines": 1572,
+   "bytes": 67490,
    "functions": [
     {
      "name": "check",
@@ -9494,6 +9494,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Benched card render (TODO 8): sixth squad creature at cap four reads benched, squad full on its card, never marching. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/benchedcard_render.gd \\ -- portrait"
+  },
+  {
+   "path": "tools/borrowedid_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 2114,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Borrowed-id render (TODO 8): a resolve at the Bog Den naming a Mire wearing your id beside the real foe. Core joins the real foe only; no roster twin of You. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/borrowedid_render.gd -- portrait"
   },
   {
    "path": "tools/cachelove_render.gd",
