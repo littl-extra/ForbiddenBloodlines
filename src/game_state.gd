@@ -1081,6 +1081,11 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.explored = explored
 	# Taken caches stay taken across Continue; an old
 	# save without the field starts empty and playable.
+	# Taken stands only on real cache cells: keys loaded
+	# as named let junk words, off-map cells, and ground
+	# holding no cache stand in the set and crowd the cap
+	# ahead of an honest taken cache, refilling it. Keep
+	# canonical in-bounds cells cache_at pays on only.
 	var caches_taken: Dictionary = {}
 	var raw_caches: Variant = saved_exp.get("caches_taken")
 	if raw_caches is Dictionary:
@@ -1088,9 +1093,17 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			if caches_taken.size() >= 4096:
 				break
 			var cell := SaveClean.text(key, 16)
-			if cell != "" and SaveClean.bool_field(
-					raw_caches, key):
-				caches_taken[cell] = true
+			var parts := cell.split(",")
+			if parts.size() != 2 \
+					or not parts[0].is_valid_int() \
+					or not parts[1].is_valid_int() \
+					or not SaveClean.bool_field(
+						raw_caches, key):
+				continue
+			var cell_pos := Vector2i(int(parts[0]), int(parts[1]))
+			if expedition.in_bounds(cell_pos) \
+					and Expedition.cache_at(cell_pos) != "":
+				caches_taken["%d,%d" % [cell_pos.x, cell_pos.y]] = true
 	expedition.caches_taken = caches_taken
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child

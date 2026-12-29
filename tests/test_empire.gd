@@ -470,6 +470,29 @@ func _init() -> void:
 		and int(gs_pantry.inventory.get(
 			"wheat_seed", -1)) == 0)
 	DirAccess.remove_absolute("user://test_pantry_save.json")
+	# Taken caches stand only on real cache cells
+	# (2026-12-29 watchdog): taken keys loaded as named,
+	# so junk words, off-map cells, and ground holding
+	# no cache stood in the set and could crowd the cap
+	# ahead of an honest taken cache, refilling it. Only
+	# canonical cells cache_at pays on stand; the honest
+	# road cache at 18,100 still stands as control.
+	var taken_file := FileAccess.open(
+		"user://test_taken_save.json", FileAccess.WRITE)
+	taken_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"caches_taken": {
+			"18,100": true, "evil": true,
+			"9999,-50": true, "8,100": true,
+			"19,100": "yes"}},
+		"homestead": {}}))
+	taken_file.close()
+	var gs_taken = GameState.new()
+	check("taken caches stand only on real cache cells",
+		gs_taken.load_game("user://test_taken_save.json")
+		and gs_taken.expedition.caches_taken.size() == 1
+		and gs_taken.expedition.caches_taken.has("18,100"))
+	DirAccess.remove_absolute("user://test_taken_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while

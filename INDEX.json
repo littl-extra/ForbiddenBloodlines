@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 300,
+ "file_count": 301,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13162,
-   "bytes": 402045
+   "lines": 13190,
+   "bytes": 402789
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4011,
-   "bytes": 191756,
+   "lines": 4030,
+   "bytes": 192658,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1152,
-   "bytes": 41802,
+   "lines": 1165,
+   "bytes": 42383,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3087,
-   "bytes": 128374,
+   "lines": 3110,
+   "bytes": 129350,
    "functions": [
     {
      "name": "check",
@@ -12829,6 +12829,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on tail silhouette renders: six pure tails, six foreign tails on one Shell body, six starters, plus a no-label row. Portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/tails_render.gd"
+  },
+  {
+   "path": "tools/takencells_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1926,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Taken-cells render (TODO 8): a taken record naming the honest road cache, a junk word, an off-map cell, and home ground holding no cache. The heal keeps only the real cache cell; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/takencells_render.gd -- portrait"
   },
   {
    "path": "tools/thirdcapture_render.gd",

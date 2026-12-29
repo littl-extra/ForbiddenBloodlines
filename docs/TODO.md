@@ -3981,6 +3981,25 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Taken caches stand only on real cache cells
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Pantry held the named items, but taken-cache keys
+  loaded as named: junk words, off-map cells, and
+  ground holding no cache (mangled save) stood in
+  the set and could crowd the cap ahead of an honest
+  taken cache, refilling it on Continue. Load keeps
+  canonical in-bounds cells cache_at pays on only;
+  the honest road cache still stands as control.
+  Pin in test_empire, red before green (262 PASS, 1
+  FAIL to 263/0); render tool
+  tools/takencells_render.gd. 23 of 23 suites green,
+  zero script errors (3,150 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 30,
+  Fight dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
