@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 303,
+ "file_count": 304,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13246,
-   "bytes": 404195
+   "lines": 13274,
+   "bytes": 404872
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4048,
-   "bytes": 193538,
+   "lines": 4071,
+   "bytes": 194618,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1235,
-   "bytes": 45094,
+   "lines": 1262,
+   "bytes": 46197,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3224,
-   "bytes": 133664,
+   "lines": 3302,
+   "bytes": 136484,
    "functions": [
     {
      "name": "check",
@@ -11522,6 +11522,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-pantry render (TODO 8): a partial pantry record naming wood, an invented void gem, and a junk-typed net count. The heal keeps the named items only, missing counts at zero; the map pantry rows read real keys. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedpantry_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedparts_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2232,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-parts render (TODO 8): a mangled record wearing invented and wrong-slot parts and an honest tier 3 hybrid carrying a grandparent's wings. The heal stands real parts in their own slots; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedparts_render.gd -- portrait"
   },
   {
    "path": "tools/namedpay_render.gd",

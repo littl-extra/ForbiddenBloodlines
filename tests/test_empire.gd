@@ -607,6 +607,84 @@ func _init() -> void:
 		and int((honest.get("stats", {}) as Dictionary)
 			.get("hp", 0)) == 90)
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Parts are real parts in their own slots (2026-12-29
+	# watchdog): fields stood at earned bounds, but parts
+	# loaded as named, so a mangled record wore an
+	# invented head, a head part on its limbs, a number
+	# for hide, and no tail at all, and a second record's
+	# parts were a bare word. Battle reads parts as a
+	# slot map and fusion indexes all four slots, so
+	# junk parts crash both. Each slot heals to the
+	# dominant bloodline's own part unless the named
+	# part is real and belongs in that slot; deep
+	# lineage can carry a grandparent's part, so a real
+	# part in its slot stands whatever its bloodline.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "mangled", "name": "Mangled",
+				"dominant": "kiln", "tier": 1,
+				"parts": {"head": "void_fang",
+					"limbs": "ember_lob", "hide": 7}},
+			{"id": "wordy", "name": "Wordy",
+				"dominant": "briar", "tier": 1,
+				"parts": "wings"},
+			{"id": "honest", "name": "Honest",
+				"dominant": "kiln", "tier": 3,
+				"second": "shell",
+				"parts": {"head": "ram",
+					"limbs": "wings",
+					"hide": "plating",
+					"tail": "smoke_veil"}}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_parts = GameState.new()
+	var parts_ok: bool = gs_parts.load_game(
+		"user://test_roster_save.json")
+	var parts_mangled: Dictionary = \
+		gs_parts.roster()[0].get("parts", {}) \
+		if parts_ok and gs_parts.roster().size() == 3 \
+			and gs_parts.roster()[0].get("parts") \
+				is Dictionary else {}
+	var parts_wordy: Dictionary = \
+		gs_parts.roster()[1].get("parts", {}) \
+		if parts_ok and gs_parts.roster().size() == 3 \
+			and gs_parts.roster()[1].get("parts") \
+				is Dictionary else {}
+	var parts_honest: Dictionary = \
+		gs_parts.roster()[2].get("parts", {}) \
+		if parts_ok and gs_parts.roster().size() == 3 \
+			and gs_parts.roster()[2].get("parts") \
+				is Dictionary else {}
+	check("parts are real parts in their own slots",
+		parts_ok
+		and String(parts_mangled.get("head", ""))
+			== "ember_lob"
+		and String(parts_mangled.get("limbs", ""))
+			== "blast_hop"
+		and String(parts_mangled.get("hide", ""))
+			== "char_skin"
+		and String(parts_mangled.get("tail", ""))
+			== "smoke_veil"
+		and String(parts_wordy.get("head", ""))
+			== "vine_lash"
+		and String(parts_wordy.get("limbs", ""))
+			== "rootstride"
+		and String(parts_wordy.get("hide", ""))
+			== "sap_skin"
+		and String(parts_wordy.get("tail", ""))
+			== "pollen_puff"
+		and String(parts_honest.get("head", ""))
+			== "ram"
+		and String(parts_honest.get("limbs", ""))
+			== "wings"
+		and String(parts_honest.get("hide", ""))
+			== "plating"
+		and String(parts_honest.get("tail", ""))
+			== "smoke_veil")
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while

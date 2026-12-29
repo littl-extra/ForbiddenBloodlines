@@ -4041,6 +4041,30 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Parts are real parts in their own slots
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Creature fields stood at earned bounds, but parts
+  loaded as named: a mangled record wore an invented
+  head, a head part on its limbs, a number for hide,
+  and no tail, and another record's parts were a
+  bare word (mangled save). Battle reads parts as a
+  slot map and fusion indexes all four slots, so
+  junk parts crash both. Load keeps a named part
+  only when it is real and belongs in that slot,
+  else the dominant bloodline's own part stands;
+  deep lineage carries a grandparent's part, so an
+  honest tier 3 hybrid wearing gale wings stands as
+  control. Pin in test_empire, red before green
+  (266 PASS, 1 FAIL to 267/0); render tool
+  tools/namedparts_render.gd. 23 of 23 suites
+  green, zero script errors (3,099 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, objective chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

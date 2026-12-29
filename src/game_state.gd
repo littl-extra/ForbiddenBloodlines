@@ -1123,6 +1123,33 @@ func load_game(path: String = SAVE_PATH) -> bool:
 						raw_stats[key], 1, cap,
 						int(Bloodlines.BASE_STATS[key]))
 		creature["stats"] = stats
+		# Parts are real parts in their own slots: parts
+		# loaded as named, so a mangled record wore an
+		# invented head, a head part on its limbs, a
+		# number for hide, and no tail, and another
+		# record's parts were a bare word. Battle reads
+		# parts as a slot map and fusion indexes all
+		# four slots, so junk parts crash both. A slot
+		# keeps its named part only when that part is
+		# real and belongs in the slot, else the
+		# dominant bloodline's own part stands. Deep
+		# lineage carries a grandparent's part, so a
+		# real part in its slot stands whatever
+		# bloodline it came from.
+		var raw_parts: Variant = creature.get("parts")
+		var own_parts: Dictionary = Bloodlines.OWN_PARTS.get(
+			String(creature.get("dominant", "")), {})
+		var parts: Dictionary = {}
+		for slot in ["head", "limbs", "hide", "tail"]:
+			var part_id := ""
+			if raw_parts is Dictionary:
+				part_id = SaveClean.text(
+					raw_parts.get(slot), 32)
+			if String(Bloodlines.part(part_id)
+					.get("slot", "")) != slot:
+				part_id = String(own_parts.get(slot, ""))
+			parts[slot] = part_id
+		creature["parts"] = parts
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()
