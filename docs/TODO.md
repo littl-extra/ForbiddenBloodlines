@@ -3734,6 +3734,26 @@ does not ship. Introduce the consumers.
   front pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Chip pay reads spec 2026-12-29 (watchdog):
+  empire-runs-itself audit. Core pay and preview read
+  spec yield, but the identity heal restamped only
+  kind, place, and name, and the march chip and
+  takeover panel read the record's own yield: a
+  farmstead record naming 99 fiber (mangled save)
+  promised 99 a day on the chip while the day paid
+  2, and its bloodlines still named Kiln to raw-list
+  readers. The heal restamps yield and bloodlines
+  from spec with identity. Pin in test_expedition,
+  red before green (187 PASS, 1 FAIL to 188/0),
+  sawmill chip naming its real 3 Wood as control;
+  render tool tools/chipyield_render.gd. 23 of 23
+  suites green, zero script errors (3,133 PASS counted
+  suite by suite); eyes map both orientations, Old
+  Farmstead label whole, Fight live. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

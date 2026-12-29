@@ -487,6 +487,37 @@ func _init() -> void:
 		and bool(raid_farm_gate.get("ok", false))
 		and bool(raid_farm["claimed"])
 		and not bool(raid_farm["raided"]))
+	# Pay and defenders in the record heal with identity:
+	# core pay and preview read spec, but the march chip
+	# and takeover panel read the record's own yield, so
+	# a farmstead record naming 99 fiber (mangled save)
+	# promised 99 a day on the chip while the day paid
+	# 2, and its bloodlines still named nine Kiln to
+	# any raw-list reader. The heal restamps both from
+	# spec; the sawmill chip naming its real 3 Wood is
+	# the control.
+	var chip_world = Expedition.new(42)
+	var chip_farm: Dictionary = chip_world.node_by_id(
+		"farmstead")
+	chip_farm["yield"] = {"fiber": 99}
+	chip_farm["bloodlines"] = ["kiln", "kiln", "kiln"]
+	chip_world.heal_node_identity()
+	var chip_farm_spec := MarchChip.spec({
+		"node": chip_farm, "explored": true,
+		"cost": 5, "move_left": 30, "preview": ""})
+	var chip_saw_spec := MarchChip.spec({
+		"node": chip_world.node_by_id("sawmill"),
+		"explored": true, "cost": 5, "move_left": 30,
+		"preview": ""})
+	check("chip pay and record defenders read spec",
+		String(chip_farm_spec["state"]).contains(
+			"2 Fiber + 2 Wheat Seed/day")
+		and not String(chip_farm_spec["state"]).contains(
+			"99")
+		and chip_farm["bloodlines"] == ["briar", "shell",
+			"briar"]
+		and String(chip_saw_spec["state"]).contains(
+			"3 Wood/day"))
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

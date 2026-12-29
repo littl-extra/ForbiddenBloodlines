@@ -114,6 +114,11 @@ func _build_map() -> void:
 # resolve never cleared it there, paying win XP and
 # meat forever, and an unclaimed node wearing it
 # previewed as taken back before it was ever yours.
+# Pay and defenders in the record heal too: core pay
+# and preview read spec, but the march chip and the
+# takeover panel read the record's own yield, so a
+# farmstead naming 99 fiber promised 99 a day on the
+# chip while the day paid 2.
 # Places are the named
 # specs at their spec hexes, so an invented record
 # is no place however it arrived.
@@ -141,6 +146,10 @@ func node_by_id(id: String) -> Dictionary:
 					node["kind"] = String(spec[1])
 					node["pos"] = spec[2]
 					node["name"] = String(spec[5])
+					node["bloodlines"] = (spec[3] as Array) \
+						.duplicate()
+					node["yield"] = (spec[4] as Dictionary) \
+						.duplicate()
 					if not String(spec[1]) in ["farmstead",
 							"sawmill", "mine"] \
 							or not bool(node.get(
