@@ -3940,6 +3940,25 @@ does not ship. Introduce the consumers.
   front pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
+- Codex rows are real retired parents 2026-12-29
+  (watchdog): empire-runs-itself audit. Hens were
+  the four named hens, but codex loaded as named:
+  a junk row alone (mangled save) unlocked gambits
+  and workers before any capture, an invented
+  bloodline stood as a parent, and a duplicate
+  parent stood twice. Load keeps named creatures
+  of a real bloodline, first copy stands; an honest
+  parent still stands and keeps the earn as control.
+  Pins in test_empire, red before green (259 PASS,
+  2 FAIL to 261/0); render tool
+  tools/namedcodex_render.gd. 23 of 23 suites green,
+  zero script errors (3,148 PASS counted suite by
+  suite); eyes farm both orientations, objective
+  and buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

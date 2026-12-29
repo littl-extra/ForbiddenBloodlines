@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 298,
+ "file_count": 299,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13100,
-   "bytes": 400277
+   "lines": 13134,
+   "bytes": 401352
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3949,
-   "bytes": 188757,
+   "lines": 3970,
+   "bytes": 189795,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1124,
-   "bytes": 40621,
+   "lines": 1140,
+   "bytes": 41285,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3014,
-   "bytes": 125309,
+   "lines": 3050,
+   "bytes": 126817,
    "functions": [
     {
      "name": "check",
@@ -11410,6 +11410,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named bench render (TODO 8): six squad creatures at the Thorn Den, cap four, and a resolve naming every roster id. The capped marchers earn fight XP; the awake bench and the knocked out bench earn none. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedbench_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedcodex_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 2066,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-codex render (TODO 8): a junk codex row, an invented bloodline, a duplicated real parent. The heal keeps the real parent once; junk alone would unlock nothing. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedcodex_render.gd -- portrait"
   },
   {
    "path": "tools/namedhens_render.gd",

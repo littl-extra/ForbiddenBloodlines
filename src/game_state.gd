@@ -1011,7 +1011,23 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	inventory = SaveClean.int_map(parsed.get("inventory"), 0, 999999)
 	homestead.inventory = inventory
 	expedition.inventory = inventory
-	codex = _clean_records(parsed.get("codex"), [], true)
+	# Codex rows are real retired parents: a junk row
+	# alone (mangled save) unlocked gambits and workers
+	# before any capture, and a duplicate parent stood
+	# twice. Keep named creatures of a real bloodline,
+	# first copy stands; honest parents keep the earn.
+	codex = []
+	var codex_seen := {}
+	for parent in _clean_records(parsed.get("codex"), [], true):
+		var parent_id := SaveClean.text(parent.get("id"), 64).strip_edges()
+		var parent_name := SaveClean.text(parent.get("name"), 64).strip_edges()
+		if parent_id == "" or parent_name == "" \
+				or codex_seen.has(parent_id) \
+				or not String(parent.get("dominant", "")) \
+					in Bloodlines.WHEEL:
+			continue
+		codex_seen[parent_id] = true
+		codex.append(parent)
 	expedition.day = SaveClean.clamped_int(
 		saved_exp.get("day"), 1, 9999, expedition.day)
 	var pos: Variant = _decode(saved_exp.get("warband_pos"))

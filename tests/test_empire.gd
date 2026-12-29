@@ -397,6 +397,42 @@ func _init() -> void:
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
 	check("junk explored keeps only true cells on the map",
 		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
+	# Codex rows are real retired parents (2026-12-29
+	# watchdog): a junk row alone unlocked gambits and
+	# workers before any capture, and a duplicate parent
+	# stood twice. An honest parent still stands and
+	# keeps the earn as control.
+	var codex_file := FileAccess.open(
+		"user://test_codex_save.json", FileAccess.WRITE)
+	codex_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": [{"id": "past"},
+			{"id": "fake", "name": "Fake", "dominant": "void"},
+			{"id": "parent_a", "name": "Ember Pup",
+				"species": "Ember Pup", "dominant": "kiln"},
+			{"id": "parent_a", "name": "Ember Pup",
+				"species": "Ember Pup", "dominant": "kiln"}],
+		"expedition": {}, "homestead": {}}))
+	codex_file.close()
+	var gs_codex = GameState.new()
+	check("codex keeps only the real parent once",
+		gs_codex.load_game("user://test_codex_save.json")
+		and gs_codex.codex.size() == 1
+		and String(gs_codex.codex[0].get("id", "")) == "parent_a"
+		and gs_codex.gambits_unlocked())
+	codex_file = FileAccess.open(
+		"user://test_codex_save.json", FileAccess.WRITE)
+	codex_file.store_string(JSON.stringify({
+		"version": 1, "codex": [{"id": "past"}],
+		"expedition": {}, "homestead": {}}))
+	codex_file.close()
+	var gs_junk_codex = GameState.new()
+	check("junk codex unlocks nothing",
+		gs_junk_codex.load_game("user://test_codex_save.json")
+		and gs_junk_codex.codex.is_empty()
+		and not gs_junk_codex.gambits_unlocked()
+		and not gs_junk_codex.workers_unlocked())
+	DirAccess.remove_absolute("user://test_codex_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
