@@ -329,6 +329,16 @@ func _init() -> void:
 		not bool(open_result.get("refused", false))
 		and sealed.ascension_wins == 1
 		and int(sealed.inventory["pristine_catalyst"]) == 1)
+	# Both means both named strongholds: a map missing
+	# one (mangled save) seals the Spire, it does not
+	# open it by absence. Both claimed is the control
+	# above ("open spire resolve still pays").
+	var missing = Expedition.new(42)
+	missing.node_by_id("stronghold_swarm")["claimed"] = true
+	missing.nodes = missing.nodes.filter(
+		func(n): return String(n["id"]) != "stronghold_wall")
+	check("missing stronghold seals spire, not opens it",
+		not missing.spire_unlocked())
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

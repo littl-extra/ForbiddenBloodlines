@@ -316,8 +316,12 @@ func is_explored(pos: Vector2i) -> bool:
 
 
 func spire_unlocked() -> bool:
-	for node in nodes:
-		if node["kind"] == "stronghold" and not bool(node["claimed"]):
+	# Both means both named strongholds claimed. A map
+	# missing one seals the Spire; absence is not a win,
+	# and a duplicate of one hold is not the other.
+	for hold_id in ["stronghold_swarm", "stronghold_wall"]:
+		var hold := node_by_id(hold_id)
+		if hold.is_empty() or not bool(hold.get("claimed", false)):
 			return false
 	return true
 
