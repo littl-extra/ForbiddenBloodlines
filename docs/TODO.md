@@ -4018,6 +4018,29 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Creature fields stand at earned bounds 2026-12-29
+  (watchdog): empire-runs-itself audit. Roster rows
+  were real creatures, but their fields loaded as
+  named: a mangled record stood tier 99 with bond
+  99, level 99, a second bloodline at tier 1, a job
+  it cannot hold, and stats no fusion or level can
+  reach. Load heals to the caps the game pays: tier
+  4, full bond 3, level 10 with xp inside its
+  threshold, second only from fusion, work only at
+  a held job, named stats inside four times base
+  (speed near base, it never scales); an honest
+  tier 2 hybrid at its second job stands as
+  control. Pin in test_empire, red before green
+  (265 PASS, 1 FAIL to 266/0); render tool
+  tools/earnedbounds_render.gd. 23 of 23 suites
+  green, zero script errors (3,098 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, objective chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

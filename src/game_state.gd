@@ -1071,6 +1071,58 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		real_roster.append(creature)
 	if not real_roster.is_empty():
 		expedition.roster = real_roster
+	# Creature fields stand at earned bounds: rows were
+	# real creatures, but their fields loaded as named,
+	# so a mangled record stood tier 99 with bond 99,
+	# level 99, a second bloodline at tier 1, a job it
+	# cannot hold, and stats no fusion or level can
+	# reach. Heal to the caps the game actually pays:
+	# tier 4, full bond 3, level 10 with xp inside its
+	# threshold, second bloodline only from fusion
+	# (tier 2 up), work only at a job the creature can
+	# hold, stats inside four times base (three tier
+	# ups and nine levels compound under that; speed
+	# never scales, so its bound stays near base).
+	for creature in expedition.roster:
+		creature["tier"] = SaveClean.clamped_int(
+			creature.get("tier"), 1, 4, 1)
+		creature["bond"] = SaveClean.clamped_int(
+			creature.get("bond"), 0, 3, 0)
+		creature["level"] = SaveClean.clamped_int(
+			creature.get("level"), 1, 10, 1)
+		creature["xp"] = 0 if int(creature["level"]) >= 10 \
+			else SaveClean.clamped_int(
+				creature.get("xp"), 0,
+				100 * int(creature["level"]) - 1, 0)
+		var second := String(creature.get("second", ""))
+		if int(creature["tier"]) < 2 \
+				or not second in Bloodlines.WHEEL:
+			second = ""
+		creature["second"] = second
+		var held_jobs: Array = [String(Bloodlines.JOBS.get(
+			String(creature.get("dominant", "")), ""))]
+		if second != "":
+			held_jobs.append(String(
+				Bloodlines.JOBS.get(second, "")))
+		if not String(creature.get("assigned_job", "")) \
+				in held_jobs:
+			creature["assigned_job"] = ""
+		if String(creature.get("assignment", "")) \
+				!= "working" \
+				or String(creature["assigned_job"]) == "":
+			creature["assignment"] = "squad"
+		var raw_stats: Variant = creature.get("stats")
+		var stats: Dictionary = {}
+		if raw_stats is Dictionary:
+			for key in Bloodlines.BASE_STATS:
+				if raw_stats.has(key):
+					var cap := 20 if key == "speed" \
+						else 4 * int(
+							Bloodlines.BASE_STATS[key])
+					stats[key] = SaveClean.clamped_int(
+						raw_stats[key], 1, cap,
+						int(Bloodlines.BASE_STATS[key]))
+		creature["stats"] = stats
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()

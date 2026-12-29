@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 302,
+ "file_count": 303,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13218,
-   "bytes": 403517
+   "lines": 13246,
+   "bytes": 404195
   },
   {
    "path": "README.md",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1183,
-   "bytes": 43049,
+   "lines": 1235,
+   "bytes": 45094,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3154,
-   "bytes": 131063,
+   "lines": 3224,
+   "bytes": 133664,
    "functions": [
     {
      "name": "check",
@@ -9955,6 +9955,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Dressing gaps render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/dressing_render.gd -- portrait_farm Labels: portrait/landscape x farm/title/card."
+  },
+  {
+   "path": "tools/earnedbounds_render.gd",
+   "kind": "gd",
+   "lines": 79,
+   "bytes": 2433,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Earned-bounds render (TODO 8): a mangled tier 99 record and an honest tier 2 hybrid. The heal stands both at earned bounds; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/earnedbounds_render.gd -- portrait"
   },
   {
    "path": "tools/edges_render.gd",

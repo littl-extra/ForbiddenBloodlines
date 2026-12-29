@@ -537,6 +537,76 @@ func _init() -> void:
 			"dominant", "")) == "kiln"
 		and not gs_junk_roster.gambits_unlocked())
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Creature fields stand at earned bounds (2026-12-29
+	# watchdog): roster rows were real creatures, but
+	# their fields loaded as named, so a mangled record
+	# stood tier 99 with bond 99, level 99, a second
+	# bloodline at tier 1, a job it cannot hold, and
+	# stats no fusion or level can reach. Fields heal
+	# to the caps fusion, bond, and levels actually
+	# pay; an honest tier 2 hybrid stands as control.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "mangled", "name": "Mangled",
+				"dominant": "kiln", "tier": 99,
+				"bond": 99, "level": 99, "xp": 99999,
+				"second": "void",
+				"assignment": "working",
+				"assigned_job": "mill",
+				"stats": {"hp": 999999, "power": -5,
+					"speed": 999, "invented": 7}},
+			{"id": "honest", "name": "Honest",
+				"dominant": "kiln", "tier": 2,
+				"bond": 2, "level": 5, "xp": 40,
+				"second": "shell",
+				"assignment": "working",
+				"assigned_job": "haul_mine",
+				"stats": {"hp": 90, "power": 30,
+					"guard": 12, "speed": 11,
+					"poise": 50}}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_fields = GameState.new()
+	var fields_ok: bool = gs_fields.load_game(
+		"user://test_roster_save.json")
+	var mangled: Dictionary = gs_fields.roster()[0] \
+		if fields_ok and gs_fields.roster().size() == 2 \
+		else {}
+	var honest: Dictionary = gs_fields.roster()[1] \
+		if fields_ok and gs_fields.roster().size() == 2 \
+		else {}
+	check("creature fields stand at earned bounds",
+		fields_ok
+		and int(mangled.get("tier", 0)) == 4
+		and int(mangled.get("bond", 0)) == 3
+		and int(mangled.get("level", 0)) == 10
+		and int(mangled.get("xp", -1)) == 0
+		and String(mangled.get("second", "x")) == ""
+		and String(mangled.get("assignment", ""))
+			== "squad"
+		and int((mangled.get("stats", {}) as Dictionary)
+			.get("hp", 0)) == 268
+		and int((mangled.get("stats", {}) as Dictionary)
+			.get("power", 0)) == 1
+		and int((mangled.get("stats", {}) as Dictionary)
+			.get("speed", 0)) == 20
+		and not (mangled.get("stats", {}) as Dictionary)
+			.has("invented")
+		and int(honest.get("tier", 0)) == 2
+		and int(honest.get("bond", 0)) == 2
+		and int(honest.get("level", 0)) == 5
+		and int(honest.get("xp", 0)) == 40
+		and String(honest.get("second", "")) == "shell"
+		and String(honest.get("assignment", ""))
+			== "working"
+		and String(honest.get("assigned_job", ""))
+			== "haul_mine"
+		and int((honest.get("stats", {}) as Dictionary)
+			.get("hp", 0)) == 90)
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
