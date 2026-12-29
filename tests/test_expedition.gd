@@ -1957,6 +1957,26 @@ func _init() -> void:
 		and bool(places.node_by_id("farmstead")["claimed"])
 		and places.node_by_id("evil_place").is_empty())
 
+	# Every named place stands (TODO 8): places were
+	# the named specs, but a partial list (mangled save)
+	# kept only what arrived, so a missing stronghold
+	# or Spire was gone for good and progression ended
+	# at a place that no longer existed. The heal
+	# restores each missing named place fresh, home
+	# claimed as always; an earned claim already in
+	# the list still stands as control.
+	var partial = Expedition.new(61)
+	partial.node_by_id("farmstead")["claimed"] = true
+	partial.nodes = partial.nodes.filter(
+		func(n): return String(n["id"]) in ["farmstead", "den_briar"])
+	partial.heal_node_identity()
+	check("missing named places stand again, earned claim kept",
+		partial.nodes.size() == place_count
+		and bool(partial.node_by_id("farmstead")["claimed"])
+		and not bool(partial.node_by_id("stronghold_wall")["claimed"])
+		and bool(partial.node_by_id("homestead")["claimed"])
+		and String(partial.node_by_id("spire")["name"]) == "Astral Spire")
+
 	# XP cap truth (TODO 6): level 10 banks no XP pile,
 	# junk level/xp/amount clamp instead of drifting.
 	var capped := {"level": 10, "xp": 500, "stats": {"hp": 10}}

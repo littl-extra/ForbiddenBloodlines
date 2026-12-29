@@ -141,7 +141,13 @@ func _build_map() -> void:
 # place at all.
 # Places are the named
 # specs at their spec hexes, so an invented record
-# is no place however it arrived.
+# is no place however it arrived. Every named place
+# stands: a partial list (mangled save) kept only
+# what arrived, so a missing stronghold or Spire was
+# gone for good and progression ended at a place
+# that no longer existed. Each missing named place
+# stands again fresh, home claimed as always; an
+# earned claim already in the list is untouched.
 ## Heal every named record's identity at once, for
 # the readers that walk the raw list (map draw,
 # objective words) before any read by id. Load and
@@ -171,6 +177,13 @@ func heal_node_identity() -> void:
 			continue
 		seen[node_id] = true
 		kept.append(node)
+	for spec in NODE_SPECS:
+		if not seen.has(String(spec[0])):
+			kept.append(_node(String(spec[0]),
+				String(spec[1]), spec[2],
+				(spec[3] as Array).duplicate(),
+				(spec[4] as Dictionary).duplicate(),
+				String(spec[5])))
 	nodes = kept
 	for spec in NODE_SPECS:
 		node_by_id(String(spec[0]))

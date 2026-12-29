@@ -4199,6 +4199,25 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Every named place stands 2026-12-29 (watchdog):
+  empire-runs-itself audit. Places were the named
+  specs, but a partial list (mangled save) kept only
+  what arrived, so a missing stronghold or Spire was
+  gone for good and progression ended at a place that
+  no longer existed. The heal stands each missing
+  named place again fresh, home claimed as always;
+  an earned claim already in the list stands as
+  control. Pin in test_expedition, red before green
+  (196 PASS, 1 FAIL to 197/0); render tool
+  tools/allplaces_render.gd. 23 of 23 suites green,
+  zero script errors (3,163 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 30,
+  Thorn Den chip whole, Fight dimmed, Homestead
+  stands again. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
