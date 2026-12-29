@@ -3563,5 +3563,26 @@ func _init() -> void:
 	idle.free()
 	paused.free()
 
+	# One day across the empire on load too: a record
+	# naming farm day ahead of map day (or the reverse)
+	# kept both, so the farm and the map disagreed
+	# forever. The later day is the empire's day; an
+	# honest record naming one day stands, control.
+	var day_file := FileAccess.open(
+		"user://test_oneday_save.json", FileAccess.WRITE)
+	day_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3},
+		"homestead": {"day": 7}}))
+	day_file.close()
+	var gs_oneday = GameState.new()
+	var oneday_ok: bool = gs_oneday.load_game(
+		"user://test_oneday_save.json")
+	check("load keeps one day across the empire",
+		oneday_ok and gs_oneday.expedition.day == 7
+		and gs_oneday.homestead.clock.day == 7)
+	gs_oneday.free()
+	DirAccess.remove_absolute("user://test_oneday_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

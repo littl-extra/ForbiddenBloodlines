@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 309,
+ "file_count": 310,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13418,
-   "bytes": 408587
+   "lines": 13446,
+   "bytes": 409327
   },
   {
    "path": "README.md",
@@ -647,7 +647,7 @@
    "path": "homestead.gd",
    "kind": "gd",
    "lines": 1582,
-   "bytes": 58181,
+   "bytes": 58235,
    "functions": [
     {
      "name": "_ready",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4186,
-   "bytes": 200201,
+   "lines": 4208,
+   "bytes": 201225,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1440,
-   "bytes": 53037,
+   "lines": 1450,
+   "bytes": 53451,
    "functions": [
     {
      "name": "_ready",
@@ -3978,8 +3978,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 742,
-   "bytes": 26202,
+   "lines": 758,
+   "bytes": 26726,
    "functions": [
     {
      "name": "_init",
@@ -4090,54 +4090,59 @@
      "args": ""
     },
     {
+     "name": "wait_hour",
+     "line": 415,
+     "args": "",
+     "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed. Wait an hour (30 game seconds) without crossing dawn alone: the f"
+    },
+    {
      "name": "advance",
-     "line": 409,
-     "args": "seconds: float",
-     "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
+     "line": 425,
+     "args": "seconds: float"
     },
     {
      "name": "_step_plots",
-     "line": 428,
+     "line": 444,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 438,
+     "line": 454,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 446,
+     "line": 462,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 471,
+     "line": 487,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 489,
+     "line": 505,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 527,
+     "line": 543,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 560,
+     "line": 576,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 661,
+     "line": 677,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 689,
+     "line": 705,
      "args": "roster: Array"
     }
    ],
@@ -5803,8 +5808,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3567,
-   "bytes": 146652,
+   "lines": 3588,
+   "bytes": 147444,
    "functions": [
     {
      "name": "check",
@@ -6056,8 +6061,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1244,
-   "bytes": 53363,
+   "lines": 1262,
+   "bytes": 54117,
    "functions": [
     {
      "name": "check",
@@ -12119,6 +12124,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Off-map-home render (TODO 8): a record naming a warband position off the 200x200 country. Core heals home before pathing, so the march to Thorn Den lands instead of refusing forever over void. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/offmaphome_render.gd -- portrait"
+  },
+  {
+   "path": "tools/oneday_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1874,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Oneday render (TODO 8): a record naming farm day 7 against map day 3, then a dusk wait. Load keeps one day across the empire and waiting settles at evening; the farm reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/oneday_render.gd -- portrait"
   },
   {
    "path": "tools/openingart_render.gd",

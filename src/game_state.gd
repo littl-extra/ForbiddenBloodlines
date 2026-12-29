@@ -1420,6 +1420,16 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	homestead.heal_stations()
 	homestead.clock.day = SaveClean.clamped_int(
 		saved_farm.get("day"), 1, 9999, homestead.clock.day)
+	# One day across the empire: the two records named
+	# the day separately, so a record naming farm day
+	# ahead of map day (or the reverse) kept both and
+	# the farm and the map disagreed forever. The
+	# later day is the empire's day; honest records
+	# already agree and stand untouched.
+	var empire_day := maxi(expedition.day,
+		homestead.clock.day)
+	expedition.day = empire_day
+	homestead.clock.day = empire_day
 	# A full day elapsed is dawn, not a time inside the
 	# day: 720 exactly left Sleep advancing zero every
 	# night and the farm frozen while raids and hunger

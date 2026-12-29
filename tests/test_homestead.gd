@@ -1240,5 +1240,23 @@ func _init() -> void:
 		lay_farm.collect_eggs() == 1
 		and lay_farm.count("egg") == 1)
 
+	# One day across the empire: Wait an hour at dusk
+	# crossed dawn on the farm alone, so farm day ran
+	# ahead of map day forever and crops, hens, and
+	# workers ran a day nobody ate through. Waiting
+	# settles at evening; Sleep owns the night. A
+	# morning wait still passes its full hour, control.
+	var dusk_farm = Homestead.new(42)
+	dusk_farm.clock.seconds_into_day = 700.0
+	var dusk_full: bool = dusk_farm.wait_hour()
+	check("wait at dusk settles at evening, same day",
+		not dusk_full and dusk_farm.clock.day == 1
+		and dusk_farm.clock.seconds_into_day < 720.0)
+	var morn_farm = Homestead.new(42)
+	check("morning wait passes its hour, control",
+		morn_farm.wait_hour()
+		and morn_farm.clock.seconds_into_day == 30.0
+		and morn_farm.clock.day == 1)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

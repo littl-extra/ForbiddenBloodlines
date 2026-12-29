@@ -4178,6 +4178,27 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- One day across the empire 2026-12-29 (watchdog):
+  empire-runs-itself audit. Earned state stood real,
+  but the day itself was two records: Wait an hour at
+  dusk crossed dawn on the farm alone, so farm day ran
+  ahead of map day forever and crops, hens, and
+  workers ran a day nobody ate through, and a record
+  naming the days apart kept both. Waiting settles at
+  evening and says so, Sleep owns the night, and load
+  keeps the later day as the empire's one day; a
+  morning wait still passes its hour as control. Pins
+  in test_homestead and test_empire, red before green
+  (script error abort on the missing wait, then
+  186/0 and 272/0); render tool
+  tools/oneday_render.gd. 23 of 23 suites green, zero
+  script errors (3,162 PASS counted suite by suite);
+  eyes farm both orientations, Day 7, evening words
+  whole, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

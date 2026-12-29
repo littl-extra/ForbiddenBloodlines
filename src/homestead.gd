@@ -406,6 +406,22 @@ func collect_eggs() -> int:
 ## clock's skipped-day rule: one big jump is a single batch,
 ## because nobody replants or empties the stations mid-jump.
 ## Unwatered crops grow at half rate. Returns days crossed.
+## Wait an hour (30 game seconds) without crossing
+## dawn alone: the farm day and the map day are one
+## day, and Sleep owns the night (nodes pay, dens
+## refill, everyone eats). At dusk the wait settles
+## at evening and returns false, so the page can say
+## so instead of running a day nobody ate through.
+func wait_hour() -> bool:
+	var left: float = Clock.DAY_SECONDS \
+		- clock.seconds_into_day
+	if left > Clock.STEP_SECONDS:
+		advance(Clock.STEP_SECONDS)
+		return true
+	advance(maxf(0.0, left - 1.0))
+	return false
+
+
 func advance(seconds: float) -> int:
 	if not is_finite(seconds) or seconds <= 0.0:
 		return 0

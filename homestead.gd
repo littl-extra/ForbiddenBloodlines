@@ -565,8 +565,8 @@ func _build_ui() -> void:
 	hour_button.pressed.connect(func() -> void:
 		if _report_open():
 			return
-		farm.advance(30.0)
-		_message = "An hour passes."
+		_message = "An hour passes." if farm.wait_hour() \
+			else "Evening settles. Sleep when you are ready."
 		_rebuild_world())
 	var end_button := _kit_button("Sleep: new day")
 	end_button.pressed.connect(func() -> void:
