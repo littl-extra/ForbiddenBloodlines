@@ -3775,6 +3775,27 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Claimed stands only where claiming lands
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Identity, pay, defenders, raided, and respawn
+  healed from spec, but claimed was taken as named:
+  a Thorn Den or Spire record wearing it (mangled
+  save) showed its structure and name through fog,
+  claimed means known, though resolve never claims
+  either, and a homestead record without it could
+  hide home the same way. The identity heal clears
+  claimed on dens and the Spire and restamps home;
+  an earned farmstead claim still stands as
+  control. Pin in test_expedition, red before green
+  (189 PASS, 1 FAIL to 190/0); render tool
+  tools/claimbound_render.gd. 23 of 23 suites
+  green, zero script errors (3,135 PASS counted
+  suite by suite); eyes map both orientations,
+  Thorn Den chip whole, Fight live. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

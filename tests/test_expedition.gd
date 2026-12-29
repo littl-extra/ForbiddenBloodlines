@@ -9,6 +9,7 @@ const Battle = preload("res://src/battle.gd")
 const DawnBanner = preload("res://src/dawn_banner.gd")
 const SettingsLive = preload("res://src/settings_live.gd")
 const MarchChip = preload("res://src/march_chip.gd")
+const MapStructures = preload("res://src/map_structures.gd")
 
 var fails := 0
 var passes := 0
@@ -548,6 +549,35 @@ func _init() -> void:
 		and respawn_preview.contains("in 2 days")
 		and respawn_mire_preview.contains("tomorrow")
 		and not respawn_night["respawned"].has("farmstead"))
+	# Claimed stands only where claiming lands: resolve
+	# claims resource nodes and strongholds, home is
+	# yours from the start, and a den or the Spire is
+	# never claimed. A den record wearing claimed
+	# (mangled save) showed its structure and name
+	# through fog, claimed means known, and a homestead
+	# record without it could hide home the same way.
+	# An earned farmstead claim still stands: control.
+	var claim_world = Expedition.new(42)
+	var claim_den: Dictionary = claim_world.node_by_id(
+		"den_briar")
+	claim_den["claimed"] = true
+	var claim_spire: Dictionary = claim_world.node_by_id(
+		"spire")
+	claim_spire["claimed"] = true
+	var claim_home: Dictionary = claim_world.node_by_id(
+		"homestead")
+	claim_home["claimed"] = false
+	var claim_farm: Dictionary = claim_world.node_by_id(
+		"farmstead")
+	claim_farm["claimed"] = true
+	claim_world.heal_node_identity()
+	check("claimed stands only where claiming lands",
+		not bool(claim_den["claimed"])
+		and not bool(claim_spire["claimed"])
+		and bool(claim_home["claimed"])
+		and bool(claim_farm["claimed"])
+		and not MapStructures.structure_shown(claim_den, false)
+		and MapStructures.structure_shown(claim_home, false))
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.
