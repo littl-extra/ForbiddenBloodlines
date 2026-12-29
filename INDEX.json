@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 284,
+ "file_count": 285,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12657,
-   "bytes": 387827
+   "lines": 12691,
+   "bytes": 388786
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3661,
-   "bytes": 174729,
+   "lines": 3681,
+   "bytes": 175671,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1036,
-   "bytes": 39198,
+   "lines": 1066,
+   "bytes": 40171,
    "functions": [
     {
      "name": "_init",
@@ -3359,87 +3359,99 @@
     },
     {
      "name": "_yield_line",
-     "line": 421,
+     "line": 423,
      "args": "node: Dictionary",
-     "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
+     "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words. Spec yield, same read end_day pays, so the words never promise what the day does not pay."
     },
     {
      "name": "_claimed_stronghold_count",
-     "line": 436,
+     "line": 439,
      "args": "",
      "doc": "Claimed strongholds are the two named holds, read by id like the Spire gate: a duplicate of one hold or an invented claimed stronghold in the node list is not a conquest, however the list arrived."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 446,
+     "line": 449,
      "args": ""
     },
     {
+     "name": "_named_nodes",
+     "line": 459,
+     "args": "",
+     "doc": "The map's places are the named specs, read by id in spec order: a duplicate or invented record in the node list (mangled save) is not a place, however the list arrived. Daily pay, the raid roll, respawn, and the guard watch all read this list, never the raw one, so no place pays or eats a watch slot"
+    },
+    {
+     "name": "_spec_yield",
+     "line": 471,
+     "args": "id: String",
+     "doc": "A node's daily pay is its spec yield, not the yield named in its record: a record naming 99 fiber paid 99 a day. One source, the spec table."
+    },
+    {
      "name": "_canonical_node",
-     "line": 456,
+     "line": 484,
      "args": "node: Dictionary",
      "doc": "The node a caller names is read against the map, never taken on faith: an invented stronghold dict at the warband's feet paid its Core at home, and a copy of a den paid again because the real den never emptied. One truth: the canonical node by id, its place, kind, and claimed state core's own."
     },
     {
      "name": "can_fight",
-     "line": 462,
+     "line": 490,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 512,
+     "line": 540,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 538,
+     "line": 566,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 546,
+     "line": 574,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 562,
+     "line": 590,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag. The defenders are the node on the map, never the dict named: a den dict wearing stronghold kind fielded warlords below the scene, and an invented den fielded foes that exist nowhere. Can"
     },
     {
      "name": "heal_record",
-     "line": 610,
+     "line": 638,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 654,
+     "line": 682,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 956,
+     "line": 984,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 973,
+     "line": 1001,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 1002,
+     "line": 1031,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1035,
+     "line": 1065,
      "args": "line: String"
     }
    ],
@@ -5820,8 +5832,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1655,
-   "bytes": 71147,
+   "lines": 1681,
+   "bytes": 72306,
    "functions": [
     {
      "name": "check",
@@ -11249,6 +11261,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named bench render (TODO 8): six squad creatures at the Thorn Den, cap four, and a resolve naming every roster id. The capped marchers earn fight XP; the awake bench and the knocked out bench earn none. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedbench_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedpay_render.gd",
+   "kind": "gd",
+   "lines": 56,
+   "bytes": 1708,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-pay render (TODO 8): farmstead claimed with a duplicate and an invented claimed node in the list, record yield named 99. Preview words read spec pay. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedpay_render.gd -- portrait"
   },
   {
    "path": "tools/namedworker_render.gd",

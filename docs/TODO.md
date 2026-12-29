@@ -3651,6 +3651,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Daily pay reads named nodes once 2026-12-29
+  (watchdog): empire-runs-itself audit. Squad cap
+  read named holds, but end_day and the guard watch
+  scanned the node list as listed: a duplicate
+  claimed farmstead and an invented claimed node
+  (mangled save) each paid every day and ate guard
+  slots, and a yield named 99 in the record paid 99.
+  One named-nodes read in spec order owns pay, raid
+  roll, respawn, and watch now; pay is spec yield,
+  and preview words read the same spec, so words
+  never promise what the day does not pay. Pin in
+  test_expedition, red before green (183 PASS, 1
+  FAIL to 184/0), second named node as control;
+  render tool tools/namedpay_render.gd. 23 of 23
+  suites green, zero script errors (3,129 PASS
+  counted suite by suite); eyes map both
+  orientations, objective chip whole, Fight dimmed.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in item
+  8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

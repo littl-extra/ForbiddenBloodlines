@@ -418,10 +418,13 @@ func _defenders_line(node: Dictionary) -> String:
 
 
 ## "2 Fiber and 2 Wheat Seed", the node's daily pay in words.
+## Spec yield, same read end_day pays, so the words never
+## promise what the day does not pay.
 func _yield_line(node: Dictionary) -> String:
+	var pay := _spec_yield(String(node.get("id", "")))
 	var parts: Array = []
-	for item in node["yield"]:
-		parts.append("%d %s" % [int(node["yield"][item]),
+	for item in pay:
+		parts.append("%d %s" % [int(pay[item]),
 			Bloodlines.display_name(String(item))])
 	if parts.size() <= 1:
 		return parts[0] if parts.size() == 1 else "nothing"
@@ -445,6 +448,31 @@ func _claimed_stronghold_count() -> int:
 
 func _any_stronghold_claimed() -> bool:
 	return _claimed_stronghold_count() > 0
+
+
+## The map's places are the named specs, read by id in
+## spec order: a duplicate or invented record in the
+## node list (mangled save) is not a place, however the
+## list arrived. Daily pay, the raid roll, respawn, and
+## the guard watch all read this list, never the raw
+## one, so no place pays or eats a watch slot twice.
+func _named_nodes() -> Array:
+	var out: Array = []
+	for spec in NODE_SPECS:
+		var node := node_by_id(String(spec[0]))
+		if not node.is_empty():
+			out.append(node)
+	return out
+
+
+## A node's daily pay is its spec yield, not the yield
+## named in its record: a record naming 99 fiber paid
+## 99 a day. One source, the spec table.
+func _spec_yield(id: String) -> Dictionary:
+	for spec in NODE_SPECS:
+		if String(spec[0]) == id:
+			return spec[4]
+	return {}
 
 
 ## The node a caller names is read against the map,
@@ -984,6 +1012,7 @@ func apply_guard_coverage(guards: Array) -> Array:
 	for node in nodes:
 		node["guarded"] = false
 		node["guard_name"] = ""
+	for node in _named_nodes():
 		if not String(node["kind"]) in ["farmstead", "sawmill", "mine"]:
 			continue
 		if not bool(node["claimed"]) or bool(node["raided"]):
@@ -1005,7 +1034,7 @@ func end_day() -> Dictionary:
 	var yields: Dictionary = {}
 	var raided: Array = []
 	var respawned: Array = []
-	for node in nodes:
+	for node in _named_nodes():
 		if int(node["respawn_days"]) > 0:
 			node["respawn_days"] = int(node["respawn_days"]) - 1
 			if int(node["respawn_days"]) == 0:
@@ -1018,8 +1047,9 @@ func end_day() -> Dictionary:
 				raided.append(node["id"])
 				_log("%s was raided. Win it back." % node["name"])
 				continue
-		for item in node["yield"]:
-			var amount := int(node["yield"][item])
+		var pay := _spec_yield(String(node["id"]))
+		for item in pay:
+			var amount := int(pay[item])
 			inventory[item] = int(inventory.get(item, 0)) + amount
 			yields[item] = int(yields.get(item, 0)) + amount
 	var woke: Array = []

@@ -358,6 +358,32 @@ func _init() -> void:
 	dup_hold.node_by_id("stronghold_wall")["claimed"] = true
 	check("squad cap counts named strongholds only",
 		cap_one == 5 and dup_hold.squad_cap() == 6)
+	# Daily pay reads named nodes once, at spec yield:
+	# end_day scanned the node list as listed, so a
+	# duplicate claimed farmstead and an invented
+	# claimed node (mangled save) each paid every day,
+	# and a yield named 99 in the record paid 99. The
+	# same list ate guard slots. A second named node
+	# paying and covered is the control.
+	var dup_pay = Expedition.new(42)
+	for nid in ["farmstead", "sawmill"]:
+		dup_pay.node_by_id(nid)["claimed"] = true
+		dup_pay.node_by_id(nid)["guarded"] = true
+	dup_pay.node_by_id("farmstead")["yield"] = {"fiber": 99}
+	dup_pay.nodes.append(dup_pay.node_by_id(
+		"farmstead").duplicate(true))
+	var invented_node: Dictionary = dup_pay.node_by_id(
+		"farmstead").duplicate(true)
+	invented_node["id"] = "farmstead_invented"
+	dup_pay.nodes.append(invented_node)
+	var covered_dup: Array = dup_pay.apply_guard_coverage(
+		[{"name": "Watch Fang", "rank": 2}])
+	dup_pay.end_day()
+	check("daily pay and watch read named nodes once",
+		covered_dup == ["farmstead", "sawmill"]
+		and int(dup_pay.inventory.get("fiber", 0)) == 2
+		and int(dup_pay.inventory.get("wheat_seed", 0)) == 2
+		and int(dup_pay.inventory.get("wood", 0)) == 3)
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.
