@@ -893,12 +893,6 @@ func craft_net() -> bool:
 	return false
 
 
-func set_guard(node: Dictionary, guarded: bool) -> void:
-	node["guarded"] = guarded
-	if not guarded:
-		node["guard_name"] = ""
-
-
 ## Guard coverage, derived never stored by hand: awake Fang
 ## workers on Guard and Hunt work each cover one claimed,
 ## unraided resource node per job rank, in map order, so a

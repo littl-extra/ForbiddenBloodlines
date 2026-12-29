@@ -3406,6 +3406,24 @@ does not ship. Introduce the consumers.
   its raided flag on a win; fix with any raid
   expansion, not before.
 
+- Guard derived, never set by hand 2026-12-28
+  (watchdog): empire-runs-itself audit. Coverage
+  reads "derived never stored by hand", but
+  set_guard still stored guarded on any node dict
+  named, raid-proof with no Fang posted until the
+  next refresh overwrote it; no live caller, only
+  two test fixtures. Door deleted, fixtures restated
+  through apply_guard_coverage, pin red before green
+  (170 PASS, 1 FAIL to 171/0). Render tool
+  tools/guardderived_render.gd. 23 of 23 suites
+  green, zero script errors (3,114 PASS counted
+  suite by suite); eyes map both orientations,
+  Guarded chip whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

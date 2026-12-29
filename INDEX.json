@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 271,
+ "file_count": 272,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12294,
-   "bytes": 378794
+   "lines": 12322,
+   "bytes": 379687
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3410,
-   "bytes": 162871,
+   "lines": 3436,
+   "bytes": 164046,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 967,
-   "bytes": 35811,
+   "lines": 961,
+   "bytes": 35682,
    "functions": [
     {
      "name": "_init",
@@ -3420,25 +3420,20 @@
      "args": ""
     },
     {
-     "name": "set_guard",
-     "line": 896,
-     "args": "node: Dictionary, guarded: bool"
-    },
-    {
      "name": "apply_guard_coverage",
-     "line": 909,
+     "line": 903,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 933,
+     "line": 927,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 966,
+     "line": 960,
      "args": "line: String"
     }
    ],
@@ -5817,8 +5812,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1403,
-   "bytes": 59849,
+   "lines": 1410,
+   "bytes": 60149,
    "functions": [
     {
      "name": "check",
@@ -10260,6 +10255,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Growth words render (TODO 6): roster card naming level, XP and bond, and the victory panel naming earned XP and a level up, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/growthwords_render.gd -- portrait card -s tools/growthwords_render.gd -- portrait victory"
+  },
+  {
+   "path": "tools/guardderived_render.gd",
+   "kind": "gd",
+   "lines": 75,
+   "bytes": 2459,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR",
+    "Creatures"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/creatures.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Guard-derived render (TODO 8): no hand-set door beside derived coverage. A Fang on Guard and Hunt work guards the claimed farmstead, and the preview names that guard; set_guard is gone from core. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/guardderived_render.gd -- portrait"
   },
   {
    "path": "tools/haulround_render.gd",

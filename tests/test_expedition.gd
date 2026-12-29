@@ -157,7 +157,8 @@ func _init() -> void:
 	world.warband_pos = farmstead["pos"]
 	var claim := world.resolve_battle(farmstead, true, [], 0)
 	check("win claims farmstead", bool(claim["claimed"]) and bool(farmstead["claimed"]))
-	world.set_guard(farmstead, true)
+	world.apply_guard_coverage(
+		[{"name": "Watch Fang", "rank": 1}])
 	var fiber_before: int = int(world.inventory.get("fiber", 0))
 	for i in range(5):
 		world.end_day()
@@ -796,7 +797,8 @@ func _init() -> void:
 	check("claimed preview pays and warns unguarded",
 		scout.node_preview(Vector2i(30, 100)).contains("Yours. Pays")
 		and scout.node_preview(Vector2i(30, 100)).contains("Unguarded"))
-	scout.set_guard(scout_farm, true)
+	scout.apply_guard_coverage(
+		[{"name": "Watch Fang", "rank": 1}])
 	check("guarded preview says safe from raids",
 		scout.node_preview(Vector2i(30, 100)).contains("safe from raids"))
 	scout_farm["raided"] = true
@@ -1270,7 +1272,12 @@ func _init() -> void:
 			["sawmill", "sawmill", "no_such_node"]) == ["Sawmill"])
 	# Guard coverage: derived from Fang posts, one node per
 	# rank, map order, never on raided or unclaimed nodes.
+	# No hand-set door beside it: set_guard stored guarded
+	# on any node named, raid-proof with no Fang posted,
+	# until the next refresh overwrote it.
 	var watch = Expedition.new(9)
+	check("guard is derived, never set by hand",
+		not watch.has_method("set_guard"))
 	for nid in ["farmstead", "sawmill", "mine"]:
 		watch.node_by_id(nid)["claimed"] = true
 	var covered: Array = watch.apply_guard_coverage(
