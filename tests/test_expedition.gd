@@ -1899,6 +1899,26 @@ func _init() -> void:
 	scene.queue_free()
 	await process_frame
 
+	# Places are the named specs (TODO 8): an invented
+	# record, an id-less record, and a second copy of a
+	# real place (mangled save) are no places. Raw-list
+	# walkers read pos/kind/claimed straight off the
+	# record, so the heal drops them; an earned claim
+	# on the real farmstead still stands as control.
+	var places = Expedition.new(61)
+	places.node_by_id("farmstead")["claimed"] = true
+	var place_count: int = places.nodes.size()
+	places.nodes.append({"id": "evil_place", "kind": "farmstead",
+		"pos": Vector2i(8, 100), "claimed": true, "raided": true,
+		"name": "Evil", "yield": {"fiber": 99}})
+	places.nodes.append({"kind": "farmstead"})
+	places.nodes.append(places.node_by_id("farmstead").duplicate())
+	places.heal_node_identity()
+	check("invented, id-less, duplicate places drop, earned claim stands",
+		places.nodes.size() == place_count
+		and bool(places.node_by_id("farmstead")["claimed"])
+		and places.node_by_id("evil_place").is_empty())
+
 	# XP cap truth (TODO 6): level 10 banks no XP pile,
 	# junk level/xp/amount clamp instead of drifting.
 	var capped := {"level": 10, "xp": 500, "stats": {"hp": 10}}

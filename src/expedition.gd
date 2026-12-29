@@ -139,6 +139,30 @@ func _build_map() -> void:
 # objective words) before any read by id. Load and
 # scene rebuild call it; core reads heal their own.
 func heal_node_identity() -> void:
+	# Drop first, restamp after: raw-list walkers (map
+	# paint, objective words) read pos/kind/claimed
+	# straight off the record, so an invented place, an
+	# id-less record, or a second copy of a real place
+	# (mangled save) must leave the list, not just fail
+	# to restamp. First copy of each named spec stands.
+	var kept: Array = []
+	var seen := {}
+	for node in nodes:
+		if not node is Dictionary:
+			continue
+		var node_id := String(node.get("id", ""))
+		if node_id == "" or seen.has(node_id):
+			continue
+		var named := false
+		for spec in NODE_SPECS:
+			if String(spec[0]) == node_id:
+				named = true
+				break
+		if not named:
+			continue
+		seen[node_id] = true
+		kept.append(node)
+	nodes = kept
 	for spec in NODE_SPECS:
 		node_by_id(String(spec[0]))
 
@@ -152,7 +176,7 @@ func node_at(pos: Vector2i) -> Dictionary:
 
 func node_by_id(id: String) -> Dictionary:
 	for node in nodes:
-		if node["id"] == id:
+		if node is Dictionary and String(node.get("id", "")) == id:
 			for spec in NODE_SPECS:
 				if String(spec[0]) == id:
 					node["kind"] = String(spec[1])
