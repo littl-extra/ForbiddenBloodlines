@@ -3578,6 +3578,24 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Guard rank is earned, not named 2026-12-29
+  (watchdog): empire-runs-itself audit. Coverage was
+  derived from Fang posts, but the rank named in a
+  guard dict was taken on faith: rank 99 covered all
+  six claimed resource nodes, raid-proof with one
+  Fang. Rank is job rank, tier caps at 4 and an Apex
+  works at tier + 1, so core clamps one guard's watch
+  to five; a second guard still covers the sixth.
+  Pins in test_expedition, red before green (180 PASS,
+  1 FAIL to 181/0), apex-plus-second as control;
+  render tool tools/guardrank_render.gd. 23 of 23
+  suites green, zero script errors (3,069 PASS counted
+  suite by suite); eyes map both orientations,
+  objective chip whole, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

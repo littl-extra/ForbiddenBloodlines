@@ -1506,6 +1506,27 @@ func _init() -> void:
 	check("no guards clears every watch",
 		watch.apply_guard_coverage([]).is_empty()
 		and not bool(watch.node_by_id("farmstead")["guarded"]))
+	# Guard rank is earned, not named: rank is job rank,
+	# tier capped at 4 and an Apex works at tier + 1, so
+	# no posted guard covers more than five nodes. A rank
+	# named 99 below the scene covered all six claimed
+	# resource nodes, raid-proof with one Fang.
+	for nid in ["farmstead", "sawmill", "mine",
+			"farmstead_east", "sawmill_east", "mine_east"]:
+		watch.node_by_id(nid)["claimed"] = true
+		watch.node_by_id(nid)["raided"] = false
+	covered = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 99}])
+	check("named rank past the earned cap covers five",
+		covered.size() == 5
+		and not bool(watch.node_by_id("mine_east")["guarded"]))
+	covered = watch.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 5},
+		{"name": "Bog Toad", "rank": 1}])
+	check("apex rank plus a second guard covers all six",
+		covered.size() == 6
+		and String(watch.node_by_id("mine_east")["guard_name"])
+			== "Bog Toad")
 	check("guard ring reads the same flag as the raid roll",
 		scene.guard_ring_shown({"kind": "mine", "claimed": true,
 			"raided": false, "guarded": true})

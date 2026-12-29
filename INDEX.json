@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 280,
+ "file_count": 281,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12545,
-   "bytes": 385212
+   "lines": 12573,
+   "bytes": 385882
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3588,
-   "bytes": 171237,
+   "lines": 3608,
+   "bytes": 172176,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1023,
-   "bytes": 38487,
+   "lines": 1028,
+   "bytes": 38743,
    "functions": [
     {
      "name": "_init",
@@ -3427,13 +3427,13 @@
     },
     {
      "name": "end_day",
-     "line": 989,
+     "line": 994,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1022,
+     "line": 1027,
      "args": "line: String"
     }
    ],
@@ -5814,8 +5814,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1605,
-   "bytes": 68878,
+   "lines": 1626,
+   "bytes": 69792,
    "functions": [
     {
      "name": "check",
@@ -10343,6 +10343,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Guard-derived render (TODO 8): no hand-set door beside derived coverage. A Fang on Guard and Hunt work guards the claimed farmstead, and the preview names that guard; set_guard is gone from core. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/guardderived_render.gd -- portrait"
+  },
+  {
+   "path": "tools/guardrank_render.gd",
+   "kind": "gd",
+   "lines": 58,
+   "bytes": 1799,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Guard-rank render (TODO 8): all six resource nodes claimed, one guard named rank 99. Core covers five, the sixth (Deep Mine) stands unguarded. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/guardrank_render.gd -- portrait"
   },
   {
    "path": "tools/haulround_render.gd",

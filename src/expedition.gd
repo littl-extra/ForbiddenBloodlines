@@ -966,7 +966,12 @@ func apply_guard_coverage(guards: Array) -> Array:
 	var covered: Array = []
 	var slots: Array = []
 	for guard in guards:
-		for i in range(maxi(int(guard.get("rank", 0)), 0)):
+		# Rank is earned, not named: job rank is tier,
+		# tier caps at 4, and an Apex works at tier + 1,
+		# so five is the widest watch one guard stands.
+		# A rank named past that below the scene covered
+		# every claimed node, raid-proof with one Fang.
+		for i in range(clampi(int(guard.get("rank", 0)), 0, 5)):
 			slots.append(String(guard.get("name", "")))
 	for node in nodes:
 		node["guarded"] = false
