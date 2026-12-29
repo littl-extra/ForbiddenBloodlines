@@ -3480,6 +3480,23 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Capture joins own-named 2026-12-28 (watchdog):
+  empire-runs-itself audit. Captures joined
+  wild-shaped, unmarked, awake, and own-faced, but
+  the name beside a valid species was taken on
+  faith: a Briar could join wearing a warlord's
+  name on its card, in reports, and in the save.
+  A wild foe is named for its species; the joined
+  record is too. Pin in test_expedition, red before
+  green (174 PASS, 1 FAIL to 175/0); render tool
+  tools/ownnamed_render.gd. 23 of 23 suites green,
+  zero script errors (3,063 PASS counted suite by
+  suite); eyes map both orientations, Old Farmstead
+  chip whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

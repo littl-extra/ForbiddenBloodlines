@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 275,
+ "file_count": 276,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12403,
-   "bytes": 381748
+   "lines": 12431,
+   "bytes": 382449
   },
   {
    "path": "README.md",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 982,
-   "bytes": 36601,
+   "lines": 988,
+   "bytes": 36884,
    "functions": [
     {
      "name": "_init",
@@ -3416,24 +3416,24 @@
     },
     {
      "name": "craft_net",
-     "line": 907,
+     "line": 913,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 924,
+     "line": 930,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 948,
+     "line": 954,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 981,
+     "line": 987,
      "args": "line: String"
     }
    ],
@@ -5812,8 +5812,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1465,
-   "bytes": 62633,
+   "lines": 1486,
+   "bytes": 63617,
    "functions": [
     {
      "name": "check",
@@ -11426,6 +11426,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Own-faced render (TODO 8): a resolve at the Thorn Den naming the fielded Briar wearing a fusion look genome (Ember Pup posture, skin, ears). Core joins it own-faced, no genome. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/ownfaced_render.gd -- portrait"
+  },
+  {
+   "path": "tools/ownnamed_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1953,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Own-named render (TODO 8): a resolve at the Thorn Den naming the fielded Briar wearing a warlord's name. Core joins it own-named, species name. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/ownnamed_render.gd -- portrait"
   },
   {
    "path": "tools/palette_render.gd",

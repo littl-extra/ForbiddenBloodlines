@@ -660,6 +660,27 @@ func _init() -> void:
 	# species throughout, not an Ember Pup's face.
 	check("capture joins own-faced, no fusion look",
 		not joined_shape.has("look"))
+	# And own-named: species was read against the
+	# bloodline, but the name beside it was taken on
+	# faith, so a Briar of a real species could join
+	# wearing a warlord's name (or "You") on its card,
+	# in reports, and in the save. A wild foe is named
+	# for its species; the joined record is too. The
+	# fielded wild joining as itself above is control.
+	var named_world = Expedition.new(56)
+	var named_den: Dictionary = named_world.node_by_id(
+		"den_briar")
+	named_world.warband_pos = named_den["pos"]
+	var misnamed: Dictionary = named_world.battle_roster(
+		named_den).filter(
+		func(u): return u.get("wild", false))[0].duplicate(true)
+	misnamed["name"] = "Kiln-Shell warlord beast"
+	var named_before: int = named_world.roster.size()
+	named_world.resolve_battle(named_den, true, [misnamed], 0)
+	check("capture joins own-named, species name",
+		named_world.roster.size() == named_before + 1
+		and String(named_world.roster.back().get(
+			"name", "")) == String(misnamed["species"]))
 	# A capture joins once, identity included: the
 	# join-once gate read ids, but an empty id skipped
 	# it, so the same nameless Mire named twice at the

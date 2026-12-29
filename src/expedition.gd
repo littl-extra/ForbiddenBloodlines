@@ -835,7 +835,13 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 			species_index = 0
 			joined["species"] = String(
 				species_list[0]["name"])
-			joined["name"] = String(species_list[0]["name"])
+		# Own-named too: species was read against the
+		# bloodline, but the name beside it was taken
+		# on faith, so a Briar of a real species joined
+		# wearing a warlord's name on card, report, and
+		# save. A wild foe is named for its species.
+		if String(joined.get("species", "")) != "":
+			joined["name"] = String(joined["species"])
 		var species_stats := Creatures.species_base(
 			joined_kind, species_index)
 		var joined_stats: Dictionary = joined.get("stats", {})
