@@ -20,6 +20,18 @@ const MAP_H := 200
 const MOVE_PER_DAY := 30
 const REVEAL_RADIUS := 3
 
+# Battle-only fields: a fight mints them, the roster
+# never carries them. One list, read by heal_record
+# and by load, so the two heals cannot drift.
+const BATTLE_KEYS := ["hp", "max_hp", "power", "guard",
+	"speed", "poise", "poise_max", "ct", "statuses",
+	"keep", "warlord", "captured", "ko", "dead",
+	"stun_turns", "stun_gate", "shocked_since_turn",
+	"tarred_since_turn", "moved_this_turn",
+	"slipstream_active", "heat_stacks", "shield",
+	"counter_used", "poison_source", "facing",
+	"player_avatar", "pos"]
+
 var day := 1
 var warband_pos := Vector2i(8, 100)
 var move_left := MOVE_PER_DAY
@@ -817,14 +829,7 @@ static func heal_record(creature: Dictionary) -> Dictionary:
 			"poise": clampi(int(roundf(poise)), 1,
 				4 * int(Bloodlines.BASE_STATS["poise"])),
 		}
-	for battle_key in ["hp", "max_hp", "power", "guard",
-			"speed", "poise", "poise_max", "ct", "statuses",
-			"keep", "warlord", "captured", "ko", "dead",
-			"stun_turns", "stun_gate", "shocked_since_turn",
-			"tarred_since_turn", "moved_this_turn",
-			"slipstream_active", "heat_stacks", "shield",
-			"counter_used", "poison_source", "facing",
-			"player_avatar", "pos"]:
+	for battle_key in BATTLE_KEYS:
 		joined.erase(battle_key)
 	if SaveClean.text(joined.get("species"), 64) == "":
 		# A wild creature is named for its species, so an

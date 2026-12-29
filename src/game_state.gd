@@ -1389,6 +1389,24 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		if record.has("captured") or record.has("statuses") \
 				or record.has("hp") or record.has("max_hp"):
 			expedition.roster[i] = Expedition.heal_record(record)
+	# Battle state does not ride the roster: battle
+	# shape healed only when hp, captured, statuses,
+	# or max_hp named it, so a plain roster record
+	# carrying ct, warlord, player_avatar, keep,
+	# dead, or shield loaded as named (mangled save).
+	# The next fight read ct raw (a dict crashes
+	# float(), a pile starts ready), fielded a roster
+	# creature as a warlord wearing your net hand,
+	# and team/wild said foe. Battle keys leave
+	# every roster record, after the rebuild above
+	# has read the flat fields it heals from; team
+	# and wild restate as yours, the shape starter,
+	# capture, and fusion all write.
+	for creature in expedition.roster:
+		for battle_key in Expedition.BATTLE_KEYS:
+			creature.erase(battle_key)
+		creature["team"] = "player"
+		creature["wild"] = false
 	_repair_ids()
 	# Older saves have no serial: read it off the ids they hold.
 	expedition._capture_serial = maxi(_highest_serial(),

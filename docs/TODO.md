@@ -4241,6 +4241,30 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Battle state does not ride the roster 2026-12-29
+  (watchdog): empire-runs-itself audit. Battle shape
+  healed only when hp, captured, statuses, or max_hp
+  named it, so a plain roster record carrying ct,
+  warlord, player_avatar, keep, dead, and shield
+  loaded as named (mangled save): the next fight read
+  ct raw (a dict crashes float(), a pile starts
+  ready), fielded a roster creature as a warlord
+  wearing your net hand, and team/wild said foe.
+  Battle keys leave every roster record at load,
+  after the battle-shape rebuild reads the flat
+  fields it heals from, one BATTLE_KEYS list shared
+  with heal_record; team and wild restate as yours.
+  An honest record stands as control. Pin in
+  test_empire, red before green (273 PASS, 1 FAIL to
+  274/0); render tool tools/battleride_render.gd.
+  23 of 23 suites green, zero script errors (3,165
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, objective chip whole,
+  Fight dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

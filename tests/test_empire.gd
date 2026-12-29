@@ -3642,5 +3642,59 @@ func _init() -> void:
 	gs_oneday.free()
 	DirAccess.remove_absolute("user://test_oneday_save.json")
 
+	# Battle state does not ride the roster (2026-12-29
+	# watchdog): battle shape healed only when hp,
+	# captured, statuses, or max_hp named it, so a plain
+	# roster record carrying ct, warlord, player_avatar,
+	# keep, dead, and shield loaded as named. The next
+	# fight read ct raw (a dict crashes float(), a pile
+	# starts ready), fielded a roster creature as a
+	# warlord wearing your net hand, and team/wild said
+	# foe. Battle keys leave every roster record at
+	# load; team and wild restate as yours. An honest
+	# record stands as control.
+	var ride_file := FileAccess.open(
+		"user://test_battleride_save.json", FileAccess.WRITE)
+	ride_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "rider", "name": "Rider",
+				"dominant": "kiln", "team": "wild",
+				"wild": true, "ct": {"x": 1},
+				"warlord": true, "player_avatar": true,
+				"keep": true, "dead": true, "ko": true,
+				"shield": 999, "facing": "north",
+				"pos": {"__v2i": [20, 10]}},
+			{"id": "honest", "name": "Honest",
+				"dominant": "briar", "team": "player",
+				"wild": false}]},
+		"homestead": {}}))
+	ride_file.close()
+	var gs_ride = GameState.new()
+	var ride_ok: bool = gs_ride.load_game(
+		"user://test_battleride_save.json")
+	var rider: Dictionary = gs_ride.roster()[0] \
+		if ride_ok and gs_ride.roster().size() == 2 else {}
+	var honest_rider: Dictionary = gs_ride.roster()[1] \
+		if ride_ok and gs_ride.roster().size() == 2 else {}
+	check("battle state does not ride the roster",
+		ride_ok and gs_ride.roster().size() == 2
+		and not rider.has("ct")
+		and not rider.has("warlord")
+		and not rider.has("player_avatar")
+		and not rider.has("keep")
+		and not rider.has("dead")
+		and not rider.has("ko")
+		and not rider.has("shield")
+		and not rider.has("facing")
+		and not rider.has("pos")
+		and String(rider.get("team", "")) == "player"
+		and rider.get("wild") == false
+		and String(honest_rider.get("team", "")) == "player"
+		and honest_rider.get("wild") == false)
+	gs_ride.free()
+	DirAccess.remove_absolute(
+		"user://test_battleride_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
