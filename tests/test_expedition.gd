@@ -645,6 +645,34 @@ func _init() -> void:
 		and String(joined_shape.get("immunity", "x")) == ""
 		and int(joined_shape.get("ko_days", -1)) == 0
 		and not bool(joined_shape.get("hungry", true)))
+	# A capture joins once, identity included: the
+	# join-once gate read ids, but an empty id skipped
+	# it, so the same nameless Mire named twice at the
+	# Bog Den (two Mire fielded) joined twice and paid
+	# two captures of XP, both rostered with no identity
+	# for save, editor, or fighter naming to tell apart.
+	# Every foe the node fields carries an id; a record
+	# with none was never fielded. The real Mire beside
+	# it still joins (control).
+	var nameless_world = Expedition.new(55)
+	var bog2_den: Dictionary = nameless_world.node_by_id(
+		"den_mire")
+	nameless_world.warband_pos = bog2_den["pos"]
+	var bog2_mire: Dictionary = nameless_world.battle_roster(
+		bog2_den).filter(
+		func(u): return u.get("wild", false))[0]
+	var nameless: Dictionary = bog2_mire.duplicate(true)
+	nameless["id"] = ""
+	var nameless_before: int = nameless_world.roster.size()
+	var nameless_result: Dictionary = \
+		nameless_world.resolve_battle(
+			bog2_den, true, [nameless, nameless.duplicate(true),
+				bog2_mire], 0)
+	check("nameless capture joins nobody, real foe joins",
+		nameless_world.roster.size() == nameless_before + 1
+		and String(nameless_world.roster.back().get(
+			"id", "")) == String(bog2_mire["id"])
+		and int(nameless_result.get("xp", 0)) == 40)
 
 	# The node named at resolve is the node on the map,
 	# in core too: captures, kills, and fighters were

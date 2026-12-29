@@ -758,13 +758,18 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		if not fielded_left.has(capture_kind):
 			continue
 		var capture_id := String(creature.get("id", ""))
-		if capture_id != "" and (roster_ids.has(capture_id)
-				or accepted_ids.has(capture_id)):
+		# Identity included: an empty id skipped the
+		# join-once read, so the same nameless record
+		# named twice at a two-of-a-kind den joined
+		# twice, rostered with nothing for save, editor,
+		# or fighter naming to tell apart. Every foe
+		# fielded carries an id; none means never fielded.
+		if capture_id == "" or roster_ids.has(capture_id) \
+				or accepted_ids.has(capture_id):
 			continue
 		fielded_left.erase(capture_kind)
 		accepted.append(creature)
-		if capture_id != "":
-			accepted_ids.append(capture_id)
+		accepted_ids.append(capture_id)
 	# Kills pay only foes fielded, same gate: the
 	# battle counts its dead off the units it fielded,
 	# and core pays no more than that count, however
