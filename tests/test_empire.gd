@@ -3735,5 +3735,59 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_marchkeys_save.json")
 
+	# Workers are earned at load too (2026-12-29
+	# watchdog): assign_to_work refuses before first
+	# capture (FB-21), but load rejoined posts straight
+	# off the record, so a lone starter saved as
+	# working (mangled save) posted itself to the
+	# kitchen with no capture ever earned and the farm
+	# ran itself day one. The rejoin pays the same
+	# gate; locked lands in the squad. An earned
+	# two-creature roster keeps its worker as control.
+	var post_file := FileAccess.open(
+		"user://test_earnedpost_save.json", FileAccess.WRITE)
+	post_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "p_kiln", "name": "Ember Pup",
+				"dominant": "kiln",
+				"assignment": "working",
+				"assigned_job": "cook"}]},
+		"homestead": {}}))
+	post_file.close()
+	var gs_post = GameState.new()
+	var post_ok: bool = gs_post.load_game(
+		"user://test_earnedpost_save.json")
+	post_file = FileAccess.open(
+		"user://test_earnedpost_save.json", FileAccess.WRITE)
+	post_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "p_kiln", "name": "Ember Pup",
+				"dominant": "kiln",
+				"assignment": "working",
+				"assigned_job": "cook"},
+			{"id": "honest", "name": "Honest",
+				"dominant": "briar"}]},
+		"homestead": {}}))
+	post_file.close()
+	var gs_earned_post = GameState.new()
+	var earned_post_ok: bool = gs_earned_post.load_game(
+		"user://test_earnedpost_save.json")
+	check("workers are earned at load too",
+		post_ok and not gs_post.workers_unlocked()
+		and gs_post.homestead.workers.is_empty()
+		and String(gs_post.roster()[0].get(
+			"assignment", "")) == "squad"
+		and earned_post_ok
+		and gs_earned_post.workers_unlocked()
+		and gs_earned_post.homestead.workers.size() == 1
+		and String(gs_earned_post.roster()[0].get(
+			"assignment", "")) == "working")
+	gs_post.free()
+	gs_earned_post.free()
+	DirAccess.remove_absolute(
+		"user://test_earnedpost_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

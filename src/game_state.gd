@@ -1457,10 +1457,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			homestead.clock.seconds_into_day), 0.0, 720.0),
 		720.0)
 	# Workers rejoin their posts from roster assignments.
+	# Workers are earned at load too: assign_to_work
+	# refuses before first capture (FB-21), but this
+	# rejoin read the record straight, so a lone starter
+	# saved as working (mangled save) posted itself
+	# with no capture ever earned. Locked lands in the
+	# squad; an earned roster rejoins as before.
 	homestead.workers = []
 	for creature in roster():
 		if String(creature.get("assignment", "")) == "working":
-			homestead.assign_worker(creature, String(creature.get("assigned_job", "")))
+			if workers_unlocked():
+				homestead.assign_worker(creature, String(creature.get("assigned_job", "")))
+			else:
+				creature["assignment"] = "squad"
 	# Guarded is derived from posts, never trusted from disk:
 	# a stale save cannot claim a watch nobody is standing.
 	refresh_guards()

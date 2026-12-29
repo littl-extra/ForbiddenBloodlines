@@ -4287,6 +4287,26 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Workers are earned at load too 2026-12-29
+  (watchdog): empire-runs-itself audit. Every
+  battle-minted key left the roster, but the load
+  rejoin read assignments straight off the record,
+  so a lone starter saved as working (mangled save)
+  posted itself to the kitchen with no capture ever
+  earned, past the FB-21 gate assign_to_work pays.
+  The rejoin pays the same gate; locked lands in
+  the squad. An earned two-creature roster keeps
+  its worker as control. Pin in test_empire, red
+  before green (275 PASS, 1 FAIL to 276/0); render
+  tool tools/earnedpost_render.gd. 23 of 23 suites
+  green, zero script errors (3,167 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Ember Pup in squad beside the avatar,
+  buttons whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
