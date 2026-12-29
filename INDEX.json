@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 281,
+ "file_count": 282,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12573,
-   "bytes": 385882
+   "lines": 12629,
+   "bytes": 387171
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3608,
-   "bytes": 172176,
+   "lines": 3644,
+   "bytes": 173908,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3945,8 +3945,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 615,
-   "bytes": 21635,
+   "lines": 622,
+   "bytes": 21900,
    "functions": [
     {
      "name": "_init",
@@ -4066,27 +4066,27 @@
     },
     {
      "name": "assign_worker",
-     "line": 362,
+     "line": 369,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 400,
+     "line": 407,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 433,
+     "line": 440,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 534,
+     "line": 541,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 562,
+     "line": 569,
      "args": "roster: Array"
     }
    ],
@@ -6003,8 +6003,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1143,
-   "bytes": 49101,
+   "lines": 1159,
+   "bytes": 49873,
    "functions": [
     {
      "name": "check",
@@ -10689,6 +10689,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Item art render walk: farm sow/kitchen/eggs faces, map craft-net gear, lab meal, battle gambit manual."
+  },
+  {
+   "path": "tools/jobrank_render.gd",
+   "kind": "gd",
+   "lines": 61,
+   "bytes": 1709,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Job-rank render (TODO 8): a Briar naming tier 99 works at the earned cap, rank 4, tilling its round. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/jobrank_render.gd -- portrait"
   },
   {
    "path": "tools/joinonce_render.gd",

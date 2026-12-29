@@ -268,6 +268,22 @@ func _init() -> void:
 	var apex := {"id": "w_apex", "name": "Apex", "dominant": "briar", "second": "briar", "tier": 2}
 	check("apex job rank tier + 1", jobs_farm.job_rank(apex, "farm") == 3)
 	check("wrong job rank 0", jobs_farm.job_rank(briar_worker, "cook") == 0)
+	# Job rank is earned, not named: tier caps at 4, so a
+	# record naming tier 99 works at rank 4 (Apex 5, second
+	# job 3), never rank 99 queueing the whole pantry; a
+	# record with no tier at all holds no post.
+	var named_tier := {"id": "w_named", "name": "Named",
+		"dominant": "briar", "second": "mire", "tier": 99}
+	check("named tier past the cap works at the cap",
+		jobs_farm.job_rank(named_tier, "farm") == 4
+		and jobs_farm.job_rank(named_tier, "water_brew") == 3
+		and jobs_farm.job_rank({"id": "w_named_apex",
+			"name": "Named Apex", "dominant": "briar",
+			"second": "briar", "tier": 99}, "farm") == 5)
+	check("no tier holds no post",
+		jobs_farm.job_rank({"id": "w_none", "name": "None",
+			"dominant": "briar", "second": "briar",
+			"tier": 0}, "farm") == 0)
 	check("assign refuses wrong job", not jobs_farm.assign_worker(briar_worker.duplicate(), "cook"))
 
 	# Automation: Briar farms, Mire waters, Gale mills, Kiln cooks,

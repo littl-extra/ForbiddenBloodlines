@@ -349,7 +349,14 @@ func _step_stations(step: float) -> void:
 ## hands one assigned creature at a time.
 
 func job_rank(creature: Dictionary, job: String) -> int:
+	# Rank is earned, not named: tier caps at 4 (fusion),
+	# so a record naming tier 99 works at the cap, Apex
+	# rank 5, never rank 99 queueing the whole pantry or
+	# hunting a season of meat in a day. No tier, no post.
 	var tier := int(creature.get("tier", 1))
+	if tier < 1:
+		return 0
+	tier = mini(tier, 4)
 	var dominant := String(creature.get("dominant", ""))
 	var second := String(creature.get("second", ""))
 	if Bloodlines.JOBS.get(dominant, "") == job:

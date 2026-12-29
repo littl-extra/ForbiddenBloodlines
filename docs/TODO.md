@@ -3596,6 +3596,24 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Job rank is earned, not named 2026-12-29
+  (watchdog): empire-runs-itself audit. Guard rank
+  was capped at five, but job_rank read the tier
+  named: a tier 99 record worked at rank 99,
+  queueing rank-times-two mill and cook recipes
+  and hunting rank meat a day. Tier caps at 4 in
+  fusion, so core clamps the named tier to the cap
+  (Apex 5, second job 3); no tier holds no post.
+  Pins in test_homestead, red before green (176
+  PASS, 2 FAIL to 178/0); render tool
+  tools/jobrank_render.gd. 23 of 23 suites green,
+  zero script errors (3,071 PASS counted suite by
+  suite); eyes farm both orientations, objective
+  and buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
