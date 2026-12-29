@@ -3919,6 +3919,27 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Hens are the four named hens 2026-12-29
+  (watchdog): empire-runs-itself audit. Plots were
+  the sixteen named plots, but hens loaded as named:
+  a timer past laying, missing keys, junk or negative
+  eggs, or a fifth hen (mangled save) laid hundreds
+  of free eggs in one step, crashed collect on the
+  missing key, or subtracted from the pantry. One
+  heal in core owns the four hens, honest timer
+  inside one laying cycle, honest eggs in the
+  pantry's range; load, advance, and collect all
+  read through it. Pins in test_homestead, red
+  before green (183 PASS, 1 FAIL plus script error
+  to 184/0), honest hen laying as control; render
+  tool tools/namedhens_render.gd. 23 of 23 suites
+  green, zero script errors (3,091 PASS counted
+  suite by suite); eyes farm both orientations,
+  four hens at the coop, objective and buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

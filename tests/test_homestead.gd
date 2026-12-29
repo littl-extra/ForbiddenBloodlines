@@ -1208,5 +1208,37 @@ func _init() -> void:
 	check("honest crop still ripens, control",
 		String(crop_farm.plots[0]["state"]) == "ready")
 
+	# Hens are the four named hens (TODO 8): a mangled
+	# record with a timer past laying, missing keys,
+	# junk or negative eggs, or a fifth hen (mangled
+	# save) laid hundreds of free eggs, crashed collect
+	# on the missing key, or subtracted from the pantry.
+	# The honest hen near laying still lays.
+	var hen_farm = Homestead.new(42)
+	hen_farm.hens = [
+		{"egg_timer": 99999.0, "eggs_waiting": 9999999},
+		{},
+		{"egg_timer": "junk", "eggs_waiting": -5},
+		{"egg_timer": 230.0, "eggs_waiting": 2},
+		{"egg_timer": 0.0, "eggs_waiting": 50},
+	]
+	hen_farm.advance(30.0)
+	check("hens are the four named hens only",
+		hen_farm.hens.size() == Homestead.HEN_COUNT
+		and float(hen_farm.hens[0]["egg_timer"]) == 30.0
+		and int(hen_farm.hens[0]["eggs_waiting"]) == 999999
+		and float(hen_farm.hens[1]["egg_timer"]) == 30.0
+		and int(hen_farm.hens[1]["eggs_waiting"]) == 0
+		and float(hen_farm.hens[2]["egg_timer"]) == 30.0
+		and int(hen_farm.hens[2]["eggs_waiting"]) == 0
+		and float(hen_farm.hens[3]["egg_timer"]) == 20.0
+		and int(hen_farm.hens[3]["eggs_waiting"]) == 3)
+	var lay_farm = Homestead.new(42)
+	lay_farm.hens[0] = {"egg_timer": 230.0, "eggs_waiting": 0}
+	lay_farm.advance(30.0)
+	check("honest hen still lays, control",
+		lay_farm.collect_eggs() == 1
+		and lay_farm.count("egg") == 1)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

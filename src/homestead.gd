@@ -358,7 +358,38 @@ func recipe_rows() -> Array:
 
 # --- hens ----------------------------------------------------------
 
+## Hens are the four named hens, nothing else: a
+## mangled record with a timer past laying, missing
+## keys, junk or negative eggs, or a fifth hen
+## (mangled save) laid hundreds of free eggs in one
+## step, crashed collect on the missing key, or
+## subtracted from the pantry. The heal keeps honest
+## timers inside one laying cycle and honest eggs
+## waiting in the pantry's own range; a missing hen
+## stands fresh, a fifth hen does not stand.
+func heal_hens() -> void:
+	var healed: Array = []
+	for i in range(HEN_COUNT):
+		var fresh := {"egg_timer": 0.0, "eggs_waiting": 0}
+		var raw: Variant = hens[i] if i < hens.size() else {}
+		if raw is Dictionary:
+			var timer: Variant = raw.get("egg_timer", 0.0)
+			if typeof(timer) in [TYPE_INT, TYPE_FLOAT] \
+					and is_finite(float(timer)) \
+					and float(timer) >= 0.0 \
+					and float(timer) < EGG_SECONDS:
+				fresh["egg_timer"] = float(timer)
+			var eggs: Variant = raw.get("eggs_waiting", 0)
+			if typeof(eggs) in [TYPE_INT, TYPE_FLOAT] \
+					and is_finite(float(eggs)):
+				fresh["eggs_waiting"] = clampi(
+					int(eggs), 0, 999999)
+		healed.append(fresh)
+	hens = healed
+
+
 func collect_eggs() -> int:
+	heal_hens()
 	var total := 0
 	for hen in hens:
 		total += int(hen["eggs_waiting"])
@@ -380,6 +411,7 @@ func advance(seconds: float) -> int:
 		return 0
 	heal_stations()
 	heal_plots()
+	heal_hens()
 	var crossed := 0
 	var left := seconds
 	while left > 0.0:

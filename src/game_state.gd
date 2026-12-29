@@ -1086,6 +1086,9 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	homestead.heal_plots()
 	homestead.hens = _clean_records(
 		saved_farm.get("hens"), homestead.hens)
+	# Hens are the four named hens: heal whatever
+	# arrived before the farm reads it.
+	homestead.heal_hens()
 	# Stations are a name -> record map, not a list.
 	var raw_stations: Variant = saved_farm.get("stations")
 	if raw_stations is Dictionary and not raw_stations.is_empty():
