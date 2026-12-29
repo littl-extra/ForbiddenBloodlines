@@ -518,6 +518,36 @@ func _init() -> void:
 			"briar"]
 		and String(chip_saw_spec["state"]).contains(
 			"3 Wood/day"))
+	# Respawn stands only on dens, two days at most:
+	# identity, pay, and raided heal from spec, but a
+	# Thorn Den record naming 99 respawn days (mangled
+	# save) locked the first capture den for a season,
+	# and a farmstead wearing respawn reported itself
+	# respawned at dawn. Resolve sets two days; the
+	# heal clamps to that and clears it off dens. A
+	# den at one day still reads tomorrow: control.
+	var respawn_world = Expedition.new(42)
+	var respawn_den: Dictionary = respawn_world.node_by_id(
+		"den_briar")
+	respawn_den["respawn_days"] = 99
+	var respawn_farm: Dictionary = respawn_world.node_by_id(
+		"farmstead")
+	respawn_farm["respawn_days"] = 99
+	var respawn_mire: Dictionary = respawn_world.node_by_id(
+		"den_mire")
+	respawn_mire["respawn_days"] = 1
+	respawn_world.heal_node_identity()
+	var respawn_preview: String = respawn_world.node_preview(
+		respawn_den["pos"])
+	var respawn_mire_preview: String = \
+		respawn_world.node_preview(respawn_mire["pos"])
+	var respawn_night: Dictionary = respawn_world.end_day()
+	check("respawn stands only on dens, two days at most",
+		int(respawn_den["respawn_days"]) == 1
+		and int(respawn_farm["respawn_days"]) == 0
+		and respawn_preview.contains("in 2 days")
+		and respawn_mire_preview.contains("tomorrow")
+		and not respawn_night["respawned"].has("farmstead"))
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

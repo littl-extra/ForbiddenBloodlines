@@ -119,6 +119,11 @@ func _build_map() -> void:
 # takeover panel read the record's own yield, so a
 # farmstead naming 99 fiber promised 99 a day on the
 # chip while the day paid 2.
+# Respawn heals to its earned bounds too: resolve
+# sets a won den to two days, but a record naming 99
+# locked the first capture den for a season, and a
+# farmstead wearing respawn reported itself
+# respawned at dawn. Dens only, two days at most.
 # Places are the named
 # specs at their spec hexes, so an invented record
 # is no place however it arrived.
@@ -155,6 +160,9 @@ func node_by_id(id: String) -> Dictionary:
 							or not bool(node.get(
 								"claimed", false)):
 							node["raided"] = false
+					node["respawn_days"] = clampi(
+						int(node.get("respawn_days", 0)), 0, 2) \
+						if String(spec[1]) == "den" else 0
 					break
 			return node
 	return {}

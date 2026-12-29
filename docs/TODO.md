@@ -3754,6 +3754,27 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Respawn stands only on dens, two days at most
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Identity, pay, defenders, and raided healed from
+  spec, but respawn was taken as named: a Thorn Den
+  record naming 99 respawn days (mangled save)
+  locked the first capture den for a season, and a
+  farmstead wearing respawn reported itself
+  respawned at dawn. Resolve sets a won den to two
+  days, so the identity heal clamps dens to that
+  and clears respawn everywhere else; a den at one
+  day still reads tomorrow as control. Pin in
+  test_expedition, red before green (188 PASS, 1
+  FAIL to 189/0); render tool
+  tools/respawnbound_render.gd. 23 of 23 suites
+  green, zero script errors (3,134 PASS counted
+  suite by suite); eyes map both orientations,
+  empty den back in 2 days, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
