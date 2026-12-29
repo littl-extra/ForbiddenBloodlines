@@ -613,6 +613,10 @@ func _init() -> void:
 	inflated["lineage"] = [{"id": "fake_parent"}]
 	inflated["stats"] = {"hp": 999, "power": 999,
 		"guard": 999, "speed": 999, "poise": 999}
+	inflated["signature"] = "Ember Crown"
+	inflated["immunity"] = "kiln"
+	inflated["ko_days"] = 99
+	inflated["hungry"] = true
 	var shape_before: int = shape_world.roster.size()
 	shape_world.resolve_battle(shape_den, true, [inflated], 0)
 	var joined_shape: Dictionary = shape_world.roster.back() \
@@ -633,6 +637,14 @@ func _init() -> void:
 		and int(joined_stats.get("hp", 999)) <= 100
 		and int(joined_stats.get("power", 999)) <= 40
 		and int(joined_stats.get("speed", 999)) <= 20)
+	# And unmarked and awake: signature and immunity are
+	# fusion's earned marks, and a netted foe is neither
+	# knocked out for a season nor hungry on arrival.
+	check("capture joins unmarked and awake",
+		String(joined_shape.get("signature", "x")) == ""
+		and String(joined_shape.get("immunity", "x")) == ""
+		and int(joined_shape.get("ko_days", -1)) == 0
+		and not bool(joined_shape.get("hungry", true)))
 
 	# The node named at resolve is the node on the map,
 	# in core too: captures, kills, and fighters were

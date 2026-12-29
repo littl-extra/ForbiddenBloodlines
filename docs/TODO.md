@@ -3424,6 +3424,23 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Capture joins unmarked and awake 2026-12-28
+  (watchdog): empire-runs-itself audit. Captures
+  joined wild-shaped in tier, parts, and stats, but
+  the record named at resolve could still wear
+  fusion's signature and immunity, arrive knocked
+  out 99 days, and hungry: earned marks and a down
+  state no netted foe carries. Joined record clears
+  all four now. Pin in test_expedition, red before
+  green (171 PASS, 1 FAIL to 172/0); render tool
+  tools/unmarked_render.gd. 23 of 23 suites green,
+  zero script errors (3,060 PASS counted suite by
+  suite); eyes map both orientations, objective chip
+  whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -846,6 +846,14 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		joined["wild"] = false
 		joined["assignment"] = "squad"
 		joined["bond"] = 0
+		# Unmarked and awake, same shape: signature and
+		# immunity are fusion's earned marks, and the
+		# netted foe arrives neither knocked out for a
+		# season nor hungry, however the record named it.
+		joined["signature"] = ""
+		joined["immunity"] = ""
+		joined["ko_days"] = 0
+		joined["hungry"] = false
 		roster.append(joined)
 	if not won:
 		_log("Driven off %s." % node["name"])

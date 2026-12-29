@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 272,
+ "file_count": 273,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12322,
-   "bytes": 379687
+   "lines": 12347,
+   "bytes": 380358
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3436,
-   "bytes": 164046,
+   "lines": 3471,
+   "bytes": 165662,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 961,
-   "bytes": 35682,
+   "lines": 969,
+   "bytes": 35985,
    "functions": [
     {
      "name": "_init",
@@ -3416,24 +3416,24 @@
     },
     {
      "name": "craft_net",
-     "line": 886,
+     "line": 894,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 903,
+     "line": 911,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 927,
+     "line": 935,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 960,
+     "line": 968,
      "args": "line: String"
     }
    ],
@@ -5812,8 +5812,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1410,
-   "bytes": 60149,
+   "lines": 1422,
+   "bytes": 60677,
    "functions": [
     {
      "name": "check",
@@ -12072,6 +12072,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on title doors and build number, one orientation per run. The xvfb screen must match the window, or the safe-area clamp reads a window taller than the screen and shifts the menu stack (2026-12-27): xvfb-run -a -s \"-screen 0 720x1280x24\" godot \\ --path . --resolution 720x1280 \\ -s tools/title_render.gd -- portrait xvfb-run -a -s \"-screen 0 1280x720x24\" godot \\ --path . --resolution 1280x720 \\ -s tools/title_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/unmarked_render.gd",
+   "kind": "gd",
+   "lines": 77,
+   "bytes": 2437,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Unmarked render (TODO 8): a resolve at the Thorn Den naming a record wearing fusion's signature and immunity, knocked out 99 days and hungry. Core joins it unmarked and awake. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/unmarked_render.gd -- portrait"
   },
   {
    "path": "tools/warbandempty_render.gd",
