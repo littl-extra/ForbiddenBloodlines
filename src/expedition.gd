@@ -330,6 +330,13 @@ func move_to(target: Vector2i) -> Dictionary:
 	# three days of road in one. The named purse clamps
 	# to the day's grant before any spending.
 	move_left = clampi(move_left, 0, MOVE_PER_DAY)
+	# The warband stands on the map, not where a record
+	# names it: a position off the 200x200 country
+	# (mangled save) refused every march forever. Heal
+	# home, the one ground always known, before pathing.
+	if not in_bounds(warband_pos):
+		warband_pos = Vector2i(8, 100)
+		reveal(warband_pos, REVEAL_RADIUS)
 	var path := path_to(target)
 	if path.is_empty():
 		return {"ok": false, "reason": "off the map"}

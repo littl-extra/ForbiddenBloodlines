@@ -597,6 +597,28 @@ func _init() -> void:
 	check("full honest day still marches whole road",
 		bool(road_march.get("ok", false))
 		and march_world.move_left == 0)
+	# The warband stands on the map, not where a record
+	# names it: a save naming a position off the 200x200
+	# country (mangled save) left every march refused
+	# "off the map" forever, camera over void. Core
+	# heals home before pathing; an honest position
+	# marches from where it stands as control.
+	var lost_world = Expedition.new(42)
+	lost_world.warband_pos = Vector2i(9999, -50)
+	var home_march: Dictionary = lost_world.move_to(
+		Vector2i(13, 100))
+	check("off-map warband heals home and marches",
+		bool(home_march.get("ok", false))
+		and lost_world.warband_pos == Vector2i(13, 100)
+		and lost_world.move_left == 25)
+	var placed_world = Expedition.new(42)
+	placed_world.warband_pos = Vector2i(30, 100)
+	var placed_march: Dictionary = placed_world.move_to(
+		Vector2i(38, 100))
+	check("honest position marches from where it stands",
+		bool(placed_march.get("ok", false))
+		and placed_world.warband_pos == Vector2i(38, 100)
+		and placed_world.move_left == 22)
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

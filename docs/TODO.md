@@ -3818,6 +3818,25 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Warband stands on the map 2026-12-29 (watchdog):
+  empire-runs-itself audit. Move purse clamped to
+  the day's grant, but warband_pos was taken as
+  named: a record naming a position off the 200x200
+  country (mangled save) refused every march "off
+  the map" forever, camera over void. Load keeps
+  the fresh homestead ground for an off-map record
+  and core heals home before pathing; an honest
+  position still marches from where it stands as
+  control. Pins in test_expedition, red before green
+  (193 PASS, 1 FAIL to 194/0); render tool
+  tools/offmaphome_render.gd. 23 of 23 suites green,
+  zero script errors (3,139 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 25,
+  Thorn Den chip whole, Fight live. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

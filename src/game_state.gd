@@ -1015,7 +1015,10 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.day = SaveClean.clamped_int(
 		saved_exp.get("day"), 1, 9999, expedition.day)
 	var pos: Variant = _decode(saved_exp.get("warband_pos"))
-	if pos is Vector2i:
+	# Off the 200x200 country is no place to stand: an
+	# off-map record keeps the fresh homestead ground
+	# instead of stranding the warband over void.
+	if pos is Vector2i and expedition.in_bounds(pos):
 		expedition.warband_pos = pos
 	expedition.move_left = SaveClean.clamped_int(
 		saved_exp.get("move_left"), 0,
