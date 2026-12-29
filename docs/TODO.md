@@ -3691,6 +3691,28 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Node identity reads spec 2026-12-29 (watchdog):
+  empire-runs-itself audit. Defenders and daily pay
+  read spec, but kind, place, and name still came off
+  the record: a Thorn Den record wearing stronghold
+  kind at the homestead hex under the Spire's name
+  (mangled save) hid the den from its own hex and
+  fought as a stronghold at home. Core reads by id
+  restamp identity from spec (claimed, raided, and
+  respawn stay the record's earned state), places
+  are the named specs at their spec hexes, and load
+  plus scene rebuild heal the raw list before draw.
+  Pin in test_expedition, red before green (185 PASS,
+  1 FAIL to 186/0), homestead at its hex as control;
+  render tool tools/specplace_render.gd. 23 of 23
+  suites green, zero script errors (3,076 PASS
+  counted suite by suite); eyes map both
+  orientations, Thorn Den chip whole, Fight live,
+  Homestead its own label. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

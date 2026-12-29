@@ -35,8 +35,8 @@ var _capture_serial := 0
 
 func _init(seed_value: int = 20261224) -> void:
 	_rng.seed = seed_value
-	# One creature start (Micheal, 2026-12-25): progression
-	# earns the squad. First capture unlocks gambits/workers.
+# One creature start (Micheal, 2026-12-25): progression
+# earns the squad. First capture unlocks gambits/workers.
 	roster = [Creatures.starter("kiln", Vector2i(1, 10), "p_kiln")]
 	for creature in roster:
 		creature["bond"] = 0
@@ -99,16 +99,43 @@ func _build_map() -> void:
 			(spec[4] as Dictionary).duplicate(),
 			String(spec[5])))
 
+## A node's identity is its spec, not its record:
+# defenders and pay already read spec, but kind,
+# place, and name came off the record, so a Thorn
+# Den record wearing stronghold kind at the
+# homestead hex under the Spire's name (mangled
+# save) hid the den from its own hex and fought
+# as a stronghold at home. Every core read by id
+# restamps identity from the spec table; claimed,
+# raided, and respawn state stay the record's own,
+# they are what play earned. Places are the named
+# specs at their spec hexes, so an invented record
+# is no place however it arrived.
+## Heal every named record's identity at once, for
+# the readers that walk the raw list (map draw,
+# objective words) before any read by id. Load and
+# scene rebuild call it; core reads heal their own.
+func heal_node_identity() -> void:
+	for spec in NODE_SPECS:
+		node_by_id(String(spec[0]))
+
+
 func node_at(pos: Vector2i) -> Dictionary:
-	for node in nodes:
-		if node["pos"] == pos:
-			return node
+	for spec in NODE_SPECS:
+		if spec[2] == pos:
+			return node_by_id(String(spec[0]))
 	return {}
 
 
 func node_by_id(id: String) -> Dictionary:
 	for node in nodes:
 		if node["id"] == id:
+			for spec in NODE_SPECS:
+				if String(spec[0]) == id:
+					node["kind"] = String(spec[1])
+					node["pos"] = spec[2]
+					node["name"] = String(spec[5])
+					break
 			return node
 	return {}
 
@@ -153,9 +180,9 @@ static func terrain_kind(pos: Vector2i) -> String:
 
 
 func terrain_cost(pos: Vector2i) -> int:
-	# Bog, thicket, and river crossings cost double;
-	# road and open grass are cheap. The map reads
-	# at a glance and the road is worth finding.
+# Bog, thicket, and river crossings cost double;
+# road and open grass are cheap. The map reads
+# at a glance and the road is worth finding.
 	match terrain_kind(pos):
 		"bog", "forest", "river":
 			return 2
@@ -268,15 +295,15 @@ func move_to(target: Vector2i) -> Dictionary:
 		return {"ok": false, "reason": "not enough movement today", "cost": cost}
 	move_left -= cost
 	warband_pos = target
-	# The road walked is the road seen: reveal along
-	# every hex stepped on, not just the destination,
-	# or a long march leaves its own road in fog.
+# The road walked is the road seen: reveal along
+# every hex stepped on, not just the destination,
+# or a long march leaves its own road in fog.
 	for step in path:
 		reveal(step, REVEAL_RADIUS)
-	# The road walked is the road gathered: a cache
-	# stepped on mid-march pays like the destination,
-	# or the beacons on the walked road stand uncollected
-	# behind the warband. Each pays once, ever.
+# The road walked is the road gathered: a cache
+# stepped on mid-march pays like the destination,
+# or the beacons on the walked road stand uncollected
+# behind the warband. Each pays once, ever.
 	var found_all: Array = []
 	for i in range(1, path.size()):
 		var step: Vector2i = path[i]
@@ -297,9 +324,9 @@ func move_to(target: Vector2i) -> Dictionary:
 ## Claimed nodes and the objective always show through, so the
 ## player is never lost, only curious.
 func reveal(center: Vector2i, radius: int) -> void:
-	# Tight fog (Micheal, 2026-12-25): radius 3, ragged
-	# edge by hash so reveal reads as mist thinning,
-	# not a clean circle stamped on the country.
+# Tight fog (Micheal, 2026-12-25): radius 3, ragged
+# edge by hash so reveal reads as mist thinning,
+# not a clean circle stamped on the country.
 	for y in range(center.y - radius - 1, center.y + radius + 2):
 		for x in range(center.x - radius - 1, center.x + radius + 2):
 			var pos := Vector2i(x, y)
@@ -316,9 +343,9 @@ func is_explored(pos: Vector2i) -> bool:
 
 
 func spire_unlocked() -> bool:
-	# Both means both named strongholds claimed. A map
-	# missing one seals the Spire; absence is not a win,
-	# and a duplicate of one hold is not the other.
+# Both means both named strongholds claimed. A map
+# missing one seals the Spire; absence is not a win,
+# and a duplicate of one hold is not the other.
 	for hold_id in ["stronghold_swarm", "stronghold_wall"]:
 		var hold := node_by_id(hold_id)
 		if hold.is_empty() or not bool(hold.get("claimed", false)):
@@ -519,9 +546,9 @@ func can_fight(node: Dictionary) -> Dictionary:
 		_:
 			if bool(node["claimed"]) and not bool(node["raided"]):
 				return {"ok": false, "reason": "already claimed"}
-	# Nobody marching cannot start a fight: workers and
-	# the knocked out are not a warband, however the call
-	# arrives. The Fight button dims off this same read.
+# Nobody marching cannot start a fight: workers and
+# the knocked out are not a warband, however the call
+# arrives. The Fight button dims off this same read.
 	if marching_squad().is_empty():
 		return {"ok": false, "reason": "nobody is marching"}
 	return {"ok": true}
@@ -531,10 +558,10 @@ func can_fight(node: Dictionary) -> Dictionary:
 ## tier stats. Rigged synergies, not just big HP.
 func _hybrid(dominant: String, second: String, pos: Vector2i, id: String,
 		parts: Dictionary, tier: int = 2) -> Dictionary:
-	# Identity like every creature: dominant bloodline
-	# shape and species lean first, tier scale on top.
-	# A Shell warlord guards, a Gale one does not, and
-	# Speed never scales with tier.
+# Identity like every creature: dominant bloodline
+# shape and species lean first, tier scale on top.
+# A Shell warlord guards, a Gale one does not, and
+# Speed never scales with tier.
 	var stats: Dictionary = Creatures.species_base(dominant, 0)
 	for key in ["hp", "power", "guard", "poise"]:
 		stats[key] = int(floorf(float(stats[key]) * pow(1.2, tier - 1)))
@@ -563,8 +590,8 @@ func warlord_squad(kind: String) -> Array:
 			_hybrid("gale", "mire", Vector2i(20, 13), "wl_swarm_3",
 				{"head": "arc_beak", "limbs": "wings", "hide": "slipstream", "tail": "siphon"}),
 		]
-	# High-ground artillery wall: plating, rams, ember fire. Kiln
-	# cracks it; get behind the Plating.
+# High-ground artillery wall: plating, rams, ember fire. Kiln
+# cracks it; get behind the Plating.
 	return [
 		_hybrid("shell", "kiln", Vector2i(20, 7), "wl_wall_1",
 			{"head": "ram", "limbs": "burrow", "hide": "plating", "tail": "upheave"}),
@@ -606,8 +633,8 @@ func battle_roster(node: Dictionary) -> Array:
 	var units: Array = []
 	var spots := [Vector2i(1, 7), Vector2i(1, 10), Vector2i(1, 13),
 		Vector2i(0, 8), Vector2i(0, 12), Vector2i(2, 10)]
-	# You fight too (Micheal, 2026-12-25): avatar unit,
-	# net in hand, capture is your job.
+# You fight too (Micheal, 2026-12-25): avatar unit,
+# net in hand, capture is your job.
 	var you := Creatures.starter("kiln", Vector2i(1, 10), "player_avatar")
 	you["name"] = "You"
 	you["team"] = "player"
@@ -709,37 +736,37 @@ static func award_xp(creature: Dictionary, amount: int) -> int:
 					float(stats[key]) * 1.03)))
 		creature["stats"] = stats
 	creature["level"] = level
-	# At the cap XP has nowhere to go; it does not pile up
-	# in the save behind a max level word.
+# At the cap XP has nowhere to go; it does not pile up
+# in the save behind a max level word.
 	creature["xp"] = 0 if level >= 10 else xp
 	return gained
 
 
 func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		dead_wild: int, fighter_ids: Array = []) -> Dictionary:
-	# Resolve against the real node, so the claim,
-	# respawn, and rewards land on the map once,
-	# however the call arrives (see _canonical_node).
+# Resolve against the real node, so the claim,
+# respawn, and rewards land on the map once,
+# however the call arrives (see _canonical_node).
 	node = _canonical_node(node)
-	# The gate lives in core, not the Fight button: a
-	# resolve below can_fight (sealed Spire, home ground,
-	# claimed node, empty den, warband elsewhere) pays
-	# nothing at all, however the call arrives. A real
-	# fight starts through can_fight and neither the
-	# warband nor the node moves while it runs, so the
-	# same gate still passes at resolve. One exception:
-	# a real fight can finish with every fighter knocked
-	# out, so nobody marching at resolve refuses only
-	# when no squad fighter is named. The named
-	# fighters are the ones who started it, and a
-	# worker at its post never marched: naming one
-	# opens no gate and earns it no fight XP. The
-	# bench past the squad cap never entered the
-	# battle roster either, so an awake named fighter
-	# must be marching now, and knocked out named
-	# fighters fill only the cap the marchers leave:
-	# one fight fields squad_cap creatures, never
-	# the whole roster named at resolve.
+# The gate lives in core, not the Fight button: a
+# resolve below can_fight (sealed Spire, home ground,
+# claimed node, empty den, warband elsewhere) pays
+# nothing at all, however the call arrives. A real
+# fight starts through can_fight and neither the
+# warband nor the node moves while it runs, so the
+# same gate still passes at resolve. One exception:
+# a real fight can finish with every fighter knocked
+# out, so nobody marching at resolve refuses only
+# when no squad fighter is named. The named
+# fighters are the ones who started it, and a
+# worker at its post never marched: naming one
+# opens no gate and earns it no fight XP. The
+# bench past the squad cap never entered the
+# battle roster either, so an awake named fighter
+# must be marching now, and knocked out named
+# fighters fill only the cap the marchers leave:
+# one fight fields squad_cap creatures, never
+# the whole roster named at resolve.
 	var marching_ids: Array = []
 	for creature in marching_squad():
 		marching_ids.append(String(creature.get("id", "")))
@@ -770,32 +797,32 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 			"level_ups": [], "refused": true,
 			"reason": String(gate.get("reason", ""))}
 	var result := {"claimed": false, "rewards": {}}
-	# Warlord creatures cannot be netted: the battle
-	# refuses the net, and core refuses the capture a
-	# resolve names anyway, so no call below the scene
-	# rosters a warlord beast or pays capture XP for it.
-	# A creature joins once, same gate: only a wild foe
-	# nets, so naming your own roster (or you) rosters
-	# no twin, and naming one wild twice joins it and
-	# pays its capture XP once.
+# Warlord creatures cannot be netted: the battle
+# refuses the net, and core refuses the capture a
+# resolve names anyway, so no call below the scene
+# rosters a warlord beast or pays capture XP for it.
+# A creature joins once, same gate: only a wild foe
+# nets, so naming your own roster (or you) rosters
+# no twin, and naming one wild twice joins it and
+# pays its capture XP once.
 	var roster_ids: Array = []
 	for creature in roster:
 		roster_ids.append(String(creature.get("id", "")))
-	# Captures join only foes fielded, same gate:
-	# naming nine distinct wilds at the one-foe
-	# Thorn Den rostered nine and paid nine captures
-	# of XP. One foe has one fate, so accepted
-	# captures cap at the field the node fields.
+# Captures join only foes fielded, same gate:
+# naming nine distinct wilds at the one-foe
+# Thorn Den rostered nine and paid nine captures
+# of XP. One foe has one fate, so accepted
+# captures cap at the field the node fields.
 	var foes_fielded: int = warlord_squad("swarm").size() \
 		if String(node["kind"]) in ["stronghold", "spire"] \
 		else spec_bloodlines(String(node["id"])).size()
-	# And captures are the foes fielded, not just as
-	# many: a Kiln wild named at the one-Briar Thorn
-	# Den joined, handing any bloodline to day one.
-	# Each accepted capture spends one fielded slot
-	# of its bloodline. Strongholds and the Spire
-	# field warlords only, so no plain wild nets
-	# there however it is named.
+# And captures are the foes fielded, not just as
+# many: a Kiln wild named at the one-Briar Thorn
+# Den joined, handing any bloodline to day one.
+# Each accepted capture spends one fielded slot
+# of its bloodline. Strongholds and the Spire
+# field warlords only, so no plain wild nets
+# there however it is named.
 	var fielded_left: Array = [] \
 		if String(node["kind"]) in ["stronghold", "spire"] \
 		else spec_bloodlines(String(node["id"]))
@@ -846,25 +873,25 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		fielded_left.erase(capture_kind)
 		accepted.append(creature)
 		accepted_ids.append(capture_id)
-	# Kills pay only foes fielded, same gate: the
-	# battle counts its dead off the units it fielded,
-	# and core pays no more than that count, however
-	# the call arrives. A netted foe is not also dead,
-	# so accepted captures come off the same count,
-	# and junk negative kills dock no XP.
+# Kills pay only foes fielded, same gate: the
+# battle counts its dead off the units it fielded,
+# and core pays no more than that count, however
+# the call arrives. A netted foe is not also dead,
+# so accepted captures come off the same count,
+# and junk negative kills dock no XP.
 	dead_wild = clampi(dead_wild, 0,
 		maxi(foes_fielded - accepted.size(), 0))
 	var xp_gain := (30 if won else 10) + accepted.size() * 10 \
 		+ dead_wild * 5
 	result["xp"] = xp_gain
 	result["level_ups"] = []
-	# XP pays the creatures who fought, named by the
-	# caller: the battle marks its knocked out before
-	# resolve, so marching_squad read here drops the
-	# KO'd fighter and pulls a benched creature into
-	# the cap slice, paying the bench for a fight it
-	# missed. No names (headless callers) keeps the
-	# marching truth.
+# XP pays the creatures who fought, named by the
+# caller: the battle marks its knocked out before
+# resolve, so marching_squad read here drops the
+# KO'd fighter and pulls a benched creature into
+# the cap slice, paying the bench for a fight it
+# missed. No names (headless callers) keeps the
+# marching truth.
 	var earners: Array = marching_squad()
 	if not fighter_ids.is_empty():
 		earners = named_fighters
@@ -997,7 +1024,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 
 
 func craft_net() -> bool:
-	# Nets are crafted from what your nodes produce.
+# Nets are crafted from what your nodes produce.
 	if int(inventory.get("wood", 0)) >= 1 and int(inventory.get("fiber", 0)) >= 1:
 		inventory["wood"] = int(inventory["wood"]) - 1
 		inventory["fiber"] = int(inventory["fiber"]) - 1

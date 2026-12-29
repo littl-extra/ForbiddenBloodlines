@@ -1023,6 +1023,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		saved_exp.get("roster"), expedition.roster)
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
+	expedition.heal_node_identity()
 	expedition.ascension_wins = SaveClean.clamped_int(
 		saved_exp.get("ascension_wins"), 0, 999, 0)
 	var explored: Dictionary = {}

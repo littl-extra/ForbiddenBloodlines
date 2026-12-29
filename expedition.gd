@@ -2058,6 +2058,7 @@ func _clock_fraction() -> float:
 
 
 func _rebuild() -> void:
+	world.heal_node_identity()
 	if _weather != null:
 		_weather.set_center(hex_to_world(world.warband_pos)
 			+ Vector3(0, 0.9, 0))

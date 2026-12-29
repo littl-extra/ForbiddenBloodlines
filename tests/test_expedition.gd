@@ -417,6 +417,38 @@ func _init() -> void:
 		and empty_fielded.size() == 1
 		and String(empty_fielded[0].get(
 			"dominant", "")) == "briar")
+	# Node identity is the spec, not the record:
+	# defenders and pay read spec, but kind, place, and
+	# name still came off the record, so a Thorn Den
+	# record wearing stronghold kind at the homestead
+	# hex under the Spire's name (mangled save) hid the
+	# den from its own hex and fought as a stronghold
+	# at home. Spec identity either way; the homestead
+	# at its own hex is the control.
+	var named_place = Expedition.new(42)
+	var place_thorn: Dictionary = named_place.node_by_id(
+		"den_briar")
+	place_thorn["kind"] = "stronghold"
+	place_thorn["pos"] = Vector2i(8, 100)
+	place_thorn["name"] = "Astral Spire"
+	var at_den: Dictionary = named_place.node_at(
+		Vector2i(13, 100))
+	var at_home: Dictionary = named_place.node_at(
+		Vector2i(8, 100))
+	var place_preview: String = named_place.node_preview(
+		Vector2i(13, 100))
+	named_place.warband_pos = Vector2i(13, 100)
+	var place_gate: Dictionary = named_place.can_fight(
+		at_den)
+	named_place.resolve_battle(at_den, true, [], 0)
+	check("node identity reads spec, not the record",
+		String(at_den.get("id", "")) == "den_briar"
+		and String(at_home.get("id", "")) == "homestead"
+		and place_preview.contains("1 Briar")
+		and bool(place_gate.get("ok", false))
+		and int(named_place.inventory["heirloom_core"]) == 0
+		and int(place_thorn["respawn_days"]) == 2
+		and named_place.log_lines.has("Won at Thorn Den."))
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.
