@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 306,
+ "file_count": 307,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13332,
-   "bytes": 406392
+   "lines": 13362,
+   "bytes": 407162
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4122,
-   "bytes": 197055,
+   "lines": 4164,
+   "bytes": 199123,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1406,
-   "bytes": 51447,
+   "lines": 1419,
+   "bytes": 52050,
    "functions": [
     {
      "name": "_ready",
@@ -5803,8 +5803,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3479,
-   "bytes": 142989,
+   "lines": 3519,
+   "bytes": 144586,
    "functions": [
     {
      "name": "check",
@@ -10972,6 +10972,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Kill-count render (TODO 8): a resolve at the Thorn Den naming nine dead where one foe stood. Core pays one meat, one kill of XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/killcount_render.gd -- portrait"
+  },
+  {
+   "path": "tools/koday_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2104,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Koday render (TODO 8): a mangled record naming ko_days 99 and junk hungry, beside an honest knocked-out hungry creature. The heal clamps to the day battle pays; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/koday_render.gd -- portrait"
   },
   {
    "path": "tools/kofuse_render.gd",

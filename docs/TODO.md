@@ -4115,6 +4115,25 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Knockout is a day, hunger is a fact 2026-12-29
+  (watchdog): empire-runs-itself audit. Gambit lines
+  stood real, but ko_days and hungry loaded as named:
+  a record naming 99 (mangled save) benched a creature
+  for a season against the knockout-a-day law, a dict
+  ko_days crashed every int() read of it, and junk
+  hungry read as starving. Load clamps ko_days to the
+  one day battle pays, junk types stand at zero, and
+  hungry stands only as a real bool; an honest
+  knocked-out hungry creature stands as control. Pin
+  in test_empire, red before green (269 PASS, 1 FAIL
+  to 270/0); render tool tools/koday_render.gd. 23 of
+  23 suites green, zero script errors (3,102 PASS
+  counted suite by suite); eyes map both orientations,
+  Day 1 Move 30, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

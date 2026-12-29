@@ -862,6 +862,46 @@ func _init() -> void:
 			== "head"
 		and gambits_lines[2].get("on") == false)
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Knockout is a day, hunger is a fact (2026-12-29
+	# watchdog): gambit lines stood real, but ko_days and
+	# hungry loaded as named, so a record naming 99
+	# (mangled save) benched a creature for a season
+	# against the knockout-a-day law, a dict ko_days
+	# crashed every int() read of it, and junk hungry
+	# read as starving. Load clamps ko_days to the one
+	# day battle pays, junk types stand at zero, and
+	# hungry stands only as a real bool. An honest
+	# knocked-out hungry creature stands as control.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "seasoned", "name": "Seasoned",
+				"dominant": "kiln", "ko_days": 99,
+				"hungry": "yes"},
+			{"id": "junked", "name": "Junked",
+				"dominant": "briar", "ko_days": {"x": 1},
+				"hungry": 7},
+			{"id": "honestko", "name": "Honestko",
+				"dominant": "shell", "ko_days": 1,
+				"hungry": true}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_koday = GameState.new()
+	var koday_ok: bool = gs_koday.load_game(
+		"user://test_roster_save.json")
+	check("knockout is a day, hunger is a fact",
+		koday_ok
+		and gs_koday.roster().size() == 3
+		and gs_koday.roster()[0].get("ko_days") == 1
+		and gs_koday.roster()[0].get("hungry") == false
+		and gs_koday.roster()[1].get("ko_days") == 0
+		and gs_koday.roster()[1].get("hungry") == false
+		and gs_koday.roster()[2].get("ko_days") == 1
+		and gs_koday.roster()[2].get("hungry") == true)
+	gs_koday.free()
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while

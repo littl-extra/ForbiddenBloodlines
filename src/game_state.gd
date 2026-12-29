@@ -1294,6 +1294,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 					line["on"] = bool(raw_line["on"])
 				gambit_lines.append(line)
 		creature["gambits"] = gambit_lines
+		# Knockout is a day, hunger is a fact: gambit
+		# lines stood real, but ko_days and hungry loaded
+		# as named, so a record naming 99 (mangled save)
+		# benched a creature for a season against the
+		# knockout-a-day law, a dict ko_days crashed
+		# every int() read of it, and junk hungry read
+		# as starving. Battle pays one day at most;
+		# clamp to it, junk types stand at zero, and
+		# hungry stands only as a real bool.
+		creature["ko_days"] = SaveClean.clamped_int(
+			creature.get("ko_days"), 0, 1, 0)
+		creature["hungry"] = creature.get("hungry") is bool \
+			and bool(creature.get("hungry"))
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()
