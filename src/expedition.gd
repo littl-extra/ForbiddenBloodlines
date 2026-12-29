@@ -28,6 +28,7 @@ const BATTLE_KEYS := ["hp", "max_hp", "power", "guard",
 	"keep", "warlord", "captured", "ko", "dead",
 	"stun_turns", "stun_gate", "shocked_since_turn",
 	"tarred_since_turn", "moved_this_turn",
+	"moved_by_hand", "walk_steps",
 	"slipstream_active", "heat_stacks", "shield",
 	"counter_used", "poison_source", "facing",
 	"player_avatar", "pos"]

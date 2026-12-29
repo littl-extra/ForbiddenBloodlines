@@ -3696,5 +3696,44 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_battleride_save.json")
 
+	# Every battle-minted key leaves the roster
+	# (2026-12-29 watchdog): BATTLE_KEYS named the
+	# battle fields a fight mints, but moved_by_hand
+	# and walk_steps were missing from the list, so a
+	# captured creature that had marched joined the
+	# roster carrying its walk count, and a plain
+	# roster record naming both loaded as named and
+	# saved them back forever. The list is the one
+	# seam both heals read; complete it. An honest
+	# record stands as control.
+	var march_file := FileAccess.open(
+		"user://test_marchkeys_save.json", FileAccess.WRITE)
+	march_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "marcher", "name": "Marcher",
+				"dominant": "kiln",
+				"moved_by_hand": true, "walk_steps": 7},
+			{"id": "honest", "name": "Honest",
+				"dominant": "briar"}]},
+		"homestead": {}}))
+	march_file.close()
+	var gs_march = GameState.new()
+	var march_ok: bool = gs_march.load_game(
+		"user://test_marchkeys_save.json")
+	var marcher: Dictionary = gs_march.roster()[0] \
+		if march_ok and gs_march.roster().size() == 2 else {}
+	var honest_marcher: Dictionary = gs_march.roster()[1] \
+		if march_ok and gs_march.roster().size() == 2 else {}
+	check("every battle-minted key leaves the roster",
+		march_ok and gs_march.roster().size() == 2
+		and not marcher.has("moved_by_hand")
+		and not marcher.has("walk_steps")
+		and String(honest_marcher.get("id", "")) == "honest"
+		and String(honest_marcher.get("team", "")) == "player")
+	gs_march.free()
+	DirAccess.remove_absolute(
+		"user://test_marchkeys_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
