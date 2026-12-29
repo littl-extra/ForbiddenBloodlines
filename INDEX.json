@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 269,
+ "file_count": 270,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12232,
-   "bytes": 376930
+   "lines": 12260,
+   "bytes": 377688
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3388,
-   "bytes": 161868,
+   "lines": 3410,
+   "bytes": 162871,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 942,
-   "bytes": 34809,
+   "lines": 959,
+   "bytes": 35463,
    "functions": [
     {
      "name": "_init",
@@ -3369,70 +3369,76 @@
      "args": ""
     },
     {
+     "name": "_canonical_node",
+     "line": 440,
+     "args": "node: Dictionary",
+     "doc": "The node a caller names is read against the map, never taken on faith: an invented stronghold dict at the warband's feet paid its Core at home, and a copy of a den paid again because the real den never emptied. One truth: the canonical node by id, its place, kind, and claimed state core's own."
+    },
+    {
      "name": "can_fight",
-     "line": 434,
+     "line": 446,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 483,
+     "line": 496,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 509,
+     "line": 522,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 521,
+     "line": 534,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 532,
+     "line": 545,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
     },
     {
      "name": "heal_record",
-     "line": 577,
+     "line": 590,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 621,
+     "line": 634,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 861,
+     "line": 878,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 871,
+     "line": 888,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 884,
+     "line": 901,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 908,
+     "line": 925,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 941,
+     "line": 958,
      "args": "line: String"
     }
    ],
@@ -5811,8 +5817,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1297,
-   "bytes": 55364,
+   "lines": 1341,
+   "bytes": 57258,
    "functions": [
     {
      "name": "check",
@@ -9868,6 +9874,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Empty Thorn Den render (TODO 8): day one, the Thorn Den won without a capture and standing empty, so the objective stops naming it and agrees with the ring on a live den. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/emptythorn_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fakenode_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 2032,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fake-node render (TODO 8): an invented stronghold dict at the warband's feet at home. Core reads the canonical node by id, so the resolve refuses and pays no Core, meat, or XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fakenode_render.gd -- portrait"
   },
   {
    "path": "tools/farm_render.gd",

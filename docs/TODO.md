@@ -3358,6 +3358,28 @@ does not ship. Introduce the consumers.
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
 
+- Node named is the node on the map 2026-12-28
+  (watchdog): empire-runs-itself audit. Captures,
+  kills, and fighters were read against core truth,
+  but the node dict itself was taken on faith: a
+  stronghold dict invented at the warband's feet
+  paid its Heirloom Core at home, and a copy of the
+  Thorn Den paid again because the real den never
+  emptied. Core reads the canonical node by id now,
+  in can_fight and resolve alike, so an invented or
+  moved node refuses and a copy resolves against
+  the real node once. Pins in test_expedition, red
+  before green, the copy's first win paying as
+  control; render tool tools/fakenode_render.gd.
+  23 of 23 suites green, zero script errors (3,111
+  PASS counted suite by suite); eyes map both
+  orientations, Fight dimmed at home, Thorn Den
+  chip whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

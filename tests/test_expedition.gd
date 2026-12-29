@@ -633,6 +633,50 @@ func _init() -> void:
 		and int(joined_stats.get("power", 999)) <= 40
 		and int(joined_stats.get("speed", 999)) <= 20)
 
+	# The node named at resolve is the node on the map,
+	# in core too: captures, kills, and fighters were
+	# all read against core truth, but the node dict
+	# itself was taken on faith, so a stronghold dict
+	# invented at the warband's feet paid its Core at
+	# home, and a copy of the Thorn Den paid again
+	# because the real den never emptied. Core reads
+	# the canonical node by id: an invented or moved
+	# node refuses, a copy resolves against the real
+	# node once. The copy's first win paying is the
+	# positive control.
+	var fake_world = Expedition.new(54)
+	var invented := {"id": "stronghold_swarm",
+		"kind": "stronghold", "pos": fake_world.warband_pos,
+		"bloodlines": [], "yield": {},
+		"name": "Swarm Stronghold", "claimed": false,
+		"guarded": false, "guard_name": "",
+		"raided": false, "respawn_days": 0,
+		"cleared": false}
+	var fake_result: Dictionary = fake_world.resolve_battle(
+		invented, true, [], 3)
+	check("invented node pays nothing at home",
+		not bool(fake_world.can_fight(invented)["ok"])
+		and bool(fake_result.get("refused", false))
+		and int(fake_result.get("xp", -1)) == 0
+		and int(fake_world.inventory["heirloom_core"]) == 0
+		and int(fake_world.inventory["raw_meat"]) == 0
+		and not bool(fake_world.node_by_id(
+			"stronghold_swarm")["claimed"]))
+	var copy_world = Expedition.new(55)
+	var copy_den: Dictionary = copy_world.node_by_id(
+		"den_briar")
+	copy_world.warband_pos = copy_den["pos"]
+	var first_copy: Dictionary = copy_world.resolve_battle(
+		copy_den.duplicate(true), true, [], 1)
+	var second_copy: Dictionary = copy_world.resolve_battle(
+		copy_den.duplicate(true), true, [], 1)
+	check("node copy resolves once, against the real node",
+		int(first_copy.get("xp", 0)) == 35
+		and int(copy_den["respawn_days"]) > 0
+		and bool(second_copy.get("refused", false))
+		and int(second_copy.get("xp", -1)) == 0
+		and int(copy_world.inventory["raw_meat"]) == 1)
+
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1
 	world.end_day()

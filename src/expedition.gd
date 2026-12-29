@@ -431,7 +431,20 @@ func _any_stronghold_claimed() -> bool:
 	return false
 
 
+## The node a caller names is read against the map,
+## never taken on faith: an invented stronghold dict
+## at the warband's feet paid its Core at home, and a
+## copy of a den paid again because the real den
+## never emptied. One truth: the canonical node by
+## id, its place, kind, and claimed state core's own.
+func _canonical_node(node: Dictionary) -> Dictionary:
+	if node.is_empty():
+		return {}
+	return node_by_id(String(node.get("id", "")))
+
+
 func can_fight(node: Dictionary) -> Dictionary:
+	node = _canonical_node(node)
 	if node.is_empty():
 		return {"ok": false, "reason": "no node here"}
 	if warband_pos != node["pos"]:
@@ -641,6 +654,10 @@ static func award_xp(creature: Dictionary, amount: int) -> int:
 
 func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		dead_wild: int, fighter_ids: Array = []) -> Dictionary:
+	# Resolve against the real node, so the claim,
+	# respawn, and rewards land on the map once,
+	# however the call arrives (see _canonical_node).
+	node = _canonical_node(node)
 	# The gate lives in core, not the Fight button: a
 	# resolve below can_fight (sealed Spire, home ground,
 	# claimed node, empty den, warband elsewhere) pays
