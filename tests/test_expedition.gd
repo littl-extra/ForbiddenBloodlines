@@ -681,6 +681,29 @@ func _init() -> void:
 		named_world.roster.size() == named_before + 1
 		and String(named_world.roster.back().get(
 			"name", "")) == String(misnamed["species"]))
+	# And no meal credit: meal_rest is earned by eating
+	# (Tireless rests fed the dawn after a meal), but the
+	# record named at resolve could carry it in, so a
+	# Tireless capture rested fed its first dawn without
+	# ever eating. A wild foe has eaten nothing of yours;
+	# the trait itself is real and crosses (control).
+	var unfed_world = Expedition.new(57)
+	var unfed_den: Dictionary = unfed_world.node_by_id(
+		"den_briar")
+	unfed_world.warband_pos = unfed_den["pos"]
+	var credited: Dictionary = unfed_world.battle_roster(
+		unfed_den).filter(
+		func(u): return u.get("wild", false))[0].duplicate(true)
+	credited["trait"] = "tireless"
+	credited["meal_rest"] = true
+	var unfed_before: int = unfed_world.roster.size()
+	unfed_world.resolve_battle(unfed_den, true, [credited], 0)
+	check("capture joins with no meal credit",
+		unfed_world.roster.size() == unfed_before + 1
+		and String(unfed_world.roster.back().get(
+			"trait", "")) == "tireless"
+		and not bool(unfed_world.roster.back().get(
+			"meal_rest", true)))
 	# A capture joins once, identity included: the
 	# join-once gate read ids, but an empty id skipped
 	# it, so the same nameless Mire named twice at the

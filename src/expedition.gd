@@ -873,6 +873,12 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		joined.erase("look")
 		joined["ko_days"] = 0
 		joined["hungry"] = false
+		# No meal credit either: meal_rest is earned by
+		# eating (Tireless rests fed the dawn after a
+		# meal), so a record carrying it in rested fed
+		# its first dawn without ever eating. The trait
+		# is the foe's own and crosses; the credit is not.
+		joined["meal_rest"] = false
 		roster.append(joined)
 	if not won:
 		_log("Driven off %s." % node["name"])

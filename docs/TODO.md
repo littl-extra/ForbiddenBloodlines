@@ -3497,6 +3497,25 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Capture joins with no meal credit 2026-12-28
+  (watchdog): empire-runs-itself audit. Captures
+  joined wild-shaped, unmarked, awake, own-faced,
+  and own-named, but meal_rest crossed the net:
+  it is earned by eating (Tireless rests fed the
+  dawn after a meal), so a Tireless capture named
+  with the credit rested fed its first dawn
+  without ever eating. The trait is the foe's own
+  and crosses; the credit clears. Pin in
+  test_expedition, red before green (175 PASS, 1
+  FAIL to 176/0), trait as control; render tool
+  tools/mealcredit_render.gd. 23 of 23 suites
+  green, zero script errors (3,119 PASS counted
+  suite by suite); eyes map both orientations,
+  Old Farmstead chip whole, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

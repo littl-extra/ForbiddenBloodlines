@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 276,
+ "file_count": 277,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12431,
-   "bytes": 382449
+   "lines": 12459,
+   "bytes": 383117
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3510,
-   "bytes": 167521,
+   "lines": 3546,
+   "bytes": 169237,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 988,
-   "bytes": 36884,
+   "lines": 994,
+   "bytes": 37164,
    "functions": [
     {
      "name": "_init",
@@ -3416,24 +3416,24 @@
     },
     {
      "name": "craft_net",
-     "line": 913,
+     "line": 919,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 930,
+     "line": 936,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 954,
+     "line": 960,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 987,
+     "line": 993,
      "args": "line: String"
     }
    ],
@@ -5812,8 +5812,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1486,
-   "bytes": 63617,
+   "lines": 1509,
+   "bytes": 64631,
    "functions": [
     {
      "name": "check",
@@ -11012,6 +11012,34 @@
    ],
    "extends": "SceneTree",
    "doc": "March preview render: ask a full day's march east (30 road hexes), camera on the road's midpoint. The dotted preview must run unbroken from the warband to the destination chip, never stopping short where the dot pool used to run out. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/marchpreview_render.gd -- portrait"
+  },
+  {
+   "path": "tools/mealcredit_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1987,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 12,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 16,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Meal-credit render (TODO 8): a resolve at the Thorn Den naming the fielded Briar as Tireless with meal_rest set. Core joins it with no meal credit. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealcredit_render.gd -- portrait"
   },
   {
    "path": "tools/movetiles_render.gd",
