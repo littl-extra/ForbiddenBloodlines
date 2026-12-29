@@ -384,6 +384,39 @@ func _init() -> void:
 		and int(dup_pay.inventory.get("fiber", 0)) == 2
 		and int(dup_pay.inventory.get("wheat_seed", 0)) == 2
 		and int(dup_pay.inventory.get("wood", 0)) == 3)
+	# Defenders are the spec, not the record: daily pay
+	# read spec yield, but the fight, the preview words,
+	# and the capture/kill cap still read the bloodlines
+	# named in the node record, so a Thorn Den record
+	# naming nine Kiln (mangled save) fielded nine Kiln
+	# on day one and paid nine kills, and an emptied
+	# record fielded nobody. Spec fields one Briar
+	# either way; the emptied record is the control.
+	var named_foes = Expedition.new(42)
+	var thorn: Dictionary = named_foes.node_by_id("den_briar")
+	thorn["bloodlines"] = ["kiln", "kiln", "kiln", "kiln",
+		"kiln", "kiln", "kiln", "kiln", "kiln"]
+	var fielded: Array = named_foes.battle_roster(thorn).filter(
+		func(u): return u.get("wild", false))
+	var preview_words: String = named_foes.node_preview(
+		thorn["pos"])
+	named_foes.warband_pos = thorn["pos"]
+	named_foes.resolve_battle(thorn, true, [], 9)
+	var emptied = Expedition.new(42)
+	var empty_thorn: Dictionary = emptied.node_by_id("den_briar")
+	empty_thorn["bloodlines"] = []
+	var empty_fielded: Array = emptied.battle_roster(
+		empty_thorn).filter(
+		func(u): return u.get("wild", false))
+	check("defenders read spec, not the record",
+		fielded.size() == 1
+		and String(fielded[0].get("dominant", "")) == "briar"
+		and preview_words.contains("1 Briar")
+		and not preview_words.contains("Kiln")
+		and int(named_foes.inventory["raw_meat"]) == 1
+		and empty_fielded.size() == 1
+		and String(empty_fielded[0].get(
+			"dominant", "")) == "briar")
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

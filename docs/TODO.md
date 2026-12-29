@@ -3672,6 +3672,25 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in item
   8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Defenders read spec, not the record 2026-12-29
+  (watchdog): empire-runs-itself audit. Daily pay read
+  spec yield, but the fight, preview words, defender
+  presence and body, and the capture/kill cap still
+  read the bloodlines named in the node record: a
+  Thorn Den record naming nine Kiln (mangled save)
+  fielded nine Kiln on day one and paid nine kills,
+  and an emptied record fielded nobody. One spec
+  read owns all five now; emptied record still fields
+  its one Briar as control. Pin in test_expedition,
+  red before green (184 PASS, 1 FAIL to 185/0);
+  render tool tools/specfoes_render.gd. 23 of 23
+  suites green, zero script errors (3,130 PASS counted
+  suite by suite); eyes map both orientations, Thorn
+  Den chip whole, Fight live. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

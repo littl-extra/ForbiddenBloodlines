@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 285,
+ "file_count": 286,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12691,
-   "bytes": 388786
+   "lines": 12731,
+   "bytes": 390190
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2354,
-   "bytes": 82464,
+   "lines": 2365,
+   "bytes": 82879,
    "functions": [
     {
      "name": "_ready",
@@ -151,161 +151,161 @@
     },
     {
      "name": "patrol_gait",
-     "line": 1241,
+     "line": 1249,
      "args": "kind: String",
      "doc": "Pure: a defender's guard-post patrol, a flattened oval in front of its building, heading along travel so the turn at each end is a turn and not a snap. Dens pace quick, stronghold warlords slow and wide. The oval stays inside the hex (radius 0.56) around the post. Pure: how hard a defender's legs wo"
     },
     {
      "name": "_marching_roster",
-     "line": 1319,
+     "line": 1327,
      "args": "",
      "doc": "Who is actually marching: the core marching_squad truth, squad assignment, awake, capped. Workers and the knocked out stay off the map, same gate Fight uses; with nobody marching the file is empty, never roster[0] dressed as marching while Fight says nobody is marching."
     },
     {
      "name": "_sync_warband",
-     "line": 1323,
+     "line": 1331,
      "args": ""
     },
     {
      "name": "_march_sample",
-     "line": 1362,
+     "line": 1370,
      "args": "s: float",
      "doc": "Position and heading at arc length s along the march path. Negative s trails behind the start, which is where the file stands before the first step and at rest."
     },
     {
      "name": "_place_warband",
-     "line": 1383,
+     "line": 1391,
      "args": ""
     },
     {
      "name": "_unhandled_input",
-     "line": 1399,
+     "line": 1407,
      "args": "event: InputEvent",
      "doc": "Mouse only: touch arrives emulated as mouse."
     },
     {
      "name": "point_blocked",
-     "line": 1485,
+     "line": 1493,
      "args": "at: Vector2, rects: Array",
      "doc": "A tap is eaten only by a visible control actually under it. Pure over rects so the rule is pinned headless."
     },
     {
      "name": "_tap_blocked",
-     "line": 1492,
-     "args": "at: Vector2"
-    },
-    {
-     "name": "_march_to",
      "line": 1500,
      "args": "at: Vector2"
     },
     {
+     "name": "_march_to",
+     "line": 1508,
+     "args": "at: Vector2"
+    },
+    {
      "name": "_ask_march",
-     "line": 1523,
+     "line": 1531,
      "args": "cell: Vector2i"
     },
     {
      "name": "_place_march_chip",
-     "line": 1575,
+     "line": 1583,
      "args": "",
      "doc": "Anchor the chip over its destination hex. Called on ask and every frame while wanted, so pan, pinch zoom, and orientation flips carry it with the place. Edge clamp and pointer slide are pure in march_chip.gd."
     },
     {
      "name": "_cancel_march",
-     "line": 1610,
+     "line": 1618,
      "args": ""
     },
     {
      "name": "march_haptic_ms",
-     "line": 1621,
+     "line": 1629,
      "args": "",
      "doc": "A confirmed march answers in the hand with one short buzz through the toolbox haptics addon; a refused march stays silent, so the buzz means the road was really paid for."
     },
     {
      "name": "_buzz_march",
-     "line": 1625,
+     "line": 1633,
      "args": ""
     },
     {
      "name": "_confirm_march",
-     "line": 1632,
+     "line": 1640,
      "args": ""
     },
     {
      "name": "_fight",
-     "line": 1664,
+     "line": 1672,
      "args": ""
     },
     {
      "name": "hex_to_world",
-     "line": 1698,
+     "line": 1706,
      "args": "pos: Vector2i, level: int = 0",
      "doc": "Odd-r pointy-top hex, same gapless tiling as battle."
     },
     {
      "name": "terrain_color",
-     "line": 1728,
+     "line": 1736,
      "args": "pos: Vector2i"
     },
     {
      "name": "ground_y",
-     "line": 1734,
+     "line": 1742,
      "args": "pos: Vector2i",
      "doc": "Explored ground height at a hex, fog-flat zero anywhere unexplored so height never leaks."
     },
     {
      "name": "road_dir",
-     "line": 1742,
+     "line": 1750,
      "args": "pos: Vector2i",
      "doc": "Road direction at a hex from neighbor kinds, so ruts run along the road. East-west wins ties; the stronghold branch reads north-south on its own."
     },
     {
      "name": "_decor_mesh",
-     "line": 1756,
+     "line": 1764,
      "args": "family: String"
     },
     {
      "name": "decor_shader_code",
-     "line": 1819,
+     "line": 1827,
      "args": "family: String",
      "doc": "Living decor material per family: canopy, tuft, and reed sway in one wind; pool water shimmers; rock, trunk, rut, and stone stay still. Instance color carries tint through COLOR in both shaders."
     },
     {
      "name": "_build_static",
-     "line": 1863,
+     "line": 1871,
      "args": ""
     },
     {
      "name": "_paint_tiles",
-     "line": 1984,
+     "line": 1992,
      "args": "",
      "doc": "Fog paint, diffed: hexes explored since last paint rise to terrain height, wear true color, shed the fog cap, and grow their decor. Everything else was born fogged and stays flat uniform mist ground."
     },
     {
      "name": "_clock_fraction",
-     "line": 2045,
+     "line": 2053,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 2052,
+     "line": 2060,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2285,
+     "line": 2296,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2296,
+     "line": 2307,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2318,
+     "line": 2329,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3681,
-   "bytes": 175671,
+   "lines": 3702,
+   "bytes": 176701,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1066,
-   "bytes": 40171,
+   "lines": 1081,
+   "bytes": 40691,
    "functions": [
     {
      "name": "_init",
@@ -3359,99 +3359,105 @@
     },
     {
      "name": "_yield_line",
-     "line": 423,
+     "line": 424,
      "args": "node: Dictionary",
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words. Spec yield, same read end_day pays, so the words never promise what the day does not pay."
     },
     {
      "name": "_claimed_stronghold_count",
-     "line": 439,
+     "line": 440,
      "args": "",
      "doc": "Claimed strongholds are the two named holds, read by id like the Spire gate: a duplicate of one hold or an invented claimed stronghold in the node list is not a conquest, however the list arrived."
     },
     {
      "name": "_any_stronghold_claimed",
-     "line": 449,
+     "line": 450,
      "args": ""
     },
     {
      "name": "_named_nodes",
-     "line": 459,
+     "line": 460,
      "args": "",
      "doc": "The map's places are the named specs, read by id in spec order: a duplicate or invented record in the node list (mangled save) is not a place, however the list arrived. Daily pay, the raid roll, respawn, and the guard watch all read this list, never the raw one, so no place pays or eats a watch slot"
     },
     {
      "name": "_spec_yield",
-     "line": 471,
+     "line": 472,
      "args": "id: String",
      "doc": "A node's daily pay is its spec yield, not the yield named in its record: a record naming 99 fiber paid 99 a day. One source, the spec table."
     },
     {
+     "name": "spec_bloodlines",
+     "line": 485,
+     "args": "id: String",
+     "doc": "A node's defenders are its spec bloodlines, not the list named in its record: a Thorn Den record naming nine Kiln fielded nine Kiln on day one, previewed them, and paid nine kills, and an emptied record fielded nobody. Preview, battle, and resolve all read this list, one source, the spec table."
+    },
+    {
      "name": "_canonical_node",
-     "line": 484,
+     "line": 498,
      "args": "node: Dictionary",
      "doc": "The node a caller names is read against the map, never taken on faith: an invented stronghold dict at the warband's feet paid its Core at home, and a copy of a den paid again because the real den never emptied. One truth: the canonical node by id, its place, kind, and claimed state core's own."
     },
     {
      "name": "can_fight",
-     "line": 490,
+     "line": 504,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 540,
+     "line": 554,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 566,
+     "line": 580,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 574,
+     "line": 588,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 590,
+     "line": 604,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag. The defenders are the node on the map, never the dict named: a den dict wearing stronghold kind fielded warlords below the scene, and an invented den fielded foes that exist nowhere. Can"
     },
     {
      "name": "heal_record",
-     "line": 638,
+     "line": 653,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 682,
+     "line": 697,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 984,
+     "line": 999,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 1001,
+     "line": 1016,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 1031,
+     "line": 1046,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1065,
+     "line": 1080,
      "args": "line: String"
     }
    ],
@@ -5832,8 +5838,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1681,
-   "bytes": 72306,
+   "lines": 1714,
+   "bytes": 73768,
    "functions": [
     {
      "name": "check",
@@ -12241,6 +12247,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on skin renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../skins_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
+  },
+  {
+   "path": "tools/specfoes_render.gd",
+   "kind": "gd",
+   "lines": 52,
+   "bytes": 1554,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Spec-foes render (TODO 8): Thorn Den record naming nine Kiln. Preview words and the pacing defender read spec defenders: one Briar. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/specfoes_render.gd -- portrait"
   },
   {
    "path": "tools/spiregate_render.gd",

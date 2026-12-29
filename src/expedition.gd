@@ -405,7 +405,8 @@ func node_preview(pos: Vector2i) -> String:
 func _defenders_line(node: Dictionary) -> String:
 	var order: Array = []
 	var counts := {}
-	for bloodline in node["bloodlines"]:
+	for bloodline in spec_bloodlines(
+			String(node.get("id", ""))):
 		var id := String(bloodline)
 		if not counts.has(id):
 			order.append(id)
@@ -473,6 +474,19 @@ func _spec_yield(id: String) -> Dictionary:
 		if String(spec[0]) == id:
 			return spec[4]
 	return {}
+
+
+## A node's defenders are its spec bloodlines, not the
+## list named in its record: a Thorn Den record naming
+## nine Kiln fielded nine Kiln on day one, previewed
+## them, and paid nine kills, and an emptied record
+## fielded nobody. Preview, battle, and resolve all
+## read this list, one source, the spec table.
+static func spec_bloodlines(id: String) -> Array:
+	for spec in NODE_SPECS:
+		if String(spec[0]) == id:
+			return (spec[3] as Array).duplicate()
+	return []
 
 
 ## The node a caller names is read against the map,
@@ -617,7 +631,8 @@ func battle_roster(node: Dictionary) -> Array:
 		units.append_array(warlord_squad(kind))
 		return units
 	var wild_spots := [Vector2i(20, 10), Vector2i(20, 7), Vector2i(20, 13)]
-	var bloodlines: Array = node["bloodlines"]
+	var bloodlines: Array = spec_bloodlines(
+		String(node["id"]))
 	for i in range(bloodlines.size()):
 		_capture_serial += 1
 		var wild = Creatures.wild(String(bloodlines[i]), wild_spots[i % wild_spots.size()],
@@ -773,7 +788,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# captures cap at the field the node fields.
 	var foes_fielded: int = warlord_squad("swarm").size() \
 		if String(node["kind"]) in ["stronghold", "spire"] \
-		else (node["bloodlines"] as Array).size()
+		else spec_bloodlines(String(node["id"])).size()
 	# And captures are the foes fielded, not just as
 	# many: a Kiln wild named at the one-Briar Thorn
 	# Den joined, handing any bloodline to day one.
@@ -783,7 +798,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 	# there however it is named.
 	var fielded_left: Array = [] \
 		if String(node["kind"]) in ["stronghold", "spire"] \
-		else (node["bloodlines"] as Array).duplicate()
+		else spec_bloodlines(String(node["id"]))
 	var accepted: Array = []
 	var accepted_ids: Array = []
 	for creature in captured:

@@ -1222,7 +1222,15 @@ static func defender_shown(node: Dictionary) -> bool:
 	if kind not in ["den", "farmstead", "sawmill", "mine",
 			"stronghold"]:
 		return false
-	if (node.get("bloodlines", []) as Array).is_empty():
+	# Presence reads spec defenders for a named node,
+	# like the fight fields: an emptied record still
+	# has its foe standing there, a record naming
+	# other bloodlines does not change who paces.
+	var foes: Array = Expedition.spec_bloodlines(
+		String(node.get("id", "")))
+	if foes.is_empty():
+		foes = node.get("bloodlines", [])
+	if foes.is_empty():
 		return false
 	if kind == "den":
 		return int(node.get("respawn_days", 0)) <= 0
@@ -2095,9 +2103,12 @@ func _rebuild() -> void:
 					else "wall"
 				preview = world.warlord_squad(squad_kind)[0]
 			else:
+				var lead: Array = Expedition \
+					.spec_bloodlines(String(node["id"]))
 				preview = {"id": "preview_%s" % node["id"],
 					"name": node["name"],
-					"dominant": node["bloodlines"][0],
+					"dominant": lead[0] if not lead.is_empty()
+						else node["bloodlines"][0],
 					"second": "", "parts": {}}
 			var guard_body := CreatureBody.build(preview)
 			guard_body.scale = Vector3.ONE \
