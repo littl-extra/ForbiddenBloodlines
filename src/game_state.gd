@@ -1008,7 +1008,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# Fresh defaults underneath: any field the save mangled
 	# falls back to a playable value, never a script error.
 	new_game()
-	inventory = SaveClean.int_map(parsed.get("inventory"), 0, 999999)
+	# Pantry holds the named items: load replaced the
+	# fresh pantry wholesale, so a partial record left
+	# named items missing where battle, map, and craft
+	# read keys directly (a script error, not an empty
+	# shelf), and an invented item stood in the pantry.
+	# The fresh keys are the named set; a missing or
+	# junk-typed count stands at zero, never refilled
+	# to the starter grant, and honest counts stand.
+	var saved_pantry := SaveClean.int_map(
+		parsed.get("inventory"), 0, 999999,
+		inventory.keys())
+	for item in inventory:
+		inventory[item] = int(saved_pantry.get(item, 0))
 	homestead.inventory = inventory
 	expedition.inventory = inventory
 	# Codex rows are real retired parents: a junk row

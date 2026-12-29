@@ -388,8 +388,14 @@ func _init() -> void:
 	junk.close()
 	var gs9 = GameState.new()
 	check("junk save still loads playable", gs9.load_game("user://test_junk_save.json"))
+	# Pantry holds the named items (2026-12-29 watchdog):
+	# a junk-typed count stands at zero, present, because
+	# battle, map, and craft read pantry keys directly and
+	# a missing key is a script error, not an empty shelf.
 	check("junk inventory keeps only real counts",
-		int(gs9.inventory.get("net", 0)) == 3 and not gs9.inventory.has("wood"))
+		int(gs9.inventory.get("net", 0)) == 3
+		and gs9.inventory.has("wood")
+		and int(gs9.inventory.get("wood", -1)) == 0)
 	# March purse clamps to the day's grant (2026-12-29
 	# watchdog): 99 named in a save is three days of road.
 	check("junk day and march fall back clamped",
@@ -433,6 +439,37 @@ func _init() -> void:
 		and not gs_junk_codex.gambits_unlocked()
 		and not gs_junk_codex.workers_unlocked())
 	DirAccess.remove_absolute("user://test_codex_save.json")
+	# Pantry holds the named items (2026-12-29 watchdog):
+	# load replaced the fresh pantry wholesale, so a
+	# partial record left named items missing where
+	# battle, map, and craft read keys directly (script
+	# error), and an invented item stood in the pantry.
+	# Missing named items stand at zero, never refilled
+	# to the starter grant; an honest count stands.
+	var pantry_file := FileAccess.open(
+		"user://test_pantry_save.json", FileAccess.WRITE)
+	pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wood": 5, "void_gem": 7,
+			"net": "lots"},
+		"expedition": {}, "homestead": {}}))
+	pantry_file.close()
+	var gs_fresh_pantry = GameState.new()
+	gs_fresh_pantry.new_game(31)
+	var gs_pantry = GameState.new()
+	check("pantry holds only the named items",
+		gs_pantry.load_game("user://test_pantry_save.json")
+		and int(gs_pantry.inventory.get("wood", 0)) == 5
+		and not gs_pantry.inventory.has("void_gem")
+		and gs_pantry.inventory.size()
+			== gs_fresh_pantry.inventory.size()
+		and int(gs_pantry.inventory.get("net", -1)) == 0
+		and int(gs_pantry.inventory.get("stone", -1)) == 0
+		and int(gs_pantry.inventory.get(
+			"heirloom_core", -1)) == 0
+		and int(gs_pantry.inventory.get(
+			"wheat_seed", -1)) == 0)
+	DirAccess.remove_absolute("user://test_pantry_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while

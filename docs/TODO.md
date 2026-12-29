@@ -3959,6 +3959,28 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Pantry holds the named items 2026-12-29
+  (watchdog): empire-runs-itself audit. Codex rows
+  were real retired parents, but the pantry loaded
+  as named: load replaced the fresh pantry wholesale,
+  so a partial record (mangled save) left named items
+  missing where battle, map, and craft read keys
+  directly, a script error not an empty shelf, and an
+  invented item stood in the pantry. The fresh keys
+  are the named set; missing or junk-typed counts
+  stand at zero, never refilled to the starter grant,
+  honest counts stand. Pins in test_empire, red
+  before green (260 PASS, 2 FAIL to 262/0), stale
+  junk-inventory pin re-ruled same slice (wood stands
+  present at zero); render tool
+  tools/namedpantry_render.gd. 23 of 23 suites green,
+  zero script errors (3,149 PASS counted suite by
+  suite); eyes map both orientations, Wood 5, Fiber
+  0, Nets 0 whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

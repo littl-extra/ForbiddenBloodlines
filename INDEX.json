@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 299,
+ "file_count": 300,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13134,
-   "bytes": 401352
+   "lines": 13162,
+   "bytes": 402045
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3970,
-   "bytes": 189795,
+   "lines": 4011,
+   "bytes": 191756,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1140,
-   "bytes": 41285,
+   "lines": 1152,
+   "bytes": 41802,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3050,
-   "bytes": 126817,
+   "lines": 3087,
+   "bytes": 128374,
    "functions": [
     {
      "name": "check",
@@ -11466,6 +11466,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-hens render (TODO 8): a timer past laying, a keyless hen, junk and negative eggs, a fifth hen. The heal keeps the four named hens and the honest egg only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedhens_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedpantry_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1933,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-pantry render (TODO 8): a partial pantry record naming wood, an invented void gem, and a junk-typed net count. The heal keeps the named items only, missing counts at zero; the map pantry rows read real keys. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedpantry_render.gd -- portrait"
   },
   {
    "path": "tools/namedpay_render.gd",
