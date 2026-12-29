@@ -4065,6 +4065,33 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Identity is real identity 2026-12-29
+  (watchdog): empire-runs-itself audit. Parts stood
+  in their slots, but species, trait, signature,
+  immunity, lineage, and the look genome loaded as
+  named: a tier 1 record (mangled save) stood as an
+  invented species with an invented trait, a
+  signature and immunity no fusion paid, three
+  parents, and a bare word for its look, which the
+  body builder reads as a map. Species heals to a
+  real species of its bloodlines (by name when an
+  old record carries no species field), trait to a
+  real trait or none, signature and immunity restate
+  from the bloodlines, lineage keeps at most the two
+  parents fusion pays and only past tier 1, and the
+  look genome heals field by field; tier 1 wears no
+  genome. An honest hybrid keeps its species, trait,
+  parents, and look as control. Pin in test_empire,
+  red before green (267 PASS, 1 FAIL to 268/0);
+  render tool tools/namedidentity_render.gd. 23 of
+  23 suites green, zero script errors (3,155 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, objective chip whole,
+  Fight dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

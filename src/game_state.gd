@@ -9,6 +9,7 @@ const Expedition = preload("res://src/expedition.gd")
 const Homestead = preload("res://src/homestead.gd")
 const Fusion = preload("res://src/fusion.gd")
 const Bloodlines = preload("res://src/bloodlines.gd")
+const Creatures = preload("res://src/creatures.gd")
 const AtomicJson = preload("res://addons/atomic_json/atomic_json.gd")
 const SaveClean = preload("res://addons/save_clean/save_clean.gd")
 
@@ -1150,6 +1151,109 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				part_id = String(own_parts.get(slot, ""))
 			parts[slot] = part_id
 		creature["parts"] = parts
+		# Identity is real identity: parts stood in
+		# their slots, but species, trait, signature,
+		# immunity, lineage, and the look genome loaded
+		# as named, so a tier 1 record (mangled save)
+		# stood as an invented species with an invented
+		# trait, a signature and immunity no fusion
+		# paid, three parents, and a bare word for its
+		# look, which the body builder reads as a map.
+		# Species heals to a real species of its
+		# bloodlines, trait to a real trait or none,
+		# signature and immunity restate from the
+		# bloodlines themselves, lineage keeps at most
+		# the two parents fusion pays and only past
+		# tier 1, and the look genome heals field by
+		# field: real species in the species seats,
+		# bloodline words for pattern and iris, ratio
+		# inside its range, a real tail at the tip,
+		# the vein only on a forbidden pair, ancestry
+		# real species only. Tier 1 wears no genome.
+		var dominant := String(creature.get(
+			"dominant", ""))
+		var real_species: Array = []
+		for line in [dominant, second]:
+			for row in Creatures.SPECIES.get(line, []):
+				real_species.append(
+					String(row.get("name", "")))
+		var species := SaveClean.text(
+			creature.get("species"), 64)
+		if not species in real_species:
+			# A wild creature is named for its species,
+			# so an old record with no species field
+			# still knows what it is by its name.
+			var by_name := SaveClean.text(
+				creature.get("name"), 64)
+			species = by_name if by_name in real_species \
+				else String(Creatures.SPECIES.get(
+					dominant, [{}])[0].get("name", ""))
+		creature["species"] = species
+		var trait_id := SaveClean.text(
+			creature.get("trait"), 32)
+		creature["trait"] = trait_id \
+			if Bloodlines.TRAITS.has(trait_id) else ""
+		var signature: Dictionary = \
+			Bloodlines.signature_for(dominant, second)
+		creature["signature"] = String(
+			signature.get("name", ""))
+		creature["immunity"] = \
+			Bloodlines.immunity_for(second)
+		var lineage: Array = []
+		if int(creature["tier"]) >= 2 \
+				and creature.get("lineage") is Array:
+			for parent_id in creature["lineage"]:
+				var clean_id := SaveClean.text(
+					parent_id, 64).strip_edges()
+				if clean_id != "" \
+						and lineage.size() < 2:
+					lineage.append(clean_id)
+		creature["lineage"] = lineage
+		var look: Dictionary = {}
+		if int(creature["tier"]) >= 2:
+			var raw_look: Variant = creature.get("look")
+			if raw_look is Dictionary:
+				var any_species: Array = []
+				for line in Bloodlines.WHEEL:
+					for row in Creatures.SPECIES.get(
+							line, []):
+						any_species.append(String(
+							row.get("name", "")))
+				for seat in ["posture_species",
+						"skin_species", "ear_source"]:
+					var seated := SaveClean.text(
+						raw_look.get(seat), 64)
+					look[seat] = seated \
+						if seated in any_species \
+						else species
+				for seat in ["pattern", "iris"]:
+					var word := SaveClean.text(
+						raw_look.get(seat), 32)
+					look[seat] = word \
+						if word in Bloodlines.WHEEL \
+						else second
+				look["pattern_ratio"] = clampf(
+					SaveClean.number(raw_look.get(
+						"pattern_ratio"), 0.34),
+					0.0, 1.0)
+				var tail_tip := SaveClean.text(
+					raw_look.get("tail_tip"), 32)
+				look["tail_tip"] = tail_tip \
+					if String(Bloodlines.part(tail_tip)
+						.get("slot", "")) == "tail" \
+					else String(parts.get("tail", ""))
+				look["forbidden_vein"] = bool(
+					signature.get("forbidden", false))
+				var ancestry: Array = []
+				if raw_look.get("ancestry") is Array:
+					for name in raw_look["ancestry"]:
+						var clean_name := SaveClean.text(
+							name, 64)
+						if clean_name in any_species \
+								and ancestry.size() < 2:
+							ancestry.append(clean_name)
+				look["ancestry"] = ancestry
+		creature["look"] = look
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()

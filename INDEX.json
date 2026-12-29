@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 304,
+ "file_count": 305,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13274,
-   "bytes": 404872
+   "lines": 13302,
+   "bytes": 405612
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4071,
-   "bytes": 194618,
+   "lines": 4095,
+   "bytes": 195750,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,223 +3729,223 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1262,
-   "bytes": 46197,
+   "lines": 1366,
+   "bytes": 49974,
    "functions": [
     {
      "name": "_ready",
-     "line": 28,
+     "line": 29,
      "args": ""
     },
     {
      "name": "_notification",
-     "line": 39,
+     "line": 40,
      "args": "what: int",
      "doc": "Closing or backgrounding the app keeps the day: march, farm work, and the dice sequence all save as they stand. The dice rule holds because state saves, never replays."
     },
     {
      "name": "new_game",
-     "line": 46,
+     "line": 47,
      "args": "seed_value: int = 20261224"
     },
     {
      "name": "_node_claimed",
-     "line": 73,
+     "line": 74,
      "args": "node_id: String",
      "doc": "The guided path for a new player: one objective at a time, read off real state, never a script that can desync. One stage read for both the objective words and the map marker, so the gold ring can never point somewhere the text does not mean."
     },
     {
      "name": "_raided_node",
-     "line": 79,
+     "line": 80,
      "args": ""
     },
     {
      "name": "gambits_unlocked",
-     "line": 90,
+     "line": 91,
      "args": "",
      "doc": "Gambits are earned, not given (Micheal, 2026-12-25): the beginning is manual orders and smart play. The first capture earns the first gambit and Auto with it."
     },
     {
      "name": "workers_unlocked",
-     "line": 97,
+     "line": 98,
      "args": "",
      "doc": "Workers are earned at the same first capture (FB-21): hands first, then chores leave your hands. One earn read for gambits, Auto, and work, so no door drifts."
     },
     {
      "name": "next_work_job",
-     "line": 122,
+     "line": 123,
      "args": "creature: Dictionary",
      "doc": "The card toggle cycle (TODO 8): squad to dominant job, dominant job to second bloodline job when that job has rank, then recall. Empty means recall. The second job rank lived in core with no door, so a hybrid could never fill the missing chore; one job at a time stays the rule, the player just picks"
     },
     {
      "name": "_capture_pending",
-     "line": 151,
+     "line": 152,
      "args": ""
     },
     {
      "name": "_can_craft_net",
-     "line": 155,
+     "line": 156,
      "args": ""
     },
     {
      "name": "_live_den",
-     "line": 160,
+     "line": 161,
      "args": ""
     },
     {
      "name": "_has_fused",
-     "line": 168,
+     "line": 169,
      "args": ""
     },
     {
      "name": "_full_bond_pair",
-     "line": 177,
+     "line": 178,
      "args": ""
     },
     {
      "name": "_full_bond_pair_sleeping",
-     "line": 189,
+     "line": 190,
      "args": "",
      "doc": "Full bond counting the knocked out: a pair exists on paper but the Lab refuses a KO parent, so the unlock step is waking, not growing bond already grown."
     },
     {
      "name": "_pair_fuse_payable",
-     "line": 204,
+     "line": 205,
      "args": "a: Dictionary, b: Dictionary",
      "doc": "Whether one awake full-bond pair can fuse without an Heirloom Core the pantry does not hold, read off the Lab's own cost rule: a Forbidden signature costs a Core on first obtain, unless a parent already wears it. Same tier, either parent can lead; a graft, only the higher tier leads. The second bloo"
     },
     {
      "name": "_fuse_pair_needs_core",
-     "line": 234,
+     "line": 235,
      "args": "",
      "doc": "A full-bond pair exists but every one of them is Forbidden with no Core to pay: the unlock step is the first stronghold boss, who pays the first Core, not a Lab trip that ends in refusal."
     },
     {
      "name": "_fuse_meal_options",
-     "line": 261,
+     "line": 262,
      "args": "",
      "doc": "Favorite meals that would let an awake full-bond pair fuse, read off the same meal rule the Lab pays: same tier, either parent's favorite leads; a graft eats the higher tier parent's favorite only. Fusion eats one, so a full-bond pair with an empty pantry is a cooking step, not a Lab trip that ends "
     },
     {
      "name": "_objective_stage",
-     "line": 286,
+     "line": 287,
      "args": ""
     },
     {
      "name": "_net_route",
-     "line": 337,
+     "line": 338,
      "args": "",
      "doc": "The netless route in words and a ring target, read off the pantry and the map: craft now if the pantry pays, claim the node that pays the missing half, or End Day and collect. A netless player told only to craft, with no wood or fiber in the game yet, is at a dead end the words must not hide."
     },
     {
      "name": "objective",
-     "line": 366,
+     "line": 367,
      "args": ""
     },
     {
      "name": "objective_target",
-     "line": 469,
+     "line": 470,
      "args": "",
      "doc": "The node the objective points at, or \"\" when the next step is not a place (End Day, recall, bond and fuse). Capture points at the nearest live den; day one names the Thorn Den in words, so the ring stands there too."
     },
     {
      "name": "roster",
-     "line": 543,
+     "line": 544,
      "args": ""
     },
     {
      "name": "state_word_for",
-     "line": 582,
+     "line": 583,
      "args": "creature: Dictionary",
      "doc": "The card word for a roster creature, benched read off the same marching_squad truth battle, fight XP and the warband file pay: awake, on the squad, past cap."
     },
     {
      "name": "roster_summary",
-     "line": 600,
+     "line": 601,
      "args": "",
      "doc": "The map status line: real counts, only the states that exist right now. Never \"marching and working\" over a roster that is knocked out or idle."
     },
     {
      "name": "assign_to_work",
-     "line": 640,
+     "line": 641,
      "args": "creature_id: String, job: String = \"\"",
      "doc": "Assign a roster creature to work. A creature is either marching or working. The earn gate lives here in core, not in a button: every door refuses before first capture, recall (assign_to_squad) always stays open."
     },
     {
      "name": "refresh_guards",
-     "line": 658,
+     "line": 659,
      "args": "",
      "doc": "The watch on claimed nodes, read off real posts: awake workers on Guard and Hunt work guard one node per job rank. A knocked out guard keeps the post but covers nothing until it wakes, same as every other chore. Hungry is half work on this post too, same as the card word and the hunt: half the rank,"
     },
     {
      "name": "assign_to_squad",
-     "line": 690,
+     "line": 691,
      "args": "creature_id: String"
     },
     {
      "name": "end_day",
-     "line": 707,
+     "line": 708,
      "args": "",
      "doc": "End of day across the empire: the farm runs the rest of the day that just ended, then nodes pay, dens respawn, and the knocked out wake for tomorrow, then everyone eats and bond grows on favorites. Farm first, or a creature that wakes tonight works today retroactively and tonight's node seed sows be"
     },
     {
      "name": "night_report",
-     "line": 728,
+     "line": 729,
      "args": "exp: Dictionary, feeding: Dictionary",
      "doc": "The first night is a report card, not counts: who ate a favorite and bonded, who went hungry, what the nodes paid, what was raided, which dens refilled, who woke up."
     },
     {
      "name": "_node_name",
-     "line": 814,
+     "line": 815,
      "args": "node_id: String"
     },
     {
      "name": "fuse",
-     "line": 823,
+     "line": 824,
      "args": "a_id: String, b_id: String, opts: Dictionary = {}",
      "doc": "Fuse two roster creatures. Costs come out of the shared pantry; parents stay in the codex; the child joins the roster."
     },
     {
      "name": "_repair_ids",
-     "line": 861,
+     "line": 862,
      "args": "",
      "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
     },
     {
      "name": "_highest_serial",
-     "line": 876,
+     "line": 877,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 887,
+     "line": 888,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 894,
+     "line": 895,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 910,
+     "line": 911,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 932,
+     "line": 933,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 938,
+     "line": 939,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 996,
+     "line": 997,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -3955,6 +3955,7 @@
     "Homestead",
     "Fusion",
     "Bloodlines",
+    "Creatures",
     "AtomicJson",
     "SaveClean",
     "SAVE_PATH"
@@ -3964,6 +3965,7 @@
     "res://addons/atomic_json/atomic_json.gd",
     "res://addons/save_clean/save_clean.gd",
     "res://src/bloodlines.gd",
+    "res://src/creatures.gd",
     "res://src/expedition.gd",
     "res://src/fusion.gd",
     "res://src/homestead.gd"
@@ -5799,8 +5801,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3302,
-   "bytes": 136484,
+   "lines": 3405,
+   "bytes": 140222,
    "functions": [
     {
      "name": "check",
@@ -11494,6 +11496,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-hens render (TODO 8): a timer past laying, a keyless hen, junk and negative eggs, a fifth hen. The heal keeps the four named hens and the honest egg only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedhens_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedidentity_render.gd",
+   "kind": "gd",
+   "lines": 79,
+   "bytes": 2466,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-identity render (TODO 8): a mangled record wearing invented species, trait, signature, immunity, parents, and look, beside an honest hybrid. The heal stands real identity; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedidentity_render.gd -- portrait"
   },
   {
    "path": "tools/namedpantry_render.gd",

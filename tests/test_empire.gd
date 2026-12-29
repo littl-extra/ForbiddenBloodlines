@@ -685,6 +685,109 @@ func _init() -> void:
 		and String(parts_honest.get("tail", ""))
 			== "smoke_veil")
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Identity is real identity (2026-12-29 watchdog):
+	# parts stood in their slots, but species, trait,
+	# signature, immunity, lineage, and the look genome
+	# loaded as named, so a tier 1 record (mangled save)
+	# stood as an invented species with an invented
+	# trait, a signature and immunity no fusion paid,
+	# three parents, and a bare word for its look, which
+	# the body builder reads as a map. Species heals to
+	# a real species of its bloodlines, trait to a real
+	# trait or none, signature and immunity restate from
+	# the bloodlines, lineage keeps at most the two
+	# parents fusion pays and only past tier 1, and the
+	# look genome heals field by field. An honest
+	# hybrid keeps its species, trait, parents, and look.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "mangled", "name": "Mangled",
+				"dominant": "kiln", "tier": 1,
+				"species": "Void Dragon",
+				"trait": "godmode",
+				"signature": "void_nova",
+				"immunity": "burn",
+				"lineage": ["a", "b", "c"],
+				"look": "shiny"},
+			{"id": "hybrid", "name": "Hybrid",
+				"dominant": "kiln", "tier": 2,
+				"second": "shell",
+				"species": "Cinder Boar",
+				"trait": "quickblood",
+				"lineage": ["papa", "mama"],
+				"look": {"posture_species": "Void Dragon",
+					"skin_species": "Crag Turtle",
+					"ear_source": 7,
+					"pattern": "void", "iris": "void",
+					"pattern_ratio": 99,
+					"tail_tip": "void_fang",
+					"forbidden_vein": true,
+					"ancestry": ["Cinder Boar",
+						"Void Dragon", "extra"]}}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_identity = GameState.new()
+	var identity_ok: bool = gs_identity.load_game(
+		"user://test_roster_save.json")
+	var identity_mangled: Dictionary = \
+		gs_identity.roster()[0] \
+		if identity_ok \
+			and gs_identity.roster().size() == 2 else {}
+	var identity_hybrid: Dictionary = \
+		gs_identity.roster()[1] \
+		if identity_ok \
+			and gs_identity.roster().size() == 2 else {}
+	var identity_look: Dictionary = \
+		identity_hybrid.get("look", {}) \
+		if identity_hybrid.get("look") is Dictionary \
+		else {}
+	check("identity is real identity",
+		identity_ok
+		and String(identity_mangled.get("species", ""))
+			== "Ember Pup"
+		and String(identity_mangled.get("trait", "?")) == ""
+		and String(identity_mangled.get("signature", "?"))
+			== ""
+		and String(identity_mangled.get("immunity", "?"))
+			== ""
+		and (identity_mangled.get("lineage", ["?"])
+			as Array).is_empty()
+		and identity_mangled.get("look", "?") is Dictionary
+		and (identity_mangled.get("look", {}) as Dictionary)
+			.is_empty()
+		and String(identity_hybrid.get("species", ""))
+			== "Cinder Boar"
+		and String(identity_hybrid.get("trait", ""))
+			== "quickblood"
+		and String(identity_hybrid.get("immunity", ""))
+			== "push_pull"
+		and (identity_hybrid.get("lineage", []) as Array)
+			== ["papa", "mama"]
+		and String(identity_look.get(
+			"posture_species", "")) == "Cinder Boar"
+		and String(identity_look.get(
+			"skin_species", "")) == "Crag Turtle"
+		and String(identity_look.get("ear_source", ""))
+			== "Cinder Boar"
+		and String(identity_look.get("pattern", ""))
+			== "shell"
+		and String(identity_look.get("iris", ""))
+			== "shell"
+		and float(identity_look.get(
+			"pattern_ratio", -1.0)) >= 0.0
+		and float(identity_look.get(
+			"pattern_ratio", 99.0)) <= 1.0
+		and String(identity_look.get("tail_tip", ""))
+			== String((identity_hybrid.get("parts", {})
+				as Dictionary).get("tail", "?"))
+		and not bool(identity_look.get(
+			"forbidden_vein", true))
+		and (identity_look.get("ancestry", []) as Array)
+			== ["Cinder Boar"])
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
