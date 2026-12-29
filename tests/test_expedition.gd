@@ -585,6 +585,53 @@ func _init() -> void:
 	check("fielded bloodline capture still joins",
 		kind2_world.roster.size() == kind2_before + 1
 		and int(kind2_result.get("xp", 0)) == 40)
+	# Captures join wild-shaped, in core too: bloodline
+	# matched the field, but the record named at resolve
+	# could arrive tier 4 with a second bloodline, foreign
+	# parts, level 10, and 999 stats, handing fusion's
+	# whole ladder to day one. A wild foe is tier 1, one
+	# bloodline, its own parts, level 1, species stats in
+	# the roll band; the joined record is that creature.
+	# The fielded wild above joins as itself (control).
+	var shape_world = Expedition.new(53)
+	var shape_den: Dictionary = shape_world.node_by_id(
+		"den_briar")
+	shape_world.warband_pos = shape_den["pos"]
+	var inflated: Dictionary = shape_world.battle_roster(
+		shape_den).filter(
+		func(u): return u.get("wild", false))[0].duplicate(true)
+	inflated["tier"] = 4
+	inflated["second"] = "kiln"
+	inflated["parts"] = {"head": "ember_lob",
+		"limbs": "blast_hop", "hide": "char_skin",
+		"tail": "smoke_veil"}
+	inflated["level"] = 10
+	inflated["xp"] = 900
+	inflated["species"] = "Ember Pup"
+	inflated["trait"] = "not_a_trait"
+	inflated["lineage"] = [{"id": "fake_parent"}]
+	inflated["stats"] = {"hp": 999, "power": 999,
+		"guard": 999, "speed": 999, "poise": 999}
+	var shape_before: int = shape_world.roster.size()
+	shape_world.resolve_battle(shape_den, true, [inflated], 0)
+	var joined_shape: Dictionary = shape_world.roster.back() \
+		if shape_world.roster.size() == shape_before + 1 else {}
+	var joined_stats: Dictionary = joined_shape.get("stats", {})
+	check("capture joins wild-shaped, not inflated",
+		shape_world.roster.size() == shape_before + 1
+		and int(joined_shape.get("tier", 0)) == 1
+		and String(joined_shape.get("second", "x")) == ""
+		and String((joined_shape.get("parts", {}) as Dictionary)
+			.get("head", "")) == "vine_lash"
+		and int(joined_shape.get("level", 0)) == 1
+		and int(joined_shape.get("xp", -1)) == 0
+		and String(joined_shape.get("species", "")) \
+			in ["Thorn Hare", "Moss Stag", "Bramble Badger"]
+		and String(joined_shape.get("trait", "x")) == ""
+		and (joined_shape.get("lineage", [1]) as Array).is_empty()
+		and int(joined_stats.get("hp", 999)) <= 100
+		and int(joined_stats.get("power", 999)) <= 40
+		and int(joined_stats.get("speed", 999)) <= 20)
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

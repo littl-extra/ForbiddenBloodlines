@@ -770,6 +770,53 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		result["rewards"]["raw_meat"] = dead_wild
 	for creature in accepted:
 		var joined := heal_record(creature)
+		# And captures join wild-shaped, not just
+		# wild-named: the record a resolve hands over
+		# could arrive tier 4 with a second bloodline,
+		# foreign parts, level 10, and 999 stats,
+		# handing fusion's whole ladder to day one.
+		# The foe the node fielded was tier 1, one
+		# bloodline, its own parts, level 1, a species
+		# of its bloodline, stats in the roll band
+		# around that species; the joined record is
+		# that creature. Identity inside the band
+		# (species, rolled stats, a real trait) crosses
+		# the net untouched.
+		var joined_kind := String(joined.get("dominant", ""))
+		joined["tier"] = 1
+		joined["second"] = ""
+		joined["parts"] = (Bloodlines.OWN_PARTS.get(
+			joined_kind, {}) as Dictionary).duplicate()
+		joined["lineage"] = []
+		joined["level"] = 1
+		joined["xp"] = 0
+		if not Bloodlines.TRAITS.has(
+				String(joined.get("trait", ""))):
+			joined["trait"] = ""
+		var species_list: Array = Creatures.SPECIES.get(
+			joined_kind, [])
+		var species_index := -1
+		for i in range(species_list.size()):
+			if String(species_list[i]["name"]) \
+					== String(joined.get("species", "")):
+				species_index = i
+				break
+		if species_index < 0 and not species_list.is_empty():
+			species_index = 0
+			joined["species"] = String(
+				species_list[0]["name"])
+			joined["name"] = String(species_list[0]["name"])
+		var species_stats := Creatures.species_base(
+			joined_kind, species_index)
+		var joined_stats: Dictionary = joined.get("stats", {})
+		var banded_stats := {}
+		for key in Bloodlines.BASE_STATS:
+			var base_value := int(species_stats.get(key, 1))
+			banded_stats[key] = clampi(
+				int(joined_stats.get(key, base_value)),
+				maxi(1, int(roundf(base_value * 0.90))),
+				maxi(1, int(roundf(base_value * 1.10))))
+		joined["stats"] = banded_stats
 		joined["team"] = "player"
 		joined["wild"] = false
 		joined["assignment"] = "squad"

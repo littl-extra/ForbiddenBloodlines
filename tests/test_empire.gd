@@ -2758,8 +2758,13 @@ func _init() -> void:
 	net_rng.seed = 3
 	var prey: Dictionary = Creatures.wild("fang", Vector2i(20, 10),
 		net_rng, "net_fang")
-	prey["stats"] = {"hp": 91, "power": 31, "guard": 7,
-		"speed": 13, "poise": 44}
+	# Restated 2026-12-28: the old fixture stats
+	# (91/31/7/13/44) were numbers no wild Fang rolls,
+	# and core now bands a capture to its species roll.
+	# These sit at the band edge, still distinct from
+	# base, so identity crossing the net still proves.
+	prey["stats"] = {"hp": 63, "power": 32, "guard": 7,
+		"speed": 11, "poise": 40}
 	prey["trait"] = "quickblood"
 	var net_battle = Battle.new()
 	var prey_unit: Dictionary = net_battle.add_unit(prey)
@@ -2781,9 +2786,9 @@ func _init() -> void:
 	var next_battle = Battle.new()
 	var joined_unit: Dictionary = next_battle.add_unit(joined)
 	check("capture marches next fight whole, trait paid once",
-		int(joined_unit["hp"]) == 91
-		and int(joined_unit["max_hp"]) == 91
-		and int(joined_unit["speed"]) == 14)
+		int(joined_unit["hp"]) == 63
+		and int(joined_unit["max_hp"]) == 63
+		and int(joined_unit["speed"]) == 12)
 	# An old save holding the battle shape heals on load,
 	# earned bond and post kept.
 	joined["bond"] = 2
@@ -2792,11 +2797,11 @@ func _init() -> void:
 	joined.erase("stats")
 	joined.erase("species")
 	joined["hp"] = 9
-	joined["max_hp"] = 91
-	joined["power"] = 31
+	joined["max_hp"] = 63
+	joined["power"] = 32
 	joined["guard"] = 7
-	joined["speed"] = 14
-	joined["poise_max"] = 44.0
+	joined["speed"] = 12
+	joined["poise_max"] = 40.0
 	joined["captured"] = true
 	joined["statuses"] = {"poison": 1}
 	var net_path := "user://fb_net_heal_test.json"

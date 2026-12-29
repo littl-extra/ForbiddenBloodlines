@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 268,
+ "file_count": 269,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12204,
-   "bytes": 376272
+   "lines": 12232,
+   "bytes": 376930
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3341,
-   "bytes": 159685,
+   "lines": 3388,
+   "bytes": 161868,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 895,
-   "bytes": 33035,
+   "lines": 942,
+   "bytes": 34809,
    "functions": [
     {
      "name": "_init",
@@ -3410,29 +3410,29 @@
     },
     {
      "name": "craft_net",
-     "line": 814,
+     "line": 861,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 824,
+     "line": 871,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 837,
+     "line": 884,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 861,
+     "line": 908,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 894,
+     "line": 941,
      "args": "line: String"
     }
    ],
@@ -5749,8 +5749,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3006,
-   "bytes": 124884,
+   "lines": 3011,
+   "bytes": 125138,
    "functions": [
     {
      "name": "check",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1250,
-   "bytes": 53207,
+   "lines": 1297,
+   "bytes": 55364,
    "functions": [
     {
      "name": "check",
@@ -11130,6 +11130,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Net-kind render (TODO 8): a resolve at the Thorn Den naming a Kiln wild where one Briar stood. Core rosters nobody, pays no capture XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netkind_render.gd -- portrait"
+  },
+  {
+   "path": "tools/netshape_render.gd",
+   "kind": "gd",
+   "lines": 71,
+   "bytes": 2237,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Net-shape render (TODO 8): a resolve at the Thorn Den naming a tier 4 second-bloodline record with 999 stats where one Briar stood. Core joins it wild-shaped: tier 1, one bloodline, own parts, level 1, species stats in the roll band. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netshape_render.gd -- portrait"
   },
   {
    "path": "tools/nodes_render.gd",
