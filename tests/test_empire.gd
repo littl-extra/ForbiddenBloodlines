@@ -381,7 +381,8 @@ func _init() -> void:
 		"expedition": {"day": "x", "move_left": 9999,
 			"warband_pos": {"__v2i": "bad"}, "roster": [42, "junk"],
 			"nodes": [], "ascension_wins": -5,
-			"explored": {"1,2": true, "3,4": "yes"}},
+			"explored": {"1,2": true, "3,4": "yes",
+				"9999,-50": true, "evil": true, "250,0": true}},
 		"homestead": {"plots": null, "day": {}, "seconds_into_day": 99999},
 	}))
 	junk.close()
@@ -394,7 +395,7 @@ func _init() -> void:
 	check("junk day and march fall back clamped",
 		gs9.expedition.day == 1 and gs9.expedition.move_left == 30)
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
-	check("junk explored keeps only true cells",
+	check("junk explored keeps only true cells on the map",
 		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep

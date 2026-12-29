@@ -1997,8 +1997,11 @@ func _paint_tiles() -> void:
 		var parts := String(key).split(",")
 		if parts.size() != 2:
 			continue
-		var index := int(parts[1]) * Expedition.MAP_W \
-			+ int(parts[0])
+		var cell_pos := Vector2i(int(parts[0]), int(parts[1]))
+		if not world.in_bounds(cell_pos):
+			continue
+		var index := cell_pos.y * Expedition.MAP_W \
+			+ cell_pos.x
 		if not _painted_explored.has(index):
 			fresh[index] = Vector2i(int(parts[0]),
 				int(parts[1]))
@@ -2193,7 +2196,11 @@ func _rebuild() -> void:
 	# and untaken only, nothing leaks through mist.
 	for cell_key in world.explored:
 		var parts := String(cell_key).split(",")
+		if parts.size() != 2:
+			continue
 		var cell := Vector2i(int(parts[0]), int(parts[1]))
+		if not world.in_bounds(cell):
+			continue
 		var cache := Expedition.cache_at(cell)
 		if cache != "" and MapStructures.cache_shown(
 				world.is_explored(cell),

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 293,
+ "file_count": 294,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12948,
-   "bytes": 395928
+   "lines": 12976,
+   "bytes": 396649
   },
   {
    "path": "README.md",
@@ -23,8 +23,8 @@
   {
    "path": "expedition.gd",
    "kind": "gd",
-   "lines": 2366,
-   "bytes": 82907,
+   "lines": 2373,
+   "bytes": 83086,
    "functions": [
     {
      "name": "_ready",
@@ -283,29 +283,29 @@
     },
     {
      "name": "_clock_fraction",
-     "line": 2053,
+     "line": 2056,
      "args": "",
      "doc": "State changed: repaint fog, rebuild structures and defenders, refresh words. Taps never call this."
     },
     {
      "name": "_rebuild",
-     "line": 2060,
+     "line": 2063,
      "args": ""
     },
     {
      "name": "_sync_marker",
-     "line": 2297,
+     "line": 2304,
      "args": ""
     },
     {
      "name": "_sync_path_preview",
-     "line": 2308,
+     "line": 2315,
      "args": "",
      "doc": "Animated dotted preview of the exact paid path, so the next action reads before March is tapped."
     },
     {
      "name": "_refresh_ui",
-     "line": 2330,
+     "line": 2337,
      "args": "",
      "doc": "Words and button gates only. Cheap enough for a tap."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3848,
-   "bytes": 183813,
+   "lines": 3888,
+   "bytes": 185732,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1103,
-   "bytes": 39761,
+   "lines": 1115,
+   "bytes": 40279,
    "functions": [
     {
      "name": "_ready",
@@ -5781,8 +5781,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3013,
-   "bytes": 125247,
+   "lines": 3014,
+   "bytes": 125309,
    "functions": [
     {
      "name": "check",
@@ -10020,6 +10020,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Empty Thorn Den render (TODO 8): day one, the Thorn Den won without a capture and standing empty, so the objective stops naming it and agrees with the ring on a live den. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/emptythorn_render.gd -- portrait"
+  },
+  {
+   "path": "tools/exploredbound_render.gd",
+   "kind": "gd",
+   "lines": 56,
+   "bytes": 1725,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Explored-bound render (TODO 8): a record naming explored cells off the 200x200 country and a bare word. Fog paint skips them instead of painting a wrong tile or crashing; the honest fog stands. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/exploredbound_render.gd -- portrait"
   },
   {
    "path": "tools/fakenode_render.gd",

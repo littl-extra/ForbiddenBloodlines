@@ -3837,6 +3837,27 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Explored stands only on the map 2026-12-29
+  (watchdog): empire-runs-itself audit. Warband
+  position healed home, but explored keys were taken
+  as named: fog paint read each key as a tile index,
+  so a record naming 9999,-50 or a bare word
+  (mangled save) painted a wrong tile or crashed
+  the cache-beacon pass on parts[1]. Load keeps
+  canonical in-bounds cells only, and fog paint and
+  the beacon pass skip off-map keys however they
+  arrived; an honest explored cell still stands as
+  control. Pin in test_empire, red before green
+  (258 PASS, 1 FAIL to 259/0); render tool
+  tools/exploredbound_render.gd. 23 of 23 suites
+  green, zero script errors (3,084 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, Thorn Den chip whole, Fight
+  dimmed, fog honest. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

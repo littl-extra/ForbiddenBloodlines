@@ -1030,14 +1030,26 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.heal_node_identity()
 	expedition.ascension_wins = SaveClean.clamped_int(
 		saved_exp.get("ascension_wins"), 0, 999, 0)
+	# Explored stands only on the map: fog paint reads
+	# each key as a tile index, so an off-map or bare
+	# word key (mangled save) painted a wrong tile or
+	# crashed the beacon pass. Keep canonical in-bounds
+	# cells only; the map itself caps the count.
 	var explored: Dictionary = {}
 	var raw_explored: Variant = saved_exp.get("explored")
 	if raw_explored is Dictionary:
 		for key in raw_explored:
 			var cell := SaveClean.text(key, 16)
-			if cell != "" and SaveClean.bool_field(
-					raw_explored, key):
-				explored[cell] = true
+			var parts := cell.split(",")
+			if parts.size() != 2 \
+					or not parts[0].is_valid_int() \
+					or not parts[1].is_valid_int() \
+					or not SaveClean.bool_field(
+						raw_explored, key):
+				continue
+			var cell_pos := Vector2i(int(parts[0]), int(parts[1]))
+			if expedition.in_bounds(cell_pos):
+				explored["%d,%d" % [cell_pos.x, cell_pos.y]] = true
 	expedition.explored = explored
 	# Taken caches stay taken across Continue; an old
 	# save without the field starts empty and playable.
