@@ -3713,6 +3713,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Raided stands only where raids land 2026-12-29
+  (watchdog): empire-runs-itself audit. Node identity
+  read spec, but raided was taken as earned state
+  anywhere: a claimed stronghold record wearing it
+  (mangled save) reopened in can_fight, and resolve
+  never cleared the flag there, so the hold paid win
+  XP and meat forever; an unclaimed node wearing it
+  previewed as taken back before it was ever yours.
+  Raids land only on claimed farmstead/sawmill/mine
+  nodes, and the identity heal clears it everywhere
+  else; the claimed, raided farmstead still wins
+  back as control. Pin in test_expedition, red before
+  green (186 PASS, 1 FAIL to 187/0); render tool
+  tools/raidhold_render.gd. 23 of 23 suites green,
+  zero script errors (3,132 PASS counted line by
+  line); eyes map both orientations, Swarm
+  Stronghold label whole, Fight dimmed, no raided
+  banner. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

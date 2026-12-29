@@ -106,9 +106,15 @@ func _build_map() -> void:
 # homestead hex under the Spire's name (mangled
 # save) hid the den from its own hex and fought
 # as a stronghold at home. Every core read by id
-# restamps identity from the spec table; claimed,
-# raided, and respawn state stay the record's own,
-# they are what play earned. Places are the named
+# restamps identity from the spec table; claimed and
+# respawn state stay the record's own, they are what
+# play earned. Raided is earned only where raids
+# land, a claimed farmstead/sawmill/mine: a claimed
+# stronghold wearing it reopened in can_fight and
+# resolve never cleared it there, paying win XP and
+# meat forever, and an unclaimed node wearing it
+# previewed as taken back before it was ever yours.
+# Places are the named
 # specs at their spec hexes, so an invented record
 # is no place however it arrived.
 ## Heal every named record's identity at once, for
@@ -135,6 +141,11 @@ func node_by_id(id: String) -> Dictionary:
 					node["kind"] = String(spec[1])
 					node["pos"] = spec[2]
 					node["name"] = String(spec[5])
+					if not String(spec[1]) in ["farmstead",
+							"sawmill", "mine"] \
+							or not bool(node.get(
+								"claimed", false)):
+							node["raided"] = false
 					break
 			return node
 	return {}

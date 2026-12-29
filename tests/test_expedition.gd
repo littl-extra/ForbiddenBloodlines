@@ -449,6 +449,44 @@ func _init() -> void:
 		and int(named_place.inventory["heirloom_core"]) == 0
 		and int(place_thorn["respawn_days"]) == 2
 		and named_place.log_lines.has("Won at Thorn Den."))
+	# Raided is earned only where raids land: the night
+	# roll hits claimed farmstead/sawmill/mine nodes, but
+	# a claimed stronghold record wearing raided
+	# (mangled save) reopened in can_fight, and resolve
+	# never cleared the flag there, so the hold paid
+	# win XP and meat forever. An unclaimed node wearing
+	# it previewed as taken back before it was ever
+	# yours. The claimed, raided farmstead beside them
+	# still wins back: that is the control.
+	var raid_world = Expedition.new(42)
+	var raid_hold: Dictionary = raid_world.node_by_id(
+		"stronghold_swarm")
+	raid_hold["claimed"] = true
+	raid_hold["raided"] = true
+	raid_world.warband_pos = raid_hold["pos"]
+	var raid_gate: Dictionary = raid_world.can_fight(raid_hold)
+	var raid_resolve: Dictionary = raid_world.resolve_battle(
+		raid_hold, true, [], 3)
+	var raid_saw: Dictionary = raid_world.node_by_id("sawmill")
+	raid_saw["raided"] = true
+	var raid_preview: String = raid_world.node_preview(
+		raid_saw["pos"])
+	var raid_farm: Dictionary = raid_world.node_by_id(
+		"farmstead")
+	raid_farm["claimed"] = true
+	raid_farm["raided"] = true
+	raid_world.warband_pos = raid_farm["pos"]
+	var raid_farm_gate: Dictionary = raid_world.can_fight(
+		raid_farm)
+	raid_world.resolve_battle(raid_farm, true, [], 0)
+	check("raided stands only on a claimed resource node",
+		not bool(raid_gate.get("ok", true))
+		and bool(raid_resolve.get("refused", false))
+		and int(raid_world.inventory["raw_meat"]) == 0
+		and raid_preview.contains("Win to claim it")
+		and bool(raid_farm_gate.get("ok", false))
+		and bool(raid_farm["claimed"])
+		and not bool(raid_farm["raided"]))
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.
