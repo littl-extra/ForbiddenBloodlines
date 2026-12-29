@@ -1179,5 +1179,34 @@ func _init() -> void:
 		honest_farm.count("bread") == 1
 		and honest_farm.station_queue("oven") == 0)
 
+	# Plots are the sixteen named plots (TODO 8): a
+	# mangled record with an invented growing crop, a
+	# locked plot mid-harvest, junk growth, or the wrong
+	# count crashed the plot step or farmed for free.
+	# The honest growing wheat still stands.
+	var plot_farm = Homestead.new(42)
+	plot_farm.plots = [
+		{"state": "growing", "crop": "evil", "growth": 10.0,
+			"watered": true, "unlocked": true},
+		{"state": "ready", "crop": "wheat", "growth": 720.0,
+			"watered": false, "unlocked": false},
+		{"state": "growing", "crop": "wheat", "growth": "junk",
+			"watered": "yes", "unlocked": true},
+	]
+	plot_farm.advance(30.0)
+	check("plots are the sixteen named plots only",
+		plot_farm.plots.size() == Homestead.PLOT_COUNT
+		and String(plot_farm.plots[0]["state"]) == "bare"
+		and String(plot_farm.plots[1]["state"]) == "bare"
+		and not bool(plot_farm.plots[1]["unlocked"])
+		and String(plot_farm.plots[2]["state"]) == "growing"
+		and float(plot_farm.plots[2]["growth"]) == 15.0)
+	var crop_farm = Homestead.new(42)
+	crop_farm.plots[0] = {"state": "growing", "crop": "wheat",
+		"growth": 700.0, "watered": true, "unlocked": true}
+	crop_farm.advance(30.0)
+	check("honest crop still ripens, control",
+		String(crop_farm.plots[0]["state"]) == "ready")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

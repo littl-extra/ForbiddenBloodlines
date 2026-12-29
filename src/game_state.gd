@@ -1081,6 +1081,9 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	_restore_rng(homestead._rng, saved_farm.get("rng_state"))
 	homestead.plots = _clean_records(
 		saved_farm.get("plots"), homestead.plots)
+	# Plots are the sixteen named plots: heal whatever
+	# arrived before the farm reads it.
+	homestead.heal_plots()
 	homestead.hens = _clean_records(
 		saved_farm.get("hens"), homestead.hens)
 	# Stations are a name -> record map, not a list.

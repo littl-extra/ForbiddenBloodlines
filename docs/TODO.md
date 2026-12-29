@@ -3898,6 +3898,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Plots are the sixteen named plots 2026-12-29
+  (watchdog): empire-runs-itself audit. Stations were
+  the named mill and oven, but plots loaded as named:
+  an invented growing crop crashed the plot step on
+  CROPS[crop], a locked plot could stand ready to
+  harvest, junk growth/watered crashed reads, and the
+  count itself was whatever arrived (mangled save).
+  One heal in core owns the sixteen plots, honest
+  state/crop/growth in range, locked stands bare;
+  load, advance, and the farm field all read through
+  it. Pins in test_homestead, red before green (181
+  PASS, 1 FAIL plus script error to 182/0), honest
+  wheat ripening as control; render tool
+  tools/namedplots_render.gd. 23 of 23 suites green,
+  zero script errors (3,089 PASS counted suite by
+  suite); eyes farm both orientations, objective and
+  buttons whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

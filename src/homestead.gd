@@ -184,6 +184,51 @@ func harvest(index: int) -> bool:
 	return true
 
 
+## Plots are the sixteen named plots, nothing else: a
+## mangled record with an invented growing crop, a
+## locked plot mid-harvest, junk growth, or the wrong
+## count (mangled save) crashed the plot step on
+## CROPS[crop] or farmed ground never cleared. The
+## heal keeps honest state, crop, and growth in range;
+## a locked plot stands bare, as uncleared ground
+## does, and missing plots stand fresh.
+func heal_plots() -> void:
+	var healed: Array = []
+	for i in range(PLOT_COUNT):
+		var fresh := {"state": "bare", "crop": "",
+			"growth": 0.0, "watered": false,
+			"unlocked": i < 4}
+		var raw: Variant = plots[i] if i < plots.size() else {}
+		if not raw is Dictionary:
+			healed.append(fresh)
+			continue
+		var unlocked: Variant = raw.get("unlocked", i < 4)
+		fresh["unlocked"] = unlocked if unlocked is bool else i < 4
+		if not fresh["unlocked"]:
+			healed.append(fresh)
+			continue
+		var crop: Variant = raw.get("crop", "")
+		fresh["crop"] = crop if crop is String \
+			and CROPS.has(crop) else ""
+		var state: Variant = raw.get("state", "bare")
+		if state in ["tilled", "growing", "ready"] \
+				and (state == "tilled" or fresh["crop"] != ""):
+			fresh["state"] = state
+		var growth: Variant = raw.get("growth", 0.0)
+		if fresh["state"] == "growing" \
+				and typeof(growth) in [TYPE_INT, TYPE_FLOAT] \
+				and is_finite(float(growth)):
+			fresh["growth"] = clampf(float(growth), 0.0,
+				float(CROPS[fresh["crop"]]["grow_seconds"]))
+		elif fresh["state"] == "ready":
+			fresh["growth"] = float(
+				CROPS[fresh["crop"]]["grow_seconds"])
+		var watered: Variant = raw.get("watered", false)
+		fresh["watered"] = watered if watered is bool else false
+		healed.append(fresh)
+	plots = healed
+
+
 # --- stations ------------------------------------------------------
 
 ## Stations are the named mill and oven, nothing else: a
@@ -334,6 +379,7 @@ func advance(seconds: float) -> int:
 	if not is_finite(seconds) or seconds <= 0.0:
 		return 0
 	heal_stations()
+	heal_plots()
 	var crossed := 0
 	var left := seconds
 	while left > 0.0:

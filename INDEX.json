@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 296,
+ "file_count": 297,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13032,
-   "bytes": 398079
+   "lines": 13066,
+   "bytes": 399186
   },
   {
    "path": "README.md",
@@ -646,8 +646,8 @@
   {
    "path": "homestead.gd",
    "kind": "gd",
-   "lines": 1579,
-   "bytes": 58071,
+   "lines": 1582,
+   "bytes": 58181,
    "functions": [
     {
      "name": "_ready",
@@ -788,18 +788,18 @@
     },
     {
      "name": "_build_prop",
-     "line": 1461,
+     "line": 1464,
      "args": "job: String",
      "doc": "One bounded prop per chore, built once with the body: hoe for the field hand, spray droplets for the waterer, spoon for the cook, crate for the hauler, feed dots at the coop. Nothing on a plot: props ride the worker, spray lands on the path edge side the worker already stands on."
     },
     {
      "name": "_refresh",
-     "line": 1526,
+     "line": 1529,
      "args": ""
     },
     {
      "name": "_play_note",
-     "line": 1558,
+     "line": 1561,
      "args": "note: Dictionary",
      "doc": "Play one ambience note (and its answer, when it has one). Silent steps arrive as empty dictionaries and stay silent."
     }
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3908,
-   "bytes": 186716,
+   "lines": 3928,
+   "bytes": 187730,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1118,
-   "bytes": 40401,
+   "lines": 1121,
+   "bytes": 40514,
    "functions": [
     {
      "name": "_ready",
@@ -3974,8 +3974,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 664,
-   "bytes": 23335,
+   "lines": 710,
+   "bytes": 25045,
    "functions": [
     {
      "name": "_init",
@@ -4035,93 +4035,99 @@
      "args": "index: int"
     },
     {
+     "name": "heal_plots",
+     "line": 195,
+     "args": "",
+     "doc": "Plots are the sixteen named plots, nothing else: a mangled record with an invented growing crop, a locked plot mid-harvest, junk growth, or the wrong count (mangled save) crashed the plot step on CROPS[crop] or farmed ground never cleared. The heal keeps honest state, crop, and growth in range; a lo"
+    },
+    {
      "name": "heal_stations",
-     "line": 197,
+     "line": 242,
      "args": "",
      "doc": "Stations are the named mill and oven, nothing else: a mangled record naming an invented station, junk or the other station's work in a queue, or progress past the recipe (mangled save) crashed the kitchen rows and the station step, or baked for free. The heal keeps each named station's own recipes i"
     },
     {
      "name": "recipe_cost_line",
-     "line": 229,
+     "line": 274,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 242,
+     "line": 287,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 251,
+     "line": 296,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 262,
+     "line": 307,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 274,
+     "line": 319,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "collect_eggs",
-     "line": 316,
+     "line": 361,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 333,
+     "line": 378,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 350,
+     "line": 396,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 360,
+     "line": 406,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 368,
+     "line": 414,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 393,
+     "line": 439,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 411,
+     "line": 457,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 449,
+     "line": 495,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 482,
+     "line": 528,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 583,
+     "line": 629,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 611,
+     "line": 657,
      "args": "roster: Array"
     }
    ],
@@ -6040,8 +6046,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1183,
-   "bytes": 50831,
+   "lines": 1212,
+   "bytes": 52074,
    "functions": [
     {
      "name": "check",
@@ -11454,6 +11460,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-places render (TODO 8): an invented place, an id-less record, and a duplicate farmstead in the node list. The heal drops them; the map paints the named country only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedplaces_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedplots_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1891,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-plots render (TODO 8): an invented growing crop, a locked plot mid-harvest, junk growth, wrong count. The heal keeps the sixteen named plots and the honest wheat only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedplots_render.gd -- portrait"
   },
   {
    "path": "tools/namedstations_render.gd",

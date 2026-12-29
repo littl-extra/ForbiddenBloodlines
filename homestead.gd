@@ -1154,6 +1154,9 @@ static func farm_bodies(workers: Array,
 
 
 func _rebuild_world() -> void:
+	# Plots read healed, like stations: the field never
+	# paints a record core would refuse.
+	farm.heal_plots()
 	for child in _world.get_children():
 		_world.remove_child(child)
 		child.queue_free()
