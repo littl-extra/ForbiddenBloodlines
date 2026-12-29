@@ -4134,6 +4134,28 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Day state is real day state (2026-12-29, main front
+  finishing a timed-out watchdog slice): meal_rest,
+  work_toggle, and hunt_timer loaded as named, so junk
+  meal_rest rested a Tireless creature unfed, junk
+  work_toggle flipped the hungry half-work phase, and
+  a hunt_timer past a day paid free meat on the first
+  step (a dict timer crashed float()). Meal rest
+  stands only as a real bool on a Tireless creature,
+  work_toggle only as a real bool, hunt timer only
+  inside the day it counts, outside stands at zero;
+  an honest resting Tireless hunter mid-day stands as
+  control. Pin in test_empire (271/0 after heal; red
+  state from the timed-out run unconfirmed, pin
+  written red-first); render tool
+  tools/daystate_render.gd. 23 of 23 suites green,
+  zero script errors (3,158 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 30,
+  Fight dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9 endgame
+  locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

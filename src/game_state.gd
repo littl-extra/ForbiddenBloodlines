@@ -1307,6 +1307,27 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			creature.get("ko_days"), 0, 1, 0)
 		creature["hungry"] = creature.get("hungry") is bool \
 			and bool(creature.get("hungry"))
+		# Day state is real day state: meal_rest,
+		# work_toggle, and hunt_timer loaded as named,
+		# so junk meal_rest rested a Tireless creature
+		# unfed, junk work_toggle flipped the hungry
+		# half-work phase, and a hunt_timer past a day
+		# paid free meat on the first step (a dict
+		# timer crashed float()). Meal rest stands
+		# only as a real bool on a Tireless creature,
+		# work_toggle only as a real bool, and the
+		# hunt timer only inside the day it counts;
+		# outside stands at zero, never clamped to
+		# the edge where meat is nearly free.
+		creature["meal_rest"] = creature.get("meal_rest") is bool \
+			and bool(creature.get("meal_rest")) \
+			and String(creature.get("trait", "")) == "tireless"
+		creature["work_toggle"] = creature.get("work_toggle") is bool \
+			and bool(creature.get("work_toggle"))
+		var hunt_timer := SaveClean.number(
+			creature.get("hunt_timer"), 0.0)
+		creature["hunt_timer"] = hunt_timer \
+			if hunt_timer >= 0.0 and hunt_timer < 720.0 else 0.0
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()

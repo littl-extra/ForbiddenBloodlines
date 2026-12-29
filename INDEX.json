@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 307,
+ "file_count": 308,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13362,
-   "bytes": 407162
+   "lines": 13390,
+   "bytes": 407862
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4164,
-   "bytes": 199123,
+   "lines": 4186,
+   "bytes": 200201,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1419,
-   "bytes": 52050,
+   "lines": 1440,
+   "bytes": 53037,
    "functions": [
     {
      "name": "_ready",
@@ -5803,8 +5803,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3519,
-   "bytes": 144586,
+   "lines": 3567,
+   "bytes": 146652,
    "functions": [
     {
      "name": "check",
@@ -9933,6 +9933,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Crew round render (TODO 8): two rank 1 Briars till eight plots between them, far field stays bare. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/crewround_render.gd -- portrait"
+  },
+  {
+   "path": "tools/daystate_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2322,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Daystate render (TODO 8): a mangled record naming junk meal_rest/work_toggle and a hunt_timer past a day, beside an honest resting Tireless hunter. The heal stands day state real; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/daystate_render.gd -- portrait"
   },
   {
    "path": "tools/dressing_render.gd",

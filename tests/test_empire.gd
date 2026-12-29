@@ -902,6 +902,54 @@ func _init() -> void:
 		and gs_koday.roster()[2].get("hungry") == true)
 	gs_koday.free()
 	DirAccess.remove_absolute("user://test_roster_save.json")
+	# Day state is real day state (2026-12-29 watchdog):
+	# ko_days and hungry stood honest, but meal_rest,
+	# work_toggle, and hunt_timer loaded as named, so a
+	# junk meal_rest rested a Tireless creature unfed, a
+	# junk work_toggle flipped the hungry half-work
+	# phase, and a hunt_timer past a day paid free meat
+	# on the first step (a dict timer crashed float()).
+	# Meal rest stands only as a real bool on a Tireless
+	# creature, work_toggle only as a real bool, and the
+	# hunt timer inside the day it counts. An honest
+	# resting Tireless hunter mid-day stands as control.
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "rested", "name": "Rested",
+				"dominant": "kiln", "trait": "tireless",
+				"meal_rest": "yes", "work_toggle": 7,
+				"hunt_timer": 99999.0},
+			{"id": "plainrest", "name": "Plainrest",
+				"dominant": "briar",
+				"meal_rest": true, "work_toggle": {"x": 1},
+				"hunt_timer": {"x": 1}},
+			{"id": "honestday", "name": "Honestday",
+				"dominant": "fang", "trait": "tireless",
+				"meal_rest": true, "work_toggle": true,
+				"hunt_timer": 360.0}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_daystate = GameState.new()
+	var daystate_ok: bool = gs_daystate.load_game(
+		"user://test_roster_save.json")
+	check("day state is real day state",
+		daystate_ok
+		and gs_daystate.roster().size() == 3
+		and gs_daystate.roster()[0].get("meal_rest") == false
+		and gs_daystate.roster()[0].get("work_toggle") == false
+		and float(gs_daystate.roster()[0].get(
+			"hunt_timer", -1.0)) < 720.0
+		and gs_daystate.roster()[1].get("meal_rest") == false
+		and gs_daystate.roster()[1].get("work_toggle") == false
+		and gs_daystate.roster()[1].get("hunt_timer") == 0.0
+		and gs_daystate.roster()[2].get("meal_rest") == true
+		and gs_daystate.roster()[2].get("work_toggle") == true
+		and gs_daystate.roster()[2].get("hunt_timer") == 360.0)
+	gs_daystate.free()
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while
