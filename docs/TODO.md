@@ -4000,6 +4000,24 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Roster rows are real creatures 2026-12-29
+  (watchdog): empire-runs-itself audit. Taken caches
+  stood only on real cache cells, but roster dicts
+  loaded as named: two junk rows (mangled save)
+  unlocked gambits and workers before any capture
+  and stood as creatures with no bloodline. Load
+  keeps named creatures of a real bloodline only;
+  a roster with none real keeps the fresh starter,
+  honest starter stands as control. Pins in
+  test_empire, red before green (263 PASS, 2 FAIL
+  to 265/0); render tool tools/namedroster_render.gd.
+  23 of 23 suites green, zero script errors (3,152
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

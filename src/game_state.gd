@@ -1051,8 +1051,26 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.move_left = SaveClean.clamped_int(
 		saved_exp.get("move_left"), 0,
 		Expedition.MOVE_PER_DAY, expedition.move_left)
-	expedition.roster = _clean_records(
-		saved_exp.get("roster"), expedition.roster)
+	# Roster rows are real creatures: dicts loaded as
+	# named let two junk rows unlock gambits and
+	# workers before any capture, standing as
+	# creatures with no bloodline. Keep named
+	# creatures of a real bloodline only; a roster
+	# with none real keeps the fresh starter, so
+	# Continue always lands playable.
+	var real_roster: Array = []
+	for creature in _clean_records(
+			saved_exp.get("roster"), [], true):
+		if SaveClean.text(creature.get("id"), 64) \
+				.strip_edges() == "" \
+				or SaveClean.text(creature.get("name"), 64) \
+					.strip_edges() == "" \
+				or not String(creature.get("dominant", "")) \
+					in Bloodlines.WHEEL:
+			continue
+		real_roster.append(creature)
+	if not real_roster.is_empty():
+		expedition.roster = real_roster
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()

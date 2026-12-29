@@ -493,6 +493,50 @@ func _init() -> void:
 		and gs_taken.expedition.caches_taken.size() == 1
 		and gs_taken.expedition.caches_taken.has("18,100"))
 	DirAccess.remove_absolute("user://test_taken_save.json")
+	# Roster rows are real creatures (2026-12-29
+	# watchdog): codex rows were real retired parents,
+	# but roster dicts loaded as named, so two junk rows
+	# unlocked gambits and workers before any capture
+	# and stood as creatures with no bloodline. Only
+	# named creatures of a real bloodline stand; the
+	# honest starter stands as control, and a roster
+	# with no real creature keeps the fresh starter.
+	var roster_file := FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [{"id": "past"}, {},
+			{"id": "fake", "name": "Fake",
+				"dominant": "void"},
+			{"id": "p_kiln", "name": "Ember Pup",
+				"species": "Ember Pup",
+				"dominant": "kiln"}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_roster = GameState.new()
+	check("roster keeps only the real creature",
+		gs_roster.load_game("user://test_roster_save.json")
+		and gs_roster.roster().size() == 1
+		and String(gs_roster.roster()[0].get("id", ""))
+			== "p_kiln"
+		and not gs_roster.gambits_unlocked()
+		and not gs_roster.workers_unlocked())
+	roster_file = FileAccess.open(
+		"user://test_roster_save.json", FileAccess.WRITE)
+	roster_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [{"id": "past"}, {}]},
+		"homestead": {}}))
+	roster_file.close()
+	var gs_junk_roster = GameState.new()
+	check("junk roster keeps the fresh starter",
+		gs_junk_roster.load_game(
+			"user://test_roster_save.json")
+		and gs_junk_roster.roster().size() == 1
+		and String(gs_junk_roster.roster()[0].get(
+			"dominant", "")) == "kiln"
+		and not gs_junk_roster.gambits_unlocked())
+	DirAccess.remove_absolute("user://test_roster_save.json")
 	# 720 is the whole day elapsed, not a time inside it:
 	# clamping to 720 froze the farm forever, because Sleep
 	# advances 720 minus the clock, zero every night, while

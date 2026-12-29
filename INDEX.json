@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 301,
+ "file_count": 302,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13190,
-   "bytes": 402789
+   "lines": 13218,
+   "bytes": 403517
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4030,
-   "bytes": 192658,
+   "lines": 4048,
+   "bytes": 193538,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1165,
-   "bytes": 42383,
+   "lines": 1183,
+   "bytes": 43049,
    "functions": [
     {
      "name": "_ready",
@@ -5799,8 +5799,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3110,
-   "bytes": 129350,
+   "lines": 3154,
+   "bytes": 131063,
    "functions": [
     {
      "name": "check",
@@ -11578,6 +11578,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-plots render (TODO 8): an invented growing crop, a locked plot mid-harvest, junk growth, wrong count. The heal keeps the sixteen named plots and the honest wheat only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedplots_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedroster_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1895,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-roster render (TODO 8): junk rows, an invented bloodline, and the honest starter. The heal keeps only the real creature; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedroster_render.gd -- portrait"
   },
   {
    "path": "tools/namedstations_render.gd",
