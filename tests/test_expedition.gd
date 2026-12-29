@@ -67,9 +67,9 @@ func _init() -> void:
 	# on, not just where it stops; country off the road
 	# stays fogged, and a refused march reveals nothing.
 	var fog_world = Expedition.new(42)
-	var long_march := fog_world.move_to(Vector2i(28, 100))
-	var road_seen := bool(long_march["ok"])
-	for step in long_march.get("path", []):
+	var named_march := fog_world.move_to(Vector2i(28, 100))
+	var road_seen := bool(named_march["ok"])
+	for step in named_march.get("path", []):
 		if not fog_world.is_explored(step):
 			road_seen = false
 	check("march reveals the road it walked", road_seen)
@@ -578,6 +578,25 @@ func _init() -> void:
 		and bool(claim_farm["claimed"])
 		and not MapStructures.structure_shown(claim_den, false)
 		and MapStructures.structure_shown(claim_home, false))
+	# A day's march is earned, not named: end_day grants
+	# MOVE_PER_DAY and nothing else refills it, but a
+	# record naming 99 move_left (mangled save) marched
+	# three days of road in one. Core clamps the named
+	# purse to the day's grant before spending; a full
+	# honest day still marches its whole road.
+	var march_world = Expedition.new(42)
+	march_world.move_left = 99
+	var purse_march: Dictionary = march_world.move_to(
+		Vector2i(48, 100))
+	check("named march past a day refused in core",
+		not bool(purse_march.get("ok", true))
+		and march_world.warband_pos == Vector2i(8, 100)
+		and march_world.move_left == 30)
+	var road_march: Dictionary = march_world.move_to(
+		Vector2i(38, 100))
+	check("full honest day still marches whole road",
+		bool(road_march.get("ok", false))
+		and march_world.move_left == 0)
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

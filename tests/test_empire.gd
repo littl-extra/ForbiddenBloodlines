@@ -389,8 +389,10 @@ func _init() -> void:
 	check("junk save still loads playable", gs9.load_game("user://test_junk_save.json"))
 	check("junk inventory keeps only real counts",
 		int(gs9.inventory.get("net", 0)) == 3 and not gs9.inventory.has("wood"))
+	# March purse clamps to the day's grant (2026-12-29
+	# watchdog): 99 named in a save is three days of road.
 	check("junk day and march fall back clamped",
-		gs9.expedition.day == 1 and gs9.expedition.move_left == 99)
+		gs9.expedition.day == 1 and gs9.expedition.move_left == 30)
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
 	check("junk explored keeps only true cells",
 		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))

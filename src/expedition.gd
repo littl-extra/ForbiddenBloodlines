@@ -324,6 +324,12 @@ var caches_taken: Dictionary = {}
 
 
 func move_to(target: Vector2i) -> Dictionary:
+	# A day's march is earned, not named: end_day grants
+	# MOVE_PER_DAY and nothing else refills it, but a
+	# record naming 99 move_left (mangled save) marched
+	# three days of road in one. The named purse clamps
+	# to the day's grant before any spending.
+	move_left = clampi(move_left, 0, MOVE_PER_DAY)
 	var path := path_to(target)
 	if path.is_empty():
 		return {"ok": false, "reason": "off the map"}

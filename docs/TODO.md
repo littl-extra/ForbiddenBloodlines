@@ -3796,6 +3796,28 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- A day's march is earned, not named 2026-12-29
+  (watchdog): empire-runs-itself audit. Node state
+  healed to earned bounds, but move_left was taken
+  as named: load clamped it to 99 and core spent
+  whatever stood there, so a mangled save marched
+  three days of road in one day. Core clamps the
+  purse to MOVE_PER_DAY before spending and load
+  clamps to the same grant, so the title never
+  promises a march the day cannot pay; a full
+  honest day still marches its whole road as
+  control. Pins in test_expedition, red before
+  green (190 PASS, 2 FAIL to 192/0), stale 99 pin
+  in test_empire re-ruled to 30 same slice; render
+  tool tools/marchpurse_render.gd. 23 of 23 suites
+  green, zero script errors (3,137 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, Thorn Den chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

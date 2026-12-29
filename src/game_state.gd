@@ -1018,7 +1018,8 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	if pos is Vector2i:
 		expedition.warband_pos = pos
 	expedition.move_left = SaveClean.clamped_int(
-		saved_exp.get("move_left"), 0, 99, expedition.move_left)
+		saved_exp.get("move_left"), 0,
+		Expedition.MOVE_PER_DAY, expedition.move_left)
 	expedition.roster = _clean_records(
 		saved_exp.get("roster"), expedition.roster)
 	expedition.nodes = _clean_records(
