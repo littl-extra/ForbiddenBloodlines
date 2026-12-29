@@ -3878,6 +3878,26 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Stations are the named mill and oven 2026-12-29
+  (watchdog): empire-runs-itself audit. Places were
+  the named specs, but stations loaded as named: an
+  invented station, junk or mill work in the oven
+  queue, a missing mill, or progress past the bake
+  (mangled save) crashed kitchen rows and the station
+  step, or baked for free. One heal in core owns the
+  named mill and oven, each queue its own recipes in
+  order, progress only inside the head recipe's time;
+  load, queue, rows, and advance all read through it.
+  Pins in test_homestead, red before green (179 PASS,
+  1 FAIL to 180/0), honest bread finishing as control;
+  render tool tools/namedstations_render.gd. 23 of 23
+  suites green, zero script errors (3,087 PASS counted
+  suite by suite); eyes farm both orientations,
+  objective and buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 295,
+ "file_count": 296,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13004,
-   "bytes": 397377
+   "lines": 13032,
+   "bytes": 398079
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3888,
-   "bytes": 185732,
+   "lines": 3908,
+   "bytes": 186716,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3729,8 +3729,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1115,
-   "bytes": 40279,
+   "lines": 1118,
+   "bytes": 40401,
    "functions": [
     {
      "name": "_ready",
@@ -3974,8 +3974,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 622,
-   "bytes": 21900,
+   "lines": 664,
+   "bytes": 23335,
    "functions": [
     {
      "name": "_init",
@@ -4035,87 +4035,93 @@
      "args": "index: int"
     },
     {
+     "name": "heal_stations",
+     "line": 197,
+     "args": "",
+     "doc": "Stations are the named mill and oven, nothing else: a mangled record naming an invented station, junk or the other station's work in a queue, or progress past the recipe (mangled save) crashed the kitchen rows and the station step, or baked for free. The heal keeps each named station's own recipes i"
+    },
+    {
      "name": "recipe_cost_line",
-     "line": 191,
+     "line": 229,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 204,
+     "line": 242,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 213,
+     "line": 251,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 223,
+     "line": 262,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 234,
+     "line": 274,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "collect_eggs",
-     "line": 275,
+     "line": 316,
      "args": ""
     },
     {
      "name": "advance",
-     "line": 292,
+     "line": 333,
      "args": "seconds: float",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed."
     },
     {
      "name": "_step_plots",
-     "line": 308,
+     "line": 350,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 318,
+     "line": 360,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 326,
+     "line": 368,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 351,
+     "line": 393,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 369,
+     "line": 411,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 407,
+     "line": 449,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 440,
+     "line": 482,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 541,
+     "line": 583,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 569,
+     "line": 611,
      "args": "roster: Array"
     }
    ],
@@ -6034,8 +6040,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1159,
-   "bytes": 49873,
+   "lines": 1183,
+   "bytes": 50831,
    "functions": [
     {
      "name": "check",
@@ -11448,6 +11454,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Named-places render (TODO 8): an invented place, an id-less record, and a duplicate farmstead in the node list. The heal drops them; the map paints the named country only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedplaces_render.gd -- portrait"
+  },
+  {
+   "path": "tools/namedstations_render.gd",
+   "kind": "gd",
+   "lines": 57,
+   "bytes": 1697,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-stations render (TODO 8): an invented station, junk and mill work in the oven queue, progress past the bake. The heal keeps the named mill and oven and the honest bread only. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/namedstations_render.gd -- portrait"
   },
   {
    "path": "tools/namedworker_render.gd",

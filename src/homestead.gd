@@ -186,6 +186,44 @@ func harvest(index: int) -> bool:
 
 # --- stations ------------------------------------------------------
 
+## Stations are the named mill and oven, nothing else: a
+## mangled record naming an invented station, junk or the
+## other station's work in a queue, or progress past the
+## recipe (mangled save) crashed the kitchen rows and the
+## station step, or baked for free. The heal keeps each
+## named station's own recipes in order; progress stands
+## only inside the head recipe's time, where honest work
+## leaves it. A missing station stands fresh and empty.
+func heal_stations() -> void:
+	var healed := {}
+	for station_id in ["mill", "oven"]:
+		var queue: Array = []
+		var progress := 0.0
+		var raw: Variant = stations.get(station_id, {})
+		if raw is Dictionary:
+			var raw_queue: Variant = raw.get("queue", [])
+			if raw_queue is Array:
+				for waiting in raw_queue:
+					if waiting is String \
+							and RECIPES.has(waiting) \
+							and String(RECIPES[waiting][
+								"station"]) == station_id:
+						queue.append(waiting)
+			var raw_progress: Variant = raw.get("progress", 0.0)
+			if typeof(raw_progress) in [TYPE_INT, TYPE_FLOAT] \
+					and is_finite(float(raw_progress)):
+				progress = float(raw_progress)
+		if queue.is_empty():
+			progress = 0.0
+		else:
+			var seconds := float(RECIPES[queue[0]]["seconds"])
+			if progress < 0.0 or progress >= seconds:
+				progress = 0.0
+		healed[station_id] = {"queue": queue,
+			"progress": progress}
+	stations = healed
+
+
 ## What a recipe costs, in words: "2 Turnip", "Ember Pepper + Raw Meat".
 ## The farm buttons print this so cost is read before the tap.
 func recipe_cost_line(recipe_id: String) -> String:
@@ -213,6 +251,7 @@ func can_queue_recipe(recipe_id: String) -> bool:
 func queue_recipe(recipe_id: String) -> bool:
 	if not can_queue_recipe(recipe_id):
 		return false
+	heal_stations()
 	var recipe: Dictionary = RECIPES[recipe_id]
 	for item in recipe["inputs"]:
 		_add(item, -int(recipe["inputs"][item]))
@@ -221,6 +260,7 @@ func queue_recipe(recipe_id: String) -> bool:
 
 
 func station_queue(station: String) -> int:
+	heal_stations()
 	return stations.get(station, {}).get("queue", []).size()
 
 
@@ -232,6 +272,7 @@ func station_queue(station: String) -> int:
 ## favorite builds bond at night) or says plainly that flour
 ## is not a meal. Queued work is named in the output line.
 func recipe_rows() -> Array:
+	heal_stations()
 	var rows: Array = []
 	for recipe_id in RECIPES:
 		var recipe: Dictionary = RECIPES[recipe_id]
@@ -292,6 +333,7 @@ func collect_eggs() -> int:
 func advance(seconds: float) -> int:
 	if not is_finite(seconds) or seconds <= 0.0:
 		return 0
+	heal_stations()
 	var crossed := 0
 	var left := seconds
 	while left > 0.0:

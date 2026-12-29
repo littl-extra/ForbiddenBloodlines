@@ -1093,6 +1093,9 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				stations[station_id] = _decode(raw_stations[key])
 		if not stations.is_empty():
 			homestead.stations = stations
+	# Stations are the named mill and oven: heal whatever
+	# arrived before the kitchen reads it.
+	homestead.heal_stations()
 	homestead.clock.day = SaveClean.clamped_int(
 		saved_farm.get("day"), 1, 9999, homestead.clock.day)
 	# A full day elapsed is dawn, not a time inside the

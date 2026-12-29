@@ -1155,5 +1155,29 @@ func _init() -> void:
 		and mill_farm.station_queue("mill") <= 2
 		and mill_farm.count("wheat") >= 10)
 
+	# Stations are the named mill and oven (TODO 8): a
+	# mangled record naming an invented station, junk and
+	# mill work in the oven queue, and progress past the
+	# bake must not crash the kitchen or bake for free.
+	# The honest bread in that queue still stands.
+	var named_farm = Homestead.new(42)
+	named_farm.stations = {
+		"evil": {"queue": ["bread"], "progress": 0.0},
+		"oven": {"queue": ["junk", "flour", "bread"],
+			"progress": 9999.0},
+	}
+	check("stations are the named mill and oven only",
+		named_farm.station_queue("oven") == 1
+		and named_farm.station_queue("mill") == 0
+		and not named_farm.stations.has("evil")
+		and float(named_farm.stations["oven"]["progress"]) == 0.0)
+	var honest_farm = Homestead.new(42)
+	honest_farm.stations["oven"] = {"queue": ["bread"],
+		"progress": 30.0}
+	honest_farm.advance(30.0)
+	check("honest station work still finishes, control",
+		honest_farm.count("bread") == 1
+		and honest_farm.station_queue("oven") == 0)
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
