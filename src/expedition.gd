@@ -542,7 +542,13 @@ func marching_squad() -> Array:
 
 ## Battle roster for a node: your marching squad against its
 ## defenders. Any stunned wild foe can be netted; no flag.
+## The defenders are the node on the map, never the dict
+## named: a den dict wearing stronghold kind fielded
+## warlords below the scene, and an invented den fielded
+## foes that exist nowhere. Canonical by id, same read as
+## can_fight and resolve; an unknown node fields nobody.
 func battle_roster(node: Dictionary) -> Array:
+	node = _canonical_node(node)
 	var units: Array = []
 	var spots := [Vector2i(1, 7), Vector2i(1, 10), Vector2i(1, 13),
 		Vector2i(0, 8), Vector2i(0, 12), Vector2i(2, 10)]
@@ -562,6 +568,8 @@ func battle_roster(node: Dictionary) -> Array:
 		unit["wild"] = false
 		unit["pos"] = [Vector2i(1,7),Vector2i(1,13),Vector2i(0,8),Vector2i(0,12),Vector2i(2,10),Vector2i(2,7)][i % 6]
 		units.append(unit)
+	if node.is_empty():
+		return units
 	if node["kind"] == "stronghold" or node["kind"] == "spire":
 		var kind := "swarm" if node["id"] == "stronghold_swarm" else "wall"
 		if node["kind"] == "spire":

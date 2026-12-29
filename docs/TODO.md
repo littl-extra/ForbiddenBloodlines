@@ -3380,6 +3380,32 @@ does not ship. Introduce the consumers.
   pending, not built unasked), then item 9 endgame
   locks.
 
+- Battle roster fields the node on the map
+  2026-12-28 (watchdog): empire-runs-itself audit.
+  Can_fight and resolve read the canonical node,
+  but battle_roster still took the dict named: a
+  Thorn Den dict wearing stronghold kind and Kiln
+  bloodlines fielded warlords below the scene,
+  and an invented den fielded foes that exist
+  nowhere. Roster reads canonical by id now, an
+  unknown node fields nobody; the real den's one
+  Briar is the control. Claimed-stronghold pin
+  added beside it: first win pays, second resolve
+  refuses already claimed, no XP or meat twice.
+  Pins in test_expedition, red before green;
+  render tool tools/rostertruth_render.gd. 23 of
+  23 suites green, zero script errors (3,058 PASS
+  counted suite by suite); eyes map both
+  orientations, Thorn Den chip whole, Fight lit.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
+  Parked note: a raided stronghold (unreachable,
+  raids hit resource nodes only) would not clear
+  its raided flag on a win; fix with any raid
+  expansion, not before.
+
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

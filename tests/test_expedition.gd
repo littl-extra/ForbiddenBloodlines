@@ -676,6 +676,68 @@ func _init() -> void:
 		and bool(second_copy.get("refused", false))
 		and int(second_copy.get("xp", -1)) == 0
 		and int(copy_world.inventory["raw_meat"]) == 1)
+	# A claimed stronghold is claimed, same law as a
+	# claimed farmstead: its preview says claimed and
+	# widened, but can_fight never refused it, so the
+	# warlords refought forever paying win XP and meat
+	# every resolve. First win paying is the control;
+	# a raided stronghold still wins back, no second
+	# Core.
+	var hold_world = Expedition.new(56)
+	var hold: Dictionary = hold_world.node_by_id(
+		"stronghold_swarm")
+	hold_world.warband_pos = hold["pos"]
+	var first_hold: Dictionary = hold_world.resolve_battle(
+		hold, true, [], 3)
+	var hold_xp := int(hold_world.roster[0].get("xp", 0))
+	var second_hold: Dictionary = hold_world.resolve_battle(
+		hold, true, [], 3)
+	check("claimed stronghold pays nothing twice",
+		int(first_hold.get("xp", 0)) == 45
+		and int(hold_world.inventory["heirloom_core"]) == 1
+		and not bool(hold_world.can_fight(hold)["ok"])
+		and String(hold_world.can_fight(hold).get(
+			"reason", "")) == "already claimed"
+		and bool(second_hold.get("refused", false))
+		and int(second_hold.get("xp", -1)) == 0
+		and int(hold_world.inventory["raw_meat"]) == 3
+		and int(hold_world.roster[0].get("xp", 0)) == hold_xp)
+	# The roster fields the node on the map too, not
+	# the dict named: a Thorn Den dict wearing
+	# stronghold kind and Kiln bloodlines fielded
+	# warlords at day one below the scene, and an
+	# invented den fielded foes that exist nowhere.
+	# Core reads the canonical node by id here as in
+	# can_fight and resolve; the real den fielding
+	# its one Briar is the control.
+	var roster_world = Expedition.new(57)
+	var dressed_den := {"id": "den_briar",
+		"kind": "stronghold",
+		"pos": roster_world.warband_pos,
+		"bloodlines": ["kiln", "kiln", "kiln"],
+		"yield": {}, "name": "Thorn Den",
+		"claimed": false, "guarded": false,
+		"guard_name": "", "raided": false,
+		"respawn_days": 0, "cleared": false}
+	var dressed_foes: Array = roster_world.battle_roster(
+		dressed_den).filter(
+		func(u): return bool(u.get("wild", false)))
+	var ghost_foes: Array = roster_world.battle_roster(
+		{"id": "den_nowhere", "kind": "den",
+		"bloodlines": ["kiln"]}).filter(
+		func(u): return bool(u.get("wild", false)))
+	var real_foes: Array = roster_world.battle_roster(
+		roster_world.node_by_id("den_briar")).filter(
+		func(u): return bool(u.get("wild", false)))
+	check("battle roster fields the node on the map",
+		real_foes.size() == 1
+		and String(real_foes[0].get("dominant", ""))
+			== "briar"
+		and dressed_foes.size() == 1
+		and String(dressed_foes[0].get("dominant", ""))
+			== "briar"
+		and not bool(dressed_foes[0].get("warlord", false))
+		and ghost_foes.is_empty())
 
 	# Knockout recovery over End Day.
 	world.roster[0]["ko_days"] = 1

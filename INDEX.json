@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 270,
+ "file_count": 271,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12260,
-   "bytes": 377688
+   "lines": 12294,
+   "bytes": 378794
   },
   {
    "path": "README.md",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 959,
-   "bytes": 35463,
+   "lines": 967,
+   "bytes": 35811,
    "functions": [
     {
      "name": "_init",
@@ -3398,47 +3398,47 @@
     },
     {
      "name": "battle_roster",
-     "line": 545,
+     "line": 550,
      "args": "node: Dictionary",
-     "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag."
+     "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag. The defenders are the node on the map, never the dict named: a den dict wearing stronghold kind fielded warlords below the scene, and an invented den fielded foes that exist nowhere. Can"
     },
     {
      "name": "heal_record",
-     "line": 590,
+     "line": 598,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 634,
+     "line": 642,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 878,
+     "line": 886,
      "args": ""
     },
     {
      "name": "set_guard",
-     "line": 888,
+     "line": 896,
      "args": "node: Dictionary, guarded: bool"
     },
     {
      "name": "apply_guard_coverage",
-     "line": 901,
+     "line": 909,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 925,
+     "line": 933,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 958,
+     "line": 966,
      "args": "line: String"
     }
    ],
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1341,
-   "bytes": 57258,
+   "lines": 1403,
+   "bytes": 59849,
    "functions": [
     {
      "name": "check",
@@ -11696,6 +11696,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on render of the roster monster card, one orientation per run, seeded with a fused creature so banner emblems, sockets, stats and signature all show. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roster_render.gd -- portrait godot --path . --resolution 1280x720 \\ -s tools/roster_render.gd -- landscape"
+  },
+  {
+   "path": "tools/rostertruth_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2067,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Roster-truth render (TODO 8): a Thorn Den dict wearing stronghold kind and Kiln bloodlines. Core fields the node on the map, so the roster holds one Briar wild and no warlord. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/rostertruth_render.gd -- portrait"
   },
   {
    "path": "tools/secondjob_render.gd",
