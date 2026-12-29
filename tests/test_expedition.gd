@@ -578,6 +578,44 @@ func _init() -> void:
 		and bool(claim_farm["claimed"])
 		and not MapStructures.structure_shown(claim_den, false)
 		and MapStructures.structure_shown(claim_home, false))
+	# Earned state is real earned state: claimed stood
+	# only where claiming lands, but its type loaded as
+	# named, so a farmstead wearing claimed "yes"
+	# (mangled save) read as yours and paid daily, a
+	# junk raided read as taken back, and a dict
+	# respawn_days crashed int() in the heal itself.
+	# Claimed and raided stand only as real bools,
+	# respawn junk stands at zero. An honest claimed
+	# and raided mine still stands: control.
+	var earned_world = Expedition.new(42)
+	var earned_farm: Dictionary = earned_world.node_by_id(
+		"farmstead")
+	earned_farm["claimed"] = "yes"
+	var earned_saw: Dictionary = earned_world.node_by_id(
+		"sawmill")
+	earned_saw["claimed"] = true
+	earned_saw["raided"] = "yes"
+	var earned_den: Dictionary = earned_world.node_by_id(
+		"den_briar")
+	earned_den["respawn_days"] = {"x": 1}
+	var earned_mine: Dictionary = earned_world.node_by_id(
+		"mine")
+	earned_mine["claimed"] = true
+	earned_mine["raided"] = true
+	earned_world.heal_node_identity()
+	check("earned state is real earned state",
+		earned_farm["claimed"] is bool
+		and not earned_farm["claimed"]
+		and earned_saw["claimed"] is bool
+		and earned_saw["claimed"]
+		and earned_saw["raided"] is bool
+		and not earned_saw["raided"]
+		and earned_den["respawn_days"] is int
+		and earned_den["respawn_days"] == 0
+		and earned_mine["claimed"] is bool
+		and earned_mine["claimed"]
+		and earned_mine["raided"] is bool
+		and earned_mine["raided"])
 	# A day's march is earned, not named: end_day grants
 	# MOVE_PER_DAY and nothing else refills it, but a
 	# record naming 99 move_left (mangled save) marched

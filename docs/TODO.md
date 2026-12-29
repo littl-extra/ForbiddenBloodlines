@@ -4156,6 +4156,28 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9 endgame
   locks.
+- Earned state is real earned state 2026-12-29
+  (watchdog): empire-runs-itself audit. Day state
+  stood honest, but node claimed/raided/respawn
+  types loaded as named: a farmstead wearing
+  claimed "yes" (mangled save) crashed bool() in
+  the heal itself, a dict respawn_days crashed
+  int() the same way, aborting Continue mid-load,
+  and junk raided stood as taken back. Claimed
+  and raided stand only as real bools, junk
+  respawn stands at zero, a junk-typed node id
+  is no place; an honest claimed and raided mine
+  stands as control. Pin in test_expedition, red
+  before green (script errors in heal to 196/0);
+  render tool tools/earnedstate_render.gd. 23 of
+  23 suites green, zero script errors (3,159 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, objective chip
+  whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

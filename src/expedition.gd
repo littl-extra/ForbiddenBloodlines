@@ -131,6 +131,14 @@ func _build_map() -> void:
 # structure and name through fog, claimed means
 # known, and a homestead without it could hide home
 # the same way.
+# Earned state is real earned state: claimed stood
+# only where claiming lands, but its type loaded as
+# named, so a farmstead wearing claimed "yes" crashed
+# bool() in this heal and a dict respawn_days crashed
+# int() the same way, aborting Continue mid-load.
+# Claimed and raided stand only as real bools, junk
+# respawn stands at zero, and a junk-typed id is no
+# place at all.
 # Places are the named
 # specs at their spec hexes, so an invented record
 # is no place however it arrived.
@@ -150,7 +158,8 @@ func heal_node_identity() -> void:
 	for node in nodes:
 		if not node is Dictionary:
 			continue
-		var node_id := String(node.get("id", ""))
+		var node_id := String(node.get("id", "")) \
+			if node.get("id") is String else ""
 		if node_id == "" or seen.has(node_id):
 			continue
 		var named := false
@@ -176,7 +185,8 @@ func node_at(pos: Vector2i) -> Dictionary:
 
 func node_by_id(id: String) -> Dictionary:
 	for node in nodes:
-		if node is Dictionary and String(node.get("id", "")) == id:
+		if node is Dictionary and node.get("id") is String \
+				and String(node.get("id", "")) == id:
 			for spec in NODE_SPECS:
 				if String(spec[0]) == id:
 					node["kind"] = String(spec[1])
@@ -190,14 +200,21 @@ func node_by_id(id: String) -> Dictionary:
 						node["claimed"] = true
 					elif String(spec[1]) in ["den", "spire"]:
 						node["claimed"] = false
+					elif not node.get("claimed") is bool:
+						node["claimed"] = false
 					if not String(spec[1]) in ["farmstead",
 							"sawmill", "mine"] \
 							or not bool(node.get(
-								"claimed", false)):
+								"claimed", false)) \
+							or not node.get("raided") is bool:
 							node["raided"] = false
+					var respawn: Variant = node.get(
+						"respawn_days", 0)
 					node["respawn_days"] = clampi(
-						int(node.get("respawn_days", 0)), 0, 2) \
-						if String(spec[1]) == "den" else 0
+						int(respawn), 0, 2) \
+						if String(spec[1]) == "den" \
+						and (respawn is int \
+							or respawn is float) else 0
 					break
 			return node
 	return {}
