@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 274,
+ "file_count": 275,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12375,
-   "bytes": 381058
+   "lines": 12403,
+   "bytes": 381748
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3490,
-   "bytes": 166590,
+   "lines": 3510,
+   "bytes": 167521,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 974,
-   "bytes": 36252,
+   "lines": 982,
+   "bytes": 36601,
    "functions": [
     {
      "name": "_init",
@@ -3416,24 +3416,24 @@
     },
     {
      "name": "craft_net",
-     "line": 899,
+     "line": 907,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 916,
+     "line": 924,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 940,
+     "line": 948,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 973,
+     "line": 981,
      "args": "line: String"
     }
    ],
@@ -5812,8 +5812,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1450,
-   "bytes": 61924,
+   "lines": 1465,
+   "bytes": 62633,
    "functions": [
     {
      "name": "check",
@@ -11398,6 +11398,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Opening strip render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/openingstrip_render.gd -- portrait_opening Labels: <portrait|landscape>_<opening|objective| farmstead_before|farmstead_after|reward>. Opening is the fresh day-one frame. Objective taps the Thorn Den guide hex so the march chip read shows. Farmstead states reveal the earned road corridor; reward adds the claimed seal panel."
+  },
+  {
+   "path": "tools/ownfaced_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2159,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Own-faced render (TODO 8): a resolve at the Thorn Den naming the fielded Briar wearing a fusion look genome (Ember Pup posture, skin, ears). Core joins it own-faced, no genome. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/ownfaced_render.gd -- portrait"
   },
   {
    "path": "tools/palette_render.gd",

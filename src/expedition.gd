@@ -857,6 +857,14 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 		# season nor hungry, however the record named it.
 		joined["signature"] = ""
 		joined["immunity"] = ""
+		# Own-faced too: the look genome is fusion's
+		# face, and the body builder reads its posture,
+		# skin, and ear grafts whether or not a second
+		# bloodline stands beside it, so a capture
+		# wearing one joined in another species' face.
+		# A wild foe carries no genome; erasing it
+		# reads as its own species throughout.
+		joined.erase("look")
 		joined["ko_days"] = 0
 		joined["hungry"] = false
 		roster.append(joined)

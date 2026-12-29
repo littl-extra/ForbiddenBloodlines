@@ -3460,6 +3460,26 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Capture joins own-faced 2026-12-28 (watchdog):
+  empire-runs-itself audit. Captures joined
+  wild-shaped, unmarked, and awake, but the look
+  genome crossed the net: posture, skin, and ear
+  grafts from another species, pattern and iris in
+  a second bloodline, forbidden vein and ancestry,
+  all read by the body builder whether or not a
+  second bloodline stands beside it. A wild foe
+  carries no genome; joined record erases it and
+  wears its own species throughout. Pin in
+  test_expedition, red before green (173 PASS, 1
+  FAIL to 174/0); render tool
+  tools/ownfaced_render.gd. 23 of 23 suites green,
+  zero script errors (3,117 PASS counted suite by
+  suite); eyes map both orientations, objective
+  chip whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

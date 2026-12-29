@@ -615,6 +615,12 @@ func _init() -> void:
 		"guard": 999, "speed": 999, "poise": 999}
 	inflated["signature"] = "Ember Crown"
 	inflated["immunity"] = "kiln"
+	inflated["look"] = {"posture_species": "Ember Pup",
+		"skin_species": "Ember Pup",
+		"ear_source": "Ember Pup", "pattern": "kiln",
+		"pattern_ratio": 0.34, "iris": "kiln",
+		"tail_tip": "smoke_veil", "forbidden_vein": true,
+		"ancestry": ["Ember Pup", "Thorn Hare"]}
 	inflated["ko_days"] = 99
 	inflated["hungry"] = true
 	var shape_before: int = shape_world.roster.size()
@@ -645,6 +651,15 @@ func _init() -> void:
 		and String(joined_shape.get("immunity", "x")) == ""
 		and int(joined_shape.get("ko_days", -1)) == 0
 		and not bool(joined_shape.get("hungry", true)))
+	# And own-faced: the look genome is fusion's face
+	# (posture, skin, and ears grafted from the other
+	# parent, pattern and iris in the second bloodline),
+	# read by the body builder whether or not a second
+	# bloodline stands beside it. A wild foe carries no
+	# genome; the netted Briar joins wearing its own
+	# species throughout, not an Ember Pup's face.
+	check("capture joins own-faced, no fusion look",
+		not joined_shape.has("look"))
 	# A capture joins once, identity included: the
 	# join-once gate read ids, but an empty id skipped
 	# it, so the same nameless Mire named twice at the
