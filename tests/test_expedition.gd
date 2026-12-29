@@ -339,6 +339,25 @@ func _init() -> void:
 		func(n): return String(n["id"]) != "stronghold_wall")
 	check("missing stronghold seals spire, not opens it",
 		not missing.spire_unlocked())
+	# Squad cap counts the named holds too: a duplicate
+	# of the claimed swarm hold and an invented claimed
+	# stronghold in the node list (mangled save) widened
+	# the squad to six with one conquest. One named hold
+	# claimed is cap five; the second named hold is the
+	# control that still widens to six.
+	var dup_hold = Expedition.new(42)
+	dup_hold.node_by_id("stronghold_swarm")["claimed"] = true
+	dup_hold.nodes.append(dup_hold.node_by_id(
+		"stronghold_swarm").duplicate(true))
+	var invented_hold: Dictionary = dup_hold.node_by_id(
+		"stronghold_wall").duplicate(true)
+	invented_hold["id"] = "stronghold_invented"
+	invented_hold["claimed"] = true
+	dup_hold.nodes.append(invented_hold)
+	var cap_one: int = dup_hold.squad_cap()
+	dup_hold.node_by_id("stronghold_wall")["claimed"] = true
+	check("squad cap counts named strongholds only",
+		cap_one == 5 and dup_hold.squad_cap() == 6)
 	# The same refusal covers every can_fight no: home
 	# ground, an already claimed node, an empty den, and
 	# a fight resolved from somewhere else entirely.

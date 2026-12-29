@@ -429,11 +429,22 @@ func _yield_line(node: Dictionary) -> String:
 		+ " and " + String(parts[parts.size() - 1])
 
 
+## Claimed strongholds are the two named holds, read by
+## id like the Spire gate: a duplicate of one hold or an
+## invented claimed stronghold in the node list is not a
+## conquest, however the list arrived.
+func _claimed_stronghold_count() -> int:
+	var claimed := 0
+	for hold_id in ["stronghold_swarm", "stronghold_wall"]:
+		var hold := node_by_id(hold_id)
+		if not hold.is_empty() \
+				and bool(hold.get("claimed", false)):
+			claimed += 1
+	return claimed
+
+
 func _any_stronghold_claimed() -> bool:
-	for node in nodes:
-		if node["kind"] == "stronghold" and bool(node["claimed"]):
-			return true
-	return false
+	return _claimed_stronghold_count() > 0
 
 
 ## The node a caller names is read against the map,
@@ -525,11 +536,7 @@ func warlord_squad(kind: String) -> Array:
 ## Squad cap: 4 marching, +1 per stronghold claimed, 6 max.
 ## Conquest literally widens the squad.
 func squad_cap() -> int:
-	var cap := 4
-	for node in nodes:
-		if node["kind"] == "stronghold" and bool(node["claimed"]):
-			cap += 1
-	return mini(cap, 6)
+	return mini(4 + _claimed_stronghold_count(), 6)
 
 
 ## Who actually marches: squad assignment, awake, capped.
@@ -925,10 +932,7 @@ func resolve_battle(node: Dictionary, won: bool, captured: Array,
 				node["claimed"] = true
 				result["claimed"] = true
 				# First stronghold boss pays the first Heirloom Core.
-				var cores := 0
-				for other in nodes:
-					if other["kind"] == "stronghold" and bool(other["claimed"]):
-						cores += 1
+				var cores := _claimed_stronghold_count()
 				if cores == 1:
 					inventory["heirloom_core"] = int(inventory["heirloom_core"]) + 1
 					result["rewards"]["heirloom_core"] = 1

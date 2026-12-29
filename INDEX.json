@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 283,
+ "file_count": 284,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 12629,
-   "bytes": 387171
+   "lines": 12657,
+   "bytes": 387827
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 3644,
-   "bytes": 173908,
+   "lines": 3661,
+   "bytes": 174729,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3257,8 +3257,8 @@
   {
    "path": "src/expedition.gd",
    "kind": "gd",
-   "lines": 1032,
-   "bytes": 38966,
+   "lines": 1036,
+   "bytes": 39198,
    "functions": [
     {
      "name": "_init",
@@ -3364,76 +3364,82 @@
      "doc": "\"2 Fiber and 2 Wheat Seed\", the node's daily pay in words."
     },
     {
+     "name": "_claimed_stronghold_count",
+     "line": 436,
+     "args": "",
+     "doc": "Claimed strongholds are the two named holds, read by id like the Spire gate: a duplicate of one hold or an invented claimed stronghold in the node list is not a conquest, however the list arrived."
+    },
+    {
      "name": "_any_stronghold_claimed",
-     "line": 432,
+     "line": 446,
      "args": ""
     },
     {
      "name": "_canonical_node",
-     "line": 445,
+     "line": 456,
      "args": "node: Dictionary",
      "doc": "The node a caller names is read against the map, never taken on faith: an invented stronghold dict at the warband's feet paid its Core at home, and a copy of a den paid again because the real den never emptied. One truth: the canonical node by id, its place, kind, and claimed state core's own."
     },
     {
      "name": "can_fight",
-     "line": 451,
+     "line": 462,
      "args": "node: Dictionary"
     },
     {
      "name": "warlord_squad",
-     "line": 501,
+     "line": 512,
      "args": "kind: String"
     },
     {
      "name": "squad_cap",
-     "line": 527,
+     "line": 538,
      "args": "",
      "doc": "Squad cap: 4 marching, +1 per stronghold claimed, 6 max. Conquest literally widens the squad."
     },
     {
      "name": "marching_squad",
-     "line": 539,
+     "line": 546,
      "args": "",
      "doc": "Who actually marches: squad assignment, awake, capped. One truth for battle, fight XP and the map warband file; creatures past the cap are benched, not silently shown marching on the map and dropped in battle."
     },
     {
      "name": "battle_roster",
-     "line": 555,
+     "line": 562,
      "args": "node: Dictionary",
      "doc": "Battle roster for a node: your marching squad against its defenders. Any stunned wild foe can be netted; no flag. The defenders are the node on the map, never the dict named: a den dict wearing stronghold kind fielded warlords below the scene, and an invented den fielded foes that exist nowhere. Can"
     },
     {
      "name": "heal_record",
-     "line": 603,
+     "line": 610,
      "args": "creature: Dictionary",
      "doc": "Identity crosses the net, battle state does not. The real capture flow hands over a battle unit: keeping its shape left the capture on flat base stats with no species, marching every later fight at the HP it was netted at. A battle-shaped record with no stats block rebuilds one from its flat fields,"
     },
     {
      "name": "award_xp",
-     "line": 647,
+     "line": 654,
      "args": "creature: Dictionary, amount: int",
      "doc": "Resolve a finished battle against a node. Captures join the roster, dead wild pay meat, a win claims the node and pays stronghold and Spire rewards. Fights take no world time. Creature progression (Micheal, 2026-12-25): XP and levels beside bond and tier. Squad earns XP every fight, win pays most, c"
     },
     {
      "name": "craft_net",
-     "line": 952,
+     "line": 956,
      "args": ""
     },
     {
      "name": "apply_guard_coverage",
-     "line": 969,
+     "line": 973,
      "args": "guards: Array",
      "doc": "Guard coverage, derived never stored by hand: awake Fang workers on Guard and Hunt work each cover one claimed, unraided resource node per job rank, in map order, so a tier 1 Fang holds the first node and fusion widens the watch. Guards arrive as {name, rank} in assignment order. Returns the covered"
     },
     {
      "name": "end_day",
-     "line": 998,
+     "line": 1002,
      "args": "",
      "doc": "End Day: movement refreshes, claimed nodes pay out, dens respawn, knocked-out creatures wake, unguarded nodes risk a raid that stops production until won back."
     },
     {
      "name": "_log",
-     "line": 1031,
+     "line": 1035,
      "args": "line: String"
     }
    ],
@@ -5814,8 +5820,8 @@
   {
    "path": "tests/test_expedition.gd",
    "kind": "gd",
-   "lines": 1636,
-   "bytes": 70264,
+   "lines": 1655,
+   "bytes": 71147,
    "functions": [
     {
      "name": "check",
@@ -9585,6 +9591,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Cache save render (TODO 8): a cache gathered, saved, and reloaded stays taken, so the road pays once, ever. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cachesave_render.gd -- portrait"
+  },
+  {
+   "path": "tools/capnamed_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1856,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Named-cap render (TODO 8): one named stronghold claimed, a duplicate and an invented claimed hold in the list. Squad cap stays five. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/capnamed_render.gd -- portrait"
   },
   {
    "path": "tools/capturemath_render.gd",
