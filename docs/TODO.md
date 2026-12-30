@@ -4359,6 +4359,30 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Tier 4 is earned at load too 2026-12-29
+  (watchdog): empire-runs-itself audit. Cores and
+  catalysts stood at what was ever paid, but a
+  roster record naming tier 4 (mangled save) with
+  no Spire win stood at the cap anyway, reading
+  six gambit lines and rank 4 work nobody earned.
+  Tier 4 only lands from two tier 3s paying a
+  Pristine Catalyst, and a Catalyst only lands
+  from a Spire win, so with no win the record
+  stands at tier 3, the most fusion alone pays; a
+  tier 3 with no win and a tier 4 past a win stand
+  as controls. The creature-fields pin hand-set
+  tier 99 with nothing earned; restated to earn
+  its cap first, no floor lowered. Pin in
+  test_empire, red before green (278 PASS, 1 FAIL
+  to 279/0); render tool tools/apex_render.gd.
+  23 of 23 suites green, zero script errors
+  (3,170 PASS counted suite by suite); eyes map
+  both orientations, Day 1 Move 30, objective
+  chip whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

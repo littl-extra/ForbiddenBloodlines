@@ -552,11 +552,17 @@ func _init() -> void:
 	# stats no fusion or level can reach. Fields heal
 	# to the caps fusion, bond, and levels actually
 	# pay; an honest tier 2 hybrid stands as control.
+	# The record earns its tier 4 cap first (both
+	# strongholds, one Spire win), or the tier 4
+	# earn bound below stands it at tier 3.
 	roster_file = FileAccess.open(
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"ascension_wins": 1, "nodes": [
+			{"id": "stronghold_swarm", "claimed": true},
+			{"id": "stronghold_wall", "claimed": true}],
+			"roster": [
 			{"id": "mangled", "name": "Mangled",
 				"dominant": "kiln", "tier": 99,
 				"bond": 99, "level": 99, "xp": 99999,
@@ -3908,6 +3914,60 @@ func _init() -> void:
 	gs_earned_core.free()
 	DirAccess.remove_absolute(
 		"user://test_corebound_save.json")
+
+	# Tier 4 is earned at load too (2026-12-29
+	# watchdog): cores and catalysts stood at what
+	# was ever paid, but a roster record naming
+	# tier 4 (mangled save) with no Spire win stood
+	# at the cap anyway. Tier 4 only lands from two
+	# tier 3s paying a Pristine Catalyst, and a
+	# Catalyst only lands from a Spire win, so with
+	# no win the record stands at tier 3, the most
+	# fusion alone pays. A tier 3 with no win and a
+	# tier 4 past a win stand as controls.
+	var apex_file := FileAccess.open(
+		"user://test_apex_save.json", FileAccess.WRITE)
+	apex_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "apex", "name": "Apex",
+				"dominant": "kiln", "second": "briar",
+				"tier": 4},
+			{"id": "third", "name": "Third",
+				"dominant": "kiln", "second": "briar",
+				"tier": 3}]},
+		"homestead": {}}))
+	apex_file.close()
+	var gs_apex = GameState.new()
+	var apex_ok: bool = gs_apex.load_game(
+		"user://test_apex_save.json")
+	apex_file = FileAccess.open(
+		"user://test_apex_save.json", FileAccess.WRITE)
+	apex_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"ascension_wins": 1, "nodes": [
+			{"id": "stronghold_swarm", "claimed": true},
+			{"id": "stronghold_wall", "claimed": true}],
+			"roster": [
+			{"id": "apex", "name": "Apex",
+				"dominant": "kiln", "second": "briar",
+				"tier": 4}]},
+		"homestead": {}}))
+	apex_file.close()
+	var gs_earned_apex = GameState.new()
+	var earned_apex_ok: bool = gs_earned_apex.load_game(
+		"user://test_apex_save.json")
+	check("tier 4 is earned at load too",
+		apex_ok
+		and int(gs_apex.roster()[0].get("tier", 0)) == 3
+		and int(gs_apex.roster()[1].get("tier", 0)) == 3
+		and earned_apex_ok
+		and int(gs_earned_apex.roster()[0].get(
+			"tier", 0)) == 4)
+	gs_apex.free()
+	gs_earned_apex.free()
+	DirAccess.remove_absolute(
+		"user://test_apex_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

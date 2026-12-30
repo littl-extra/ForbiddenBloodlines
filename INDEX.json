@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 317,
+ "file_count": 318,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13650,
-   "bytes": 414568
+   "lines": 13678,
+   "bytes": 415310
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4359,
-   "bytes": 208473,
+   "lines": 4389,
+   "bytes": 209739,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1508,
-   "bytes": 55901,
+   "lines": 1522,
+   "bytes": 56503,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3913,
-   "bytes": 159876,
+   "lines": 3973,
+   "bytes": 162002,
    "functions": [
     {
      "name": "check",
@@ -9373,6 +9373,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on animation renders: six starters idling in their bloodline signatures and travelling in their limb gaits, frame strips over time, portrait and landscape. Usage under xvfb: godot --path . --resolution 1280x720 -s tools/anim_render.gd"
+  },
+  {
+   "path": "tools/apex_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1851,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Apex render (TODO 8): a tier 4 roster record named with no Spire win, as a mangled save leaves it. Load pays the earned bound, so it stands at tier 3 and the map reads Day 1 whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/apex_render.gd -- portrait"
   },
   {
    "path": "tools/ascension_render.gd",

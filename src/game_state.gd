@@ -1364,6 +1364,20 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	inventory["pristine_catalyst"] = mini(
 		int(inventory.get("pristine_catalyst", 0)),
 		expedition.ascension_wins)
+	# Tier 4 is earned at load too: the pantry stood
+	# at what was ever paid, but a roster record
+	# naming tier 4 (mangled save) with no Spire win
+	# stood at the cap anyway, reading six gambit
+	# lines and rank 4 work nobody earned. Tier 4
+	# only lands from two tier 3s paying a Pristine
+	# Catalyst, and a Catalyst only lands from a
+	# Spire win, so with no win the record stands
+	# at tier 3, the most fusion alone pays; past a
+	# win the cap stands as earned.
+	if expedition.ascension_wins <= 0:
+		for creature in expedition.roster:
+			if int(creature.get("tier", 1)) > 3:
+				creature["tier"] = 3
 	# Explored stands only on the map: fog paint reads
 	# each key as a tile index, so an off-map or bare
 	# word key (mangled save) painted a wrong tile or
