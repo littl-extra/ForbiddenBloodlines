@@ -1566,6 +1566,16 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		creature["bond"] = mini(
 			int(creature.get("bond", 0)),
 			mini(Fusion.FULL_BOND, empire_day - 1))
+	# Retired parents stand at nights lived:
+	# roster bond stood at nights lived, but a
+	# day 1 record naming a full-bond codex pair
+	# (mangled save) unlocked gambits and workers
+	# before any parent could have bonded, let
+	# alone fused. Parents retire only at full
+	# bond, three nights in, so before day 4 the
+	# codex stands empty; a day 4 pair stands.
+	if empire_day - 1 < Fusion.FULL_BOND:
+		codex = []
 	# A full day elapsed is dawn, not a time inside the
 	# day: 720 exactly left Sleep advancing zero every
 	# night and the farm frozen while raids and hunger

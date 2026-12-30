@@ -4563,6 +4563,30 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Retired parents stand at nights lived
+  2026-12-30 (watchdog): empire-runs-itself
+  audit. Roster bond stood at nights lived, but
+  a day 1 record naming a full-bond codex pair
+  (mangled save) unlocked gambits and workers
+  before any parent could have bonded, let
+  alone fused. Parents retire only at full
+  bond, three nights in, so before day 4 the
+  codex stands empty; a day 4 pair stands as
+  control. The codex, retired-pair, and save
+  round-trip pins hand-set a codex with no
+  nights lived; restated to the ruling, they
+  earn their nights first. Pin in test_empire,
+  red before green (284 PASS, 1 FAIL to
+  285/0); render tool tools/codexnights_render.gd.
+  23 of 23 suites green, zero script errors
+  (3,179 PASS counted suite by suite); eyes
+  farm both orientations, Day 1, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

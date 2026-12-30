@@ -189,6 +189,11 @@ func _init() -> void:
 	gs.expedition.node_by_id("stronghold_wall")["claimed"] = true
 	gs.expedition.ascension_wins = 1
 	gs.inventory["heirloom_core"] = 2
+	# Retired parents stand at nights lived
+	# (2026-12-30 watchdog): the round trip earns
+	# its codex nights first, day 4 both records.
+	gs.expedition.day = 4
+	gs.homestead.clock.day = 4
 	var saved := gs.save_game("user://test_empire_save.json")
 	check("save writes", saved)
 	var gs2 = GameState.new()
@@ -438,7 +443,8 @@ func _init() -> void:
 			{"id": "parent_b", "name": "Moss Pup",
 				"species": "Moss Pup", "dominant": "briar",
 				"bond": 3}],
-		"expedition": {}, "homestead": {}}))
+		"expedition": {"day": 4},
+		"homestead": {"day": 4}}))
 	codex_file.close()
 	var gs_codex = GameState.new()
 	check("codex keeps only the real parents once",
@@ -4155,7 +4161,8 @@ func _init() -> void:
 				"dominant": "briar", "bond": 3},
 			{"id": "third", "name": "Stone Pup",
 				"dominant": "shell", "bond": 3}],
-		"expedition": {}, "homestead": {}}))
+		"expedition": {"day": 4},
+		"homestead": {"day": 4}}))
 	retired_file.close()
 	var gs_retired = GameState.new()
 	var retired_ok: bool = gs_retired.load_game(
@@ -4219,6 +4226,62 @@ func _init() -> void:
 	gs_bond.free()
 	gs_bond_earned.free()
 	DirAccess.remove_absolute("user://test_bond_save.json")
+
+	# Retired parents stand at nights lived
+	# (2026-12-30 watchdog): roster bond stood at
+	# nights lived, but a day 1 record naming a
+	# full-bond codex pair (mangled save) unlocked
+	# gambits and workers before any parent could
+	# have bonded, let alone fused. Parents retire
+	# only at full bond, three nights in, so before
+	# day 4 the codex stands empty; a day 4 pair
+	# stands as control.
+	var codexnights_file := FileAccess.open(
+		"user://test_codexnights_save.json",
+		FileAccess.WRITE)
+	codexnights_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": [
+			{"id": "parent_a", "name": "Ember Pup",
+				"dominant": "kiln", "bond": 3},
+			{"id": "parent_b", "name": "Moss Pup",
+				"dominant": "briar", "bond": 3}],
+		"expedition": {"day": 1},
+		"homestead": {"day": 1}}))
+	codexnights_file.close()
+	var gs_codex_early = GameState.new()
+	var codex_early_ok: bool = \
+		gs_codex_early.load_game(
+			"user://test_codexnights_save.json")
+	codexnights_file = FileAccess.open(
+		"user://test_codexnights_save.json",
+		FileAccess.WRITE)
+	codexnights_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": [
+			{"id": "parent_a", "name": "Ember Pup",
+				"dominant": "kiln", "bond": 3},
+			{"id": "parent_b", "name": "Moss Pup",
+				"dominant": "briar", "bond": 3}],
+		"expedition": {"day": 4},
+		"homestead": {"day": 4}}))
+	codexnights_file.close()
+	var gs_codex_earned = GameState.new()
+	var codex_earned_ok: bool = \
+		gs_codex_earned.load_game(
+			"user://test_codexnights_save.json")
+	check("retired parents stand at nights lived",
+		codex_early_ok
+		and gs_codex_early.codex.is_empty()
+		and not gs_codex_early.gambits_unlocked()
+		and not gs_codex_early.workers_unlocked()
+		and codex_earned_ok
+		and gs_codex_earned.codex.size() == 2
+		and gs_codex_earned.gambits_unlocked())
+	gs_codex_early.free()
+	gs_codex_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_codexnights_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

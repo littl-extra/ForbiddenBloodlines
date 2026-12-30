@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 326,
+ "file_count": 327,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13902,
-   "bytes": 421301
+   "lines": 13930,
+   "bytes": 421967
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4570,
-   "bytes": 218101,
+   "lines": 4617,
+   "bytes": 220192,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1595,
-   "bytes": 59680,
+   "lines": 1605,
+   "bytes": 60089,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4224,
-   "bytes": 171085,
+   "lines": 4287,
+   "bytes": 173220,
    "functions": [
     {
      "name": "check",
@@ -10079,6 +10079,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Clock wrap render (TODO 8): a saved clock at a full day elapsed wraps to dawn, so Sleep runs the farm instead of advancing zero every night; see test_empire pin. Farm shown after that sleep. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/clockwrap_render.gd -- portrait"
+  },
+  {
+   "path": "tools/codexnights_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1884,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Codexnights render (TODO 8): a day 1 save naming a full-bond codex pair. Parents retire only three nights in, so the codex heals empty at load and gambits stay locked; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/codexnights_render.gd -- portrait"
   },
   {
    "path": "tools/corebound_render.gd",
