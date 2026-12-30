@@ -2003,6 +2003,48 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		while lines.size() > line_cap:
 			lines.pop_back()
 		creature["gambits"] = lines
+	# Tier 1 stats stand at the species roll: gambit
+	# lines stood at lines earned, but a tier 1
+	# record's stats loaded as named up to four times
+	# base, so a day 1 creature (mangled save) fought
+	# at a fused elder's strength before a single
+	# level. A tier 1 never fused: its stats are its
+	# species base rolled at most a tenth over (the
+	# capture band), grown three percent a level past
+	# the first, speed never grown. Fused tiers keep
+	# the wider cap their generations can honestly
+	# reach; an honest tier 1 stands untouched.
+	for creature in expedition.roster:
+		if int(creature.get("tier", 1)) != 1:
+			continue
+		var stat_dominant := String(creature.get(
+			"dominant", ""))
+		var species_index := 0
+		var species_list: Array = Creatures.SPECIES.get(
+			stat_dominant, [])
+		for i in range(species_list.size()):
+			if String(species_list[i].get("name", "")) \
+					== String(creature.get(
+						"species", "")):
+				species_index = i
+		var species_stats := Creatures.species_base(
+			stat_dominant, species_index)
+		var held_stats: Dictionary = creature.get(
+			"stats", {})
+		for key in held_stats:
+			if not species_stats.has(key):
+				continue
+			var stat_cap := maxi(1, int(roundf(
+				float(species_stats[key]) * 1.10)))
+			if key != "speed":
+				for grown in range(
+						int(creature.get(
+							"level", 1)) - 1):
+					stat_cap = maxi(1, int(roundf(
+						float(stat_cap) * 1.03)))
+			held_stats[key] = mini(
+				int(held_stats[key]), stat_cap)
+		creature["stats"] = held_stats
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 348,
+ "file_count": 349,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14522,
-   "bytes": 437248
+   "lines": 14550,
+   "bytes": 437929
   },
   {
    "path": "README.md",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2024,
-   "bytes": 76717,
+   "lines": 2066,
+   "bytes": 78217,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5465,
-   "bytes": 214136,
+   "lines": 5532,
+   "bytes": 216723,
    "functions": [
     {
      "name": "check",
@@ -14032,6 +14032,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Starterplots render (TODO 8): starter plots named locked in the save. The first four stand open from Minute 1 and clearing only ever unlocks, so they heal open at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/starterplots_render.gd -- portrait"
+  },
+  {
+   "path": "tools/statroll_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1934,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Statroll render (TODO 8): a day 1 record naming a tier 1 Thorn Hare with 999 stats. Stats stand at the species roll, so the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/statroll_render.gd -- portrait"
   },
   {
    "path": "tools/tails_render.gd",

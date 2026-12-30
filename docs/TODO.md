@@ -5073,6 +5073,30 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Tier 1 stats stand at the species roll 2026-12-30
+  (watchdog): gambit lines stood at lines earned, but
+  a tier 1 record's stats loaded as named up to four
+  times base, so a day 1 creature (mangled save)
+  fought at a fused elder's strength before a single
+  level. A tier 1 never fused: its stats are its
+  species base rolled at most a tenth over, grown
+  three percent a level past the first, speed never
+  grown; fused tiers keep the wider cap their
+  generations can honestly reach. A level 10 Thorn
+  Hare honestly holding the grown roll stands as
+  control; the battle-shape pin restated to the
+  ruling (shaped power 44, honest briar at stats a
+  tier 1 level 3 can carry), no floor lowered. Pin
+  in test_empire, red before green (306 PASS, 1 FAIL
+  to 307/0); render tool tools/statroll_render.gd.
+  23 of 23 suites green, zero script errors (3,202
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, chips and buttons
+  whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

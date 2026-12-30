@@ -1013,7 +1013,11 @@ func _init() -> void:
 	# junk types stand at base, real numbers clamp to
 	# four times base (speed near base), xp inside
 	# its threshold. An honest old record stands as
-	# control, battle keys gone.
+	# control, battle keys gone. Restated 2026-12-30:
+	# tier 1 stats stand at the species roll, so the
+	# shaped kiln's power caps at its grown roll (44),
+	# not four times base, and the honest briar holds
+	# stats a tier 1 level 3 can actually carry.
 	roster_file = FileAccess.open(
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
@@ -1027,7 +1031,7 @@ func _init() -> void:
 				"xp": 500},
 			{"id": "honestold", "name": "Honestold",
 				"dominant": "briar", "captured": true,
-				"max_hp": 80, "power": 30, "guard": 12,
+				"max_hp": 80, "power": 24, "guard": 11,
 				"speed": 11, "poise_max": 50,
 				"level": 3, "xp": 40}]},
 		"homestead": {}}))
@@ -1046,15 +1050,15 @@ func _init() -> void:
 		battleshape_ok
 		and gs_battleshape.roster().size() == 2
 		and shaped_stats.get("hp") == 67
-		and shaped_stats.get("power") == 96
+		and shaped_stats.get("power") == 44
 		and shaped_stats.get("guard") == 10
 		and shaped_stats.get("speed") == 10
 		and shaped_stats.get("poise") == 42
 		and gs_battleshape.roster()[0].get("xp") == 0
 		and not gs_battleshape.roster()[0].has("captured")
 		and honest_stats.get("hp") == 80
-		and honest_stats.get("power") == 30
-		and honest_stats.get("guard") == 12
+		and honest_stats.get("power") == 24
+		and honest_stats.get("guard") == 11
 		and honest_stats.get("speed") == 11
 		and honest_stats.get("poise") == 50
 		and gs_battleshape.roster()[1].get("xp") == 40)
@@ -5460,6 +5464,69 @@ func _init() -> void:
 	gs_program_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_program_save.json")
+
+	# Tier 1 stats stand at the species roll (2026-12-30
+	# watchdog): gambit lines stood at lines earned, but
+	# a tier 1 record's stats loaded as named up to four
+	# times base, so a day 1 creature (mangled save)
+	# fought at a fused elder's strength before a single
+	# level. A tier 1 never fused: its stats are its
+	# species base rolled at most a tenth over, grown
+	# three percent a level past the first, speed never
+	# grown. A level 10 Thorn Hare honestly holding the
+	# grown roll stands as control.
+	var stat_creature := {"id": "stat_1",
+		"name": "Thorn Hare", "dominant": "briar",
+		"species": "Thorn Hare", "tier": 1, "level": 1,
+		"stats": {"hp": 999, "power": 999, "guard": 999,
+			"speed": 999, "poise": 999}}
+	var stat_file := FileAccess.open(
+		"user://test_statroll_save.json", FileAccess.WRITE)
+	stat_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"roster": [stat_creature]},
+		"homestead": {"day": 1}}))
+	stat_file.close()
+	var gs_stat_early = GameState.new()
+	var stat_early_ok: bool = \
+		gs_stat_early.load_game(
+			"user://test_statroll_save.json")
+	stat_creature["level"] = 10
+	stat_creature["stats"] = {"hp": 115, "power": 33,
+		"guard": 11, "speed": 12, "poise": 73}
+	stat_file = FileAccess.open(
+		"user://test_statroll_save.json", FileAccess.WRITE)
+	stat_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"roster": [stat_creature]},
+		"homestead": {"day": 1}}))
+	stat_file.close()
+	var gs_stat_earned = GameState.new()
+	var stat_earned_ok: bool = \
+		gs_stat_earned.load_game(
+			"user://test_statroll_save.json")
+	var early_stats: Dictionary = \
+		gs_stat_early.expedition.roster[0]["stats"]
+	var earned_stats: Dictionary = \
+		gs_stat_earned.expedition.roster[0]["stats"]
+	check("tier 1 stats stand at the species roll",
+		stat_early_ok
+		and int(early_stats.get("hp", 0)) == 88
+		and int(early_stats.get("power", 0)) == 24
+		and int(early_stats.get("guard", 0)) == 11
+		and int(early_stats.get("speed", 0)) == 12
+		and int(early_stats.get("poise", 0)) == 55
+		and stat_earned_ok
+		and int(earned_stats.get("hp", 0)) == 115
+		and int(earned_stats.get("power", 0)) == 33
+		and int(earned_stats.get("speed", 0)) == 12
+		and int(earned_stats.get("poise", 0)) == 73)
+	gs_stat_early.free()
+	gs_stat_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_statroll_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
