@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 351,
+ "file_count": 352,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14606,
-   "bytes": 439263
+   "lines": 14634,
+   "bytes": 439970
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5148,
-   "bytes": 245062,
+   "lines": 5169,
+   "bytes": 246073,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2095,
-   "bytes": 79402,
+   "lines": 2125,
+   "bytes": 80540,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5626,
-   "bytes": 220077,
+   "lines": 5693,
+   "bytes": 222377,
    "functions": [
     {
      "name": "check",
@@ -14247,6 +14247,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Tiernights render (TODO 8): a day 1 save naming a tier 3 chimera. A tier up needs full-bond parents and the child starts bond at zero, so tier 3 lands day 7 at earliest; the record heals to tier 1 at load, second bloodline shed; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/tiernights_render.gd -- portrait"
+  },
+  {
+   "path": "tools/timberboth_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2180,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Timberboth render (TODO 8): a day 1 save naming six wood, four fiber, seven nets, and every plot cleared. Together they stand at timber paid, so the pantry timber stands empty while nets and cleared ground stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/timberboth_render.gd -- portrait"
   },
   {
    "path": "tools/timberpantry_render.gd",

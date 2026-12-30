@@ -1943,6 +1943,36 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		homestead.plots[i] = {"state": "bare",
 			"crop": "", "growth": 0.0,
 			"watered": false, "unlocked": false}
+	# Pantry timber stands at timber spent together:
+	# pantry timber, nets, and cleared plots each
+	# stood at timber paid in full, so a day 1 record
+	# naming six wood, four fiber, seven nets, and
+	# every plot cleared (mangled save) spent the
+	# same timber three times. Nets past the starter
+	# three were crafted from a wood and a fiber
+	# apiece (thrown nets only raise what was
+	# crafted), and cleared ground past the starter
+	# four cost CLEAR_WOOD_COST wood a plot, so the
+	# pantry stands at what is left of what was
+	# paid; nets and cleared ground stand, and an
+	# honest pantry stands untouched.
+	var crafted_min := maxi(
+		int(inventory.get("net", 0)) - 3, 0)
+	var cleared_past_starter := 0
+	for i in range(4, homestead.plots.size()):
+		if bool(homestead.plots[i].get(
+				"unlocked", false)):
+			cleared_past_starter += 1
+	inventory["wood"] = mini(
+		int(inventory.get("wood", 0)),
+		maxi(int(timber_paid.get("wood", 0))
+			- crafted_min
+			- cleared_past_starter
+				* Homestead.CLEAR_WOOD_COST, 0))
+	inventory["fiber"] = mini(
+		int(inventory.get("fiber", 0)),
+		maxi(int(timber_paid.get("fiber", 0))
+			- crafted_min, 0))
 	# Kitchen queue stands at bakes lived: pantry meals
 	# stood at bakes lived, but station queues loaded
 	# as named, so a day 1 record naming a thousand

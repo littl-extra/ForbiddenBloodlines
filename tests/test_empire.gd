@@ -5622,5 +5622,72 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_eggboth_save.json")
 
+	# Pantry timber stands at timber spent together
+	# (2026-12-30 watchdog): pantry timber, nets, and
+	# cleared plots each stood at timber paid in full,
+	# so a day 1 record naming six wood, four fiber,
+	# seven nets, and every plot cleared (mangled
+	# save) spent the same timber three times: nets
+	# past the starter three were crafted from it and
+	# cleared ground past the starter four was paid
+	# from it. Nets and cleared ground stand, the
+	# pantry stands at what is left of what was paid;
+	# a day 20 pantry honestly holding fifty of each
+	# beside seven nets and a cleared field stands
+	# as control.
+	var timberboth_plots: Array = []
+	for i in range(16):
+		timberboth_plots.append({"state": "bare",
+			"crop": "", "growth": 0.0,
+			"watered": false, "unlocked": true})
+	var timberboth_file := FileAccess.open(
+		"user://test_timberboth_save.json",
+		FileAccess.WRITE)
+	timberboth_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wood": 6, "fiber": 4,
+			"net": 7},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"plots": timberboth_plots}}))
+	timberboth_file.close()
+	var gs_timberboth_early = GameState.new()
+	var timberboth_early_ok: bool = \
+		gs_timberboth_early.load_game(
+			"user://test_timberboth_save.json")
+	timberboth_file = FileAccess.open(
+		"user://test_timberboth_save.json",
+		FileAccess.WRITE)
+	timberboth_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wood": 50, "fiber": 50,
+			"net": 7},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"plots": timberboth_plots}}))
+	timberboth_file.close()
+	var gs_timberboth_earned = GameState.new()
+	var timberboth_earned_ok: bool = \
+		gs_timberboth_earned.load_game(
+			"user://test_timberboth_save.json")
+	check("pantry timber stands at timber spent together",
+		timberboth_early_ok
+		and int(gs_timberboth_early.inventory.get(
+			"wood", -1)) == 0
+		and int(gs_timberboth_early.inventory.get(
+			"fiber", -1)) == 0
+		and int(gs_timberboth_early.inventory.get(
+			"net", -1)) == 7
+		and timberboth_earned_ok
+		and int(gs_timberboth_earned.inventory.get(
+			"wood", -1)) == 50
+		and int(gs_timberboth_earned.inventory.get(
+			"fiber", -1)) == 50)
+	gs_timberboth_early.free()
+	gs_timberboth_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_timberboth_save.json")
+
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
