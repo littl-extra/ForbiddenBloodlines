@@ -4628,5 +4628,66 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_growthlived_save.json")
 
+	# Kitchen stands at seconds lived (2026-12-30
+	# watchdog): growth stood at seconds lived, but
+	# station progress clamped only to the recipe's
+	# own time, so a day 1 record at second zero
+	# naming the mill and oven a breath from done
+	# (mangled save) finished both on the first
+	# tick, meals nobody cooked. Progress pays at
+	# most a second a second from Minute 1, so it
+	# stands at most at the seconds lived; a
+	# kitchen honestly two minutes in stands as
+	# control.
+	var kitchen_file := FileAccess.open(
+		"user://test_kitchenlived_save.json",
+		FileAccess.WRITE)
+	kitchen_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 0.0, "stations": {
+				"mill": {"queue": ["flour"],
+					"progress": 29.9},
+				"oven": {"queue": ["bread"],
+					"progress": 59.9}}}}))
+	kitchen_file.close()
+	var gs_kitchen_early = GameState.new()
+	var kitchen_early_ok: bool = \
+		gs_kitchen_early.load_game(
+			"user://test_kitchenlived_save.json")
+	kitchen_file = FileAccess.open(
+		"user://test_kitchenlived_save.json",
+		FileAccess.WRITE)
+	kitchen_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 120.0, "stations": {
+				"mill": {"queue": ["flour"],
+					"progress": 29.9},
+				"oven": {"queue": ["bread"],
+					"progress": 59.9}}}}))
+	kitchen_file.close()
+	var gs_kitchen_earned = GameState.new()
+	var kitchen_earned_ok: bool = \
+		gs_kitchen_earned.load_game(
+			"user://test_kitchenlived_save.json")
+	check("kitchen stands at seconds lived",
+		kitchen_early_ok
+		and float(gs_kitchen_early.homestead
+			.stations["mill"]["progress"]) == 0.0
+		and float(gs_kitchen_early.homestead
+			.stations["oven"]["progress"]) == 0.0
+		and kitchen_earned_ok
+		and float(gs_kitchen_earned.homestead
+			.stations["mill"]["progress"]) == 29.9
+		and float(gs_kitchen_earned.homestead
+			.stations["oven"]["progress"]) == 59.9)
+	gs_kitchen_early.free()
+	gs_kitchen_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_kitchenlived_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

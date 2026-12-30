@@ -1727,6 +1727,22 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		if String(plot["state"]) == "ready" \
 				and float(plot["growth"]) < crop_time:
 			plot["state"] = "growing"
+	# Kitchen stands at seconds lived: growth stood
+	# at seconds lived, but station progress clamped
+	# only to the recipe's own time, so a day 1
+	# record at second zero naming the mill and
+	# oven a breath from done (mangled save)
+	# finished both on the first tick, meals nobody
+	# cooked. Progress pays at most a second a
+	# second from Minute 1, so it stands at most
+	# at the seconds lived; a kitchen honestly
+	# underway stands untouched.
+	for station_id in homestead.stations:
+		var station: Dictionary = \
+			homestead.stations[station_id]
+		station["progress"] = minf(
+			float(station.get("progress", 0.0)),
+			seconds_lived)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

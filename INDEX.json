@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 333,
+ "file_count": 334,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14098,
-   "bytes": 426304
+   "lines": 14126,
+   "bytes": 427008
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4733,
-   "bytes": 225540,
+   "lines": 4778,
+   "bytes": 227527,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1748,
-   "bytes": 65573,
+   "lines": 1764,
+   "bytes": 66208,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4632,
-   "bytes": 184995,
+   "lines": 4693,
+   "bytes": 187075,
    "functions": [
     {
      "name": "check",
@@ -11512,6 +11512,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Kill-count render (TODO 8): a resolve at the Thorn Den naming nine dead where one foe stood. Core pays one meat, one kill of XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/killcount_render.gd -- portrait"
+  },
+  {
+   "path": "tools/kitchenlived_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1975,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Kitchenlived render (TODO 8): a day 1 save at second zero naming the mill and oven a breath from done. Kitchen stands at seconds lived, so both stand at zero progress through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/kitchenlived_render.gd -- portrait"
   },
   {
    "path": "tools/koday_render.gd",
