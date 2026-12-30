@@ -5573,5 +5573,54 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_meatpantry_save.json")
 
+	# Pantry and waiting eggs stand at days laid together
+	# (2026-12-30 watchdog): pantry eggs stood at days
+	# laid and eggs waiting stood at three a day a hen,
+	# but each bound paid the same hens in full, so a
+	# day 1 record naming twelve in the pantry and
+	# twelve waiting (mangled save) held twenty-four
+	# eggs four hens laid at most twelve of. Waiting
+	# stands, the pantry stands at what is left of
+	# what the hens laid; a day 20 pantry honestly
+	# holding fifty beside twelve waiting stands as
+	# control.
+	var full_hens: Array = []
+	for i in range(4):
+		full_hens.append({"egg_timer": 0.0,
+			"eggs_waiting": 3})
+	var eggboth_file := FileAccess.open(
+		"user://test_eggboth_save.json", FileAccess.WRITE)
+	eggboth_file.store_string(JSON.stringify({
+		"version": 1, "inventory": {"egg": 12},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1, "hens": full_hens}}))
+	eggboth_file.close()
+	var gs_eggboth_early = GameState.new()
+	var eggboth_early_ok: bool = \
+		gs_eggboth_early.load_game(
+			"user://test_eggboth_save.json")
+	eggboth_file = FileAccess.open(
+		"user://test_eggboth_save.json", FileAccess.WRITE)
+	eggboth_file.store_string(JSON.stringify({
+		"version": 1, "inventory": {"egg": 50},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20, "hens": full_hens}}))
+	eggboth_file.close()
+	var gs_eggboth_earned = GameState.new()
+	var eggboth_earned_ok: bool = \
+		gs_eggboth_earned.load_game(
+			"user://test_eggboth_save.json")
+	check("pantry and waiting eggs stand at days laid together",
+		eggboth_early_ok
+		and int(gs_eggboth_early.inventory.get(
+			"egg", -1)) == 0
+		and eggboth_earned_ok
+		and int(gs_eggboth_earned.inventory.get(
+			"egg", -1)) == 50)
+	gs_eggboth_early.free()
+	gs_eggboth_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_eggboth_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

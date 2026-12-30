@@ -5118,6 +5118,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Pantry and waiting eggs stand at days laid
+  together 2026-12-30 (watchdog): empire-runs-itself
+  audit. Pantry meat stood at kills and hunts lived,
+  but pantry eggs and eggs waiting each stood at
+  days laid in full, so a day 1 record naming
+  twelve in the pantry beside twelve waiting
+  (mangled save) held twenty-four eggs four hens
+  laid at most twelve of. Waiting stands, the
+  pantry stands at what is left of what the hens
+  laid; a day 20 pantry honestly holding fifty
+  beside twelve waiting stands as control. Pin in
+  test_empire, red before green (308 PASS, 1 FAIL
+  to 309/0); render tool tools/eggboth_render.gd.
+  23 of 23 suites green, zero script errors (3,204
+  PASS counted suite by suite); eyes farm both
+  orientations, Day 1, hens in the coop, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

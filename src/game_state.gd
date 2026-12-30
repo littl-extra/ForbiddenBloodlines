@@ -1780,9 +1780,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# lay twelve a day, so the pantry stands at
 	# most at twelve a day lived; cooking only
 	# lowers it, and an honest pantry stands.
+	# Pantry and waiting stand together too: each
+	# bound paid the same hens in full, so twelve
+	# in the pantry beside twelve waiting held
+	# twenty-four eggs the hens laid twelve of.
+	# Waiting stands, the pantry stands at what
+	# is left of what the hens laid.
+	var eggs_waiting := 0
+	for hen in homestead.hens:
+		eggs_waiting += int(hen.get("eggs_waiting", 0))
 	inventory["egg"] = mini(
 		int(inventory.get("egg", 0)),
-		Homestead.HEN_COUNT * 3 * empire_day)
+		maxi(Homestead.HEN_COUNT * 3 * empire_day
+			- eggs_waiting, 0))
 	# Pantry meals stand at bakes lived: pantry eggs
 	# stood at days laid, but cooked meals loaded as
 	# named, so a day 1 record naming a million bread
