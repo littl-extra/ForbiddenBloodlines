@@ -4703,6 +4703,29 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Growth stands at seconds lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Eggs
+  waiting survived Continue at days lived, but
+  plot growth clamped only to the crop's own
+  time, so a day 1 record naming ready wheat
+  and full-grown ember (mangled save) harvested
+  a field nobody grew. Growth pays at most a
+  second a second from Minute 1, so it stands
+  at most at the seconds lived and a ready crop
+  short of its time stands growing; a day 3
+  field honestly ready stands as control. Pin
+  in test_empire, red before green (290 PASS,
+  1 FAIL to 291/0); render tool
+  tools/growthlived_render.gd. 23 of 23 suites
+  green, zero script errors (3,185 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, sprouts in the first plots, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

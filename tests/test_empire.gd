@@ -4562,5 +4562,71 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_eggload_save.json")
 
+	# Growth stands at seconds lived (2026-12-30
+	# watchdog): eggs waiting survived Continue at
+	# days lived, but plot growth clamped only to
+	# the crop's own time, so a day 1 record naming
+	# ready wheat and full-grown ember (mangled
+	# save) harvested a field nobody grew. Growth
+	# pays at most a second a second from Minute 1,
+	# so it stands at most at the seconds lived and
+	# a ready crop short of its time stands growing;
+	# a day 3 field honestly ready stands as control.
+	var growth_file := FileAccess.open(
+		"user://test_growthlived_save.json",
+		FileAccess.WRITE)
+	growth_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 0.0, "plots": [
+			{"state": "ready", "crop": "wheat",
+				"growth": 720.0, "watered": true,
+				"unlocked": true},
+			{"state": "growing",
+				"crop": "ember_pepper",
+				"growth": 1440.0, "watered": true,
+				"unlocked": true}]}}))
+	growth_file.close()
+	var gs_growth_early = GameState.new()
+	var growth_early_ok: bool = gs_growth_early.load_game(
+		"user://test_growthlived_save.json")
+	growth_file = FileAccess.open(
+		"user://test_growthlived_save.json",
+		FileAccess.WRITE)
+	growth_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3},
+		"homestead": {"day": 3,
+			"seconds_into_day": 0.0, "plots": [
+			{"state": "ready", "crop": "wheat",
+				"growth": 720.0, "watered": true,
+				"unlocked": true},
+			{"state": "ready",
+				"crop": "ember_pepper",
+				"growth": 1440.0, "watered": true,
+				"unlocked": true}]}}))
+	growth_file.close()
+	var gs_growth_earned = GameState.new()
+	var growth_earned_ok: bool = gs_growth_earned.load_game(
+		"user://test_growthlived_save.json")
+	check("growth stands at seconds lived",
+		growth_early_ok
+		and String(gs_growth_early.homestead.plots[0]
+			["state"]) == "growing"
+		and float(gs_growth_early.homestead.plots[0]
+			["growth"]) == 0.0
+		and float(gs_growth_early.homestead.plots[1]
+			["growth"]) == 0.0
+		and growth_earned_ok
+		and String(gs_growth_earned.homestead.plots[0]
+			["state"]) == "ready"
+		and String(gs_growth_earned.homestead.plots[1]
+			["state"]) == "ready")
+	gs_growth_early.free()
+	gs_growth_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_growthlived_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

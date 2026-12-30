@@ -1699,6 +1699,34 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		SaveClean.number(saved_farm.get("seconds_into_day"),
 			homestead.clock.seconds_into_day), 0.0, 720.0),
 		720.0)
+	# Growth stands at seconds lived: eggs waiting
+	# survived Continue at days lived, but plot
+	# growth clamped only to the crop's own time,
+	# so a day 1 record naming ready wheat and
+	# full-grown ember (mangled save) harvested a
+	# field nobody grew. Growth pays at most a
+	# second a second from Minute 1 (unwatered
+	# pays half), so it stands at most at the
+	# seconds lived; a ready crop short of its
+	# time stands growing at what the clock paid.
+	# A field honestly grown stands untouched.
+	var seconds_lived: float = float(empire_day - 1) * 720.0 \
+			+ homestead.clock.seconds_into_day
+	for plot in homestead.plots:
+		if not String(plot.get("state", "")) \
+				in ["growing", "ready"]:
+			continue
+		var crop_time := float(Homestead.CROPS.get(
+			String(plot.get("crop", "")), {})
+			.get("grow_seconds", 0.0))
+		if crop_time <= 0.0:
+			continue
+		plot["growth"] = minf(
+			float(plot.get("growth", 0.0)),
+			seconds_lived)
+		if String(plot["state"]) == "ready" \
+				and float(plot["growth"]) < crop_time:
+			plot["state"] = "growing"
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
