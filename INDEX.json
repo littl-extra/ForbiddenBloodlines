@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 322,
+ "file_count": 323,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13790,
-   "bytes": 418294
+   "lines": 13818,
+   "bytes": 419190
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4479,
-   "bytes": 213960,
+   "lines": 4523,
+   "bytes": 215949,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1572,
-   "bytes": 58738,
+   "lines": 1583,
+   "bytes": 59184,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4117,
-   "bytes": 167192,
+   "lines": 4167,
+   "bytes": 169006,
    "functions": [
     {
      "name": "check",
@@ -12908,6 +12908,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Respawn-bound render (TODO 8): Thorn Den record naming 99 respawn days and a farmstead wearing respawn. The heal clamps the den to two days and clears the farmstead, so the map reads an empty den back in 2 days, not a season. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/respawnbound_render.gd -- portrait"
+  },
+  {
+   "path": "tools/retiredpair_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1803,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Retiredpair render (TODO 8): a lone unbonded codex row with no capture earned. Fusion retires parents in pairs at full bond, so the row leaves at load and gambits and workers stay locked; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/retiredpair_render.gd -- portrait"
   },
   {
    "path": "tools/rim_render.gd",

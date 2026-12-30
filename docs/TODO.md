@@ -4472,6 +4472,27 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Parents retire in pairs at full bond
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Codex rows stood as named real creatures, but
+  fusion refuses a parent under full bond and
+  confirm retires exactly two, so a lone unbonded
+  row (mangled save) unlocked gambits and workers
+  before any capture. Full-bond parents stand in
+  complete pairs only; an incomplete tail leaves.
+  The old codex pin hand-set one unbonded parent;
+  restated to the ruling, it retires a pair. Pin
+  in test_empire, red before green (282 PASS, 1
+  FAIL to 283/0); render tool
+  tools/retiredpair_render.gd. 23 of 23 suites
+  green, zero script errors (3,120 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Ember Pup in squad beside the avatar,
+  buttons whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

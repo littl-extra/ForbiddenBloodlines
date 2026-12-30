@@ -1040,6 +1040,13 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# before any capture, and a duplicate parent stood
 	# twice. Keep named creatures of a real bloodline,
 	# first copy stands; honest parents keep the earn.
+	# Parents retire in pairs at full bond: fusion
+	# refuses a parent under full bond and confirm
+	# retires exactly two, so a lone or unbonded row
+	# is a shape play never writes, yet it unlocked
+	# gambits and workers the same way. Keep
+	# full-bond parents in complete pairs only; an
+	# incomplete tail leaves with the junk.
 	codex = []
 	var codex_seen := {}
 	for parent in _clean_records(parsed.get("codex"), [], true):
@@ -1047,11 +1054,15 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		var parent_name := SaveClean.text(parent.get("name"), 64).strip_edges()
 		if parent_id == "" or parent_name == "" \
 				or codex_seen.has(parent_id) \
+				or SaveClean.integer(parent.get("bond")) \
+					!= Fusion.FULL_BOND \
 				or not String(parent.get("dominant", "")) \
 					in Bloodlines.WHEEL:
 			continue
 		codex_seen[parent_id] = true
 		codex.append(parent)
+	if codex.size() % 2 == 1:
+		codex.pop_back()
 	expedition.day = SaveClean.clamped_int(
 		saved_exp.get("day"), 1, 9999, expedition.day)
 	var pos: Variant = _decode(saved_exp.get("warband_pos"))

@@ -420,8 +420,9 @@ func _init() -> void:
 	# Codex rows are real retired parents (2026-12-29
 	# watchdog): a junk row alone unlocked gambits and
 	# workers before any capture, and a duplicate parent
-	# stood twice. An honest parent still stands and
-	# keeps the earn as control.
+	# stood twice. An honest pair still stands and
+	# keeps the earn as control (restated 2026-12-29:
+	# parents retire in pairs at full bond).
 	var codex_file := FileAccess.open(
 		"user://test_codex_save.json", FileAccess.WRITE)
 	codex_file.store_string(JSON.stringify({
@@ -429,15 +430,20 @@ func _init() -> void:
 		"codex": [{"id": "past"},
 			{"id": "fake", "name": "Fake", "dominant": "void"},
 			{"id": "parent_a", "name": "Ember Pup",
-				"species": "Ember Pup", "dominant": "kiln"},
+				"species": "Ember Pup", "dominant": "kiln",
+				"bond": 3},
 			{"id": "parent_a", "name": "Ember Pup",
-				"species": "Ember Pup", "dominant": "kiln"}],
+				"species": "Ember Pup", "dominant": "kiln",
+				"bond": 3},
+			{"id": "parent_b", "name": "Moss Pup",
+				"species": "Moss Pup", "dominant": "briar",
+				"bond": 3}],
 		"expedition": {}, "homestead": {}}))
 	codex_file.close()
 	var gs_codex = GameState.new()
-	check("codex keeps only the real parent once",
+	check("codex keeps only the real parents once",
 		gs_codex.load_game("user://test_codex_save.json")
-		and gs_codex.codex.size() == 1
+		and gs_codex.codex.size() == 2
 		and String(gs_codex.codex[0].get("id", "")) == "parent_a"
 		and gs_codex.gambits_unlocked())
 	codex_file = FileAccess.open(
@@ -4112,6 +4118,50 @@ func _init() -> void:
 	gs_borrowed.free()
 	DirAccess.remove_absolute(
 		"user://test_borrowed_save.json")
+
+	# Parents retire in pairs at full bond
+	# (2026-12-29 watchdog): codex rows stood as
+	# named real creatures, but fusion only retires
+	# two parents at full bond, so a lone unbonded
+	# row (mangled save) unlocked gambits and
+	# workers before any capture. A full-bond pair
+	# stands and keeps the earn as control.
+	var retired_file := FileAccess.open(
+		"user://test_pair_save.json", FileAccess.WRITE)
+	retired_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": [{"id": "lone", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 0}],
+		"expedition": {}, "homestead": {}}))
+	retired_file.close()
+	var gs_lone = GameState.new()
+	var lone_ok: bool = gs_lone.load_game(
+		"user://test_pair_save.json")
+	retired_file = FileAccess.open(
+		"user://test_pair_save.json", FileAccess.WRITE)
+	retired_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": [
+			{"id": "parent_a", "name": "Ember Pup",
+				"dominant": "kiln", "bond": 3},
+			{"id": "parent_b", "name": "Moss Pup",
+				"dominant": "briar", "bond": 3},
+			{"id": "third", "name": "Stone Pup",
+				"dominant": "shell", "bond": 3}],
+		"expedition": {}, "homestead": {}}))
+	retired_file.close()
+	var gs_retired = GameState.new()
+	var retired_ok: bool = gs_retired.load_game(
+		"user://test_pair_save.json")
+	check("parents retire in pairs at full bond",
+		lone_ok and gs_lone.codex.is_empty()
+		and not gs_lone.gambits_unlocked()
+		and not gs_lone.workers_unlocked()
+		and retired_ok and gs_retired.codex.size() == 2
+		and gs_retired.gambits_unlocked())
+	gs_lone.free()
+	gs_retired.free()
+	DirAccess.remove_absolute("user://test_pair_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
