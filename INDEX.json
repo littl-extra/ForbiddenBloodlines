@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 334,
+ "file_count": 335,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14126,
-   "bytes": 427008
+   "lines": 14154,
+   "bytes": 427736
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4778,
-   "bytes": 227527,
+   "lines": 4800,
+   "bytes": 228592,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1764,
-   "bytes": 66208,
+   "lines": 1777,
+   "bytes": 66749,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4693,
-   "bytes": 187075,
+   "lines": 4748,
+   "bytes": 188879,
    "functions": [
     {
      "name": "check",
@@ -11288,6 +11288,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Hungry report render (TODO 8): the night report names each hungry post's real cost, marching slower, worker half work, benched plain; see test_empire pin. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/hungryreport_render.gd -- portrait"
+  },
+  {
+   "path": "tools/huntlived_render.gd",
+   "kind": "gd",
+   "lines": 62,
+   "bytes": 1829,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Huntlived render (TODO 8): a day 1 save at second zero naming a hunter a breath from done. Hunt stands at seconds lived, so the timer stands at zero through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/huntlived_render.gd -- portrait"
   },
   {
    "path": "tools/huntrank_render.gd",

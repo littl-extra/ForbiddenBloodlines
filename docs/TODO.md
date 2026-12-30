@@ -4748,6 +4748,28 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Hunt stands at seconds lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Kitchen
+  stood at seconds lived, but hunt_timer clamped
+  only inside its day, so a day 1 record at second
+  zero naming a hunter a breath from done (mangled
+  save) paid meat on the first step, a hunt nobody
+  hunted. The timer pays at most a second a second
+  from Minute 1, so it stands at most at the
+  seconds lived; a hunter honestly six minutes in
+  stands as control. The day-state pin hand-set a
+  360 timer with no seconds lived; restated to the
+  ruling, it earns its seconds first. Pin in
+  test_empire, red before green (292 PASS, 1 FAIL
+  to 293/0); render tool tools/huntlived_render.gd.
+  23 of 23 suites green, zero script errors (3,132
+  PASS counted suite by suite); eyes farm both
+  orientations, Day 1, Earlyhunt beside the avatar,
+  hens in the coop, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

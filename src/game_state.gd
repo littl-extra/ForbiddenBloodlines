@@ -1743,6 +1743,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		station["progress"] = minf(
 			float(station.get("progress", 0.0)),
 			seconds_lived)
+	# Hunt stands at seconds lived: kitchen stood
+	# at seconds lived, but hunt_timer clamped only
+	# inside its day, so a day 1 record at second
+	# zero naming a hunter a breath from done
+	# (mangled save) paid meat on the first step,
+	# a hunt nobody hunted. The timer pays at most
+	# a second a second from Minute 1, so it stands
+	# at most at the seconds lived; a hunter
+	# honestly underway stands untouched.
+	for creature in expedition.roster:
+		creature["hunt_timer"] = minf(
+			float(creature.get("hunt_timer", 0.0)),
+			seconds_lived)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

@@ -970,7 +970,8 @@ func _init() -> void:
 				"dominant": "fang", "trait": "tireless",
 				"meal_rest": true, "work_toggle": true,
 				"hunt_timer": 360.0}]},
-		"homestead": {}}))
+		"homestead": {"day": 1,
+			"seconds_into_day": 360.0}}))
 	roster_file.close()
 	var gs_daystate = GameState.new()
 	var daystate_ok: bool = gs_daystate.load_game(
@@ -4688,6 +4689,60 @@ func _init() -> void:
 	gs_kitchen_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_kitchenlived_save.json")
+
+	# Hunt stands at seconds lived (2026-12-30
+	# watchdog): kitchen stood at seconds lived,
+	# but hunt_timer clamped only inside its day,
+	# so a day 1 record at second zero naming a
+	# hunter a breath from done (mangled save)
+	# paid meat on the first step, a hunt nobody
+	# hunted. The timer pays at most a second a
+	# second from Minute 1, so it stands at most
+	# at the seconds lived; a hunter honestly
+	# six minutes in stands as control.
+	var hunt_file := FileAccess.open(
+		"user://test_huntlived_save.json",
+		FileAccess.WRITE)
+	hunt_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "roster": [
+			{"id": "earlyhunt", "name": "Earlyhunt",
+				"dominant": "fang",
+				"hunt_timer": 719.9}]},
+		"homestead": {"day": 1,
+			"seconds_into_day": 0.0}}))
+	hunt_file.close()
+	var gs_hunt_early = GameState.new()
+	var hunt_early_ok: bool = \
+		gs_hunt_early.load_game(
+			"user://test_huntlived_save.json")
+	hunt_file = FileAccess.open(
+		"user://test_huntlived_save.json",
+		FileAccess.WRITE)
+	hunt_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "roster": [
+			{"id": "earnedhunt", "name": "Earnedhunt",
+				"dominant": "fang",
+				"hunt_timer": 359.9}]},
+		"homestead": {"day": 1,
+			"seconds_into_day": 360.0}}))
+	hunt_file.close()
+	var gs_hunt_earned = GameState.new()
+	var hunt_earned_ok: bool = \
+		gs_hunt_earned.load_game(
+			"user://test_huntlived_save.json")
+	check("hunt stands at seconds lived",
+		hunt_early_ok
+		and float(gs_hunt_early.roster()[0].get(
+			"hunt_timer", -1.0)) == 0.0
+		and hunt_earned_ok
+		and float(gs_hunt_earned.roster()[0].get(
+			"hunt_timer", -1.0)) == 359.9)
+	gs_hunt_early.free()
+	gs_hunt_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_huntlived_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
