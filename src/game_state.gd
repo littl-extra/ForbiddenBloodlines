@@ -1344,6 +1344,26 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.ascension_wins = SaveClean.clamped_int(
 		saved_exp.get("ascension_wins"), 0, 999, 0) \
 		if expedition.spire_unlocked() else 0
+	# Cores and catalysts are earned at load too:
+	# wins stood only past the Spire gate, but the
+	# pantry loaded as named, so a record naming
+	# five Heirloom Cores and five Pristine
+	# Catalysts (mangled save) with no stronghold
+	# claimed paid for Forbidden fusions and tier 3
+	# grafts nobody earned. The only sources are
+	# the first stronghold (one Core) and each
+	# Spire win (one of each), strongholds never
+	# unclaim, and spending only lowers the count,
+	# so the pantry stands at most at what was
+	# ever paid.
+	inventory["heirloom_core"] = mini(
+		int(inventory.get("heirloom_core", 0)),
+		expedition.ascension_wins
+			+ (1 if expedition._any_stronghold_claimed()
+				else 0))
+	inventory["pristine_catalyst"] = mini(
+		int(inventory.get("pristine_catalyst", 0)),
+		expedition.ascension_wins)
 	# Explored stands only on the map: fog paint reads
 	# each key as a tile index, so an off-map or bare
 	# word key (mangled save) painted a wrong tile or

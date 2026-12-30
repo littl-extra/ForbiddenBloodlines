@@ -4329,6 +4329,36 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Cores and catalysts are earned at load too
+  2026-12-29 (watchdog): empire-runs-itself
+  audit. Ascension wins stood only past the
+  Spire gate, but the pantry loaded as named,
+  so a record naming five Heirloom Cores and
+  five Pristine Catalysts (mangled save) with
+  no stronghold claimed paid for Forbidden
+  fusions and tier 3 grafts nobody earned.
+  The only sources are the first stronghold
+  (one Core) and each Spire win (one of each),
+  strongholds never unclaim, and spending only
+  lowers the count, so the pantry stands at
+  most at what was ever paid; one claimed hold
+  keeps its one Core and no Catalyst, an
+  earned record at the bound stands as
+  control. The save round-trip pin hand-set
+  two Cores with nothing earned; restated to
+  the ruling, it earns them first. Pin in
+  test_empire, red before green (277 PASS, 1
+  FAIL to 278/0); render tool
+  tools/corebound_render.gd. 23 of 23 suites
+  green, zero script errors (3,169 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, no Core or
+  Catalyst chip, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

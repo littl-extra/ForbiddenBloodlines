@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 316,
+ "file_count": 317,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13622,
-   "bytes": 413868
+   "lines": 13650,
+   "bytes": 414568
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4337,
-   "bytes": 207394,
+   "lines": 4359,
+   "bytes": 208473,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1488,
-   "bytes": 55099,
+   "lines": 1508,
+   "bytes": 55901,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3837,
-   "bytes": 156952,
+   "lines": 3913,
+   "bytes": 159876,
    "functions": [
     {
      "name": "check",
@@ -9995,6 +9995,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Clock wrap render (TODO 8): a saved clock at a full day elapsed wraps to dawn, so Sleep runs the farm instead of advancing zero every night; see test_empire pin. Farm shown after that sleep. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/clockwrap_render.gd -- portrait"
+  },
+  {
+   "path": "tools/corebound_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1956,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Core bound render (TODO 8): five Heirloom Cores and five Pristine Catalysts named with no stronghold claimed, as a mangled save leaves it. Load pays the earned bound, so neither stands and the map reads Day 1 whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/corebound_render.gd -- portrait"
   },
   {
    "path": "tools/coregate_render.gd",

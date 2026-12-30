@@ -179,8 +179,15 @@ func _init() -> void:
 	check("child is briar kiln tier 2",
 		child["dominant"] == "briar" and child["second"] == "kiln" and int(child["tier"]) == 2)
 
-	# Save and load round trip.
+	# Save and load round trip. Two Cores stand only
+	# where they were paid (2026-12-29 watchdog:
+	# cores are earned at load), so the round trip
+	# earns them first: both strongholds claimed
+	# and one Spire win pay exactly two.
 	gs.expedition.warband_pos = Vector2i(4, 4)
+	gs.expedition.node_by_id("stronghold_swarm")["claimed"] = true
+	gs.expedition.node_by_id("stronghold_wall")["claimed"] = true
+	gs.expedition.ascension_wins = 1
 	gs.inventory["heirloom_core"] = 2
 	var saved := gs.save_game("user://test_empire_save.json")
 	check("save writes", saved)
@@ -3832,6 +3839,75 @@ func _init() -> void:
 	gs_earned_asc.free()
 	DirAccess.remove_absolute(
 		"user://test_ascension_save.json")
+
+	# Cores and catalysts are earned at load too
+	# (2026-12-29 watchdog): ascension wins stood
+	# only past the Spire gate, but the pantry loaded
+	# as named, so a record naming five Heirloom
+	# Cores and five Pristine Catalysts (mangled
+	# save) with no stronghold claimed paid for
+	# Forbidden fusions and tier 3 grafts nobody
+	# earned. The only sources are the first
+	# stronghold (one Core) and each Spire win (one
+	# of each), and spending only lowers the count,
+	# so the pantry stands at most at what was ever
+	# paid. One claimed hold keeps its one Core and
+	# no Catalyst; an earned record at the bound
+	# stands as control.
+	var core_file := FileAccess.open(
+		"user://test_corebound_save.json", FileAccess.WRITE)
+	core_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"heirloom_core": 5,
+			"pristine_catalyst": 5},
+		"expedition": {"ascension_wins": 5},
+		"homestead": {}}))
+	core_file.close()
+	var gs_core = GameState.new()
+	var core_ok: bool = gs_core.load_game(
+		"user://test_corebound_save.json")
+	core_file = FileAccess.open(
+		"user://test_corebound_save.json", FileAccess.WRITE)
+	core_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"heirloom_core": 5,
+			"pristine_catalyst": 5},
+		"expedition": {"nodes": [
+			{"id": "stronghold_swarm", "claimed": true}]},
+		"homestead": {}}))
+	core_file.close()
+	var gs_one_core = GameState.new()
+	var one_core_ok: bool = gs_one_core.load_game(
+		"user://test_corebound_save.json")
+	core_file = FileAccess.open(
+		"user://test_corebound_save.json", FileAccess.WRITE)
+	core_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"heirloom_core": 3,
+			"pristine_catalyst": 2},
+		"expedition": {"ascension_wins": 2, "nodes": [
+			{"id": "stronghold_swarm", "claimed": true},
+			{"id": "stronghold_wall", "claimed": true}]},
+		"homestead": {}}))
+	core_file.close()
+	var gs_earned_core = GameState.new()
+	var earned_core_ok: bool = gs_earned_core.load_game(
+		"user://test_corebound_save.json")
+	check("cores and catalysts are earned at load too",
+		core_ok
+		and int(gs_core.inventory["heirloom_core"]) == 0
+		and int(gs_core.inventory["pristine_catalyst"]) == 0
+		and one_core_ok
+		and int(gs_one_core.inventory["heirloom_core"]) == 1
+		and int(gs_one_core.inventory["pristine_catalyst"]) == 0
+		and earned_core_ok
+		and int(gs_earned_core.inventory["heirloom_core"]) == 3
+		and int(gs_earned_core.inventory["pristine_catalyst"]) == 2)
+	gs_core.free()
+	gs_one_core.free()
+	gs_earned_core.free()
+	DirAccess.remove_absolute(
+		"user://test_corebound_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
