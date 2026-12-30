@@ -1331,8 +1331,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()
+	# Ascension wins are earned at load too: wins
+	# loaded as named, so a record naming five wins
+	# (mangled save) with no stronghold claimed
+	# stood past the Spire gate both strongholds
+	# pay, skipping the first Spire win in the
+	# objective and flipping the sealed Spire's
+	# squad parity on wins nobody fought. A win
+	# only ever lands through the gated resolve,
+	# and strongholds never unclaim, so wins stand
+	# only where the Spire stands open.
 	expedition.ascension_wins = SaveClean.clamped_int(
-		saved_exp.get("ascension_wins"), 0, 999, 0)
+		saved_exp.get("ascension_wins"), 0, 999, 0) \
+		if expedition.spire_unlocked() else 0
 	# Explored stands only on the map: fog paint reads
 	# each key as a tile index, so an off-map or bare
 	# word key (mangled save) painted a wrong tile or

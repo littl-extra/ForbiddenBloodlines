@@ -3789,5 +3789,49 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_earnedpost_save.json")
 
+	# Ascension wins are earned at load too
+	# (2026-12-29 watchdog): workers rejoined only
+	# past their gate, but ascension_wins loaded as
+	# named, so a record naming five wins (mangled
+	# save) with no stronghold claimed stood past
+	# the Spire gate both strongholds pay: the
+	# objective skipped the first Spire win and the
+	# sealed Spire's squad parity flipped on wins
+	# nobody fought. Wins stand only where the
+	# Spire stands open; an earned record with both
+	# strongholds claimed keeps its wins as control.
+	var asc_file := FileAccess.open(
+		"user://test_ascension_save.json", FileAccess.WRITE)
+	asc_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"ascension_wins": 5},
+		"homestead": {}}))
+	asc_file.close()
+	var gs_asc = GameState.new()
+	var asc_ok: bool = gs_asc.load_game(
+		"user://test_ascension_save.json")
+	asc_file = FileAccess.open(
+		"user://test_ascension_save.json", FileAccess.WRITE)
+	asc_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"ascension_wins": 2, "nodes": [
+			{"id": "stronghold_swarm", "claimed": true},
+			{"id": "stronghold_wall", "claimed": true}]},
+		"homestead": {}}))
+	asc_file.close()
+	var gs_earned_asc = GameState.new()
+	var earned_asc_ok: bool = gs_earned_asc.load_game(
+		"user://test_ascension_save.json")
+	check("ascension wins are earned at load too",
+		asc_ok and not gs_asc.expedition.spire_unlocked()
+		and gs_asc.expedition.ascension_wins == 0
+		and earned_asc_ok
+		and gs_earned_asc.expedition.spire_unlocked()
+		and gs_earned_asc.expedition.ascension_wins == 2)
+	gs_asc.free()
+	gs_earned_asc.free()
+	DirAccess.remove_absolute(
+		"user://test_ascension_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
