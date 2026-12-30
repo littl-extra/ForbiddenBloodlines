@@ -1594,7 +1594,12 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	homestead.hens = _clean_records(
 		saved_farm.get("hens"), homestead.hens)
 	# Hens are the four named hens: heal whatever
-	# arrived before the farm reads it.
+	# arrived before the farm reads it. The farm
+	# clock pays the settled empire day first:
+	# eggs waiting stand at three a day laid, and
+	# healing against the fresh day 1 clock clamped
+	# an honest day 20 hen to three on Continue.
+	homestead.clock.day = empire_day
 	homestead.heal_hens()
 	# Stations are a name -> record map, not a list.
 	var raw_stations: Variant = saved_farm.get("stations")

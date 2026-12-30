@@ -4682,6 +4682,27 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Eggs waiting survive Continue at days lived
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Eggs waiting stood at three a day laid, but load
+  healed the hens before the farm clock read its
+  day, so an honest day 20 hen holding fifty
+  uncollected clamped to the day 1 bound of three
+  on every Continue; the earlier pin set the clock
+  by hand and never crossed load. The farm clock
+  pays the settled empire day before the hens heal;
+  a day 1 record naming a million waiting still
+  stands at three as control. Pin in test_empire,
+  red before green (289 PASS, 1 FAIL to 290/0);
+  render tool tools/eggload_render.gd. 23 of 23
+  suites green, zero script errors (3,184 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 20, hens in the coop, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 331,
+ "file_count": 332,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14042,
-   "bytes": 424908
+   "lines": 14070,
+   "bytes": 425623
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4692,
-   "bytes": 223618,
+   "lines": 4712,
+   "bytes": 224531,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1715,
-   "bytes": 64299,
+   "lines": 1720,
+   "bytes": 64528,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4518,
-   "bytes": 181095,
+   "lines": 4566,
+   "bytes": 182715,
    "functions": [
     {
      "name": "check",
@@ -10414,6 +10414,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eggday render (TODO 8): a day 1 save naming a million eggs waiting on one hen. A hen lays three a day, so waiting heals to three at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggday_render.gd -- portrait"
+  },
+  {
+   "path": "tools/eggload_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 1928,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggload render (TODO 8): a day 20 save naming fifty eggs waiting on one hen. Three a day laid pays sixty, so waiting stands whole through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggload_render.gd -- portrait"
   },
   {
    "path": "tools/empirekitchen_render.gd",

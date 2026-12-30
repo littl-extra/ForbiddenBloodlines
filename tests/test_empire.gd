@@ -4514,5 +4514,53 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_cacheroad_save.json")
 
+	# Eggs waiting survive Continue at days lived
+	# (2026-12-30 watchdog): eggs waiting stood at
+	# three a day laid, but load healed the hens
+	# before the farm clock read its day, so an
+	# honest day 20 hen holding fifty uncollected
+	# clamped to the day 1 bound of three on every
+	# Continue. The empire day settles early in
+	# load; the farm clock pays it before the hens
+	# heal. A day 1 record naming a million waiting
+	# still stands at three as control.
+	var eggload_file := FileAccess.open(
+		"user://test_eggload_save.json",
+		FileAccess.WRITE)
+	eggload_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20, "hens": [
+			{"egg_timer": 0.0,
+				"eggs_waiting": 50}]}}))
+	eggload_file.close()
+	var gs_egg_earned = GameState.new()
+	var egg_earned_ok: bool = gs_egg_earned.load_game(
+		"user://test_eggload_save.json")
+	eggload_file = FileAccess.open(
+		"user://test_eggload_save.json",
+		FileAccess.WRITE)
+	eggload_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1, "hens": [
+			{"egg_timer": 0.0,
+				"eggs_waiting": 9999999}]}}))
+	eggload_file.close()
+	var gs_egg_early = GameState.new()
+	var egg_early_ok: bool = gs_egg_early.load_game(
+		"user://test_eggload_save.json")
+	check("eggs waiting survive Continue at days lived",
+		egg_earned_ok
+		and int(gs_egg_earned.homestead.hens[0]
+			["eggs_waiting"]) == 50
+		and egg_early_ok
+		and int(gs_egg_early.homestead.hens[0]
+			["eggs_waiting"]) == 3)
+	gs_egg_earned.free()
+	gs_egg_early.free()
+	DirAccess.remove_absolute(
+		"user://test_eggload_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
