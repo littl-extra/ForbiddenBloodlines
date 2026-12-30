@@ -87,7 +87,11 @@ func _log(text: String) -> void:
 # --- plots, by hand ------------------------------------------------
 
 func _plot_unlocked(index: int) -> bool:
-	return bool(plots[index].get("unlocked", index < 4))
+	# Starter ground is yours from Minute 1 and clearing
+	# only ever unlocks, so the first four never lock,
+	# whatever a record names.
+	return index < 4 \
+		or bool(plots[index].get("unlocked", false))
 
 
 ## Locked land clears in core, not on the screen: 2 wood
@@ -203,7 +207,13 @@ func heal_plots() -> void:
 			healed.append(fresh)
 			continue
 		var unlocked: Variant = raw.get("unlocked", i < 4)
-		fresh["unlocked"] = unlocked if unlocked is bool else i < 4
+		# Starter plots never lock: the first four stand
+		# open from Minute 1, so a record naming them
+		# locked heals open instead of charging wood for
+		# ground already yours. Cleared land past them
+		# stands as named.
+		fresh["unlocked"] = i < 4 \
+			or (unlocked is bool and bool(unlocked))
 		if not fresh["unlocked"]:
 			healed.append(fresh)
 			continue

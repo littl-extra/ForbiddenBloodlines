@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 323,
+ "file_count": 324,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13818,
-   "bytes": 419190
+   "lines": 13846,
+   "bytes": 419919
   },
   {
    "path": "README.md",
@@ -3981,8 +3981,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 758,
-   "bytes": 26726,
+   "lines": 768,
+   "bytes": 27105,
    "functions": [
     {
      "name": "_init",
@@ -4011,141 +4011,141 @@
     },
     {
      "name": "clear_plot",
-     "line": 97,
+     "line": 101,
      "args": "index: int",
      "doc": "Locked land clears in core, not on the screen: 2 wood from the shared pantry, once, locked plots only. The farm screen names the price from CLEAR_WOOD_COST and pays through here, so no caller clears free or twice."
     },
     {
      "name": "till",
-     "line": 110,
+     "line": 114,
      "args": "index: int"
     },
     {
      "name": "sow",
-     "line": 118,
+     "line": 122,
      "args": "index: int, crop: String"
     },
     {
      "name": "water",
-     "line": 135,
+     "line": 139,
      "args": "index: int"
     },
     {
      "name": "tend",
-     "line": 145,
+     "line": 149,
      "args": "index: int, crop: String = \"wheat\"",
      "doc": "One tap does the next chore on a plot: till, sow wheat, water, harvest. The homestead screen drives chores through this."
     },
     {
      "name": "harvest",
-     "line": 162,
+     "line": 166,
      "args": "index: int"
     },
     {
      "name": "heal_plots",
-     "line": 195,
+     "line": 199,
      "args": "",
      "doc": "Plots are the sixteen named plots, nothing else: a mangled record with an invented growing crop, a locked plot mid-harvest, junk growth, or the wrong count (mangled save) crashed the plot step on CROPS[crop] or farmed ground never cleared. The heal keeps honest state, crop, and growth in range; a lo"
     },
     {
      "name": "heal_stations",
-     "line": 242,
+     "line": 252,
      "args": "",
      "doc": "Stations are the named mill and oven, nothing else: a mangled record naming an invented station, junk or the other station's work in a queue, or progress past the recipe (mangled save) crashed the kitchen rows and the station step, or baked for free. The heal keeps each named station's own recipes i"
     },
     {
      "name": "recipe_cost_line",
-     "line": 274,
+     "line": 284,
      "args": "recipe_id: String",
      "doc": "What a recipe costs, in words: \"2 Turnip\", \"Ember Pepper + Raw Meat\". The farm buttons print this so cost is read before the tap."
     },
     {
      "name": "can_queue_recipe",
-     "line": 287,
+     "line": 297,
      "args": "recipe_id: String",
      "doc": "True only when the pantry can pay right now. Buttons disable on this; queue_recipe checks the same rule before spending."
     },
     {
      "name": "queue_recipe",
-     "line": 296,
+     "line": 306,
      "args": "recipe_id: String"
     },
     {
      "name": "station_queue",
-     "line": 307,
+     "line": 317,
      "args": "station: String"
     },
     {
      "name": "recipe_rows",
-     "line": 319,
+     "line": 329,
      "args": "",
      "doc": "Kitchen rows for the recipe panel, in chain order: flour first because bread needs it, then every meal. One builder owns the words so the panel cannot lie: have-counts read the pantry, can_craft is the same gate queue_recipe spends on, and the description names whose favorite a meal is (a favorite b"
     },
     {
      "name": "heal_hens",
-     "line": 370,
+     "line": 380,
      "args": "",
      "doc": "Hens are the four named hens, nothing else: a mangled record with a timer past laying, missing keys, junk or negative eggs, or a fifth hen (mangled save) laid hundreds of free eggs in one step, crashed collect on the missing key, or subtracted from the pantry. The heal keeps honest timers inside one"
     },
     {
      "name": "collect_eggs",
-     "line": 391,
+     "line": 401,
      "args": ""
     },
     {
      "name": "wait_hour",
-     "line": 415,
+     "line": 425,
      "args": "",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed. Wait an hour (30 game seconds) without crossing dawn alone: the f"
     },
     {
      "name": "advance",
-     "line": 425,
+     "line": 435,
      "args": "seconds: float"
     },
     {
      "name": "_step_plots",
-     "line": 444,
-     "args": "step: float"
-    },
-    {
-     "name": "_step_hens",
      "line": 454,
      "args": "step: float"
     },
     {
+     "name": "_step_hens",
+     "line": 464,
+     "args": "step: float"
+    },
+    {
      "name": "_step_stations",
-     "line": 462,
+     "line": 472,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 487,
+     "line": 497,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 505,
+     "line": 515,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 543,
+     "line": 553,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 576,
+     "line": 586,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 677,
+     "line": 687,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 705,
+     "line": 715,
      "args": "roster: Array"
     }
    ],
@@ -6064,8 +6064,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1262,
-   "bytes": 54117,
+   "lines": 1290,
+   "bytes": 55248,
    "functions": [
     {
      "name": "check",
@@ -13384,6 +13384,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Squad cap growth render (TODO 7): stronghold takeover panel names the new marching cap. One orientation per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/squadcap_render.gd -- portrait"
+  },
+  {
+   "path": "tools/starterplots_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 1954,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Starterplots render (TODO 8): starter plots named locked in the save. The first four stand open from Minute 1 and clearing only ever unlocks, so they heal open at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/starterplots_render.gd -- portrait"
   },
   {
    "path": "tools/tails_render.gd",

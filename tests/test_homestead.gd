@@ -1185,6 +1185,9 @@ func _init() -> void:
 	# count crashed the plot step or farmed for free.
 	# The honest growing wheat still stands.
 	var plot_farm = Homestead.new(42)
+	# Restated 2026-12-29: plot 1 is starter ground and
+	# never locks, so the locked-mid-harvest row stands
+	# at plot 4, past the starter four.
 	plot_farm.plots = [
 		{"state": "growing", "crop": "evil", "growth": 10.0,
 			"watered": true, "unlocked": true},
@@ -1192,13 +1195,18 @@ func _init() -> void:
 			"watered": false, "unlocked": false},
 		{"state": "growing", "crop": "wheat", "growth": "junk",
 			"watered": "yes", "unlocked": true},
+		{},
+		{"state": "ready", "crop": "wheat", "growth": 720.0,
+			"watered": false, "unlocked": false},
 	]
 	plot_farm.advance(30.0)
 	check("plots are the sixteen named plots only",
 		plot_farm.plots.size() == Homestead.PLOT_COUNT
 		and String(plot_farm.plots[0]["state"]) == "bare"
-		and String(plot_farm.plots[1]["state"]) == "bare"
-		and not bool(plot_farm.plots[1]["unlocked"])
+		and String(plot_farm.plots[1]["state"]) == "ready"
+		and bool(plot_farm.plots[1]["unlocked"])
+		and String(plot_farm.plots[4]["state"]) == "bare"
+		and not bool(plot_farm.plots[4]["unlocked"])
 		and String(plot_farm.plots[2]["state"]) == "growing"
 		and float(plot_farm.plots[2]["growth"]) == 15.0)
 	var crop_farm = Homestead.new(42)
@@ -1257,6 +1265,26 @@ func _init() -> void:
 		morn_farm.wait_hour()
 		and morn_farm.clock.seconds_into_day == 30.0
 		and morn_farm.clock.day == 1)
+
+
+	# Starter plots never lock (2026-12-29 watchdog):
+	# the first four plots stand unlocked from Minute 1
+	# and clearing only ever unlocks, so a record naming
+	# them locked (mangled save) charged wood for ground
+	# already yours and refused the first till. Starter
+	# ground stands open; a cleared fifth plot stands
+	# open and a locked sixth stands locked as controls.
+	var starter_farm = Homestead.new(42)
+	for i in range(4):
+		starter_farm.plots[i]["unlocked"] = false
+	starter_farm.plots[4]["unlocked"] = true
+	starter_farm.heal_plots()
+	check("starter plots never lock",
+		bool(starter_farm.plots[0]["unlocked"])
+		and bool(starter_farm.plots[3]["unlocked"])
+		and starter_farm.till(0)
+		and bool(starter_farm.plots[4]["unlocked"])
+		and not bool(starter_farm.plots[5]["unlocked"]))
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

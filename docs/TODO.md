@@ -4493,6 +4493,31 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Starter plots never lock 2026-12-29
+  (watchdog): empire-runs-itself audit. Parents
+  retired in pairs at full bond, but heal_plots
+  trusted a bool unlocked as named, so a record
+  naming the starter four locked (mangled save)
+  refused the first till and charged wood for
+  ground already yours; clearing only ever
+  unlocks and the first four stand open from
+  Minute 1. Starter ground heals open and the
+  core read pays the same truth; a cleared fifth
+  plot stands open and a locked sixth stands
+  locked as controls. The plots pin hand-locked
+  starter plot 1; restated to the ruling, the
+  locked-mid-harvest row stands at plot 4. Pin
+  in test_homestead, red before green (186 PASS,
+  1 FAIL to 187/0); render tool
+  tools/starterplots_render.gd. 23 of 23 suites
+  green, zero script errors (3,121 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Ember Pup in squad beside the avatar,
+  buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
