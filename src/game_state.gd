@@ -2064,6 +2064,39 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("flour", 0)),
 		maxi(int(720.0 / Homestead.MILL_SECONDS)
 			* empire_day - flour_baked, 0))
+	# Pantry wheat stands at wheat milled together:
+	# pantry flour stood at flour baked together, but
+	# wheat already milled into held flour, baked
+	# into held bread, and spent into both queues
+	# drew the same harvest again, so a day 1 record
+	# naming thirty-two wheat beside twelve flour,
+	# eight bread, four bread queued, and four flour
+	# queued (mangled save) held sixty wheat sixteen
+	# plots harvested at most thirty-two of. Queueing
+	# spends its inputs at the tap, so held flour,
+	# baked and queued flour, and queued milling are
+	# harvested wheat already spent, read off the
+	# recipes; they stand, and the pantry stands at
+	# what is left of the harvest. Flour, meals, and
+	# queues stand at their own bounds above first,
+	# so this reads healed milling, never named
+	# milling; eaten bread only raises what was
+	# milled, so an honest pantry stands untouched.
+	var wheat_milled := int(inventory.get("flour", 0)) \
+		+ flour_baked
+	for waiting in homestead.stations.get(
+			"mill", {}).get("queue", []):
+		wheat_milled += int((Homestead.RECIPES.get(
+			String(waiting), {}).get("inputs", {})
+			as Dictionary).get("wheat", 0))
+	var wheat_grow := float(Homestead.CROPS["wheat"]
+		.get("grow_seconds", 0.0))
+	if wheat_grow > 0.0:
+		inventory["wheat"] = mini(
+			int(inventory.get("wheat", 0)),
+			maxi(int(720.0 / wheat_grow
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - wheat_milled, 0))
 	# Roster stands at nets paid: pantry nets stood at
 	# timber paid, but the roster loaded as named, so a
 	# day 1 record naming fifty creatures (mangled

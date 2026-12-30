@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 354,
+ "file_count": 355,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14690,
-   "bytes": 441468
+   "lines": 14718,
+   "bytes": 442207
   },
   {
    "path": "README.md",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2195,
-   "bytes": 83219,
+   "lines": 2228,
+   "bytes": 84632,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5814,
-   "bytes": 226692,
+   "lines": 5884,
+   "bytes": 229247,
    "functions": [
     {
      "name": "check",
@@ -14587,6 +14587,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Weather air render walk: real scenes, forced air states, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/weather_render.gd -- portrait Shots land in ../weather_renders/ beside the tree. Forced kinds prove each air family reads at phone size; live scenes choose by phase, bloodline, and day roll."
+  },
+  {
+   "path": "tools/wheatmilled_render.gd",
+   "kind": "gd",
+   "lines": 71,
+   "bytes": 2232,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Wheatmilled render (TODO 8): a day 1 save naming thirty-two wheat beside twelve flour, eight bread, four bread queued, and four flour queued. The flour and baking stand, so the pantry wheat stands at four while the milling stands; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/wheatmilled_render.gd -- portrait"
   },
   {
    "path": "tools/whyfit_render.gd",

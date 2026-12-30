@@ -5809,6 +5809,76 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_flourbaked_save.json")
 
+	# Pantry wheat stands at wheat milled together
+	# (2026-12-30 watchdog): pantry flour stood at
+	# flour baked together, but wheat already milled
+	# into held flour, baked into held bread, and
+	# spent into both queues drew the same harvest
+	# again, so a day 1 record naming thirty-two
+	# wheat beside twelve flour, eight bread, four
+	# bread queued, and four flour queued (mangled
+	# save) held sixty wheat sixteen plots harvested
+	# at most thirty-two of. Milling and queueing
+	# spend wheat at the tap, read off the recipes;
+	# the flour and baking stand, and the pantry
+	# stands at what is left of the harvest; a day
+	# 20 pantry honestly holding fifty beside the
+	# same milling stands as control.
+	var wheatmilled_stations := {
+		"mill": {"queue": ["flour", "flour", "flour",
+			"flour"], "progress": 0.0},
+		"oven": {"queue": ["bread", "bread", "bread",
+			"bread"], "progress": 0.0}}
+	var wheatmilled_file := FileAccess.open(
+		"user://test_wheatmilled_save.json",
+		FileAccess.WRITE)
+	wheatmilled_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 32, "flour": 12,
+			"bread": 8},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": wheatmilled_stations}}))
+	wheatmilled_file.close()
+	var gs_wheatmilled_early = GameState.new()
+	var wheatmilled_early_ok: bool = \
+		gs_wheatmilled_early.load_game(
+			"user://test_wheatmilled_save.json")
+	wheatmilled_file = FileAccess.open(
+		"user://test_wheatmilled_save.json",
+		FileAccess.WRITE)
+	wheatmilled_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 50, "flour": 12,
+			"bread": 8},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": wheatmilled_stations}}))
+	wheatmilled_file.close()
+	var gs_wheatmilled_earned = GameState.new()
+	var wheatmilled_earned_ok: bool = \
+		gs_wheatmilled_earned.load_game(
+			"user://test_wheatmilled_save.json")
+	check("pantry wheat stands at wheat milled together",
+		wheatmilled_early_ok
+		and int(gs_wheatmilled_early.inventory.get(
+			"wheat", -1)) == 4
+		and int(gs_wheatmilled_early.inventory.get(
+			"flour", -1)) == 12
+		and int(gs_wheatmilled_early.inventory.get(
+			"bread", -1)) == 8
+		and gs_wheatmilled_early.homestead
+			.stations["mill"]["queue"].size() == 4
+		and gs_wheatmilled_early.homestead
+			.stations["oven"]["queue"].size() == 4
+		and wheatmilled_earned_ok
+		and int(gs_wheatmilled_earned.inventory.get(
+			"wheat", -1)) == 50)
+	gs_wheatmilled_early.free()
+	gs_wheatmilled_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_wheatmilled_save.json")
+
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
