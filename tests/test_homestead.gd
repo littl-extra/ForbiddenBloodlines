@@ -1234,7 +1234,7 @@ func _init() -> void:
 	check("hens are the four named hens only",
 		hen_farm.hens.size() == Homestead.HEN_COUNT
 		and float(hen_farm.hens[0]["egg_timer"]) == 30.0
-		and int(hen_farm.hens[0]["eggs_waiting"]) == 999999
+		and int(hen_farm.hens[0]["eggs_waiting"]) == 3
 		and float(hen_farm.hens[1]["egg_timer"]) == 30.0
 		and int(hen_farm.hens[1]["eggs_waiting"]) == 0
 		and float(hen_farm.hens[2]["egg_timer"]) == 30.0
@@ -1247,6 +1247,23 @@ func _init() -> void:
 	check("honest hen still lays, control",
 		lay_farm.collect_eggs() == 1
 		and lay_farm.count("egg") == 1)
+
+	# Eggs waiting are earned too (TODO 8): a hen lays
+	# three a day, but the heal clamped waiting eggs to
+	# the pantry range, so a day 1 record naming a
+	# million waiting (mangled save) collected a pantry
+	# nobody laid. Waiting stands at most at three a
+	# day for every day lived; a day 20 hen honestly
+	# holding fifty uncollected stands as control.
+	var eggday_farm = Homestead.new(42)
+	eggday_farm.hens[0]["eggs_waiting"] = 9999999
+	var eggday_collected: int = eggday_farm.collect_eggs()
+	var eggold_farm = Homestead.new(42)
+	eggold_farm.clock.day = 20
+	eggold_farm.hens[0]["eggs_waiting"] = 50
+	check("eggs waiting stand at three a day laid",
+		eggday_collected == 3
+		and eggold_farm.collect_eggs() == 50)
 
 	# One day across the empire: Wait an hour at dusk
 	# crossed dawn on the farm alone, so farm day ran

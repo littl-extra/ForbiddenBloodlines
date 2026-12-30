@@ -374,9 +374,12 @@ func recipe_rows() -> Array:
 ## (mangled save) laid hundreds of free eggs in one
 ## step, crashed collect on the missing key, or
 ## subtracted from the pantry. The heal keeps honest
-## timers inside one laying cycle and honest eggs
-## waiting in the pantry's own range; a missing hen
-## stands fresh, a fifth hen does not stand.
+## timers inside one laying cycle; a missing hen
+## stands fresh, a fifth hen does not stand. Eggs
+## waiting are earned too: a hen lays three a day,
+## so waiting stands at most at three a day for
+## every day lived, never a pantry nobody laid. A
+## hen honestly holding weeks uncollected stands.
 func heal_hens() -> void:
 	var healed: Array = []
 	for i in range(HEN_COUNT):
@@ -393,7 +396,8 @@ func heal_hens() -> void:
 			if typeof(eggs) in [TYPE_INT, TYPE_FLOAT] \
 					and is_finite(float(eggs)):
 				fresh["eggs_waiting"] = clampi(
-					int(eggs), 0, 999999)
+					int(eggs), 0,
+					3 * maxi(clock.day, 1))
 		healed.append(fresh)
 	hens = healed
 

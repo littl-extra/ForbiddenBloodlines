@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 324,
+ "file_count": 325,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13846,
-   "bytes": 419919
+   "lines": 13874,
+   "bytes": 420632
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4523,
-   "bytes": 215949,
+   "lines": 4548,
+   "bytes": 217077,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3981,8 +3981,8 @@
   {
    "path": "src/homestead.gd",
    "kind": "gd",
-   "lines": 768,
-   "bytes": 27105,
+   "lines": 772,
+   "bytes": 27277,
    "functions": [
     {
      "name": "_init",
@@ -4083,69 +4083,69 @@
     },
     {
      "name": "heal_hens",
-     "line": 380,
+     "line": 383,
      "args": "",
      "doc": "Hens are the four named hens, nothing else: a mangled record with a timer past laying, missing keys, junk or negative eggs, or a fifth hen (mangled save) laid hundreds of free eggs in one step, crashed collect on the missing key, or subtracted from the pantry. The heal keeps honest timers inside one"
     },
     {
      "name": "collect_eggs",
-     "line": 401,
+     "line": 405,
      "args": ""
     },
     {
      "name": "wait_hour",
-     "line": 425,
+     "line": 429,
      "args": "",
      "doc": "Advance the homestead. Steps of 30 game seconds, matching the clock's skipped-day rule: one big jump is a single batch, because nobody replants or empties the stations mid-jump. Unwatered crops grow at half rate. Returns days crossed. Wait an hour (30 game seconds) without crossing dawn alone: the f"
     },
     {
      "name": "advance",
-     "line": 435,
+     "line": 439,
      "args": "seconds: float"
     },
     {
      "name": "_step_plots",
-     "line": 454,
+     "line": 458,
      "args": "step: float"
     },
     {
      "name": "_step_hens",
-     "line": 464,
+     "line": 468,
      "args": "step: float"
     },
     {
      "name": "_step_stations",
-     "line": 472,
+     "line": 476,
      "args": "step: float"
     },
     {
      "name": "job_rank",
-     "line": 497,
+     "line": 501,
      "args": "creature: Dictionary, job: String"
     },
     {
      "name": "assign_worker",
-     "line": 515,
+     "line": 519,
      "args": "creature: Dictionary, job: String = \"\""
     },
     {
      "name": "unassign_worker",
-     "line": 553,
+     "line": 557,
      "args": "creature_id: String"
     },
     {
      "name": "_step_workers",
-     "line": 586,
+     "line": 590,
      "args": "step: float"
     },
     {
      "name": "meals_available",
-     "line": 687,
+     "line": 691,
      "args": ""
     },
     {
      "name": "feed_day",
-     "line": 715,
+     "line": 719,
      "args": "roster: Array"
     }
    ],
@@ -6064,8 +6064,8 @@
   {
    "path": "tests/test_homestead.gd",
    "kind": "gd",
-   "lines": 1290,
-   "bytes": 55248,
+   "lines": 1307,
+   "bytes": 55958,
    "functions": [
     {
      "name": "check",
@@ -10302,6 +10302,34 @@
    "refs": [],
    "extends": "SceneTree",
    "doc": "Stage edges render walk: six scenes, one orientation and one prefix per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/edges_render.gd -- portrait before Shots land in ../edges_renders/ beside the tree."
+  },
+  {
+   "path": "tools/eggday_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 1907,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggday render (TODO 8): a day 1 save naming a million eggs waiting on one hen. A hen lays three a day, so waiting heals to three at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggday_render.gd -- portrait"
   },
   {
    "path": "tools/empirekitchen_render.gd",

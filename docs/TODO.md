@@ -4518,6 +4518,28 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Eggs waiting stand at three a day laid
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Starter plots never locked, but heal_hens clamped
+  eggs waiting to the pantry range, so a day 1
+  record naming a million waiting (mangled save)
+  collected a pantry nobody laid. A hen lays three
+  a day, so waiting stands at most at three a day
+  for every day lived; a day 20 hen honestly
+  holding fifty uncollected stands as control.
+  The hens pin named 999999 waiting on day 1;
+  restated to the ruling, it stands at three.
+  Pin in test_homestead, red before green (187
+  PASS, 1 FAIL to 188/0); render tool
+  tools/eggday_render.gd. 23 of 23 suites green,
+  zero script errors (3,122 PASS counted suite by
+  suite); eyes farm both orientations, Day 1,
+  Ember Pup in squad beside the avatar, hens in
+  the coop, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
