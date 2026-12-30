@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 335,
+ "file_count": 336,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14154,
-   "bytes": 427736
+   "lines": 14182,
+   "bytes": 428440
   },
   {
    "path": "README.md",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1777,
-   "bytes": 66749,
+   "lines": 1792,
+   "bytes": 67332,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4748,
-   "bytes": 188879,
+   "lines": 4800,
+   "bytes": 190590,
    "functions": [
     {
      "name": "check",
@@ -10414,6 +10414,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eggday render (TODO 8): a day 1 save naming a million eggs waiting on one hen. A hen lays three a day, so waiting heals to three at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggday_render.gd -- portrait"
+  },
+  {
+   "path": "tools/egglived_render.gd",
+   "kind": "gd",
+   "lines": 61,
+   "bytes": 1779,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Egglived render (TODO 8): a day 1 save at second zero naming a hen a breath from laying. Laying stands at seconds lived, so the timer stands at zero through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/egglived_render.gd -- portrait"
   },
   {
    "path": "tools/eggload_render.gd",

@@ -4744,5 +4744,57 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_huntlived_save.json")
 
+	# Laying stands at seconds lived (2026-12-30
+	# watchdog): hunt stood at seconds lived, but
+	# egg_timer clamped only inside one laying
+	# cycle, so a day 1 record at second zero
+	# naming a hen a breath from laying (mangled
+	# save) laid on the first step, an egg nobody
+	# waited for. The timer pays at most a second
+	# a second from Minute 1, so it stands at most
+	# at the seconds lived; a hen honestly two
+	# minutes in stands as control.
+	var egg_file := FileAccess.open(
+		"user://test_egglived_save.json",
+		FileAccess.WRITE)
+	egg_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 0.0, "hens": [
+			{"egg_timer": 239.9,
+				"eggs_waiting": 0}]}}))
+	egg_file.close()
+	var gs_egg_timer_early = GameState.new()
+	var egg_timer_early_ok: bool = \
+		gs_egg_timer_early.load_game(
+			"user://test_egglived_save.json")
+	egg_file = FileAccess.open(
+		"user://test_egglived_save.json",
+		FileAccess.WRITE)
+	egg_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 120.0, "hens": [
+			{"egg_timer": 119.9,
+				"eggs_waiting": 0}]}}))
+	egg_file.close()
+	var gs_egg_timer_earned = GameState.new()
+	var egg_timer_earned_ok: bool = \
+		gs_egg_timer_earned.load_game(
+			"user://test_egglived_save.json")
+	check("laying stands at seconds lived",
+		egg_timer_early_ok
+		and float(gs_egg_timer_early.homestead
+			.hens[0]["egg_timer"]) == 0.0
+		and egg_timer_earned_ok
+		and float(gs_egg_timer_earned.homestead
+			.hens[0]["egg_timer"]) == 119.9)
+	gs_egg_timer_early.free()
+	gs_egg_timer_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_egglived_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

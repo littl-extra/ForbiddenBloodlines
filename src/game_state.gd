@@ -1756,6 +1756,21 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		creature["hunt_timer"] = minf(
 			float(creature.get("hunt_timer", 0.0)),
 			seconds_lived)
+	# Laying stands at seconds lived: hunt stood
+	# at seconds lived, but egg_timer clamped only
+	# inside one laying cycle, so a day 1 record
+	# at second zero naming a hen a breath from
+	# laying (mangled save) laid on the first
+	# step, an egg nobody waited for. The timer
+	# pays at most a second a second from Minute
+	# 1, so it stands at most at the seconds
+	# lived; a hen honestly underway stands
+	# untouched, and past one cycle the cycle
+	# clamp already bounds it.
+	for hen in homestead.hens:
+		hen["egg_timer"] = minf(
+			float(hen.get("egg_timer", 0.0)),
+			seconds_lived)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
