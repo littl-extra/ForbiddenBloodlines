@@ -4587,6 +4587,31 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Tier stands at nights lived 2026-12-30
+  (watchdog): retired parents stood at nights
+  lived, but a day 1 record naming a tier 3
+  chimera (mangled save) stood fused twice
+  before any parent could have bonded. A tier
+  up needs two full-bond parents and the child
+  starts bond at zero, so tier 2 lands day 4 at
+  earliest and tier 3 day 7; the record stands
+  at the tier nights paid, and a drop to tier 1
+  sheds second bloodline, signature, lineage,
+  look, and the second's job. The parts,
+  identity, apex, and furnace pins hand-set
+  tiers with no nights lived; restated to the
+  ruling, they earn their nights first. Pin in
+  test_empire, red before green (285 PASS, 1
+  FAIL to 286/0); render tool
+  tools/tiernights_render.gd. 23 of 23 suites
+  green, zero script errors (3,180 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Early beside the avatar, buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

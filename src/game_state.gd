@@ -1576,6 +1576,49 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# codex stands empty; a day 4 pair stands.
 	if empire_day - 1 < Fusion.FULL_BOND:
 		codex = []
+	# Tier stands at nights lived: retired parents
+	# stood at nights lived, but a day 1 record
+	# naming a tier 3 chimera (mangled save) stood
+	# fused twice before any parent could have
+	# bonded. A tier up needs two full-bond
+	# parents and the child starts bond at zero,
+	# so tier 2 lands day 4 at earliest, tier 3
+	# day 7, tier 4 day 10 past its Spire gate;
+	# the record stands at the tier nights paid.
+	# A drop to tier 1 sheds what fusion paid:
+	# second bloodline, signature, immunity,
+	# lineage, look, and the second's job.
+	var tier_paid := 1 + (empire_day - 1) \
+			/ Fusion.FULL_BOND
+	for creature in expedition.roster:
+		if int(creature.get("tier", 1)) <= tier_paid:
+			continue
+		creature["tier"] = tier_paid
+		if tier_paid >= 2:
+			continue
+		creature["second"] = ""
+		creature["signature"] = ""
+		creature["immunity"] = \
+			Bloodlines.immunity_for("")
+		creature["lineage"] = []
+		creature["look"] = {}
+		var own_species: Array = []
+		for row in Creatures.SPECIES.get(
+				String(creature.get("dominant", "")),
+				[]):
+			own_species.append(
+				String(row.get("name", "")))
+		if not String(creature.get("species", "")) \
+				in own_species:
+			creature["species"] = String(
+				own_species[0]) \
+				if not own_species.is_empty() else ""
+		var own_job := String(Bloodlines.JOBS.get(
+			String(creature.get("dominant", "")), ""))
+		if String(creature.get("assigned_job", "")) \
+				!= own_job:
+			creature["assigned_job"] = ""
+			creature["assignment"] = "squad"
 	# A full day elapsed is dawn, not a time inside the
 	# day: 720 exactly left Sleep advancing zero every
 	# night and the farm frozen while raids and hunger

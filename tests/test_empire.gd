@@ -658,7 +658,7 @@ func _init() -> void:
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"day": 7, "roster": [
 			{"id": "mangled", "name": "Mangled",
 				"dominant": "kiln", "tier": 1,
 				"parts": {"head": "void_fang",
@@ -738,7 +738,7 @@ func _init() -> void:
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"day": 4, "roster": [
 			{"id": "mangled", "name": "Mangled",
 				"dominant": "kiln", "tier": 1,
 				"species": "Void Dragon",
@@ -3955,7 +3955,7 @@ func _init() -> void:
 		"user://test_apex_save.json", FileAccess.WRITE)
 	apex_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"day": 7, "roster": [
 			{"id": "apex", "name": "Apex",
 				"dominant": "kiln", "second": "briar",
 				"tier": 4},
@@ -3971,7 +3971,8 @@ func _init() -> void:
 		"user://test_apex_save.json", FileAccess.WRITE)
 	apex_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"ascension_wins": 1, "nodes": [
+		"expedition": {"day": 10,
+			"ascension_wins": 1, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true},
 			{"id": "stronghold_wall", "claimed": true}],
 			"roster": [
@@ -4009,7 +4010,7 @@ func _init() -> void:
 		"user://test_furnace_save.json", FileAccess.WRITE)
 	furnace_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"day": 4, "roster": [
 			{"id": "furnace", "name": "Furnace",
 				"dominant": "kiln", "second": "fang",
 				"tier": 2},
@@ -4025,7 +4026,7 @@ func _init() -> void:
 		"user://test_furnace_save.json", FileAccess.WRITE)
 	furnace_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"nodes": [
+		"expedition": {"day": 4, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true}],
 			"roster": [
 			{"id": "furnace", "name": "Furnace",
@@ -4282,6 +4283,68 @@ func _init() -> void:
 	gs_codex_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_codexnights_save.json")
+
+	# Tier stands at nights lived (2026-12-30
+	# watchdog): retired parents stood at nights
+	# lived, but a day 1 record naming a tier 3
+	# chimera (mangled save) stood fused twice
+	# before any parent could have bonded. A tier
+	# up needs two full-bond parents and the child
+	# starts bond at zero, so tier 2 lands day 4 at
+	# earliest and tier 3 day 7; before that the
+	# record stands at the tier nights paid, and a
+	# drop to tier 1 sheds the second bloodline,
+	# signature, lineage, and look fusion paid.
+	# A day 7 tier 3 stands as control.
+	var tiernights_file := FileAccess.open(
+		"user://test_tiernights_save.json",
+		FileAccess.WRITE)
+	tiernights_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "roster": [
+			{"id": "early", "name": "Early",
+				"dominant": "kiln", "second": "briar",
+				"tier": 3, "lineage": ["a", "b"]}]},
+		"homestead": {"day": 1}}))
+	tiernights_file.close()
+	var gs_tier_early = GameState.new()
+	var tier_early_ok: bool = gs_tier_early.load_game(
+		"user://test_tiernights_save.json")
+	tiernights_file = FileAccess.open(
+		"user://test_tiernights_save.json",
+		FileAccess.WRITE)
+	tiernights_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 7, "roster": [
+			{"id": "early", "name": "Early",
+				"dominant": "kiln", "second": "briar",
+				"tier": 3, "lineage": ["a", "b"]}]},
+		"homestead": {"day": 7}}))
+	tiernights_file.close()
+	var gs_tier_earned = GameState.new()
+	var tier_earned_ok: bool = gs_tier_earned.load_game(
+		"user://test_tiernights_save.json")
+	check("tier stands at nights lived",
+		tier_early_ok
+		and int(gs_tier_early.roster()[0].get(
+			"tier", 0)) == 1
+		and String(gs_tier_early.roster()[0].get(
+			"second", "?")) == ""
+		and String(gs_tier_early.roster()[0].get(
+			"signature", "?")) == ""
+		and (gs_tier_early.roster()[0].get(
+			"lineage", ["x"]) as Array).is_empty()
+		and (gs_tier_early.roster()[0].get(
+			"look", {"x": 1}) as Dictionary).is_empty()
+		and tier_earned_ok
+		and int(gs_tier_earned.roster()[0].get(
+			"tier", 0)) == 3
+		and String(gs_tier_earned.roster()[0].get(
+			"second", "")) == "briar")
+	gs_tier_early.free()
+	gs_tier_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_tiernights_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

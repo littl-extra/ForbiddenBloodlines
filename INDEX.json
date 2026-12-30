@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 327,
+ "file_count": 328,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13930,
-   "bytes": 421967
+   "lines": 13958,
+   "bytes": 422676
   },
   {
    "path": "README.md",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1605,
-   "bytes": 60089,
+   "lines": 1648,
+   "bytes": 61571,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4287,
-   "bytes": 173220,
+   "lines": 4350,
+   "bytes": 175521,
    "functions": [
     {
      "name": "check",
@@ -13599,6 +13599,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Third capture render (TODO 8): fusion locks with only two creatures, so the bond-and-fuse objective names the third capture and rings the nearest live den instead of sending the pair to the Lab to be refused. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/thirdcapture_render.gd -- portrait"
+  },
+  {
+   "path": "tools/tiernights_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1930,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 16,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 20,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Tiernights render (TODO 8): a day 1 save naming a tier 3 chimera. A tier up needs full-bond parents and the child starts bond at zero, so tier 3 lands day 7 at earliest; the record heals to tier 1 at load, second bloodline shed; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/tiernights_render.gd -- portrait"
   },
   {
    "path": "tools/title_render.gd",
