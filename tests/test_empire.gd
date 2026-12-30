@@ -5688,6 +5688,68 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_timberboth_save.json")
 
+	# Pantry eggs stand at eggs cooked together
+	# (2026-12-30 watchdog): pantry and waiting eggs
+	# stood at days laid together, but eggs already
+	# cooked into held meals and spent into the oven
+	# queue drew the same hens again, so a day 1
+	# record naming twelve pantry eggs beside four
+	# omelets, two elixirs, and an omelet queued
+	# (mangled save) held twenty-four eggs four hens
+	# laid at most twelve of. Cooked and queued stand,
+	# the pantry stands at what is left of what the
+	# hens laid; a day 20 pantry honestly holding
+	# fifty beside the same cooking stands as control.
+	var eggcooked_stations := {"oven": {
+		"queue": ["omelet"], "progress": 0.0}}
+	var eggcooked_file := FileAccess.open(
+		"user://test_eggcooked_save.json",
+		FileAccess.WRITE)
+	eggcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 12, "omelet": 4,
+			"elixir": 2},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": eggcooked_stations}}))
+	eggcooked_file.close()
+	var gs_eggcooked_early = GameState.new()
+	var eggcooked_early_ok: bool = \
+		gs_eggcooked_early.load_game(
+			"user://test_eggcooked_save.json")
+	eggcooked_file = FileAccess.open(
+		"user://test_eggcooked_save.json",
+		FileAccess.WRITE)
+	eggcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 50, "omelet": 4,
+			"elixir": 2},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": eggcooked_stations}}))
+	eggcooked_file.close()
+	var gs_eggcooked_earned = GameState.new()
+	var eggcooked_earned_ok: bool = \
+		gs_eggcooked_earned.load_game(
+			"user://test_eggcooked_save.json")
+	check("pantry eggs stand at eggs cooked together",
+		eggcooked_early_ok
+		and int(gs_eggcooked_early.inventory.get(
+			"egg", -1)) == 0
+		and int(gs_eggcooked_early.inventory.get(
+			"omelet", -1)) == 4
+		and int(gs_eggcooked_early.inventory.get(
+			"elixir", -1)) == 2
+		and gs_eggcooked_early.homestead
+			.stations["oven"]["queue"].size() == 1
+		and eggcooked_earned_ok
+		and int(gs_eggcooked_earned.inventory.get(
+			"egg", -1)) == 50)
+	gs_eggcooked_early.free()
+	gs_eggcooked_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_eggcooked_save.json")
+
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 352,
+ "file_count": 353,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14634,
-   "bytes": 439970
+   "lines": 14662,
+   "bytes": 440722
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5169,
-   "bytes": 246073,
+   "lines": 5195,
+   "bytes": 247261,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2125,
-   "bytes": 80540,
+   "lines": 2160,
+   "bytes": 81881,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5693,
-   "bytes": 222377,
+   "lines": 5755,
+   "bytes": 224558,
    "functions": [
     {
      "name": "check",
@@ -10560,6 +10560,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eggboth render (TODO 8): a day 1 save naming twelve pantry eggs beside twelve waiting. Together they stand at days laid, so the pantry stands empty and the hens hold theirs; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggboth_render.gd -- portrait"
+  },
+  {
+   "path": "tools/eggcooked_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 2011,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggcooked render (TODO 8): a day 1 save naming twelve pantry eggs beside four omelets, two elixirs, and an omelet queued. Cooked and queued eggs stand, so the pantry eggs stand empty while the cooking stands; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggcooked_render.gd -- portrait"
   },
   {
    "path": "tools/eggday_render.gd",

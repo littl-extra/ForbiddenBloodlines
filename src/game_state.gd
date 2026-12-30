@@ -1994,6 +1994,41 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			* empire_day
 		while station_queue.size() > queue_paid:
 			station_queue.pop_back()
+	# Pantry eggs stand at eggs cooked together:
+	# pantry and waiting eggs stood at days laid
+	# together, but eggs already cooked into held
+	# meals and spent into the oven queue drew the
+	# same hens again, so a day 1 record naming
+	# twelve pantry eggs beside four omelets, two
+	# elixirs, and an omelet queued (mangled save)
+	# held twenty-four eggs four hens laid at most
+	# twelve of. Queueing spends its inputs at the
+	# tap, so cooked and queued eggs are laid eggs
+	# already spent, read off the recipes; they
+	# stand, and the pantry stands at what is left
+	# of what the hens laid. Meals and queue stand
+	# at their own bounds above first, so this
+	# reads healed cooking, never named cooking.
+	var eggs_cooked := 0
+	for recipe_id in Homestead.RECIPES:
+		var egg_cost := int((Homestead.RECIPES[recipe_id]
+			.get("inputs", {}) as Dictionary)
+			.get("egg", 0))
+		if egg_cost <= 0:
+			continue
+		eggs_cooked += egg_cost * int(
+			inventory.get(recipe_id, 0))
+		var recipe_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				recipe_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				eggs_cooked += egg_cost
+	inventory["egg"] = mini(
+		int(inventory.get("egg", 0)),
+		maxi(Homestead.HEN_COUNT * 3 * empire_day
+			- eggs_waiting - eggs_cooked, 0))
 	# Roster stands at nets paid: pantry nets stood at
 	# timber paid, but the roster loaded as named, so a
 	# day 1 record naming fifty creatures (mangled
