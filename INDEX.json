@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 355,
+ "file_count": 356,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14718,
-   "bytes": 442207
+   "lines": 14746,
+   "bytes": 442979
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5249,
-   "bytes": 249734,
+   "lines": 5278,
+   "bytes": 251088,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2228,
-   "bytes": 84632,
+   "lines": 2271,
+   "bytes": 86261,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5884,
-   "bytes": 229247,
+   "lines": 5949,
+   "bytes": 231715,
    "functions": [
     {
      "name": "check",
@@ -14387,6 +14387,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on title doors and build number, one orientation per run. The xvfb screen must match the window, or the safe-area clamp reads a window taller than the screen and shifts the menu stack (2026-12-27): xvfb-run -a -s \"-screen 0 720x1280x24\" godot \\ --path . --resolution 720x1280 \\ -s tools/title_render.gd -- portrait xvfb-run -a -s \"-screen 0 1280x720x24\" godot \\ --path . --resolution 1280x720 \\ -s tools/title_render.gd -- landscape Shots land in ../integration_renders/ beside the tree."
+  },
+  {
+   "path": "tools/turnipcooked_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2079,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Turnipcooked render (TODO 8): a day 1 save naming thirty-two turnips beside eight stew, four elixirs, and two stew queued. The cooking stands, so the pantry turnips stand at eight while the stew and elixir stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/turnipcooked_render.gd -- portrait"
   },
   {
    "path": "tools/unmarked_render.gd",

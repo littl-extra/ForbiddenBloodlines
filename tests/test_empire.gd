@@ -5879,6 +5879,71 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_wheatmilled_save.json")
 
+	# Pantry turnips stand at turnips cooked together
+	# (2026-12-30 watchdog): pantry wheat stood at
+	# wheat milled together, but turnips already
+	# cooked into held stew and elixir and spent into
+	# the oven queue drew the same harvest again, so
+	# a day 1 record naming thirty-two turnips beside
+	# eight stew, four elixirs, and two stew queued
+	# (mangled save) held fifty-six turnips sixteen
+	# plots harvested at most thirty-two of. Queueing
+	# spends its inputs at the tap, so cooked and
+	# queued turnips are harvested turnips already
+	# spent, read off the recipes; they stand, and
+	# the pantry stands at what is left of the
+	# harvest; a day 20 pantry honestly holding fifty
+	# beside the same cooking stands as control.
+	var turnipcooked_stations := {"oven": {
+		"queue": ["turnip_stew", "turnip_stew"],
+		"progress": 0.0}}
+	var turnipcooked_file := FileAccess.open(
+		"user://test_turnipcooked_save.json",
+		FileAccess.WRITE)
+	turnipcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"turnip": 32, "turnip_stew": 8,
+			"elixir": 4},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": turnipcooked_stations}}))
+	turnipcooked_file.close()
+	var gs_turnipcooked_early = GameState.new()
+	var turnipcooked_early_ok: bool = \
+		gs_turnipcooked_early.load_game(
+			"user://test_turnipcooked_save.json")
+	turnipcooked_file = FileAccess.open(
+		"user://test_turnipcooked_save.json",
+		FileAccess.WRITE)
+	turnipcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"turnip": 50, "turnip_stew": 8,
+			"elixir": 4},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": turnipcooked_stations}}))
+	turnipcooked_file.close()
+	var gs_turnipcooked_earned = GameState.new()
+	var turnipcooked_earned_ok: bool = \
+		gs_turnipcooked_earned.load_game(
+			"user://test_turnipcooked_save.json")
+	check("pantry turnips stand at turnips cooked together",
+		turnipcooked_early_ok
+		and int(gs_turnipcooked_early.inventory.get(
+			"turnip", -1)) == 8
+		and int(gs_turnipcooked_early.inventory.get(
+			"turnip_stew", -1)) == 8
+		and int(gs_turnipcooked_early.inventory.get(
+			"elixir", -1)) == 4
+		and gs_turnipcooked_early.homestead
+			.stations["oven"]["queue"].size() == 2
+		and turnipcooked_earned_ok
+		and int(gs_turnipcooked_earned.inventory.get(
+			"turnip", -1)) == 50)
+	gs_turnipcooked_early.free()
+	gs_turnipcooked_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_turnipcooked_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

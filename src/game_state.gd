@@ -2097,6 +2097,49 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			maxi(int(720.0 / wheat_grow
 				* float(Homestead.PLOT_COUNT * 2))
 				* empire_day - wheat_milled, 0))
+	# Pantry turnips stand at turnips cooked
+	# together: pantry wheat stood at wheat milled
+	# together, but turnips already cooked into
+	# held stew and elixir and spent into the oven
+	# queue drew the same harvest again, so a day 1
+	# record naming thirty-two turnips beside eight
+	# stew, four elixirs, and two stew queued
+	# (mangled save) held fifty-six turnips sixteen
+	# plots harvested at most thirty-two of.
+	# Queueing spends its inputs at the tap, so
+	# cooked and queued turnips are harvested
+	# turnips already spent, read off the recipes;
+	# they stand, and the pantry stands at what is
+	# left of the harvest. Meals and queue stand at
+	# their own bounds above first, so this reads
+	# healed cooking, never named cooking; eaten
+	# stew only raises what was cooked, so an
+	# honest pantry stands untouched.
+	var turnips_cooked := 0
+	for recipe_id in Homestead.RECIPES:
+		var turnip_cost := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("turnip", 0))
+		if turnip_cost <= 0:
+			continue
+		turnips_cooked += turnip_cost * int(
+			inventory.get(recipe_id, 0))
+		var turnip_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				turnip_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				turnips_cooked += turnip_cost
+	var turnip_grow := float(Homestead.CROPS["turnip"]
+		.get("grow_seconds", 0.0))
+	if turnip_grow > 0.0:
+		inventory["turnip"] = mini(
+			int(inventory.get("turnip", 0)),
+			maxi(int(720.0 / turnip_grow
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - turnips_cooked, 0))
 	# Roster stands at nets paid: pantry nets stood at
 	# timber paid, but the roster loaded as named, so a
 	# day 1 record naming fifty creatures (mangled
