@@ -5276,6 +5276,33 @@ does not ship. Introduce the consumers.
   in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Pantry ember peppers stand at peppers cooked
+  together 2026-12-30 (watchdog): empire-runs-itself
+  audit. Pantry turnips stood at turnips cooked
+  together, but peppers already cooked into held
+  skewers and spent into the oven queue drew the
+  same harvest again, so a day 1 record naming
+  sixteen peppers beside eight skewers and two
+  skewers queued (mangled save) held twenty-six
+  peppers sixteen plots harvested at most sixteen
+  of. Queueing spends its inputs at the tap, so
+  cooked and queued peppers are harvested peppers
+  already spent, read off the recipes; they stand
+  and the pantry stands at what is left of the
+  harvest, after meals and queue stand at their
+  own bounds; a day 20 pantry honestly holding
+  fifty beside the same cooking stands as control.
+  Pin in test_empire, red before green (314 PASS,
+  1 FAIL to 315/0); render tool
+  tools/peppercooked_render.gd. 23 of 23 suites
+  green, zero script errors (3,154 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Meals 8, hens in the coop, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

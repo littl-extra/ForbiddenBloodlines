@@ -2140,6 +2140,50 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			maxi(int(720.0 / turnip_grow
 				* float(Homestead.PLOT_COUNT * 2))
 				* empire_day - turnips_cooked, 0))
+	# Pantry ember peppers stand at peppers cooked
+	# together: pantry turnips stood at turnips
+	# cooked together, but peppers already cooked
+	# into held skewers and spent into the oven
+	# queue drew the same harvest again, so a day 1
+	# record naming sixteen peppers beside eight
+	# skewers and two skewers queued (mangled save)
+	# held twenty-six peppers sixteen plots
+	# harvested at most sixteen of. Queueing spends
+	# its inputs at the tap, so cooked and queued
+	# peppers are harvested peppers already spent,
+	# read off the recipes; they stand, and the
+	# pantry stands at what is left of the harvest.
+	# Meals and queue stand at their own bounds
+	# above first, so this reads healed cooking,
+	# never named cooking; eaten skewers only raise
+	# what was cooked, so an honest pantry stands
+	# untouched.
+	var peppers_cooked := 0
+	for recipe_id in Homestead.RECIPES:
+		var pepper_cost := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("ember_pepper", 0))
+		if pepper_cost <= 0:
+			continue
+		peppers_cooked += pepper_cost * int(
+			inventory.get(recipe_id, 0))
+		var pepper_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				pepper_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				peppers_cooked += pepper_cost
+	var pepper_grow := float(
+		Homestead.CROPS["ember_pepper"]
+			.get("grow_seconds", 0.0))
+	if pepper_grow > 0.0:
+		inventory["ember_pepper"] = mini(
+			int(inventory.get("ember_pepper", 0)),
+			maxi(int(720.0 / pepper_grow
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - peppers_cooked, 0))
 	# Roster stands at nets paid: pantry nets stood at
 	# timber paid, but the roster loaded as named, so a
 	# day 1 record naming fifty creatures (mangled

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 356,
+ "file_count": 357,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14746,
-   "bytes": 442979
+   "lines": 14774,
+   "bytes": 443735
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5278,
-   "bytes": 251088,
+   "lines": 5333,
+   "bytes": 253665,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2271,
-   "bytes": 86261,
+   "lines": 2315,
+   "bytes": 87908,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5949,
-   "bytes": 231715,
+   "lines": 6013,
+   "bytes": 234147,
    "functions": [
     {
      "name": "check",
@@ -13360,6 +13360,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Part picker render (TODO 7): lab sockets as tappable doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/partpicker_render.gd -- portrait -s tools/partpicker_render.gd -- landscape refused"
+  },
+  {
+   "path": "tools/peppercooked_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 2051,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Peppercooked render (TODO 8): a day 1 save naming sixteen ember peppers beside eight skewers and two skewers queued. The cooking stands, so the pantry peppers stand at six while the skewers stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/peppercooked_render.gd -- portrait"
   },
   {
    "path": "tools/programearned_render.gd",

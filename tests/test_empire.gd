@@ -5945,5 +5945,69 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_turnipcooked_save.json")
 
+	# Pantry ember peppers stand at peppers cooked
+	# together (2026-12-30 watchdog): pantry turnips
+	# stood at turnips cooked together, but peppers
+	# already cooked into held skewers and spent into
+	# the oven queue drew the same harvest again, so
+	# a day 1 record naming sixteen peppers beside
+	# eight skewers and two skewers queued (mangled
+	# save) held twenty-six peppers sixteen plots
+	# harvested at most sixteen of. Queueing spends
+	# its inputs at the tap, so cooked and queued
+	# peppers are harvested peppers already spent,
+	# read off the recipes; they stand, and the
+	# pantry stands at what is left of the harvest;
+	# a day 20 pantry honestly holding fifty beside
+	# the same cooking stands as control.
+	var peppercooked_stations := {"oven": {
+		"queue": ["ember_pepper_skewer",
+			"ember_pepper_skewer"], "progress": 0.0}}
+	var peppercooked_file := FileAccess.open(
+		"user://test_peppercooked_save.json",
+		FileAccess.WRITE)
+	peppercooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper": 16,
+			"ember_pepper_skewer": 8},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": peppercooked_stations}}))
+	peppercooked_file.close()
+	var gs_peppercooked_early = GameState.new()
+	var peppercooked_early_ok: bool = \
+		gs_peppercooked_early.load_game(
+			"user://test_peppercooked_save.json")
+	peppercooked_file = FileAccess.open(
+		"user://test_peppercooked_save.json",
+		FileAccess.WRITE)
+	peppercooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper": 50,
+			"ember_pepper_skewer": 8},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": peppercooked_stations}}))
+	peppercooked_file.close()
+	var gs_peppercooked_earned = GameState.new()
+	var peppercooked_earned_ok: bool = \
+		gs_peppercooked_earned.load_game(
+			"user://test_peppercooked_save.json")
+	check("pantry ember peppers stand at peppers cooked together",
+		peppercooked_early_ok
+		and int(gs_peppercooked_early.inventory.get(
+			"ember_pepper", -1)) == 6
+		and int(gs_peppercooked_early.inventory.get(
+			"ember_pepper_skewer", -1)) == 8
+		and gs_peppercooked_early.homestead
+			.stations["oven"]["queue"].size() == 2
+		and peppercooked_earned_ok
+		and int(gs_peppercooked_earned.inventory.get(
+			"ember_pepper", -1)) == 50)
+	gs_peppercooked_early.free()
+	gs_peppercooked_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_peppercooked_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
