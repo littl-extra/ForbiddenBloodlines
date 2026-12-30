@@ -162,6 +162,17 @@ func _build_map() -> void:
 # that no longer existed. Each missing named place
 # stands again fresh, home claimed as always; an
 # earned claim already in the list is untouched.
+# The watch stands only where it stands: claimed and
+# raided healed to real bools, but guarded and
+# guard_name loaded as named, so a claimed farmstead
+# naming guarded "yes" with a dict for a name
+# (mangled save) crashed the preview, and an
+# unclaimed sawmill, a raided mine, and a den each
+# wore a watch no Fang post can stand. Guarded
+# stands only as a real bool on a claimed, unraided
+# resource node, the name only as text beside it;
+# a real post's coverage is exactly that shape and
+# stands untouched.
 ## Heal every named record's identity at once, for
 # the readers that walk the raw list (map draw,
 # objective words) before any read by id. Load and
@@ -235,6 +246,17 @@ func node_by_id(id: String) -> Dictionary:
 								"claimed", false)) \
 							or not node.get("raided") is bool:
 							node["raided"] = false
+					if not String(spec[1]) in ["farmstead",
+							"sawmill", "mine"] \
+							or not bool(node.get(
+								"claimed", false)) \
+							or bool(node.get(
+								"raided", false)) \
+							or not node.get("guarded") is bool:
+						node["guarded"] = false
+					node["guard_name"] = SaveClean.text(
+						node.get("guard_name"), 64) \
+						if bool(node["guarded"]) else ""
 					var respawn: Variant = node.get(
 						"respawn_days", 0)
 					node["respawn_days"] = clampi(

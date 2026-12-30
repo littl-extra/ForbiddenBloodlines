@@ -4406,6 +4406,29 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- The watch stands only where it stands
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  Forbidden stood only past a paid Core, but a
+  node's guarded and guard_name loaded as named,
+  so a claimed farmstead naming guarded "yes" with
+  a dict for a name (mangled save) crashed the
+  preview, and an unclaimed sawmill, a raided
+  mine, and a den each wore a watch no Fang post
+  can stand. Guarded stands only as a real bool
+  on a claimed, unraided resource node, the name
+  only as text beside it; a real post covering
+  the farmstead stands as control. Pin in
+  test_expedition, red before green (script error
+  abort to 198/0); render tool
+  tools/watchstands_render.gd. 23 of 23 suites
+  green, zero script errors (3,172 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, Sawmill chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

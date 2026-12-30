@@ -1990,5 +1990,52 @@ func _init() -> void:
 		and int(junk_xp["level"]) == 1
 		and int(junk_xp["xp"]) == 30)
 
+	# The watch stands only where it stands (TODO 8):
+	# claimed and raided healed to real bools, but
+	# guarded and guard_name loaded as named, so a
+	# claimed farmstead naming guarded "yes" with a
+	# dict for a name (mangled save) crashed the
+	# preview's bool() read, and an unclaimed sawmill,
+	# a raided mine, and a den each wore a watch no
+	# Fang post can stand. Guarded stands only as a
+	# real bool on a claimed, unraided resource node,
+	# the name only as text beside it; a real post
+	# covering the farmstead stands as control.
+	var watch_heal = Expedition.new(62)
+	watch_heal.node_by_id("farmstead")["claimed"] = true
+	watch_heal.node_by_id("farmstead")["guarded"] = "yes"
+	watch_heal.node_by_id("farmstead")["guard_name"] = {}
+	watch_heal.node_by_id("sawmill")["guarded"] = true
+	watch_heal.node_by_id("sawmill")["guard_name"] = "Ghost"
+	watch_heal.node_by_id("mine")["claimed"] = true
+	watch_heal.node_by_id("mine")["raided"] = true
+	watch_heal.node_by_id("mine")["guarded"] = true
+	watch_heal.node_by_id("mine")["guard_name"] = "Ghost"
+	watch_heal.node_by_id("den_briar")["guarded"] = true
+	watch_heal.node_by_id("den_briar")["guard_name"] = "Ghost"
+	var junk_watch_preview: String = \
+		watch_heal.node_preview(Vector2i(30, 100))
+	var junk_watch_stands: bool = \
+		not bool(watch_heal.node_by_id("farmstead")["guarded"]) \
+		and String(watch_heal.node_by_id(
+			"farmstead")["guard_name"]) == "" \
+		and not bool(watch_heal.node_by_id("sawmill")["guarded"]) \
+		and String(watch_heal.node_by_id(
+			"sawmill")["guard_name"]) == "" \
+		and not bool(watch_heal.node_by_id("mine")["guarded"]) \
+		and not bool(watch_heal.node_by_id("den_briar")["guarded"]) \
+		and junk_watch_preview.contains("Unguarded")
+	watch_heal.node_by_id("mine")["raided"] = false
+	var real_watch: Array = watch_heal.apply_guard_coverage(
+		[{"name": "Dusk Cat", "rank": 1}])
+	check("the watch stands only where it stands",
+		junk_watch_stands
+		and real_watch == ["farmstead"]
+		and bool(watch_heal.node_by_id("farmstead")["guarded"])
+		and String(watch_heal.node_by_id(
+			"farmstead")["guard_name"]) == "Dusk Cat"
+		and watch_heal.node_preview(Vector2i(30, 100))
+			.contains("Guarded by Dusk Cat"))
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
