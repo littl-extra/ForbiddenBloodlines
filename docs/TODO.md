@@ -5303,6 +5303,32 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Pantry meat stands at meat cooked together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry ember peppers stood at peppers cooked
+  together, but meat already cooked into held
+  roast and skewers and spent into the oven queue
+  drew the same kills and hunts again, so a day 1
+  record naming eighty-six raw meat beside six
+  roast, four skewers, and two roast queued
+  (mangled save) held ninety-eight meat kills and
+  hunts paid at most eighty-six of. Queueing spends
+  its inputs at the tap, so cooked and queued meat
+  is killed and hunted meat already spent, read off
+  the recipes; it stands and the pantry stands at
+  what is left; a day 20 pantry honestly holding
+  fifty beside the same cooking stands as control.
+  Pin in test_empire, red before green (315 PASS,
+  1 FAIL to 316/0); render tool
+  tools/meatcooked_render.gd. 23 of 23 suites
+  green, zero script errors (3,211 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Meals 10, hens in the coop, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

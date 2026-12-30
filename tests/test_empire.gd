@@ -6009,5 +6009,74 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_peppercooked_save.json")
 
+	# Pantry meat stands at meat cooked together
+	# (2026-12-30 watchdog): pantry ember peppers
+	# stood at peppers cooked together, but meat
+	# already cooked into held roast and skewers and
+	# spent into the oven queue drew the same kills
+	# and hunts again, so a day 1 record naming
+	# eighty-six raw meat beside six roast, four
+	# skewers, and two roast queued (mangled save)
+	# held ninety-eight meat kills and hunts paid
+	# at most eighty-six of. Queueing spends its
+	# inputs at the tap, so cooked and queued meat
+	# is killed and hunted meat already spent, read
+	# off the recipes; it stands, and the pantry
+	# stands at what is left; a day 20 pantry
+	# honestly holding fifty beside the same cooking
+	# stands as control.
+	var meatcooked_stations := {"oven": {
+		"queue": ["roast_meat", "roast_meat"],
+		"progress": 0.0}}
+	var meatcooked_file := FileAccess.open(
+		"user://test_meatcooked_save.json",
+		FileAccess.WRITE)
+	meatcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 86,
+			"roast_meat": 6,
+			"ember_pepper_skewer": 4},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": meatcooked_stations}}))
+	meatcooked_file.close()
+	var gs_meatcooked_early = GameState.new()
+	var meatcooked_early_ok: bool = \
+		gs_meatcooked_early.load_game(
+			"user://test_meatcooked_save.json")
+	meatcooked_file = FileAccess.open(
+		"user://test_meatcooked_save.json",
+		FileAccess.WRITE)
+	meatcooked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 50,
+			"roast_meat": 6,
+			"ember_pepper_skewer": 4},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": meatcooked_stations}}))
+	meatcooked_file.close()
+	var gs_meatcooked_earned = GameState.new()
+	var meatcooked_earned_ok: bool = \
+		gs_meatcooked_earned.load_game(
+			"user://test_meatcooked_save.json")
+	check("pantry meat stands at meat cooked together",
+		meatcooked_early_ok
+		and int(gs_meatcooked_early.inventory.get(
+			"raw_meat", -1)) == 74
+		and int(gs_meatcooked_early.inventory.get(
+			"roast_meat", -1)) == 6
+		and int(gs_meatcooked_early.inventory.get(
+			"ember_pepper_skewer", -1)) == 4
+		and gs_meatcooked_early.homestead
+			.stations["oven"]["queue"].size() == 2
+		and meatcooked_earned_ok
+		and int(gs_meatcooked_earned.inventory.get(
+			"raw_meat", -1)) == 50)
+	gs_meatcooked_early.free()
+	gs_meatcooked_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_meatcooked_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

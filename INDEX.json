@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 357,
+ "file_count": 358,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14774,
-   "bytes": 443735
+   "lines": 14802,
+   "bytes": 444475
   },
   {
    "path": "README.md",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2315,
-   "bytes": 87908,
+   "lines": 2342,
+   "bytes": 88905,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6013,
-   "bytes": 234147,
+   "lines": 6082,
+   "bytes": 236600,
    "functions": [
     {
      "name": "check",
@@ -12375,6 +12375,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Mealpantry render (TODO 8): a day 1 save naming a million pantry meals. Pantry meals stand at bakes lived, so twelve stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealpantry_render.gd -- portrait"
+  },
+  {
+   "path": "tools/meatcooked_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2094,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Meatcooked render (TODO 8): a day 1 save naming eighty-six raw meat beside six roast, four skewers, and two roast queued. The cooking stands, so the pantry meat stands at seventy-four while the meals stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meatcooked_render.gd -- portrait"
   },
   {
    "path": "tools/meatpantry_render.gd",

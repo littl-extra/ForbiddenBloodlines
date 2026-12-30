@@ -2275,25 +2275,52 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			held_stats[key] = mini(
 				int(held_stats[key]), stat_cap)
 		creature["stats"] = held_stats
-	# Pantry meat stands at kills and hunts lived:
-	# tier 1 stats stood at the species roll, but raw
-	# meat loaded as named, so a day 1 record naming
-	# a million meat (mangled save) roasted favorites
-	# nobody killed or hunted. Meat pays only from
-	# foes fielded, read off the specs (warlord
-	# squads field three), and a hunter's rank a day
-	# across the roster the nets paid for, rank at
-	# most five, so it stands at most at what the
-	# days lived could have paid; roasting only
-	# lowers it, and an honest pantry stands.
+	# Pantry meat stands at meat cooked together:
+	# pantry ember peppers stood at peppers cooked
+	# together, but meat already cooked into held
+	# roast and skewers and spent into the oven
+	# queue drew the same kills and hunts again, so
+	# a day 1 record naming eighty-six raw meat
+	# beside six roast, four skewers, and two roast
+	# queued (mangled save) held ninety-eight meat
+	# kills and hunts paid at most eighty-six of.
+	# Meat pays only from foes fielded, read off the
+	# specs (warlord squads field three), and a
+	# hunter's rank a day across the roster the nets
+	# paid for, rank at most five. Queueing spends
+	# its inputs at the tap, so cooked and queued
+	# meat is killed and hunted meat already spent,
+	# read off the recipes; it stands, and the
+	# pantry stands at what is left. Meals and queue
+	# stand at their own bounds above first, so this
+	# reads healed cooking, never named cooking;
+	# eaten roast only raises what was cooked, so an
+	# honest pantry stands untouched.
 	var meat_paid := 5 * roster_paid
 	for spec in Expedition.NODE_SPECS:
 		meat_paid += 3 if String(spec[1]) \
 				in ["stronghold", "spire"] \
 			else (spec[3] as Array).size()
+	var meat_cooked := 0
+	for recipe_id in Homestead.RECIPES:
+		var meat_cost := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("raw_meat", 0))
+		if meat_cost <= 0:
+			continue
+		meat_cooked += meat_cost * int(
+			inventory.get(recipe_id, 0))
+		var meat_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				meat_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				meat_cooked += meat_cost
 	inventory["raw_meat"] = mini(
 		int(inventory.get("raw_meat", 0)),
-		meat_paid * empire_day)
+		maxi(meat_paid * empire_day - meat_cooked, 0))
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
