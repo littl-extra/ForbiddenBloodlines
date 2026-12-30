@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 358,
+ "file_count": 359,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14802,
-   "bytes": 444475
+   "lines": 14830,
+   "bytes": 445221
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5333,
-   "bytes": 253665,
+   "lines": 5386,
+   "bytes": 256224,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2342,
-   "bytes": 88905,
+   "lines": 2383,
+   "bytes": 90553,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6082,
-   "bytes": 236600,
+   "lines": 6169,
+   "bytes": 239801,
    "functions": [
     {
      "name": "check",
@@ -13556,6 +13556,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Win-back words render (TODO 8): netless, the Old Farmstead claimed and raided, so the netless route says win back, never claim, and the ring stands on the farmstead. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/raidwords_render.gd -- portrait"
+  },
+  {
+   "path": "tools/relicspent_render.gd",
+   "kind": "gd",
+   "lines": 90,
+   "bytes": 2741,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Relicspent render (TODO 8): a day 12 record naming three Heirloom Cores and two Pristine Catalysts beside three distinct Forbidden signatures and a tier 4. The creatures stand, so the pantry stands at no Cores and one Catalyst while the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/relicspent_render.gd -- portrait"
   },
   {
    "path": "tools/render_walk.gd",

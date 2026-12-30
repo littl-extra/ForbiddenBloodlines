@@ -6078,5 +6078,92 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_meatcooked_save.json")
 
+	# Pantry cores and catalysts stand at cores and
+	# catalysts spent together (2026-12-30 watchdog):
+	# pantry meat stood at meat cooked together, but
+	# Heirloom Cores and Pristine Catalysts stood at
+	# what was ever paid in full, so a day 12 record
+	# naming three Cores and two Catalysts beside
+	# three distinct Forbidden signatures and a tier
+	# 4 (mangled save) spent the same relics twice.
+	# First obtain of each Forbidden signature costs
+	# a Core (a carried signature waives the next),
+	# and the first tier 4 costs a Catalyst (a tier
+	# 4 graft pays none), so the pantry stands at
+	# what is left of what was paid; the creatures
+	# stand, and a record with wins to spare holding
+	# less than what is left stands as control.
+	var relicspent_roster := [
+		{"id": "furnace4", "name": "Furnace",
+			"dominant": "kiln", "second": "fang",
+			"tier": 4},
+		{"id": "seedstorm", "name": "Seedstorm",
+			"dominant": "briar", "second": "gale",
+			"tier": 2},
+		{"id": "furnace2", "name": "Ember",
+			"dominant": "kiln", "second": "fang",
+			"tier": 2}]
+	var relicspent_codex := [
+		{"id": "tarpit", "name": "Tar Pit",
+			"dominant": "mire", "second": "shell",
+			"tier": 2, "bond": 3},
+		{"id": "plainparent", "name": "Plain",
+			"dominant": "kiln", "second": "briar",
+			"tier": 2, "bond": 3}]
+	var relicspent_nodes := [
+		{"id": "stronghold_swarm", "claimed": true},
+		{"id": "stronghold_wall", "claimed": true}]
+	var relicspent_file := FileAccess.open(
+		"user://test_relicspent_save.json",
+		FileAccess.WRITE)
+	relicspent_file.store_string(JSON.stringify({
+		"version": 1, "codex": relicspent_codex,
+		"inventory": {"heirloom_core": 3,
+			"pristine_catalyst": 2},
+		"expedition": {"day": 12,
+			"ascension_wins": 2,
+			"nodes": relicspent_nodes,
+			"roster": relicspent_roster},
+		"homestead": {"day": 12}}))
+	relicspent_file.close()
+	var gs_relicspent_early = GameState.new()
+	var relicspent_early_ok: bool = \
+		gs_relicspent_early.load_game(
+			"user://test_relicspent_save.json")
+	relicspent_file = FileAccess.open(
+		"user://test_relicspent_save.json",
+		FileAccess.WRITE)
+	relicspent_file.store_string(JSON.stringify({
+		"version": 1, "codex": relicspent_codex,
+		"inventory": {"heirloom_core": 3,
+			"pristine_catalyst": 2},
+		"expedition": {"day": 12,
+			"ascension_wins": 5,
+			"nodes": relicspent_nodes,
+			"roster": relicspent_roster},
+		"homestead": {"day": 12}}))
+	relicspent_file.close()
+	var gs_relicspent_earned = GameState.new()
+	var relicspent_earned_ok: bool = \
+		gs_relicspent_earned.load_game(
+			"user://test_relicspent_save.json")
+	check("pantry cores and catalysts stand at relics spent together",
+		relicspent_early_ok
+		and int(gs_relicspent_early.inventory.get(
+			"heirloom_core", -1)) == 0
+		and int(gs_relicspent_early.inventory.get(
+			"pristine_catalyst", -1)) == 1
+		and gs_relicspent_early.roster().size() == 3
+		and gs_relicspent_early.codex.size() == 2
+		and relicspent_earned_ok
+		and int(gs_relicspent_earned.inventory.get(
+			"heirloom_core", -1)) == 3
+		and int(gs_relicspent_earned.inventory.get(
+			"pristine_catalyst", -1)) == 2)
+	gs_relicspent_early.free()
+	gs_relicspent_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_relicspent_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

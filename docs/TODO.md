@@ -5329,6 +5329,33 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Pantry cores and catalysts stand at relics spent
+  together 2026-12-30 (watchdog): empire-runs-itself
+  audit. Pantry meat stood at meat cooked together,
+  but Heirloom Cores and Pristine Catalysts stood at
+  what was ever paid in full, so a day 12 record
+  naming three Cores and two Catalysts beside three
+  distinct Forbidden signatures and a tier 4
+  (mangled save) spent the same relics twice. First
+  obtain of each Forbidden signature costs a Core
+  and a carried signature waives the next, so
+  distinct signatures on the roster or retired in
+  the codex are Cores already spent; the first tier
+  4 costs a Catalyst and a tier 4 graft pays none,
+  so any tier 4 standing is one Catalyst already
+  spent. The creatures stand and the pantry stands
+  at what is left; a record with wins to spare
+  holding less than what is left stands as control.
+  Pin in test_empire, red before green (316 PASS, 1
+  FAIL to 317/0); render tool
+  tools/relicspent_render.gd. 23 of 23 suites green,
+  zero script errors (3,212 PASS counted suite by
+  suite); eyes map both orientations, Day 12 Move
+  30, Catalysts 1 chip, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

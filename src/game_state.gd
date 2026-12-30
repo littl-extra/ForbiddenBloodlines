@@ -2321,6 +2321,47 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	inventory["raw_meat"] = mini(
 		int(inventory.get("raw_meat", 0)),
 		maxi(meat_paid * empire_day - meat_cooked, 0))
+	# Pantry cores and catalysts stand at relics
+	# spent together: pantry meat stood at meat
+	# cooked together, but Heirloom Cores and
+	# Pristine Catalysts stood at what was ever
+	# paid in full, so a day 12 record naming three
+	# Cores and two Catalysts beside three distinct
+	# Forbidden signatures and a tier 4 (mangled
+	# save) spent the same relics twice. First
+	# obtain of each Forbidden signature costs a
+	# Core and a carried signature waives the next,
+	# so distinct signatures standing on the roster
+	# or retired in the codex are Cores already
+	# spent; the first tier 4 costs a Catalyst and
+	# a tier 4 graft pays none, so any tier 4
+	# standing is one Catalyst already spent. The
+	# creatures stand, and the pantry stands at
+	# what is left of what was paid. Roster and
+	# codex stand at their own bounds above first,
+	# so this reads healed creatures, never named
+	# ones; an honest pantry stands untouched.
+	var forbidden_worn := {}
+	var catalyst_spent := 0
+	for creature in expedition.roster + codex:
+		var worn := Bloodlines.signature_for(
+			String(creature.get("dominant", "")),
+			String(creature.get("second", "")))
+		if bool(worn.get("forbidden", false)):
+			forbidden_worn[String(
+				worn.get("name", ""))] = true
+		if int(creature.get("tier", 1)) >= 4:
+			catalyst_spent = 1
+	inventory["heirloom_core"] = mini(
+		int(inventory.get("heirloom_core", 0)),
+		maxi(expedition.ascension_wins
+			+ (1 if expedition._any_stronghold_claimed()
+				else 0)
+			- forbidden_worn.size(), 0))
+	inventory["pristine_catalyst"] = mini(
+		int(inventory.get("pristine_catalyst", 0)),
+		maxi(expedition.ascension_wins
+			- catalyst_spent, 0))
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
