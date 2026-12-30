@@ -5233,5 +5233,65 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_clearpantry_save.json")
 
+	# Kitchen queue stands at bakes lived (2026-12-30
+	# watchdog): pantry meals stood at bakes lived, but
+	# station queues loaded as named, so a day 1 record
+	# naming a thousand bread and flour queued (mangled
+	# save) baked and milled work nobody paid for,
+	# walking straight past the pantry bounds. The one
+	# oven bakes twelve a day and the one mill grinds
+	# twenty-four, so each queue stands at most at a
+	# day's work a day lived; a day 20 queue honestly
+	# holding fifty stands as control.
+	var long_queue: Array = []
+	for i in range(1000):
+		long_queue.append("bread")
+	var long_mill: Array = []
+	for i in range(1000):
+		long_mill.append("flour")
+	var queue_file := FileAccess.open(
+		"user://test_queuepantry_save.json",
+		FileAccess.WRITE)
+	queue_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1, "stations": {
+			"oven": {"queue": long_queue,
+				"progress": 0.0},
+			"mill": {"queue": long_mill,
+				"progress": 0.0}}}}))
+	queue_file.close()
+	var gs_queue_early = GameState.new()
+	var queue_early_ok: bool = \
+		gs_queue_early.load_game(
+			"user://test_queuepantry_save.json")
+	var honest_queue: Array = []
+	for i in range(50):
+		honest_queue.append("bread")
+	queue_file = FileAccess.open(
+		"user://test_queuepantry_save.json",
+		FileAccess.WRITE)
+	queue_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20, "stations": {
+			"oven": {"queue": honest_queue,
+				"progress": 0.0}}}}))
+	queue_file.close()
+	var gs_queue_earned = GameState.new()
+	var queue_earned_ok: bool = \
+		gs_queue_earned.load_game(
+			"user://test_queuepantry_save.json")
+	check("kitchen queue stands at bakes lived",
+		queue_early_ok
+		and gs_queue_early.homestead.stations["oven"]["queue"].size() == 12
+		and gs_queue_early.homestead.stations["mill"]["queue"].size() == 24
+		and queue_earned_ok
+		and gs_queue_earned.homestead.stations["oven"]["queue"].size() == 50)
+	gs_queue_early.free()
+	gs_queue_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_queuepantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

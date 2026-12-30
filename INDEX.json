@@ -5,8 +5,8 @@
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14406,
-   "bytes": 434020
+   "lines": 14434,
+   "bytes": 434721
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4970,
-   "bytes": 236586,
+   "lines": 5014,
+   "bytes": 238694,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1954,
-   "bytes": 73698,
+   "lines": 1975,
+   "bytes": 74581,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5237,
-   "bytes": 206136,
+   "lines": 5297,
+   "bytes": 208214,
    "functions": [
     {
      "name": "check",
@@ -13162,8 +13162,8 @@
   {
    "path": "tools/queuepantry_render.gd",
    "kind": "gd",
-   "lines": 60,
-   "bytes": 1820,
+   "lines": 69,
+   "bytes": 2062,
    "functions": [
     {
      "name": "_init",
@@ -13178,16 +13178,14 @@
    ],
    "signals": [],
    "consts": [
-    "OUT_DIR",
-    "Creatures"
+    "OUT_DIR"
    ],
    "exports": [],
    "refs": [
-    "res://homestead.tscn",
-    "res://src/creatures.gd"
+    "res://homestead.tscn"
    ],
    "extends": "SceneTree",
-   "doc": "Queue pantry render (TODO 8): a Kiln bakes a full day and the unspent flour stays in the pantry; the oven queue holds only the covered stations waiting. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/queuepantry_render.gd -- portrait"
+   "doc": "Queuepantry render (TODO 8): a day 1 save naming a thousand bread and flour queued. Kitchen queue stands at bakes lived, so twelve and twenty-four stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/queuepantry_render.gd -- portrait"
   },
   {
    "path": "tools/raidhold_render.gd",

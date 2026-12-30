@@ -1933,6 +1933,27 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		homestead.plots[i] = {"state": "bare",
 			"crop": "", "growth": 0.0,
 			"watered": false, "unlocked": false}
+	# Kitchen queue stands at bakes lived: pantry meals
+	# stood at bakes lived, but station queues loaded
+	# as named, so a day 1 record naming a thousand
+	# bread and flour queued (mangled save) baked and
+	# milled work nobody paid for, walking straight
+	# past the pantry bounds. The one oven bakes a
+	# meal per BAKE_SECONDS of the 720-second day and
+	# the one mill grinds per MILL_SECONDS, so each
+	# queue stands at most at a day's work a day
+	# lived, head of the queue standing; an honest
+	# queue stands untouched.
+	for station_id in homestead.stations:
+		var station_queue: Array = \
+			homestead.stations[station_id]["queue"]
+		var station_seconds := Homestead.MILL_SECONDS \
+			if station_id == "mill" \
+			else Homestead.BAKE_SECONDS
+		var queue_paid := int(720.0 / station_seconds) \
+			* empire_day
+		while station_queue.size() > queue_paid:
+			station_queue.pop_back()
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
