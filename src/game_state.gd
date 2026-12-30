@@ -1865,6 +1865,32 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				+ (int(720.0 / seed_grow
 					* float(Homestead.PLOT_COUNT))
 					+ node_pay) * empire_day)
+	# Pantry timber stands at caches taken: pantry
+	# seeds stood at harvests lived, but wood, fiber,
+	# and stone loaded as named, so a day 1 record
+	# naming a million of each (mangled save) crafted
+	# nets and cleared plots nobody gathered for.
+	# Sources are caches stepped on at two apiece,
+	# read off the healed taken record, and node
+	# yields read off the specs, so each stands at
+	# most at what the record and the days lived
+	# could have paid; crafting and clearing only
+	# lower it, and an honest pantry stands untouched.
+	for timber in ["wood", "fiber", "stone"]:
+		var cache_paid := 0
+		for key in expedition.caches_taken:
+			var parts := String(key).split(",")
+			if parts.size() == 2 and Expedition.cache_at(
+					Vector2i(int(parts[0]),
+						int(parts[1]))) == timber:
+				cache_paid += 2
+		var timber_node_pay := 0
+		for spec in Expedition.NODE_SPECS:
+			timber_node_pay += int(
+				(spec[4] as Dictionary).get(timber, 0))
+		inventory[timber] = mini(
+			int(inventory.get(timber, 0)),
+			cache_paid + timber_node_pay * empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

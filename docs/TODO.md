@@ -4897,6 +4897,29 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Pantry timber stands at caches taken 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry seeds
+  stood at harvests lived, but wood, fiber, and
+  stone loaded as named, so a day 1 record naming a
+  million of each (mangled save) crafted nets and
+  cleared plots nobody gathered for. Sources are
+  caches stepped on at two apiece, read off the
+  healed taken record, and node yields off the
+  specs, so each stands at most at what the record
+  and days lived paid; a day 20 pantry honestly
+  holding fifty of each stands as control. Pin in
+  test_empire, red before green (299 PASS, 1 FAIL
+  to 300/0); render tool tools/timberpantry_render.gd.
+  23 of 23 suites green, zero script errors (3,139
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, Wood 6 Fiber 4
+  Stone 6, Fight dimmed; landscape Stone label
+  clips behind Fight when stone stands above zero,
+  pre-existing, not this slice. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

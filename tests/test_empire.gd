@@ -5058,5 +5058,66 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_seedpantry_save.json")
 
+	# Pantry timber stands at caches taken (2026-12-30
+	# watchdog): pantry seeds stood at harvests lived,
+	# but wood, fiber, and stone loaded as named, so a
+	# day 1 record naming a million of each (mangled
+	# save) crafted nets and cleared plots nobody
+	# gathered for. Sources are caches stepped on at
+	# two apiece, read off the healed taken record,
+	# and node yields off the specs, so each stands at
+	# most at what the record and days lived paid; a
+	# day 20 pantry honestly holding fifty of each
+	# stands as control.
+	var timber_pantry_file := FileAccess.open(
+		"user://test_timberpantry_save.json",
+		FileAccess.WRITE)
+	timber_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1},
+		"inventory": {"wood": 999999,
+			"fiber": 999999,
+			"stone": 999999}}))
+	timber_pantry_file.close()
+	var gs_timber_pantry_early = GameState.new()
+	var timber_pantry_early_ok: bool = \
+		gs_timber_pantry_early.load_game(
+			"user://test_timberpantry_save.json")
+	timber_pantry_file = FileAccess.open(
+		"user://test_timberpantry_save.json",
+		FileAccess.WRITE)
+	timber_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20},
+		"inventory": {"wood": 50,
+			"fiber": 50,
+			"stone": 50}}))
+	timber_pantry_file.close()
+	var gs_timber_pantry_earned = GameState.new()
+	var timber_pantry_earned_ok: bool = \
+		gs_timber_pantry_earned.load_game(
+			"user://test_timberpantry_save.json")
+	check("pantry timber stands at caches taken",
+		timber_pantry_early_ok
+		and int(gs_timber_pantry_early.inventory.get(
+			"wood", -1)) == 6
+		and int(gs_timber_pantry_early.inventory.get(
+			"fiber", -1)) == 4
+		and int(gs_timber_pantry_early.inventory.get(
+			"stone", -1)) == 6
+		and timber_pantry_earned_ok
+		and int(gs_timber_pantry_earned.inventory.get(
+			"wood", -1)) == 50
+		and int(gs_timber_pantry_earned.inventory.get(
+			"fiber", -1)) == 50
+		and int(gs_timber_pantry_earned.inventory.get(
+			"stone", -1)) == 50)
+	gs_timber_pantry_early.free()
+	gs_timber_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_timberpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
