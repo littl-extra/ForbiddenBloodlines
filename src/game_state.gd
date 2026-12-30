@@ -1954,6 +1954,22 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			* empire_day
 		while station_queue.size() > queue_paid:
 			station_queue.pop_back()
+	# Roster stands at nets paid: pantry nets stood at
+	# timber paid, but the roster loaded as named, so a
+	# day 1 record naming fifty creatures (mangled
+	# save) fielded a workforce nobody netted. Every
+	# capture spends a thrown net, nets are the starter
+	# three plus one crafted per wood and fiber ever
+	# paid, and fusion only shrinks the roster (two
+	# parents retire, one child joins), so the roster
+	# stands at most at the starter plus the nets ever
+	# paid, first in roster order standing; an honest
+	# roster stands untouched.
+	var roster_paid := 1 + 3 + mini(
+		int(timber_paid.get("wood", 0)),
+		int(timber_paid.get("fiber", 0)))
+	while expedition.roster.size() > roster_paid:
+		expedition.roster.pop_back()
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

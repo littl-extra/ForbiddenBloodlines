@@ -5293,5 +5293,55 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_queuepantry_save.json")
 
+	# Roster stands at nets paid (2026-12-30
+	# watchdog): pantry nets stood at timber paid,
+	# but the roster loaded as named, so a day 1
+	# record naming fifty creatures (mangled save)
+	# fielded a workforce nobody netted. Every
+	# capture spends a thrown net and fusion only
+	# shrinks the roster, so it stands at most at
+	# the starter plus the nets ever paid: three
+	# starter nets and one crafted per wood and
+	# fiber ever paid. A day 20 roster honestly
+	# holding fifty stands as control.
+	var crowd: Array = []
+	for i in range(50):
+		crowd.append({"id": "crowd_%d" % i,
+			"name": "Crowd %d" % i,
+			"dominant": "briar"})
+	var crowd_file := FileAccess.open(
+		"user://test_crowdpantry_save.json",
+		FileAccess.WRITE)
+	crowd_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "roster": crowd},
+		"homestead": {"day": 1}}))
+	crowd_file.close()
+	var gs_crowd_early = GameState.new()
+	var crowd_early_ok: bool = \
+		gs_crowd_early.load_game(
+			"user://test_crowdpantry_save.json")
+	crowd_file = FileAccess.open(
+		"user://test_crowdpantry_save.json",
+		FileAccess.WRITE)
+	crowd_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20, "roster": crowd},
+		"homestead": {"day": 20}}))
+	crowd_file.close()
+	var gs_crowd_earned = GameState.new()
+	var crowd_earned_ok: bool = \
+		gs_crowd_earned.load_game(
+			"user://test_crowdpantry_save.json")
+	check("roster stands at nets paid",
+		crowd_early_ok
+		and gs_crowd_early.expedition.roster.size() == 8
+		and crowd_earned_ok
+		and gs_crowd_earned.expedition.roster.size() == 50)
+	gs_crowd_early.free()
+	gs_crowd_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_crowdpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

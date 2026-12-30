@@ -5004,6 +5004,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Roster stands at nets paid 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry nets
+  stood at timber paid, but the roster loaded as
+  named, so a day 1 record naming fifty creatures
+  (mangled save) fielded a workforce nobody netted.
+  Every capture spends a thrown net, nets are the
+  starter three plus one crafted per wood and fiber
+  ever paid, and fusion only shrinks the roster, so
+  it stands at most at the starter plus the nets
+  ever paid, first in roster order standing; a day
+  20 roster honestly holding fifty stands as
+  control. Pin in test_empire, red before green
+  (303 PASS, 1 FAIL to 304/0); render tool
+  tools/crowdpantry_render.gd. 23 of 23 suites
+  green, zero script errors (3,199 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, roster 8, chips and buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in item
+  8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
