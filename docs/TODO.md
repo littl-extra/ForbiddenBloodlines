@@ -4853,6 +4853,28 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Pantry crops stand at harvests lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry
+  flour stood at grinds lived, but wheat, turnips,
+  and ember peppers loaded as named, so a day 1
+  record naming a million of each (mangled save)
+  milled and cooked a harvest nobody grew. Harvest
+  is the only crop source: sixteen plots at most,
+  two a harvest, wheat and turnip a day to grow
+  and ember two, so crops stand at most at
+  thirty-two, thirty-two, and sixteen a day lived;
+  a day 20 pantry honestly holding a hundred of
+  each stands as control. Pin in test_empire, red
+  before green (297 PASS, 1 FAIL to 298/0); render
+  tool tools/croppantry_render.gd. 23 of 23 suites
+  green, zero script errors (3,192 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, hens in the coop, Ember Pup beside the
+  avatar, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

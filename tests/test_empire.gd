@@ -4938,5 +4938,64 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_flourpantry_save.json")
 
+	# Pantry crops stand at harvests lived (2026-12-30
+	# watchdog): pantry flour stood at grinds lived,
+	# but wheat, turnips, and ember peppers loaded as
+	# named, so a day 1 record naming a million of
+	# each (mangled save) milled and cooked a harvest
+	# nobody grew. Harvest is the only crop source:
+	# sixteen plots at most, two a harvest, wheat and
+	# turnip a day to grow and ember two, so crops
+	# stand at most at thirty-two, thirty-two, and
+	# sixteen a day lived; a day 20 pantry honestly
+	# holding a hundred of each stands as control.
+	var crop_pantry_file := FileAccess.open(
+		"user://test_croppantry_save.json",
+		FileAccess.WRITE)
+	crop_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1},
+		"inventory": {"wheat": 999999, "turnip": 999999,
+			"ember_pepper": 999999}}))
+	crop_pantry_file.close()
+	var gs_crop_pantry_early = GameState.new()
+	var crop_pantry_early_ok: bool = \
+		gs_crop_pantry_early.load_game(
+			"user://test_croppantry_save.json")
+	crop_pantry_file = FileAccess.open(
+		"user://test_croppantry_save.json",
+		FileAccess.WRITE)
+	crop_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20},
+		"inventory": {"wheat": 100, "turnip": 100,
+			"ember_pepper": 100}}))
+	crop_pantry_file.close()
+	var gs_crop_pantry_earned = GameState.new()
+	var crop_pantry_earned_ok: bool = \
+		gs_crop_pantry_earned.load_game(
+			"user://test_croppantry_save.json")
+	check("pantry crops stand at harvests lived",
+		crop_pantry_early_ok
+		and int(gs_crop_pantry_early.inventory.get(
+			"wheat", -1)) == 32
+		and int(gs_crop_pantry_early.inventory.get(
+			"turnip", -1)) == 32
+		and int(gs_crop_pantry_early.inventory.get(
+			"ember_pepper", -1)) == 16
+		and crop_pantry_earned_ok
+		and int(gs_crop_pantry_earned.inventory.get(
+			"wheat", -1)) == 100
+		and int(gs_crop_pantry_earned.inventory.get(
+			"turnip", -1)) == 100
+		and int(gs_crop_pantry_earned.inventory.get(
+			"ember_pepper", -1)) == 100)
+	gs_crop_pantry_early.free()
+	gs_crop_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_croppantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

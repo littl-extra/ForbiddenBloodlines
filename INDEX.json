@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 339,
+ "file_count": 340,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14266,
-   "bytes": 430495
+   "lines": 14294,
+   "bytes": 431185
   },
   {
    "path": "README.md",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1833,
-   "bytes": 69031,
+   "lines": 1855,
+   "bytes": 69833,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4942,
-   "bytes": 195603,
+   "lines": 5001,
+   "bytes": 197758,
    "functions": [
     {
      "name": "check",
@@ -10221,6 +10221,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Crew round render (TODO 8): two rank 1 Briars till eight plots between them, far field stays bare. One label per run: xvfb-run godot --path . --resolution 720x1280 \\ -s tools/crewround_render.gd -- portrait"
+  },
+  {
+   "path": "tools/croppantry_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1921,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Croppantry render (TODO 8): a day 1 save naming a million wheat, turnips, and ember peppers. Pantry crops stand at harvests lived, so thirty-two, thirty-two, and sixteen stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/croppantry_render.gd -- portrait"
   },
   {
    "path": "tools/daystate_render.gd",

@@ -1812,6 +1812,28 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("flour", 0)),
 		int(720.0 / Homestead.MILL_SECONDS)
 			* empire_day)
+	# Pantry crops stand at harvests lived: pantry
+	# flour stood at grinds lived, but wheat,
+	# turnips, and ember peppers loaded as named,
+	# so a day 1 record naming a million of each
+	# (mangled save) milled and cooked a harvest
+	# nobody grew. Harvest is the only crop source:
+	# PLOT_COUNT plots at most, two a harvest, a
+	# crop's grow_seconds to grow, so each crop
+	# stands at most at the harvests the days
+	# lived could have paid; milling and cooking
+	# only lower it, and an honest pantry stands.
+	for crop in Homestead.CROPS:
+		var grow_seconds := float(
+			Homestead.CROPS[crop].get(
+				"grow_seconds", 0.0))
+		if grow_seconds <= 0.0:
+			continue
+		inventory[crop] = mini(
+			int(inventory.get(crop, 0)),
+			int(720.0 / grow_seconds
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
