@@ -4891,5 +4891,52 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_mealpantry_save.json")
 
+	# Pantry flour stands at grinds lived (2026-12-30
+	# watchdog): pantry meals stood at bakes lived, but
+	# flour loaded as named, so a day 1 record naming
+	# a million flour (mangled save) baked bread
+	# nobody ground. The one mill is the only flour
+	# source and a grind takes MILL_SECONDS of the
+	# 720-second day, so flour stands at most at
+	# twenty-four a day lived; a day 20 pantry
+	# honestly holding a hundred stands as control.
+	var flour_pantry_file := FileAccess.open(
+		"user://test_flourpantry_save.json",
+		FileAccess.WRITE)
+	flour_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1},
+		"inventory": {"flour": 999999}}))
+	flour_pantry_file.close()
+	var gs_flour_pantry_early = GameState.new()
+	var flour_pantry_early_ok: bool = \
+		gs_flour_pantry_early.load_game(
+			"user://test_flourpantry_save.json")
+	flour_pantry_file = FileAccess.open(
+		"user://test_flourpantry_save.json",
+		FileAccess.WRITE)
+	flour_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20},
+		"inventory": {"flour": 100}}))
+	flour_pantry_file.close()
+	var gs_flour_pantry_earned = GameState.new()
+	var flour_pantry_earned_ok: bool = \
+		gs_flour_pantry_earned.load_game(
+			"user://test_flourpantry_save.json")
+	check("pantry flour stands at grinds lived",
+		flour_pantry_early_ok
+		and int(gs_flour_pantry_early.inventory.get(
+			"flour", -1)) == 24
+		and flour_pantry_earned_ok
+		and int(gs_flour_pantry_earned.inventory.get(
+			"flour", -1)) == 100)
+	gs_flour_pantry_early.free()
+	gs_flour_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_flourpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

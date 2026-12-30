@@ -1799,6 +1799,19 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			int(inventory.get(meal, 0)), meals_paid)
 		inventory[meal] = held
 		meals_paid -= held
+	# Pantry flour stands at grinds lived: pantry
+	# meals stood at bakes lived, but flour loaded
+	# as named, so a day 1 record naming a million
+	# flour (mangled save) baked bread nobody
+	# ground. The one mill is the only flour source
+	# and a grind takes MILL_SECONDS of the
+	# 720-second day, so flour stands at most at
+	# twenty-four a day lived; baking only lowers
+	# it, and an honest pantry stands untouched.
+	inventory["flour"] = mini(
+		int(inventory.get("flour", 0)),
+		int(720.0 / Homestead.MILL_SECONDS)
+			* empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
