@@ -838,15 +838,26 @@ func _init() -> void:
 	# the six written lines, dict rows only, text if/do
 	# with the plain fallback, text clause, bool on. An
 	# honest compound line switched off stands as control.
+	# The six-line creature stands at day 20 tier 4 full
+	# bond past a Spire win, so all six lines are earned
+	# (lines past the earn cap leave, pin at file end).
 	roster_file = FileAccess.open(
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"roster": [
+		"expedition": {"day": 20, "ascension_wins": 1,
+			"nodes": [
+				{"id": "stronghold_swarm",
+					"claimed": true},
+				{"id": "stronghold_wall",
+					"claimed": true}],
+			"roster": [
 			{"id": "wordy", "name": "Wordy",
 				"dominant": "kiln", "gambits": "attack"},
 			{"id": "mangled", "name": "Mangled",
-				"dominant": "briar", "gambits": [
+				"dominant": "briar", "tier": 4,
+				"second": "gale", "bond": 3,
+				"gambits": [
 					"junk", 7,
 					{"do": "tail"},
 					{"if": 9, "do": 9, "and": 9,
@@ -5393,6 +5404,62 @@ func _init() -> void:
 	gs_codexpantry_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_codexpantry_save.json")
+
+	# Gambit lines stand at lines earned (2026-12-30
+	# watchdog): codex stood at captures paid, but a
+	# roster record's program loaded as named up to
+	# six lines, so a day 1 creature (mangled save)
+	# carried a full program past its two earned
+	# lines, locked only until bond and tier grew,
+	# then woke as lines nobody wrote. The editor
+	# adds no line past the cap and the cap only
+	# grows, so lines past it were never written;
+	# first lines standing. A day 4 full-bond
+	# creature honestly holding three stands as
+	# control.
+	var long_program: Array = []
+	for i in range(6):
+		long_program.append({"if": "always_nearest",
+			"do": "head"})
+	var program_creature := {"id": "program_1",
+		"name": "Program", "dominant": "briar",
+		"tier": 1, "bond": 3, "gambits": long_program}
+	var program_file := FileAccess.open(
+		"user://test_program_save.json",
+		FileAccess.WRITE)
+	program_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"roster": [program_creature]},
+		"homestead": {"day": 1}}))
+	program_file.close()
+	var gs_program_early = GameState.new()
+	var program_early_ok: bool = \
+		gs_program_early.load_game(
+			"user://test_program_save.json")
+	program_creature["gambits"] = long_program.slice(0, 3)
+	program_file = FileAccess.open(
+		"user://test_program_save.json",
+		FileAccess.WRITE)
+	program_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4,
+			"roster": [program_creature]},
+		"homestead": {"day": 4}}))
+	program_file.close()
+	var gs_program_earned = GameState.new()
+	var program_earned_ok: bool = \
+		gs_program_earned.load_game(
+			"user://test_program_save.json")
+	check("gambit lines stand at lines earned",
+		program_early_ok
+		and gs_program_early.expedition.roster[0]["gambits"].size() == 2
+		and program_earned_ok
+		and gs_program_earned.expedition.roster[0]["gambits"].size() == 3)
+	gs_program_early.free()
+	gs_program_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_program_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

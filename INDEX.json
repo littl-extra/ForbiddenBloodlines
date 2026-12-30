@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 347,
+ "file_count": 348,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14494,
-   "bytes": 436562
+   "lines": 14522,
+   "bytes": 437248
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5055,
-   "bytes": 240663,
+   "lines": 5103,
+   "bytes": 242855,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2007,
-   "bytes": 75972,
+   "lines": 2024,
+   "bytes": 76717,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5398,
-   "bytes": 211788,
+   "lines": 5465,
+   "bytes": 214136,
    "functions": [
     {
      "name": "check",
@@ -13248,6 +13248,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Part picker render (TODO 7): lab sockets as tappable doors, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/partpicker_render.gd -- portrait -s tools/partpicker_render.gd -- landscape refused"
+  },
+  {
+   "path": "tools/programearned_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1982,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Programearned render (TODO 8): a day 1 record naming a six-line gambit program. Lines stand at lines earned, so two stand and the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/programearned_render.gd -- portrait"
   },
   {
    "path": "tools/queuepantry_render.gd",

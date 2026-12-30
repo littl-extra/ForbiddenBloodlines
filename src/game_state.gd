@@ -1986,6 +1986,23 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	while codex.size() > codex_paid:
 		codex.pop_back()
 		codex.pop_back()
+	# Gambit lines stand at lines earned: codex stood
+	# at captures paid, but a roster record's program
+	# loaded as named up to six lines, so a day 1
+	# creature (mangled save) carried a full program
+	# past its two earned lines, locked only until
+	# bond and tier grew, then woke as lines nobody
+	# wrote, the same wake the capture gate refuses.
+	# The editor adds no line past the cap and the
+	# cap only grows, so lines past the healed cap
+	# were never written; first lines standing, an
+	# honest program stands untouched.
+	for creature in expedition.roster:
+		var lines: Array = creature.get("gambits", [])
+		var line_cap := Battle.gambit_line_cap(creature)
+		while lines.size() > line_cap:
+			lines.pop_back()
+		creature["gambits"] = lines
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

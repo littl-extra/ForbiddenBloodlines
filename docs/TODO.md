@@ -5048,6 +5048,31 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
+- Gambit lines stand at lines earned 2026-12-30
+  (watchdog): codex stood at captures paid, but a
+  roster record's program loaded as named up to
+  six lines, so a day 1 creature (mangled save)
+  carried a full program past its two earned
+  lines, locked only until bond and tier grew,
+  then woke as lines nobody wrote, the wake the
+  capture gate already refuses. The editor adds
+  no line past the cap and the cap only grows,
+  so lines past the healed cap leave, first
+  lines standing; a day 4 full-bond creature
+  honestly holding three stands as control, and
+  the shape pin's six-line creature now stands
+  at day 20 tier 4 full bond past a Spire win
+  where six are earned. Pin in test_empire, red
+  before green (305 PASS, 1 FAIL to 306/0);
+  render tool tools/programearned_render.gd.
+  23 of 23 suites green, zero script errors
+  (3,201 PASS counted suite by suite); eyes map
+  both orientations, Day 1 Move 30, chips and
+  buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
