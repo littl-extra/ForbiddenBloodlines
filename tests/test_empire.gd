@@ -4464,5 +4464,55 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_fogroad_save.json")
 
+	# Taken caches stand at days marched (2026-12-30
+	# watchdog): fog stood at days marched, but a day 1
+	# record naming a far cache taken (mangled save)
+	# emptied ground no march ever stepped on, so the
+	# cache never paid when the road finally reached
+	# it. A cache pays only stepped on and a day
+	# marches 30 move, so taken past that a day from
+	# home leaves; near ground stands, and day 6 at
+	# the same far cache stands as control.
+	var cacheroad_file := FileAccess.open(
+		"user://test_cacheroad_save.json",
+		FileAccess.WRITE)
+	cacheroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"caches_taken": {"184,100": true,
+				"18,100": true}},
+		"homestead": {"day": 1}}))
+	cacheroad_file.close()
+	var gs_cache_early = GameState.new()
+	var cache_early_ok: bool = gs_cache_early.load_game(
+		"user://test_cacheroad_save.json")
+	cacheroad_file = FileAccess.open(
+		"user://test_cacheroad_save.json",
+		FileAccess.WRITE)
+	cacheroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 6,
+			"caches_taken": {"184,100": true,
+				"18,100": true}},
+		"homestead": {"day": 6}}))
+	cacheroad_file.close()
+	var gs_cache_earned = GameState.new()
+	var cache_earned_ok: bool = \
+		gs_cache_earned.load_game(
+			"user://test_cacheroad_save.json")
+	check("taken caches stand at days marched",
+		cache_early_ok
+		and not gs_cache_early.expedition \
+			.caches_taken.has("184,100")
+		and gs_cache_early.expedition \
+			.caches_taken.has("18,100")
+		and cache_earned_ok
+		and gs_cache_earned.expedition \
+			.caches_taken.has("184,100"))
+	gs_cache_early.free()
+	gs_cache_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_cacheroad_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 330,
+ "file_count": 331,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14014,
-   "bytes": 424191
+   "lines": 14042,
+   "bytes": 424908
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4670,
-   "bytes": 222556,
+   "lines": 4692,
+   "bytes": 223618,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1703,
-   "bytes": 63810,
+   "lines": 1715,
+   "bytes": 64299,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4468,
-   "bytes": 179398,
+   "lines": 4518,
+   "bytes": 181095,
    "functions": [
     {
      "name": "check",
@@ -9814,6 +9814,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Cache indicator render walk, one shot per run. xvfb-run godot --path . --resolution 720x1280 \\ -s tools/cachelove_render.gd -- portrait_after Labels: <portrait|landscape>_<before|after> default zoom over the explored corridor cache cluster, <portrait|landscape>_fogedge staring at the reveal boundary (explored caches beacon, unexplored ground beyond shows nothing), <portrait|landscape>_zoomout for distance read. Setup identical before and after so the pair is an honest comparison."
+  },
+  {
+   "path": "tools/cacheroad_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1900,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cacheroad render (TODO 8): a day 1 save naming a far cache taken. A cache pays only stepped on and a day marches 30 move, so that ground was never gathered; load leaves it full, map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cacheroad_render.gd -- portrait"
   },
   {
    "path": "tools/cachesave_render.gd",

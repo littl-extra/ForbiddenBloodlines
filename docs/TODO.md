@@ -4662,6 +4662,26 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Taken caches stand at days marched 2026-12-30
+  (watchdog): empire-runs-itself audit. Fog stood
+  at days marched, but a day 1 record naming a far
+  cache taken (mangled save) emptied ground no
+  march ever stepped on, so it never paid when the
+  road reached it. A cache pays only stepped on
+  and a day marches 30 move, so taken past that a
+  day from home leaves; near ground stands, and
+  day 6 at the same far cache stands as control.
+  Pin in test_empire, red before green (288 PASS,
+  1 FAIL to 289/0); render tool
+  tools/cacheroad_render.gd. 23 of 23 suites
+  green, zero script errors (3,183 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, objective chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

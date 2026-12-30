@@ -1522,6 +1522,14 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# holding no cache stand in the set and crowd the cap
 	# ahead of an honest taken cache, refilling it. Keep
 	# canonical in-bounds cells cache_at pays on only.
+	# Taken stands at days marched too: fog stood at
+	# days marched, but a day 1 record naming a far
+	# cache taken (mangled save) emptied ground no
+	# march ever stepped on, so it never paid when
+	# the road reached it. A cache pays only stepped
+	# on and a day marches MOVE_PER_DAY, so taken
+	# past that a day from home leaves; ground the
+	# days paid stands.
 	var caches_taken: Dictionary = {}
 	var raw_caches: Variant = saved_exp.get("caches_taken")
 	if raw_caches is Dictionary:
@@ -1538,7 +1546,11 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				continue
 			var cell_pos := Vector2i(int(parts[0]), int(parts[1]))
 			if expedition.in_bounds(cell_pos) \
-					and Expedition.cache_at(cell_pos) != "":
+					and Expedition.cache_at(cell_pos) != "" \
+					and Expedition._hex_distance(
+						Vector2i(8, 100), cell_pos) \
+						<= Expedition.MOVE_PER_DAY \
+							* empire_day:
 				caches_taken["%d,%d" % [cell_pos.x, cell_pos.y]] = true
 	expedition.caches_taken = caches_taken
 	# Old saves can hold battle-shaped roster records: a
