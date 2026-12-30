@@ -1970,6 +1970,22 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(timber_paid.get("fiber", 0)))
 	while expedition.roster.size() > roster_paid:
 		expedition.roster.pop_back()
+	# Codex stands at captures paid: roster stood at
+	# nets paid, but the codex loaded as named, so a
+	# day 4 record naming fifty retired parents
+	# (mangled save) kept a lineage nobody fused.
+	# Every fusion retires two parents and shrinks
+	# the roster by one, captures are the only roster
+	# source past the starter, and captures stand at
+	# nets paid, so retired parents stand at most at
+	# twice the roster the nets paid for less the
+	# roster still standing, first pairs standing;
+	# an honest lineage stands untouched.
+	var codex_paid := 2 * maxi(
+		roster_paid - expedition.roster.size(), 0)
+	while codex.size() > codex_paid:
+		codex.pop_back()
+		codex.pop_back()
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

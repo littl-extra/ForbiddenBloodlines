@@ -5343,5 +5343,56 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_crowdpantry_save.json")
 
+	# Codex stands at captures paid (2026-12-30
+	# watchdog): roster stood at nets paid, but the
+	# codex loaded as named, so a day 4 record
+	# naming fifty retired parents (mangled save)
+	# kept a lineage nobody fused. Every fusion
+	# retires two parents and shrinks the roster
+	# by one, captures are the only roster source
+	# past the starter, and captures stand at nets
+	# paid, so retired parents stand at most at
+	# twice the roster the nets paid for less the
+	# roster still standing. A day 20 codex
+	# honestly holding fifty stands as control.
+	var retired_parents: Array = []
+	for i in range(50):
+		retired_parents.append({"id": "parent_%d" % i,
+			"name": "Parent %d" % i,
+			"dominant": "briar", "bond": 3})
+	var codexpantry_file := FileAccess.open(
+		"user://test_codexpantry_save.json",
+		FileAccess.WRITE)
+	codexpantry_file.store_string(JSON.stringify({
+		"version": 1, "codex": retired_parents,
+		"expedition": {"day": 4},
+		"homestead": {"day": 4}}))
+	codexpantry_file.close()
+	var gs_codexpantry_early = GameState.new()
+	var codexpantry_early_ok: bool = \
+		gs_codexpantry_early.load_game(
+			"user://test_codexpantry_save.json")
+	codexpantry_file = FileAccess.open(
+		"user://test_codexpantry_save.json",
+		FileAccess.WRITE)
+	codexpantry_file.store_string(JSON.stringify({
+		"version": 1, "codex": retired_parents,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20}}))
+	codexpantry_file.close()
+	var gs_codexpantry_earned = GameState.new()
+	var codexpantry_earned_ok: bool = \
+		gs_codexpantry_earned.load_game(
+			"user://test_codexpantry_save.json")
+	check("codex stands at captures paid",
+		codexpantry_early_ok
+		and gs_codexpantry_early.codex.size() == 38
+		and codexpantry_earned_ok
+		and gs_codexpantry_earned.codex.size() == 50)
+	gs_codexpantry_early.free()
+	gs_codexpantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_codexpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

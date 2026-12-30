@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 346,
+ "file_count": 347,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14466,
-   "bytes": 435892
+   "lines": 14494,
+   "bytes": 436562
   },
   {
    "path": "README.md",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1991,
-   "bytes": 75301,
+   "lines": 2007,
+   "bytes": 75972,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5347,
-   "bytes": 209904,
+   "lines": 5398,
+   "bytes": 211788,
    "functions": [
     {
      "name": "check",
@@ -10197,6 +10197,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Codexnights render (TODO 8): a day 1 save naming a full-bond codex pair. Parents retire only three nights in, so the codex heals empty at load and gambits stay locked; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/codexnights_render.gd -- portrait"
+  },
+  {
+   "path": "tools/codexpantry_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1890,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Codexpantry render (TODO 8): a day 4 record naming fifty retired parents. The codex stands at captures paid, so thirty-eight stand and the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/codexpantry_render.gd -- portrait"
   },
   {
    "path": "tools/corebound_render.gd",

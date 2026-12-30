@@ -5025,6 +5025,29 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in item
   8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Codex stands at captures paid 2026-12-30
+  (watchdog): empire-runs-itself audit. Roster
+  stood at nets paid, but the codex loaded as
+  named, so a day 4 record naming fifty retired
+  parents (mangled save) kept a lineage nobody
+  fused. Every fusion retires two parents and
+  shrinks the roster by one, captures are the
+  only roster source past the starter, and
+  captures stand at nets paid, so retired
+  parents stand at most at twice the roster the
+  nets paid for less the roster still standing,
+  first pairs standing; a day 20 codex honestly
+  holding fifty stands as control. Pin in
+  test_empire, red before green (304 PASS, 1
+  FAIL to 305/0); render tool
+  tools/codexpantry_render.gd. 23 of 23 suites
+  green, zero script errors (3,200 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 4 Move 30, chips and buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
