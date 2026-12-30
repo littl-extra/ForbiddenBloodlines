@@ -3968,6 +3968,65 @@ func _init() -> void:
 	gs_earned_apex.free()
 	DirAccess.remove_absolute(
 		"user://test_apex_save.json")
+	# Forbidden is earned at load too (2026-12-29
+	# watchdog): tier 4 stood only past a Spire win,
+	# but a roster record naming a Forbidden pair
+	# (mangled save) with no stronghold claimed wore
+	# Blood Furnace anyway. First obtain costs an
+	# Heirloom Core, and a Core only lands from the
+	# first stronghold or a Spire win, so where no
+	# Core was ever paid the forbidden second leaves
+	# and the signature restates. A plain pair with
+	# nothing claimed and a Forbidden pair past one
+	# claimed hold stand as controls.
+	var furnace_file := FileAccess.open(
+		"user://test_furnace_save.json", FileAccess.WRITE)
+	furnace_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "furnace", "name": "Furnace",
+				"dominant": "kiln", "second": "fang",
+				"tier": 2},
+			{"id": "plain", "name": "Plain",
+				"dominant": "kiln", "second": "briar",
+				"tier": 2}]},
+		"homestead": {}}))
+	furnace_file.close()
+	var gs_furnace = GameState.new()
+	var furnace_ok: bool = gs_furnace.load_game(
+		"user://test_furnace_save.json")
+	furnace_file = FileAccess.open(
+		"user://test_furnace_save.json", FileAccess.WRITE)
+	furnace_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"nodes": [
+			{"id": "stronghold_swarm", "claimed": true}],
+			"roster": [
+			{"id": "furnace", "name": "Furnace",
+				"dominant": "kiln", "second": "fang",
+				"tier": 2}]},
+		"homestead": {}}))
+	furnace_file.close()
+	var gs_earned_furnace = GameState.new()
+	var earned_furnace_ok: bool = gs_earned_furnace.load_game(
+		"user://test_furnace_save.json")
+	check("forbidden is earned at load too",
+		furnace_ok
+		and String(gs_furnace.roster()[0].get(
+			"second", "?")) == ""
+		and String(gs_furnace.roster()[0].get(
+			"signature", "?")) == ""
+		and String(gs_furnace.roster()[1].get(
+			"second", "?")) == "briar"
+		and earned_furnace_ok
+		and String(gs_earned_furnace.roster()[0].get(
+			"second", "?")) == "fang"
+		and String(gs_earned_furnace.roster()[0].get(
+			"signature", "?")) == "Blood Furnace")
+	gs_furnace.free()
+	gs_earned_furnace.free()
+	DirAccess.remove_absolute(
+		"user://test_furnace_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

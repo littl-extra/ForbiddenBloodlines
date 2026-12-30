@@ -1378,6 +1378,37 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		for creature in expedition.roster:
 			if int(creature.get("tier", 1)) > 3:
 				creature["tier"] = 3
+	# Forbidden is earned at load too: tier 4 stood
+	# only past a Spire win, but a roster record
+	# naming a Forbidden pair (mangled save) with no
+	# stronghold claimed wore Blood Furnace anyway,
+	# gold vein and all. First obtain costs an
+	# Heirloom Core, a Core only lands from the first
+	# stronghold or a Spire win, and strongholds never
+	# unclaim, so where no Core was ever paid the
+	# forbidden second leaves; signature, immunity,
+	# and vein restate, and the second's job leaves
+	# with it. Past one claimed hold it stands earned.
+	if expedition.ascension_wins <= 0 \
+			and not expedition._any_stronghold_claimed():
+		for creature in expedition.roster:
+			var worn: Dictionary = Bloodlines.signature_for(
+				String(creature.get("dominant", "")),
+				String(creature.get("second", "")))
+			if not bool(worn.get("forbidden", false)):
+				continue
+			creature["second"] = ""
+			creature["signature"] = ""
+			creature["immunity"] = \
+				Bloodlines.immunity_for("")
+			if creature.get("look") is Dictionary:
+				creature["look"]["forbidden_vein"] = false
+			var own_job := String(Bloodlines.JOBS.get(
+				String(creature.get("dominant", "")), ""))
+			if String(creature.get("assigned_job", "")) \
+					!= own_job:
+				creature["assigned_job"] = ""
+				creature["assignment"] = "squad"
 	# Explored stands only on the map: fog paint reads
 	# each key as a tile index, so an off-map or bare
 	# word key (mangled save) painted a wrong tile or

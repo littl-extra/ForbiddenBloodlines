@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 318,
+ "file_count": 319,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13678,
-   "bytes": 415310
+   "lines": 13706,
+   "bytes": 416007
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4389,
-   "bytes": 209739,
+   "lines": 4413,
+   "bytes": 210861,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1522,
-   "bytes": 56503,
+   "lines": 1553,
+   "bytes": 57793,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 3973,
-   "bytes": 162002,
+   "lines": 4032,
+   "bytes": 164133,
    "functions": [
     {
      "name": "check",
@@ -10647,6 +10647,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Fresh start render (TODO 8): a takeover seal and a pending fight left behind at the title belong to the old empire; New Game clears both, so the new map opens on its own objective, no seal for a win it never won. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/freshstart_render.gd -- portrait"
+  },
+  {
+   "path": "tools/furnace_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1990,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Furnace render (TODO 8): a tier 2 Forbidden roster record named with no stronghold claimed, as a mangled save leaves it. Load pays the earned bound, so it stands without its forbidden second and the map reads Day 1 whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/furnace_render.gd -- portrait"
   },
   {
    "path": "tools/fusemeal_render.gd",
