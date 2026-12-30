@@ -4640,6 +4640,28 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Fog stands at days marched 2026-12-30
+  (watchdog): empire-runs-itself audit. The road
+  stood at days marched, but a day 1 record naming
+  the Spire explored (mangled save) lifted the fog
+  180 hexes east before a single march. A day
+  marches 30 move and sight reaches four past the
+  last step, so ground past that a day from home
+  was never seen and leaves the explored set; near
+  ground stands, and day 6 at the same far ground
+  stands as control. The junk-explored pin named a
+  far cell as kept; restated to the ruling, its
+  kept cell stands on day 1 sight ground. Pin in
+  test_empire, red before green (287 PASS, 1 FAIL
+  to 288/0); render tool tools/fogroad_render.gd.
+  23 of 23 suites green, zero script errors (3,127
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30 at the Homestead,
+  objective chip whole, Fight dimmed. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

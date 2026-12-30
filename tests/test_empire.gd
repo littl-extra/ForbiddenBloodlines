@@ -396,7 +396,7 @@ func _init() -> void:
 		"expedition": {"day": "x", "move_left": 9999,
 			"warband_pos": {"__v2i": "bad"}, "roster": [42, "junk"],
 			"nodes": [], "ascension_wins": -5,
-			"explored": {"1,2": true, "3,4": "yes",
+			"explored": {"20,100": true, "3,4": "yes",
 				"9999,-50": true, "evil": true, "250,0": true}},
 		"homestead": {"plots": null, "day": {}, "seconds_into_day": 99999},
 	}))
@@ -419,9 +419,11 @@ func _init() -> void:
 	# Restated 2026-12-29: load also reveals the
 	# ground under the warband, so the kept true
 	# cell stands beside the home reveal, junk and
-	# off-map cells still gone.
+	# off-map cells still gone. Restated 2026-12-30:
+	# fog stands at days marched, so the kept cell
+	# stands on ground day 1 sight can reach.
 	check("junk explored keeps only true cells on the map",
-		gs9.expedition.is_explored(Vector2i(1, 2))
+		gs9.expedition.is_explored(Vector2i(20, 100))
 		and not gs9.expedition.is_explored(Vector2i(3, 4))
 		and gs9.expedition.is_explored(
 			gs9.expedition.warband_pos))
@@ -4411,6 +4413,56 @@ func _init() -> void:
 	gs_road_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_roadmarch_save.json")
+
+	# Fog stands at days marched (2026-12-30
+	# watchdog): the road stood at days marched,
+	# but a day 1 record naming the Spire explored
+	# (mangled save) lifted the fog 180 hexes east
+	# before a single march. A day marches 30 move
+	# and sight reaches four past the last step, so
+	# ground past that a day from home was never
+	# seen; near ground stands, and day 6 at the
+	# same far ground stands as control.
+	var fogroad_file := FileAccess.open(
+		"user://test_fogroad_save.json",
+		FileAccess.WRITE)
+	fogroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"explored": {"188,100": true,
+				"20,100": true}},
+		"homestead": {"day": 1}}))
+	fogroad_file.close()
+	var gs_fog_early = GameState.new()
+	var fog_early_ok: bool = gs_fog_early.load_game(
+		"user://test_fogroad_save.json")
+	fogroad_file = FileAccess.open(
+		"user://test_fogroad_save.json",
+		FileAccess.WRITE)
+	fogroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 6,
+			"explored": {"188,100": true,
+				"20,100": true}},
+		"homestead": {"day": 6}}))
+	fogroad_file.close()
+	var gs_fog_earned = GameState.new()
+	var fog_earned_ok: bool = \
+		gs_fog_earned.load_game(
+			"user://test_fogroad_save.json")
+	check("fog stands at days marched",
+		fog_early_ok
+		and not gs_fog_early.expedition \
+			.is_explored(Vector2i(188, 100))
+		and gs_fog_early.expedition \
+			.is_explored(Vector2i(20, 100))
+		and fog_earned_ok
+		and gs_fog_earned.expedition \
+			.is_explored(Vector2i(188, 100)))
+	gs_fog_early.free()
+	gs_fog_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogroad_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

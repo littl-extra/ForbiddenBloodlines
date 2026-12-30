@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 329,
+ "file_count": 330,
  "files": [
   {
    "path": "INDEX.json",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1689,
-   "bytes": 63260,
+   "lines": 1703,
+   "bytes": 63810,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4416,
-   "bytes": 177664,
+   "lines": 4468,
+   "bytes": 179398,
    "functions": [
     {
      "name": "check",
@@ -10729,6 +10729,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Fogfeet render (TODO 8): a partial explored record (mangled save) with the warband mid-country. Load reveals the ground under its feet, so the map reads the warband on lit ground with fog beyond. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogfeet_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogroad_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1896,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogroad render (TODO 8): a day 1 save naming the Spire explored. A day marches 30 move and sight reaches four past the last step, so that ground was never seen; load leaves it fogged, map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogroad_render.gd -- portrait"
   },
   {
    "path": "tools/forbidcore_render.gd",

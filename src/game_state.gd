@@ -1476,6 +1476,14 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# word key (mangled save) painted a wrong tile or
 	# crashed the beacon pass. Keep canonical in-bounds
 	# cells only; the map itself caps the count.
+	# Fog stands at days marched too: the road stood
+	# at days marched, but a day 1 record naming the
+	# Spire explored (mangled save) lifted the fog
+	# 180 hexes east before a single march. A day
+	# marches MOVE_PER_DAY and sight reaches one
+	# ragged hex past REVEAL_RADIUS, so ground past
+	# that a day from home was never seen and leaves;
+	# ground the days paid stands.
 	var explored: Dictionary = {}
 	var raw_explored: Variant = saved_exp.get("explored")
 	if raw_explored is Dictionary:
@@ -1489,7 +1497,13 @@ func load_game(path: String = SAVE_PATH) -> bool:
 						raw_explored, key):
 				continue
 			var cell_pos := Vector2i(int(parts[0]), int(parts[1]))
-			if expedition.in_bounds(cell_pos):
+			if expedition.in_bounds(cell_pos) \
+					and Expedition._hex_distance(
+						Vector2i(8, 100), cell_pos) \
+						<= Expedition.MOVE_PER_DAY \
+							* empire_day \
+							+ Expedition.REVEAL_RADIUS \
+							+ 1:
 				explored["%d,%d" % [cell_pos.x, cell_pos.y]] = true
 	expedition.explored = explored
 	# The ground under your feet stands explored:
