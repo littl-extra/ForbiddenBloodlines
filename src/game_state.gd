@@ -2029,6 +2029,41 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("egg", 0)),
 		maxi(Homestead.HEN_COUNT * 3 * empire_day
 			- eggs_waiting - eggs_cooked, 0))
+	# Pantry flour stands at flour baked together:
+	# pantry eggs stood at eggs cooked together, but
+	# flour already baked into held bread and spent
+	# into the oven queue drew the same mill again,
+	# so a day 1 record naming twenty-four flour
+	# beside eight bread and four bread queued
+	# (mangled save) held thirty-six flour the one
+	# mill ground at most twenty-four of. Queueing
+	# spends its inputs at the tap, so baked and
+	# queued flour is ground flour already spent,
+	# read off the recipes; it stands, and the
+	# pantry stands at what is left of what the
+	# mill ground. Meals and queue stand at their
+	# own bounds above first, so this reads healed
+	# baking, never named baking.
+	var flour_baked := 0
+	for recipe_id in Homestead.RECIPES:
+		var flour_cost := int((Homestead.RECIPES[recipe_id]
+			.get("inputs", {}) as Dictionary)
+			.get("flour", 0))
+		if flour_cost <= 0:
+			continue
+		flour_baked += flour_cost * int(
+			inventory.get(recipe_id, 0))
+		var flour_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				flour_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				flour_baked += flour_cost
+	inventory["flour"] = mini(
+		int(inventory.get("flour", 0)),
+		maxi(int(720.0 / Homestead.MILL_SECONDS)
+			* empire_day - flour_baked, 0))
 	# Roster stands at nets paid: pantry nets stood at
 	# timber paid, but the roster loaded as named, so a
 	# day 1 record naming fifty creatures (mangled

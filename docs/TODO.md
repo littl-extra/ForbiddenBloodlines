@@ -5192,6 +5192,33 @@ does not ship. Introduce the consumers.
   in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Pantry flour stands at flour baked together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry eggs stood at eggs cooked together, but
+  flour already baked into held bread and spent
+  into the oven queue drew the same mill again,
+  so a day 1 record naming twenty-four flour
+  beside eight bread and four bread queued
+  (mangled save) held thirty-six flour the one
+  mill ground at most twenty-four of. Queueing
+  spends its inputs at the tap, so baked and
+  queued flour is ground flour already spent,
+  read off the recipes; it stands and the pantry
+  stands at what is left, after meals and queue
+  stand at their own bounds; a day 20 pantry
+  honestly holding fifty beside the same baking
+  stands as control. Pin in test_empire, red
+  before green (311 PASS, 1 FAIL to 312/0);
+  render tool tools/flourbaked_render.gd. 23 of
+  23 suites green, zero script errors (3,207 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 1, Bread 8, Meals 8, hens in
+  the coop, Ember Pup beside the avatar, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

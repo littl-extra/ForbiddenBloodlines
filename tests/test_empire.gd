@@ -5750,6 +5750,65 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_eggcooked_save.json")
 
+	# Pantry flour stands at flour baked together
+	# (2026-12-30 watchdog): pantry eggs stood at eggs
+	# cooked together, but flour already baked into
+	# held bread and spent into the oven queue drew
+	# the same mill again, so a day 1 record naming
+	# twenty-four flour beside eight bread and four
+	# bread queued (mangled save) held thirty-six
+	# flour the one mill ground at most twenty-four
+	# of. Baked and queued stand, the pantry stands
+	# at what is left of what the mill ground; a day
+	# 20 pantry honestly holding fifty beside the
+	# same baking stands as control.
+	var flourbaked_stations := {"oven": {
+		"queue": ["bread", "bread", "bread",
+			"bread"], "progress": 0.0}}
+	var flourbaked_file := FileAccess.open(
+		"user://test_flourbaked_save.json",
+		FileAccess.WRITE)
+	flourbaked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 24, "bread": 8},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"stations": flourbaked_stations}}))
+	flourbaked_file.close()
+	var gs_flourbaked_early = GameState.new()
+	var flourbaked_early_ok: bool = \
+		gs_flourbaked_early.load_game(
+			"user://test_flourbaked_save.json")
+	flourbaked_file = FileAccess.open(
+		"user://test_flourbaked_save.json",
+		FileAccess.WRITE)
+	flourbaked_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 50, "bread": 8},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"stations": flourbaked_stations}}))
+	flourbaked_file.close()
+	var gs_flourbaked_earned = GameState.new()
+	var flourbaked_earned_ok: bool = \
+		gs_flourbaked_earned.load_game(
+			"user://test_flourbaked_save.json")
+	check("pantry flour stands at flour baked together",
+		flourbaked_early_ok
+		and int(gs_flourbaked_early.inventory.get(
+			"flour", -1)) == 12
+		and int(gs_flourbaked_early.inventory.get(
+			"bread", -1)) == 8
+		and gs_flourbaked_early.homestead
+			.stations["oven"]["queue"].size() == 4
+		and flourbaked_earned_ok
+		and int(gs_flourbaked_earned.inventory.get(
+			"flour", -1)) == 50)
+	gs_flourbaked_early.free()
+	gs_flourbaked_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_flourbaked_save.json")
+
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

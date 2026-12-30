@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 353,
+ "file_count": 354,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14662,
-   "bytes": 440722
+   "lines": 14690,
+   "bytes": 441468
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5195,
-   "bytes": 247261,
+   "lines": 5249,
+   "bytes": 249734,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2160,
-   "bytes": 81881,
+   "lines": 2195,
+   "bytes": 83219,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5755,
-   "bytes": 224558,
+   "lines": 5814,
+   "bytes": 226692,
    "functions": [
     {
      "name": "check",
@@ -11015,6 +11015,34 @@
    ],
    "extends": "SceneTree",
    "doc": "First-capture earn words render (TODO 5): locked roster card naming the earn source, and the victory panel naming the unlock, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/firstcapture_render.gd -- portrait card -s tools/firstcapture_render.gd -- portrait victory"
+  },
+  {
+   "path": "tools/flourbaked_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1979,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Flourbaked render (TODO 8): a day 1 save naming twenty-four flour beside eight bread and four bread queued. Baked and queued flour stand, so the pantry flour stands at twelve while the baking stands; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/flourbaked_render.gd -- portrait"
   },
   {
    "path": "tools/flourpantry_render.gd",
