@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 328,
+ "file_count": 329,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13958,
-   "bytes": 422676
+   "lines": 14014,
+   "bytes": 424191
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4617,
-   "bytes": 220192,
+   "lines": 4670,
+   "bytes": 222556,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1648,
-   "bytes": 61571,
+   "lines": 1689,
+   "bytes": 63260,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4350,
-   "bytes": 175521,
+   "lines": 4416,
+   "bytes": 177664,
    "functions": [
     {
      "name": "check",
@@ -13068,6 +13068,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eyes-on rim renders: six starters, all 18 species in bloodline-pair rows, chimera examples including forbidden fang+kiln, on an indigo stage with warm sun and labels. Usage under xvfb: godot --path . --resolution 720x1280 -s tools/skins_render.gd Shots land in ../../rim_renders/ beside the staging tree, portrait and landscape contact sheets plus individual rows."
+  },
+  {
+   "path": "tools/roadmarch_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 1996,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Roadmarch render (TODO 8): a day 1 save naming the warband at the Spire with both strongholds claimed. A day marches 30 move, so that ground was never reached; load heals the warband home and the claims leave, map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roadmarch_render.gd -- portrait"
   },
   {
    "path": "tools/roster_center_render.gd",

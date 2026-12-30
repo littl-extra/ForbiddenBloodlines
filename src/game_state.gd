@@ -1065,12 +1065,32 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		codex.pop_back()
 	expedition.day = SaveClean.clamped_int(
 		saved_exp.get("day"), 1, 9999, expedition.day)
+	# One day across the empire, read early: the road
+	# bound below and the bond, codex, and tier bounds
+	# further down all pay the later of the two
+	# records, so the day is settled once here and
+	# restated where the farm clock lands.
+	var empire_day := maxi(expedition.day,
+		SaveClean.clamped_int(saved_farm.get("day"),
+			1, 9999, 1))
 	var pos: Variant = _decode(saved_exp.get("warband_pos"))
 	# Off the 200x200 country is no place to stand: an
 	# off-map record keeps the fresh homestead ground
 	# instead of stranding the warband over void.
 	if pos is Vector2i and expedition.in_bounds(pos):
 		expedition.warband_pos = pos
+	# The road stands at days marched: tier stood at
+	# nights lived, but a day 1 record naming the
+	# warband at the Spire (mangled save) stood 180
+	# hexes east before a single march. A day marches
+	# MOVE_PER_DAY and every hex costs at least one,
+	# so ground past that a day from home was never
+	# reached; the warband heals home, the one ground
+	# always known. Ground the days paid stands.
+	if Expedition._hex_distance(Vector2i(8, 100),
+			expedition.warband_pos) \
+			> Expedition.MOVE_PER_DAY * empire_day:
+		expedition.warband_pos = Vector2i(8, 100)
 	expedition.move_left = SaveClean.clamped_int(
 		saved_exp.get("move_left"), 0,
 		Expedition.MOVE_PER_DAY, expedition.move_left)
@@ -1352,6 +1372,27 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.nodes = _clean_records(
 		saved_exp.get("nodes"), expedition.nodes)
 	expedition.heal_node_identity()
+	# Claimed ground stands at days marched too: the
+	# warband healed home, but a day 1 record naming
+	# both strongholds claimed (mangled save) opened
+	# the Spire past ground no march reached. A claim
+	# lands standing on the place, so a claim past
+	# MOVE_PER_DAY a day from home was never stood
+	# on; it leaves with its watch and its raid. Home
+	# and ground the days paid stand, and every earn
+	# bound below reads the healed map.
+	for node in expedition.nodes:
+		if bool(node.get("claimed", false)) \
+				and String(node.get("kind", "")) \
+					!= "homestead" \
+				and Expedition._hex_distance(
+					Vector2i(8, 100), node["pos"]) \
+					> Expedition.MOVE_PER_DAY \
+						* empire_day:
+			node["claimed"] = false
+			node["guarded"] = false
+			node["guard_name"] = ""
+			node["raided"] = false
 	# Ascension wins are earned at load too: wins
 	# loaded as named, so a record naming five wins
 	# (mangled save) with no stronghold claimed
@@ -1550,7 +1591,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# the farm and the map disagreed forever. The
 	# later day is the empire's day; honest records
 	# already agree and stand untouched.
-	var empire_day := maxi(expedition.day,
+	empire_day = maxi(expedition.day,
 		homestead.clock.day)
 	expedition.day = empire_day
 	homestead.clock.day = empire_day

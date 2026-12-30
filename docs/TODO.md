@@ -4612,6 +4612,34 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- The road stands at days marched 2026-12-30
+  (watchdog): empire-runs-itself audit. Tier
+  stood at nights lived, but a day 1 record
+  naming the warband at the Spire with both
+  strongholds claimed (mangled save) stood 180
+  hexes east before a single march, Spire open.
+  A day marches 30 move and every hex costs at
+  least one, so ground past 30 a day from home
+  was never reached: the warband heals home and
+  the claim leaves with its watch and raid,
+  before every earn bound below reads the map.
+  The empire day settles early off both records.
+  Day 6 at the same ground stands as control.
+  The round-trip, ascension, core, furnace, and
+  fog pins hand-set claimed strongholds or far
+  ground with no march lived; restated to the
+  ruling, they earn their road first. Pin in
+  test_empire, red before green (286 PASS, 1
+  FAIL to 287/0); render tool
+  tools/roadmarch_render.gd. 23 of 23 suites
+  green, zero script errors (3,126 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30 at the Homestead, objective
+  chip whole, Fight dimmed. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

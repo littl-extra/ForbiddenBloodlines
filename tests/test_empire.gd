@@ -191,9 +191,12 @@ func _init() -> void:
 	gs.inventory["heirloom_core"] = 2
 	# Retired parents stand at nights lived
 	# (2026-12-30 watchdog): the round trip earns
-	# its codex nights first, day 4 both records.
-	gs.expedition.day = 4
-	gs.homestead.clock.day = 4
+	# its codex nights first. The road stands at
+	# days marched too (same day): both strongholds
+	# and a Spire win are 355 hexes of road, so the
+	# round trip earns its march first, day 12.
+	gs.expedition.day = 12
+	gs.homestead.clock.day = 12
 	var saved := gs.save_game("user://test_empire_save.json")
 	check("save writes", saved)
 	var gs2 = GameState.new()
@@ -3853,10 +3856,11 @@ func _init() -> void:
 		"user://test_ascension_save.json", FileAccess.WRITE)
 	asc_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"ascension_wins": 2, "nodes": [
+		"expedition": {"day": 12,
+			"ascension_wins": 2, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true},
 			{"id": "stronghold_wall", "claimed": true}]},
-		"homestead": {}}))
+		"homestead": {"day": 12}}))
 	asc_file.close()
 	var gs_earned_asc = GameState.new()
 	var earned_asc_ok: bool = gs_earned_asc.load_game(
@@ -3904,9 +3908,9 @@ func _init() -> void:
 		"version": 1,
 		"inventory": {"heirloom_core": 5,
 			"pristine_catalyst": 5},
-		"expedition": {"nodes": [
+		"expedition": {"day": 6, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true}]},
-		"homestead": {}}))
+		"homestead": {"day": 6}}))
 	core_file.close()
 	var gs_one_core = GameState.new()
 	var one_core_ok: bool = gs_one_core.load_game(
@@ -3917,10 +3921,11 @@ func _init() -> void:
 		"version": 1,
 		"inventory": {"heirloom_core": 3,
 			"pristine_catalyst": 2},
-		"expedition": {"ascension_wins": 2, "nodes": [
+		"expedition": {"day": 12,
+			"ascension_wins": 2, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true},
 			{"id": "stronghold_wall", "claimed": true}]},
-		"homestead": {}}))
+		"homestead": {"day": 12}}))
 	core_file.close()
 	var gs_earned_core = GameState.new()
 	var earned_core_ok: bool = gs_earned_core.load_game(
@@ -4026,7 +4031,7 @@ func _init() -> void:
 		"user://test_furnace_save.json", FileAccess.WRITE)
 	furnace_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"day": 4, "nodes": [
+		"expedition": {"day": 6, "nodes": [
 			{"id": "stronghold_swarm", "claimed": true}],
 			"roster": [
 			{"id": "furnace", "name": "Furnace",
@@ -4066,9 +4071,9 @@ func _init() -> void:
 		"user://test_fog_save.json", FileAccess.WRITE)
 	fog_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"warband_pos":
+		"expedition": {"day": 2, "warband_pos":
 			{"__v2i": [60, 100]}, "explored": {}},
-		"homestead": {}}))
+		"homestead": {"day": 2}}))
 	fog_file.close()
 	var gs_fog = GameState.new()
 	var fog_ok: bool = gs_fog.load_game(
@@ -4345,6 +4350,67 @@ func _init() -> void:
 	gs_tier_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_tiernights_save.json")
+
+	# The road stands at days marched (2026-12-30
+	# watchdog): tier stood at nights lived, but a
+	# day 1 record naming the warband at the Spire
+	# with both strongholds claimed (mangled save)
+	# stood 180 hexes east before a single march.
+	# A day marches 30 move and every hex costs at
+	# least one, so ground past 30 a day from home
+	# was never reached: the warband heals home and
+	# the claim leaves. Day 6 at the same ground
+	# stands as control.
+	var road_file := FileAccess.open(
+		"user://test_roadmarch_save.json",
+		FileAccess.WRITE)
+	road_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"warband_pos": {"__v2i": [188, 100]},
+			"nodes": [
+			{"id": "stronghold_swarm",
+				"claimed": true},
+			{"id": "stronghold_wall",
+				"claimed": true}]},
+		"homestead": {"day": 1}}))
+	road_file.close()
+	var gs_road_early = GameState.new()
+	var road_early_ok: bool = gs_road_early.load_game(
+		"user://test_roadmarch_save.json")
+	road_file = FileAccess.open(
+		"user://test_roadmarch_save.json",
+		FileAccess.WRITE)
+	road_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 6,
+			"warband_pos": {"__v2i": [188, 100]},
+			"nodes": [
+			{"id": "stronghold_swarm",
+				"claimed": true},
+			{"id": "stronghold_wall",
+				"claimed": true}]},
+		"homestead": {"day": 6}}))
+	road_file.close()
+	var gs_road_earned = GameState.new()
+	var road_earned_ok: bool = \
+		gs_road_earned.load_game(
+			"user://test_roadmarch_save.json")
+	check("the road stands at days marched",
+		road_early_ok
+		and gs_road_early.expedition.warband_pos \
+			== Vector2i(8, 100)
+		and not gs_road_early.expedition \
+			.spire_unlocked()
+		and road_earned_ok
+		and gs_road_earned.expedition.warband_pos \
+			== Vector2i(188, 100)
+		and gs_road_earned.expedition \
+			.spire_unlocked())
+	gs_road_early.free()
+	gs_road_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_roadmarch_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
