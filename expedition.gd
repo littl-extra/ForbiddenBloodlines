@@ -77,6 +77,7 @@ var _end_button: Button
 var _menu_button: Button
 var _action_bar: Panel
 var _bar_wide := -1
+var _chips_width := 0.0
 var _menu_panel: Panel
 var _pause = PauseToolkit.new()
 var _settings_panel: Control
@@ -946,11 +947,21 @@ func _pan(relative: Vector2) -> void:
 ## because bar children ride the panel: declared wide
 ## rects would safe-shift each child on its own and
 ## slide chips behind buttons. Portrait stacks chips
-## over buttons, landscape runs one row.
-func _layout_bar(wide: bool) -> void:
-	if _resource_bar == null:
+## over buttons, landscape runs one row while the
+## chips fit their 500px: Stone is the fourth chip
+## and slid behind Fight, Cores and Catalysts worse,
+## so past one row the landscape bar stacks like
+## portrait and every chip reads whole. The bar and
+## Menu wide rects restate with the stack, or the
+## scale sweep would flatten the bar back over the
+## chips and drop the Menu into it.
+func _layout_bar(wide: bool, rebuild: bool = true) -> void:
+	if _resource_bar == null or _menu_button == null:
 		return
-	if wide:
+	if rebuild:
+		_build_chips(wide)
+	var stacked := wide and _chips_width > 500.0
+	if wide and not stacked:
 		_resource_bar.anchor_left = 0.0
 		_resource_bar.anchor_right = 0.0
 		_resource_bar.offset_left = 24
@@ -969,6 +980,17 @@ func _layout_bar(wide: bool) -> void:
 		_place_bar_button(_fight_button, 0.0, 24, 224)
 		_place_bar_button(_end_button, 0.0, 240, 440)
 	_place_bar_button(_menu_button, 1.0, -264, -24)
+	if wide:
+		var bar_top := -176.0 if stacked else -104.0
+		var menu_bottom := -184.0 if stacked else -112.0
+		Screen.wide(_action_bar, 0, 1, 1, 1,
+			0, bar_top, 0, 0)
+		_action_bar.offset_top = bar_top
+		Screen.wide(_menu_panel, 1, 1, 1, 1,
+			-344, menu_bottom - 4 * 76 - 24,
+			-24, menu_bottom)
+		_menu_panel.offset_top = menu_bottom - 4 * 76 - 24
+		_menu_panel.offset_bottom = menu_bottom
 
 
 ## Pure: objective beacon bob and spin. Fast readable
@@ -2347,10 +2369,21 @@ func _refresh_ui() -> void:
 	if _fight_button != null:
 		_fight_button.disabled = not fight_ready
 	_status.text = _message
-	# Late resources stay off the bar until first owned, so a
-	# day-one player reads only what the day can spend.
-	# Resource chips: painted face plus plain word and
-	# count. Late resources stay off until first owned.
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	_build_chips(wide)
+	_layout_bar(wide, false)
+
+
+## Resource chips: painted face plus plain word and
+## count. Late resources stay off until first owned,
+## so a day-one player reads only what the day can
+## spend. Authored width is measured whole: landscape
+## stacks past its one row (see _layout_bar), and
+## portrait shrinks the chips to fit its 690px row
+## instead of clipping Cores and Catalysts off the
+## edge. Words never leave; size pays.
+func _build_chips(wide: bool) -> void:
 	var rows: Array = [["wood", "Wood"], ["fiber", "Fiber"],
 		["net", "Nets"]]
 	if int(world.inventory["stone"]) > 0:
@@ -2359,15 +2392,33 @@ func _refresh_ui() -> void:
 		rows.append(["heirloom_core", "Cores"])
 	if int(world.inventory["pristine_catalyst"]) > 0:
 		rows.append(["pristine_catalyst", "Catalysts"])
+	_chips_width = _fill_chips(rows, 36, 24, 22)
+	if not wide and _chips_width > 690.0:
+		var scale := 690.0 / _chips_width
+		_fill_chips(rows,
+			maxi(24, int(36.0 * scale)),
+			maxi(16, int(24.0 * scale)),
+			maxi(8, int(22.0 * scale)))
+
+
+func _fill_chips(rows: Array, icon_px: int, font: int,
+		separation: int) -> float:
+	_resource_bar.add_theme_constant_override(
+		"separation", separation)
 	for child in _resource_bar.get_children():
 		_resource_bar.remove_child(child)
 		child.queue_free()
+	var width := float(separation) \
+		* float(maxi(rows.size() - 1, 0))
 	for row in rows:
 		var chip := IconSet.chip(IconSet.resource_icon(row[0]),
-			"%s %d" % [row[1], int(world.inventory[row[0]])], 36, 24)
+			"%s %d" % [row[1], int(world.inventory[row[0]])],
+			icon_px, font)
 		chip.name = "Resource_" + String(row[0])
 		for node in chip.get_children():
 			if node is Label:
 				node.add_theme_color_override("font_color",
 					Palette.CREAM)
 		_resource_bar.add_child(chip)
+		width += chip.get_combined_minimum_size().x
+	return width

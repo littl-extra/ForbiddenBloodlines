@@ -274,6 +274,39 @@ func _run() -> void:
 	scene._layout_bar(false)
 	check("portrait bar stacks chips over buttons",
 		scene._resource_bar.offset_bottom <= 88)
+	# Chips stand clear of buttons (2026-12-30
+	# watchdog): the landscape one row left 500px for
+	# chips, so Stone (the fourth chip) slid behind
+	# Fight, and six chips overflowed portrait too.
+	# Past one row the bar stacks like portrait, and
+	# portrait chips shrink to fit their row; the
+	# three-chip one row above is the control.
+	scene.world.inventory["stone"] = 6
+	scene.world.inventory["heirloom_core"] = 2
+	scene.world.inventory["pristine_catalyst"] = 1
+	scene._layout_bar(true)
+	var stacked_clear: bool = \
+		scene._action_bar.offset_top == -176 \
+		and scene._resource_bar.offset_bottom <= 88 \
+		and scene._resource_bar.get_child_count() == 6
+	scene._layout_bar(false)
+	var chips_width := 0.0
+	for chip in scene._resource_bar.get_children():
+		chips_width += chip.get_combined_minimum_size().x
+	chips_width += float(scene._resource_bar
+		.get_theme_constant("separation")) \
+		* float(scene._resource_bar.get_child_count() - 1)
+	var portrait_fits: bool = chips_width <= 690.0 \
+		and scene._resource_bar.get_child_count() == 6
+	scene.world.inventory["stone"] = 0
+	scene.world.inventory["heirloom_core"] = 0
+	scene.world.inventory["pristine_catalyst"] = 0
+	scene._layout_bar(true)
+	check("resource chips stand clear of buttons",
+		stacked_clear and portrait_fits
+		and scene._resource_bar.offset_right
+			< scene._fight_button.offset_left)
+	scene._layout_bar(false)
 	# Juice motion, pure: beacon bobs and spins, path
 	# preview dots space evenly to destination, compass
 	# arrow angles read screen directions.

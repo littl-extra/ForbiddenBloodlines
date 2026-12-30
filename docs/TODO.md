@@ -4984,6 +4984,26 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Resource chips stand clear of buttons 2026-12-30
+  (watchdog): map bar audit, closing the timber
+  slice's noted clip. Landscape one row left 500px
+  for chips, so Stone, the fourth chip, slid behind
+  Fight and Cores/Catalysts hid under the buttons;
+  six chips clipped off portrait's edge too. Past
+  one row the landscape bar stacks like portrait
+  (bar and Menu wide rects restate with it), and
+  portrait chips shrink to fit their row, words
+  whole; three chips keep the pinned one row as
+  control. Pin in test_maplove, red before green
+  (1 FAIL to 84/0); render tool
+  tools/chipbar_render.gd. 23 of 23 suites green,
+  zero script errors (3,198 PASS counted suite by
+  suite); eyes map both orientations, all six chips
+  whole, buttons clear. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
