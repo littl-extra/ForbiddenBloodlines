@@ -1430,6 +1430,15 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			if expedition.in_bounds(cell_pos):
 				explored["%d,%d" % [cell_pos.x, cell_pos.y]] = true
 	expedition.explored = explored
+	# The ground under your feet stands explored:
+	# explored healed to real cells, but a partial
+	# record (mangled save) left the warband standing
+	# in fog on Continue, its own hex unseen until
+	# the next march revealed it. Marching reveals
+	# around the warband at every step, so load does
+	# the same once; far country stays fogged.
+	expedition.reveal(expedition.warband_pos,
+		Expedition.REVEAL_RADIUS)
 	# Taken caches stay taken across Continue; an old
 	# save without the field starts empty and playable.
 	# Taken stands only on real cache cells: keys loaded

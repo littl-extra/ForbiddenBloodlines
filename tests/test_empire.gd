@@ -408,8 +408,15 @@ func _init() -> void:
 	check("junk day and march fall back clamped",
 		gs9.expedition.day == 1 and gs9.expedition.move_left == 30)
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
+	# Restated 2026-12-29: load also reveals the
+	# ground under the warband, so the kept true
+	# cell stands beside the home reveal, junk and
+	# off-map cells still gone.
 	check("junk explored keeps only true cells on the map",
-		gs9.expedition.explored.size() == 1 and gs9.expedition.is_explored(Vector2i(1, 2)))
+		gs9.expedition.is_explored(Vector2i(1, 2))
+		and not gs9.expedition.is_explored(Vector2i(3, 4))
+		and gs9.expedition.is_explored(
+			gs9.expedition.warband_pos))
 	# Codex rows are real retired parents (2026-12-29
 	# watchdog): a junk row alone unlocked gambits and
 	# workers before any capture, and a duplicate parent
@@ -4027,6 +4034,35 @@ func _init() -> void:
 	gs_earned_furnace.free()
 	DirAccess.remove_absolute(
 		"user://test_furnace_save.json")
+
+	# The ground under your feet stands explored
+	# (2026-12-29 watchdog): explored loaded as named,
+	# so a partial record (mangled save) left the
+	# warband standing in fog on Continue, its own
+	# hex unseen until the next march. Load reveals
+	# around the warband like marching does; far
+	# country stays fogged as control.
+	var fog_file := FileAccess.open(
+		"user://test_fog_save.json", FileAccess.WRITE)
+	fog_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"warband_pos":
+			{"__v2i": [60, 100]}, "explored": {}},
+		"homestead": {}}))
+	fog_file.close()
+	var gs_fog = GameState.new()
+	var fog_ok: bool = gs_fog.load_game(
+		"user://test_fog_save.json")
+	check("ground under your feet stands explored",
+		fog_ok
+		and gs_fog.expedition.is_explored(
+			Vector2i(60, 100))
+		and gs_fog.expedition.is_explored(
+			Vector2i(62, 100))
+		and not gs_fog.expedition.is_explored(
+			Vector2i(190, 190)))
+	gs_fog.free()
+	DirAccess.remove_absolute("user://test_fog_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

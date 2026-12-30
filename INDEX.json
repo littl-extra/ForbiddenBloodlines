@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 320,
+ "file_count": 321,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13734,
-   "bytes": 416751
+   "lines": 13762,
+   "bytes": 417576
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4436,
-   "bytes": 211963,
+   "lines": 4459,
+   "bytes": 212999,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1553,
-   "bytes": 57793,
+   "lines": 1562,
+   "bytes": 58200,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4032,
-   "bytes": 164133,
+   "lines": 4068,
+   "bytes": 165368,
    "functions": [
     {
      "name": "check",
@@ -10589,6 +10589,34 @@
    ],
    "extends": "SceneTree",
    "doc": "First-capture earn words render (TODO 5): locked roster card naming the earn source, and the victory panel naming the unlock, one orientation per run: godot --path . --resolution 720x1280 \\ -s tools/firstcapture_render.gd -- portrait card -s tools/firstcapture_render.gd -- portrait victory"
+  },
+  {
+   "path": "tools/fogfeet_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1930,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogfeet render (TODO 8): a partial explored record (mangled save) with the warband mid-country. Load reveals the ground under its feet, so the map reads the warband on lit ground with fog beyond. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogfeet_render.gd -- portrait"
   },
   {
    "path": "tools/forbidcore_render.gd",
