@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 340,
+ "file_count": 341,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14294,
-   "bytes": 431185
+   "lines": 14322,
+   "bytes": 431918
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4883,
-   "bytes": 232427,
+   "lines": 4927,
+   "bytes": 234548,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1855,
-   "bytes": 69833,
+   "lines": 1886,
+   "bytes": 70988,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5001,
-   "bytes": 197758,
+   "lines": 5062,
+   "bytes": 199989,
    "functions": [
     {
      "name": "check",
@@ -13532,6 +13532,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Second job door render (TODO 8): a Briar/Mire hybrid on Farm work, card toggle offers Water and Brew by name. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/secondjob_render.gd \\ -- portrait"
+  },
+  {
+   "path": "tools/seedpantry_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 1968,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Seedpantry render (TODO 8): a day 1 save naming a million wheat, turnip, and ember seeds. Pantry seeds stand at harvests lived, so twenty-eight, twenty, and ten stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/seedpantry_render.gd -- portrait"
   },
   {
    "path": "tools/settings_popup_render.gd",

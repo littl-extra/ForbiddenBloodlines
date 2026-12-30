@@ -1834,6 +1834,37 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			int(720.0 / grow_seconds
 				* float(Homestead.PLOT_COUNT * 2))
 				* empire_day)
+	# Pantry seeds stand at harvests lived: pantry
+	# crops stood at harvests lived, but wheat,
+	# turnip, and ember seeds loaded as named, so a
+	# day 1 record naming a million of each (mangled
+	# save) sowed a field nobody seeded. Seed sources
+	# are the starter grant, one seed back a harvest
+	# across PLOT_COUNT plots, and node yields read
+	# off the specs, so each seed stands at most at
+	# the grant plus what the days lived could have
+	# paid; sowing only lowers it, and an honest
+	# pantry stands untouched.
+	var seed_grant := {"wheat_seed": 8,
+		"turnip_seed": 4, "ember_pepper_seed": 2}
+	for crop in Homestead.CROPS:
+		var seed_item := String(
+			Homestead.CROPS[crop].get("seed", ""))
+		var seed_grow := float(
+			Homestead.CROPS[crop].get(
+				"grow_seconds", 0.0))
+		if seed_item == "" or seed_grow <= 0.0:
+			continue
+		var node_pay := 0
+		for spec in Expedition.NODE_SPECS:
+			node_pay += int((spec[4] as Dictionary)
+				.get(seed_item, 0))
+		inventory[seed_item] = mini(
+			int(inventory.get(seed_item, 0)),
+			int(seed_grant.get(seed_item, 0))
+				+ (int(720.0 / seed_grow
+					* float(Homestead.PLOT_COUNT))
+					+ node_pay) * empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

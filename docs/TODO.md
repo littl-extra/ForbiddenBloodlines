@@ -4875,6 +4875,28 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Pantry seeds stand at harvests lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry crops
+  stood at harvests lived, but wheat, turnip, and
+  ember seeds loaded as named, so a day 1 record
+  naming a million of each (mangled save) sowed a
+  field nobody seeded. Seed sources are the starter
+  grant, one seed back a harvest across sixteen
+  plots, and the two farmsteads paying two wheat
+  seed a day, so seeds stand at most at the grant
+  plus twenty, sixteen, and eight a day lived; a
+  day 20 pantry honestly holding a hundred of each
+  stands as control. Pin in test_empire, red before
+  green (298 PASS, 1 FAIL to 299/0); render tool
+  tools/seedpantry_render.gd. 23 of 23 suites
+  green, zero script errors (3,138 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, Seed 28, hens in the coop, Ember Pup
+  beside the avatar, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

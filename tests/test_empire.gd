@@ -4997,5 +4997,66 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_croppantry_save.json")
 
+	# Pantry seeds stand at harvests lived (2026-12-30
+	# watchdog): pantry crops stood at harvests lived,
+	# but wheat, turnip, and ember seeds loaded as
+	# named, so a day 1 record naming a million of
+	# each (mangled save) sowed a field nobody seeded.
+	# Seed sources are the starter grant, one seed back
+	# a harvest across sixteen plots, and the two
+	# farmsteads paying two wheat seed a day, so seeds
+	# stand at most at the grant plus twenty, sixteen,
+	# and eight a day lived; a day 20 pantry honestly
+	# holding a hundred of each stands as control.
+	var seed_pantry_file := FileAccess.open(
+		"user://test_seedpantry_save.json",
+		FileAccess.WRITE)
+	seed_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1},
+		"inventory": {"wheat_seed": 999999,
+			"turnip_seed": 999999,
+			"ember_pepper_seed": 999999}}))
+	seed_pantry_file.close()
+	var gs_seed_pantry_early = GameState.new()
+	var seed_pantry_early_ok: bool = \
+		gs_seed_pantry_early.load_game(
+			"user://test_seedpantry_save.json")
+	seed_pantry_file = FileAccess.open(
+		"user://test_seedpantry_save.json",
+		FileAccess.WRITE)
+	seed_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20},
+		"inventory": {"wheat_seed": 100,
+			"turnip_seed": 100,
+			"ember_pepper_seed": 100}}))
+	seed_pantry_file.close()
+	var gs_seed_pantry_earned = GameState.new()
+	var seed_pantry_earned_ok: bool = \
+		gs_seed_pantry_earned.load_game(
+			"user://test_seedpantry_save.json")
+	check("pantry seeds stand at harvests lived",
+		seed_pantry_early_ok
+		and int(gs_seed_pantry_early.inventory.get(
+			"wheat_seed", -1)) == 28
+		and int(gs_seed_pantry_early.inventory.get(
+			"turnip_seed", -1)) == 20
+		and int(gs_seed_pantry_early.inventory.get(
+			"ember_pepper_seed", -1)) == 10
+		and seed_pantry_earned_ok
+		and int(gs_seed_pantry_earned.inventory.get(
+			"wheat_seed", -1)) == 100
+		and int(gs_seed_pantry_earned.inventory.get(
+			"turnip_seed", -1)) == 100
+		and int(gs_seed_pantry_earned.inventory.get(
+			"ember_pepper_seed", -1)) == 100)
+	gs_seed_pantry_early.free()
+	gs_seed_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_seedpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
