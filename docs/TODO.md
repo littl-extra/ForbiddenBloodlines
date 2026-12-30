@@ -5097,6 +5097,27 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Pantry meat stands at kills and hunts lived
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Tier 1 stats stood at the species roll, but raw
+  meat loaded as named, so a day 1 record naming a
+  million meat (mangled save) roasted favorites
+  nobody killed or hunted. Meat pays only from foes
+  fielded, read off the specs with warlord squads
+  fielding three, and a hunter's rank a day across
+  the roster the nets paid for, rank at most five,
+  so it stands at most at what the days lived could
+  have paid; a day 20 pantry honestly holding fifty
+  stands as control. Pin in test_empire, red before
+  green (307 PASS, 1 FAIL to 308/0); render tool
+  tools/meatpantry_render.gd. 23 of 23 suites green,
+  zero script errors (3,203 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 30,
+  chips and buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

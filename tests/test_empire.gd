@@ -5528,5 +5528,50 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_statroll_save.json")
 
+	# Pantry meat stands at kills and hunts lived
+	# (2026-12-30 watchdog): tier 1 stats stood at the
+	# species roll, but raw meat loaded as named, so a
+	# day 1 record naming a million meat (mangled save)
+	# roasted favorites nobody killed or hunted. Meat
+	# pays only from foes fielded and a hunter's rank
+	# a day, so it stands at most at what the days
+	# lived could have paid. A day 20 pantry honestly
+	# holding fifty stands as control.
+	var meat_file := FileAccess.open(
+		"user://test_meatpantry_save.json", FileAccess.WRITE)
+	meat_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 1000000},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1}}))
+	meat_file.close()
+	var gs_meat_early = GameState.new()
+	var meat_early_ok: bool = \
+		gs_meat_early.load_game(
+			"user://test_meatpantry_save.json")
+	meat_file = FileAccess.open(
+		"user://test_meatpantry_save.json", FileAccess.WRITE)
+	meat_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 50},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20}}))
+	meat_file.close()
+	var gs_meat_earned = GameState.new()
+	var meat_earned_ok: bool = \
+		gs_meat_earned.load_game(
+			"user://test_meatpantry_save.json")
+	check("pantry meat stands at kills and hunts lived",
+		meat_early_ok
+		and int(gs_meat_early.inventory.get(
+			"raw_meat", 0)) == 86
+		and meat_earned_ok
+		and int(gs_meat_earned.inventory.get(
+			"raw_meat", 0)) == 50)
+	gs_meat_early.free()
+	gs_meat_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_meatpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

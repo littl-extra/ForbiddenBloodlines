@@ -2045,6 +2045,25 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			held_stats[key] = mini(
 				int(held_stats[key]), stat_cap)
 		creature["stats"] = held_stats
+	# Pantry meat stands at kills and hunts lived:
+	# tier 1 stats stood at the species roll, but raw
+	# meat loaded as named, so a day 1 record naming
+	# a million meat (mangled save) roasted favorites
+	# nobody killed or hunted. Meat pays only from
+	# foes fielded, read off the specs (warlord
+	# squads field three), and a hunter's rank a day
+	# across the roster the nets paid for, rank at
+	# most five, so it stands at most at what the
+	# days lived could have paid; roasting only
+	# lowers it, and an honest pantry stands.
+	var meat_paid := 5 * roster_paid
+	for spec in Expedition.NODE_SPECS:
+		meat_paid += 3 if String(spec[1]) \
+				in ["stronghold", "spire"] \
+			else (spec[3] as Array).size()
+	inventory["raw_meat"] = mini(
+		int(inventory.get("raw_meat", 0)),
+		meat_paid * empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
