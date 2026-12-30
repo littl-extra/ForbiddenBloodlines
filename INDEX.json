@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 342,
+ "file_count": 343,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14350,
-   "bytes": 432642
+   "lines": 14406,
+   "bytes": 434020
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4950,
-   "bytes": 235666,
+   "lines": 4970,
+   "bytes": 236586,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1912,
-   "bytes": 72036,
+   "lines": 1928,
+   "bytes": 72681,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5123,
-   "bytes": 202138,
+   "lines": 5171,
+   "bytes": 203793,
    "functions": [
     {
      "name": "check",
@@ -12686,6 +12686,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Net-kind render (TODO 8): a resolve at the Thorn Den naming a Kiln wild where one Briar stood. Core rosters nobody, pays no capture XP. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netkind_render.gd -- portrait"
+  },
+  {
+   "path": "tools/netpantry_render.gd",
+   "kind": "gd",
+   "lines": 60,
+   "bytes": 1719,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Netpantry render (TODO 8): a day 1 save naming a million nets. Pantry nets stand at timber paid, so seven stand through Continue; map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netpantry_render.gd -- portrait"
   },
   {
    "path": "tools/netshape_render.gd",

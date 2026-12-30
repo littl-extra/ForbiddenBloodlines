@@ -1876,6 +1876,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# most at what the record and the days lived
 	# could have paid; crafting and clearing only
 	# lower it, and an honest pantry stands untouched.
+	var timber_paid := {}
 	for timber in ["wood", "fiber", "stone"]:
 		var cache_paid := 0
 		for key in expedition.caches_taken:
@@ -1888,9 +1889,24 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		for spec in Expedition.NODE_SPECS:
 			timber_node_pay += int(
 				(spec[4] as Dictionary).get(timber, 0))
+		timber_paid[timber] = cache_paid \
+			+ timber_node_pay * empire_day
 		inventory[timber] = mini(
 			int(inventory.get(timber, 0)),
-			cache_paid + timber_node_pay * empire_day)
+			int(timber_paid[timber]))
+	# Pantry nets stand at timber paid: pantry timber
+	# stood at caches taken, but nets loaded as named,
+	# so a day 1 record naming a million nets (mangled
+	# save) netted every den nobody crafted for. Nets
+	# are the starter three plus one crafted per wood
+	# and fiber ever paid, so they stand at most at
+	# three plus the lesser timber bound above;
+	# throwing only lowers the count, and an honest
+	# pantry stands untouched.
+	inventory["net"] = mini(
+		int(inventory.get("net", 0)),
+		3 + mini(int(timber_paid.get("wood", 0)),
+			int(timber_paid.get("fiber", 0))))
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
