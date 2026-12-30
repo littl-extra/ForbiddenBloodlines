@@ -4540,6 +4540,29 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Bond stands at nights lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Eggs
+  waiting stood at three a day laid, but roster
+  bond clamped only to the cap, so a day 1 record
+  naming two full-bond creatures (mangled save)
+  stood ready to fuse before a single favorite
+  meal was ever fed. Bond grows one a night and
+  never past full, so it stands at most at the
+  nights lived; a day 4 pair honestly at full
+  bond stands as control. The creature-fields
+  and battle-shaped pins hand-set bond with no
+  nights lived; restated to the ruling, they
+  earn their nights first. Pin in test_empire,
+  red before green (283 PASS, 1 FAIL to 284/0);
+  render tool tools/bondnights_render.gd. 23 of
+  23 suites green, zero script errors (3,178 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 1, both pups beside the
+  avatar, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

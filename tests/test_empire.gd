@@ -567,12 +567,15 @@ func _init() -> void:
 	# pay; an honest tier 2 hybrid stands as control.
 	# The record earns its tier 4 cap first (both
 	# strongholds, one Spire win), or the tier 4
-	# earn bound below stands it at tier 3.
+	# earn bound below stands it at tier 3. It
+	# earns its nights too (day 10), or the bond
+	# bound below stands full bond at zero.
 	roster_file = FileAccess.open(
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"ascension_wins": 1, "nodes": [
+		"expedition": {"day": 10, "ascension_wins": 1,
+			"nodes": [
 			{"id": "stronghold_swarm", "claimed": true},
 			{"id": "stronghold_wall", "claimed": true}],
 			"roster": [
@@ -3430,7 +3433,11 @@ func _init() -> void:
 		and int(joined_unit["max_hp"]) == 63
 		and int(joined_unit["speed"]) == 12)
 	# An old save holding the battle shape heals on load,
-	# earned bond and post kept.
+	# earned bond and post kept. Bond 2 earns its two
+	# nights first (day 3), or the nights bound stands
+	# it at zero.
+	gs_net.expedition.day = 3
+	gs_net.homestead.clock.day = 3
 	joined["bond"] = 2
 	joined["assignment"] = "working"
 	joined["assigned_job"] = "guard_hunt"
@@ -4162,6 +4169,56 @@ func _init() -> void:
 	gs_lone.free()
 	gs_retired.free()
 	DirAccess.remove_absolute("user://test_pair_save.json")
+
+	# Bond stands at nights lived (2026-12-30
+	# watchdog): parents retired in pairs at full
+	# bond, but roster bond clamped only to the cap,
+	# so a day 1 record naming two full-bond
+	# creatures (mangled save) stood ready to fuse
+	# before a single favorite meal was ever fed.
+	# Bond grows one a night, so it stands at most
+	# at the nights lived; a day 4 pair honestly at
+	# full bond stands as control.
+	var bond_file := FileAccess.open(
+		"user://test_bond_save.json", FileAccess.WRITE)
+	bond_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "roster": [
+			{"id": "bond_a", "name": "Ember Pup",
+				"dominant": "kiln", "bond": 3},
+			{"id": "bond_b", "name": "Moss Pup",
+				"dominant": "briar", "bond": 3}]},
+		"homestead": {"day": 1}}))
+	bond_file.close()
+	var gs_bond = GameState.new()
+	var bond_ok: bool = gs_bond.load_game(
+		"user://test_bond_save.json")
+	bond_file = FileAccess.open(
+		"user://test_bond_save.json", FileAccess.WRITE)
+	bond_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4, "roster": [
+			{"id": "bond_a", "name": "Ember Pup",
+				"dominant": "kiln", "bond": 3},
+			{"id": "bond_b", "name": "Moss Pup",
+				"dominant": "briar", "bond": 3}]},
+		"homestead": {"day": 4}}))
+	bond_file.close()
+	var gs_bond_earned = GameState.new()
+	var bond_earned_ok: bool = gs_bond_earned.load_game(
+		"user://test_bond_save.json")
+	check("bond stands at nights lived",
+		bond_ok and gs_bond.roster().size() == 2
+		and int(gs_bond.roster()[0].get("bond", -1)) == 0
+		and int(gs_bond.roster()[1].get("bond", -1)) == 0
+		and bond_earned_ok
+		and int(gs_bond_earned.roster()[0].get(
+			"bond", -1)) == 3
+		and int(gs_bond_earned.roster()[1].get(
+			"bond", -1)) == 3)
+	gs_bond.free()
+	gs_bond_earned.free()
+	DirAccess.remove_absolute("user://test_bond_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

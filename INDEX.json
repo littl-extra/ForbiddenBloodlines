@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 325,
+ "file_count": 326,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13874,
-   "bytes": 420632
+   "lines": 13902,
+   "bytes": 421301
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4548,
-   "bytes": 217077,
+   "lines": 4570,
+   "bytes": 218101,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1583,
-   "bytes": 59184,
+   "lines": 1595,
+   "bytes": 59680,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4167,
-   "bytes": 169006,
+   "lines": 4224,
+   "bytes": 171085,
    "functions": [
     {
      "name": "check",
@@ -9695,6 +9695,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Benched card render (TODO 8): sixth squad creature at cap four reads benched, squad full on its card, never marching. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/benchedcard_render.gd \\ -- portrait"
+  },
+  {
+   "path": "tools/bondnights_render.gd",
+   "kind": "gd",
+   "lines": 64,
+   "bytes": 1895,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Bondnights render (TODO 8): a day 1 save naming two full-bond creatures. Bond grows one a night, so both heal to zero at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/bondnights_render.gd -- portrait"
   },
   {
    "path": "tools/borrowedid_render.gd",

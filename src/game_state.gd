@@ -1554,6 +1554,18 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		homestead.clock.day)
 	expedition.day = empire_day
 	homestead.clock.day = empire_day
+	# Bond stands at nights lived: roster bond
+	# clamped only to the cap, so a day 1 record
+	# naming two full-bond creatures (mangled
+	# save) stood ready to fuse before a single
+	# favorite meal was ever fed. Bond grows one
+	# a night and never past full, so it stands
+	# at most at the nights lived; an honestly
+	# bonded pair past its third night stands.
+	for creature in expedition.roster:
+		creature["bond"] = mini(
+			int(creature.get("bond", 0)),
+			mini(Fusion.FULL_BOND, empire_day - 1))
 	# A full day elapsed is dawn, not a time inside the
 	# day: 720 exactly left Sleep advancing zero every
 	# night and the farm frozen while raids and hunger
