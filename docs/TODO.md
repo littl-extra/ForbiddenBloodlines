@@ -4811,6 +4811,28 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
+- Pantry meals stand at bakes lived 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry
+  eggs stood at days laid, but cooked meals
+  loaded as named, so a day 1 record naming a
+  million bread and omelets (mangled save) fed
+  favorites nobody baked. The one oven is the
+  only meal source and a bake takes sixty
+  seconds of the 720-second day, so meals stand
+  at most at twelve a day lived across every
+  meal; a day 20 pantry honestly holding a
+  hundred stands as control. Pin in test_empire,
+  red before green (295 PASS, 1 FAIL to 296/0);
+  render tool tools/mealpantry_render.gd. 23 of
+  23 suites green, zero script errors (3,135
+  PASS counted suite by suite); eyes farm both
+  orientations, Day 1, Bread 12, Meals 12, hens
+  in the coop, Ember Pup beside the avatar,
+  buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

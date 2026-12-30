@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 337,
+ "file_count": 338,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14210,
-   "bytes": 429142
+   "lines": 14238,
+   "bytes": 429815
   },
   {
    "path": "README.md",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1804,
-   "bytes": 67840,
+   "lines": 1820,
+   "bytes": 68499,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4847,
-   "bytes": 192218,
+   "lines": 4895,
+   "bytes": 193914,
    "functions": [
     {
      "name": "check",
@@ -12089,6 +12089,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Meal-credit render (TODO 8): a resolve at the Thorn Den naming the fielded Briar as Tireless with meal_rest set. Core joins it with no meal credit. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealcredit_render.gd -- portrait"
+  },
+  {
+   "path": "tools/mealpantry_render.gd",
+   "kind": "gd",
+   "lines": 59,
+   "bytes": 1723,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Mealpantry render (TODO 8): a day 1 save naming a million pantry meals. Pantry meals stand at bakes lived, so twelve stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealpantry_render.gd -- portrait"
   },
   {
    "path": "tools/movetiles_render.gd",

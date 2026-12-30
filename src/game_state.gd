@@ -1783,6 +1783,22 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	inventory["egg"] = mini(
 		int(inventory.get("egg", 0)),
 		Homestead.HEN_COUNT * 3 * empire_day)
+	# Pantry meals stand at bakes lived: pantry eggs
+	# stood at days laid, but cooked meals loaded as
+	# named, so a day 1 record naming a million bread
+	# and omelets (mangled save) fed favorites nobody
+	# baked. The one oven is the only meal source and
+	# a bake takes BAKE_SECONDS of the 720-second day,
+	# so meals stand at most at twelve a day lived
+	# across every meal; eating only lowers the
+	# count, and an honest pantry stands untouched.
+	var meals_paid := int(720.0 \
+		/ Homestead.BAKE_SECONDS) * empire_day
+	for meal in Homestead.MEALS:
+		var held := mini(
+			int(inventory.get(meal, 0)), meals_paid)
+		inventory[meal] = held
+		meals_paid -= held
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this
