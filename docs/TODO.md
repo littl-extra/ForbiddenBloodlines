@@ -4940,6 +4940,29 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Cleared plots stand at timber paid 2026-12-30
+  (watchdog): empire-runs-itself audit. Pantry nets
+  stood at timber paid, but plot unlocks loaded as
+  named, so a day 1 record naming all sixteen plots
+  cleared and ready (mangled save) farmed ground
+  nobody cleared. Clearing past the starter four
+  costs CLEAR_WOOD_COST wood a plot and wood only
+  ever paid what the timber bound paid, so cleared
+  ground stands at most at that bound over the
+  cost, first plots in field order standing, ground
+  past it locked and bare; a day 20 field honestly
+  cleared stands as control. Pin in test_empire,
+  red before green (301 PASS, 1 FAIL to 302/0);
+  render tool tools/clearpantry_render.gd. 23 of 23
+  suites green, zero script errors (3,196 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 1, seven plots open, rest
+  locked, hens in the coop, Ember Pup beside the
+  avatar, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

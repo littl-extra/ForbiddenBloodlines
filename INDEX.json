@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 343,
+ "file_count": 344,
  "files": [
   {
    "path": "INDEX.json",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1928,
-   "bytes": 72681,
+   "lines": 1954,
+   "bytes": 73698,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 5171,
-   "bytes": 203793,
+   "lines": 5237,
+   "bytes": 206136,
    "functions": [
     {
      "name": "check",
@@ -10079,6 +10079,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Claim guard render (TODO 8): a farmstead claimed under a Fang already on Guard and Hunt work reads guarded the same day, chip and preview alike; guard coverage refreshes at resolve, not only at sleep. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimguard_render.gd -- portrait"
+  },
+  {
+   "path": "tools/clearpantry_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2015,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Clearpantry render (TODO 8): a day 1 save naming all sixteen plots cleared and ready. Cleared plots stand at timber paid, so seven stand open through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/clearpantry_render.gd -- portrait"
   },
   {
    "path": "tools/clockwrap_render.gd",

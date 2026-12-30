@@ -1907,6 +1907,32 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("net", 0)),
 		3 + mini(int(timber_paid.get("wood", 0)),
 			int(timber_paid.get("fiber", 0))))
+	# Cleared plots stand at timber paid: pantry nets
+	# stood at timber paid, but plot unlocks loaded as
+	# named, so a day 1 record naming all sixteen
+	# plots cleared (mangled save) farmed ground
+	# nobody cleared. Clearing past the starter four
+	# costs CLEAR_WOOD_COST wood a plot and wood only
+	# ever paid what the timber bound above paid, so
+	# cleared ground past the starter four stands at
+	# most at that bound over the cost, first plots
+	# in field order standing; ground past it stands
+	# locked and bare, as uncleared ground does.
+	# Crafting nets only competes for the same wood,
+	# so an honest field stands untouched.
+	var cleared_paid := int(timber_paid.get("wood", 0)) \
+			/ Homestead.CLEAR_WOOD_COST
+	for i in range(homestead.plots.size()):
+		if i < 4 \
+				or not bool(homestead.plots[i].get(
+					"unlocked", false)):
+			continue
+		if cleared_paid > 0:
+			cleared_paid -= 1
+			continue
+		homestead.plots[i] = {"state": "bare",
+			"crop": "", "growth": 0.0,
+			"watered": false, "unlocked": false}
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

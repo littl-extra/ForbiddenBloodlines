@@ -5167,5 +5167,71 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_netpantry_save.json")
 
+	# Cleared plots stand at timber paid (2026-12-30
+	# watchdog): pantry nets stood at timber paid, but
+	# plot unlocks loaded as named, so a day 1 record
+	# naming all sixteen plots cleared and ready
+	# (mangled save) farmed ground nobody cleared.
+	# Clearing past the starter four costs
+	# CLEAR_WOOD_COST wood a plot and wood only ever
+	# paid what the timber bound paid, so cleared
+	# ground stands at most at that bound over the
+	# cost; a day 20 field honestly cleared stands
+	# as control.
+	var cleared_plots: Array = []
+	for i in range(16):
+		cleared_plots.append({"state": "ready",
+			"crop": "wheat", "growth": 720.0,
+			"watered": true, "unlocked": true})
+	var clear_pantry_file := FileAccess.open(
+		"user://test_clearpantry_save.json",
+		FileAccess.WRITE)
+	clear_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"seconds_into_day": 720.0,
+			"plots": cleared_plots}}))
+	clear_pantry_file.close()
+	var gs_clear_pantry_early = GameState.new()
+	var clear_pantry_early_ok: bool = \
+		gs_clear_pantry_early.load_game(
+			"user://test_clearpantry_save.json")
+	clear_pantry_file = FileAccess.open(
+		"user://test_clearpantry_save.json",
+		FileAccess.WRITE)
+	clear_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"seconds_into_day": 720.0,
+			"plots": cleared_plots}}))
+	clear_pantry_file.close()
+	var gs_clear_pantry_earned = GameState.new()
+	var clear_pantry_earned_ok: bool = \
+		gs_clear_pantry_earned.load_game(
+			"user://test_clearpantry_save.json")
+	var clear_early_open := 0
+	for plot in gs_clear_pantry_early.homestead.plots:
+		if bool(plot.get("unlocked", false)):
+			clear_early_open += 1
+	var clear_earned_open := 0
+	for plot in gs_clear_pantry_earned.homestead.plots:
+		if bool(plot.get("unlocked", false)):
+			clear_earned_open += 1
+	check("cleared plots stand at timber paid",
+		clear_pantry_early_ok
+		and clear_early_open == 7
+		and not bool(gs_clear_pantry_early.homestead
+			.plots[15].get("unlocked", true))
+		and String(gs_clear_pantry_early.homestead
+			.plots[15].get("state", "")) == "bare"
+		and clear_pantry_earned_ok
+		and clear_earned_open == 16)
+	gs_clear_pantry_early.free()
+	gs_clear_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_clearpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
