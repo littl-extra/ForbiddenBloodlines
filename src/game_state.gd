@@ -1771,6 +1771,18 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		hen["egg_timer"] = minf(
 			float(hen.get("egg_timer", 0.0)),
 			seconds_lived)
+	# Pantry eggs stand at days laid: laying stood
+	# at seconds lived and eggs waiting at three a
+	# day a hen, but pantry eggs loaded as named,
+	# so a day 1 record naming a million eggs
+	# (mangled save) cooked omelets nobody laid.
+	# Hens are the only egg source and four hens
+	# lay twelve a day, so the pantry stands at
+	# most at twelve a day lived; cooking only
+	# lowers it, and an honest pantry stands.
+	inventory["egg"] = mini(
+		int(inventory.get("egg", 0)),
+		Homestead.HEN_COUNT * 3 * empire_day)
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

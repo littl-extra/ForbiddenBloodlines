@@ -4796,5 +4796,52 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_egglived_save.json")
 
+	# Pantry eggs stand at days laid (2026-12-30
+	# watchdog): laying stood at seconds lived and
+	# eggs waiting at three a day a hen, but pantry
+	# eggs loaded as named, so a day 1 record naming
+	# a million eggs (mangled save) cooked omelets
+	# nobody laid. Hens are the only egg source and
+	# four hens lay twelve a day, so the pantry
+	# stands at most at twelve a day lived; a day 20
+	# pantry honestly holding fifty stands as control.
+	var egg_pantry_file := FileAccess.open(
+		"user://test_eggpantry_save.json",
+		FileAccess.WRITE)
+	egg_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1},
+		"homestead": {"day": 1},
+		"inventory": {"egg": 999999}}))
+	egg_pantry_file.close()
+	var gs_egg_pantry_early = GameState.new()
+	var egg_pantry_early_ok: bool = \
+		gs_egg_pantry_early.load_game(
+			"user://test_eggpantry_save.json")
+	egg_pantry_file = FileAccess.open(
+		"user://test_eggpantry_save.json",
+		FileAccess.WRITE)
+	egg_pantry_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20},
+		"homestead": {"day": 20},
+		"inventory": {"egg": 50}}))
+	egg_pantry_file.close()
+	var gs_egg_pantry_earned = GameState.new()
+	var egg_pantry_earned_ok: bool = \
+		gs_egg_pantry_earned.load_game(
+			"user://test_eggpantry_save.json")
+	check("pantry eggs stand at days laid",
+		egg_pantry_early_ok
+		and int(gs_egg_pantry_early.inventory.get(
+			"egg", -1)) == 12
+		and egg_pantry_earned_ok
+		and int(gs_egg_pantry_earned.inventory.get(
+			"egg", -1)) == 50)
+	gs_egg_pantry_early.free()
+	gs_egg_pantry_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_eggpantry_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 336,
+ "file_count": 337,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14182,
-   "bytes": 428440
+   "lines": 14210,
+   "bytes": 429142
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4800,
-   "bytes": 228592,
+   "lines": 4841,
+   "bytes": 230486,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1792,
-   "bytes": 67332,
+   "lines": 1804,
+   "bytes": 67840,
    "functions": [
     {
      "name": "_ready",
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4800,
-   "bytes": 190590,
+   "lines": 4847,
+   "bytes": 192218,
    "functions": [
     {
      "name": "check",
@@ -10470,6 +10470,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eggload render (TODO 8): a day 20 save naming fifty eggs waiting on one hen. Three a day laid pays sixty, so waiting stands whole through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggload_render.gd -- portrait"
+  },
+  {
+   "path": "tools/eggpantry_render.gd",
+   "kind": "gd",
+   "lines": 59,
+   "bytes": 1687,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggpantry render (TODO 8): a day 1 save naming a million pantry eggs. Pantry eggs stand at days laid, so twelve stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggpantry_render.gd -- portrait"
   },
   {
    "path": "tools/empirekitchen_render.gd",
