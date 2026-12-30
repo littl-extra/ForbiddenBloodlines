@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 321,
+ "file_count": 322,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 13762,
-   "bytes": 417576
+   "lines": 13790,
+   "bytes": 418294
   },
   {
    "path": "README.md",
@@ -1866,8 +1866,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 4459,
-   "bytes": 212999,
+   "lines": 4479,
+   "bytes": 213960,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3732,8 +3732,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 1562,
-   "bytes": 58200,
+   "lines": 1572,
+   "bytes": 58738,
    "functions": [
     {
      "name": "_ready",
@@ -3910,45 +3910,45 @@
     },
     {
      "name": "_repair_ids",
-     "line": 863,
+     "line": 871,
      "args": "",
-     "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked."
+     "doc": "Saves written before the serial was kept can hold two creatures under one id. Rename the later one, so work orders and fusion reach exactly the creature that was picked. Borrowed identity leaves here too: the capture gate refuses a foe wearing your id or a warlord's, but load repaired only duplicate"
     },
     {
      "name": "_highest_serial",
-     "line": 878,
+     "line": 888,
      "args": ""
     },
     {
      "name": "_restore_rng",
-     "line": 889,
+     "line": 899,
      "args": "rng: RandomNumberGenerator, raw: Variant",
      "doc": "Dice continue where they left off. A save with no state (older than the field, or junk) gets fresh random dice, never the seed replay: random is the point."
     },
     {
      "name": "_encode",
-     "line": 896,
+     "line": 906,
      "args": "value: Variant"
     },
     {
      "name": "_decode",
-     "line": 912,
+     "line": 922,
      "args": "value: Variant"
     },
     {
      "name": "return_to_title",
-     "line": 934,
+     "line": 944,
      "args": "tree, path: String = SAVE_PATH",
      "doc": "Leaving for the title always saves first, so Continue on the title screen picks up exactly where the player left."
     },
     {
      "name": "save_game",
-     "line": 940,
+     "line": 950,
      "args": "path: String = SAVE_PATH"
     },
     {
      "name": "load_game",
-     "line": 998,
+     "line": 1008,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5811,8 +5811,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 4068,
-   "bytes": 165368,
+   "lines": 4117,
+   "bytes": 167192,
    "functions": [
     {
      "name": "check",
@@ -9723,6 +9723,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Borrowed-id render (TODO 8): a resolve at the Bog Den naming a Mire wearing your id beside the real foe. Core joins the real foe only; no roster twin of You. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/borrowedid_render.gd -- portrait"
+  },
+  {
+   "path": "tools/borrowedload_render.gd",
+   "kind": "gd",
+   "lines": 70,
+   "bytes": 2097,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Borrowed-load render (TODO 8): a roster record wearing your id and one wearing a warlord's (mangled save). Load renames both off the reserved shapes, so the map warband marches under its own ids and the next battle fields you once. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/borrowedload_render.gd -- portrait"
   },
   {
    "path": "tools/cachelove_render.gd",

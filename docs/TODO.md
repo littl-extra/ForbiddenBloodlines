@@ -4449,6 +4449,29 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Borrowed identity leaves at load too
+  2026-12-29 (watchdog): empire-runs-itself audit.
+  The capture gate refuses a foe wearing your id
+  or a warlord's, but load repaired only duplicates
+  inside the roster, so a record naming
+  player_avatar (mangled save) marched beside you
+  under one id, fighter naming reaching only the
+  first, and a wl_ record did the same at a
+  stronghold. Your id stands taken before the
+  roster reads and a warlord prefix renames off
+  the reserved shape; an honest id stands and the
+  next battle fields every id once. Pin in
+  test_empire, red before green (281 PASS, 1 FAIL
+  to 282/0); render tool
+  tools/borrowedload_render.gd. 23 of 23 suites
+  green, zero script errors (3,174 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, objective chip whole, Fight
+  dimmed. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -860,12 +860,22 @@ func fuse(a_id: String, b_id: String, opts: Dictionary = {}) -> Dictionary:
 ## Saves written before the serial was kept can hold two
 ## creatures under one id. Rename the later one, so work orders
 ## and fusion reach exactly the creature that was picked.
+## Borrowed identity leaves here too: the capture gate
+## refuses a foe wearing your id or a warlord's, but load
+## repaired only duplicates inside the roster, so a record
+## naming player_avatar (mangled save) marched beside you
+## under one id, fighter naming reaching only the first,
+## and a wl_ record did the same at a stronghold. Your id
+## stands taken before the roster reads, and a warlord
+## prefix renames off the reserved shape; honest ids stand.
 func _repair_ids() -> void:
-	var seen := {}
+	var seen := {"player_avatar": true}
 	for parent in codex:
 		seen[String(parent.get("id", ""))] = true
 	for creature in roster():
 		var base := String(creature.get("id", ""))
+		if base.begins_with("wl_"):
+			base = "roster_" + base
 		var id := base
 		var n := 2
 		while seen.has(id):

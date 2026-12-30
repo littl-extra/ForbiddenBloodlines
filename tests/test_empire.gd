@@ -4064,5 +4064,54 @@ func _init() -> void:
 	gs_fog.free()
 	DirAccess.remove_absolute("user://test_fog_save.json")
 
+	# Borrowed identity leaves at load too
+	# (2026-12-29 watchdog): the capture gate refuses
+	# a foe wearing your id or a warlord's, but load
+	# repaired only duplicates inside the roster, so
+	# a record naming player_avatar (mangled save)
+	# marched beside you under one id and fighter
+	# naming reached only the first; a wl_ record
+	# did the same at a stronghold. Reserved ids
+	# rename at load; an honest id stands as control,
+	# and the next battle fields every id once.
+	var borrowed_file := FileAccess.open(
+		"user://test_borrowed_save.json", FileAccess.WRITE)
+	borrowed_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"roster": [
+			{"id": "player_avatar", "name": "Ember Fox",
+				"dominant": "kiln"},
+			{"id": "wl_wall_1", "name": "Stone Turtle",
+				"dominant": "shell"},
+			{"id": "p_kiln", "name": "Ember Fox",
+				"dominant": "kiln"}]},
+		"homestead": {}}))
+	borrowed_file.close()
+	var gs_borrowed = GameState.new()
+	var borrowed_ok: bool = gs_borrowed.load_game(
+		"user://test_borrowed_save.json")
+	var borrowed_ids: Array = []
+	for creature in gs_borrowed.roster():
+		borrowed_ids.append(String(creature.get("id", "")))
+	var fielded_ids: Array = []
+	for unit in gs_borrowed.expedition.battle_roster(
+			gs_borrowed.expedition.node_by_id("den_briar")):
+		fielded_ids.append(String(unit.get("id", "")))
+	var fielded_unique := true
+	for fielded_id in fielded_ids:
+		if fielded_ids.count(fielded_id) != 1:
+			fielded_unique = false
+	check("borrowed identity leaves at load",
+		borrowed_ok
+		and borrowed_ids.size() == 3
+		and not borrowed_ids.has("player_avatar")
+		and not borrowed_ids.has("wl_wall_1")
+		and borrowed_ids.has("p_kiln")
+		and fielded_ids.count("player_avatar") == 1
+		and fielded_unique)
+	gs_borrowed.free()
+	DirAccess.remove_absolute(
+		"user://test_borrowed_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
