@@ -5577,6 +5577,34 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
+- Move stands at claimed road together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Move stood at road marched together and claimed
+  ground stood at road marched together, but each
+  paid the same march in full, so a day 3 record
+  naming the Sawmill claimed with the warband back
+  at the farmstead and a full thirty move (mangled
+  save) held a purse the road home through the
+  claim never left: home to Sawmill to farmstead
+  runs a hundred hexes on ninety move. A claim
+  lands standing on the place and every hex costs
+  at least one, so the purse stands at most at
+  the march the days paid less the shortest road
+  through claimed ground to the ground under the
+  warband; the claim and the ground stand, and a
+  day 5 record honestly holding the same claim,
+  ground, and purse stands as control. Pin in
+  test_empire, red before green (326 PASS, 1 FAIL
+  to 327/0); render tool
+  tools/claimmove_render.gd. 23 of 23 suites
+  green, zero script errors (3,222 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 3 Move 0 at the Old Farmstead, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

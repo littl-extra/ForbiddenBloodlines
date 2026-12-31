@@ -6749,5 +6749,66 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_claimroad_save.json")
 
+	# Move stands at claimed road together
+	# (2026-12-30 watchdog): move stood at road
+	# marched together and claimed ground at road
+	# marched together, but each paid the same march
+	# in full, so a day 3 record naming the Sawmill
+	# claimed with the warband back at the farmstead
+	# and a full thirty move (mangled save) held a
+	# purse the road home through the claim never
+	# left: home to Sawmill to farmstead runs a
+	# hundred hexes on ninety move. The claim and
+	# the ground stand, the purse stands at what
+	# the march the days paid left; a day 5 record
+	# honestly holding the same claim, ground, and
+	# purse stands as control.
+	var claimmove_file := FileAccess.open(
+		"user://test_claimmove_save.json",
+		FileAccess.WRITE)
+	claimmove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3, "move_left": 30,
+			"warband_pos": {"__v2i": [30, 100]},
+			"nodes": [{"id": "sawmill",
+				"claimed": true}]},
+		"homestead": {"day": 3}}))
+	claimmove_file.close()
+	var gs_claimmove_early = GameState.new()
+	var claimmove_early_ok: bool = \
+		gs_claimmove_early.load_game(
+			"user://test_claimmove_save.json")
+	claimmove_file = FileAccess.open(
+		"user://test_claimmove_save.json",
+		FileAccess.WRITE)
+	claimmove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 5, "move_left": 30,
+			"warband_pos": {"__v2i": [30, 100]},
+			"nodes": [{"id": "sawmill",
+				"claimed": true}]},
+		"homestead": {"day": 5}}))
+	claimmove_file.close()
+	var gs_claimmove_earned = GameState.new()
+	var claimmove_earned_ok: bool = \
+		gs_claimmove_earned.load_game(
+			"user://test_claimmove_save.json")
+	check("move stands at claimed road together",
+		claimmove_early_ok
+		and bool(gs_claimmove_early.expedition
+			.node_by_id("sawmill")["claimed"])
+		and gs_claimmove_early.expedition.warband_pos \
+			== Vector2i(30, 100)
+		and gs_claimmove_early.expedition.move_left == 0
+		and claimmove_earned_ok
+		and bool(gs_claimmove_earned.expedition
+			.node_by_id("sawmill")["claimed"])
+		and gs_claimmove_earned.expedition.move_left \
+			== 30)
+	gs_claimmove_early.free()
+	gs_claimmove_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_claimmove_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -1005,12 +1005,15 @@ func _clean_records(raw: Variant, fallback: Array,
 	return out
 
 
-static func _claim_road(places: Array) -> int:
+static func _claim_road(places: Array,
+		end: Vector2i = Vector2i(-1, -1)) -> int:
 	# Shortest road from home through every place, in
-	# hexes. At most eight places can stand claimed,
-	# so every order is cheap to walk at load.
+	# hexes, ending at end when one is named. At most
+	# eight places can stand claimed, so every order
+	# is cheap to walk at load.
 	if places.is_empty():
-		return 0
+		return Expedition._hex_distance(
+			Vector2i(8, 100), end) if end.x >= 0 else 0
 	var best := -1
 	for i in range(places.size()):
 		var rest: Array = places.duplicate()
@@ -1018,23 +1021,25 @@ static func _claim_road(places: Array) -> int:
 		rest.remove_at(i)
 		var road := Expedition._hex_distance(
 			Vector2i(8, 100), first) \
-			+ _claim_road_from(first, rest)
+			+ _claim_road_from(first, rest, end)
 		if best < 0 or road < best:
 			best = road
 	return best
 
 
 static func _claim_road_from(
-		here: Vector2i, places: Array) -> int:
+		here: Vector2i, places: Array,
+		end: Vector2i = Vector2i(-1, -1)) -> int:
 	if places.is_empty():
-		return 0
+		return Expedition._hex_distance(here, end) \
+			if end.x >= 0 else 0
 	var best := -1
 	for i in range(places.size()):
 		var rest: Array = places.duplicate()
 		var next: Vector2i = rest[i]
 		rest.remove_at(i)
 		var road := Expedition._hex_distance(here, next) \
-			+ _claim_road_from(next, rest)
+			+ _claim_road_from(next, rest, end)
 		if best < 0 or road < best:
 			best = road
 	return best
@@ -1484,6 +1489,26 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			node["guarded"] = false
 			node["guard_name"] = ""
 			node["raided"] = false
+	# Move stands at claimed road together: move
+	# stood at road marched together and claimed
+	# ground at road marched together, but each paid
+	# the same march in full, so a day 3 record
+	# naming the Sawmill claimed with the warband
+	# back at the farmstead and a full thirty move
+	# (mangled save) held a purse the road home
+	# through the claim never left: home to Sawmill
+	# to farmstead runs a hundred hexes on ninety
+	# move. A claim lands standing on the place and
+	# every hex costs at least one, so the purse
+	# stands at most at the march the days paid less
+	# the shortest road through claimed ground to
+	# the ground under the warband; the claim and
+	# the ground stand, and an honest purse stands
+	# untouched.
+	expedition.move_left = mini(expedition.move_left,
+		maxi(Expedition.MOVE_PER_DAY * empire_day
+			- _claim_road(standing_places,
+				expedition.warband_pos), 0))
 	# Ascension wins are earned at load too: wins
 	# loaded as named, so a record naming five wins
 	# (mangled save) with no stronghold claimed

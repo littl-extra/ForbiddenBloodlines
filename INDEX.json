@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 368,
+ "file_count": 369,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 15086,
-   "bytes": 451660
+   "lines": 15119,
+   "bytes": 452422
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5607,
-   "bytes": 266740,
+   "lines": 5635,
+   "bytes": 268025,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2687,
-   "bytes": 101642,
+   "lines": 2712,
+   "bytes": 102777,
    "functions": [
     {
      "name": "_ready",
@@ -3953,13 +3953,8 @@
      "args": "path: String = SAVE_PATH"
     },
     {
-     "name": "_claim_road",
-     "line": 1008,
-     "args": "places: Array"
-    },
-    {
      "name": "load_game",
-     "line": 1043,
+     "line": 1048,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5822,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6753,
-   "bytes": 260339,
+   "lines": 6814,
+   "bytes": 262527,
    "functions": [
     {
      "name": "check",
@@ -10148,6 +10143,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Claim guard render (TODO 8): a farmstead claimed under a Fang already on Guard and Hunt work reads guarded the same day, chip and preview alike; guard coverage refreshes at resolve, not only at sleep. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimguard_render.gd -- portrait"
+  },
+  {
+   "path": "tools/claimmove_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1943,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Claimmove render (TODO 8): a day 3 record naming the Sawmill claimed, the warband back at the farmstead, a full thirty move. The claim and ground stand, the purse empties, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimmove_render.gd -- portrait"
   },
   {
    "path": "tools/claimroad_render.gd",
