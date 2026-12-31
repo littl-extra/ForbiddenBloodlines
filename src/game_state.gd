@@ -1005,6 +1005,41 @@ func _clean_records(raw: Variant, fallback: Array,
 	return out
 
 
+static func _claim_road(places: Array) -> int:
+	# Shortest road from home through every place, in
+	# hexes. At most eight places can stand claimed,
+	# so every order is cheap to walk at load.
+	if places.is_empty():
+		return 0
+	var best := -1
+	for i in range(places.size()):
+		var rest: Array = places.duplicate()
+		var first: Vector2i = rest[i]
+		rest.remove_at(i)
+		var road := Expedition._hex_distance(
+			Vector2i(8, 100), first) \
+			+ _claim_road_from(first, rest)
+		if best < 0 or road < best:
+			best = road
+	return best
+
+
+static func _claim_road_from(
+		here: Vector2i, places: Array) -> int:
+	if places.is_empty():
+		return 0
+	var best := -1
+	for i in range(places.size()):
+		var rest: Array = places.duplicate()
+		var next: Vector2i = rest[i]
+		rest.remove_at(i)
+		var road := Expedition._hex_distance(here, next) \
+			+ _claim_road_from(next, rest)
+		if best < 0 or road < best:
+			best = road
+	return best
+
+
 func load_game(path: String = SAVE_PATH) -> bool:
 	# Safe parse first, mutate nothing until the save proves
 	# its shape: a torn or foreign file refuses cleanly and
@@ -1405,6 +1440,46 @@ func load_game(path: String = SAVE_PATH) -> bool:
 					Vector2i(8, 100), node["pos"]) \
 					> Expedition.MOVE_PER_DAY \
 						* empire_day:
+			node["claimed"] = false
+			node["guarded"] = false
+			node["guard_name"] = ""
+			node["raided"] = false
+	# Claimed ground stands at road marched together:
+	# claimed ground stood at days marched by
+	# distance, but every claim inside that reach
+	# stood in full, so a day 3 record naming the
+	# Sawmill and the Crag Mine claimed (mangled
+	# save) held both on ninety move when the
+	# shortest road home through both runs
+	# ninety-eight. A claim lands standing on the
+	# place and every hex costs at least one, so
+	# claimed ground stands only while the shortest
+	# road through it fits the march the days paid,
+	# nearest standing; ground past the road leaves
+	# with its watch and its raid, and an honest
+	# conquest stands untouched.
+	var claimed_places: Array = []
+	for node in expedition.nodes:
+		if bool(node.get("claimed", false)) \
+				and String(node.get("kind", "")) \
+					!= "homestead":
+			claimed_places.append(node)
+	claimed_places.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			var da := Expedition._hex_distance(
+				Vector2i(8, 100), a["pos"])
+			var db := Expedition._hex_distance(
+				Vector2i(8, 100), b["pos"])
+			return da < db if da != db \
+				else String(a["id"]) < String(b["id"]))
+	var standing_places: Array = []
+	for node in claimed_places:
+		var trial: Array = standing_places.duplicate()
+		trial.append(node["pos"])
+		if _claim_road(trial) \
+				<= Expedition.MOVE_PER_DAY * empire_day:
+			standing_places = trial
+		else:
 			node["claimed"] = false
 			node["guarded"] = false
 			node["guard_name"] = ""

@@ -5550,6 +5550,33 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Claimed ground stands at road marched together
+  2026-12-30 (watchdog): explored stood at steps
+  marched together, but claimed ground stood at
+  days marched by distance only, so a day 3 record
+  naming the Sawmill and the Crag Mine claimed
+  (mangled save) held both on ninety move when
+  the shortest road home through both runs
+  ninety-eight. A claim lands standing on the
+  place and every hex costs at least one, so
+  claimed ground stands only while the shortest
+  road through it fits the march the days paid,
+  nearest standing, ground past the road leaving
+  with its watch and raid; a day 4 record
+  honestly naming both stands as control. Stale
+  pin restated: the road-march control named both
+  strongholds on day 6, but the road through
+  both runs 262 hexes, so it stands day 9 now,
+  assertions unchanged. Pin in test_empire, red
+  before green (325 PASS, 1 FAIL to 326/0);
+  render tool tools/claimroad_render.gd. 23 of 23
+  suites green, zero script errors (3,221 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 3 Move 30, buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

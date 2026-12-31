@@ -4381,8 +4381,10 @@ func _init() -> void:
 	# A day marches 30 move and every hex costs at
 	# least one, so ground past 30 a day from home
 	# was never reached: the warband heals home and
-	# the claim leaves. Day 6 at the same ground
-	# stands as control.
+	# the claim leaves. Day 9 at the same ground
+	# stands as control (restated 2026-12-30: the
+	# road through both strongholds runs 262 hexes,
+	# so day 6 never honestly held both).
 	var road_file := FileAccess.open(
 		"user://test_roadmarch_save.json",
 		FileAccess.WRITE)
@@ -4405,14 +4407,14 @@ func _init() -> void:
 		FileAccess.WRITE)
 	road_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"day": 6,
+		"expedition": {"day": 9,
 			"warband_pos": {"__v2i": [188, 100]},
 			"nodes": [
 			{"id": "stronghold_swarm",
 				"claimed": true},
 			{"id": "stronghold_wall",
 				"claimed": true}]},
-		"homestead": {"day": 6}}))
+		"homestead": {"day": 9}}))
 	road_file.close()
 	var gs_road_earned = GameState.new()
 	var road_earned_ok: bool = \
@@ -6688,6 +6690,64 @@ func _init() -> void:
 	gs_fog_earned_disc.free()
 	DirAccess.remove_absolute(
 		"user://test_fogsteps_save.json")
+
+	# Claimed ground stands at road marched together
+	# (2026-12-30 watchdog): claimed ground stood at
+	# days marched by distance, but every claim inside
+	# that reach stood in full, so a day 3 record
+	# naming the Sawmill and the Crag Mine claimed
+	# (mangled save) held both on ninety move when the
+	# shortest road home through both runs ninety-
+	# eight. A claim lands standing on the place and
+	# every hex costs at least one, so claimed ground
+	# stands only while the shortest road through it
+	# fits the march the days paid, nearest standing;
+	# a day 4 record honestly naming both stands as
+	# control.
+	var claimroad_nodes := [
+		{"id": "sawmill", "claimed": true},
+		{"id": "mine", "claimed": true}]
+	var claimroad_file := FileAccess.open(
+		"user://test_claimroad_save.json",
+		FileAccess.WRITE)
+	claimroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3,
+			"nodes": claimroad_nodes},
+		"homestead": {"day": 3}}))
+	claimroad_file.close()
+	var gs_claimroad_early = GameState.new()
+	var claimroad_early_ok: bool = \
+		gs_claimroad_early.load_game(
+			"user://test_claimroad_save.json")
+	claimroad_file = FileAccess.open(
+		"user://test_claimroad_save.json",
+		FileAccess.WRITE)
+	claimroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4,
+			"nodes": claimroad_nodes},
+		"homestead": {"day": 4}}))
+	claimroad_file.close()
+	var gs_claimroad_earned = GameState.new()
+	var claimroad_earned_ok: bool = \
+		gs_claimroad_earned.load_game(
+			"user://test_claimroad_save.json")
+	check("claimed ground stands at road marched together",
+		claimroad_early_ok
+		and bool(gs_claimroad_early.expedition
+			.node_by_id("sawmill")["claimed"])
+		and not bool(gs_claimroad_early.expedition
+			.node_by_id("mine")["claimed"])
+		and claimroad_earned_ok
+		and bool(gs_claimroad_earned.expedition
+			.node_by_id("sawmill")["claimed"])
+		and bool(gs_claimroad_earned.expedition
+			.node_by_id("mine")["claimed"]))
+	gs_claimroad_early.free()
+	gs_claimroad_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_claimroad_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
