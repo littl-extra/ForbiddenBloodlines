@@ -1744,6 +1744,21 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			healed_taken[taken_keys[i]] = true
 		caches_taken = healed_taken
 	expedition.caches_taken = caches_taken
+	# Move stands at taken caches together: move
+	# stood at claimed road together and taken
+	# caches at steps marched together, but each
+	# paid the same march in full, so a day 1
+	# record naming thirty caches taken with a
+	# full thirty move (mangled save) emptied
+	# thirty hexes and kept the whole purse. A
+	# cache pays only stepped on and every hex
+	# costs at least one, so the purse stands at
+	# most at the march the days paid less the
+	# caches taken; the caches stand, and an
+	# honest purse stands untouched.
+	expedition.move_left = mini(expedition.move_left,
+		maxi(Expedition.MOVE_PER_DAY * empire_day
+			- expedition.caches_taken.size(), 0))
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child
 	# carrying birth hp. Heal those records to identity

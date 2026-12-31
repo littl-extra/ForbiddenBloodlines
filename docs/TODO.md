@@ -5605,6 +5605,29 @@ does not ship. Introduce the consumers.
   in item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Move stands at taken caches together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Move stood at claimed road together and taken
+  caches at steps marched together, but each paid
+  the same march in full, so a day 1 record naming
+  thirty caches taken with a full thirty move
+  (mangled save) emptied thirty hexes and kept
+  the whole purse. A cache pays only stepped on
+  and every hex costs at least one, so the purse
+  stands at most at the march the days paid less
+  the caches taken; the caches stand, and a day 2
+  record honestly holding the same caches and
+  purse stands as control. Pin in test_empire,
+  red before green (327 PASS, 1 FAIL to 328/0);
+  render tool tools/cachemove_render.gd. 23 of 23
+  suites green, zero script errors (3,223 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 1 Move 0 at the Homestead,
+  buttons whole. INDEX regenerated (370 files).
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

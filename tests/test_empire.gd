@@ -6810,5 +6810,74 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_claimmove_save.json")
 
+	# Move stands at taken caches together
+	# (2026-12-30 watchdog): move stood at claimed
+	# road together and taken caches at steps
+	# marched together, but each paid the same
+	# march in full, so a day 1 record naming
+	# thirty caches taken with a full thirty move
+	# (mangled save) emptied thirty hexes and kept
+	# the whole purse. A cache pays only stepped
+	# on and every hex costs at least one, so the
+	# purse stands at most at the march the days
+	# paid less the caches taken; the caches
+	# stand, and a day 2 record honestly holding
+	# the same caches and purse stands as control.
+	var cachemove_probe = GameState.new()
+	cachemove_probe.new_game()
+	var named_cachemove := {}
+	for cx in range(0, 61):
+		for cy in range(60, 141):
+			if named_cachemove.size() >= 30:
+				continue
+			var cell := Vector2i(cx, cy)
+			if cachemove_probe.expedition.cache_at(cell) != "" \
+					and cachemove_probe.expedition \
+						._hex_distance(Vector2i(8, 100),
+							cell) <= 30:
+				named_cachemove["%d,%d" % [cx, cy]] = true
+	cachemove_probe.free()
+	var cachemove_file := FileAccess.open(
+		"user://test_cachemove_save.json",
+		FileAccess.WRITE)
+	cachemove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "move_left": 30,
+			"caches_taken": named_cachemove},
+		"homestead": {"day": 1}}))
+	cachemove_file.close()
+	var gs_cachemove_early = GameState.new()
+	var cachemove_early_ok: bool = \
+		gs_cachemove_early.load_game(
+			"user://test_cachemove_save.json")
+	cachemove_file = FileAccess.open(
+		"user://test_cachemove_save.json",
+		FileAccess.WRITE)
+	cachemove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"caches_taken": named_cachemove},
+		"homestead": {"day": 2}}))
+	cachemove_file.close()
+	var gs_cachemove_earned = GameState.new()
+	var cachemove_earned_ok: bool = \
+		gs_cachemove_earned.load_game(
+			"user://test_cachemove_save.json")
+	check("move stands at taken caches together",
+		named_cachemove.size() == 30
+		and cachemove_early_ok
+		and gs_cachemove_early.expedition \
+			.caches_taken.size() == 30
+		and gs_cachemove_early.expedition.move_left == 0
+		and cachemove_earned_ok
+		and gs_cachemove_earned.expedition \
+			.caches_taken.size() == 30
+		and gs_cachemove_earned.expedition.move_left \
+			== 30)
+	gs_cachemove_early.free()
+	gs_cachemove_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_cachemove_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
