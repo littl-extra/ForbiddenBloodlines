@@ -6559,5 +6559,71 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_roadmarched_save.json")
 
+
+	# Taken caches stand at steps marched together
+	# (2026-12-30 watchdog): taken stood at days
+	# marched by distance, but each cache inside
+	# that reach stood taken in full, so a day 1
+	# record naming forty caches taken (mangled
+	# save) emptied forty hexes and paid the timber
+	# bound for all of them on thirty move. A cache
+	# pays only stepped on and every hex costs at
+	# least one, so taken stands at most at the
+	# steps the days paid, nearest ground standing;
+	# a day 2 record honestly naming the same forty
+	# stands as control.
+	var steps_probe = GameState.new()
+	steps_probe.new_game()
+	var named_steps := {}
+	for cx in range(0, 61):
+		for cy in range(60, 141):
+			if named_steps.size() >= 40:
+				continue
+			var cell := Vector2i(cx, cy)
+			if steps_probe.expedition.cache_at(cell) != "" \
+					and steps_probe.expedition \
+						._hex_distance(Vector2i(8, 100),
+							cell) <= 30:
+				named_steps["%d,%d" % [cx, cy]] = true
+	steps_probe.free()
+	var steps_file := FileAccess.open(
+		"user://test_cachesteps_save.json",
+		FileAccess.WRITE)
+	steps_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"caches_taken": named_steps},
+		"homestead": {"day": 1}}))
+	steps_file.close()
+	var gs_steps_early = GameState.new()
+	var steps_early_ok: bool = \
+		gs_steps_early.load_game(
+			"user://test_cachesteps_save.json")
+	steps_file = FileAccess.open(
+		"user://test_cachesteps_save.json",
+		FileAccess.WRITE)
+	steps_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2,
+			"caches_taken": named_steps},
+		"homestead": {"day": 2}}))
+	steps_file.close()
+	var gs_steps_earned = GameState.new()
+	var steps_earned_ok: bool = \
+		gs_steps_earned.load_game(
+			"user://test_cachesteps_save.json")
+	check("taken caches stand at steps marched together",
+		named_steps.size() == 40
+		and steps_early_ok
+		and gs_steps_early.expedition \
+			.caches_taken.size() == 30
+		and steps_earned_ok
+		and gs_steps_earned.expedition \
+			.caches_taken.size() == 40)
+	gs_steps_early.free()
+	gs_steps_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_cachesteps_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

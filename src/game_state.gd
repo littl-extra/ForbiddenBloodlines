@@ -1568,6 +1568,35 @@ func load_game(path: String = SAVE_PATH) -> bool:
 						<= Expedition.MOVE_PER_DAY \
 							* empire_day:
 				caches_taken["%d,%d" % [cell_pos.x, cell_pos.y]] = true
+	# Taken caches stand at steps marched together:
+	# taken stood at days marched by distance, but
+	# every cache inside that reach stood taken in
+	# full, so a day 1 record naming forty caches
+	# taken (mangled save) emptied forty hexes and
+	# paid the timber bound for all of them on
+	# thirty move. A cache pays only stepped on and
+	# every hex costs at least one, so taken stands
+	# at most at the steps the days paid, nearest
+	# ground standing; an honest road stands
+	# untouched, and the timber bound below reads
+	# healed taken, never named taken.
+	var steps_paid := Expedition.MOVE_PER_DAY * empire_day
+	if caches_taken.size() > steps_paid:
+		var taken_keys: Array = caches_taken.keys()
+		taken_keys.sort_custom(func(a: String, b: String) -> bool:
+			var pa := a.split(",")
+			var pb := b.split(",")
+			var da := Expedition._hex_distance(
+				Vector2i(8, 100),
+				Vector2i(int(pa[0]), int(pa[1])))
+			var db := Expedition._hex_distance(
+				Vector2i(8, 100),
+				Vector2i(int(pb[0]), int(pb[1])))
+			return da < db if da != db else a < b)
+		var healed_taken: Dictionary = {}
+		for i in range(steps_paid):
+			healed_taken[taken_keys[i]] = true
+		caches_taken = healed_taken
 	expedition.caches_taken = caches_taken
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child

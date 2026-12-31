@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 365,
+ "file_count": 366,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14998,
-   "bytes": 449562
+   "lines": 15056,
+   "bytes": 450957
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5535,
-   "bytes": 263326,
+   "lines": 5557,
+   "bytes": 264346,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2537,
-   "bytes": 96450,
+   "lines": 2566,
+   "bytes": 97631,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6563,
-   "bytes": 253809,
+   "lines": 6629,
+   "bytes": 255930,
    "functions": [
     {
      "name": "check",
@@ -9876,6 +9876,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Cache save render (TODO 8): a cache gathered, saved, and reloaded stays taken, so the road pays once, ever. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cachesave_render.gd -- portrait"
+  },
+  {
+   "path": "tools/cachesteps_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2119,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Expedition",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/expedition.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cachesteps render (TODO 8): a day 1 record naming forty caches taken. Nearest thirty stand, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cachesteps_render.gd -- portrait"
   },
   {
    "path": "tools/capnamed_render.gd",

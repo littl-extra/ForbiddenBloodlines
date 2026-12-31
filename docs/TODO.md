@@ -5505,6 +5505,28 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in item
   8: patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Taken caches stand at steps marched together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Move stood at road marched together, but taken
+  caches stood at days marched by distance only,
+  so a day 1 record naming forty caches taken
+  (mangled save) emptied forty hexes and paid the
+  timber bound for all of them on thirty move.
+  A cache pays only stepped on and every hex
+  costs at least one, so taken stands at most at
+  the steps the days paid, nearest ground
+  standing; a day 2 record honestly naming the
+  same forty stands as control. Pin in
+  test_empire, red before green (323 PASS, 1 FAIL
+  to 324/0); render tool tools/cachesteps_render.gd.
+  23 of 23 suites green, zero script errors (3,163
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30 at the Homestead,
+  buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
