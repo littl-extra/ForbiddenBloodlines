@@ -1552,6 +1552,57 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		maxi(Expedition.MOVE_PER_DAY * empire_day
 			- _claim_road(standing_places,
 				expedition.warband_pos), 0))
+	# Cleared dens stand at road marched together
+	# (2026-12-31 watchdog): claimed ground stood at
+	# road marched together, but a won den paid
+	# nothing, so a day 1 record naming Thorn, Bog,
+	# and Night dens won with a full thirty move
+	# (mangled save) emptied ground a hundred
+	# forty-two hexes east and kept the whole
+	# purse. A den is won standing on its hex and
+	# every hex costs at least one, so the shortest
+	# tree through home, the warband, claimed
+	# ground, and won dens bounds the road marched
+	# from below: dens stand nearest first while
+	# the tree fits the march the days paid, a den
+	# past the road refills, and the purse stands
+	# at most at what the march left past the tree.
+	# Won dens then stand with claimed ground in
+	# standing_places, so the cache and fog trees
+	# below pay the same road. An honest conquest
+	# stands untouched: its tree fits the march
+	# that paid it by construction.
+	var won_dens: Array = []
+	for node in expedition.nodes:
+		if String(node.get("kind", "")) == "den" \
+				and (int(node.get("respawn_days", 0)) > 0
+					or node.get("cleared") == true):
+			won_dens.append(node)
+	won_dens.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			var da := Expedition._hex_distance(
+				Vector2i(8, 100), a["pos"])
+			var db := Expedition._hex_distance(
+				Vector2i(8, 100), b["pos"])
+			return da < db if da != db \
+				else String(a["id"]) < String(b["id"]))
+	var den_march := Expedition.MOVE_PER_DAY * empire_day
+	var den_tree := _stood_tree(
+		[Vector2i(8, 100), expedition.warband_pos]
+			+ standing_places, den_march)
+	for node in won_dens:
+		var trial: Array = [Vector2i(8, 100),
+			expedition.warband_pos] + standing_places
+		trial.append(node["pos"])
+		var trial_tree := _stood_tree(trial, den_march)
+		if trial_tree <= den_march:
+			standing_places.append(node["pos"])
+			den_tree = trial_tree
+		else:
+			node["respawn_days"] = 0
+			node["cleared"] = false
+	expedition.move_left = mini(expedition.move_left,
+		maxi(den_march - den_tree, 0))
 	# Ascension wins are earned at load too: wins
 	# loaded as named, so a record naming five wins
 	# (mangled save) with no stronghold claimed
@@ -1565,6 +1616,41 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.ascension_wins = SaveClean.clamped_int(
 		saved_exp.get("ascension_wins"), 0, 999, 0) \
 		if expedition.spire_unlocked() else 0
+	# Ascension wins stand at road marched together
+	# (2026-12-31 watchdog): wins stood past the
+	# Spire gate and dens stood at the road marched,
+	# but a win paid no road, so a day 9 record
+	# naming both strongholds claimed and two wins
+	# with a full thirty move (mangled save) held
+	# wins from a Spire no march reached: the tree
+	# through home and both holds runs 262 of the
+	# 270 the days paid, through the Spire 298. A
+	# win is won standing on the Spire hex and
+	# every hex costs at least one, so the shortest
+	# tree through home, the warband, stood ground,
+	# and the Spire bounds the road marched from
+	# below: past it the wins leave and the holds
+	# stand, inside it the Spire joins stood ground
+	# for the cache and fog trees below and the
+	# purse stands at most at what the march left
+	# past the tree. One standing pays every win:
+	# the Spire refights from its own hex. An honest
+	# ascension stands untouched, its tree fits the
+	# march that paid it by construction.
+	if expedition.ascension_wins > 0:
+		var spire_pos: Vector2i = expedition \
+			.node_by_id("spire")["pos"]
+		var spire_tree := _stood_tree(
+			[Vector2i(8, 100), expedition.warband_pos]
+				+ standing_places + [spire_pos],
+			den_march)
+		if spire_tree > den_march:
+			expedition.ascension_wins = 0
+		else:
+			standing_places.append(spire_pos)
+			expedition.move_left = mini(
+				expedition.move_left,
+				maxi(den_march - spire_tree, 0))
 	# Cores and catalysts are earned at load too:
 	# wins stood only past the Spire gate, but the
 	# pantry loaded as named, so a record naming
@@ -1897,16 +1983,104 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# untouched. The reach is read off healed fog,
 	# never named fog.
 	var fog_reach := 0
+	var fog_ends: Array = []
+	var fog_end_vals: Array = []
 	for key in expedition.explored:
 		var parts := String(key).split(",")
 		if parts.size() != 2:
 			continue
+		var cell := Vector2i(int(parts[0]),
+			int(parts[1]))
 		fog_reach = maxi(fog_reach,
 			Expedition._hex_distance(
-				Vector2i(8, 100),
-				Vector2i(int(parts[0]),
-					int(parts[1])))
+				Vector2i(8, 100), cell)
 				- Expedition.REVEAL_RADIUS - 1)
+		var axial_q := cell.x \
+			- (cell.y - (cell.y & 1)) / 2
+		var axial_s := -axial_q - cell.y
+		var end_vals := [axial_q, -axial_q,
+			cell.y, -cell.y, axial_s, -axial_s]
+		for i in range(end_vals.size()):
+			if fog_ends.size() <= i:
+				fog_ends.append(cell)
+				fog_end_vals.append(end_vals[i])
+			elif int(end_vals[i]) \
+					> int(fog_end_vals[i]):
+				fog_ends[i] = cell
+				fog_end_vals[i] = end_vals[i]
+	# Move stands at explored extremes together:
+	# move stood at the farthest explored cell, but
+	# opposite extremes each paid that reach in
+	# full, so a day 2 record naming ground
+	# thirty-four hexes north and thirty-four south
+	# explored with a full thirty move (mangled
+	# save) saw both ends of the country and kept
+	# the whole purse. Each extreme was seen from a
+	# hex stepped on within sight, so the shortest
+	# tree through home and both extremes, less
+	# sight at each end, bounds the road marched
+	# from below; the purse stands at most at the
+	# march the days paid less that tree, the
+	# explored ground stands, and an honest purse
+	# stands untouched. The axial extremes are the
+	# ends any road is judged by, so six cells
+	# carry the bound however much fog stands.
+	# Move stands at explored ground and stood
+	# ground together (2026-12-31 watchdog): the
+	# extremes tree hung off home alone, so a day 2
+	# record naming ground thirty hexes north
+	# explored and a cache taken thirty-two hexes
+	# south (mangled save) paid each end of the
+	# country separately and kept nearly the whole
+	# purse on sixty move. The warband, claimed
+	# ground, and taken caches were stood on, and
+	# each extreme was seen from within sight, so
+	# one tree through all of them, less sight at
+	# each end, bounds the road marched from below;
+	# the explored ground and the cache stand, and
+	# an honest purse stands untouched.
+	var fog_stood: Array = [Vector2i(8, 100),
+		expedition.warband_pos]
+	fog_stood.append_array(standing_places)
+	for key in expedition.caches_taken:
+		var cparts := String(key).split(",")
+		if cparts.size() == 2:
+			fog_stood.append(Vector2i(
+				int(cparts[0]), int(cparts[1])))
+	var fog_sight := Expedition.REVEAL_RADIUS + 1
+	# Move stands at every explored extreme together
+	# (2026-12-31 watchdog): extremes stood in pairs
+	# and triples, but a fourth extreme paid only
+	# what triples already charged, so a day 3 record
+	# naming ground thirty-one hexes north, thirty
+	# south, east, and northwest explored with a full thirty move
+	# (mangled save) saw four ends of the country and
+	# kept twelve on ninety move. The six axial
+	# extremes are the ends any road is judged by, so
+	# every subset of them stands in one tree through
+	# stood ground, less sight at each end; no count
+	# of extremes pays less than the tree that saw
+	# them all, the explored ground stands, and an
+	# honest purse stands untouched.
+	var fog_unique: Array = []
+	for end_cell in fog_ends:
+		if not fog_unique.has(end_cell):
+			fog_unique.append(end_cell)
+	for mask in range(1, 1 << fog_unique.size()):
+		var fog_trial: Array = fog_stood.duplicate()
+		var ends := 0
+		for i in range(fog_unique.size()):
+			if mask & (1 << i):
+				fog_trial.append(fog_unique[i])
+				ends += 1
+		if ends < 2:
+			continue
+		fog_reach = maxi(fog_reach,
+			_stood_tree(fog_trial,
+				Expedition.MOVE_PER_DAY
+					* empire_day
+					+ ends * fog_sight)
+				- ends * fog_sight)
 	expedition.move_left = mini(expedition.move_left,
 		maxi(Expedition.MOVE_PER_DAY * empire_day
 			- fog_reach, 0))
@@ -2421,6 +2595,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				recipe_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				eggs_cooked += egg_cost
+	var egg_named := int(inventory.get("egg", 0))
 	inventory["egg"] = mini(
 		int(inventory.get("egg", 0)),
 		maxi(Homestead.HEN_COUNT * 3 * empire_day
@@ -2456,6 +2631,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				flour_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				flour_baked += flour_cost
+	var flour_named := int(inventory.get("flour", 0))
 	inventory["flour"] = mini(
 		int(inventory.get("flour", 0)),
 		maxi(int(720.0 / Homestead.MILL_SECONDS)
@@ -2485,6 +2661,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		wheat_milled += int((Homestead.RECIPES.get(
 			String(waiting), {}).get("inputs", {})
 			as Dictionary).get("wheat", 0))
+	var wheat_named := int(inventory.get("wheat", 0))
 	var wheat_grow := float(Homestead.CROPS["wheat"]
 		.get("grow_seconds", 0.0))
 	if wheat_grow > 0.0:
@@ -2528,6 +2705,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				turnip_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				turnips_cooked += turnip_cost
+	var turnip_named := int(inventory.get("turnip", 0))
 	var turnip_grow := float(Homestead.CROPS["turnip"]
 		.get("grow_seconds", 0.0))
 	if turnip_grow > 0.0:
@@ -2571,6 +2749,8 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				pepper_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				peppers_cooked += pepper_cost
+	var pepper_named := int(
+		inventory.get("ember_pepper", 0))
 	var pepper_grow := float(
 		Homestead.CROPS["ember_pepper"]
 			.get("grow_seconds", 0.0))
@@ -2857,6 +3037,450 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("fiber", 0)),
 		maxi(int(timber_paid.get("fiber", 0))
 			- crafted_total, 0))
+	# Pantry meals stand at meals eaten together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# bakes lived in full, but a day 4 record naming
+	# forty-eight bread beside a full-bond creature,
+	# a retired pair, and two bread queued (mangled
+	# save) held sixty bakes of the forty-eight the
+	# one oven paid. Every bond point ate a favorite
+	# meal, retired parents ate theirs before they
+	# retired, every fusion ate its meal, and queued
+	# meals are bakes already spent, so held meals
+	# stand at what is left of the bakes the days
+	# paid, first meals standing. Roster, codex, and
+	# queue stand at their own bounds above first,
+	# so this reads healed creatures and cooking,
+	# never named ones; plain meals eaten only raise
+	# what was baked, so an honest pantry stands.
+	var meals_eaten := codex.size() / 2
+	for creature in expedition.roster + codex:
+		meals_eaten += int(creature.get("bond", 0))
+	var meals_queued := 0
+	for waiting in homestead.stations.get(
+			"oven", {}).get("queue", []):
+		if String(waiting) in Homestead.MEALS:
+			meals_queued += 1
+	var meals_left := maxi(
+		int(720.0 / Homestead.BAKE_SECONDS)
+			* empire_day - meals_eaten - meals_queued,
+		0)
+	for meal in Homestead.MEALS:
+		var held_meal := mini(
+			int(inventory.get(meal, 0)), meals_left)
+		inventory[meal] = held_meal
+		meals_left -= held_meal
+	# Pantry flour stands at meals eaten together
+	# (2026-12-31 watchdog): pantry wheat stood at
+	# flour that stands, but pantry flour was cut
+	# against bread named before this heal, so a
+	# day 4 record naming fifty-five flour beside
+	# forty-eight bread, a full-bond Kiln, a retired
+	# Briar and Shell pair, and two bread queued
+	# (mangled save) lost its flour to twelve bread
+	# the heal itself removed. Baked flour stands
+	# last, off the bread that stands: held and
+	# queued bread is the flour already spent, read
+	# off the recipes, and the flour heals below
+	# read the flour named before the baked cut;
+	# an honest pantry stands untouched.
+	flour_baked = 0
+	for recipe_id in Homestead.RECIPES:
+		var standing_flour := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("flour", 0))
+		if standing_flour <= 0:
+			continue
+		flour_baked += standing_flour * int(
+			inventory.get(recipe_id, 0))
+		var standing_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				standing_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				flour_baked += standing_flour
+	# Pantry eggs stand at meals eaten together
+	# (2026-12-31 watchdog): pantry flour stood at
+	# meals eaten together, but pantry eggs were cut
+	# against elixirs named before this heal, so a
+	# day 4 record naming ten eggs beside forty-eight
+	# elixirs, a full-bond Kiln, a retired Briar and
+	# Shell pair, and two elixirs queued (mangled
+	# save) lost its eggs to twelve elixirs the heal
+	# itself removed. Cooked eggs stand last, off the
+	# meals that stand: held and queued meals is the
+	# eggs already spent, read off the recipes, and
+	# the egg heal below reads the eggs named before
+	# the cooked cut; an honest pantry stands.
+	eggs_cooked = 0
+	for recipe_id in Homestead.RECIPES:
+		var standing_eggs := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("egg", 0))
+		if standing_eggs <= 0:
+			continue
+		eggs_cooked += standing_eggs * int(
+			inventory.get(recipe_id, 0))
+		var egg_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				egg_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				eggs_cooked += standing_eggs
+	# Pantry turnips stand at meals eaten together
+	# (2026-12-31 watchdog): pantry eggs stood at
+	# meals eaten together, but pantry turnips were
+	# cut against elixirs named before this heal, so
+	# a day 4 record naming eighty-four turnips
+	# beside forty-eight elixirs, a full-bond Kiln,
+	# a retired Briar and Shell pair, and two
+	# elixirs queued (mangled save) lost its turnips
+	# to twelve elixirs the heal itself removed.
+	# Cooked turnips stand last, off the meals that
+	# stand: held and queued meals is the turnips
+	# already spent, read off the recipes, and the
+	# turnip heal below reads the turnips named
+	# before the cooked cut; an honest pantry stands.
+	turnips_cooked = 0
+	for recipe_id in Homestead.RECIPES:
+		var standing_turnips := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("turnip", 0))
+		if standing_turnips <= 0:
+			continue
+		turnips_cooked += standing_turnips * int(
+			inventory.get(recipe_id, 0))
+		var turnip_meal_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				turnip_meal_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				turnips_cooked += standing_turnips
+	# Pantry ember peppers stand at meals eaten
+	# together (2026-12-31 watchdog): pantry turnips
+	# stood at meals eaten together, but pantry
+	# peppers were cut against skewers named before
+	# this heal, so a day 4 record naming
+	# twenty-three peppers beside forty-eight
+	# skewers, a full-bond Kiln, a retired Briar and
+	# Shell pair, and two skewers queued (mangled
+	# save) lost its peppers to twelve skewers the
+	# heal itself removed. Cooked peppers stand
+	# last, off the meals that stand: held and
+	# queued meals is the peppers already spent,
+	# read off the recipes, and the pepper heal
+	# below reads the peppers named before the
+	# cooked cut; an honest pantry stands.
+	peppers_cooked = 0
+	for recipe_id in Homestead.RECIPES:
+		var standing_peppers := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("ember_pepper", 0))
+		if standing_peppers <= 0:
+			continue
+		peppers_cooked += standing_peppers * int(
+			inventory.get(recipe_id, 0))
+		var pepper_meal_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				pepper_meal_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				peppers_cooked += standing_peppers
+	# Pantry stands at fusion meal eaten together
+	# (2026-12-31 watchdog): pantry ingredients stood
+	# at bond meals eaten together, but every fusion
+	# also ate a parent's favorite meal, so a day 4
+	# record naming forty-eight eggs beside a
+	# full-bond Gale and a retired Gale pair (mangled
+	# save) held the omelet eggs twice. Same tier, the
+	# meal was either parent's favorite, so each
+	# ingredient stands at the least either could
+	# have eaten; a graft ate the higher tier
+	# parent's favorite exactly. Codex pairs stand at
+	# their own bounds above first, so this reads
+	# healed parents, never named ones; an honest
+	# pantry already paid the meal and stands.
+	var fusion_eaten := {}
+	var pair_index := 0
+	while pair_index + 1 < codex.size():
+		var parent_a: Dictionary = codex[pair_index]
+		var parent_b: Dictionary = codex[pair_index + 1]
+		pair_index += 2
+		var tier_a := int(parent_a.get("tier", 1))
+		var tier_b := int(parent_b.get("tier", 1))
+		var meal_parents := [parent_a, parent_b]
+		if tier_a != tier_b:
+			meal_parents = [parent_a if tier_a > tier_b \
+				else parent_b]
+		var meal_inputs: Array = []
+		for parent in meal_parents:
+			var meal_favorite := String(
+				Bloodlines.FAVORITE_MEAL.get(
+					String(parent.get("dominant", "")), ""))
+			meal_inputs.append(
+				(Homestead.RECIPES.get(meal_favorite, {})
+					.get("inputs", {}) as Dictionary))
+		var meal_items := {}
+		for inputs in meal_inputs:
+			for item in inputs:
+				meal_items[item] = true
+		for item in meal_items:
+			var least := -1
+			for inputs in meal_inputs:
+				var amount := int(inputs.get(item, 0))
+				least = amount if least < 0 \
+					else mini(least, amount)
+			fusion_eaten[item] = int(
+				fusion_eaten.get(item, 0)) + least
+	# Pantry eggs stand at eggs eaten together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# meals eaten together, but pantry eggs stood
+	# at eggs cooked into held and queued meals
+	# only, so a day 4 record naming forty-eight
+	# eggs beside a full-bond Gale, a retired Gale,
+	# and a retired Mire (mangled save) held the
+	# eggs their bond meals ate twice. Every bond
+	# point ate the bloodline's favorite and only
+	# a favorite builds bond, so Gale bond ate
+	# omelets and Mire bond ate elixirs, read off
+	# the recipes; the creatures stand and the
+	# pantry stands at what is left of what the
+	# hens laid. Roster and codex stand at their
+	# own bounds above first, so this reads healed
+	# creatures, never named ones; plain meals
+	# eaten only raise what was cooked, so an
+	# honest pantry stands untouched.
+	var eggs_eaten := int(fusion_eaten.get("egg", 0))
+	for creature in expedition.roster + codex:
+		var favorite := String(
+			Bloodlines.FAVORITE_MEAL.get(
+				String(creature.get("dominant", "")), ""))
+		var favorite_eggs := int(
+			(Homestead.RECIPES.get(favorite, {})
+				.get("inputs", {}) as Dictionary)
+				.get("egg", 0))
+		eggs_eaten += favorite_eggs \
+			* int(creature.get("bond", 0))
+	inventory["egg"] = mini(egg_named,
+		maxi(Homestead.HEN_COUNT * 3 * empire_day
+			- eggs_waiting - eggs_cooked - eggs_eaten, 0))
+	# Pantry turnips stand at turnips eaten together
+	# (2026-12-31 watchdog): pantry eggs stood at
+	# eggs eaten together, but pantry turnips stood
+	# at turnips cooked into held and queued meals
+	# only, so a day 4 record naming 128 turnips
+	# beside a full-bond Briar, a retired Briar, and
+	# a retired Mire (mangled save) held the turnips
+	# their bond meals ate twice. Every bond point
+	# ate the bloodline's favorite and only a
+	# favorite builds bond, so Briar bond ate stews
+	# and Mire bond ate elixirs, read off the
+	# recipes; the creatures stand and the pantry
+	# stands at what is left of the harvest. Roster
+	# and codex stand at their own bounds above
+	# first, so this reads healed creatures, never
+	# named ones; plain meals eaten only raise what
+	# was cooked, so an honest pantry stands.
+	var turnips_eaten := int(fusion_eaten.get("turnip", 0))
+	for creature in expedition.roster + codex:
+		var turnip_favorite := String(
+			Bloodlines.FAVORITE_MEAL.get(
+				String(creature.get("dominant", "")), ""))
+		var favorite_turnips := int(
+			(Homestead.RECIPES.get(turnip_favorite, {})
+				.get("inputs", {}) as Dictionary)
+				.get("turnip", 0))
+		turnips_eaten += favorite_turnips \
+			* int(creature.get("bond", 0))
+	if turnip_grow > 0.0:
+		inventory["turnip"] = mini(
+			turnip_named,
+			maxi(int(720.0 / turnip_grow
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - turnips_cooked
+				- turnips_eaten, 0))
+	# Pantry flour stands at flour eaten together
+	# (2026-12-31 watchdog): pantry turnips stood at
+	# turnips eaten together, but pantry flour stood
+	# at flour baked into held and queued bread only,
+	# so a day 4 record naming 96 flour beside a
+	# full-bond Shell, a retired Shell, and a retired
+	# Shell (mangled save) held the flour their bond
+	# bread ate twice. Every bond point ate the
+	# bloodline's favorite and only a favorite builds
+	# bond, so Shell bond ate bread, read off the
+	# recipes; the creatures stand and the pantry
+	# stands at what is left of what the mill ground.
+	# Roster and codex stand at their own bounds
+	# above first, so this reads healed creatures,
+	# never named ones; plain meals eaten only raise
+	# what was baked, so an honest pantry stands.
+	var flour_eaten := int(fusion_eaten.get("flour", 0))
+	for creature in expedition.roster + codex:
+		var flour_favorite := String(
+			Bloodlines.FAVORITE_MEAL.get(
+				String(creature.get("dominant", "")), ""))
+		var favorite_flour := int(
+			(Homestead.RECIPES.get(flour_favorite, {})
+				.get("inputs", {}) as Dictionary)
+				.get("flour", 0))
+		flour_eaten += favorite_flour \
+			* int(creature.get("bond", 0))
+	inventory["flour"] = mini(flour_named,
+		maxi(int(720.0 / Homestead.MILL_SECONDS)
+			* empire_day - flour_baked
+			- flour_eaten, 0))
+	# Pantry ember peppers stand at peppers eaten
+	# together (2026-12-31 watchdog): pantry flour
+	# stood at flour eaten together, but pantry
+	# peppers stood at peppers cooked into held and
+	# queued skewers only, so a day 4 record naming
+	# 64 peppers beside a full-bond Kiln, a retired
+	# Kiln, and a retired Kiln (mangled save) held
+	# the peppers their bond skewers ate twice.
+	# Every bond point ate the bloodline's favorite
+	# and only a favorite builds bond, so Kiln bond
+	# ate skewers, read off the recipes; the
+	# creatures stand and the pantry stands at what
+	# is left of the harvest. Roster and codex stand
+	# at their own bounds above first, so this reads
+	# healed creatures, never named ones; plain
+	# meals eaten only raise what was cooked, so an
+	# honest pantry stands untouched.
+	var peppers_eaten := int(fusion_eaten.get("ember_pepper", 0))
+	for creature in expedition.roster + codex:
+		var pepper_favorite := String(
+			Bloodlines.FAVORITE_MEAL.get(
+				String(creature.get("dominant", "")), ""))
+		var favorite_peppers := int(
+			(Homestead.RECIPES.get(pepper_favorite, {})
+				.get("inputs", {}) as Dictionary)
+				.get("ember_pepper", 0))
+		peppers_eaten += favorite_peppers \
+			* int(creature.get("bond", 0))
+	if pepper_grow > 0.0:
+		inventory["ember_pepper"] = mini(
+			pepper_named,
+			maxi(int(720.0 / pepper_grow
+					* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - peppers_cooked
+				- peppers_eaten, 0))
+	# Pantry raw meat stands at meat eaten together
+	# (2026-12-31 watchdog): pantry peppers stood at
+	# peppers eaten together, but pantry meat stood
+	# at meat cooked into held and queued meals only,
+	# so a day 4 record naming 584 raw meat beside a
+	# full-bond Fang, a retired Fang, and a retired
+	# Kiln (mangled save) held the meat their bond
+	# meals ate twice. Every bond point ate the
+	# bloodline's favorite and only a favorite builds
+	# bond, so Fang bond ate roast meat and Kiln bond
+	# ate skewers, read off the recipes; the
+	# creatures stand and the pantry stands at what
+	# is left of what kills and hunts paid. Roster
+	# and codex stand at their own bounds above
+	# first, so this reads healed creatures, never
+	# named ones; plain meals eaten only raise what
+	# was cooked, so an honest pantry stands.
+	var meat_eaten := int(fusion_eaten.get("raw_meat", 0))
+	for creature in expedition.roster + codex:
+		var meat_favorite := String(
+			Bloodlines.FAVORITE_MEAL.get(
+				String(creature.get("dominant", "")), ""))
+		var favorite_meat := int(
+			(Homestead.RECIPES.get(meat_favorite, {})
+				.get("inputs", {}) as Dictionary)
+				.get("raw_meat", 0))
+		meat_eaten += favorite_meat \
+			* int(creature.get("bond", 0))
+	inventory["raw_meat"] = mini(
+		int(inventory.get("raw_meat", 0)),
+		maxi(meat_paid * empire_day - meat_cooked
+			- meat_eaten, 0))
+	# Pantry wheat stands at wheat eaten together
+	# (2026-12-31 watchdog): pantry meat stood at
+	# meat eaten together, and pantry flour at flour
+	# eaten together, but pantry wheat stood at wheat
+	# milled into held flour, held and queued bread,
+	# and queued milling only, so a day 4 record
+	# naming 128 wheat beside a full-bond Shell, a
+	# retired Shell, and a retired Shell (mangled
+	# save) held the wheat their bond bread ate
+	# twice. Every bond point ate the bloodline's
+	# favorite and only a favorite builds bond, so
+	# Shell bond ate bread, its flour milled from
+	# wheat, read off the recipes; the creatures
+	# stand and the pantry stands at what is left of
+	# the harvest. Roster and codex stand at their
+	# own bounds above first, so this reads healed
+	# creatures, never named ones; plain meals eaten
+	# only raise what was milled, so an honest pantry
+	# stands untouched.
+	var wheat_eaten := flour_eaten * int(
+		(Homestead.RECIPES.get("flour", {})
+			.get("inputs", {}) as Dictionary)
+			.get("wheat", 0))
+	if wheat_grow > 0.0:
+		inventory["wheat"] = mini(
+			int(inventory.get("wheat", 0)),
+			maxi(int(720.0 / wheat_grow
+				* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - wheat_milled
+				- wheat_eaten, 0))
+	# Pantry flour stands at flour queued together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# meals eaten together with the oven queue
+	# counted, but pantry flour stood at flour baked
+	# and eaten only, so a day 2 record naming
+	# forty-eight flour beside twenty-four flour
+	# queued at the mill (mangled save) held
+	# seventy-two flour the one mill ground at most
+	# forty-eight of. The queue stands at its own
+	# bound above first, and the pantry stands at
+	# what is left of what the mill ground; an
+	# honest pantry stands untouched.
+	var flour_queued := 0
+	for waiting in homestead.stations.get(
+			"mill", {}).get("queue", []):
+		if String(waiting) == "flour":
+			flour_queued += 1
+	inventory["flour"] = mini(
+		int(inventory.get("flour", 0)),
+		maxi(int(720.0 / Homestead.MILL_SECONDS)
+			* empire_day - flour_baked
+			- flour_eaten - flour_queued, 0))
+	# Pantry wheat stands at flour queued together
+	# (2026-12-31 watchdog): pantry flour stood at
+	# flour queued together, but pantry wheat was
+	# cut against the flour named before the eaten
+	# and queued heals, so a day 2 record naming
+	# sixteen wheat beside forty-eight flour and
+	# twenty-four flour queued (mangled save) lost
+	# its wheat to flour the heal itself removed.
+	# Wheat stands last, off the flour that stands:
+	# held, baked, and queued flour plus eaten
+	# flour is the wheat already spent, read off
+	# the recipes; an honest pantry stands.
+	if wheat_grow > 0.0:
+		var wheat_spent := (int(inventory.get(
+				"flour", 0)) + flour_baked
+			+ flour_queued) * int(
+			(Homestead.RECIPES.get("flour", {})
+				.get("inputs", {}) as Dictionary)
+				.get("wheat", 0))
+		inventory["wheat"] = mini(wheat_named,
+			maxi(int(720.0 / wheat_grow
+					* float(Homestead.PLOT_COUNT * 2))
+				* empire_day - wheat_spent
+				- wheat_eaten, 0))
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

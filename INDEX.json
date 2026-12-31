@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 374,
+ "file_count": 394,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 15259,
-   "bytes": 456052
+   "lines": 15819,
+   "bytes": 470755
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5748,
-   "bytes": 273067,
+   "lines": 6289,
+   "bytes": 298705,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2878,
-   "bytes": 108585,
+   "lines": 3502,
+   "bytes": 133505,
    "functions": [
     {
      "name": "_ready",
@@ -5822,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 7147,
-   "bytes": 274619,
+   "lines": 8540,
+   "bytes": 324480,
    "functions": [
     {
      "name": "check",
@@ -10628,6 +10628,34 @@
    "doc": "Daystate render (TODO 8): a mangled record naming junk meal_rest/work_toggle and a hunt_timer past a day, beside an honest resting Tireless hunter. The heal stands day state real; the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/daystate_render.gd -- portrait"
   },
   {
+   "path": "tools/denroad_render.gd",
+   "kind": "gd",
+   "lines": 79,
+   "bytes": 2282,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Denroad render (TODO 8): a day 1 record naming Thorn, Bog, and Night dens won with a full thirty move. Thorn and Bog stand won, Night refills past the road, the purse stands at thirteen, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/denroad_render.gd -- portrait"
+  },
+  {
    "path": "tools/dressing_render.gd",
    "kind": "gd",
    "lines": 52,
@@ -10849,6 +10877,34 @@
    "doc": "Eggday render (TODO 8): a day 1 save naming a million eggs waiting on one hen. A hen lays three a day, so waiting heals to three at load; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggday_render.gd -- portrait"
   },
   {
+   "path": "tools/eggeaten_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2086,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggeaten render (TODO 8): a day 4 save naming forty-eight eggs beside a full-bond Gale, a retired Gale, and a retired Mire. The creatures stand, so the pantry eggs stand at thirty-three of the forty-eight laid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggeaten_render.gd -- portrait"
+  },
+  {
    "path": "tools/egglived_render.gd",
    "kind": "gd",
    "lines": 61,
@@ -10903,6 +10959,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Eggload render (TODO 8): a day 20 save naming fifty eggs waiting on one hen. Three a day laid pays sixty, so waiting stands whole through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggload_render.gd -- portrait"
+  },
+  {
+   "path": "tools/eggmeal_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2269,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Eggmeal render (TODO 8): a day 4 save naming 10 eggs beside 48 elixirs, a full-bond Kiln, a retired Briar and Shell pair, and 2 elixirs queued. Elixirs stand at 36, the eggs honestly stand at 10; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/eggmeal_render.gd -- portrait"
   },
   {
    "path": "tools/eggpantry_render.gd",
@@ -11276,6 +11360,62 @@
    "doc": "Flourbaked render (TODO 8): a day 1 save naming twenty-four flour beside eight bread and four bread queued. Baked and queued flour stand, so the pantry flour stands at twelve while the baking stands; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/flourbaked_render.gd -- portrait"
   },
   {
+   "path": "tools/floureaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2092,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Floureaten render (TODO 8): a day 4 save naming 96 flour beside a full-bond Shell, a retired Shell, and a retired Shell. The creatures stand, so the pantry flour stands at 87 of the 96 ground; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/floureaten_render.gd -- portrait"
+  },
+  {
+   "path": "tools/flourmeal_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2288,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Flourmeal render (TODO 8): a day 4 save naming 55 flour beside 48 bread, a full-bond Kiln, a retired Briar and Shell pair, and 2 bread queued. Bread stands at 36, the flour honestly stands at 55; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/flourmeal_render.gd -- portrait"
+  },
+  {
    "path": "tools/flourpantry_render.gd",
    "kind": "gd",
    "lines": 59,
@@ -11302,6 +11442,90 @@
    ],
    "extends": "SceneTree",
    "doc": "Flourpantry render (TODO 8): a day 1 save naming a million pantry flour. Pantry flour stands at grinds lived, so twenty-four stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/flourpantry_render.gd -- portrait"
+  },
+  {
+   "path": "tools/flourqueued_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2084,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Flourqueued render (TODO 8): a day 2 save naming 48 flour beside 24 flour queued at the mill. The queue stands, so pantry flour stands at 24 of the 48 the mill ground; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/flourqueued_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogcache_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2024,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 16,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 20,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogcache render (TODO 8): a day 2 record naming ground thirty hexes north explored and a cache taken thirty-two hexes south with a full thirty move. The explored ground and the cache stand, the purse stands at two, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogcache_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogends_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 1974,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogends render (TODO 8): a day 2 record naming ground thirty-four hexes north and thirty-four south explored with a full thirty move. The explored ground stands, the purse stands at zero, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogends_render.gd -- portrait"
   },
   {
    "path": "tools/fogfeet_render.gd",
@@ -11360,6 +11584,34 @@
    "doc": "Fogmove render (TODO 8): a day 1 record naming ground thirty-four hexes east explored with a full thirty move. The explored ground stands, the purse stands at zero, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogmove_render.gd -- portrait"
   },
   {
+   "path": "tools/fogquad_render.gd",
+   "kind": "gd",
+   "lines": 71,
+   "bytes": 2129,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogtri render (TODO 8): a day 3 record naming ground thirty hexes north, south, and east explored with a full thirty move. The explored ground stands, the purse stands at twelve, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogquad_render.gd -- portrait"
+  },
+  {
    "path": "tools/fogroad_render.gd",
    "kind": "gd",
    "lines": 65,
@@ -11416,6 +11668,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Fogsteps render (TODO 8): a day 1 record naming the whole fog disc explored. A disc a step plus home stands, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogsteps_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogtri_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2043,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogtri render (TODO 8): a day 3 record naming ground thirty hexes north, south, and east explored with a full thirty move. The explored ground stands, the purse stands at twelve, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogtri_render.gd -- portrait"
   },
   {
    "path": "tools/forbidcore_render.gd",
@@ -11560,6 +11840,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Fuse meal render (TODO 8): a full-bond pair and an empty pantry, so the objective names the favorite meal to cook instead of sending the pair to the Lab to be refused. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fusemeal_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fusioneaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2108,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fusioneaten render (TODO 8): a day 4 save naming 48 eggs beside a full-bond Gale and a retired Gale pair. The creatures stand, so the pantry eggs stand at 28 of the 48 hens laid, bond and fusion omelets paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fusioneaten_render.gd -- portrait"
   },
   {
    "path": "tools/futureid_render.gd",
@@ -12666,6 +12974,34 @@
    "doc": "Meal-credit render (TODO 8): a resolve at the Thorn Den naming the fielded Briar as Tireless with meal_rest set. Core joins it with no meal credit. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealcredit_render.gd -- portrait"
   },
   {
+   "path": "tools/mealeaten_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2276,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Mealeaten render (TODO 8): a day 4 save naming forty-eight bread beside a full-bond creature, a retired pair, and two bread queued. The creatures and queue stand, so the pantry bread stands at thirty-six of the forty-eight bakes paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/mealeaten_render.gd -- portrait"
+  },
+  {
    "path": "tools/mealpantry_render.gd",
    "kind": "gd",
    "lines": 59,
@@ -12720,6 +13056,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Meatcooked render (TODO 8): a day 1 save naming eighty-six raw meat beside six roast, four skewers, and two roast queued. The cooking stands, so the pantry meat stands at seventy-four while the meals stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meatcooked_render.gd -- portrait"
+  },
+  {
+   "path": "tools/meateaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2105,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Meateaten render (TODO 8): a day 4 save naming 584 raw meat beside a full-bond Fang, a retired Fang, and a retired Kiln. The creatures stand, so the pantry meat stands at 575 of the 584 kills and hunts paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meateaten_render.gd -- portrait"
   },
   {
    "path": "tools/meatpantry_render.gd",
@@ -13763,6 +14127,62 @@
    "doc": "Peppercooked render (TODO 8): a day 1 save naming sixteen ember peppers beside eight skewers and two skewers queued. The cooking stands, so the pantry peppers stand at six while the skewers stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/peppercooked_render.gd -- portrait"
   },
   {
+   "path": "tools/peppereaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2129,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Peppereaten render (TODO 8): a day 4 save naming 64 ember peppers beside a full-bond Kiln, a retired Kiln, and a retired Kiln. The creatures stand, so the pantry peppers stand at 55 of the 64 harvested; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/peppereaten_render.gd -- portrait"
+  },
+  {
+   "path": "tools/peppermeal_render.gd",
+   "kind": "gd",
+   "lines": 76,
+   "bytes": 2391,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Peppermeal render (TODO 8): a day 4 save naming 23 peppers beside 48 skewers, a full-bond Kiln, a retired Briar and Shell pair, and 2 skewers queued. Skewers stand at 36, the peppers honestly stand at 23; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/peppermeal_render.gd -- portrait"
+  },
+  {
    "path": "tools/programearned_render.gd",
    "kind": "gd",
    "lines": 65,
@@ -14547,6 +14967,34 @@
    "doc": "Spire gate render (TODO 8): march chip over the sealed Spire names the seal; core resolve below can_fight pays nothing. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/spiregate_render.gd -- portrait"
   },
   {
+   "path": "tools/spireroad_render.gd",
+   "kind": "gd",
+   "lines": 71,
+   "bytes": 2094,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Spireroad render (TODO 8): a day 9 record naming both strongholds claimed and two Ascension wins with a full thirty move. The holds stand, the wins leave past the road, the purse stands at eight, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/spireroad_render.gd -- portrait"
+  },
+  {
    "path": "tools/spireseal_render.gd",
    "kind": "gd",
    "lines": 54,
@@ -14930,6 +15378,62 @@
    "doc": "Turnipcooked render (TODO 8): a day 1 save naming thirty-two turnips beside eight stew, four elixirs, and two stew queued. The cooking stands, so the pantry turnips stand at eight while the stew and elixir stand; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/turnipcooked_render.gd -- portrait"
   },
   {
+   "path": "tools/turnipeaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2113,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Turnipeaten render (TODO 8): a day 4 save naming 128 turnips beside a full-bond Briar, a retired Briar, and a retired Mire. The creatures stand, so the pantry turnips stand at 113 of the 128 harvested; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/turnipeaten_render.gd -- portrait"
+  },
+  {
+   "path": "tools/turnipmeal_render.gd",
+   "kind": "gd",
+   "lines": 72,
+   "bytes": 2314,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Turnipmeal render (TODO 8): a day 4 save naming 84 turnips beside 48 elixirs, a full-bond Kiln, a retired Briar and Shell pair, and 2 elixirs queued. Elixirs stand at 36, the turnips honestly stand at 84; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/turnipmeal_render.gd -- portrait"
+  },
+  {
    "path": "tools/unmarked_render.gd",
    "kind": "gd",
    "lines": 77,
@@ -15130,6 +15634,34 @@
    "doc": "Weather air render walk: real scenes, forced air states, one orientation per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/weather_render.gd -- portrait Shots land in ../weather_renders/ beside the tree. Forced kinds prove each air family reads at phone size; live scenes choose by phase, bloodline, and day roll."
   },
   {
+   "path": "tools/wheateaten_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2102,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Wheateaten render (TODO 8): a day 4 save naming 128 wheat beside a full-bond Shell, a retired Shell, and a retired Shell. The creatures stand, so the pantry wheat stands at 119 of the 128 harvest paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/wheateaten_render.gd -- portrait"
+  },
+  {
    "path": "tools/wheatmilled_render.gd",
    "kind": "gd",
    "lines": 71,
@@ -15156,6 +15688,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Wheatmilled render (TODO 8): a day 1 save naming thirty-two wheat beside twelve flour, eight bread, four bread queued, and four flour queued. The flour and baking stand, so the pantry wheat stands at four while the milling stands; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/wheatmilled_render.gd -- portrait"
+  },
+  {
+   "path": "tools/wheatqueued_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2133,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Wheatqueued render (TODO 8): a day 2 save naming 16 wheat and 48 flour beside 24 flour queued at the mill. Flour stands at 24, the wheat honestly stands at 16; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/wheatqueued_render.gd -- portrait"
   },
   {
    "path": "tools/whyfit_render.gd",

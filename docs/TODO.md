@@ -5749,6 +5749,516 @@ does not ship. Introduce the consumers.
   Next in item 8: patrol earn lock (Micheal
   lock pending, not built unasked), then item 9
   endgame locks.
+- Move stands at explored extremes together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Move stood at the farthest explored cell, but
+  opposite extremes each paid that reach in full,
+  so a day 2 record naming ground thirty-four
+  hexes north and thirty-four south explored with
+  a full thirty move (mangled save) saw both ends
+  of the country and kept the whole purse. Each
+  extreme was seen from a hex stepped on within
+  sight, so the shortest tree through home and
+  both extremes, less sight at each end, bounds
+  the road marched from below; the axial extremes
+  carry the bound, six cells however much fog
+  stands, the explored ground stands, and a day 4
+  record honestly holding the same ground and
+  purse stands as control. Pin in test_empire, red
+  before green (332 PASS, 1 FAIL to 333/0); render
+  tool tools/fogends_render.gd. 23 of 23 suites
+  green, zero script errors (3,228 PASS lines
+  counted suite by suite); eyes map both
+  orientations, Day 2 Move 0 at the Homestead,
+  buttons whole. INDEX regenerated (375 files).
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+- Move stands at explored ground and taken
+  caches together 2026-12-31 (watchdog):
+  empire-runs-itself audit. Move stood at
+  explored extremes together and at taken caches
+  together, but each paid the same march in
+  full, so a day 2 record naming ground thirty
+  hexes north explored and a cache taken
+  thirty-two hexes south with a full thirty move
+  (mangled save) saw one end of the country,
+  emptied the other, and kept nearly the whole
+  purse on sixty move. The warband, claimed
+  ground, and taken caches were stood on and
+  each extreme was seen from within sight, so
+  the shortest tree through home, all stood
+  ground, and both extremes, less sight at each
+  end, bounds the road marched from below; the
+  explored ground and the cache stand, the purse
+  stands at two, and a day 4 record honestly
+  holding the same ground, cache, and purse
+  stands as control. Pin in test_empire, red
+  before green (333 PASS, 1 FAIL to 334/0);
+  render tool tools/fogcache_render.gd. 23 of 23
+  suites green, zero script errors; eyes map
+  both orientations, Day 2 Move 2 at the
+  Homestead, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Move stands at three explored extremes together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Move stood at explored extremes in pairs, but a
+  third extreme paid nothing, so a day 3 record
+  naming ground thirty hexes north, south, and
+  east explored with a full thirty move (mangled
+  save) saw three ends of the country and kept
+  the whole purse on ninety move. Each extreme
+  was seen from a hex stepped on within sight, so
+  the shortest tree through stood ground and all
+  three extremes, less sight at each end, bounds
+  the road marched from below; the explored
+  ground stands, the purse stands at twelve, and
+  a day 4 record honestly holding the same ground
+  and purse stands as control. Pin in test_empire,
+  red before green (334 PASS, 1 FAIL to 335/0);
+  render tool tools/fogtri_render.gd. 23 of 23
+  suites green, zero script errors; eyes map both
+  orientations, Day 3 Move 12 at the Homestead,
+  buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Move stands at every explored extreme together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Extremes stood in pairs and triples, but a fourth
+  extreme paid only what triples already charged,
+  so a day 3 record naming ground thirty-one hexes
+  north, thirty south, east, and northwest explored
+  with a full thirty move (mangled save) saw four
+  ends of the country and kept twelve on ninety
+  move. The six axial extremes are the ends any
+  road is judged by, so every subset of them now
+  stands in one tree through stood ground, less
+  sight at each end; no count of extremes pays
+  less than the tree that saw them all. The
+  explored ground stands, the purse stands at
+  seven, and a day 4 record honestly holding the
+  same ground and purse stands as control. Pin in
+  test_empire, red before green (335 PASS, 1 FAIL
+  to 336/0); render tool tools/fogquad_render.gd.
+  23 of 23 suites green, zero script errors (3,175
+  PASS counted suite by suite); eyes map both
+  orientations, Day 3 Move 7 at the Homestead,
+  buttons whole. INDEX regenerated (378 files).
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+- Cleared dens stand at road marched together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Claimed ground, taken caches, and explored ground
+  stood at the road marched, but a won den paid
+  nothing, so a day 1 record naming Thorn, Bog, and
+  Night dens won with a full thirty move (mangled
+  save) emptied ground a hundred forty-two hexes
+  east and kept the whole purse. A den is won
+  standing on its hex, so the shortest tree through
+  home, the warband, claimed ground, and won dens
+  bounds the road from below: dens stand nearest
+  first while the tree fits the march the days
+  paid, a den past the road refills, won dens join
+  stood ground for the cache and fog trees, and the
+  purse stands at thirteen. A day 7 record honestly
+  holding the same dens and purse stands as
+  control. Pin in test_empire, red before green
+  (336 PASS, 1 FAIL to 337/0); render tool
+  tools/denroad_render.gd. 23 of 23 suites green,
+  zero script errors (3,232 PASS counted suite by
+  suite); eyes map both orientations, Day 1 Move 13
+  at the Homestead, buttons whole. INDEX
+  regenerated (379 files). LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
+- Ascension wins stand at road marched together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Wins stood past the Spire gate and dens stood at
+  the road marched, but a win paid no road, so a
+  day 9 record naming both strongholds claimed and
+  two wins with a full thirty move (mangled save)
+  held wins from a Spire no march reached: the tree
+  through home and both holds runs 262 of the 270
+  the days paid, through the Spire 298. A win is won
+  standing on the Spire hex, so the shortest tree
+  through home, the warband, stood ground, and the
+  Spire bounds the road from below: past it the wins
+  leave and the holds stand, inside it the Spire
+  joins stood ground for the cache and fog trees and
+  the purse stands at what the march left past the
+  tree, two on day 10. One standing pays every win,
+  the Spire refights from its own hex. Stale pin
+  restated: the round trip's warband at 4,4 makes
+  the tree 394, so it earns its march day 14, not
+  day 12, assertions unchanged. Pin in test_empire,
+  red before green (337 PASS, 1 FAIL to 338/0);
+  render tool tools/spireroad_render.gd. 23 of 23
+  suites green, zero script errors; eyes map both
+  orientations, Day 9 Move 8 at the Artillery
+  Stronghold, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+- Pantry meals stand at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry meals stood at bakes lived in full, but a
+  day 4 record naming forty-eight bread beside a
+  full-bond creature, a retired pair, and two bread
+  queued (mangled save) held sixty bakes of the
+  forty-eight the one oven paid. Every bond point
+  ate a favorite meal, retired parents ate theirs
+  before retiring, every fusion ate its meal, and
+  queued meals are bakes already spent, so held
+  meals stand at what is left, first meals
+  standing; creatures and queue stand, a day 5
+  record honestly holding the same bread stands as
+  control. Stale pin restated: the turnips-cooked
+  day 1 record held twelve meals beside two queued,
+  fourteen bakes of twelve paid, so its elixir now
+  stands at two, turnip bound unchanged. Pin in
+  test_empire, red before green (338 PASS, 1 FAIL
+  to 339/0); render tool tools/mealeaten_render.gd.
+  23 of 23 suites green, zero script errors (3,178
+  PASS counted suite by suite); eyes farm both
+  orientations, Day 4 Bread 36 Meals 36, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry eggs stand at eggs eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry meals stood at meals eaten together, but
+  pantry eggs stood at eggs cooked into held and
+  queued meals only, so a day 4 record naming
+  forty-eight eggs beside a full-bond Gale, a
+  retired Gale, and a retired Mire (mangled save)
+  held the eggs their bond meals ate twice. Every
+  bond point ate the bloodline's favorite and only
+  a favorite builds bond, so Gale bond ate omelets
+  and Mire bond ate elixirs, read off the recipes;
+  the creatures stand and the pantry stands at
+  thirty-three of the forty-eight laid. A day 6
+  record honestly holding the same eggs stands as
+  control. Pin in test_empire, red before green
+  (339 PASS, 1 FAIL to 340/0); render tool
+  tools/eggeaten_render.gd. 23 of 23 suites green,
+  zero script errors (3,235 PASS counted suite by
+  suite); eyes farm both orientations, Day 4,
+  buttons whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry turnips stand at turnips eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry eggs stood at eggs eaten together, but
+  pantry turnips stood at turnips cooked into held
+  and queued meals only, so a day 4 record naming
+  128 turnips beside a full-bond Briar, a retired
+  Briar, and a retired Mire (mangled save) held
+  the turnips their bond meals ate twice. Every
+  bond point ate the bloodline's favorite and only
+  a favorite builds bond, so Briar bond ate stews
+  and Mire bond ate elixirs, read off the recipes;
+  the creatures stand and the pantry stands at
+  113 of the 128 harvested. A day 5 record honestly
+  holding the same turnips stands as control. Pin
+  in test_empire, red before green (340 PASS, 1
+  FAIL to 341/0); render tool
+  tools/turnipeaten_render.gd. 23 of 23 suites
+  green, zero script errors (3,236 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, buttons whole. INDEX regenerated (383
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Pantry flour stands at flour eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry turnips stood at turnips eaten together,
+  but pantry flour stood at flour baked into held
+  and queued bread only, so a day 4 record naming
+  96 flour beside a full-bond Shell, a retired
+  Shell, and a retired Shell (mangled save) held
+  the flour their bond bread ate twice. Every bond
+  point ate the bloodline's favorite and only a
+  favorite builds bond, so Shell bond ate bread,
+  read off the recipes; the creatures stand and
+  the pantry stands at 87 of the 96 the mill
+  ground. A day 5 record honestly holding the
+  same flour stands as control. Pin in test_empire,
+  red before green (341 PASS, 1 FAIL to 342/0);
+  render tool tools/floureaten_render.gd. 23 of 23
+  suites green, zero script errors (3,237 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 4, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+- Pantry ember peppers stand at peppers eaten
+  together 2026-12-31 (watchdog): empire-runs-itself
+  audit. Pantry flour stood at flour eaten together,
+  but pantry peppers stood at peppers cooked into
+  held and queued skewers only, so a day 4 record
+  naming 64 peppers beside a full-bond Kiln, a
+  retired Kiln, and a retired Kiln (mangled save)
+  held the peppers their bond skewers ate twice.
+  Every bond point ate the bloodline's favorite and
+  only a favorite builds bond, so Kiln bond ate
+  skewers, read off the recipes; the creatures stand
+  and the pantry stands at 55 of the 64 harvested.
+  A day 5 record honestly holding the same peppers
+  stands as control. Pin in test_empire, red before
+  green (342 PASS, 1 FAIL to 343/0); render tool
+  tools/peppereaten_render.gd. 23 of 23 suites green,
+  zero script errors (3,182 PASS counted suite by
+  suite); eyes farm both orientations, Day 4,
+  buttons whole. INDEX regenerated. LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry raw meat stands at meat eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry peppers stood at peppers eaten together,
+  but pantry meat stood at meat cooked into held
+  and queued meals only, so a day 4 record naming
+  584 raw meat beside a full-bond Fang, a retired
+  Fang, and a retired Kiln (mangled save) held
+  the meat their bond meals ate twice. Every bond
+  point ate the bloodline's favorite and only a
+  favorite builds bond, so Fang bond ate roast
+  meat and Kiln bond ate skewers, read off the
+  recipes; the creatures stand and the pantry
+  stands at 575 of the 584 kills and hunts paid.
+  A day 5 record honestly holding the same meat
+  stands as control. Pin in test_empire, red
+  before green (343 PASS, 1 FAIL to 344/0);
+  render tool tools/meateaten_render.gd. 23 of 23
+  suites green, zero script errors (3,239 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 4, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+- Pantry wheat stands at wheat eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry meat stood at meat eaten together and
+  pantry flour at flour eaten together, but pantry
+  wheat stood at wheat milled into held flour,
+  held and queued bread, and queued milling only,
+  so a day 4 record naming 128 wheat beside a
+  full-bond Shell, a retired Shell, and a retired
+  Shell (mangled save) held the wheat their bond
+  bread ate twice. Every bond point ate the
+  bloodline's favorite and only a favorite builds
+  bond, so Shell bond ate bread, its flour milled
+  from wheat, read off the recipes; the creatures
+  stand and the pantry stands at 119 of the 128
+  harvested. A day 5 record honestly holding the
+  same wheat stands as control. Pin in test_empire,
+  red before green (344 PASS, 1 FAIL to 345/0);
+  render tool tools/wheateaten_render.gd. 23 of 23
+  suites green, zero script errors (3,240 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 4, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+- Pantry stands at fusion meal eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry ingredients stood at bond meals eaten
+  together, but every fusion also ate a parent's
+  favorite meal, so a day 4 record naming
+  forty-eight eggs beside a full-bond Gale and a
+  retired Gale pair (mangled save) held the
+  omelet eggs twice. Same tier, the meal was
+  either parent's favorite, so each ingredient
+  stands at the least either could have eaten; a
+  graft ate the higher tier parent's favorite
+  exactly, read off the recipes. The creatures
+  stand and the pantry stands at twenty-eight of
+  the forty-eight laid; a day 6 record honestly
+  holding the same eggs stands as control. Stale
+  pins restated: the six eaten pins each held
+  their fusion meal's least ingredient twice, so
+  eggs, turnips, flour, peppers, meat, and wheat
+  each stand one lower, assertions otherwise
+  unchanged. Pin in test_empire, red before green
+  (345 PASS, 1 FAIL to 346/0); render tool
+  tools/fusioneaten_render.gd. 23 of 23 suites
+  green, zero script errors (3,185 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
+- Pantry flour stands at flour queued together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry meals stood at meals eaten together with
+  the oven queue counted, but pantry flour stood
+  at flour baked and eaten only, so a day 2 record
+  naming forty-eight flour beside twenty-four
+  flour queued at the mill (mangled save) held
+  seventy-two flour the one mill ground at most
+  forty-eight of. The queue stands and the pantry
+  stands at twenty-four of the forty-eight ground;
+  a day 3 record honestly holding the same flour
+  and queue stands as control. Stale pin restated:
+  the wheat-milled day 1 record held twelve flour
+  beside four queued and twelve baked, twenty-eight
+  grinds of the twenty-four paid, so its flour now
+  stands at eight, wheat bound unchanged. Pin in
+  test_empire, red before green (346 PASS, 1 FAIL
+  to 347/0); render tool tools/flourqueued_render.gd.
+  23 of 23 suites green, zero script errors; eyes
+  farm both orientations, Day 2, buttons whole.
+  INDEX regenerated (389 files). LANDED-HEADLESS,
+  main front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry wheat stands at flour queued together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry flour stood at flour queued together, but
+  pantry wheat was cut against the flour named
+  before the eaten and queued heals, so a day 2
+  record naming sixteen wheat beside forty-eight
+  flour and twenty-four flour queued at the mill
+  (mangled save) lost its wheat to flour the heal
+  itself removed. Wheat stands last, off the flour
+  that stands: held, baked, and queued flour plus
+  eaten flour is the wheat already spent, read off
+  the recipes; the sixteen wheat honestly stands,
+  a day 3 record holding the same stands as
+  control. Stale pin restated: the wheat-milled
+  day 1 record's flour stands at eight after the
+  queued heal, so its wheat stands at eight, not
+  four charged twice. Pin in test_empire, red
+  before green (347 PASS, 1 FAIL to 348/0);
+  render tool tools/wheatqueued_render.gd. 23 of
+  23 suites green, zero script errors (3,187 PASS
+  counted suite by suite); eyes farm both
+  orientations, Day 2, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+- Pantry flour stands at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry wheat stood at flour that stands, but
+  pantry flour was cut against bread named before
+  the meals eaten heal, so a day 4 record naming
+  fifty-five flour beside forty-eight bread, a
+  full-bond Kiln, a retired Briar and Shell pair,
+  and two bread queued (mangled save) lost its
+  flour to twelve bread the heal itself removed.
+  Baked flour stands last, off the bread that
+  stands, and the flour heals read the flour
+  named before the baked cut; the bread stands at
+  thirty-six and the flour honestly stands at
+  fifty-five, a day 5 record holding the same as
+  control. Pin in test_empire, red before green
+  (348 PASS, 1 FAIL to 349/0); render tool
+  tools/flourmeal_render.gd. 23 of 23 suites
+  green, zero script errors (3,188 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, Bread 36, buttons whole. INDEX
+  regenerated (391 files). LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry eggs stand at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry flour stood at meals eaten together, but
+  pantry eggs were cut against elixirs named before
+  the meals eaten heal, so a day 4 record naming ten
+  eggs beside forty-eight elixirs, a full-bond Kiln,
+  a retired Briar and Shell pair, and two elixirs
+  queued (mangled save) lost its eggs to twelve
+  elixirs the heal itself removed. Cooked eggs stand
+  last, off the meals that stand, and the egg heal
+  reads the eggs named before the cooked cut; the
+  elixirs stand at thirty-six and the ten eggs
+  honestly stand, a day 5 record holding the same
+  as control. Pin in test_empire, red before green
+  (349 PASS, 1 FAIL to 350/0); render tool
+  tools/eggmeal_render.gd. 23 of 23 suites green,
+  zero script errors (3,189 PASS counted suite by
+  suite); eyes farm both orientations, Day 4,
+  Meals 36, buttons whole. INDEX regenerated (392
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Pantry turnips stand at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry eggs stood at meals eaten together, but
+  pantry turnips were cut against elixirs named
+  before the meals eaten heal, so a day 4 record
+  naming eighty-four turnips beside forty-eight
+  elixirs, a full-bond Kiln, a retired Briar and
+  Shell pair, and two elixirs queued (mangled
+  save) lost its turnips to twelve elixirs the
+  heal itself removed. Cooked turnips stand last,
+  off the meals that stand, and the turnip heal
+  reads the turnips named before the cooked cut;
+  the elixirs stand at thirty-six and the
+  eighty-four turnips honestly stand, a day 5
+  record holding the same as control. Stale pin
+  restated: the turnips-cooked day 1 record's
+  turnips stand at ten, not eight charged against
+  removed elixirs. Pin in test_empire, red before
+  green (350 PASS, 1 FAIL to 351/0); render tool
+  tools/turnipmeal_render.gd. 23 of 23 suites
+  green, zero script errors (3,190 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, Meals 36, buttons whole. INDEX
+  regenerated (393 files). LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry ember peppers stand at meals eaten
+  together 2026-12-31 (watchdog): empire-runs-itself
+  audit. Pantry turnips stood at meals eaten
+  together, but pantry peppers were cut against
+  skewers named before the meals eaten heal, so a
+  day 4 record naming twenty-three peppers beside
+  forty-eight skewers, a full-bond Kiln, a retired
+  Briar and Shell pair, and two skewers queued
+  (mangled save) lost its peppers to twelve
+  skewers the heal itself removed. Cooked peppers
+  stand last, off the meals that stand, and the
+  pepper heal reads the peppers named before the
+  cooked cut; the skewers stand at thirty-six and
+  the twenty-three peppers honestly stand, a day 5
+  record holding the same as control. Pin in
+  test_empire, red before green (351 PASS, 1 FAIL
+  to 352/0); render tool tools/peppermeal_render.gd.
+  23 of 23 suites green, zero script errors (3,247
+  PASS counted suite by suite); eyes farm both
+  orientations, Day 4, Meals 36, buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -195,8 +195,12 @@ func _init() -> void:
 	# days marched too (same day): both strongholds
 	# and a Spire win are 355 hexes of road, so the
 	# round trip earns its march first, day 12.
-	gs.expedition.day = 12
-	gs.homestead.clock.day = 12
+	# Restated 2026-12-31: wins stand at road
+	# marched together, and the tree through home,
+	# the warband at 4,4, both holds, and the Spire
+	# runs 394, so the march stands day 14.
+	gs.expedition.day = 14
+	gs.homestead.clock.day = 14
 	var saved := gs.save_game("user://test_empire_save.json")
 	check("save writes", saved)
 	var gs2 = GameState.new()
@@ -5872,9 +5876,9 @@ func _init() -> void:
 	check("pantry wheat stands at wheat milled together",
 		wheatmilled_early_ok
 		and int(gs_wheatmilled_early.inventory.get(
-			"wheat", -1)) == 4
+			"wheat", -1)) == 8
 		and int(gs_wheatmilled_early.inventory.get(
-			"flour", -1)) == 12
+			"flour", -1)) == 8
 		and int(gs_wheatmilled_early.inventory.get(
 			"bread", -1)) == 8
 		and gs_wheatmilled_early.homestead
@@ -5937,14 +5941,22 @@ func _init() -> void:
 	var turnipcooked_earned_ok: bool = \
 		gs_turnipcooked_earned.load_game(
 			"user://test_turnipcooked_save.json")
+	# Stale pin restated 2026-12-31: the day 1 record
+	# held twelve meals beside two queued, fourteen
+	# bakes of the twelve paid, so held meals now
+	# stand at ten (elixir 2) under meals eaten
+	# together, and cooked turnips stand off the
+	# meals that stand, so its turnips stand at ten
+	# of the thirty-two harvested, not eight charged
+	# against elixirs the heal removed.
 	check("pantry turnips stand at turnips cooked together",
 		turnipcooked_early_ok
 		and int(gs_turnipcooked_early.inventory.get(
-			"turnip", -1)) == 8
+			"turnip", -1)) == 10
 		and int(gs_turnipcooked_early.inventory.get(
 			"turnip_stew", -1)) == 8
 		and int(gs_turnipcooked_early.inventory.get(
-			"elixir", -1)) == 4
+			"elixir", -1)) == 2
 		and gs_turnipcooked_early.homestead
 			.stations["oven"]["queue"].size() == 2
 		and turnipcooked_earned_ok
@@ -7142,6 +7154,1387 @@ func _init() -> void:
 	gs_fogmove_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_fogmove_save.json")
+
+	# Move stands at explored extremes together
+	# (2026-12-31 watchdog): move stood at the
+	# farthest explored cell, but opposite extremes
+	# each paid that reach in full, so a day 2 record
+	# naming ground thirty-four hexes north and
+	# thirty-four south explored with a full thirty
+	# move (mangled save) saw both ends of the
+	# country and kept the whole purse. Fog lifts
+	# only around hexes stepped on and sight reaches
+	# four past a step, so the shortest tree through
+	# home and both extremes, less sight at each end,
+	# bounds the road from below; the explored
+	# ground stands, and a day 4 record honestly
+	# holding the same ground and purse stands as
+	# control.
+	var fogends_file := FileAccess.open(
+		"user://test_fogends_save.json",
+		FileAccess.WRITE)
+	fogends_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"explored": {"8,66": true, "8,134": true}},
+		"homestead": {"day": 2}}))
+	fogends_file.close()
+	var gs_fogends_early = GameState.new()
+	var fogends_early_ok: bool = \
+		gs_fogends_early.load_game(
+			"user://test_fogends_save.json")
+	fogends_file = FileAccess.open(
+		"user://test_fogends_save.json",
+		FileAccess.WRITE)
+	fogends_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4, "move_left": 30,
+			"explored": {"8,66": true, "8,134": true}},
+		"homestead": {"day": 4}}))
+	fogends_file.close()
+	var gs_fogends_earned = GameState.new()
+	var fogends_earned_ok: bool = \
+		gs_fogends_earned.load_game(
+			"user://test_fogends_save.json")
+	check("move stands at explored extremes together",
+		fogends_early_ok
+		and gs_fogends_early.expedition
+			.is_explored(Vector2i(8, 66))
+		and gs_fogends_early.expedition
+			.is_explored(Vector2i(8, 134))
+		and gs_fogends_early.expedition.move_left == 0
+		and fogends_earned_ok
+		and gs_fogends_earned.expedition
+			.is_explored(Vector2i(8, 66))
+		and gs_fogends_earned.expedition
+			.is_explored(Vector2i(8, 134))
+		and gs_fogends_earned.expedition.move_left
+			== 30)
+	gs_fogends_early.free()
+	gs_fogends_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogends_save.json")
+
+	# Move stands at explored ground and taken
+	# caches together (2026-12-31 watchdog): move
+	# stood at explored extremes together and at
+	# taken caches together, but each paid the same
+	# march in full, so a day 2 record naming ground
+	# thirty hexes north explored and a cache taken
+	# thirty-two hexes south with a full thirty move
+	# (mangled save) saw one end of the country,
+	# emptied the other, and kept nearly the whole
+	# purse on sixty move. Every place stood on and
+	# every extreme seen from within sight hangs off
+	# the road marched, so the shortest tree through
+	# home, the warband, claimed ground, taken
+	# caches, and both extremes, less sight at each
+	# end, bounds the road from below; the explored
+	# ground and the cache stand, and a day 4 record
+	# honestly holding the same ground, cache, and
+	# purse stands as control.
+	var fogcache_file := FileAccess.open(
+		"user://test_fogcache_save.json",
+		FileAccess.WRITE)
+	fogcache_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"explored": {"8,70": true},
+			"caches_taken": {"8,132": true}},
+		"homestead": {"day": 2}}))
+	fogcache_file.close()
+	var gs_fogcache_early = GameState.new()
+	var fogcache_early_ok: bool = \
+		gs_fogcache_early.load_game(
+			"user://test_fogcache_save.json")
+	fogcache_file = FileAccess.open(
+		"user://test_fogcache_save.json",
+		FileAccess.WRITE)
+	fogcache_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4, "move_left": 30,
+			"explored": {"8,70": true},
+			"caches_taken": {"8,132": true}},
+		"homestead": {"day": 4}}))
+	fogcache_file.close()
+	var gs_fogcache_earned = GameState.new()
+	var fogcache_earned_ok: bool = \
+		gs_fogcache_earned.load_game(
+			"user://test_fogcache_save.json")
+	check("move stands at explored and caches together",
+		fogcache_early_ok
+		and gs_fogcache_early.expedition
+			.is_explored(Vector2i(8, 70))
+		and gs_fogcache_early.expedition.caches_taken
+			.has("8,132")
+		and gs_fogcache_early.expedition.move_left == 2
+		and fogcache_earned_ok
+		and gs_fogcache_earned.expedition
+			.is_explored(Vector2i(8, 70))
+		and gs_fogcache_earned.expedition.caches_taken
+			.has("8,132")
+		and gs_fogcache_earned.expedition.move_left
+			== 30)
+	gs_fogcache_early.free()
+	gs_fogcache_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogcache_save.json")
+
+	# Move stands at three explored extremes
+	# together (2026-12-31 watchdog): move stood at
+	# explored extremes in pairs, but a third extreme
+	# paid nothing, so a day 3 record naming ground
+	# thirty hexes north, south, and east explored
+	# with a full thirty move (mangled save) saw
+	# three ends of the country and kept the whole
+	# purse on ninety move. Each extreme was seen
+	# from a hex stepped on within sight, so the
+	# shortest tree through home and all three
+	# extremes, less sight at each end, bounds the
+	# road marched from below; the explored ground
+	# stands, the purse stands at twelve, and a
+	# day 4 record honestly holding the same ground
+	# and purse stands as control.
+	var fogtri_file := FileAccess.open(
+		"user://test_fogtri_save.json",
+		FileAccess.WRITE)
+	fogtri_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3, "move_left": 30,
+			"explored": {"8,70": true, "8,130": true,
+				"38,100": true}},
+		"homestead": {"day": 3}}))
+	fogtri_file.close()
+	var gs_fogtri_early = GameState.new()
+	var fogtri_early_ok: bool = \
+		gs_fogtri_early.load_game(
+			"user://test_fogtri_save.json")
+	fogtri_file = FileAccess.open(
+		"user://test_fogtri_save.json",
+		FileAccess.WRITE)
+	fogtri_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4, "move_left": 30,
+			"explored": {"8,70": true, "8,130": true,
+				"38,100": true}},
+		"homestead": {"day": 4}}))
+	fogtri_file.close()
+	var gs_fogtri_earned = GameState.new()
+	var fogtri_earned_ok: bool = \
+		gs_fogtri_earned.load_game(
+			"user://test_fogtri_save.json")
+	check("move stands at three explored extremes together",
+		fogtri_early_ok
+		and gs_fogtri_early.expedition
+			.is_explored(Vector2i(8, 70))
+		and gs_fogtri_early.expedition
+			.is_explored(Vector2i(8, 130))
+		and gs_fogtri_early.expedition
+			.is_explored(Vector2i(38, 100))
+		and gs_fogtri_early.expedition.move_left == 12
+		and fogtri_earned_ok
+		and gs_fogtri_earned.expedition
+			.is_explored(Vector2i(38, 100))
+		and gs_fogtri_earned.expedition.move_left
+			== 30)
+	gs_fogtri_early.free()
+	gs_fogtri_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogtri_save.json")
+
+	# Move stands at four explored extremes together
+	# (2026-12-31 watchdog): extremes stood in pairs
+	# and triples, but a fourth extreme paid only
+	# what triples already charged, so a day 3 record
+	# naming ground thirty-one hexes north, thirty
+	# south, east, and northwest explored with a full thirty
+	# move (mangled save) saw four ends of the
+	# country and kept twelve on ninety move. Every
+	# subset of the six axial extremes now stands in
+	# one tree through stood ground, less sight at
+	# each end; the explored ground stands, the
+	# purse stands at seven, and a day 4 record
+	# honestly holding the same ground and purse
+	# stands as control.
+	var fogquad_file := FileAccess.open(
+		"user://test_fogquad_save.json",
+		FileAccess.WRITE)
+	fogquad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 3, "move_left": 30,
+			"explored": {"8,69": true, "8,130": true,
+				"38,100": true, "0,70": true}},
+		"homestead": {"day": 3}}))
+	fogquad_file.close()
+	var gs_fogquad_early = GameState.new()
+	var fogquad_early_ok: bool = \
+		gs_fogquad_early.load_game(
+			"user://test_fogquad_save.json")
+	fogquad_file = FileAccess.open(
+		"user://test_fogquad_save.json",
+		FileAccess.WRITE)
+	fogquad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4, "move_left": 30,
+			"explored": {"8,69": true, "8,130": true,
+				"38,100": true, "0,70": true}},
+		"homestead": {"day": 4}}))
+	fogquad_file.close()
+	var gs_fogquad_earned = GameState.new()
+	var fogquad_earned_ok: bool = \
+		gs_fogquad_earned.load_game(
+			"user://test_fogquad_save.json")
+	check("move stands at four explored extremes together",
+		fogquad_early_ok
+		and gs_fogquad_early.expedition
+			.is_explored(Vector2i(8, 69))
+		and gs_fogquad_early.expedition
+			.is_explored(Vector2i(8, 130))
+		and gs_fogquad_early.expedition
+			.is_explored(Vector2i(38, 100))
+		and gs_fogquad_early.expedition
+			.is_explored(Vector2i(0, 70))
+		and gs_fogquad_early.expedition.move_left == 7
+		and fogquad_earned_ok
+		and gs_fogquad_earned.expedition
+			.is_explored(Vector2i(0, 70))
+		and gs_fogquad_earned.expedition.move_left
+			== 30)
+	gs_fogquad_early.free()
+	gs_fogquad_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogquad_save.json")
+
+	# Cleared dens stand at road marched together
+	# (2026-12-31 watchdog): claimed ground, taken
+	# caches, and explored ground stood at the road
+	# marched, but a won den paid nothing, so a day 1
+	# record naming Thorn, Bog, and Night dens won
+	# with a full thirty move (mangled save) emptied
+	# ground a hundred forty-two hexes east and kept
+	# the whole purse. A den is won standing on its
+	# hex, so the shortest tree through home, the
+	# warband, claimed ground, and won dens bounds
+	# the road from below: dens stand nearest first
+	# while the tree fits the march the days paid,
+	# a den past the road refills, and the purse
+	# stands at what the march left past the tree.
+	# A day 7 record honestly holding the same dens
+	# and purse stands as control.
+	var denroad_nodes := [
+		{"id": "den_briar", "respawn_days": 2,
+			"cleared": true},
+		{"id": "den_mire", "respawn_days": 2,
+			"cleared": true},
+		{"id": "den_fang_east", "respawn_days": 2,
+			"cleared": true}]
+	var denroad_file := FileAccess.open(
+		"user://test_denroad_save.json",
+		FileAccess.WRITE)
+	denroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "move_left": 30,
+			"nodes": denroad_nodes},
+		"homestead": {"day": 1}}))
+	denroad_file.close()
+	var gs_denroad_early = GameState.new()
+	var denroad_early_ok: bool = \
+		gs_denroad_early.load_game(
+			"user://test_denroad_save.json")
+	denroad_file = FileAccess.open(
+		"user://test_denroad_save.json",
+		FileAccess.WRITE)
+	denroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 7, "move_left": 30,
+			"nodes": denroad_nodes},
+		"homestead": {"day": 7}}))
+	denroad_file.close()
+	var gs_denroad_earned = GameState.new()
+	var denroad_earned_ok: bool = \
+		gs_denroad_earned.load_game(
+			"user://test_denroad_save.json")
+	check("cleared dens stand at road marched together",
+		denroad_early_ok
+		and int(gs_denroad_early.expedition
+			.node_by_id("den_briar")
+			.get("respawn_days", 0)) == 2
+		and int(gs_denroad_early.expedition
+			.node_by_id("den_mire")
+			.get("respawn_days", 0)) == 2
+		and int(gs_denroad_early.expedition
+			.node_by_id("den_fang_east")
+			.get("respawn_days", 0)) == 0
+		and not bool(gs_denroad_early.expedition
+			.node_by_id("den_fang_east")
+			.get("cleared", false))
+		and gs_denroad_early.expedition.move_left == 13
+		and denroad_earned_ok
+		and int(gs_denroad_earned.expedition
+			.node_by_id("den_fang_east")
+			.get("respawn_days", 0)) == 2
+		and gs_denroad_earned.expedition.move_left
+			== 30)
+	gs_denroad_early.free()
+	gs_denroad_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_denroad_save.json")
+
+	# Ascension wins stand at road marched together
+	# (2026-12-31 watchdog): wins stood past the
+	# Spire gate and dens stood at the road marched,
+	# but a win paid no road, so a day 9 record
+	# naming both strongholds claimed and two wins
+	# with a full thirty move (mangled save) held
+	# wins from a Spire no march reached: the tree
+	# through home and both holds runs 262 of the
+	# 270 the days paid, through the Spire 298. A
+	# win is won standing on the Spire hex, so the
+	# shortest tree through home, the warband,
+	# stood ground, and the Spire bounds the road
+	# from below; past it the wins leave and the
+	# holds stand, inside it the Spire joins stood
+	# ground and the purse stands at what the march
+	# left past the tree. A day 10 record honestly
+	# holding the same wins stands as control.
+	var spireroad_nodes := [
+		{"id": "stronghold_swarm", "claimed": true},
+		{"id": "stronghold_wall", "claimed": true}]
+	var spireroad_file := FileAccess.open(
+		"user://test_spireroad_save.json",
+		FileAccess.WRITE)
+	spireroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 9, "move_left": 30,
+			"warband_pos": {"__v2i": [145, 50]},
+			"ascension_wins": 2,
+			"nodes": spireroad_nodes},
+		"homestead": {"day": 9}}))
+	spireroad_file.close()
+	var gs_spireroad_early = GameState.new()
+	var spireroad_early_ok: bool = \
+		gs_spireroad_early.load_game(
+			"user://test_spireroad_save.json")
+	spireroad_file = FileAccess.open(
+		"user://test_spireroad_save.json",
+		FileAccess.WRITE)
+	spireroad_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 10, "move_left": 30,
+			"warband_pos": {"__v2i": [145, 50]},
+			"ascension_wins": 2,
+			"nodes": spireroad_nodes},
+		"homestead": {"day": 10}}))
+	spireroad_file.close()
+	var gs_spireroad_earned = GameState.new()
+	var spireroad_earned_ok: bool = \
+		gs_spireroad_earned.load_game(
+			"user://test_spireroad_save.json")
+	check("ascension wins stand at road marched together",
+		spireroad_early_ok
+		and gs_spireroad_early.expedition
+			.spire_unlocked()
+		and gs_spireroad_early.expedition
+			.ascension_wins == 0
+		and gs_spireroad_early.expedition.move_left == 8
+		and spireroad_earned_ok
+		and gs_spireroad_earned.expedition
+			.ascension_wins == 2
+		and gs_spireroad_earned.expedition.move_left
+			== 2)
+	gs_spireroad_early.free()
+	gs_spireroad_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_spireroad_save.json")
+
+	# Pantry meals stand at meals eaten together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# bakes lived in full, but a day 4 record naming
+	# forty-eight bread beside a full-bond creature,
+	# a retired pair, and two bread queued (mangled
+	# save) held sixty bakes of the forty-eight the
+	# one oven paid: three bond meals on the roster,
+	# six on the retired parents, one fusion meal,
+	# and two in the queue already spent the same
+	# oven. Every bond point ate a favorite meal and
+	# every fusion ate its meal, so held meals stand
+	# at what is left of the bakes; the creatures
+	# and queue stand, and a day 5 record honestly
+	# holding the same bread stands as control.
+	var mealeaten_roster := [
+		{"id": "mealeaten_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var mealeaten_codex := [
+		{"id": "mealeaten_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "mealeaten_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var mealeaten_file := FileAccess.open(
+		"user://test_mealeaten_save.json",
+		FileAccess.WRITE)
+	mealeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"bread": 48},
+		"codex": mealeaten_codex,
+		"expedition": {"day": 4,
+			"roster": mealeaten_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["bread", "bread"],
+				"progress": 0.0}}}}))
+	mealeaten_file.close()
+	var gs_mealeaten_early = GameState.new()
+	var mealeaten_early_ok: bool = \
+		gs_mealeaten_early.load_game(
+			"user://test_mealeaten_save.json")
+	mealeaten_file = FileAccess.open(
+		"user://test_mealeaten_save.json",
+		FileAccess.WRITE)
+	mealeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"bread": 48},
+		"codex": mealeaten_codex,
+		"expedition": {"day": 5,
+			"roster": mealeaten_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["bread", "bread"],
+				"progress": 0.0}}}}))
+	mealeaten_file.close()
+	var gs_mealeaten_earned = GameState.new()
+	var mealeaten_earned_ok: bool = \
+		gs_mealeaten_earned.load_game(
+			"user://test_mealeaten_save.json")
+	check("pantry meals stand at meals eaten together",
+		mealeaten_early_ok
+		and gs_mealeaten_early.codex.size() == 2
+		and int(gs_mealeaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and gs_mealeaten_early.homestead
+			.stations["oven"]["queue"].size() == 2
+		and int(gs_mealeaten_early.inventory
+			.get("bread", -1)) == 36
+		and mealeaten_earned_ok
+		and int(gs_mealeaten_earned.inventory
+			.get("bread", -1)) == 48)
+	gs_mealeaten_early.free()
+	gs_mealeaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_mealeaten_save.json")
+
+	# Pantry eggs stand at eggs eaten together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# meals eaten together, but pantry eggs stood at
+	# eggs cooked into held and queued meals only,
+	# so a day 4 record naming forty-eight eggs
+	# beside a full-bond Gale, a retired Gale, and
+	# a retired Mire (mangled save) held the eggs
+	# their bond meals ate twice: six omelets at
+	# two eggs and three elixirs at one already
+	# spent fifteen of the forty-eight four hens
+	# laid. Every bond point ate the bloodline's
+	# favorite, read off the recipes, so the pantry
+	# stands at what is left of what was laid; the
+	# creatures stand, and a day 6 record honestly
+	# holding the same eggs stands as control.
+	var eggeaten_roster := [
+		{"id": "eggeaten_a", "name": "Squall Pup",
+			"dominant": "gale", "bond": 3}]
+	var eggeaten_codex := [
+		{"id": "eggeaten_pa", "name": "Gale Pup",
+			"dominant": "gale", "bond": 3},
+		{"id": "eggeaten_pb", "name": "Bog Pup",
+			"dominant": "mire", "bond": 3}]
+	var eggeaten_file := FileAccess.open(
+		"user://test_eggeaten_save.json",
+		FileAccess.WRITE)
+	eggeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": eggeaten_codex,
+		"expedition": {"day": 4,
+			"roster": eggeaten_roster},
+		"homestead": {"day": 4}}))
+	eggeaten_file.close()
+	var gs_eggeaten_early = GameState.new()
+	var eggeaten_early_ok: bool = \
+		gs_eggeaten_early.load_game(
+			"user://test_eggeaten_save.json")
+	eggeaten_file = FileAccess.open(
+		"user://test_eggeaten_save.json",
+		FileAccess.WRITE)
+	eggeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": eggeaten_codex,
+		"expedition": {"day": 6,
+			"roster": eggeaten_roster},
+		"homestead": {"day": 6}}))
+	eggeaten_file.close()
+	var gs_eggeaten_earned = GameState.new()
+	var eggeaten_earned_ok: bool = \
+		gs_eggeaten_earned.load_game(
+			"user://test_eggeaten_save.json")
+	check("pantry eggs stand at eggs eaten together",
+		eggeaten_early_ok
+		and gs_eggeaten_early.codex.size() == 2
+		and int(gs_eggeaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_eggeaten_early.inventory
+			.get("egg", -1)) == 32
+		and eggeaten_earned_ok
+		and int(gs_eggeaten_earned.inventory
+			.get("egg", -1)) == 48)
+	gs_eggeaten_early.free()
+	gs_eggeaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_eggeaten_save.json")
+
+	# Pantry turnips stand at turnips eaten together
+	# (2026-12-31 watchdog): pantry eggs stood at
+	# eggs eaten together, but pantry turnips stood
+	# at turnips cooked into held and queued meals
+	# only, so a day 4 record naming 128 turnips
+	# beside a full-bond Briar, a retired Briar, and
+	# a retired Mire (mangled save) held the turnips
+	# their bond meals ate twice: six stews at two
+	# turnips and three elixirs at one already spent
+	# fifteen of the 128 sixteen plots harvested.
+	# Every bond point ate the bloodline's favorite,
+	# read off the recipes, so the pantry stands at
+	# what is left of the harvest; the creatures
+	# stand, and a day 5 record honestly holding
+	# the same turnips stands as control.
+	var turnipeaten_roster := [
+		{"id": "turnipeaten_a", "name": "Thorn Pup",
+			"dominant": "briar", "bond": 3}]
+	var turnipeaten_codex := [
+		{"id": "turnipeaten_pa", "name": "Briar Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "turnipeaten_pb", "name": "Bog Pup",
+			"dominant": "mire", "bond": 3}]
+	var turnipeaten_file := FileAccess.open(
+		"user://test_turnipeaten_save.json",
+		FileAccess.WRITE)
+	turnipeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"turnip": 128},
+		"codex": turnipeaten_codex,
+		"expedition": {"day": 4,
+			"roster": turnipeaten_roster},
+		"homestead": {"day": 4}}))
+	turnipeaten_file.close()
+	var gs_turnipeaten_early = GameState.new()
+	var turnipeaten_early_ok: bool = \
+		gs_turnipeaten_early.load_game(
+			"user://test_turnipeaten_save.json")
+	turnipeaten_file = FileAccess.open(
+		"user://test_turnipeaten_save.json",
+		FileAccess.WRITE)
+	turnipeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"turnip": 128},
+		"codex": turnipeaten_codex,
+		"expedition": {"day": 5,
+			"roster": turnipeaten_roster},
+		"homestead": {"day": 5}}))
+	turnipeaten_file.close()
+	var gs_turnipeaten_earned = GameState.new()
+	var turnipeaten_earned_ok: bool = \
+		gs_turnipeaten_earned.load_game(
+			"user://test_turnipeaten_save.json")
+	check("pantry turnips stand at turnips eaten together",
+		turnipeaten_early_ok
+		and gs_turnipeaten_early.codex.size() == 2
+		and int(gs_turnipeaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_turnipeaten_early.inventory
+			.get("turnip", -1)) == 112
+		and turnipeaten_earned_ok
+		and int(gs_turnipeaten_earned.inventory
+			.get("turnip", -1)) == 128)
+	gs_turnipeaten_early.free()
+	gs_turnipeaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_turnipeaten_save.json")
+
+	# Pantry flour stands at flour eaten together
+	# (2026-12-31 watchdog): pantry turnips stood at
+	# turnips eaten together, but pantry flour stood
+	# at flour baked into held and queued bread only,
+	# so a day 4 record naming 96 flour beside a
+	# full-bond Shell, a retired Shell, and a retired
+	# Shell (mangled save) held the flour their bond
+	# bread ate twice: nine bread at one flour
+	# already spent nine of the 96 the one mill
+	# ground. Every bond point ate the bloodline's
+	# favorite, read off the recipes, so the pantry
+	# stands at what is left of the milling; the
+	# creatures stand, and a day 5 record honestly
+	# holding the same flour stands as control.
+	var floureaten_roster := [
+		{"id": "floureaten_a", "name": "Thorn Pup",
+			"dominant": "shell", "bond": 3}]
+	var floureaten_codex := [
+		{"id": "floureaten_pa", "name": "Shell Pup",
+			"dominant": "shell", "bond": 3},
+		{"id": "floureaten_pb", "name": "Bog Pup",
+			"dominant": "shell", "bond": 3}]
+	var floureaten_file := FileAccess.open(
+		"user://test_floureaten_save.json",
+		FileAccess.WRITE)
+	floureaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 96},
+		"codex": floureaten_codex,
+		"expedition": {"day": 4,
+			"roster": floureaten_roster},
+		"homestead": {"day": 4}}))
+	floureaten_file.close()
+	var gs_floureaten_early = GameState.new()
+	var floureaten_early_ok: bool = \
+		gs_floureaten_early.load_game(
+			"user://test_floureaten_save.json")
+	floureaten_file = FileAccess.open(
+		"user://test_floureaten_save.json",
+		FileAccess.WRITE)
+	floureaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 96},
+		"codex": floureaten_codex,
+		"expedition": {"day": 5,
+			"roster": floureaten_roster},
+		"homestead": {"day": 5}}))
+	floureaten_file.close()
+	var gs_floureaten_earned = GameState.new()
+	var floureaten_earned_ok: bool = \
+		gs_floureaten_earned.load_game(
+			"user://test_floureaten_save.json")
+	check("pantry flour stands at flour eaten together",
+		floureaten_early_ok
+		and gs_floureaten_early.codex.size() == 2
+		and int(gs_floureaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_floureaten_early.inventory
+			.get("flour", -1)) == 86
+		and floureaten_earned_ok
+		and int(gs_floureaten_earned.inventory
+			.get("flour", -1)) == 96)
+	gs_floureaten_early.free()
+	gs_floureaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_floureaten_save.json")
+
+	# Pantry ember peppers stand at peppers eaten
+	# together (2026-12-31 watchdog): pantry flour
+	# stood at flour eaten together, but pantry
+	# peppers stood at peppers cooked into held and
+	# queued skewers only, so a day 4 record naming
+	# 64 peppers beside a full-bond Kiln, a retired
+	# Kiln, and a retired Kiln (mangled save) held
+	# the peppers their bond skewers ate twice:
+	# nine skewers at one pepper already spent nine
+	# of the 64 sixteen plots harvested at most.
+	# Every bond point ate the bloodline's favorite,
+	# read off the recipes, so the pantry stands at
+	# what is left of the harvest; the creatures
+	# stand, and a day 5 record honestly holding
+	# the same peppers stands as control.
+	var peppereaten_roster := [
+		{"id": "peppereaten_a", "name": "Thorn Pup",
+			"dominant": "kiln", "bond": 3}]
+	var peppereaten_codex := [
+		{"id": "peppereaten_pa", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3},
+		{"id": "peppereaten_pb", "name": "Ash Pup",
+			"dominant": "kiln", "bond": 3}]
+	var peppereaten_file := FileAccess.open(
+		"user://test_peppereaten_save.json",
+		FileAccess.WRITE)
+	peppereaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper": 64},
+		"codex": peppereaten_codex,
+		"expedition": {"day": 4,
+			"roster": peppereaten_roster},
+		"homestead": {"day": 4}}))
+	peppereaten_file.close()
+	var gs_peppereaten_early = GameState.new()
+	var peppereaten_early_ok: bool = \
+		gs_peppereaten_early.load_game(
+			"user://test_peppereaten_save.json")
+	peppereaten_file = FileAccess.open(
+		"user://test_peppereaten_save.json",
+		FileAccess.WRITE)
+	peppereaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper": 64},
+		"codex": peppereaten_codex,
+		"expedition": {"day": 5,
+			"roster": peppereaten_roster},
+		"homestead": {"day": 5}}))
+	peppereaten_file.close()
+	var gs_peppereaten_earned = GameState.new()
+	var peppereaten_earned_ok: bool = \
+		gs_peppereaten_earned.load_game(
+			"user://test_peppereaten_save.json")
+	check("pantry ember peppers stand at peppers eaten together",
+		peppereaten_early_ok
+		and gs_peppereaten_early.codex.size() == 2
+		and int(gs_peppereaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_peppereaten_early.inventory
+			.get("ember_pepper", -1)) == 54
+		and peppereaten_earned_ok
+		and int(gs_peppereaten_earned.inventory
+			.get("ember_pepper", -1)) == 64)
+	gs_peppereaten_early.free()
+	gs_peppereaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_peppereaten_save.json")
+
+	# Pantry raw meat stands at meat eaten together
+	# (2026-12-31 watchdog): pantry peppers stood at
+	# peppers eaten together, but pantry meat stood
+	# at meat cooked into held and queued meals only,
+	# so a day 4 record naming 584 raw meat beside a
+	# full-bond Fang, a retired Fang, and a retired
+	# Kiln (mangled save) held the meat their bond
+	# meals ate twice: nine favorites at one meat
+	# already spent nine of the 584 kills and hunts
+	# paid at most. Every bond point ate the
+	# bloodline's favorite, read off the recipes, so
+	# the pantry stands at what is left; the
+	# creatures stand, and a day 5 record honestly
+	# holding the same meat stands as control.
+	var meateaten_roster := [
+		{"id": "meateaten_a", "name": "Thorn Pup",
+			"dominant": "fang", "bond": 3}]
+	var meateaten_codex := [
+		{"id": "meateaten_pa", "name": "Ember Pup",
+			"dominant": "fang", "bond": 3},
+		{"id": "meateaten_pb", "name": "Ash Pup",
+			"dominant": "kiln", "bond": 3}]
+	var meateaten_file := FileAccess.open(
+		"user://test_meateaten_save.json",
+		FileAccess.WRITE)
+	meateaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 584},
+		"codex": meateaten_codex,
+		"expedition": {"day": 4,
+			"roster": meateaten_roster},
+		"homestead": {"day": 4}}))
+	meateaten_file.close()
+	var gs_meateaten_early = GameState.new()
+	var meateaten_early_ok: bool = \
+		gs_meateaten_early.load_game(
+			"user://test_meateaten_save.json")
+	meateaten_file = FileAccess.open(
+		"user://test_meateaten_save.json",
+		FileAccess.WRITE)
+	meateaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"raw_meat": 584},
+		"codex": meateaten_codex,
+		"expedition": {"day": 5,
+			"roster": meateaten_roster},
+		"homestead": {"day": 5}}))
+	meateaten_file.close()
+	var gs_meateaten_earned = GameState.new()
+	var meateaten_earned_ok: bool = \
+		gs_meateaten_earned.load_game(
+			"user://test_meateaten_save.json")
+	check("pantry raw meat stands at meat eaten together",
+		meateaten_early_ok
+		and gs_meateaten_early.codex.size() == 2
+		and int(gs_meateaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_meateaten_early.inventory
+			.get("raw_meat", -1)) == 574
+		and meateaten_earned_ok
+		and int(gs_meateaten_earned.inventory
+			.get("raw_meat", -1)) == 584)
+	gs_meateaten_early.free()
+	gs_meateaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_meateaten_save.json")
+
+	# Pantry wheat stands at wheat eaten together
+	# (2026-12-31 watchdog): pantry meat stood at
+	# meat eaten together, and pantry flour at flour
+	# eaten together, but pantry wheat stood at wheat
+	# milled into held flour, held and queued bread,
+	# and queued milling only, so a day 4 record
+	# naming 128 wheat beside a full-bond Shell, a
+	# retired Shell, and a retired Shell (mangled
+	# save) held the wheat their bond bread ate
+	# twice: nine favorites at one flour, one wheat
+	# a flour, already spent nine of the 128 harvest
+	# paid at most. Every bond point ate the
+	# bloodline's favorite, read off the recipes, so
+	# the pantry stands at what is left; the
+	# creatures stand, and a day 5 record honestly
+	# holding the same wheat stands as control.
+	var wheateaten_roster := [
+		{"id": "wheateaten_a", "name": "Thorn Pup",
+			"dominant": "shell", "bond": 3}]
+	var wheateaten_codex := [
+		{"id": "wheateaten_pa", "name": "Ember Pup",
+			"dominant": "shell", "bond": 3},
+		{"id": "wheateaten_pb", "name": "Ash Pup",
+			"dominant": "shell", "bond": 3}]
+	var wheateaten_file := FileAccess.open(
+		"user://test_wheateaten_save.json",
+		FileAccess.WRITE)
+	wheateaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 128},
+		"codex": wheateaten_codex,
+		"expedition": {"day": 4,
+			"roster": wheateaten_roster},
+		"homestead": {"day": 4}}))
+	wheateaten_file.close()
+	var gs_wheateaten_early = GameState.new()
+	var wheateaten_early_ok: bool = \
+		gs_wheateaten_early.load_game(
+			"user://test_wheateaten_save.json")
+	wheateaten_file = FileAccess.open(
+		"user://test_wheateaten_save.json",
+		FileAccess.WRITE)
+	wheateaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 128},
+		"codex": wheateaten_codex,
+		"expedition": {"day": 5,
+			"roster": wheateaten_roster},
+		"homestead": {"day": 5}}))
+	wheateaten_file.close()
+	var gs_wheateaten_earned = GameState.new()
+	var wheateaten_earned_ok: bool = \
+		gs_wheateaten_earned.load_game(
+			"user://test_wheateaten_save.json")
+	check("pantry wheat stands at wheat eaten together",
+		wheateaten_early_ok
+		and gs_wheateaten_early.codex.size() == 2
+		and int(gs_wheateaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_wheateaten_early.inventory
+			.get("wheat", -1)) == 118
+		and wheateaten_earned_ok
+		and int(gs_wheateaten_earned.inventory
+			.get("wheat", -1)) == 128)
+	gs_wheateaten_early.free()
+	gs_wheateaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_wheateaten_save.json")
+
+
+	# Pantry stands at fusion meal eaten together
+	# (2026-12-31 watchdog): pantry ingredients stood
+	# at bond meals eaten together, but every fusion
+	# also ate a parent's favorite meal, so a day 4
+	# record naming forty-eight eggs beside a
+	# full-bond Gale and a retired Gale pair (mangled
+	# save) held the omelet eggs twice. Both parents
+	# Gale means the fusion meal was an omelet for
+	# certain; mixed pairs stand at the least either
+	# favorite could have eaten, a graft at the higher
+	# tier parent's favorite exactly. The creatures
+	# stand; a day 6 record honestly holding the same
+	# eggs stands as control.
+	var fusioneaten_roster := [
+		{"id": "fusioneaten_a", "name": "Thorn Pup",
+			"dominant": "gale", "bond": 3}]
+	var fusioneaten_codex := [
+		{"id": "fusioneaten_pa", "name": "Ember Pup",
+			"dominant": "gale", "bond": 3},
+		{"id": "fusioneaten_pb", "name": "Ash Pup",
+			"dominant": "gale", "bond": 3}]
+	var fusioneaten_file := FileAccess.open(
+		"user://test_fusioneaten_save.json",
+		FileAccess.WRITE)
+	fusioneaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": fusioneaten_codex,
+		"expedition": {"day": 4,
+			"roster": fusioneaten_roster},
+		"homestead": {"day": 4}}))
+	fusioneaten_file.close()
+	var gs_fusioneaten_early = GameState.new()
+	var fusioneaten_early_ok: bool = \
+		gs_fusioneaten_early.load_game(
+			"user://test_fusioneaten_save.json")
+	fusioneaten_file = FileAccess.open(
+		"user://test_fusioneaten_save.json",
+		FileAccess.WRITE)
+	fusioneaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": fusioneaten_codex,
+		"expedition": {"day": 6,
+			"roster": fusioneaten_roster},
+		"homestead": {"day": 6}}))
+	fusioneaten_file.close()
+	var gs_fusioneaten_earned = GameState.new()
+	var fusioneaten_earned_ok: bool = \
+		gs_fusioneaten_earned.load_game(
+			"user://test_fusioneaten_save.json")
+	check("pantry stands at fusion meal eaten together",
+		fusioneaten_early_ok
+		and gs_fusioneaten_early.codex.size() == 2
+		and int(gs_fusioneaten_early.roster()[0]
+			.get("bond", -1)) == 3
+		and int(gs_fusioneaten_early.inventory
+			.get("egg", -1)) == 28
+		and fusioneaten_earned_ok
+		and int(gs_fusioneaten_earned.inventory
+			.get("egg", -1)) == 48)
+	gs_fusioneaten_early.free()
+	gs_fusioneaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fusioneaten_save.json")
+
+
+	# Pantry flour stands at flour queued together
+	# (2026-12-31 watchdog): pantry meals stood at
+	# meals eaten together with the oven queue
+	# counted, but pantry flour stood at flour baked
+	# and eaten only, so a day 2 record naming
+	# forty-eight flour beside twenty-four flour
+	# queued at the mill (mangled save) held
+	# seventy-two flour the one mill ground at most
+	# forty-eight of. The queue stands, and the
+	# pantry stands at what is left of what the mill
+	# ground; a day 3 record honestly holding the
+	# same flour and queue stands as control. Stale
+	# pin restated: the wheat-milled day 1 record
+	# held twelve flour beside four queued and
+	# twelve baked, twenty-eight grinds of the
+	# twenty-four paid, so its flour now stands at
+	# eight, wheat bound unchanged.
+	var flourqueued_queue: Array = []
+	for i in range(24):
+		flourqueued_queue.append("flour")
+	var flourqueued_stations := {
+		"mill": {"queue": flourqueued_queue,
+			"progress": 0.0},
+		"oven": {"queue": [], "progress": 0.0}}
+	var flourqueued_file := FileAccess.open(
+		"user://test_flourqueued_save.json",
+		FileAccess.WRITE)
+	flourqueued_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 48},
+		"expedition": {"day": 2},
+		"homestead": {"day": 2,
+			"stations": flourqueued_stations}}))
+	flourqueued_file.close()
+	var gs_flourqueued_early = GameState.new()
+	var flourqueued_early_ok: bool = \
+		gs_flourqueued_early.load_game(
+			"user://test_flourqueued_save.json")
+	flourqueued_file = FileAccess.open(
+		"user://test_flourqueued_save.json",
+		FileAccess.WRITE)
+	flourqueued_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"flour": 48},
+		"expedition": {"day": 3},
+		"homestead": {"day": 3,
+			"stations": flourqueued_stations}}))
+	flourqueued_file.close()
+	var gs_flourqueued_earned = GameState.new()
+	var flourqueued_earned_ok: bool = \
+		gs_flourqueued_earned.load_game(
+			"user://test_flourqueued_save.json")
+	check("pantry flour stands at flour queued together",
+		flourqueued_early_ok
+		and gs_flourqueued_early.homestead \
+			.station_queue("mill") == 24
+		and int(gs_flourqueued_early.inventory
+			.get("flour", -1)) == 24
+		and flourqueued_earned_ok
+		and int(gs_flourqueued_earned.inventory
+			.get("flour", -1)) == 48)
+	gs_flourqueued_early.free()
+	gs_flourqueued_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_flourqueued_save.json")
+
+
+	# Pantry wheat stands at flour queued together
+	# (2026-12-31 watchdog): pantry flour stood at
+	# flour queued together, but pantry wheat was
+	# cut against the flour named before that heal,
+	# so a day 2 record naming sixteen wheat beside
+	# forty-eight flour and twenty-four flour queued
+	# at the mill (mangled save) lost its wheat to
+	# flour the heal itself removed: the mill ground
+	# forty-eight at most in two days, twenty-four
+	# held and twenty-four queued, and the harvest
+	# paid sixty-four, so sixteen wheat honestly
+	# stands. A day 3 record holding the same stands
+	# as control. Stale pin restated: the wheat-
+	# milled day 1 record's flour stands at eight
+	# after the queued heal, so its wheat stands
+	# at eight, not four charged twice.
+	var wheatqueued_queue: Array = []
+	for i in range(24):
+		wheatqueued_queue.append("flour")
+	var wheatqueued_stations := {
+		"mill": {"queue": wheatqueued_queue,
+			"progress": 0.0},
+		"oven": {"queue": [], "progress": 0.0}}
+	var wheatqueued_file := FileAccess.open(
+		"user://test_wheatqueued_save.json",
+		FileAccess.WRITE)
+	wheatqueued_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 16, "flour": 48},
+		"expedition": {"day": 2},
+		"homestead": {"day": 2,
+			"stations": wheatqueued_stations}}))
+	wheatqueued_file.close()
+	var gs_wheatqueued_early = GameState.new()
+	var wheatqueued_early_ok: bool = \
+		gs_wheatqueued_early.load_game(
+			"user://test_wheatqueued_save.json")
+	wheatqueued_file = FileAccess.open(
+		"user://test_wheatqueued_save.json",
+		FileAccess.WRITE)
+	wheatqueued_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat": 16, "flour": 48},
+		"expedition": {"day": 3},
+		"homestead": {"day": 3,
+			"stations": wheatqueued_stations}}))
+	wheatqueued_file.close()
+	var gs_wheatqueued_earned = GameState.new()
+	var wheatqueued_earned_ok: bool = \
+		gs_wheatqueued_earned.load_game(
+			"user://test_wheatqueued_save.json")
+	check("pantry wheat stands at flour queued together",
+		wheatqueued_early_ok
+		and gs_wheatqueued_early.homestead \
+			.station_queue("mill") == 24
+		and int(gs_wheatqueued_early.inventory
+			.get("flour", -1)) == 24
+		and int(gs_wheatqueued_early.inventory
+			.get("wheat", -1)) == 16
+		and wheatqueued_earned_ok
+		and int(gs_wheatqueued_earned.inventory
+			.get("wheat", -1)) == 16)
+	gs_wheatqueued_early.free()
+	gs_wheatqueued_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_wheatqueued_save.json")
+
+
+	# Pantry flour stands at meals eaten together
+	# (2026-12-31 watchdog): pantry wheat stood at
+	# flour that stands, but pantry flour was cut
+	# against bread named before the meals eaten
+	# heal, so a day 4 record naming fifty-five
+	# flour beside forty-eight bread, a full-bond
+	# Kiln, a retired Briar and Shell pair, and two
+	# bread queued (mangled save) lost its flour to
+	# twelve bread the heal itself removed: the
+	# oven paid forty-eight bakes, ten meals eaten
+	# and two queued leave thirty-six bread standing,
+	# and the mill ground ninety-six, so thirty-six
+	# held, two queued, three bond bread eaten, and
+	# fifty-five flour honestly stand together. A
+	# day 5 record holding the same stands as
+	# control.
+	var flourmeal_roster := [
+		{"id": "flourmeal_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var flourmeal_codex := [
+		{"id": "flourmeal_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "flourmeal_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var flourmeal_file := FileAccess.open(
+		"user://test_flourmeal_save.json",
+		FileAccess.WRITE)
+	flourmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"bread": 48, "flour": 55},
+		"codex": flourmeal_codex,
+		"expedition": {"day": 4,
+			"roster": flourmeal_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["bread", "bread"],
+				"progress": 0.0}}}}))
+	flourmeal_file.close()
+	var gs_flourmeal_early = GameState.new()
+	var flourmeal_early_ok: bool = \
+		gs_flourmeal_early.load_game(
+			"user://test_flourmeal_save.json")
+	flourmeal_file = FileAccess.open(
+		"user://test_flourmeal_save.json",
+		FileAccess.WRITE)
+	flourmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"bread": 48, "flour": 55},
+		"codex": flourmeal_codex,
+		"expedition": {"day": 5,
+			"roster": flourmeal_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["bread", "bread"],
+				"progress": 0.0}}}}))
+	flourmeal_file.close()
+	var gs_flourmeal_earned = GameState.new()
+	var flourmeal_earned_ok: bool = \
+		gs_flourmeal_earned.load_game(
+			"user://test_flourmeal_save.json")
+	check("pantry flour stands at meals eaten together",
+		flourmeal_early_ok
+		and int(gs_flourmeal_early.inventory
+			.get("bread", -1)) == 36
+		and int(gs_flourmeal_early.inventory
+			.get("flour", -1)) == 55
+		and flourmeal_earned_ok
+		and int(gs_flourmeal_earned.inventory
+			.get("bread", -1)) == 48
+		and int(gs_flourmeal_earned.inventory
+			.get("flour", -1)) == 55)
+	gs_flourmeal_early.free()
+	gs_flourmeal_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_flourmeal_save.json")
+
+
+	# Pantry eggs stand at meals eaten together
+	# (2026-12-31 watchdog): pantry flour stood at
+	# meals eaten together, but pantry eggs were cut
+	# against elixirs named before the meals eaten
+	# heal, so a day 4 record naming ten eggs beside
+	# forty-eight elixirs, a full-bond Kiln, a retired
+	# Briar and Shell pair, and two elixirs queued
+	# (mangled save) lost its eggs to twelve elixirs
+	# the heal itself removed: the oven paid
+	# forty-eight bakes, ten meals eaten and two
+	# queued leave thirty-six elixirs standing, and
+	# the hens laid forty-eight, so thirty-six held,
+	# two queued, and ten eggs honestly stand
+	# together. A day 5 record holding the same
+	# stands as control.
+	var eggmeal_roster := [
+		{"id": "eggmeal_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var eggmeal_codex := [
+		{"id": "eggmeal_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "eggmeal_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var eggmeal_file := FileAccess.open(
+		"user://test_eggmeal_save.json",
+		FileAccess.WRITE)
+	eggmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"elixir": 48, "egg": 10},
+		"codex": eggmeal_codex,
+		"expedition": {"day": 4,
+			"roster": eggmeal_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["elixir", "elixir"],
+				"progress": 0.0}}}}))
+	eggmeal_file.close()
+	var gs_eggmeal_early = GameState.new()
+	var eggmeal_early_ok: bool = \
+		gs_eggmeal_early.load_game(
+			"user://test_eggmeal_save.json")
+	eggmeal_file = FileAccess.open(
+		"user://test_eggmeal_save.json",
+		FileAccess.WRITE)
+	eggmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"elixir": 48, "egg": 10},
+		"codex": eggmeal_codex,
+		"expedition": {"day": 5,
+			"roster": eggmeal_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["elixir", "elixir"],
+				"progress": 0.0}}}}))
+	eggmeal_file.close()
+	var gs_eggmeal_earned = GameState.new()
+	var eggmeal_earned_ok: bool = \
+		gs_eggmeal_earned.load_game(
+			"user://test_eggmeal_save.json")
+	check("pantry eggs stand at meals eaten together",
+		eggmeal_early_ok
+		and int(gs_eggmeal_early.inventory
+			.get("elixir", -1)) == 36
+		and int(gs_eggmeal_early.inventory
+			.get("egg", -1)) == 10
+		and eggmeal_earned_ok
+		and int(gs_eggmeal_earned.inventory
+			.get("elixir", -1)) == 48
+		and int(gs_eggmeal_earned.inventory
+			.get("egg", -1)) == 10)
+	gs_eggmeal_early.free()
+	gs_eggmeal_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_eggmeal_save.json")
+
+
+
+	# Pantry turnips stand at meals eaten together
+	# (2026-12-31 watchdog): pantry eggs stood at
+	# meals eaten together, but pantry turnips were
+	# cut against elixirs named before the meals
+	# eaten heal, so a day 4 record naming
+	# eighty-four turnips beside forty-eight elixirs,
+	# a full-bond Kiln, a retired Briar and Shell
+	# pair, and two elixirs queued (mangled save)
+	# lost its turnips to twelve elixirs the heal
+	# itself removed: the oven paid forty-eight
+	# bakes, ten meals eaten and two queued leave
+	# thirty-six elixirs standing, and sixteen plots
+	# harvested 128 turnips, so thirty-six held, two
+	# queued, six eaten in Briar bond stews, and
+	# eighty-four turnips honestly stand together.
+	# A day 5 record holding the same stands as
+	# control.
+	var turnipmeal_roster := [
+		{"id": "turnipmeal_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var turnipmeal_codex := [
+		{"id": "turnipmeal_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "turnipmeal_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var turnipmeal_file := FileAccess.open(
+		"user://test_turnipmeal_save.json",
+		FileAccess.WRITE)
+	turnipmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"elixir": 48, "turnip": 84},
+		"codex": turnipmeal_codex,
+		"expedition": {"day": 4,
+			"roster": turnipmeal_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["elixir", "elixir"],
+				"progress": 0.0}}}}))
+	turnipmeal_file.close()
+	var gs_turnipmeal_early = GameState.new()
+	var turnipmeal_early_ok: bool = \
+		gs_turnipmeal_early.load_game(
+			"user://test_turnipmeal_save.json")
+	turnipmeal_file = FileAccess.open(
+		"user://test_turnipmeal_save.json",
+		FileAccess.WRITE)
+	turnipmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"elixir": 48, "turnip": 84},
+		"codex": turnipmeal_codex,
+		"expedition": {"day": 5,
+			"roster": turnipmeal_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["elixir", "elixir"],
+				"progress": 0.0}}}}))
+	turnipmeal_file.close()
+	var gs_turnipmeal_earned = GameState.new()
+	var turnipmeal_earned_ok: bool = \
+		gs_turnipmeal_earned.load_game(
+			"user://test_turnipmeal_save.json")
+	check("pantry turnips stand at meals eaten together",
+		turnipmeal_early_ok
+		and int(gs_turnipmeal_early.inventory
+			.get("elixir", -1)) == 36
+		and int(gs_turnipmeal_early.inventory
+			.get("turnip", -1)) == 84
+		and turnipmeal_earned_ok
+		and int(gs_turnipmeal_earned.inventory
+			.get("elixir", -1)) == 48
+		and int(gs_turnipmeal_earned.inventory
+			.get("turnip", -1)) == 84)
+	gs_turnipmeal_early.free()
+	gs_turnipmeal_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_turnipmeal_save.json")
+
+
+	# Pantry ember peppers stand at meals eaten
+	# together (2026-12-31 watchdog): pantry turnips
+	# stood at meals eaten together, but pantry
+	# peppers were cut against skewers named before
+	# the meals eaten heal, so a day 4 record naming
+	# twenty-three peppers beside forty-eight skewers,
+	# a full-bond Kiln, a retired Briar and Shell
+	# pair, and two skewers queued (mangled save)
+	# lost its peppers to twelve skewers the heal
+	# itself removed: the oven paid forty-eight
+	# bakes, ten meals eaten and two queued leave
+	# thirty-six skewers standing, and sixteen plots
+	# harvested sixty-four peppers, so thirty-six
+	# held, two queued, three eaten in Kiln bond
+	# skewers, and twenty-three peppers honestly
+	# stand together. A day 5 record holding the
+	# same stands as control.
+	var peppermeal_roster := [
+		{"id": "peppermeal_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var peppermeal_codex := [
+		{"id": "peppermeal_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "peppermeal_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var peppermeal_file := FileAccess.open(
+		"user://test_peppermeal_save.json",
+		FileAccess.WRITE)
+	peppermeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper_skewer": 48,
+			"ember_pepper": 23},
+		"codex": peppermeal_codex,
+		"expedition": {"day": 4,
+			"roster": peppermeal_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["ember_pepper_skewer",
+				"ember_pepper_skewer"],
+				"progress": 0.0}}}}))
+	peppermeal_file.close()
+	var gs_peppermeal_early = GameState.new()
+	var peppermeal_early_ok: bool = \
+		gs_peppermeal_early.load_game(
+			"user://test_peppermeal_save.json")
+	peppermeal_file = FileAccess.open(
+		"user://test_peppermeal_save.json",
+		FileAccess.WRITE)
+	peppermeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper_skewer": 48,
+			"ember_pepper": 23},
+		"codex": peppermeal_codex,
+		"expedition": {"day": 5,
+			"roster": peppermeal_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["ember_pepper_skewer",
+				"ember_pepper_skewer"],
+				"progress": 0.0}}}}))
+	peppermeal_file.close()
+	var gs_peppermeal_earned = GameState.new()
+	var peppermeal_earned_ok: bool = \
+		gs_peppermeal_earned.load_game(
+			"user://test_peppermeal_save.json")
+	check("pantry ember peppers stand at meals eaten together",
+		peppermeal_early_ok
+		and int(gs_peppermeal_early.inventory
+			.get("ember_pepper_skewer", -1)) == 36
+		and int(gs_peppermeal_early.inventory
+			.get("ember_pepper", -1)) == 23
+		and peppermeal_earned_ok
+		and int(gs_peppermeal_earned.inventory
+			.get("ember_pepper_skewer", -1)) == 48
+		and int(gs_peppermeal_earned.inventory
+			.get("ember_pepper", -1)) == 23)
+	gs_peppermeal_early.free()
+	gs_peppermeal_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_peppermeal_save.json")
+
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
