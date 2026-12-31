@@ -5718,6 +5718,37 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Move stands at explored ground together
+  2026-12-31 (watchdog): empire-runs-itself
+  audit. Move stood at claimed ground and taken
+  caches together, but explored ground paid
+  nothing, so a day 1 record naming ground
+  thirty-four hexes east explored with a full
+  thirty move (mangled save) saw thirty hexes
+  of road and kept the whole purse. Fog lifts
+  only around hexes stepped on and sight
+  reaches four past the last step, so the
+  farthest explored cell bounds the road from
+  below by its distance from home less that
+  sight, read off healed fog; the explored
+  ground stands and the purse stands at what
+  the march the days paid left past that reach,
+  zero here. A day 2 record honestly holding
+  the same ground and purse stands as control.
+  Stale pin restated: the junk-save purse
+  explores 20,100, eight hexes past sight, so
+  it stands at twenty-two, not thirty. Pin in
+  test_empire, red before green (331 PASS, 1
+  FAIL to 332/0); render tool
+  tools/fogmove_render.gd. 23 of 23 suites
+  green, zero script errors (3,171 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 0 at the Homestead, buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8.
+  Next in item 8: patrol earn lock (Micheal
+  lock pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

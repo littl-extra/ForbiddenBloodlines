@@ -413,8 +413,12 @@ func _init() -> void:
 		and int(gs9.inventory.get("wood", -1)) == 0)
 	# March purse clamps to the day's grant (2026-12-29
 	# watchdog): 99 named in a save is three days of road.
+	# Restated 2026-12-31: move stands at explored
+	# ground together, and this record explores
+	# 20,100, eight hexes of road past sight, so the
+	# clamped purse stands at twenty-two, not thirty.
 	check("junk day and march fall back clamped",
-		gs9.expedition.day == 1 and gs9.expedition.move_left == 30)
+		gs9.expedition.day == 1 and gs9.expedition.move_left == 22)
 	check("junk roster keeps the starters", gs9.roster().size() == 1)
 	# Restated 2026-12-29: load also reveals the
 	# ground under the warband, so the kept true
@@ -7083,6 +7087,61 @@ func _init() -> void:
 	gs_cachealone_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_cachealone_save.json")
+
+	# Move stands at explored ground together
+	# (2026-12-31 watchdog): move stood at claimed
+	# ground and taken caches together, but explored
+	# ground paid nothing, so a day 1 record naming
+	# ground thirty-four hexes east explored with a
+	# full thirty move (mangled save) saw thirty
+	# hexes of road and kept the whole purse. Fog
+	# lifts only around hexes stepped on and sight
+	# reaches four past the last step, so the purse
+	# stands at most at the march the days paid less
+	# the farthest explored reach; the explored
+	# ground stands, and a day 2 record honestly
+	# holding the same ground and purse stands as
+	# control.
+	var fogmove_file := FileAccess.open(
+		"user://test_fogmove_save.json",
+		FileAccess.WRITE)
+	fogmove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1, "move_left": 30,
+			"explored": {"42,100": true}},
+		"homestead": {"day": 1}}))
+	fogmove_file.close()
+	var gs_fogmove_early = GameState.new()
+	var fogmove_early_ok: bool = \
+		gs_fogmove_early.load_game(
+			"user://test_fogmove_save.json")
+	fogmove_file = FileAccess.open(
+		"user://test_fogmove_save.json",
+		FileAccess.WRITE)
+	fogmove_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"explored": {"42,100": true}},
+		"homestead": {"day": 2}}))
+	fogmove_file.close()
+	var gs_fogmove_earned = GameState.new()
+	var fogmove_earned_ok: bool = \
+		gs_fogmove_earned.load_game(
+			"user://test_fogmove_save.json")
+	check("move stands at explored ground together",
+		fogmove_early_ok
+		and gs_fogmove_early.expedition
+			.is_explored(Vector2i(42, 100))
+		and gs_fogmove_early.expedition.move_left == 0
+		and fogmove_earned_ok
+		and gs_fogmove_earned.expedition
+			.is_explored(Vector2i(42, 100))
+		and gs_fogmove_earned.expedition.move_left
+			== 30)
+	gs_fogmove_early.free()
+	gs_fogmove_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fogmove_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

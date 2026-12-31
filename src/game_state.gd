@@ -1880,6 +1880,36 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		expedition.move_left = mini(
 			expedition.move_left,
 			maxi(march_paid - tree_weight, 0))
+	# Move stands at explored ground together: move
+	# stood at claimed ground and taken caches
+	# together, but explored ground paid nothing, so
+	# a day 1 record naming ground thirty-four hexes
+	# east explored with a full thirty move (mangled
+	# save) saw thirty hexes of road and kept the
+	# whole purse. Fog lifts only around hexes
+	# stepped on and sight reaches REVEAL_RADIUS
+	# plus its ragged hex past the last step, so the
+	# farthest explored cell bounds the road from
+	# below by its distance from home less that
+	# sight; the purse stands at most at the march
+	# the days paid less that reach, the explored
+	# ground stands, and an honest purse stands
+	# untouched. The reach is read off healed fog,
+	# never named fog.
+	var fog_reach := 0
+	for key in expedition.explored:
+		var parts := String(key).split(",")
+		if parts.size() != 2:
+			continue
+		fog_reach = maxi(fog_reach,
+			Expedition._hex_distance(
+				Vector2i(8, 100),
+				Vector2i(int(parts[0]),
+					int(parts[1])))
+				- Expedition.REVEAL_RADIUS - 1)
+	expedition.move_left = mini(expedition.move_left,
+		maxi(Expedition.MOVE_PER_DAY * empire_day
+			- fog_reach, 0))
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child
 	# carrying birth hp. Heal those records to identity

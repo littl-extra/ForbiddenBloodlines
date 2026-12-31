@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 373,
+ "file_count": 374,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 15231,
-   "bytes": 455314
+   "lines": 15259,
+   "bytes": 456052
   },
   {
    "path": "README.md",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2848,
-   "bytes": 107447,
+   "lines": 2878,
+   "bytes": 108585,
    "functions": [
     {
      "name": "_ready",
@@ -5822,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 7088,
-   "bytes": 272507,
+   "lines": 7147,
+   "bytes": 274619,
    "functions": [
     {
      "name": "check",
@@ -11330,6 +11330,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Fogfeet render (TODO 8): a partial explored record (mangled save) with the warband mid-country. Load reveals the ground under its feet, so the map reads the warband on lit ground with fog beyond. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogfeet_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogmove_render.gd",
+   "kind": "gd",
+   "lines": 65,
+   "bytes": 1875,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogmove render (TODO 8): a day 1 record naming ground thirty-four hexes east explored with a full thirty move. The explored ground stands, the purse stands at zero, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogmove_render.gd -- portrait"
   },
   {
    "path": "tools/fogroad_render.gd",
