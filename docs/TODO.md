@@ -6283,6 +6283,103 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8: patrol
   earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Oven queue stands at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry meals and every ingredient stood at meals
+  eaten together, but the oven queue stood at
+  bakes lived in full, so a day 4 record naming
+  forty-eight skewers queued beside a full-bond
+  Kiln and a retired Briar and Shell pair (mangled
+  save) claimed fifty-eight bakes of the
+  forty-eight the one oven paid. Ten meals eaten
+  stand, the queue stands at thirty-eight, head
+  standing, held meals at what is left after it;
+  a day 5 record holding the same queue stands as
+  control. Pin in test_empire, red before green
+  (353 PASS, 1 FAIL to 354/0); render tool
+  tools/queueeaten_render.gd. 23 of 23 suites
+  green, zero script errors (3,249 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, buttons whole. INDEX regenerated (396
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Mill queue stands at flour eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  The oven queue stood at meals eaten together,
+  but the mill queue stood at grinds lived in
+  full, so a day 4 record naming ninety-six flour
+  queued beside a full-bond Shell and a retired
+  Shell pair (mangled save) claimed a hundred and
+  six grinds of the ninety-six the one mill paid.
+  Ten flour eaten stand, the queue stands at
+  eighty-six, head standing, held flour at what
+  is left after it; a day 5 record holding the
+  same queue stands as control. Stale pin
+  restated: the kitchen queue day 1 record's
+  twelve queued bread already claim twelve
+  grinds, so its mill queue stands at twelve,
+  not twenty-four. Pin in test_empire, red before
+  green (354 PASS, 1 FAIL to 355/0); render tool
+  tools/millqueue_render.gd. 23 of 23 suites
+  green, zero script errors (3,250 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, buttons whole. INDEX regenerated (397
+  files). LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
+- Pantry seeds stand at cleared ground together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry seeds stood at seeds sown together, but
+  the sown count read the field before the
+  cleared-plot heal, so a day 1 record naming
+  twenty-eight wheat seed beside sixteen wheat
+  growing on sixteen unlocked plots (mangled
+  save) lost its seed to nine crops the heal
+  itself reset bare. Seeds stand last, off the
+  field that stands: the starter four and three
+  cleared plots the wood paid for keep their
+  wheat, seven sown in all, and the pantry
+  stands at twenty-one; a day 4 record naming
+  eighty-eight seed beside the same field stands
+  at seventy-two as control. Pin in test_empire,
+  red before green (355 PASS, 1 FAIL to 356/0);
+  render tool tools/seedcleared_render.gd. 23 of
+  23 suites green, zero script errors (3,251 PASS
+  counted suite by suite); eyes farm, Day 1,
+  Seed 21, buttons whole. INDEX regenerated (398
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
+- Retired parents stand at tier lived together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Roster tier stood at nights lived, but a retired
+  parent's tier loaded as named, so a day 4 record
+  naming a tier 99 Gale parent beside a tier 2 Mire
+  parent (mangled save) charged the fusion meal as
+  a graft at the Gale's omelet exactly and kept a
+  second bloodline no tier 1 parent ever wore. A
+  parent bonded full at its tier before retiring,
+  so its tier lands a generation behind the
+  roster's: tier 1 parents retire day 4, tier 2
+  day 7, tier 4 day 13. Both parents stand tier 1,
+  seconds shed, fusion meal at the least either
+  favorite ate, eggs at thirty-two; a day 13
+  record naming the same parents stands at the
+  tier 4 cap, eggs untouched as control. Pin in
+  test_empire, red before green (356 PASS, 1 FAIL
+  to 357/0); render tool
+  tools/parenttier_render.gd. 23 of 23 suites
+  green, zero script errors (3,252 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, buttons whole. INDEX regenerated (399
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

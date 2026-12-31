@@ -5271,7 +5271,10 @@ func _init() -> void:
 	# oven bakes twelve a day and the one mill grinds
 	# twenty-four, so each queue stands at most at a
 	# day's work a day lived; a day 20 queue honestly
-	# holding fifty stands as control.
+	# holding fifty stands as control. Stale pin
+	# restated 2026-12-31: the twelve queued bread
+	# already claim twelve grinds, so the mill queue
+	# stands at twelve, not twenty-four.
 	var long_queue: Array = []
 	for i in range(1000):
 		long_queue.append("bread")
@@ -5314,7 +5317,7 @@ func _init() -> void:
 	check("kitchen queue stands at bakes lived",
 		queue_early_ok
 		and gs_queue_early.homestead.stations["oven"]["queue"].size() == 12
-		and gs_queue_early.homestead.stations["mill"]["queue"].size() == 24
+		and gs_queue_early.homestead.stations["mill"]["queue"].size() == 12
 		and queue_earned_ok
 		and gs_queue_earned.homestead.stations["oven"]["queue"].size() == 50)
 	gs_queue_early.free()
@@ -8612,6 +8615,289 @@ func _init() -> void:
 	gs_meatmeal_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_meatmeal_save.json")
+
+	# Oven queue stands at meals eaten together
+	# (2026-12-31 watchdog): pantry meals and every
+	# ingredient stood at meals eaten together, but
+	# the oven queue stood at bakes lived in full, so
+	# a day 4 record naming forty-eight skewers
+	# queued beside a full-bond Kiln and a retired
+	# Briar and Shell pair (mangled save) claimed
+	# fifty-eight bakes of the forty-eight the one
+	# oven paid. Every bond point ate a favorite
+	# meal, retired parents ate theirs, and every
+	# fusion ate its meal, ten eaten in all, so the
+	# queue stands at what is left of the bakes the
+	# days paid, head of the queue standing. A day 5
+	# record holding the same queue stands as control.
+	var queueeaten_queue: Array = []
+	for i in range(48):
+		queueeaten_queue.append("ember_pepper_skewer")
+	var queueeaten_roster := [
+		{"id": "queueeaten_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var queueeaten_codex := [
+		{"id": "queueeaten_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "queueeaten_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var queueeaten_file := FileAccess.open(
+		"user://test_queueeaten_save.json",
+		FileAccess.WRITE)
+	queueeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": queueeaten_codex,
+		"expedition": {"day": 4,
+			"roster": queueeaten_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": queueeaten_queue,
+				"progress": 0.0}}}}))
+	queueeaten_file.close()
+	var gs_queueeaten_early = GameState.new()
+	var queueeaten_early_ok: bool = \
+		gs_queueeaten_early.load_game(
+			"user://test_queueeaten_save.json")
+	queueeaten_file = FileAccess.open(
+		"user://test_queueeaten_save.json",
+		FileAccess.WRITE)
+	queueeaten_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": queueeaten_codex,
+		"expedition": {"day": 5,
+			"roster": queueeaten_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": queueeaten_queue,
+				"progress": 0.0}}}}))
+	queueeaten_file.close()
+	var gs_queueeaten_earned = GameState.new()
+	var queueeaten_earned_ok: bool = \
+		gs_queueeaten_earned.load_game(
+			"user://test_queueeaten_save.json")
+	check("oven queue stands at meals eaten together",
+		queueeaten_early_ok
+		and gs_queueeaten_early.homestead \
+			.station_queue("oven") == 38
+		and queueeaten_earned_ok
+		and gs_queueeaten_earned.homestead \
+			.station_queue("oven") == 48)
+	gs_queueeaten_early.free()
+	gs_queueeaten_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_queueeaten_save.json")
+
+	# Mill queue stands at flour eaten together
+	# (2026-12-31 watchdog): the oven queue stood at
+	# meals eaten together, but the mill queue stood
+	# at grinds lived in full, so a day 4 record
+	# naming ninety-six flour queued beside a
+	# full-bond Shell and a retired Shell pair
+	# (mangled save) claimed a hundred and six
+	# grinds of the ninety-six the one mill paid.
+	# Every bond point ate Shell bread, retired
+	# parents ate theirs, and the fusion ate its
+	# bread, ten flour eaten in all, so the queue
+	# stands at what is left of the grinds the days
+	# paid, head of the queue standing. A day 5
+	# record holding the same queue stands as control.
+	var millqueue_queue: Array = []
+	for i in range(96):
+		millqueue_queue.append("flour")
+	var millqueue_roster := [
+		{"id": "millqueue_a", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var millqueue_codex := [
+		{"id": "millqueue_pa", "name": "Moss Pup",
+			"dominant": "shell", "bond": 3},
+		{"id": "millqueue_pb", "name": "Reed Pup",
+			"dominant": "shell", "bond": 3}]
+	var millqueue_file := FileAccess.open(
+		"user://test_millqueue_save.json",
+		FileAccess.WRITE)
+	millqueue_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": millqueue_codex,
+		"expedition": {"day": 4,
+			"roster": millqueue_roster},
+		"homestead": {"day": 4, "stations": {
+			"mill": {"queue": millqueue_queue,
+				"progress": 0.0}}}}))
+	millqueue_file.close()
+	var gs_millqueue_early = GameState.new()
+	var millqueue_early_ok: bool = \
+		gs_millqueue_early.load_game(
+			"user://test_millqueue_save.json")
+	millqueue_file = FileAccess.open(
+		"user://test_millqueue_save.json",
+		FileAccess.WRITE)
+	millqueue_file.store_string(JSON.stringify({
+		"version": 1,
+		"codex": millqueue_codex,
+		"expedition": {"day": 5,
+			"roster": millqueue_roster},
+		"homestead": {"day": 5, "stations": {
+			"mill": {"queue": millqueue_queue,
+				"progress": 0.0}}}}))
+	millqueue_file.close()
+	var gs_millqueue_earned = GameState.new()
+	var millqueue_earned_ok: bool = \
+		gs_millqueue_earned.load_game(
+			"user://test_millqueue_save.json")
+	check("mill queue stands at flour eaten together",
+		millqueue_early_ok
+		and gs_millqueue_early.homestead \
+			.station_queue("mill") == 86
+		and millqueue_earned_ok
+		and gs_millqueue_earned.homestead \
+			.station_queue("mill") == 96)
+	gs_millqueue_early.free()
+	gs_millqueue_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_millqueue_save.json")
+
+	# Pantry seeds stand at cleared ground together
+	# (2026-12-31 watchdog): pantry seeds stood at
+	# seeds sown together, but the sown count read
+	# the field before the cleared-plot heal, so a
+	# day 1 record naming twenty-eight wheat seed
+	# beside sixteen wheat growing on sixteen
+	# unlocked plots (mangled save) lost its seed
+	# to nine crops the heal itself reset bare.
+	# Seeds stand last, off the field that stands:
+	# the starter four and three cleared plots the
+	# wood paid for keep their wheat, seven sown in
+	# all, and the pantry stands at twenty-one. A
+	# day 4 record naming eighty-eight seed beside
+	# the same field, every plot cleared by the
+	# wood the days paid, stands at seventy-two as
+	# control.
+	var seedcleared_plots: Array = []
+	for i in range(16):
+		seedcleared_plots.append(
+			{"state": "growing", "crop": "wheat",
+				"growth": 0.0, "watered": true,
+				"unlocked": true})
+	var seedcleared_file := FileAccess.open(
+		"user://test_seedcleared_save.json",
+		FileAccess.WRITE)
+	seedcleared_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat_seed": 28},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"plots": seedcleared_plots}}))
+	seedcleared_file.close()
+	var gs_seedcleared_early = GameState.new()
+	var seedcleared_early_ok: bool = \
+		gs_seedcleared_early.load_game(
+			"user://test_seedcleared_save.json")
+	seedcleared_file = FileAccess.open(
+		"user://test_seedcleared_save.json",
+		FileAccess.WRITE)
+	seedcleared_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat_seed": 88},
+		"expedition": {"day": 4},
+		"homestead": {"day": 4,
+			"plots": seedcleared_plots}}))
+	seedcleared_file.close()
+	var gs_seedcleared_earned = GameState.new()
+	var seedcleared_earned_ok: bool = \
+		gs_seedcleared_earned.load_game(
+			"user://test_seedcleared_save.json")
+	check("pantry seeds stand at cleared ground together",
+		seedcleared_early_ok
+		and int(gs_seedcleared_early.inventory.get(
+			"wheat_seed", -1)) == 21
+		and String(gs_seedcleared_early.homestead
+			.plots[6]["state"]) == "growing"
+		and String(gs_seedcleared_early.homestead
+			.plots[7]["state"]) == "bare"
+		and seedcleared_earned_ok
+		and int(gs_seedcleared_earned.inventory.get(
+			"wheat_seed", -1)) == 72)
+	gs_seedcleared_early.free()
+	gs_seedcleared_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_seedcleared_save.json")
+
+	# Retired parents stand at tier lived together
+	# (2026-12-31 watchdog): roster tier stood at
+	# nights lived, but a retired parent's tier loaded
+	# as named, so a day 4 record naming a tier 99
+	# Gale parent beside a tier 2 Mire parent (mangled
+	# save) charged the fusion meal as a graft at the
+	# Gale's omelet exactly and kept a second
+	# bloodline no tier 1 parent ever wore. A parent
+	# bonded full at its tier before retiring, so its
+	# tier lands a generation behind the roster's:
+	# tier 1 parents retire day 4, tier 2 day 7, tier
+	# 4 day 13. Both parents stand tier 1, seconds
+	# shed, the fusion meal stands at the least
+	# either favorite ate, and the eggs stand at
+	# thirty-two. A day 13 record naming the same
+	# parents stands at the tier 4 cap, graft meal
+	# exact, eggs untouched as control.
+	var parenttier_roster := [
+		{"id": "parenttier_a", "name": "Thorn Pup",
+			"dominant": "gale", "bond": 3}]
+	var parenttier_codex := [
+		{"id": "parenttier_pa", "name": "Ember Pup",
+			"dominant": "gale", "second": "mire",
+			"tier": 99, "bond": 3},
+		{"id": "parenttier_pb", "name": "Ash Pup",
+			"dominant": "mire", "second": "gale",
+			"tier": 2, "bond": 3}]
+	var parenttier_file := FileAccess.open(
+		"user://test_parenttier_save.json",
+		FileAccess.WRITE)
+	parenttier_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": parenttier_codex,
+		"expedition": {"day": 4,
+			"roster": parenttier_roster},
+		"homestead": {"day": 4}}))
+	parenttier_file.close()
+	var gs_parenttier_early = GameState.new()
+	var parenttier_early_ok: bool = \
+		gs_parenttier_early.load_game(
+			"user://test_parenttier_save.json")
+	parenttier_file = FileAccess.open(
+		"user://test_parenttier_save.json",
+		FileAccess.WRITE)
+	parenttier_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"egg": 48},
+		"codex": parenttier_codex,
+		"expedition": {"day": 13,
+			"roster": parenttier_roster},
+		"homestead": {"day": 13}}))
+	parenttier_file.close()
+	var gs_parenttier_earned = GameState.new()
+	var parenttier_earned_ok: bool = \
+		gs_parenttier_earned.load_game(
+			"user://test_parenttier_save.json")
+	check("retired parents stand at tier lived together",
+		parenttier_early_ok
+		and int(gs_parenttier_early.codex[0]
+			.get("tier", -1)) == 1
+		and int(gs_parenttier_early.codex[1]
+			.get("tier", -1)) == 1
+		and String(gs_parenttier_early.codex[0]
+			.get("second", "?")) == ""
+		and int(gs_parenttier_early.inventory
+			.get("egg", -1)) == 32
+		and parenttier_earned_ok
+		and int(gs_parenttier_earned.codex[0]
+			.get("tier", -1)) == 4
+		and int(gs_parenttier_earned.codex[1]
+			.get("tier", -1)) == 2
+		and int(gs_parenttier_earned.inventory
+			.get("egg", -1)) == 48)
+	gs_parenttier_early.free()
+	gs_parenttier_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_parenttier_save.json")
 
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])

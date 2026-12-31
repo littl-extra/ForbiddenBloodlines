@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 395,
+ "file_count": 399,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 15875,
-   "bytes": 472238
+   "lines": 15959,
+   "bytes": 474395
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 6313,
-   "bytes": 299846,
+   "lines": 6384,
+   "bytes": 303183,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 3533,
-   "bytes": 134722,
+   "lines": 3641,
+   "bytes": 139035,
    "functions": [
     {
      "name": "_ready",
@@ -5822,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 8618,
-   "bytes": 327253,
+   "lines": 8904,
+   "bytes": 337557,
    "functions": [
     {
      "name": "check",
@@ -13142,6 +13142,34 @@
    "doc": "Statroll render (TODO 8): a day 1 record naming a tier 1 Thorn Hare with 999 stats. Stats stand at the species roll, so the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meatpantry_render.gd -- portrait"
   },
   {
+   "path": "tools/millqueue_render.gd",
+   "kind": "gd",
+   "lines": 75,
+   "bytes": 2293,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Millqueue render (TODO 8): a day 4 save naming 96 flour queued beside a full-bond Shell and a retired Shell pair, ten flour eaten in bread. The queue stands at 86 of 96 grinds paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/millqueue_render.gd -- portrait"
+  },
+  {
    "path": "tools/movetiles_render.gd",
    "kind": "gd",
    "lines": 65,
@@ -14059,6 +14087,34 @@
    "doc": "Palette slice render walk: six scenes, one orientation and one prefix per run. Usage under xvfb: godot --path . --resolution 720x1280 \\ -s tools/palette_render.gd -- portrait before Shots land in ../palette_renders/ beside the tree."
   },
   {
+   "path": "tools/parenttier_render.gd",
+   "kind": "gd",
+   "lines": 70,
+   "bytes": 2134,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Parenttier render (TODO 8): a day 4 save naming a tier 99 Gale parent beside a tier 2 Mire parent and 48 eggs. Parents stand tier 1, seconds shed; eggs stand at 32, farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/parenttier_render.gd -- portrait"
+  },
+  {
    "path": "tools/particons_render.gd",
    "kind": "gd",
    "lines": 64,
@@ -14237,6 +14293,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Programearned render (TODO 8): a day 1 record naming a six-line gambit program. Lines stand at lines earned, so two stand and the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/programearned_render.gd -- portrait"
+  },
+  {
+   "path": "tools/queueeaten_render.gd",
+   "kind": "gd",
+   "lines": 75,
+   "bytes": 2334,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Queueeaten render (TODO 8): a day 4 save naming 48 skewers queued beside a full-bond Kiln and a retired Briar and Shell pair, ten meals eaten. The queue stands at 38 of 48 bakes paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/queueeaten_render.gd -- portrait"
   },
   {
    "path": "tools/queuepantry_render.gd",
@@ -14721,6 +14805,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Second job door render (TODO 8): a Briar/Mire hybrid on Farm work, card toggle offers Water and Brew by name. One orientation per run: godot --path . \\ --resolution 720x1280 -s tools/secondjob_render.gd \\ -- portrait"
+  },
+  {
+   "path": "tools/seedcleared_render.gd",
+   "kind": "gd",
+   "lines": 67,
+   "bytes": 2023,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Seedcleared render (TODO 8): a day 1 save naming 28 wheat seed beside sixteen wheat growing on sixteen unlocked plots. Seven sown stand in cleared ground; seed stands at 21, farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/seedcleared_render.gd -- portrait"
   },
   {
    "path": "tools/seedpantry_render.gd",

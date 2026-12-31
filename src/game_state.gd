@@ -2222,6 +2222,31 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				!= own_job:
 			creature["assigned_job"] = ""
 			creature["assignment"] = "squad"
+	# Retired parents stand at tier lived together
+	# (2026-12-31 watchdog): roster tier stood at
+	# nights lived, but a retired parent's tier loaded
+	# as named, so a day 4 record naming a tier 99
+	# Gale parent beside a tier 2 Mire parent (mangled
+	# save) charged the fusion meal as a graft at the
+	# Gale's omelet exactly and kept a second
+	# bloodline no tier 1 parent ever wore. A parent
+	# bonded full at its tier before retiring and the
+	# child starts bond at zero, so a parent's tier
+	# lands a generation behind the roster's: tier 1
+	# parents retire day 4, tier 2 day 7, tier 4 day
+	# 13. Parents stand at the tier that generation
+	# paid, a drop to tier 1 sheds the second, and an
+	# honest lineage stands untouched.
+	var parent_tier_paid := 1 + maxi(empire_day - 4, 0) \
+			/ Fusion.FULL_BOND
+	for parent in codex:
+		parent["tier"] = SaveClean.clamped_int(
+			parent.get("tier"), 1,
+			mini(4, parent_tier_paid), 1)
+		if int(parent["tier"]) < 2 or not String(
+				parent.get("second", "")) \
+				in Bloodlines.WHEEL:
+			parent["second"] = ""
 	# A full day elapsed is dawn, not a time inside the
 	# day: 720 exactly left Sleep advancing zero every
 	# night and the farm frozen while raids and hunger
@@ -2388,6 +2413,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# pantry stands untouched.
 	var seed_grant := {"wheat_seed": 8,
 		"turnip_seed": 4, "ember_pepper_seed": 2}
+	var seed_named := {}
 	for crop in Homestead.CROPS:
 		var seed_item := String(
 			Homestead.CROPS[crop].get("seed", ""))
@@ -2396,6 +2422,8 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				"grow_seconds", 0.0))
 		if seed_item == "" or seed_grow <= 0.0:
 			continue
+		seed_named[seed_item] = int(
+			inventory.get(seed_item, 0))
 		var node_pay := 0
 		for spec in Expedition.NODE_SPECS:
 			node_pay += int((spec[4] as Dictionary)
@@ -2513,6 +2541,44 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		homestead.plots[i] = {"state": "bare",
 			"crop": "", "growth": 0.0,
 			"watered": false, "unlocked": false}
+	# Pantry seeds stand at cleared ground together
+	# (2026-12-31 watchdog): pantry seeds stood at
+	# seeds sown together, but the sown count read
+	# the field before this heal, so a day 1 record
+	# naming twenty-eight wheat seed beside sixteen
+	# wheat growing on sixteen unlocked plots
+	# (mangled save) lost its seed to nine crops
+	# the heal itself reset bare. Seeds stand last,
+	# off the field that stands: the seed named
+	# before the sown cut, less only the crops
+	# still in cleared ground, read off the specs;
+	# an honest pantry stands untouched.
+	for crop in Homestead.CROPS:
+		var cleared_seed := String(
+			Homestead.CROPS[crop].get("seed", ""))
+		var cleared_grow := float(
+			Homestead.CROPS[crop].get(
+				"grow_seconds", 0.0))
+		if cleared_seed == "" or cleared_grow <= 0.0:
+			continue
+		var cleared_node_pay := 0
+		for spec in Expedition.NODE_SPECS:
+			cleared_node_pay += int(
+				(spec[4] as Dictionary)
+					.get(cleared_seed, 0))
+		var sown_standing := 0
+		for plot in homestead.plots:
+			if String(plot.get("crop", "")) == crop \
+					and String(plot.get("state", "")) \
+						in ["growing", "ready"]:
+				sown_standing += 1
+		inventory[cleared_seed] = mini(
+			int(seed_named.get(cleared_seed, 0)),
+			maxi(int(seed_grant.get(cleared_seed, 0))
+				+ (int(720.0 / cleared_grow
+					* float(Homestead.PLOT_COUNT))
+					+ cleared_node_pay) * empire_day
+				- sown_standing, 0))
 	# Pantry timber stands at timber spent together:
 	# pantry timber, nets, and cleared plots each
 	# stood at timber paid in full, so a day 1 record
@@ -3057,6 +3123,26 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	var meals_eaten := codex.size() / 2
 	for creature in expedition.roster + codex:
 		meals_eaten += int(creature.get("bond", 0))
+	# Oven queue stands at meals eaten together
+	# (2026-12-31 watchdog): pantry meals and every
+	# ingredient stood at meals eaten together, but
+	# the oven queue stood at bakes lived in full, so
+	# a day 4 record naming forty-eight skewers
+	# queued beside a full-bond Kiln and a retired
+	# Briar and Shell pair (mangled save) claimed
+	# fifty-eight bakes of the forty-eight the one
+	# oven paid. The queue stands at what is left of
+	# the bakes the days paid after the meals eaten,
+	# head of the queue standing, and held meals
+	# stand at what is left after the queue below;
+	# an honest queue stands untouched.
+	var oven_queue: Array = homestead.stations.get(
+		"oven", {}).get("queue", [])
+	var queue_left := maxi(
+		int(720.0 / Homestead.BAKE_SECONDS)
+			* empire_day - meals_eaten, 0)
+	while oven_queue.size() > queue_left:
+		oven_queue.pop_back()
 	var meals_queued := 0
 	for waiting in homestead.stations.get(
 			"oven", {}).get("queue", []):
@@ -3466,6 +3552,28 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				* float(Homestead.PLOT_COUNT * 2))
 				* empire_day - wheat_milled
 				- wheat_eaten, 0))
+	# Mill queue stands at flour eaten together
+	# (2026-12-31 watchdog): the oven queue stood at
+	# meals eaten together, but the mill queue stood
+	# at grinds lived in full, so a day 4 record
+	# naming ninety-six flour queued beside a
+	# full-bond Shell and a retired Shell pair
+	# (mangled save) claimed a hundred and six
+	# grinds of the ninety-six the one mill paid.
+	# Baked and eaten flour is grinds already spent,
+	# read off the recipes and the healed creatures
+	# above, so the queue stands at what is left of
+	# the grinds the days paid, head of the queue
+	# standing, and held flour stands at what is
+	# left after it below; an honest queue stands
+	# untouched.
+	var mill_queue: Array = homestead.stations.get(
+		"mill", {}).get("queue", [])
+	var mill_left := maxi(
+		int(720.0 / Homestead.MILL_SECONDS)
+			* empire_day - flour_baked - flour_eaten, 0)
+	while mill_queue.size() > mill_left:
+		mill_queue.pop_back()
 	# Pantry flour stands at flour queued together
 	# (2026-12-31 watchdog): pantry meals stood at
 	# meals eaten together with the oven queue
