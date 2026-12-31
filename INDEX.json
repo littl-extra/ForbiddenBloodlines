@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 370,
+ "file_count": 371,
  "files": [
   {
    "path": "INDEX.json",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5658,
-   "bytes": 269102,
+   "lines": 5688,
+   "bytes": 270411,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2727,
-   "bytes": 103433,
+   "lines": 2803,
+   "bytes": 106009,
    "functions": [
     {
      "name": "_ready",
@@ -3953,8 +3953,13 @@
      "args": "path: String = SAVE_PATH"
     },
     {
-     "name": "load_game",
+     "name": "_stood_tree",
      "line": 1048,
+     "args": "places: Array, limit: int"
+    },
+    {
+     "name": "load_game",
+     "line": 1091,
      "args": "path: String = SAVE_PATH"
     }
    ],
@@ -5817,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6883,
-   "bytes": 264940,
+   "lines": 6953,
+   "bytes": 267515,
    "functions": [
     {
      "name": "check",
@@ -10141,6 +10146,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Claim-bound render (TODO 8): Thorn Den and Spire records wearing claimed, homestead without it. The heal clears the den and Spire and restamps home, so no den shows through fog and home never hides; an earned farmstead claim still stands. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimbound_render.gd -- portrait"
+  },
+  {
+   "path": "tools/claimcache_render.gd",
+   "kind": "gd",
+   "lines": 70,
+   "bytes": 2085,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Claimcache render (TODO 8): a day 2 record naming the farmstead claimed and five caches taken far north with a full thirty move. The claim and caches stand, the purse empties, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimcache_render.gd -- portrait"
   },
   {
    "path": "tools/claimguard_render.gd",

@@ -6879,5 +6879,75 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_cachemove_save.json")
 
+	# Move stands at claimed ground and taken
+	# caches together (2026-12-30 watchdog): move
+	# stood at claimed road together and at taken
+	# caches together, but each paid the same
+	# march in full, so a day 2 record naming the
+	# farmstead claimed and five caches taken far
+	# north (mangled save) kept sixteen move: the
+	# claim road home runs forty-four and the
+	# caches number five, yet no road stood on
+	# both for sixty. Every place stood on hangs
+	# off the road marched, so the shortest tree
+	# through home, claimed ground, taken caches,
+	# and the warband (a hundred here) bounds the
+	# road from below, and the purse stands at
+	# what the march the days paid left past it;
+	# the claim and the caches stand, and a day 7
+	# record honestly holding the same ground,
+	# caches, and purse stands as control.
+	var claimcache_caches := {
+		"20,40": true, "14,40": true, "10,40": true,
+		"6,40": true, "2,40": true}
+	var claimcache_file := FileAccess.open(
+		"user://test_claimcache_save.json",
+		FileAccess.WRITE)
+	claimcache_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"nodes": [{"id": "farmstead",
+				"claimed": true}],
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 2}}))
+	claimcache_file.close()
+	var gs_claimcache_early = GameState.new()
+	var claimcache_early_ok: bool = \
+		gs_claimcache_early.load_game(
+			"user://test_claimcache_save.json")
+	claimcache_file = FileAccess.open(
+		"user://test_claimcache_save.json",
+		FileAccess.WRITE)
+	claimcache_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 7, "move_left": 30,
+			"nodes": [{"id": "farmstead",
+				"claimed": true}],
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 7}}))
+	claimcache_file.close()
+	var gs_claimcache_earned = GameState.new()
+	var claimcache_earned_ok: bool = \
+		gs_claimcache_earned.load_game(
+			"user://test_claimcache_save.json")
+	check("move stands at claimed ground and taken caches together",
+		claimcache_early_ok
+		and bool(gs_claimcache_early.expedition
+			.node_by_id("farmstead")["claimed"])
+		and gs_claimcache_early.expedition
+			.caches_taken.size() == 5
+		and gs_claimcache_early.expedition.move_left == 0
+		and claimcache_earned_ok
+		and bool(gs_claimcache_earned.expedition
+			.node_by_id("farmstead")["claimed"])
+		and gs_claimcache_earned.expedition
+			.caches_taken.size() == 5
+		and gs_claimcache_earned.expedition.move_left
+			== 30)
+	gs_claimcache_early.free()
+	gs_claimcache_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_claimcache_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

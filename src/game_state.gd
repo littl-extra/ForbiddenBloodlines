@@ -1045,6 +1045,49 @@ static func _claim_road_from(
 	return best
 
 
+static func _stood_tree(places: Array, limit: int) -> int:
+	# Shortest tree through every place stood on, in
+	# hexes (Prim). Any road that stood on all of
+	# them carries a tree through them inside it, so
+	# the tree bounds that road from below however
+	# many caches the record names. Stops once the
+	# tree passes limit: past it the purse is empty
+	# either way and the exact weight changes nothing.
+	var unique: Array = []
+	var seen := {}
+	for place in places:
+		var key := "%d,%d" % [place.x, place.y]
+		if not seen.has(key):
+			seen[key] = true
+			unique.append(place)
+	if unique.size() < 2:
+		return 0
+	var nearest: Array = []
+	nearest.resize(unique.size())
+	for i in range(unique.size()):
+		nearest[i] = Expedition._hex_distance(
+			unique[0], unique[i])
+	nearest[0] = -1
+	var weight := 0
+	for _step in range(unique.size() - 1):
+		var pick := -1
+		for i in range(unique.size()):
+			if int(nearest[i]) >= 0 and (pick < 0
+					or int(nearest[i])
+						< int(nearest[pick])):
+				pick = i
+		weight += int(nearest[pick])
+		if weight > limit:
+			return weight
+		nearest[pick] = -1
+		for i in range(unique.size()):
+			if int(nearest[i]) >= 0:
+				nearest[i] = mini(int(nearest[i]),
+					Expedition._hex_distance(
+						unique[pick], unique[i]))
+	return weight
+
+
 func load_game(path: String = SAVE_PATH) -> bool:
 	# Safe parse first, mutate nothing until the save proves
 	# its shape: a torn or foreign file refuses cleanly and
@@ -1759,6 +1802,39 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.move_left = mini(expedition.move_left,
 		maxi(Expedition.MOVE_PER_DAY * empire_day
 			- expedition.caches_taken.size(), 0))
+	# Move stands at claimed ground and taken
+	# caches together: move stood at claimed road
+	# together and at taken caches together, but
+	# each paid the same march in full, so a day 2
+	# record naming the farmstead claimed and five
+	# caches taken far north (mangled save) kept
+	# sixteen move: the claim road home runs
+	# forty-four and the caches number five, yet
+	# no road stood on both for sixty. Every place
+	# stood on hangs off the road marched, so the
+	# shortest tree through home, claimed ground,
+	# taken caches, and the warband (a hundred
+	# here) bounds the road from below, and the
+	# purse stands at most at the march the days
+	# paid less that tree; the claim and the
+	# caches stand, and an honest purse stands
+	# untouched.
+	if not standing_places.is_empty() \
+			and not expedition.caches_taken.is_empty() \
+			and expedition.move_left > 0:
+		var stood_places: Array = [Vector2i(8, 100),
+			expedition.warband_pos]
+		stood_places.append_array(standing_places)
+		for key in expedition.caches_taken:
+			var parts := String(key).split(",")
+			stood_places.append(Vector2i(
+				int(parts[0]), int(parts[1])))
+		expedition.move_left = mini(
+			expedition.move_left,
+			maxi(Expedition.MOVE_PER_DAY * empire_day
+				- _stood_tree(stood_places,
+					Expedition.MOVE_PER_DAY
+						* empire_day), 0))
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child
 	# carrying birth hp. Heal those records to identity
