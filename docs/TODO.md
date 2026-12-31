@@ -5483,6 +5483,28 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Move stands at road marched together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  The road stood at days marched and move_left at
+  the day's grant, but each paid the same march in
+  full, so a day 1 record naming the warband at
+  the farmstead with a full thirty move (mangled
+  save) marched twenty-two hexes and kept the
+  whole purse. Every hex costs at least one and
+  end_day is the only refill, so move left stands
+  at most at the march the days paid less the
+  ground from home; the ground stands, and a day 2
+  warband honestly holding the same ground and
+  purse stands as control. Pin in test_empire, red
+  before green (322 PASS, 1 FAIL to 323/0); render
+  tool tools/roadmarched_render.gd. 23 of 23 suites
+  green, zero script errors (3,162 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 8 at the Old Farmstead, buttons whole.
+  INDEX regenerated. LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in item
+  8: patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

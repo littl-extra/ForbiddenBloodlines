@@ -1094,6 +1094,22 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.move_left = SaveClean.clamped_int(
 		saved_exp.get("move_left"), 0,
 		Expedition.MOVE_PER_DAY, expedition.move_left)
+	# Move stands at road marched together: the road
+	# stood at days marched and move_left at the
+	# day's grant, but each paid the same march in
+	# full, so a day 1 record naming the warband at
+	# the farmstead with a full thirty move (mangled
+	# save) marched twenty-two hexes and kept the
+	# whole purse. Every hex costs at least one and
+	# end_day is the only refill, so move left stands
+	# at most at the march the days paid less the
+	# ground from home; the ground stands, and an
+	# honest purse stands untouched.
+	expedition.move_left = mini(expedition.move_left,
+		maxi(Expedition.MOVE_PER_DAY * empire_day
+			- Expedition._hex_distance(
+				Vector2i(8, 100),
+				expedition.warband_pos), 0))
 	# Roster rows are real creatures: dicts loaded as
 	# named let two junk rows unlock gambits and
 	# workers before any capture, standing as

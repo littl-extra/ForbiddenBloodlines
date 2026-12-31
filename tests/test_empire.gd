@@ -6507,5 +6507,57 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_fusedstats_save.json")
 
+	# Move stands at road marched together
+	# (2026-12-30 watchdog): the road stood at days
+	# marched and move_left at the day's grant, but
+	# each paid the same march in full, so a day 1
+	# record naming the warband at the farmstead
+	# with a full thirty move (mangled save) marched
+	# twenty-two hexes and kept the whole purse.
+	# Every hex costs at least one and end_day is
+	# the only refill, so move left stands at most
+	# at the march the days paid less the ground
+	# from home; a day 2 warband honestly holding
+	# the same ground and purse stands as control.
+	var move_file := FileAccess.open(
+		"user://test_roadmarched_save.json",
+		FileAccess.WRITE)
+	move_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"warband_pos": {"__v2i": [30, 100]},
+			"move_left": 30},
+		"homestead": {"day": 1}}))
+	move_file.close()
+	var gs_move_early = GameState.new()
+	var move_early_ok: bool = \
+		gs_move_early.load_game(
+			"user://test_roadmarched_save.json")
+	move_file = FileAccess.open(
+		"user://test_roadmarched_save.json",
+		FileAccess.WRITE)
+	move_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2,
+			"warband_pos": {"__v2i": [30, 100]},
+			"move_left": 30},
+		"homestead": {"day": 2}}))
+	move_file.close()
+	var gs_move_earned = GameState.new()
+	var move_earned_ok: bool = \
+		gs_move_earned.load_game(
+			"user://test_roadmarched_save.json")
+	check("move stands at road marched together",
+		move_early_ok
+		and gs_move_early.expedition.warband_pos \
+			== Vector2i(30, 100)
+		and gs_move_early.expedition.move_left == 8
+		and move_earned_ok
+		and gs_move_earned.expedition.move_left == 30)
+	gs_move_early.free()
+	gs_move_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_roadmarched_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

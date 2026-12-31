@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 364,
+ "file_count": 365,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14970,
-   "bytes": 448901
+   "lines": 14998,
+   "bytes": 449562
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5513,
-   "bytes": 262255,
+   "lines": 5535,
+   "bytes": 263326,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2521,
-   "bytes": 95751,
+   "lines": 2537,
+   "bytes": 96450,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6511,
-   "bytes": 252046,
+   "lines": 6563,
+   "bytes": 253809,
    "functions": [
     {
      "name": "check",
@@ -13856,6 +13856,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Roadmarch render (TODO 8): a day 1 save naming the warband at the Spire with both strongholds claimed. A day marches 30 move, so that ground was never reached; load heals the warband home and the claims leave, map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roadmarch_render.gd -- portrait"
+  },
+  {
+   "path": "tools/roadmarched_render.gd",
+   "kind": "gd",
+   "lines": 63,
+   "bytes": 1851,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Roadmarched render (TODO 8): a day 1 record naming the warband at the farmstead with a full thirty move. The ground stands, so move stands at eight while the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/roadmarched_render.gd -- portrait"
   },
   {
    "path": "tools/roster_center_render.gd",
