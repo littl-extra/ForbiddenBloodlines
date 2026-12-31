@@ -5690,6 +5690,34 @@ does not ship. Introduce the consumers.
   item 8: patrol earn lock (Micheal lock
   pending, not built unasked), then item 9
   endgame locks.
+- Taken caches stand at road marched together
+  without claimed ground 2026-12-31 (watchdog):
+  empire-runs-itself audit. Taken caches stood
+  at claimed ground together only when a claim
+  stood, so a day 2 record naming five caches
+  taken far north and no claim (mangled save)
+  kept all five and a full purse on sixty move
+  when the shortest tree through home and the
+  caches runs seventy-eight. Every place stood
+  on hangs off the road marched, claim or no
+  claim, so the tree bound holds either way:
+  one cache stands, the rest refill, the purse
+  stands at zero; a day 7 record honestly
+  holding the same caches stands as control.
+  Stale pins restated: the steps and cachemove
+  pins kept thirty by count day 1 and stood
+  their sets day 2, but those roads never fit;
+  day 1 keeps eleven and ten by tree, the sets
+  stand day 5. Pin in test_empire, red before
+  green (330 PASS, 1 FAIL to 331/0); render
+  tool tools/cachealone_render.gd. 23 of 23
+  suites green, zero script errors; eyes map
+  both orientations, Day 2 Move 0 at the
+  Homestead, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

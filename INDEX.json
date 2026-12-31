@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 372,
+ "file_count": 373,
  "files": [
   {
    "path": "INDEX.json",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5720,
-   "bytes": 271796,
+   "lines": 5748,
+   "bytes": 273067,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2843,
-   "bytes": 107216,
+   "lines": 2848,
+   "bytes": 107447,
    "functions": [
     {
      "name": "_ready",
@@ -5822,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 7023,
-   "bytes": 270065,
+   "lines": 7088,
+   "bytes": 272507,
    "functions": [
     {
      "name": "check",
@@ -9790,6 +9790,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Borrowed-load render (TODO 8): a roster record wearing your id and one wearing a warlord's (mangled save). Load renames both off the reserved shapes, so the map warband marches under its own ids and the next battle fields you once. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/borrowedload_render.gd -- portrait"
+  },
+  {
+   "path": "tools/cachealone_render.gd",
+   "kind": "gd",
+   "lines": 66,
+   "bytes": 1967,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Cachealone render (TODO 8): a day 2 record naming five caches taken far north, no claim, with a full thirty move. One cache stands, the rest past the road refill, the purse stands at zero, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/cachealone_render.gd -- portrait"
   },
   {
    "path": "tools/cacheclaim_render.gd",

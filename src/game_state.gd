@@ -1803,7 +1803,13 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		maxi(Expedition.MOVE_PER_DAY * empire_day
 			- expedition.caches_taken.size(), 0))
 	# Taken caches stand at claimed ground
-	# together, and move stands at both together:
+	# together, and move stands at both together.
+	# The tree bound holds with no claim too
+	# (2026-12-31 watchdog): gated on a standing
+	# claim, a day 2 record naming five caches far
+	# north and no claim kept all five and a full
+	# purse on sixty move when the tree through
+	# home and the caches runs seventy-eight.
 	# move stood at claimed road together and at
 	# taken caches together, but each paid the
 	# same march in full, so a day 2 record naming
@@ -1823,8 +1829,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# what the march left past the tree. An
 	# honest road stands untouched: its tree fits
 	# the march that paid it by construction.
-	if not standing_places.is_empty() \
-			and not expedition.caches_taken.is_empty():
+	if not expedition.caches_taken.is_empty():
 		var march_paid := Expedition.MOVE_PER_DAY \
 			* empire_day
 		var stood_places: Array = [Vector2i(8, 100),

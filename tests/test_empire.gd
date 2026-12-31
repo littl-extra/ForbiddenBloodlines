@@ -6572,8 +6572,12 @@ func _init() -> void:
 	# pays only stepped on and every hex costs at
 	# least one, so taken stands at most at the
 	# steps the days paid, nearest ground standing;
-	# a day 2 record honestly naming the same forty
-	# stands as control.
+	# a day 5 record honestly naming the same forty
+	# stands as control. Stale pin restated
+	# 2026-12-31: the tree bound now holds with no
+	# claim too, so day 1 keeps the eleven caches
+	# its road reaches, not thirty by count, and
+	# the forty stand day 5, not day 2.
 	var steps_probe = GameState.new()
 	steps_probe.new_game()
 	var named_steps := {}
@@ -6606,9 +6610,9 @@ func _init() -> void:
 		FileAccess.WRITE)
 	steps_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"day": 2,
+		"expedition": {"day": 5,
 			"caches_taken": named_steps},
-		"homestead": {"day": 2}}))
+		"homestead": {"day": 5}}))
 	steps_file.close()
 	var gs_steps_earned = GameState.new()
 	var steps_earned_ok: bool = \
@@ -6618,7 +6622,7 @@ func _init() -> void:
 		named_steps.size() == 40
 		and steps_early_ok
 		and gs_steps_early.expedition \
-			.caches_taken.size() == 30
+			.caches_taken.size() == 11
 		and steps_earned_ok
 		and gs_steps_earned.expedition \
 			.caches_taken.size() == 40)
@@ -6821,8 +6825,12 @@ func _init() -> void:
 	# on and every hex costs at least one, so the
 	# purse stands at most at the march the days
 	# paid less the caches taken; the caches
-	# stand, and a day 2 record honestly holding
+	# stand, and a day 5 record honestly holding
 	# the same caches and purse stands as control.
+	# Stale pin restated 2026-12-31: the tree bound
+	# now holds with no claim too, so day 1 keeps
+	# the ten caches its road reaches, not thirty
+	# by count, and the thirty stand day 5.
 	var cachemove_probe = GameState.new()
 	cachemove_probe.new_game()
 	var named_cachemove := {}
@@ -6855,9 +6863,9 @@ func _init() -> void:
 		FileAccess.WRITE)
 	cachemove_file.store_string(JSON.stringify({
 		"version": 1,
-		"expedition": {"day": 2, "move_left": 30,
+		"expedition": {"day": 5, "move_left": 30,
 			"caches_taken": named_cachemove},
-		"homestead": {"day": 2}}))
+		"homestead": {"day": 5}}))
 	cachemove_file.close()
 	var gs_cachemove_earned = GameState.new()
 	var cachemove_earned_ok: bool = \
@@ -6867,7 +6875,7 @@ func _init() -> void:
 		named_cachemove.size() == 30
 		and cachemove_early_ok
 		and gs_cachemove_early.expedition \
-			.caches_taken.size() == 30
+			.caches_taken.size() == 10
 		and gs_cachemove_early.expedition.move_left == 0
 		and cachemove_earned_ok
 		and gs_cachemove_earned.expedition \
@@ -7018,6 +7026,63 @@ func _init() -> void:
 	gs_cacheclaim_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_cacheclaim_save.json")
+
+	# Taken caches stand at road marched together
+	# without claimed ground (2026-12-31 watchdog):
+	# taken caches stood at claimed ground together
+	# only when a claim stood, so a day 2 record
+	# naming five caches taken far north and no
+	# claim (mangled save) kept all five and a full
+	# purse on sixty move when the shortest tree
+	# through home and the caches runs seventy-
+	# eight. Every place stood on hangs off the
+	# road marched, claim or no claim, so caches
+	# stand only while that tree fits the march
+	# the days paid, nearest standing, and the
+	# purse stands at what the march left; a day 7
+	# record honestly holding the same caches
+	# stands as control.
+	var cachealone_file := FileAccess.open(
+		"user://test_cachealone_save.json",
+		FileAccess.WRITE)
+	cachealone_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 2}}))
+	cachealone_file.close()
+	var gs_cachealone_early = GameState.new()
+	var cachealone_early_ok: bool = \
+		gs_cachealone_early.load_game(
+			"user://test_cachealone_save.json")
+	cachealone_file = FileAccess.open(
+		"user://test_cachealone_save.json",
+		FileAccess.WRITE)
+	cachealone_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 7, "move_left": 30,
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 7}}))
+	cachealone_file.close()
+	var gs_cachealone_earned = GameState.new()
+	var cachealone_earned_ok: bool = \
+		gs_cachealone_earned.load_game(
+			"user://test_cachealone_save.json")
+	check("taken caches stand at road marched together without claimed ground",
+		cachealone_early_ok
+		and gs_cachealone_early.expedition
+			.caches_taken.size() == 1
+		and gs_cachealone_early.expedition.move_left
+			== 0
+		and cachealone_earned_ok
+		and gs_cachealone_earned.expedition
+			.caches_taken.size() == 5
+		and gs_cachealone_earned.expedition.move_left
+			== 30)
+	gs_cachealone_early.free()
+	gs_cachealone_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_cachealone_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)
