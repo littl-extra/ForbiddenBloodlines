@@ -1802,39 +1802,79 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	expedition.move_left = mini(expedition.move_left,
 		maxi(Expedition.MOVE_PER_DAY * empire_day
 			- expedition.caches_taken.size(), 0))
-	# Move stands at claimed ground and taken
-	# caches together: move stood at claimed road
-	# together and at taken caches together, but
-	# each paid the same march in full, so a day 2
-	# record naming the farmstead claimed and five
-	# caches taken far north (mangled save) kept
-	# sixteen move: the claim road home runs
-	# forty-four and the caches number five, yet
-	# no road stood on both for sixty. Every place
-	# stood on hangs off the road marched, so the
-	# shortest tree through home, claimed ground,
-	# taken caches, and the warband (a hundred
-	# here) bounds the road from below, and the
-	# purse stands at most at the march the days
-	# paid less that tree; the claim and the
-	# caches stand, and an honest purse stands
-	# untouched.
+	# Taken caches stand at claimed ground
+	# together, and move stands at both together:
+	# move stood at claimed road together and at
+	# taken caches together, but each paid the
+	# same march in full, so a day 2 record naming
+	# the farmstead claimed and five caches taken
+	# far north (mangled save) kept sixteen move
+	# and then both grounds on sixty move when no
+	# road stood on both for a hundred. Every
+	# place stood on hangs off the road marched,
+	# so the shortest tree through home, the
+	# warband, claimed ground, and taken caches
+	# bounds that road from below: caches stand
+	# only while the tree fits the march the days
+	# paid, nearest to the road standing (Prim,
+	# one pass however many caches are named),
+	# the claim stands and caches past the road
+	# refill, and the purse stands at most at
+	# what the march left past the tree. An
+	# honest road stands untouched: its tree fits
+	# the march that paid it by construction.
 	if not standing_places.is_empty() \
-			and not expedition.caches_taken.is_empty() \
-			and expedition.move_left > 0:
+			and not expedition.caches_taken.is_empty():
+		var march_paid := Expedition.MOVE_PER_DAY \
+			* empire_day
 		var stood_places: Array = [Vector2i(8, 100),
 			expedition.warband_pos]
 		stood_places.append_array(standing_places)
-		for key in expedition.caches_taken:
+		var tree_weight := _stood_tree(stood_places,
+			march_paid)
+		var cache_keys: Array = \
+			expedition.caches_taken.keys()
+		cache_keys.sort()
+		var cache_pos: Array = []
+		var cache_near: Array = []
+		for key in cache_keys:
 			var parts := String(key).split(",")
-			stood_places.append(Vector2i(
-				int(parts[0]), int(parts[1])))
+			var cell := Vector2i(int(parts[0]),
+				int(parts[1]))
+			cache_pos.append(cell)
+			var near := -1
+			for place in stood_places:
+				var dist := Expedition \
+					._hex_distance(place, cell)
+				if near < 0 or dist < near:
+					near = dist
+			cache_near.append(near)
+		var kept_caches: Dictionary = {}
+		while not cache_keys.is_empty():
+			var pick := 0
+			for i in range(cache_keys.size()):
+				if int(cache_near[i]) \
+						< int(cache_near[pick]):
+					pick = i
+			if tree_weight + int(cache_near[pick]) \
+					> march_paid:
+				break
+			tree_weight += int(cache_near[pick])
+			kept_caches[cache_keys[pick]] = true
+			var picked_pos: Vector2i = \
+				cache_pos[pick]
+			cache_keys.remove_at(pick)
+			cache_pos.remove_at(pick)
+			cache_near.remove_at(pick)
+			for i in range(cache_pos.size()):
+				cache_near[i] = mini(
+					int(cache_near[i]),
+					Expedition._hex_distance(
+						picked_pos, cache_pos[i]))
+		expedition.caches_taken = kept_caches
 		expedition.move_left = mini(
 			expedition.move_left,
-			maxi(Expedition.MOVE_PER_DAY * empire_day
-				- _stood_tree(stood_places,
-					Expedition.MOVE_PER_DAY
-						* empire_day), 0))
+			maxi(march_paid - tree_weight, 0))
 	# Old saves can hold battle-shaped roster records: a
 	# capture that joined as a battle unit, a fusion child
 	# carrying birth hp. Heal those records to identity

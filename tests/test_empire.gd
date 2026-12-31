@@ -6930,13 +6930,17 @@ func _init() -> void:
 	var claimcache_earned_ok: bool = \
 		gs_claimcache_earned.load_game(
 			"user://test_claimcache_save.json")
+	# Stale pin restated 2026-12-30: caches past
+	# the claimed road now leave (next check), so
+	# the early purse stands at the claim road
+	# home, sixteen, not at the impossible tree.
 	check("move stands at claimed ground and taken caches together",
 		claimcache_early_ok
 		and bool(gs_claimcache_early.expedition
 			.node_by_id("farmstead")["claimed"])
 		and gs_claimcache_early.expedition
-			.caches_taken.size() == 5
-		and gs_claimcache_early.expedition.move_left == 0
+			.caches_taken.size() == 0
+		and gs_claimcache_early.expedition.move_left == 16
 		and claimcache_earned_ok
 		and bool(gs_claimcache_earned.expedition
 			.node_by_id("farmstead")["claimed"])
@@ -6948,6 +6952,72 @@ func _init() -> void:
 	gs_claimcache_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_claimcache_save.json")
+
+	# Taken caches stand at claimed ground together
+	# (2026-12-30 watchdog): move stood at claimed
+	# ground and taken caches together, but the
+	# impossible set itself stood, so a day 2 record
+	# naming the farmstead claimed and five caches
+	# taken far north (mangled save) kept both on
+	# sixty move when no road stood on both for a
+	# hundred. Every place stood on hangs off the
+	# road marched, so taken caches stand only
+	# while the shortest tree through home, the
+	# warband, claimed ground, and the caches fits
+	# the march the days paid, nearest to the road
+	# standing; the claim stands, caches past the
+	# road refill, and a day 7 record honestly
+	# holding the same ground and caches stands as
+	# control.
+	var cacheclaim_file := FileAccess.open(
+		"user://test_cacheclaim_save.json",
+		FileAccess.WRITE)
+	cacheclaim_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2, "move_left": 30,
+			"nodes": [{"id": "farmstead",
+				"claimed": true}],
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 2}}))
+	cacheclaim_file.close()
+	var gs_cacheclaim_early = GameState.new()
+	var cacheclaim_early_ok: bool = \
+		gs_cacheclaim_early.load_game(
+			"user://test_cacheclaim_save.json")
+	cacheclaim_file = FileAccess.open(
+		"user://test_cacheclaim_save.json",
+		FileAccess.WRITE)
+	cacheclaim_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 7, "move_left": 30,
+			"nodes": [{"id": "farmstead",
+				"claimed": true}],
+			"caches_taken": claimcache_caches},
+		"homestead": {"day": 7}}))
+	cacheclaim_file.close()
+	var gs_cacheclaim_earned = GameState.new()
+	var cacheclaim_earned_ok: bool = \
+		gs_cacheclaim_earned.load_game(
+			"user://test_cacheclaim_save.json")
+	check("taken caches stand at claimed ground together",
+		cacheclaim_early_ok
+		and bool(gs_cacheclaim_early.expedition
+			.node_by_id("farmstead")["claimed"])
+		and gs_cacheclaim_early.expedition
+			.caches_taken.size() == 0
+		and gs_cacheclaim_early.expedition.move_left
+			== 16
+		and cacheclaim_earned_ok
+		and bool(gs_cacheclaim_earned.expedition
+			.node_by_id("farmstead")["claimed"])
+		and gs_cacheclaim_earned.expedition
+			.caches_taken.size() == 5
+		and gs_cacheclaim_earned.expedition.move_left
+			== 30)
+	gs_cacheclaim_early.free()
+	gs_cacheclaim_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_cacheclaim_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

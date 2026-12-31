@@ -5658,6 +5658,38 @@ does not ship. Introduce the consumers.
   verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not
   built unasked), then item 9 endgame locks.
+- Taken caches stand at claimed ground together
+  2026-12-30 (watchdog): empire-runs-itself
+  audit. Move stood at claimed ground and taken
+  caches together, but the impossible set
+  itself stood, so a day 2 record naming the
+  farmstead claimed and five caches taken far
+  north (mangled save) kept both on sixty move
+  when no road stood on both for a hundred.
+  Every place stood on hangs off the road
+  marched, so taken caches stand only while
+  the shortest tree through home, the warband,
+  claimed ground, and the caches fits the
+  march the days paid, nearest to the road
+  standing in one Prim pass; the claim stands,
+  caches past the road refill, and the purse
+  stands at the claim road home, sixteen. A
+  day 7 record honestly holding the same
+  ground and caches stands as control. Stale
+  pin restated: the claimcache early purse
+  stands at sixteen with no caches, not zero
+  with five. Pin in test_empire, red before
+  green (328 PASS, 2 FAIL to 330/0); render
+  tool tools/cacheclaim_render.gd. 23 of 23
+  suites green, zero script errors (3,225 PASS
+  counted suite by suite); eyes map both
+  orientations, Day 2 Move 16 at the
+  Homestead, buttons whole. INDEX regenerated
+  (372 files). LANDED-HEADLESS, main front
+  pipes, phone verdict closes item 8. Next in
+  item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
