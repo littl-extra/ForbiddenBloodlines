@@ -4089,14 +4089,14 @@ func _init() -> void:
 	# hex unseen until the next march. Load reveals
 	# around the warband like marching does; far
 	# country stays fogged as control.
-	var fog_file := FileAccess.open(
+	var fogsteps_file := FileAccess.open(
 		"user://test_fog_save.json", FileAccess.WRITE)
-	fog_file.store_string(JSON.stringify({
+	fogsteps_file.store_string(JSON.stringify({
 		"version": 1,
 		"expedition": {"day": 2, "warband_pos":
 			{"__v2i": [60, 100]}, "explored": {}},
 		"homestead": {"day": 2}}))
-	fog_file.close()
+	fogsteps_file.close()
 	var gs_fog = GameState.new()
 	var fog_ok: bool = gs_fog.load_game(
 		"user://test_fog_save.json")
@@ -6624,6 +6624,70 @@ func _init() -> void:
 	gs_steps_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_cachesteps_save.json")
+
+	# Explored stands at steps marched together
+	# (2026-12-30 watchdog): fog stood at days
+	# marched by distance, but every hex inside that
+	# reach stood explored in full, so a day 1 record
+	# naming the whole disc to the fog bound
+	# (mangled save) lifted fog over ground no march
+	# ever neared. Fog lifts only around hexes
+	# stepped on, a day marches MOVE_PER_DAY, and
+	# one reveal disc holds at most sixty-one hexes,
+	# so explored stands at most at a disc a step
+	# plus home, nearest ground and the ground under
+	# the warband standing; a day 2 record honestly
+	# naming the same disc stands as control.
+	var fog_probe_disc = GameState.new()
+	fog_probe_disc.new_game()
+	var named_fog_disc := {}
+	for fx in range(0, 200):
+		for fy in range(0, 200):
+			if fog_probe_disc.expedition._hex_distance(
+					Vector2i(8, 100),
+					Vector2i(fx, fy)) <= 34:
+				named_fog_disc["%d,%d" % [fx, fy]] = true
+	fog_probe_disc.free()
+	var fogdisc_file := FileAccess.open(
+		"user://test_fogsteps_save.json",
+		FileAccess.WRITE)
+	fogdisc_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 1,
+			"explored": named_fog_disc},
+		"homestead": {"day": 1}}))
+	fogdisc_file.close()
+	var gs_fog_early_disc = GameState.new()
+	var fog_early_ok_disc: bool = \
+		gs_fog_early_disc.load_game(
+			"user://test_fogsteps_save.json")
+	fogdisc_file = FileAccess.open(
+		"user://test_fogsteps_save.json",
+		FileAccess.WRITE)
+	fogdisc_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 2,
+			"explored": named_fog_disc},
+		"homestead": {"day": 2}}))
+	fogdisc_file.close()
+	var gs_fog_earned_disc = GameState.new()
+	var fog_earned_ok_disc: bool = \
+		gs_fog_earned_disc.load_game(
+			"user://test_fogsteps_save.json")
+	check("explored stands at steps marched together",
+		named_fog_disc.size() == 2355
+		and fog_early_ok_disc
+		and gs_fog_early_disc.expedition.explored.size() \
+			== 1891
+		and gs_fog_early_disc.expedition.is_explored(
+			Vector2i(8, 100))
+		and fog_earned_ok_disc
+		and gs_fog_earned_disc.expedition.explored.size() \
+			== named_fog_disc.size())
+	gs_fog_early_disc.free()
+	gs_fog_earned_disc.free()
+	DirAccess.remove_absolute(
+		"user://test_fogsteps_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

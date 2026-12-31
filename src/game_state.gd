@@ -1531,6 +1531,52 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# the same once; far country stays fogged.
 	expedition.reveal(expedition.warband_pos,
 		Expedition.REVEAL_RADIUS)
+	# Explored stands at steps marched together:
+	# fog stood at days marched by distance, but
+	# every hex inside that reach stood explored
+	# in full, so a day 1 record naming the whole
+	# disc to the fog bound (mangled save) lifted
+	# fog over ground no march ever neared. Fog
+	# lifts only around hexes stepped on, a day
+	# marches MOVE_PER_DAY and every hex costs at
+	# least one, and one reveal disc (radius plus
+	# its ragged ring) holds at most sixty-one
+	# hexes, so explored stands at most at a disc
+	# a step plus home. The ground under the
+	# warband and nearest ground stand; an honest
+	# road stands untouched.
+	var fog_paid := 61 * (Expedition.MOVE_PER_DAY
+			* empire_day + 1)
+	if expedition.explored.size() > fog_paid:
+		var fog_keys: Array = \
+			expedition.explored.keys()
+		fog_keys.sort_custom(
+			func(a: String, b: String) -> bool:
+				var pa := a.split(",")
+				var pb := b.split(",")
+				var ca := Vector2i(
+					int(pa[0]), int(pa[1]))
+				var cb := Vector2i(
+					int(pb[0]), int(pb[1]))
+				var under_a := Expedition \
+					._hex_distance(
+						expedition.warband_pos, ca) \
+					<= Expedition.REVEAL_RADIUS + 1
+				var under_b := Expedition \
+					._hex_distance(
+						expedition.warband_pos, cb) \
+					<= Expedition.REVEAL_RADIUS + 1
+				if under_a != under_b:
+					return under_a
+				var da := Expedition._hex_distance(
+					Vector2i(8, 100), ca)
+				var db := Expedition._hex_distance(
+					Vector2i(8, 100), cb)
+				return da < db if da != db else a < b)
+		var healed_fog: Dictionary = {}
+		for i in range(fog_paid):
+			healed_fog[fog_keys[i]] = true
+		expedition.explored = healed_fog
 	# Taken caches stay taken across Continue; an old
 	# save without the field starts empty and playable.
 	# Taken stands only on real cache cells: keys loaded

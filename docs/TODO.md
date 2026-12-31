@@ -5527,6 +5527,29 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Explored stands at steps marched together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Fog stood at days marched by distance, but every
+  hex inside that reach stood explored in full, so
+  a day 1 record naming the whole disc to the fog
+  bound (mangled save) lifted fog over ground no
+  march ever neared. Fog lifts only around hexes
+  stepped on, a day marches MOVE_PER_DAY and every
+  hex costs at least one, and one reveal disc holds
+  at most sixty-one hexes, so explored stands at
+  most at a disc a step plus home, the ground
+  under the warband and nearest ground standing;
+  a day 2 record honestly naming the same disc
+  stands as control. Pin in test_empire, red before
+  green (324 PASS, 1 FAIL to 325/0); render tool
+  tools/fogsteps_render.gd. 23 of 23 suites green,
+  zero script errors (3,220 PASS counted suite by
+  suite); eyes map both orientations, Day 1
+  Move 30 at the Homestead, buttons whole. INDEX
+  regenerated. LANDED-HEADLESS, main front pipes,
+  phone verdict closes item 8. Next in item 8:
+  patrol earn lock (Micheal lock pending, not
+  built unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

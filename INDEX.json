@@ -1,6 +1,6 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 366,
+ "file_count": 367,
  "files": [
   {
    "path": "INDEX.json",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5557,
-   "bytes": 264346,
+   "lines": 5580,
+   "bytes": 265468,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2566,
-   "bytes": 97631,
+   "lines": 2612,
+   "bytes": 99250,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6629,
-   "bytes": 255930,
+   "lines": 6693,
+   "bytes": 258147,
    "functions": [
     {
      "name": "check",
@@ -11185,6 +11185,36 @@
    ],
    "extends": "SceneTree",
    "doc": "Fogroad render (TODO 8): a day 1 save naming the Spire explored. A day marches 30 move and sight reaches four past the last step, so that ground was never seen; load leaves it fogged, map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogroad_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fogsteps_render.gd",
+   "kind": "gd",
+   "lines": 69,
+   "bytes": 2007,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "Expedition",
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn",
+    "res://src/expedition.gd"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fogsteps render (TODO 8): a day 1 record naming the whole fog disc explored. A disc a step plus home stands, the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fogsteps_render.gd -- portrait"
   },
   {
    "path": "tools/forbidcore_render.gd",
