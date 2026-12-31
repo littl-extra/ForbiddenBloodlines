@@ -5455,6 +5455,34 @@ does not ship. Introduce the consumers.
   closes item 8. Next in item 8: patrol earn lock
   (Micheal lock pending, not built unasked), then
   item 9 endgame locks.
+- Fused stats stand at generations lived
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Tier 1 stats stood at the species roll, but a
+  fused record's stats loaded as named up to four
+  times base, so a day 4 tier 2 (mangled save)
+  fought at an elder's strength one generation
+  in. Every fusion needs two full-bond parents
+  and a child starts bond at zero, so generations
+  lived are at most a third of the nights; each
+  compounds the best species roll by nine levels
+  a parent and a fifth a tier up, grafts
+  compounding levels alone, speed never past the
+  fastest roll. The cap reads the best species
+  base per stat, so a stat taken from the other
+  parent stands; a day 20 tier 2 honestly holding
+  the same numbers stands as control. Stale pin
+  restated: creature fields speed 20 to 12, speed
+  never scales. Pin in test_empire, red before
+  green (321 PASS, 1 FAIL to 322/0); render tool
+  tools/fusedstats_render.gd. 23 of 23 suites
+  green, zero script errors (3,161 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 4, Fen Snail beside the avatar, hens in the
+  coop, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

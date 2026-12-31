@@ -581,6 +581,10 @@ func _init() -> void:
 	# earn bound below stands it at tier 3. It
 	# earns its nights too (day 10), or the bond
 	# bound below stands full bond at zero.
+	# Restated 2026-12-30: fused stats stand at
+	# generations lived, so the mangled speed
+	# caps at the fastest roll (12), not 20;
+	# speed never scales with tier or level.
 	roster_file = FileAccess.open(
 		"user://test_roster_save.json", FileAccess.WRITE)
 	roster_file.store_string(JSON.stringify({
@@ -632,7 +636,7 @@ func _init() -> void:
 		and int((mangled.get("stats", {}) as Dictionary)
 			.get("power", 0)) == 1
 		and int((mangled.get("stats", {}) as Dictionary)
-			.get("speed", 0)) == 20
+			.get("speed", 0)) == 12
 		and not (mangled.get("stats", {}) as Dictionary)
 			.has("invented")
 		and int(honest.get("tier", 0)) == 2
@@ -6437,6 +6441,71 @@ func _init() -> void:
 	gs_clearedcrafted_earned.free()
 	DirAccess.remove_absolute(
 		"user://test_clearedcrafted_save.json")
+
+	# Fused stats stand at generations lived
+	# (2026-12-30 watchdog): tier 1 stats stood at
+	# the species roll, but a fused record's stats
+	# loaded as named up to four times base, so a
+	# day 4 tier 2 (mangled save) fought at an
+	# elder's strength one generation in. A fusion
+	# needs two full-bond parents, three nights a
+	# generation, so generations lived bound the
+	# compounding: species roll, nine levels a
+	# parent, a fifth a tier up, speed never. A
+	# day 20 tier 2 honestly holding the same
+	# numbers stands as control.
+	var fused_creature := {"id": "fused_1",
+		"name": "Fen Snail", "dominant": "mire",
+		"second": "shell", "species": "Fen Snail",
+		"tier": 2, "level": 1, "bond": 0,
+		"stats": {"hp": 999, "power": 999,
+			"guard": 999, "speed": 999,
+			"poise": 999}}
+	var fused_file := FileAccess.open(
+		"user://test_fusedstats_save.json",
+		FileAccess.WRITE)
+	fused_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 4,
+			"roster": [fused_creature]},
+		"homestead": {"day": 4}}))
+	fused_file.close()
+	var gs_fused_early = GameState.new()
+	var fused_early_ok: bool = \
+		gs_fused_early.load_game(
+			"user://test_fusedstats_save.json")
+	fused_file = FileAccess.open(
+		"user://test_fusedstats_save.json",
+		FileAccess.WRITE)
+	fused_file.store_string(JSON.stringify({
+		"version": 1,
+		"expedition": {"day": 20,
+			"roster": [fused_creature]},
+		"homestead": {"day": 20}}))
+	fused_file.close()
+	var gs_fused_earned = GameState.new()
+	var fused_earned_ok: bool = \
+		gs_fused_earned.load_game(
+			"user://test_fusedstats_save.json")
+	var fused_early_stats: Dictionary = \
+		gs_fused_early.expedition.roster[0]["stats"]
+	var fused_earned_stats: Dictionary = \
+		gs_fused_earned.expedition.roster[0]["stats"]
+	check("fused stats stand at generations lived",
+		fused_early_ok
+		and int(fused_early_stats.get("hp", 0)) == 159
+		and int(fused_early_stats.get("power", 0)) == 58
+		and int(fused_early_stats.get("guard", 0)) == 28
+		and int(fused_early_stats.get("speed", 0)) == 12
+		and int(fused_early_stats.get("poise", 0)) == 104
+		and fused_earned_ok
+		and int(fused_earned_stats.get("hp", 0)) == 268
+		and int(fused_earned_stats.get("power", 0)) == 96
+		and int(fused_earned_stats.get("speed", 0)) == 12)
+	gs_fused_early.free()
+	gs_fused_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_fusedstats_save.json")
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

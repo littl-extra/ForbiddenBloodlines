@@ -2314,6 +2314,57 @@ func load_game(path: String = SAVE_PATH) -> bool:
 			held_stats[key] = mini(
 				int(held_stats[key]), stat_cap)
 		creature["stats"] = held_stats
+	# Fused stats stand at generations lived:
+	# tier 1 stats stood at the species roll, but
+	# a fused record's stats loaded as named up
+	# to four times base, so a day 4 tier 2
+	# (mangled save) fought at an elder's
+	# strength one generation in. Every fusion
+	# needs two full-bond parents and a child
+	# starts bond at zero, so generations lived
+	# are at most a third of the nights: each
+	# generation compounds the best species roll
+	# by nine levels a parent and a fifth a tier
+	# up, grafts compounding levels alone, speed
+	# never scaling past the fastest roll. The
+	# cap reads the best species base per stat,
+	# so a stat taken from the other parent
+	# stands; an honest elder stands untouched.
+	var generations_lived := (empire_day - 1) \
+			/ Fusion.FULL_BOND
+	var best_species := {}
+	for bloodline in Creatures.SPECIES:
+		for i in range(
+				Creatures.SPECIES[bloodline].size()):
+			var base_stats := Creatures.species_base(
+				bloodline, i)
+			for key in base_stats:
+				best_species[key] = maxi(
+					int(best_species.get(key, 0)),
+					int(base_stats[key]))
+	for creature in expedition.roster:
+		var fused_tier := int(creature.get("tier", 1))
+		if fused_tier < 2:
+			continue
+		var fused_stats: Dictionary = creature.get(
+			"stats", {})
+		var fused_level := int(creature.get(
+			"level", 1))
+		for key in fused_stats:
+			if not best_species.has(key):
+				continue
+			var fused_cap := maxi(1, int(roundf(
+				float(best_species[key]) * 1.10)))
+			if key != "speed":
+				fused_cap = int(ceilf(
+					float(best_species[key]) * 1.10
+					* pow(1.03, 9 * generations_lived)
+					* pow(1.2, fused_tier - 1)
+					* pow(1.03, fused_level - 1))) \
+					+ generations_lived + fused_level
+			fused_stats[key] = mini(
+				int(fused_stats[key]), fused_cap)
+		creature["stats"] = fused_stats
 	# Pantry meat stands at meat cooked together:
 	# pantry ember peppers stood at peppers cooked
 	# together, but meat already cooked into held

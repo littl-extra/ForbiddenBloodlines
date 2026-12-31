@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 363,
+ "file_count": 364,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14942,
-   "bytes": 448166
+   "lines": 14970,
+   "bytes": 448901
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5485,
-   "bytes": 260939,
+   "lines": 5513,
+   "bytes": 262255,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2470,
-   "bytes": 93957,
+   "lines": 2521,
+   "bytes": 95751,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6442,
-   "bytes": 249516,
+   "lines": 6511,
+   "bytes": 252046,
    "functions": [
     {
      "name": "check",
@@ -11241,6 +11241,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Furnace render (TODO 8): a tier 2 Forbidden roster record named with no stronghold claimed, as a mangled save leaves it. Load pays the earned bound, so it stands without its forbidden second and the map reads Day 1 whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/furnace_render.gd -- portrait"
+  },
+  {
+   "path": "tools/fusedstats_render.gd",
+   "kind": "gd",
+   "lines": 68,
+   "bytes": 2035,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Fusedstats render (TODO 8): a day 4 tier 2 record naming elder stats one generation in. Stats stand at generations lived; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/fusedstats_render.gd -- portrait"
   },
   {
    "path": "tools/fusemeal_render.gd",
