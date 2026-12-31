@@ -6165,5 +6165,278 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_relicspent_save.json")
 
+	# Pantry seeds stand at seeds sown together
+	# (2026-12-30 watchdog): pantry cores and
+	# catalysts stood at relics spent together, but
+	# pantry seeds stood at harvests lived in full
+	# beside the field, so a day 1 record naming
+	# twenty-eight wheat seed, twenty turnip seed,
+	# and ten ember seed beside two wheat, a turnip,
+	# and an ember already growing (mangled save)
+	# held the sown seeds twice. Sowing spends the
+	# seed at the tap and it stands in the ground
+	# until harvest returns it, so the field stands
+	# and the pantry stands at what is left of what
+	# was paid; a day 20 pantry honestly holding a
+	# hundred of each beside the same field stands
+	# as control.
+	var seedsown_plots := [
+		{"state": "growing", "crop": "wheat",
+			"growth": 0.0, "watered": true,
+			"unlocked": true},
+		{"state": "growing", "crop": "wheat",
+			"growth": 0.0, "watered": true,
+			"unlocked": true},
+		{"state": "growing", "crop": "turnip",
+			"growth": 0.0, "watered": true,
+			"unlocked": true},
+		{"state": "growing", "crop": "ember_pepper",
+			"growth": 0.0, "watered": true,
+			"unlocked": true}]
+	var seedsown_file := FileAccess.open(
+		"user://test_seedsown_save.json",
+		FileAccess.WRITE)
+	seedsown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat_seed": 28,
+			"turnip_seed": 20,
+			"ember_pepper_seed": 10},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"plots": seedsown_plots}}))
+	seedsown_file.close()
+	var gs_seedsown_early = GameState.new()
+	var seedsown_early_ok: bool = \
+		gs_seedsown_early.load_game(
+			"user://test_seedsown_save.json")
+	seedsown_file = FileAccess.open(
+		"user://test_seedsown_save.json",
+		FileAccess.WRITE)
+	seedsown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wheat_seed": 100,
+			"turnip_seed": 100,
+			"ember_pepper_seed": 100},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"plots": seedsown_plots}}))
+	seedsown_file.close()
+	var gs_seedsown_earned = GameState.new()
+	var seedsown_earned_ok: bool = \
+		gs_seedsown_earned.load_game(
+			"user://test_seedsown_save.json")
+	check("pantry seeds stand at seeds sown together",
+		seedsown_early_ok
+		and int(gs_seedsown_early.inventory.get(
+			"wheat_seed", -1)) == 26
+		and int(gs_seedsown_early.inventory.get(
+			"turnip_seed", -1)) == 19
+		and int(gs_seedsown_early.inventory.get(
+			"ember_pepper_seed", -1)) == 9
+		and String(gs_seedsown_early.homestead
+			.plots[3]["state"]) == "growing"
+		and seedsown_earned_ok
+		and int(gs_seedsown_earned.inventory.get(
+			"wheat_seed", -1)) == 100
+		and int(gs_seedsown_earned.inventory.get(
+			"turnip_seed", -1)) == 100
+		and int(gs_seedsown_earned.inventory.get(
+			"ember_pepper_seed", -1)) == 100)
+	gs_seedsown_early.free()
+	gs_seedsown_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_seedsown_save.json")
+
+	# Pantry nets stand at nets thrown together
+	# (2026-12-30 watchdog): pantry seeds stood at
+	# seeds sown together, but pantry nets stood at
+	# timber paid in full beside the roster, so a
+	# day 1 record naming seven nets beside four
+	# creatures (mangled save) held the thrown nets
+	# twice. Every capture past the starter spends a
+	# thrown net and every fusion shrinks the roster
+	# by one, so roster past the starter plus half
+	# the codex is nets already thrown (failed throws
+	# only raise it); the creatures stand and the
+	# pantry stands at what is left of what was
+	# paid. A day 20 pantry honestly holding seven
+	# beside the same roster stands as control.
+	var netthrown_roster := [
+		{"id": "starter", "name": "Ember Pup",
+			"dominant": "kiln", "tier": 1},
+		{"id": "caught1", "name": "Briar Cub",
+			"dominant": "briar", "tier": 1},
+		{"id": "caught2", "name": "Gale Kit",
+			"dominant": "gale", "tier": 1},
+		{"id": "caught3", "name": "Mire Pup",
+			"dominant": "mire", "tier": 1}]
+	var netthrown_file := FileAccess.open(
+		"user://test_netthrown_save.json",
+		FileAccess.WRITE)
+	netthrown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"net": 7},
+		"expedition": {"day": 1,
+			"roster": netthrown_roster},
+		"homestead": {"day": 1}}))
+	netthrown_file.close()
+	var gs_netthrown_early = GameState.new()
+	var netthrown_early_ok: bool = \
+		gs_netthrown_early.load_game(
+			"user://test_netthrown_save.json")
+	netthrown_file = FileAccess.open(
+		"user://test_netthrown_save.json",
+		FileAccess.WRITE)
+	netthrown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"net": 7},
+		"expedition": {"day": 20,
+			"roster": netthrown_roster},
+		"homestead": {"day": 20}}))
+	netthrown_file.close()
+	var gs_netthrown_earned = GameState.new()
+	var netthrown_earned_ok: bool = \
+		gs_netthrown_earned.load_game(
+			"user://test_netthrown_save.json")
+	check("pantry nets stand at nets thrown together",
+		netthrown_early_ok
+		and int(gs_netthrown_early.inventory.get(
+			"net", -1)) == 4
+		and gs_netthrown_early.roster().size() == 4
+		and netthrown_earned_ok
+		and int(gs_netthrown_earned.inventory.get(
+			"net", -1)) == 7)
+	gs_netthrown_early.free()
+	gs_netthrown_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_netthrown_save.json")
+
+
+	# Pantry timber stands at timber thrown together
+	# (2026-12-30 watchdog): pantry nets stood at
+	# nets thrown together, but pantry timber stood
+	# at held nets only, so a day 1 record naming
+	# six wood, four fiber, and four nets beside
+	# four creatures (mangled save) held the timber
+	# the thrown nets were crafted from twice.
+	# Held plus thrown past the starter three is
+	# nets crafted, a wood and a fiber apiece; the
+	# creatures and nets stand and the pantry
+	# stands at what is left of what was paid. A
+	# day 20 pantry honestly holding fifty of each
+	# beside the same nets and roster stands as
+	# control.
+	var timberthrown_file := FileAccess.open(
+		"user://test_timberthrown_save.json",
+		FileAccess.WRITE)
+	timberthrown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wood": 6, "fiber": 4,
+			"net": 4},
+		"expedition": {"day": 1,
+			"roster": netthrown_roster},
+		"homestead": {"day": 1}}))
+	timberthrown_file.close()
+	var gs_timberthrown_early = GameState.new()
+	var timberthrown_early_ok: bool = \
+		gs_timberthrown_early.load_game(
+			"user://test_timberthrown_save.json")
+	timberthrown_file = FileAccess.open(
+		"user://test_timberthrown_save.json",
+		FileAccess.WRITE)
+	timberthrown_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"wood": 50, "fiber": 50,
+			"net": 4},
+		"expedition": {"day": 20,
+			"roster": netthrown_roster},
+		"homestead": {"day": 20}}))
+	timberthrown_file.close()
+	var gs_timberthrown_earned = GameState.new()
+	var timberthrown_earned_ok: bool = \
+		gs_timberthrown_earned.load_game(
+			"user://test_timberthrown_save.json")
+	check("pantry timber stands at timber thrown together",
+		timberthrown_early_ok
+		and int(gs_timberthrown_early.inventory.get(
+			"wood", -1)) == 2
+		and int(gs_timberthrown_early.inventory.get(
+			"fiber", -1)) == 0
+		and int(gs_timberthrown_early.inventory.get(
+			"net", -1)) == 4
+		and gs_timberthrown_early.roster().size() == 4
+		and timberthrown_earned_ok
+		and int(gs_timberthrown_earned.inventory.get(
+			"wood", -1)) == 50
+		and int(gs_timberthrown_earned.inventory.get(
+			"fiber", -1)) == 50)
+	gs_timberthrown_early.free()
+	gs_timberthrown_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_timberthrown_save.json")
+
+	# Cleared plots stand at timber crafted together
+	# (2026-12-30 watchdog): pantry timber stood at
+	# timber thrown together, but cleared ground stood
+	# at wood paid in full beside the nets, so a day 1
+	# record naming seven nets and three plots cleared
+	# past the starter (mangled save) spent ten wood
+	# of the six ever paid. Nets past the starter were
+	# crafted from a wood apiece, thrown included, so
+	# cleared ground stands at what wood is left; the
+	# nets stand. A day 20 record honestly holding the
+	# same nets and ground stands as control.
+	var clearedcrafted_plots := []
+	for i in range(7):
+		clearedcrafted_plots.append(
+			{"state": "bare", "crop": "",
+				"growth": 0.0, "watered": false,
+				"unlocked": true})
+	var clearedcrafted_file := FileAccess.open(
+		"user://test_clearedcrafted_save.json",
+		FileAccess.WRITE)
+	clearedcrafted_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"net": 7},
+		"expedition": {"day": 1},
+		"homestead": {"day": 1,
+			"plots": clearedcrafted_plots}}))
+	clearedcrafted_file.close()
+	var gs_clearedcrafted_early = GameState.new()
+	var clearedcrafted_early_ok: bool = \
+		gs_clearedcrafted_early.load_game(
+			"user://test_clearedcrafted_save.json")
+	clearedcrafted_file = FileAccess.open(
+		"user://test_clearedcrafted_save.json",
+		FileAccess.WRITE)
+	clearedcrafted_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"net": 7},
+		"expedition": {"day": 20},
+		"homestead": {"day": 20,
+			"plots": clearedcrafted_plots}}))
+	clearedcrafted_file.close()
+	var gs_clearedcrafted_earned = GameState.new()
+	var clearedcrafted_earned_ok: bool = \
+		gs_clearedcrafted_earned.load_game(
+			"user://test_clearedcrafted_save.json")
+	check("cleared plots stand at timber crafted together",
+		clearedcrafted_early_ok
+		and int(gs_clearedcrafted_early.inventory.get(
+			"net", -1)) == 7
+		and bool(gs_clearedcrafted_early.homestead
+			.plots[4].get("unlocked", false))
+		and not bool(gs_clearedcrafted_early.homestead
+			.plots[5].get("unlocked", false))
+		and not bool(gs_clearedcrafted_early.homestead
+			.plots[6].get("unlocked", false))
+		and clearedcrafted_earned_ok
+		and bool(gs_clearedcrafted_earned.homestead
+			.plots[6].get("unlocked", false)))
+	gs_clearedcrafted_early.free()
+	gs_clearedcrafted_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_clearedcrafted_save.json")
+
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

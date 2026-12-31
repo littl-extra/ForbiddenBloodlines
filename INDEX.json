@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 359,
+ "file_count": 363,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 14830,
-   "bytes": 445221
+   "lines": 14942,
+   "bytes": 448166
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 5386,
-   "bytes": 256224,
+   "lines": 5485,
+   "bytes": 260939,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 2383,
-   "bytes": 90553,
+   "lines": 2470,
+   "bytes": 93957,
    "functions": [
     {
      "name": "_ready",
@@ -5817,8 +5817,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 6169,
-   "bytes": 239801,
+   "lines": 6442,
+   "bytes": 249516,
    "functions": [
     {
      "name": "check",
@@ -10115,6 +10115,34 @@
    "doc": "Claim guard render (TODO 8): a farmstead claimed under a Fang already on Guard and Hunt work reads guarded the same day, chip and preview alike; guard coverage refreshes at resolve, not only at sleep. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/claimguard_render.gd -- portrait"
   },
   {
+   "path": "tools/clearedcrafted_render.gd",
+   "kind": "gd",
+   "lines": 76,
+   "bytes": 2494,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 15,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 19,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Clearedcrafted render (TODO 8): a day 1 record naming seven nets and three plots cleared past the starter. The nets stand, so cleared ground stands at the one plot the leftover wood paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/clearedcrafted_render.gd -- portrait"
+  },
+  {
    "path": "tools/clearpantry_render.gd",
    "kind": "gd",
    "lines": 69,
@@ -13002,6 +13030,34 @@
    "doc": "Net-shape render (TODO 8): a resolve at the Thorn Den naming a tier 4 second-bloodline record with 999 stats where one Briar stood. Core joins it wild-shaped: tier 1, one bloodline, own parts, level 1, species stats in the roll band. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netshape_render.gd -- portrait"
   },
   {
+   "path": "tools/netthrown_render.gd",
+   "kind": "gd",
+   "lines": 70,
+   "bytes": 2127,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 13,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 17,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Netthrown render (TODO 8): a day 1 record naming seven nets beside four creatures. The creatures stand, so the pantry nets stand at four while the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/netthrown_render.gd -- portrait"
+  },
+  {
    "path": "tools/nodes_render.gd",
    "kind": "gd",
    "lines": 81,
@@ -13930,6 +13986,34 @@
    "doc": "Seedpantry render (TODO 8): a day 1 save naming a million wheat, turnip, and ember seeds. Pantry seeds stand at harvests lived, so twenty-eight, twenty, and ten stand through Continue; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/seedpantry_render.gd -- portrait"
   },
   {
+   "path": "tools/seedsown_render.gd",
+   "kind": "gd",
+   "lines": 77,
+   "bytes": 2342,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Seedsown render (TODO 8): a day 1 save naming the full seed bound beside two wheat, a turnip, and an ember already growing. The field stands, so the pantry seeds stand at what is left; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/seedsown_render.gd -- portrait"
+  },
+  {
    "path": "tools/settings_popup_render.gd",
    "kind": "gd",
    "lines": 40,
@@ -14443,6 +14527,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Timberpantry render (TODO 8): a day 1 save naming a million wood, fiber, and stone. Pantry timber stands at caches taken, so six, four, and six stand through Continue; map whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/timberpantry_render.gd -- portrait"
+  },
+  {
+   "path": "tools/timberthrown_render.gd",
+   "kind": "gd",
+   "lines": 73,
+   "bytes": 2314,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://expedition.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Timberthrown render (TODO 8): a day 1 record naming six wood, four fiber, and four nets beside four creatures. The creatures and nets stand, so the pantry timber stands at two wood and no fiber while the map reads whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/timberthrown_render.gd -- portrait"
   },
   {
    "path": "tools/title_render.gd",

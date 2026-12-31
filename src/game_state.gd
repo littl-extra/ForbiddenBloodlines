@@ -1869,12 +1869,29 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		for spec in Expedition.NODE_SPECS:
 			node_pay += int((spec[4] as Dictionary)
 				.get(seed_item, 0))
+		# Pantry seeds stand at seeds sown together:
+		# seeds stood at harvests lived in full beside
+		# the field, so a day 1 record naming the full
+		# bound beside crops already growing (mangled
+		# save) held the sown seeds twice. Sowing
+		# spends the seed at the tap and it stands in
+		# the ground until harvest returns it, so the
+		# field stands and the pantry stands at what
+		# is left of what was paid; an honest pantry
+		# stands untouched.
+		var sown := 0
+		for plot in homestead.plots:
+			if String(plot.get("crop", "")) == crop \
+					and String(plot.get("state", "")) \
+						in ["growing", "ready"]:
+				sown += 1
 		inventory[seed_item] = mini(
 			int(inventory.get(seed_item, 0)),
-			int(seed_grant.get(seed_item, 0))
+			maxi(int(seed_grant.get(seed_item, 0))
 				+ (int(720.0 / seed_grow
 					* float(Homestead.PLOT_COUNT))
-					+ node_pay) * empire_day)
+					+ node_pay) * empire_day
+				- sown, 0))
 	# Pantry timber stands at caches taken: pantry
 	# seeds stood at harvests lived, but wood, fiber,
 	# and stone loaded as named, so a day 1 record
@@ -1930,8 +1947,30 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	# locked and bare, as uncleared ground does.
 	# Crafting nets only competes for the same wood,
 	# so an honest field stands untouched.
-	var cleared_paid := int(timber_paid.get("wood", 0)) \
-			/ Homestead.CLEAR_WOOD_COST
+	# Cleared plots stand at timber crafted together:
+	# pantry timber stood at timber thrown together,
+	# but cleared ground stood at wood paid in full
+	# beside the nets, so a day 1 record naming seven
+	# nets and three plots cleared past the starter
+	# (mangled save) spent ten wood of the six ever
+	# paid. Nets past the starter three were crafted
+	# from a wood apiece, held and thrown together
+	# read off healed creatures and capped at the
+	# timber ever paid, so cleared ground stands at
+	# what wood is left; the nets stand, and an
+	# honest field stands untouched.
+	var nets_thrown_early := maxi(
+		expedition.roster.size() - 1, 0) \
+		+ codex.size() / 2
+	var crafted_early := clampi(
+		int(inventory.get("net", 0))
+			+ nets_thrown_early - 3,
+		0, mini(int(timber_paid.get("wood", 0)),
+			int(timber_paid.get("fiber", 0))))
+	var cleared_paid := maxi(
+		int(timber_paid.get("wood", 0))
+			- crafted_early, 0) \
+		/ Homestead.CLEAR_WOOD_COST
 	for i in range(homestead.plots.size()):
 		if i < 4 \
 				or not bool(homestead.plots[i].get(
@@ -2362,6 +2401,54 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		int(inventory.get("pristine_catalyst", 0)),
 		maxi(expedition.ascension_wins
 			- catalyst_spent, 0))
+	# Pantry nets stand at nets thrown together:
+	# pantry seeds stood at seeds sown together, but
+	# pantry nets stood at timber paid in full beside
+	# the roster, so a day 1 record naming seven nets
+	# beside four creatures (mangled save) held the
+	# thrown nets twice. Every capture past the
+	# starter spends a thrown net and every fusion
+	# shrinks the roster by one, so the roster past
+	# the starter plus half the codex is nets already
+	# thrown, read off healed creatures; failed
+	# throws only raise what was thrown, so an honest
+	# pantry stands untouched. The creatures stand,
+	# and the pantry stands at what is left of what
+	# was paid.
+	var nets_thrown := maxi(
+		expedition.roster.size() - 1, 0) \
+		+ codex.size() / 2
+	inventory["net"] = mini(
+		int(inventory.get("net", 0)),
+		maxi(3 + mini(
+			int(timber_paid.get("wood", 0)),
+			int(timber_paid.get("fiber", 0)))
+			- nets_thrown, 0))
+	# Pantry timber stands at timber thrown together:
+	# pantry nets stood at nets thrown together, but
+	# pantry timber stood at held nets only, so a
+	# day 1 record naming six wood, four fiber, and
+	# four nets beside four creatures (mangled save)
+	# held the timber the thrown nets were crafted
+	# from twice. Held plus thrown past the starter
+	# three is nets crafted, a wood and a fiber
+	# apiece, read off healed creatures; failed
+	# throws only raise what was crafted, so an
+	# honest pantry stands untouched. The creatures
+	# and nets stand, and the pantry stands at what
+	# is left of what was paid.
+	var crafted_total := maxi(
+		int(inventory.get("net", 0)) + nets_thrown - 3, 0)
+	inventory["wood"] = mini(
+		int(inventory.get("wood", 0)),
+		maxi(int(timber_paid.get("wood", 0))
+			- crafted_total
+			- cleared_past_starter
+				* Homestead.CLEAR_WOOD_COST, 0))
+	inventory["fiber"] = mini(
+		int(inventory.get("fiber", 0)),
+		maxi(int(timber_paid.get("fiber", 0))
+			- crafted_total, 0))
 	# Workers rejoin their posts from roster assignments.
 	# Workers are earned at load too: assign_to_work
 	# refuses before first capture (FB-21), but this

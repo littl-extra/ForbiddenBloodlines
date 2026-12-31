@@ -5356,6 +5356,105 @@ does not ship. Introduce the consumers.
   phone verdict closes item 8. Next in item 8:
   patrol earn lock (Micheal lock pending, not built
   unasked), then item 9 endgame locks.
+- Pantry seeds stand at seeds sown together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry cores and catalysts stood at relics spent
+  together, but pantry seeds stood at harvests
+  lived in full beside the field, so a day 1 record
+  naming twenty-eight wheat seed, twenty turnip
+  seed, and ten ember seed beside two wheat, a
+  turnip, and an ember already growing (mangled
+  save) held the sown seeds twice. Sowing spends
+  the seed at the tap and it stands in the ground
+  until harvest returns it, so the field stands and
+  the pantry stands at what is left of what was
+  paid; a day 20 pantry honestly holding a hundred
+  of each beside the same field stands as control.
+  Pin in test_empire, red before green (317 PASS, 1
+  FAIL to 318/0); render tool
+  tools/seedsown_render.gd. 23 of 23 suites green,
+  zero script errors (3,213 PASS counted suite by
+  suite); eyes farm both orientations, Day 1, Seed
+  26, sprouts in the four starter plots, Ember Pup
+  beside the avatar, hens in the coop, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry nets stand at nets thrown together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry seeds stood at seeds sown together, but
+  pantry nets stood at timber paid in full beside
+  the roster, so a day 1 record naming seven nets
+  beside four creatures (mangled save) held the
+  thrown nets twice. Every capture past the starter
+  spends a thrown net and every fusion shrinks the
+  roster by one, so the roster past the starter
+  plus half the codex is nets already thrown, read
+  off healed creatures; failed throws only raise
+  what was thrown. The creatures stand and the
+  pantry stands at what is left of what was paid;
+  a day 20 pantry honestly holding seven beside
+  the same roster stands as control. Pin in
+  test_empire, red before green (318 PASS, 1 FAIL
+  to 319/0); render tool tools/netthrown_render.gd.
+  23 of 23 suites green, zero script errors (3,158
+  PASS counted suite by suite); eyes map both
+  orientations, Day 1 Move 30, Nets 4 chip, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock
+  pending, not built unasked), then item 9
+  endgame locks.
+- Pantry timber stands at timber thrown together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry nets stood at nets thrown together, but
+  pantry timber stood at held nets only, so a day 1
+  record naming six wood, four fiber, and four nets
+  beside four creatures (mangled save) held the
+  timber the thrown nets were crafted from twice.
+  Held plus thrown past the starter three is nets
+  crafted, a wood and a fiber apiece, read off
+  healed creatures; failed throws only raise what
+  was crafted. The creatures and nets stand and the
+  pantry stands at what is left; a day 20 pantry
+  honestly holding fifty of each beside the same
+  nets and roster stands as control. Pin in
+  test_empire, red before green (319 PASS, 1 FAIL
+  to 320/0); render tool
+  tools/timberthrown_render.gd. 23 of 23 suites
+  green, zero script errors (3,159 PASS counted
+  suite by suite); eyes map both orientations,
+  Day 1 Move 30, Wood 2, Fiber 0, Nets 4, buttons
+  whole. INDEX regenerated. LANDED-HEADLESS, main
+  front pipes, phone verdict closes item 8. Next
+  in item 8: patrol earn lock (Micheal lock pending,
+  not built unasked), then item 9 endgame locks.
+- Cleared plots stand at timber crafted together
+  2026-12-30 (watchdog): empire-runs-itself audit.
+  Pantry timber stood at timber thrown together, but
+  cleared ground stood at wood paid in full beside
+  the nets, so a day 1 record naming seven nets and
+  three plots cleared past the starter (mangled
+  save) spent ten wood of the six ever paid. Nets
+  past the starter three were crafted from a wood
+  apiece, held and thrown together read off healed
+  creatures and capped at the timber ever paid, so
+  cleared ground stands at what wood is left; the
+  nets stand. A day 20 record honestly holding the
+  same nets and ground stands as control. Pin in
+  test_empire, red before green (320 PASS, 1 FAIL
+  to 321/0); render tool
+  tools/clearedcrafted_render.gd. 23 of 23 suites
+  green, zero script errors (3,160 PASS counted
+  suite by suite); eyes farm both orientations,
+  Day 1, hens in the coop, Ember Pup beside the
+  avatar, buttons whole. INDEX regenerated.
+  LANDED-HEADLESS, main front pipes, phone verdict
+  closes item 8. Next in item 8: patrol earn lock
+  (Micheal lock pending, not built unasked), then
+  item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight
