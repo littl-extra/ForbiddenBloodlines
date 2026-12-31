@@ -6259,6 +6259,30 @@ does not ship. Introduce the consumers.
   pipes, phone verdict closes item 8. Next in
   item 8: patrol earn lock (Micheal lock pending,
   not built unasked), then item 9 endgame locks.
+- Pantry raw meat stands at meals eaten together
+  2026-12-31 (watchdog): empire-runs-itself audit.
+  Pantry peppers stood at meals eaten together,
+  but pantry meat was cut against skewers named
+  before the meals eaten heal, so a day 4 record
+  naming 543 raw meat beside forty-eight skewers,
+  a full-bond Kiln, a retired Briar and Shell
+  pair, and two skewers queued (mangled save)
+  lost its meat to twelve skewers the heal itself
+  removed. Cooked meat stands last, off the meals
+  that stand, and the meat heal reads the meat
+  named before the cooked cut; the skewers stand
+  at thirty-six and the 543 meat honestly stands,
+  a day 5 record holding the same as control. Pin
+  in test_empire, red before green (352 PASS, 1
+  FAIL to 353/0); render tool
+  tools/meatmeal_render.gd. 23 of 23 suites green,
+  zero script errors (3,248 PASS counted suite by
+  suite); eyes farm both orientations, Day 4,
+  Meals 36, buttons whole. INDEX regenerated (395
+  files). LANDED-HEADLESS, main front pipes, phone
+  verdict closes item 8. Next in item 8: patrol
+  earn lock (Micheal lock pending, not built
+  unasked), then item 9 endgame locks.
 - Strongholds, Warlord squads distinct synergy,
   Spire gate both strongholds.
 - Patrol auto-farm ceiling then ration: march, fight

@@ -8535,6 +8535,84 @@ func _init() -> void:
 	DirAccess.remove_absolute(
 		"user://test_peppermeal_save.json")
 
+	# Pantry raw meat stands at meals eaten together
+	# (2026-12-31 watchdog): pantry peppers stood at
+	# meals eaten together, but pantry meat was cut
+	# against skewers named before the meals eaten
+	# heal, so a day 4 record naming 543 raw meat
+	# beside forty-eight skewers, a full-bond Kiln, a
+	# retired Briar and Shell pair, and two skewers
+	# queued (mangled save) lost its meat to twelve
+	# skewers the heal itself removed: the oven paid
+	# forty-eight bakes, ten meals eaten and two
+	# queued leave thirty-six skewers standing, and
+	# kills and hunts paid 584 meat, so thirty-six
+	# held, two queued, three eaten in Kiln bond
+	# skewers, and 543 raw meat honestly stand
+	# together. A day 5 record holding the same
+	# stands as control.
+	var meatmeal_roster := [
+		{"id": "meatmeal_a", "name": "Ember Pup",
+			"dominant": "kiln", "bond": 3}]
+	var meatmeal_codex := [
+		{"id": "meatmeal_pa", "name": "Moss Pup",
+			"dominant": "briar", "bond": 3},
+		{"id": "meatmeal_pb", "name": "Stone Pup",
+			"dominant": "shell", "bond": 3}]
+	var meatmeal_file := FileAccess.open(
+		"user://test_meatmeal_save.json",
+		FileAccess.WRITE)
+	meatmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper_skewer": 48,
+			"raw_meat": 543},
+		"codex": meatmeal_codex,
+		"expedition": {"day": 4,
+			"roster": meatmeal_roster},
+		"homestead": {"day": 4, "stations": {
+			"oven": {"queue": ["ember_pepper_skewer",
+				"ember_pepper_skewer"],
+				"progress": 0.0}}}}))
+	meatmeal_file.close()
+	var gs_meatmeal_early = GameState.new()
+	var meatmeal_early_ok: bool = \
+		gs_meatmeal_early.load_game(
+			"user://test_meatmeal_save.json")
+	meatmeal_file = FileAccess.open(
+		"user://test_meatmeal_save.json",
+		FileAccess.WRITE)
+	meatmeal_file.store_string(JSON.stringify({
+		"version": 1,
+		"inventory": {"ember_pepper_skewer": 48,
+			"raw_meat": 543},
+		"codex": meatmeal_codex,
+		"expedition": {"day": 5,
+			"roster": meatmeal_roster},
+		"homestead": {"day": 5, "stations": {
+			"oven": {"queue": ["ember_pepper_skewer",
+				"ember_pepper_skewer"],
+				"progress": 0.0}}}}))
+	meatmeal_file.close()
+	var gs_meatmeal_earned = GameState.new()
+	var meatmeal_earned_ok: bool = \
+		gs_meatmeal_earned.load_game(
+			"user://test_meatmeal_save.json")
+	check("pantry raw meat stands at meals eaten together",
+		meatmeal_early_ok
+		and int(gs_meatmeal_early.inventory
+			.get("ember_pepper_skewer", -1)) == 36
+		and int(gs_meatmeal_early.inventory
+			.get("raw_meat", -1)) == 543
+		and meatmeal_earned_ok
+		and int(gs_meatmeal_earned.inventory
+			.get("ember_pepper_skewer", -1)) == 48
+		and int(gs_meatmeal_earned.inventory
+			.get("raw_meat", -1)) == 543)
+	gs_meatmeal_early.free()
+	gs_meatmeal_earned.free()
+	DirAccess.remove_absolute(
+		"user://test_meatmeal_save.json")
+
 
 	print("RESULT %d PASS, %d FAIL" % [passes, fails])
 	quit(1 if fails > 0 else 0)

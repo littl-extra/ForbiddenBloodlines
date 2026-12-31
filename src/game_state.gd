@@ -2945,6 +2945,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				meat_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				meat_cooked += meat_cost
+	var meat_named := int(inventory.get("raw_meat", 0))
 	inventory["raw_meat"] = mini(
 		int(inventory.get("raw_meat", 0)),
 		maxi(meat_paid * empire_day - meat_cooked, 0))
@@ -3194,6 +3195,37 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				pepper_meal_station, {}).get("queue", []):
 			if String(waiting) == recipe_id:
 				peppers_cooked += standing_peppers
+	# Pantry raw meat stands at meals eaten together
+	# (2026-12-31 watchdog): pantry peppers stood at
+	# meals eaten together, but pantry meat was cut
+	# against skewers named before this heal, so a
+	# day 4 record naming 543 raw meat beside
+	# forty-eight skewers, a full-bond Kiln, a retired
+	# Briar and Shell pair, and two skewers queued
+	# (mangled save) lost its meat to twelve skewers
+	# the heal itself removed. Cooked meat stands
+	# last, off the meals that stand: held and queued
+	# meals is the meat already spent, read off the
+	# recipes, and the meat heal below reads the meat
+	# named before the cooked cut; an honest pantry
+	# stands untouched.
+	meat_cooked = 0
+	for recipe_id in Homestead.RECIPES:
+		var standing_meat := int(
+			(Homestead.RECIPES[recipe_id]
+				.get("inputs", {}) as Dictionary)
+				.get("raw_meat", 0))
+		if standing_meat <= 0:
+			continue
+		meat_cooked += standing_meat * int(
+			inventory.get(recipe_id, 0))
+		var meat_meal_station := String(
+			Homestead.RECIPES[recipe_id]
+				.get("station", ""))
+		for waiting in homestead.stations.get(
+				meat_meal_station, {}).get("queue", []):
+			if String(waiting) == recipe_id:
+				meat_cooked += standing_meat
 	# Pantry stands at fusion meal eaten together
 	# (2026-12-31 watchdog): pantry ingredients stood
 	# at bond meals eaten together, but every fusion
@@ -3401,8 +3433,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 				.get("raw_meat", 0))
 		meat_eaten += favorite_meat \
 			* int(creature.get("bond", 0))
-	inventory["raw_meat"] = mini(
-		int(inventory.get("raw_meat", 0)),
+	inventory["raw_meat"] = mini(meat_named,
 		maxi(meat_paid * empire_day - meat_cooked
 			- meat_eaten, 0))
 	# Pantry wheat stands at wheat eaten together

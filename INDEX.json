@@ -1,12 +1,12 @@
 {
  "root": "/home/hatch/workspace/forbidden-bloodlines",
- "file_count": 394,
+ "file_count": 395,
  "files": [
   {
    "path": "INDEX.json",
    "kind": "json",
-   "lines": 15819,
-   "bytes": 470755
+   "lines": 15875,
+   "bytes": 472238
   },
   {
    "path": "README.md",
@@ -1872,8 +1872,8 @@
   {
    "path": "docs/TODO.md",
    "kind": "md",
-   "lines": 6289,
-   "bytes": 298705,
+   "lines": 6313,
+   "bytes": 299846,
    "headings": [
     "Forbidden Bloodlines: production todo",
     "1. Settings consumers (current)",
@@ -3738,8 +3738,8 @@
   {
    "path": "src/game_state.gd",
    "kind": "gd",
-   "lines": 3502,
-   "bytes": 133505,
+   "lines": 3533,
+   "bytes": 134722,
    "functions": [
     {
      "name": "_ready",
@@ -5822,8 +5822,8 @@
   {
    "path": "tests/test_empire.gd",
    "kind": "gd",
-   "lines": 8540,
-   "bytes": 324480,
+   "lines": 8618,
+   "bytes": 327253,
    "functions": [
     {
      "name": "check",
@@ -13084,6 +13084,34 @@
    ],
    "extends": "SceneTree",
    "doc": "Meateaten render (TODO 8): a day 4 save naming 584 raw meat beside a full-bond Fang, a retired Fang, and a retired Kiln. The creatures stand, so the pantry meat stands at 575 of the 584 kills and hunts paid; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meateaten_render.gd -- portrait"
+  },
+  {
+   "path": "tools/meatmeal_render.gd",
+   "kind": "gd",
+   "lines": 76,
+   "bytes": 2363,
+   "functions": [
+    {
+     "name": "_init",
+     "line": 14,
+     "args": ""
+    },
+    {
+     "name": "_run",
+     "line": 18,
+     "args": ""
+    }
+   ],
+   "signals": [],
+   "consts": [
+    "OUT_DIR"
+   ],
+   "exports": [],
+   "refs": [
+    "res://homestead.tscn"
+   ],
+   "extends": "SceneTree",
+   "doc": "Meatmeal render (TODO 8): a day 4 save naming 543 raw meat beside 48 skewers, a full-bond Kiln, a retired Briar and Shell pair, and 2 skewers queued. Skewers stand at 36, the meat honestly stands at 543; farm whole. One label per run under xvfb: godot --path . --resolution 720x1280 \\ -s tools/meatmeal_render.gd -- portrait"
   },
   {
    "path": "tools/meatpantry_render.gd",
